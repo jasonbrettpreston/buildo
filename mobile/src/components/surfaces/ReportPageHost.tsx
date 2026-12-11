@@ -55,8 +55,15 @@ const DETAIL_SNAP: string[] = [...DETAIL.snap];
 export const REPORT_UI = {
   togglePanel: (u: ReportUi, option: string, panel: 'size' | 'cost'): ReportUi => ({ ...u, panel: { ...u.panel, [option]: u.panel[option] === panel ? null : panel } }),
   toggleHow: (u: ReportUi, option: string): ReportUi => ({ ...u, how: { ...u.how, [option]: u.how[option] !== true } }),
-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. */
-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {} }),
+  /** task-520 (MF-125; FE-45 device state): a chip press shows its category's group; All (or the chip already chosen being All) clears the choice. */
+  selectChip: (u: ReportUi, option: string, category: string): ReportUi => {
+    const chip = { ...u.chip };
+    if (category === 'all') delete chip[option];
+    else chip[option] = category;
+    return { ...u, chip };
+  },
+  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
+  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
 };
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
@@ -107,6 +114,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
+    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
     open_sheet: () => setSheetOpen(true),
     close_sheet: () => setSheetOpen(false),
     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),

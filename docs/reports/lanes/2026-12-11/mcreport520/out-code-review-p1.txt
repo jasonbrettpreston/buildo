@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T04:32:07.657Z file_sha256=f7834535347e64c47f3fbd7d96a18b32f933103df0fe0bb5b2b4dd642bca7fda prompt_sha256=1db7393b689d44f5b3f2a23bc745144494044b0e933d82c1eceac3a6ff54ad01
+🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport520/docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx "else chip[option] = category;" — the chip state accepts any string; a category not in the five (a hand-built or mis-typed press) leaves `cur` matching no group, so every group is hidden and no chip reads selected — type the category as the closed union ('all' | 'size' | 'setbacks' | 'coverage' | 'units' | 'overlays') on `select_chip` and `selectChip`, or drop a value outside it before setting state.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];" — the closed category list is duplicated in the client while FE-68 keeps the categories in the contract, so a category added there gets no chip and its `bylaws.row.<cat>.*` and `bylaws.group.<cat>` parts are neither drawn nor marked on the open-sheet path (the closed path does mark them, "p.role.startsWith('bylaws.')"), breaking the totality check — derive the loop from the `bylaws.row.*` / `bylaws.group.*` roles present in `s.parts`, or mark every `bylaws.` part not drawn before returning.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportBinding.tsx "const briefs = [...new Set(rowIdx.map((i) => String(s.parts[i]?.brief)))];" — `String()` turns a part with no brief into the shared literal "undefined", so every brief-less part of a category merges into one row keyed `o1-bylaws-row-undefined` and the `of()` lookup then spreads their label, clause and value across one line — key the row on the part's suffix (the piece after `bylaws.row.<cat>.`) or skip a part whose brief is missing.
+
+DEFER severity=NIT — mobile/src/components/surfaces/ReportBinding.tsx "const hi = P.one('bylaws.heading');" with "if (hi === undefined) return [];" — an existence test bound to a value used once, while the chips nine lines later use the same picker's `P.has("bylaws.chip.${cat}")` — use `if (!P.has('bylaws.heading')) return [];` to match the neighbour and drop the unused binding.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx "const nodesOf = (ui: Json): PropsNode[] => { const p = reportProps(view('page_v21'), ui as never);" — `as never` is assignable to any parameter type, so it silences rather than checks a mismatch between the fixture and `reportProps` — type the fixture as the parameter type (or keep `Json` and drop the cast if that is what `reportProps` takes).
+
+REJECT — mobile/src/components/surfaces/ReportPageHost.tsx "const chip = { ...u.chip };" followed by "delete chip[option];" — looks like the reducer mutates the caller's state object — the spread copies first, so `u.chip` is untouched and the delete acts on the copy; `{ ...undefined }` is a valid `{}`, so the optional field needs no guard.
+
+REJECT — mobile/__tests__/reportPage.behaviour.test.tsx "expect(text(one)).toBe(text(all));" — looks tautological because both states render the same six chips — that is exactly the claim (the selection changes which group is drawn, never the chip count refs, and the client recomputes no count), so an equality on the chip_n refs is the right pin.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  154048ms (154.0s)
+📊 Tokens — total: 59030, input: 43666, output: 15364, reasoning: 14531

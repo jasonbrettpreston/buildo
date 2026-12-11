@@ -3191,7 +3191,7 @@
     },
     "src/lib/report-projection/read-stored.ts": {
       "class": "static",
-      "statements": 14,
+      "statements": 16,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
@@ -3203,6 +3203,7 @@
         "39b91759afd4bb88",
         "468788336305f8a3",
         "7029821b7173133a",
+        "79330f4da157ed0d",
         "7bbcde9cfab6c79c",
         "83cc21ad31fee961",
         "a46081a556fda027",
@@ -3222,6 +3223,29 @@
           "parcel_id",
           "resolved_at",
           "table_version"
+        ],
+        "bylaw_resolution_option_results": [
+          "class",
+          "evidence_ref",
+          "lot_gate",
+          "option",
+          "parcel_id",
+          "status",
+          "structure",
+          "target",
+          "value",
+          "value_kind"
+        ],
+        "bylaw_resolution_results": [
+          "class",
+          "evidence_ref",
+          "lot_gate",
+          "parcel_id",
+          "status",
+          "structure",
+          "target",
+          "value",
+          "value_kind"
         ],
         "coa_applications": [
           "address",

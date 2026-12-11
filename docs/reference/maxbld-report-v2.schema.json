@@ -124,6 +124,7 @@
               "basement_units",
               "buildable_depth_m",
               "buildable_width_m",
+              "bylaws",
               "card_image",
               "coa",
               "coa_factor",
@@ -1066,6 +1067,37 @@
                   "number",
                   "null"
                 ]
+              },
+              "bylaws": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bylaw_list",
+                  "bylaw_side_setback_m"
+                ],
+                "properties": {
+                  "bylaw_list": {
+                    "description": "By-laws that apply",
+                    "x-source": "bylaw_results:list",
+                    "x-status": "live",
+                    "x-render": "rendered",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bylaw_side_setback_m": {
+                    "description": "Sides",
+                    "x-source": "bylaw_results:principal.side_setback_m",
+                    "x-status": "live",
+                    "x-render": "rendered",
+                    "x-unit": "m",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
               },
               "card_image": {
                 "description": "Illustration",

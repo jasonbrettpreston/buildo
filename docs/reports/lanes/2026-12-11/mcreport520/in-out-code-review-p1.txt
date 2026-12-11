@@ -1,0 +1,824 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ba2cba7670456a504530a7ad35bd1d829dd039aee2dbbaa69c5187c4c6a92560 part 1 of 1 chunk 1 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reference/maxbld-report-v2-schema.md","docs/reference/maxbld-report-v2.schema.json","docs/reference/maxbld-report-v2.types.ts","docs/reports/panels/MF-125.json","docs/reports/policy/policy-ledger.json","docs/reports/red-evidence/MF-125/c1-red.txt","docs/reports/red-evidence/MF-125/c1b-computed-red.txt","docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt","docs/reports/red-evidence/MF-125/c2-red.txt","docs/reports/red-evidence/MF-125/r1-red.txt","docs/specs/00-architecture/00_system_map.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 6d0772186d7293680261a5199ee562c4127fffc8..7303426a7064b1487d7b5fce834e3226114f05e8 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -8,12 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ ## Totals
+ 
+-259 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
++261 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+ 
+ | Source | Fields |
+ |---|---|
+ | `ad_slot` | 4 |
+ | `bylaw_resolution_lots` | 2 |
++| `bylaw_results` | 2 |
+ | `catalogue` | 171 |
+ | `coa_neighbours` | 2 |
+ | `content` | 35 |
+@@ -41,17 +42,16 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.
++112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+-| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
+ | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
+ | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
+ | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+-| o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
++| o1 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
+ | o1 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+ | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+ | o1 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+@@ -66,17 +66,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+ | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+ | o1 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+-| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
+ | o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+ | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+-| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
+ | o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
+ | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
+ | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+-| o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
++| o2 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
+ | o2 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+ | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+ | o2 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+@@ -91,7 +89,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
+ | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
+ | o2 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
+-| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
+ | o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+ | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+@@ -127,7 +124,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o3 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-132 |
+ | o3 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-132 |
+ | o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
+-| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
++| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
+ | o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132, task-277 |
+ | o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+@@ -145,7 +142,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o4 | Cost sheet | Cost sheet: the Cost to build sheet of Option 4; not in the page table | task-132 |
+ | o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132, task-277 |
+ | o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed; task-132 places it on Option 4 | task-132 |
+-| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
++| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
+ | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+ | o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
+@@ -430,6 +427,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
+ | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
+ | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
++| Sides | `scenarios.cards[].bylaws.bylaw_side_setback_m` | number | m | live | rendered | `bylaw_results:principal.side_setback_m` | MF-125: the side yard the by-law requires (each side), from the lot stored by-law results of the option class; no row, a gated lot or a row with no number shows the dash |
++| By-laws that apply | `scenarios.cards[].bylaws.bylaw_list` | text |  | live | rendered | `bylaw_results:list` | MF-125: one row per by-law of the option class (the 26 targets c5 draws, each with its clause and its value in words, written by the server) and the three overlay rows from the lot fields; chips and group counts built by buildPage; no stored by-law row: no list |
+ 
+ ## Rear suite (on every card) (`suite`)
+ 
+diff --git a/docs/reference/maxbld-report-v2.schema.json b/docs/reference/maxbld-report-v2.schema.json
+index 58ec88661899308c103c4adf19fe95fb40c11ad3..126ba42985cc3829a21d221a06fcf848f21c8fb5 100644
+--- a/docs/reference/maxbld-report-v2.schema.json
++++ b/docs/reference/maxbld-report-v2.schema.json
+@@ -124,6 +124,7 @@
+               "basement_units",
+               "buildable_depth_m",
+               "buildable_width_m",
++              "bylaws",
+               "card_image",
+               "coa",
+               "coa_factor",
+@@ -1067,6 +1068,37 @@
+                   "null"
+                 ]
+               },
++              "bylaws": {
++                "type": "object",
++                "additionalProperties": false,
++                "required": [
++                  "bylaw_list",
++                  "bylaw_side_setback_m"
++                ],
++                "properties": {
++                  "bylaw_list": {
++                    "description": "By-laws that apply",
++                    "x-source": "bylaw_results:list",
++                    "x-status": "live",
++                    "x-render": "rendered",
++                    "type": [
++                      "string",
++                      "null"
++                    ]
++                  },
++                  "bylaw_side_setback_m": {
++                    "description": "Sides",
++                    "x-source": "bylaw_results:principal.side_setback_m",
++                    "x-status": "live",
++                    "x-render": "rendered",
++                    "x-unit": "m",
++                    "type": [
++                      "number",
++                      "null"
++                    ]
++                  }
++                }
++              },
+               "card_image": {
+                 "description": "Illustration",
+                 "x-source": "content:illustrations",
+diff --git a/docs/reference/maxbld-report-v2.types.ts b/docs/reference/maxbld-report-v2.types.ts
+index 9267622ac9485a06c70eecb24ef9f6a1c16bc1af..35e11db9bfdecfdd78df09c74644fcf28c7f521f 100644
+--- a/docs/reference/maxbld-report-v2.types.ts
++++ b/docs/reference/maxbld-report-v2.types.ts
+@@ -236,6 +236,12 @@ export type ReportV2Scenarios = {
+     buildable_depth_m: number | null;
+     /** buildable_width_m — catalogue:buildable_width_m (m) */
+     buildable_width_m: number | null;
++    bylaws: {
++      /** By-laws that apply — bylaw_results:list */
++      bylaw_list: string | null;
++      /** Sides — bylaw_results:principal.side_setback_m (m) */
++      bylaw_side_setback_m: number | null;
++    };
+     /** Illustration — content:illustrations */
+     card_image: Array<Record<string, unknown>> | null;
+     coa: {
+diff --git a/docs/reports/panels/MF-125.json b/docs/reports/panels/MF-125.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..481929e6ff630dcb62512d457e979bfc87afad27
+--- /dev/null
++++ b/docs/reports/panels/MF-125.json
+@@ -0,0 +1,29 @@
++{
++  "task": "MF-125",
++  "item": "task-520, card B: Sides on the From above face of Options 1 and 2 (the side yard the by-law requires, in both units) and the By-laws that apply list in the Option 1 and 2 size sheets (six chips, five groups, one row per by-law with its clause and value in words), read from the stored by-law results through the new source kind bylaw_results, as candidate 5 draws them.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-11",
++  "head": "prereg 1 (round 273) and this record in the records commit; the tests and code land in C1 and C2",
++  "cards": [
++    "Operator, verbatim (RR-0871): \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"",
++    "Operator, verbatim (RR-1068): \"TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)\"",
++    "Operator, verbatim (RR-1075): \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"",
++    "Operator, verbatim (RR-1076): \"Item 2 yes\""
++  ],
++  "plan": "The task-520 Implementation Plan (PLAN-520-v3), reviewed by the repo review tool on the task-520 context files (the plan lens set over the rule lists and the integration, reality-check and regression seats, two passes); every finding ruled by a separate plan grounder in docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md. Tests first: plan section 7.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-11/mcreport520/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, rounds 1 and 2 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN-4.md, TRIAGE-PLAN.md)",
++    "DeepSeek output lens (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "task-132 binds Sides and places the list on Options 3 and 4 with this card source kind, contract file, response key and expansion; task-525 runs behind this card (RR-1066); the unit switch c5 draws is not built (RR-1075 item 1)"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-11/mcreport520/",
++  "notes": []
++}
+diff --git a/docs/reports/policy/policy-ledger.json b/docs/reports/policy/policy-ledger.json
+index 08b0d7e5b62eed36cef52f00c5e0ef82e64a2d0a..653d0cb0a2dbc5eaaa25769553e1bb1dad13c3bc 100644
+--- a/docs/reports/policy/policy-ledger.json
++++ b/docs/reports/policy/policy-ledger.json
+@@ -60,6 +60,12 @@
+       "item": "binding-sources.json",
+       "ruling": "MD:2026-12-07:4599",
+       "quote": "Approved - for the new task F"
++    },
++    {
++      "rule": "chk3-binding-source",
++      "item": "binding-sources.json",
++      "ruling": "MD:2026-12-10:5712",
++      "quote": "TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)"
+     }
+   ]
+ }
+diff --git a/docs/reports/red-evidence/MF-125/c1-red.txt b/docs/reports/red-evidence/MF-125/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..46f0245f2b514d831c1de022b49bd7ce01ee08a3
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/c1-red.txt
+@@ -0,0 +1,38 @@
++task-520 (MF-125) C1 red proof. Lane mcreport520, session 1.
++Method (the plan section 8 C1 red form, with the stub method of task-485 adapted to data): only the five C1 test files and the card staged; the pre-commit related
++run refuses the commit. During the attempt the C1 code (report-schema.mjs view resolver, read-stored.ts, project.ts, report-page.ts) and the regenerated src SQL ledger
++stayed in the working tree, and every C1 data and generated file (binding-sources.json, report-page.json, the declaration and its seed, the register,
++Spec 136, the rule map, the policy ledger, the system map, the schema reference docs, the landing sample and the report-page and report surface fixtures; 122
++files) was held at its HEAD text (git show HEAD:<path>) after a tar copy of the real files (sha256 ee36256501e6dd665d3af07860cff1da0cdcbadaae8d7f348189e6c057a6d9c7); the new contract file
++bylaw-results-contract.json stayed (project.ts imports it). After the attempt the real files were restored from the tar; a second tar of them is
++byte-identical (cmp). npm run typecheck passed in that state.
++HEAD: ced3eeaa9fbc359b4213283e42824dcc856ca63b
++Attempt started: 2026-12-11T02:38:49Z; refused, hook exit 1.
++Staged:
++ ...-apply-list-in-the-size-sheet-Options-1-to-4.md |   4 +-
++ src/tests/customer-report-read.logic.test.ts       |   3 +
++ src/tests/report-schema.logic.test.ts              |  10 +-
++ src/tests/surfaces/report-binding.logic.test.ts    |   6 +-
++ .../report-bylaw-results-source.logic.test.ts      | 154 +++++++++++++++++++++
++ src/tests/surfaces/report-page.logic.test.ts       |  26 ++--
++ 6 files changed, 187 insertions(+), 16 deletions(-)
++Result line and failing tests (from the hook's related run):
++ Test Files  5 failed (5)
++      Tests  15 failed | 254 passed (269)
++ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > reads the lot by its varchar id, then the stamp, the input stamp and the record by the integer id (parameterised, static text)
++ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
++ FAIL  src/tests/surfaces/report-binding.logic.test.ts > FE-18 / Rule 20: the closed binding set (binding-sources.json) > names exactly the eleven sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours, neighbourhoods, bylaw_results (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64, FE-68)
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > is in the closed set: register FE-68, resolver contract_id, the contract file
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 passes on the committed tree and refuses a field member the contract does not hold (RED planted)
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 both ways (RED planted): a target that is no pair of its view, a target in the wrong view, a column its view lacks
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > the views are read from the newest migration that creates them (329): every contract column, the side yard pair and the two roof rows
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > Sides on Options 1 and 2 binds principal.side_setback_m with len_ft_m_paren, read by the class detached_house
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > the join by class: 0.9 m of detached_house reads 3.0 ft (0.90 m); a row of another class or of the option view gives the dash (RED wrong class)
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the by-law results read: a failure is caught and gives zero rows on both readers (FE-54) > the admin preview (readStoredPage): a throwing by-law read still serves the page, Sides has no value; with rows Sides is sent
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1) > (b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly three wait, and none names task-495
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) the face table holds: Option 2 binds the fitted fields, Option 1 the pitched fitted fields; each face opens with its own label
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) no Option 1 or Option 2 face value waits; both Sides bind the by-law side yard with no task tag
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Storeys on storeys_fit, Option 1 Footprint on footprint_fit_m2, Option 1 Width and Option 2 Width on the by-law buildable_width_m are refused
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same
++Tests that stayed green in that state (vacuous on HEAD data, by design): the dash cases of the lock (no row gives no value), bylawResultsOrNone, readBylawResults on its own transaction, the customer read with and without bylaws: true (they test the read code, which was present).
++The customer-report-read T4 call-order pin failed because the read code was present (14 calls, not 9); it is re-pinned in the green commit.
+diff --git a/docs/reports/red-evidence/MF-125/c1b-computed-red.txt b/docs/reports/red-evidence/MF-125/c1b-computed-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0eeac7252d7661bc28c9b8deabb352d59633f1ac
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/c1b-computed-red.txt
+@@ -0,0 +1,10 @@
++task-520 (MF-125) C1 red proof, part 2: the computed first-open page (grounder Sonnet-Files-G520 ask 2). Lane mcreport520, session 2.
++Method: git commit --only with the card and src/tests/customer-report-compute.logic.test.ts (the new C2b test and the by-law line of its fake pool); the rest
++of the C1 work stayed staged in the real index and in the working tree; src/lib/parcels/report-compute.ts was at its HEAD text (no by-law read) during the
++attempt. The pre-commit related run refused the commit. A first attempt is discarded: its fake matched the view name, which the compute batch statement
++also reads, so five unrelated tests failed (computeLot read an empty batch); the matcher was narrowed to the by-law read's own text and the attempt redone.
++HEAD: ced3eeaa9fbc359b4213283e42824dcc856ca63b
++Attempt started: 2026-12-11T02:48:03Z; refused, hook exit 1.
++      Tests  1 failed | 27 passed (28)
++ FAIL  src/tests/customer-report-compute.logic.test.ts > C2b task-520 (MF-125): the computed path carries Sides from the by-law results, equal to the stored read > a planted side yard of 0.9 m for detached_house: the computed page sends 3.0 ft (0.90 m) on o1 and o2 where shown, and W over the same record sends the same
++AssertionError: o1: expected undefined to be '3.0 ft (0.90 m)' // Object.is equality
+diff --git a/docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt b/docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..200b2169c89321684a0a2ead40aa1772773a04b7
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/c1d-prepare-teststack.txt
+@@ -0,0 +1,43 @@
++task-520 (MF-125) plan C1 (d) PREPARE parse-run of BYLAW_RESULTS_SQL, run by the orchestrator on the test stack (read-only transaction, rolled back; rc 0); the host line shows the stack's own inner address 192.168.107.4:5432, reached only through the test-stack runner that refuses any target but 127.0.0.1:55322; copied unchanged below from the lane folder file PREPARE-C1d-teststack.out (statement: PREPARE-C1d.sql).
++run at 2026-12-11T02:44:24.171Z | statements: 5 | file: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport520/PREPARE-C1d.sql
++
++> SELECT inet_server_addr() AS host, inet_server_port() AS port, current_database()
++{"host":"192.168.107.4","port":5432,"current_database":"postgres"}
++
++> SELECT obj_description('bylaw_resolution_results'::regclass) AS class_view_comment, obj_description('bylaw_resolution_option_results'::regclass) AS option_view_
++{"class_view_comment":"Spec 134 resolve_bylaws: the 58 base (structure, target) pairs decoded, one row per lot x class x pair, in layer2-scope.json order (329: one principal target, suite_interior_share_pct after side_setback_street_m, MB-27 increment 6)(B) through-lot floor, joins after rear_setback_m, and side_setback_street_floor_m, the 150.7.60.20(6)(C) corner floor, after side_setback_m; MB-27 increment 5 P2 a / P1 b). A class other than the representative reads its own stored override where one exists. 72-wide rows only.","option_view_comment":"Spec 134 resolve_bylaws (M-465, M-400; 297, 304, 315, 321, 329): the design-option slots decoded, one row per lot x listed class x option slot (detached_house, detached_houseplex, house_with_secondary_suite): the roof form (flat_or_shallow_roof | pitched) for height_m, main_wall_height_m and upper_storey_setback_m with the threshold pitched_roof_slope_min (option NULL), and the garden suite height (suite_low | suite_tall) for the garden_suite gfa_m2, height_m, rear_setback_m and separation_m (315, MB-27 increment 5 item 1). A class other than the first listed reads its own stored override at a slot where one exists, else the shared representative cell. shared_with_base: the slot holds the closed code shared and reads its base pair. Listed classes only (RC-1, DL-7 a)."}
++
++> PREPARE task520_bylaw_results(integer, text[], text[], text[]) AS ...
++(ok: PREPARE)
++
++> EXPLAIN EXECUTE task520_bylaw_results(0, ARRAY['detached_house'], ARRAY['principal.side_setback_m'], ARRAY[]::text[])
++{"QUERY PLAN":"Append  (cost=0.73..35.37 rows=2 width=255)"}
++{"QUERY PLAN":"  ->  Nested Loop Left Join  (cost=0.73..18.07 rows=1 width=255)"}
++{"QUERY PLAN":"        ->  Nested Loop  (cost=0.42..9.62 rows=1 width=937)"}
++{"QUERY PLAN":"              ->  Nested Loop  (cost=0.42..9.54 rows=1 width=1234)"}
++{"QUERY PLAN":"                    ->  Index Scan using bylaw_resolution_lots_pkey on bylaw_resolution_lots l  (cost=0.42..8.45 rows=1 width=1166)"}
++{"QUERY PLAN":"                          Index Cond: (parcel_id = 0)"}
++{"QUERY PLAN":"                          Filter: (cardinality(codes) = 73)"}
++{"QUERY PLAN":"                    ->  Values Scan on \"*VALUES*\"  (cost=0.00..1.09 rows=1 width=68)"}
++{"QUERY PLAN":"                          Filter: (((column2 || '.'::text) || column3) = ANY ('{principal.side_setback_m}'::text[]))"}
++{"QUERY PLAN":"              ->  Values Scan on \"*VALUES*_1\"  (cost=0.00..0.07 rows=1 width=32)"}
++{"QUERY PLAN":"                    Filter: (column1 = ANY ('{detached_house}'::text[]))"}
++{"QUERY PLAN":"        ->  Index Scan using bylaw_resolution_texts_pkey on bylaw_resolution_texts tf  (cost=0.31..8.33 rows=1 width=37)"}
++{"QUERY PLAN":"              Index Cond: (text_key = CASE WHEN (((l.class_results -> \"*VALUES*_1\".column1) -> ((\"*VALUES*\".column1 - 1))::text) IS NULL) THEN (l.evidence_ref_ids)[\"*VALUES*\".column1] ELSE ((((l.class_results -> \"*VALUES*_1\".column1) -> ((\"*VALUES*\".column1 - 1))::text) ->> 5))::integer END)"}
++{"QUERY PLAN":"  ->  Nested Loop Left Join  (cost=0.75..17.28 rows=1 width=255)"}
++{"QUERY PLAN":"        ->  Nested Loop  (cost=0.42..8.77 rows=1 width=973)"}
++{"QUERY PLAN":"              ->  Nested Loop  (cost=0.42..8.72 rows=1 width=1270)"}
++{"QUERY PLAN":"                    ->  Index Scan using bylaw_resolution_lots_pkey on bylaw_resolution_lots l_1  (cost=0.42..8.45 rows=1 width=1166)"}
++{"QUERY PLAN":"                          Index Cond: (parcel_id = 0)"}
++{"QUERY PLAN":"                          Filter: (cardinality(codes) = 73)"}
++{"QUERY PLAN":"                    ->  Values Scan on \"*VALUES*_2\"  (cost=0.00..0.26 rows=1 width=104)"}
++{"QUERY PLAN":"                          Filter: ((column4 IS NOT NULL) AND (((column2 || '.'::text) || column3) = ANY ('{}'::text[])))"}
++{"QUERY PLAN":"              ->  Values Scan on \"*VALUES*_3\"  (cost=0.00..0.04 rows=1 width=32)"}
++{"QUERY PLAN":"                    Filter: (column1 = ANY ('{detached_house}'::text[]))"}
++{"QUERY PLAN":"        ->  Index Scan using bylaw_resolution_texts_pkey on bylaw_resolution_texts tf_1  (cost=0.33..8.35 rows=1 width=37)"}
++{"QUERY PLAN":"              Index Cond: (text_key = CASE WHEN (((l_1.class_results -> \"*VALUES*_3\".column1) -> ((\"*VALUES*_2\".column1 - 1))::text) IS NOT NULL) THEN ((((l_1.class_results -> \"*VALUES*_3\".column1) -> ((\"*VALUES*_2\".column1 - 1))::text) ->> 5))::integer WHEN ((((l_1.class_results -> \"*VALUES*_3\".column1) -> ((\"*VALUES*_2\".column1 - 1))::text) IS NULL) AND ((l_1.codes)[\"*VALUES*_2\".column1] = 5)) THEN (l_1.evidence_ref_ids)[\"*VALUES*_2\".column5] ELSE (l_1.evidence_ref_ids)[\"*VALUES*_2\".column1] END)"}
++
++> DEALLOCATE task520_bylaw_results
++(ok: DEALLOCATE)
++
++result: all statements parsed and planned; transaction read only, rolled back
+diff --git a/docs/reports/red-evidence/MF-125/c2-red.txt b/docs/reports/red-evidence/MF-125/c2-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2974d8553652d540bdbfcd03b4c1b508542122dc
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/c2-red.txt
+@@ -0,0 +1,42 @@
++task-520 (MF-125) C2 red proof. Lane mcreport520, session 2.
++Method (the C1 form with the task-485 stub method): only the C2 test files and the card staged; the pre-commit related run refuses the commit. During the
++attempt every C2 data and generated file (the contract, the page table, the page texts and presentation, the declaration and its seed, the schema reference
++docs, the landing sample, the capture script and the report-page and report surface fixtures; 119 files) was held at its C1-tip text (git show HEAD:<path>),
++and the two value functions of format.ts (bylawValueText, slopeParts) were signature-only stubs; the renderers, core.ts and project.ts stayed. A tar of
++the real files (sha256 3b2f28cef142248c817ca1cd478e8d5a80cd5942751baf45b727938a597631a7) was restored after the attempt; a second tar is byte-identical (cmp). npm run typecheck passed.
++HEAD: a3657afc314e36c257d4de72e489dcf83022a4fc
++Attempt started: 2026-12-11T03:04:29Z; refused, hook exit 1.
++Staged:
++ ...-apply-list-in-the-size-sheet-Options-1-to-4.md |   4 +-
++ mobile/__tests__/reportPage.behaviour.test.tsx     |  47 +++++++-
++ src/tests/admin-report-preview-live.logic.test.ts  |   4 +-
++ src/tests/customer-report-compute.logic.test.ts    |  20 ++++
++ src/tests/format.logic.test.ts                     |  26 ++++-
++ src/tests/mctest/sweep.logic.test.ts               |  13 +++
++ .../property/report-bylaw-value.property.test.ts   |  34 ++++++
++ src/tests/report-schema.logic.test.ts              |   6 +-
++ src/tests/surfaces/report-favourite.logic.test.ts  |   4 +-
++ src/tests/surfaces/report-page.logic.test.ts       | 120 ++++++++++++++++++++-
++ src/tests/surfaces/report-page.ui.test.tsx         |  40 +++++++
++ 11 files changed, 305 insertions(+), 13 deletions(-)
++      Tests  14 failed | 300 passed (314)
++ FAIL  src/tests/surfaces/report-page.logic.test.ts [ src/tests/surfaces/report-page.logic.test.ts ]
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > F: the FE-05 server formatter (outside the no-maths directories) > the page rules, the text rules, reason_text and data_date are exactly the rules the page table binds; the flagged rules stay pending
++ FAIL  src/tests/customer-report-compute.logic.test.ts > C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read > planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page
++ FAIL  src/tests/format.logic.test.ts > bylawValueText (task-520) > a number in its unit: a length and an area in both units, a percent, a whole count; the forms each, times lot area and slope
++ FAIL  src/tests/format.logic.test.ts > bylawValueText (task-520) > the words: No limit (unlimited, unregulated), Does not apply, Not yet evaluated; no number, a count not whole or a negative gives null
++ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
++ FAIL  src/tests/mctest/sweep.logic.test.ts > shown fields (the served report page) > a by-law row with a blank clause builds no clause part and passes; a planted blank clause part is flagged
++ FAIL  src/tests/property/report-bylaw-value.property.test.ts > task-520 the slope text (property) > round trip: rise / run for whole rise and run 1..12 reads back the ratio to two decimals, with the smallest such run
++ FAIL  src/tests/property/report-bylaw-value.property.test.ts > task-520 the slope text (property) > total: every finite non-negative ratio gives a slope text
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > mobile: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > web: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > admin: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-497 the two faces (T7) > pdf: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-520 the By-laws that apply list (AC #6 and #7) > the chip row and the row shape, at every width: sticky, overflow-x auto, 44 px chips that do not shrink; label with the clause under it, value right; no md: class
++ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-520 the By-laws that apply list (AC #6 and #7) > All is pressed on open; a tap on Setbacks presses it alone, shows only its group and changes no count; All shows every group again
++Notes: report-page.logic.test.ts failed at collection (the C1 contract has no categories: TypeError reading map), so every test of that file is red in that state.
++The report-page.ui.test.tsx T7 faces test failed because Sides became a value in C1 and its pin was not moved then (the C1 related run did not reach it and
++the C1 station stopped at the phone tests); it is re-pinned in the C2 green commit. report-favourite.logic.test.ts stayed green (its heart-only count holds
++before and after, plan section 7 (6)). mobile/__tests__/reportPage.behaviour.test.tsx was staged but the related run does not run the phone tests: its red is
++NOT proven by the hook; the station runs it green.
+diff --git a/docs/reports/red-evidence/MF-125/r1-red.txt b/docs/reports/red-evidence/MF-125/r1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebfc548c8cbac6e9fa31af2ef47eb528186eecbe
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-125/r1-red.txt
+@@ -0,0 +1,23 @@
++task-520 (MF-125) round 1 fix red proof. Lane mcreport520, session 4.
++Method: only the five changed test files and the card staged; the pre-commit related run refused the commit. During the attempt the roof-form line of
++bylawContractProblems (scripts/analysis/report-schema.mjs) was switched off in the working tree (if (false && ...)), restored after from a copy (cmp equal);
++page-text.json still read Roof slope above the second storey and the landing sample carried no bylaws rows (both changed in the green commit).
++HEAD: f588072067e2961b59b63ead792bf0b6afc5631e
++Attempt started: 2026-12-11T04:04:59Z; refused, hook exit 1.
++Staged:
++ ...ws-that-apply-list-in-the-size-sheet-Options-1-to-4.md |  4 +++-
++ src/tests/admin-report-preview-live.logic.test.ts         |  5 ++++-
++ src/tests/report-schema.logic.test.ts                     |  2 +-
++ .../surfaces/report-bylaw-results-source.logic.test.ts    | 15 +++++++++++++++
++ src/tests/surfaces/report-page.logic.test.ts              |  3 +--
++ src/tests/surfaces/web-landing.logic.test.ts              |  7 +++++++
++ 6 files changed, 31 insertions(+), 5 deletions(-)
++      Tests  6 failed | 335 passed (341)
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (a) every digit text is explained by an entry, every entry matches exactly its count, and every key of `page` is scanned
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (b) a page-text copy with "5 m" added to row.unit_size_basis fails, naming that key; a stale entry fails too
++ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)
++ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 (RED planted): an option-view target with no row for a roof form a page option names is refused, naming the target and the roof
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-520 C2 the By-laws that apply list (AC #2 to #5) > (c) one word per state: a number in its unit, No limit, Does not apply, Not yet evaluated; a number row with no number, or a count not whole, is not sent
++ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > the By-laws that apply list is on Options 1 and 2 only, every part a text
++The B2 (c) list pin also failed on the entry's place in the list (moved before option.o1.number in the green commit). The values pin (out-code-review-p3#2) and the
++two title and helper fixes (p4#1, p4#2) are pins and wording, green before and after.
+diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
+index e60bfc173b8c53c279fc961301fa062d6a3e77bf..110e350be34e5a2bcaa5160b7267fe7912bf7c43 100644
+--- a/docs/specs/00-architecture/00_system_map.md
++++ b/docs/specs/00-architecture/00_system_map.md
+@@ -97,7 +97,7 @@
+ | 126 | `02-web-admin/126_maxbld_surface_standard.md` | MaxBLD Surface Standard (the surface descriptor as contract) | `scripts/violations/generate-spec-mirror.mjs`, `src/surfaces/_schema/surface.schema.json`, `src/surfaces/_schema/contract.schema.json`, `src/surfaces/_schema/job.schema.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/system-map.infra.test.ts`, `src/tests/golden-fingerprint.infra.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surface-registry.infra.test.ts`, `src/tests/logic-variable-groups.infra.test.ts`, `src/tests/parcel-cost-line-keys.logic.test.ts`, `src/tests/admin-lead-schemas.contract.test.ts`, `src/tests/surface-schema-drift.infra.test.ts`, `src/tests/contracts.infra.test.ts`, `src/tests/admin-placements-seed.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/parcels-lot-size-route.infra.test.ts`, `src/tests/surfaces/error-class-409.logic.test.ts`, `src/tests/surfaces/search-parity.golden.test.ts`, `src/tests/surfaces/search-web-binding.ui.test.tsx`, `src/tests/maxbld-web-pages.logic.test.ts`, `src/tests/host-policy.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/safe-redirect.logic.test.ts`, `src/tests/migration-322-plan-checkout.infra.test.ts`, `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-webhook.infra.test.ts`, `src/tests/db/mf47-checkout.db.test.ts` | DRAFT |
+ | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
+ | 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
+-| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts`, `src/tests/surfaces/report-bylaw-results-source.logic.test.ts` | DRAFT |
+ | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
+ | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/lib/stripe/client.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/admin/subscription-ops-schemas.ts` | `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-checkout-actions.infra.test.ts` | ACTIVE |
+ | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 115e9336f7fe70b6025c00bcbba29218b9ae8952..a05d475bb9f600e230ac8b6b004e334657626f04 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-68`. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-69`. Dated note 2026-12-11 (M-246, prior text kept; MF-125 · McFrontend queue · lane mcreport520, task-520 C1; RR-1068; Spec 135 rule 3 form): the line read "Next free id: FE-68" before this note; FE-68 (the bylaw_results source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-68) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-69. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -87,6 +87,7 @@
+ | FE-65 | The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, `coa_neighbours` (resolver contract_id; its file `scripts/surfaces/_schema/coa-neighbours-contract.json`: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (`src/lib/report-projection/neighbours.ts`) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506. | 126 §11a.1 closed binding set; 126 items 9, 12, 13 and the 2026-12-04 note (items 14 to 18); FE-18; FE-05 | D pass (one source, one contract file), P pass (no user key; counts are server counts), F pass (no read, no statement on this card), S pass (the contract_id resolver reused, as user_input and ad_slot), H pass (no page change; a bad contract is refused by the lock), E pass (no renderer moves) | Operator, verbatim (2026-12-01, RR-0667, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3418): "ASK 1 approved.  ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy ASK 3 Approved. DEFAULTS APPROVED" (ASK 1 as put, :3419: the new source coa_neighbours). | RULED 2026-12-04 (RR-0667 ASK 1), lock landed with the task-500 commit 3 (red evidence `docs/reports/red-evidence/MF-110/neighbours-source-lock-red.txt`). Lock: `src/tests/surfaces/report-neighbours-source.logic.test.ts` |
+ | FE-66 | The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, `neighbourhoods.name` of the row whose id (the serial key, migration 013:5) is `parcels.neighbourhood_id` (196:8; the City id `neighbourhoods.neighbourhood_id`, 013:6, is the wrong key), through one new source kind of the closed binding set, `neighbourhoods` (resolver migration_column with its own `table`: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and sends it as stored with the text rule (a City name with a trailing "(NN)" keeps it); a lot outside every neighbourhood polygon (parcels.neighbourhood_id null, 196:23), an empty or a whitespace name sends no value (the ruled dash), never a sample. The neighbourhoods source binds the text rule and the name column only. | 126 §11a.1 closed binding set; FE-18; FE-27; FE-64; FE-05 | D pass (one field, one source, one rule), P pass (a lot-level name, no user key), F pass (one subselect inside the existing statement; no new statement), S pass (the migration_column resolver reused with a table name, as FE-64), H pass (no name shows the dash), E pass (phone and web draw the same About this lot row) | Operator, verbatim (2026-12-07, RR-0866, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4597): "We have a nieghborhood table - every lot has an neighborhood id. For me this is the only gap."; (2026-12-07, RR-0867, :4599): "1. Approved - for the new task F - ensure it has a lane assigned, dpenedancies and our leanrings above ... 3. scope - yes" (card F, task-518, the binding-sources.json sign-off in the RR-0664 form). | RULED 2026-12-07 (RR-0866, RR-0867 item 1), lock landed with the task-518 commit 1a (red evidence `docs/reports/red-evidence/MF-121/neighbourhood-source-lock-red.txt`). Lock: `src/tests/surfaces/report-neighbourhood-source.logic.test.ts` |
+ | FE-67 | The neighbours project cards of Options 1 to 4 (brief B15; draft v3) bind the coa_neighbours member `projects` with the format rule `neighbours_cards` (the contract `scripts/surfaces/_schema/coa-neighbours-contract.json` gains both; each rule pairs with that source only, neighbours_answer with the member answer and neighbours_cards with the member projects). The page table part is field-only (field `nbr_projects`, `projects: true`, `region` the strip-name content key); the producer never sends a value for its key: it sends the cards under the response key `projects` (`{ <option>: { region, cards } }`), checked by `validProjects` in `src/lib/surfaces/report/core.ts` in the validDrawing form (closed keys, the address and the decision content key required, every leaf a non-empty string; an invalid card is dropped whole, so no cost or link can travel). buildPage builds the strip name and every card's parts under brief B15.n; the page flag `nbr_cards_<o>` is true only when the answer is read and the validated list sent holds a card, so no card gives no strip, no Most recent and no Swipe (FE-41). Each variance line is labelled by the item's own decision ("<what> allowed" or "<what> asked") and formatted by the server in both units. | 126 item 9 and its dated note 2026-12-08 (item 19); FE-65; FE-41; FE-42; FE-34; FE-05 | D pass (one member, one rule, one response key), P pass (no user key; the cards are the read's own rows), F pass (no new statement; the existing neighbours read), S pass (the validDrawing form and the existing renderer pieces reused), H pass (no card, no strip; Not yet available keeps the sentence alone), E pass (phone and web draw the same strip from the same parts) | Operator, verbatim (2026-12-07, RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): "2. Approved new task s - add the McLane and rpiority and all above 3. scope - yes."; (2026-12-01, RR-0667, :3418): "ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy" (card S, task-519). | RULED 2026-12-07 (RR-0867 item 2), lock landed with the task-519 C1 commit (red evidence `docs/reports/red-evidence/MF-122/projects-part-lock-red.txt`). Lock: `src/tests/surfaces/report-projects-part.logic.test.ts` |
++| FE-68 | Sides on the Option 1 and 2 From above faces (brief B9.16) and the By-laws that apply list of their size sheets (brief B9.22; draft v4 candidate 5 :1105, :1176, :1821 and :1856) bind through one new source kind of the closed binding set, `bylaw_results` (resolver contract_id; its file `scripts/surfaces/_schema/bylaw-results-contract.json`: a member must be one of its targets, `"<structure>.<target>"`, each read from the one view the contract names for it, the class view `bylaw_resolution_results` or the option view `bylaw_resolution_option_results` with the option section's roof form; RS-1 reads the newest migration that creates each view, migrations/329 today, and fails a target that is no pair of its view and a contract column its view lacks). The page reads the lot's rows at page request by `parcels.id` and the option's class (the scenario before "/"), in one static statement in both readers (the admin preview on its own Queryable; the customer read on its own client under the existing neighbours statement time limit, only when it asks with `bylaws: true`; the Tracked Lots list reads none); a thrown or timed-out read is logged and gives zero rows. Sides binds the target `principal.side_setback_m` with the length rule `len_ft_m_paren`; no row, a gated lot or a row with no number sends no value (the null dash). The list is one field-only part per option (`bylaws: true`, the FE-67 form): the producer sends its rows under the response key `bylaws` (`{ <option>: [ { cat, label, clause, value } ] }`, closed keys, checked by a validator in `src/lib/surfaces/report/core.ts`; an invalid row is dropped whole), every value word written by the server (FE-05); buildPage builds the heading "By-laws that apply (N)", the chips All and the five closed categories (Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, data in the contract) and the group headings, each count the length of the surviving rows (brief B9.22.n); the chip choice is device state (FE-45); an empty or absent list gives no part (FE-41). | 126 5.0 and 11a.1; FE-18; FE-65; FE-67; FE-41; FE-42; FE-54; FE-45; FE-05 | D pass (one source, one contract file, one response key), P pass (no user key; the lot's stored by-law rows), F pass (one static statement, bounded by the contract targets and the existing time limit), S pass (the contract_id resolver and the FE-67 part form reused), H pass (no rows or a failed read: no list and the dash on Sides; the page still serves), E pass (phone and web draw the same parts) | Operator, verbatim (2026-12-10, RR-1068, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5712): "TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)"; (2026-12-07, RR-0871, :4607): "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." (card B, task-520). | RULED 2026-12-10 (RR-1068), lock landed with the task-520 C1 commit (red evidence `docs/reports/red-evidence/MF-125/c1-red.txt`). Lock: `src/tests/surfaces/report-bylaw-results-source.logic.test.ts` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 3761d2ffd6810667933f36390499981942150e29..7543848f224f1ff47e189300a4e09a19eb26b286 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 67 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 68 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 67**: 67 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 68**: 68 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -232,6 +232,9 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.67** The neighbours project cards of Options 1 to 4 (brief B15; draft v3) bind the coa_neighbours member projects with the format rule neighbours_cards (the contract scripts/surfaces/_schema/coa-neighbours-contract.json gains both; each rule pairs with that source only, neighbours_answer with the member answer and neighbours_cards with the member projects). The page table part is field-only (field nbr_projects, projects: true, region the strip-name content key); the producer never sends a value for its key: it sends the cards under the response key projects ({ <option>: { region, cards } }), checked by validProjects in src/lib/surfaces/report/core.ts in the validDrawing form (closed keys, the address and the decision content key required, every leaf a non-empty string; an invalid card is dropped whole, so no cost or link can travel). buildPage builds the strip name and every card's parts under brief B15.n; the page flag nbr_cards_<o> is true only when the answer is read and the validated list sent holds a card, so no card gives no strip, no Most recent and no Swipe (FE-41). Each variance line is labelled by the item's own decision ("<what> allowed" or "<what> asked") and formatted by the server in both units.
+   Status: RULED 2026-12-07 · Enforced by: src/tests/surfaces/report-projects-part.logic.test.ts
+ 
++- **fe.68** Sides on the Option 1 and 2 From above faces (brief B9.16) and the By-laws that apply list of their size sheets (brief B9.22; draft v4 candidate 5 :1105, :1176, :1821 and :1856) bind through one new source kind of the closed binding set, bylaw_results (resolver contract_id; its file scripts/surfaces/_schema/bylaw-results-contract.json: a member must be one of its targets, "<structure>.<target>", each read from the one view the contract names for it, the class view bylaw_resolution_results or the option view bylaw_resolution_option_results with the option section's roof form; RS-1 reads the newest migration that creates each view, migrations/329 today, and fails a target that is no pair of its view and a contract column its view lacks). The page reads the lot's rows at page request by parcels.id and the option's class (the scenario before "/"), in one static statement in both readers (the admin preview on its own Queryable; the customer read on its own client under the existing neighbours statement time limit, only when it asks with bylaws: true; the Tracked Lots list reads none); a thrown or timed-out read is logged and gives zero rows. Sides binds the target principal.side_setback_m with the length rule len_ft_m_paren; no row, a gated lot or a row with no number sends no value (the null dash). The list is one field-only part per option (bylaws: true, the FE-67 form): the producer sends its rows under the response key bylaws ({ <option>: [ { cat, label, clause, value } ] }, closed keys, checked by a validator in src/lib/surfaces/report/core.ts; an invalid row is dropped whole), every value word written by the server (FE-05); buildPage builds the heading "By-laws that apply (N)", the chips All and the five closed categories (Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, data in the contract) and the group headings, each count the length of the surviving rows (brief B9.22.n); the chip choice is device state (FE-45); an empty or absent list gives no part (FE-41).
++  Status: RULED 2026-12-10 · Enforced by: src/tests/surfaces/report-bylaw-results-source.logic.test.ts
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index a1f69c5118010f1eb9eb268a8869c0f4fffe3711..d5a615cf86653197aef38ca87a57e68230b565a1 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -194,15 +194,17 @@ describe('MF-48 lifecycle states and the action table', () => {
+   it('each REPORT action calls its callback with exactly its arguments; an unknown panel and an unknown action throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     // task-521 (MF-126, dated 2026-12-08): + open_options and close_options (buttons g and h).
+-    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn() }; // task-485: + picture_failed (the Image's failed load)
++    const a: jest.Mocked<ReportActions> = { toggle_panel: jest.fn(), toggle_how: jest.fn(), open_sheet: jest.fn(), close_sheet: jest.fn(), close_detail: jest.fn(), open_options: jest.fn(), close_options: jest.fn(), retry: jest.fn(), back: jest.fn(), picture_failed: jest.fn(), select_chip: jest.fn() }; // task-485: + picture_failed (the Image's failed load); task-520: + select_chip
+     const data = { contract: {}, derived: {} };
+     const btn = (onPress: Json, id: string): SurfaceTree => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
+     const tree: SurfaceTree = { component: 'View', props: {}, children: [
+       btn({ action: 'toggle_panel', option: 'o2', panel: 'cost' }, 'a'), btn({ action: 'toggle_how', option: 'o3' }, 'b'), btn({ action: 'open_sheet' }, 'c'), btn({ action: 'close_sheet' }, 'd'), btn({ action: 'retry' }, 'e'), btn({ action: 'back' }, 'f'),
+-      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'),
++      btn({ action: 'open_options' }, 'g'), btn({ action: 'close_options' }, 'h'), btn({ action: 'select_chip', option: 'o1', category: 'setbacks' }, 'i'),
+     ] };
+     render(<SurfaceRenderer tree={tree} content={{}} data={data} actions={a} />);
+-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) fireEvent.press(screen.getByTestId(id));
++    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) fireEvent.press(screen.getByTestId(id));
++    // task-520 (MF-125 C2, dated 2026-12-11): + select_chip (button i), the By-laws that apply chip, with its option and category.
++    expect(a.select_chip.mock.calls).toEqual([['o1', 'setbacks']]);
+     expect([a.toggle_panel.mock.calls, a.toggle_how.mock.calls, a.open_sheet.mock.calls, a.close_sheet.mock.calls, a.retry.mock.calls, a.back.mock.calls, a.open_options.mock.calls, a.close_options.mock.calls]).toEqual([[['o2', 'cost']], [['o3']], [[]], [[]], [[]], [[]], [[]], [[]]]);
+     screen.unmount();
+     const r = (t: SurfaceTree) => () => render(<SurfaceRenderer tree={t} content={{}} data={data} actions={a} />);
+@@ -838,3 +840,44 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
+     expect(ReportPageViewSchema.parse({ ...view('page_v21'), images: { o1: IMG, o3: desk } }).images).toEqual({ o1: IMG });
+   });
+ });
++
++// task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821; Spec 90 section 9, 44 px; FE-45 device state, Spec 99 nothing stored): the By-laws that apply list on
++// the phone, in the size sheet: the chips in a horizontal ScrollView (the task-519 strip form), each a Button at least 44 px high; All selected on open; a chip
++// choice shows only its group and changes no count; closing See details clears it.
++describe('task-520 the By-laws that apply list on the phone (AC #6 and #7)', () => {
++  const flat = (n: PropsNode | null): PropsNode[] => (n === null ? [] : [n, ...n.children.flatMap((c) => ('component' in (c as object) ? flat(c as PropsNode) : []))]);
++  const nodesOf = (ui: Json): PropsNode[] => { const p = reportProps(view('page_v21'), ui as never); return [...flat(p.page), ...flat(p.detail)]; };
++  const open = { ...REPORT_UI_CLOSED, panel: { o1: 'size' } };
++  it('REPORT_UI: chip starts empty (All); selectChip sets and clears a category; closeDetail resets it', () => {
++    expect(REPORT_UI_CLOSED.chip).toEqual({});
++    const u = REPORT_UI.selectChip(REPORT_UI_CLOSED, 'o1', 'setbacks');
++    expect(u.chip).toEqual({ o1: 'setbacks' });
++    expect(REPORT_UI.selectChip(u, 'o1', 'all').chip).toEqual({});
++    expect(REPORT_UI.closeDetail(u).chip).toEqual({});
++  });
++  it('the chips sit in a horizontal ScrollView, each a 44 px Button with select_chip; All selected on open; each row its label with the clause under it and the value right', () => {
++    const ns = nodesOf(open);
++    const strip = ns.find((n) => n.props.testID === 'report-o1-bylaws-chips') as PropsNode;
++    expect([strip.component, strip.props.horizontal]).toEqual(['ScrollView', true]);
++    const chips = ns.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-chip-'));
++    expect(chips.map((c) => c.props.testID)).toEqual(['all', 'size', 'setbacks', 'coverage', 'units', 'overlays'].map((c) => `report-o1-bylaws-chip-${c}`));
++    for (const c of chips) expect(String(c.props.className)).toContain('min-h-[44px]');
++    expect(chips.map((c) => (c.props.accessibilityState as Json).selected)).toEqual([true, false, false, false, false, false]);
++    expect(chips[2]?.props.onPress).toEqual({ action: 'select_chip', option: 'o1', category: 'setbacks' });
++    const groups = ns.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-group-'));
++    expect(groups).toHaveLength(5);
++    const row = ns.find((n) => String(n.props.key ?? '').startsWith('o1-bylaws-row-') && n.component === 'View' && String(n.props.className).includes('flex-row')) as PropsNode;
++    const [k, v] = row.children as PropsNode[];
++    expect([k?.component, (k?.children as PropsNode[]).length >= 1, String(v?.props.className)]).toEqual(['View', true, expect.stringContaining('text-right')]);
++  });
++  it('a chip choice shows only its group, selected; the counts do not change', () => {
++    // the count parts the chips show (their part refs), not the chip styles, which follow the selection
++    const text = (ns: PropsNode[]): string => JSON.stringify(ns.flatMap((n) => n.children.filter((c) => 'part' in (c as object) && String((c as { part: string }).part).includes('.bylaws.chip_n.'))));
++    const all = nodesOf(open);
++    const one = nodesOf({ ...open, chip: { o1: 'setbacks' } });
++    expect(one.filter((n) => String(n.props.testID ?? '').startsWith('report-o1-bylaws-group-')).map((n) => n.props.testID)).toEqual(['report-o1-bylaws-group-setbacks']);
++    expect((one.find((n) => n.props.testID === 'report-o1-bylaws-chip-setbacks')?.props.accessibilityState as Json).selected).toBe(true);
++    expect(text(all)).toContain('bylaws.chip_n.all');
++    expect(text(one)).toBe(text(all));
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index d716f8da00531ccd5111659e8833e2ba4ee88b8d..f08a09358d9ef15f4bbe391824d468b3bd3ca358 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -48,7 +48,8 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
+ export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
+ export type PanelName = 'size' | 'cost';
+ /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
+-export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
++// task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
++export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string> };
+ export type LifecycleState = 'loading' | 'miss' | 'error';
+ /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
+ export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
+@@ -61,7 +62,7 @@ export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' |
+ export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
+ export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
+ 
+-export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
++export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {} };
+ /** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
+ export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
+ const EXPANDED = 'expanded';
+@@ -279,6 +280,52 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
+   }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
+ }
+ 
++/** task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; Spec 90 section 9, 44 px targets; FE-45): the By-laws that apply list of one size sheet,
++ *  from the parts the server built (bylaws.*), in their order: the heading, the chips in a horizontal ScrollView (the task-519 strip form), each a Button at
++ *  least 44 px high whose press selects its category (select_chip; All on open, accessibilityState selected), then each group shown for the chosen chip (All
++ *  shows every group) with its heading and count and its rows: the label with the clause under it (small) and the value to the right. The binding counts and
++ *  sorts nothing; a group the chip hides is marked, not drawn. No heading part, no list. */
++const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
++function bylawList(s: PageSection, P: ReturnType<typeof picker>, chosen: string | undefined): PropsNode[] {
++  const hi = P.one('bylaws.heading');
++  if (hi === undefined) return [];
++  const id = s.id;
++  const cur = chosen ?? 'all';
++  const chips = ['all', ...BYLAW_CATS].flatMap((cat) => (P.has(`bylaws.chip.${cat}`) ? [node('Button', {
++    key: `${id}-bylaws-chip-${cat}`, testID: `report-${id}-bylaws-chip-${cat}`, className: cat === cur ? `${L.chip} ${L.chipOn}` : L.chip, accessibilityRole: 'button',
++    accessibilityState: { selected: cat === cur }, onPress: { action: 'select_chip', option: id, category: cat },
++  }, [...P.text(`bylaws.chip.${cat}`, `${id}-bylaws-chip-${cat}-label`, cat === cur ? L.chipTextOn : L.chipText), ...P.text(`bylaws.chip_n.${cat}`, `${id}-bylaws-chip-${cat}-n`, L.chipCount)])] : []));
++  const groups = BYLAW_CATS.flatMap((cat) => {
++    const rowIdx = s.parts.flatMap((p, i) => (p.role.startsWith(`bylaws.row.${cat}.`) ? [i] : []));
++    if (cur !== 'all' && cur !== cat) {
++      P.mark(`bylaws.group.${cat}`); P.mark(`bylaws.group_n.${cat}`);
++      rowIdx.forEach((i) => P.used.add(i));
++      return [];
++    }
++    const briefs = [...new Set(rowIdx.map((i) => String(s.parts[i]?.brief)))];
++    const row = (b: string): PropsNode => {
++      const of = (part: string): number | undefined => rowIdx.find((i) => String(s.parts[i]?.brief) === b && s.parts[i]?.role === `bylaws.row.${cat}.${part}`);
++      const [li, ci, vi] = [of('label'), of('clause'), of('value')];
++      for (const i of [li, ci, vi]) if (i !== undefined) P.used.add(i);
++      const t = (i: number | undefined, key: string, cls: string): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls }, [P.ref(i)])]);
++      return node('View', { key: `${id}-bylaws-row-${b}`, className: L.bylawRow }, [
++        node('View', { key: `${id}-bylaws-row-${b}-k`, className: L.bylawKey }, [...t(li, `${id}-bylaws-row-${b}-label`, L.rowLabel), ...t(ci, `${id}-bylaws-row-${b}-clause`, L.bylawClause)]),
++        ...t(vi, `${id}-bylaws-row-${b}-value`, L.bylawValue),
++      ]);
++    };
++    return [node('View', { key: `${id}-bylaws-group-${cat}`, testID: `report-${id}-bylaws-group-${cat}`, className: L.bylawGroup }, [
++      node('View', { key: `${id}-bylaws-group-${cat}-h`, className: L.bylawGroupHead }, [...P.text(`bylaws.group.${cat}`, `${id}-bylaws-group-${cat}-label`, L.bylawGroupLabel), ...P.text(`bylaws.group_n.${cat}`, `${id}-bylaws-group-${cat}-n`, L.chipCount)]),
++      ...briefs.map(row),
++    ])];
++  });
++  return [
++    ...P.text('bylaws.heading', `${id}-bylaws-h`, L.panelH5),
++    node('ScrollView', { key: `${id}-bylaws-chips`, testID: `report-${id}-bylaws-chips`, horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip },
++      [node('View', { key: `${id}-bylaws-chips-row`, className: L.chipRow }, chips)]),
++    ...groups,
++  ];
++}
++
+ /** MF-106: the heart Button of one option frame (none without the host's heart state, or while the list read failed). task-532 (MF-131; fe.63, B5 :1090-1111):
+  *  it sits at the right of the option's title row (prior: a row of its own above the picture, heartRow). */
+ function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+@@ -353,6 +400,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...notesList(s, P, id),
+     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
+     ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
++    ...bylawList(s, P, ui.chip?.[id]),
+     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
+     ...hide('size'),
+   ]));
+@@ -366,7 +414,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
+   if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
+   // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
+-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
++  // task-520 (MF-125): and every By-laws that apply part of a closed panel (the list is in the size sheet).
++  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes' || p.role.startsWith('bylaws.')) P.used.add(i); });
+   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
+   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
+ 
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index b99c5d2652f6bf8a8048a4da1a32600b88566278..916efcb9308659a19bb8b4753baa71d433ec6eb3 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -55,8 +55,15 @@ const DETAIL_SNAP: string[] = [...DETAIL.snap];
+ export const REPORT_UI = {
+   togglePanel: (u: ReportUi, option: string, panel: 'size' | 'cost'): ReportUi => ({ ...u, panel: { ...u.panel, [option]: u.panel[option] === panel ? null : panel } }),
+   toggleHow: (u: ReportUi, option: string): ReportUi => ({ ...u, how: { ...u.how, [option]: u.how[option] !== true } }),
+-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. */
+-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {} }),
++  /** task-520 (MF-125; FE-45 device state): a chip press shows its category's group; All (or the chip already chosen being All) clears the choice. */
++  selectChip: (u: ReportUi, option: string, category: string): ReportUi => {
++    const chip = { ...u.chip };
++    if (category === 'all') delete chip[option];
++    else chip[option] = category;
++    return { ...u, chip };
++  },
++  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
++  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
+ };
+ 
+ /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
+@@ -107,6 +114,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
+     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
+     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
++    select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
+     open_sheet: () => setSheetOpen(true),
+     close_sheet: () => setSheetOpen(false),
+     close_detail: () => setUi((u) => REPORT_UI.closeDetail(u)),
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index e775d70dd8097f769df7188c5a6f1ac533f00fe9..481b0808ac233f204f425f5a77a527b4adc1737f 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -75,6 +75,8 @@ export type SurfaceActions = {
+ export type ReportActions = {
+   toggle_panel: (option: string, panel: 'size' | 'cost') => void;
+   toggle_how: (option: string) => void;
++  /** task-520 (MF-125; FE-45): a By-laws that apply chip: the option and the category it shows (all for every group). */
++  select_chip: (option: string, category: string) => void;
+   open_sheet: () => void;
+   close_sheet: () => void;
+   /** MF-83 (FE-43): the See details sheet's close (swipe, backdrop, Android Back): every panel and How? closes. */
+@@ -187,6 +189,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
+     case 'toggle_how':
+       return () => act.toggle_how(String(a.option));
++    case 'select_chip':
++      return () => act.select_chip(String(a.option), String(a.category));
+     case 'open_sheet':
+       return () => act.open_sheet();
+     case 'close_sheet':
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index a96c82afebcdc1ebb46b5074de628846ac5e3be3..cf3e5f0bd30c5a47e0887a19c0cb3b887ba49b41 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -230,6 +230,21 @@ export const REPORT_PAGE_LAYOUT = {
+   swipeRow: 'flex-row items-center gap-[4px]',
+   chevronSize: '14',
+   strip: 'mx-[-2px]',
++  // task-520 (MF-125; draft v4 candidate 5 :127-132 .row and :437-440 .chip, outside the repo): the By-laws that apply chips (one sideways row, each at least
++  // 44 px high, Spec 90 section 9) and rows (the label with the clause under it, small, and the value to the right).
++  chipRow: 'flex-row items-center gap-[8px] py-[8px] pr-[16px]',
++  chip: 'min-h-[44px] flex-row items-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[14px]',
++  chipOn: 'bg-report-ink',
++  chipText: 'text-[14px] leading-[20px] font-semibold text-report-muted',
++  chipTextOn: 'text-[14px] leading-[20px] font-semibold text-report-card',
++  chipCount: 'text-[13px] leading-[18px] font-normal text-report-soft tabular-nums',
++  bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
++  bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
++  bylawGroupLabel: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  bylawRow: 'min-h-[52px] flex-row items-start gap-[12px] border-t border-report-line py-[14px]',
++  bylawKey: 'min-w-0 flex-1',
++  bylawClause: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  bylawValue: 'max-w-[55%] text-right text-[15px] leading-[22px] font-semibold text-report-ink',
+   stripRow: 'flex-row items-start gap-[10px] pr-[24px]',
+   card: 'w-[80vw] max-w-[280px] gap-[4px] rounded-[12px] border border-report-tile-border bg-report-card p-[12px]',
+   cardAddress: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca2b5a5c4b8dff2034e414d711ad31a48b97fc50
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-125-1.json
+@@ -0,0 +1,106 @@
++{
++ "$comment": "Pre-registration, task MF-125 (task-520, Sides and the By-laws that apply list in the size sheet, Options 1 and 2 since the split of 2026-12-10, RR-1072; lane mcreport520), prereg 1, round 273 (claimed in ~/Buildo-scratch/ids/round-273 by the orchestrator for this lane, 2026-12-10), committed in the MF-125 records commit before any surface path of task-520 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-125-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored by-law results views (bylaw_resolution_results, bylaw_resolution_option_results) through one new source kind bylaw_results (register row FE-68, which lands with its lock in C1 and is therefore not named here), binds Sides on the Option 1 and 2 faces and adds the By-laws that apply list to the Option 1 and 2 size sheets (PLAN-520-v3). Every CoA total is copied by script from prereg-MF-130-1.json (round 272, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-41, FE-42, FE-54, FE-64, FE-65, FE-67. FE-45 (device state) is OWED and is not named. FE-68 is taken by this card in C1.",
++ "schema": "coa-round-prereg-v1",
++ "round": 273,
++ "task": "MF-125",
++ "rules": [
++  "FE-05",
++  "FE-41",
++  "FE-42",
++  "FE-54",
++  "FE-64",
++  "FE-65",
++  "FE-67"
++ ],
++ "rulings": [
++  "RR-0871 (MD:4607, \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"): option A, Sides and the By-laws that apply list are this card",
++  "RR-1068 (MD:5712, \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"): the new by-law results source kind in the protected file is approved; the most recent mock edition is followed",
++  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the mock",
++  "RR-1072 (MD:5735): the split, Options 3 and 4 move to task-132",
++  "RR-0705 item 1 (MD:3635) and RR-0706 (MD:3639): one both-units rule for every length on the report",
++  "RR-0868 (MD:4601): the size-sheet rows the mock does not draw are kept and marked not a gap",
++  "RR-1075 (MD:5751, \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"): both units for now; review parts of about 80,000 characters; order task-485, task-520, task-525, task-132",
++  "RR-1076 (MD:5756, \"Item 2 yes\"): the overlay words In the area and Designated; no zoning exception row without an exception number"
++ ],
++ "plan_ref": "backlog task-520 Implementation Plan (PLAN-520-v3; plan review rounds 1 and 2 with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-520/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 red then C1 green: src/tests/surfaces/report-bylaw-results-source.logic.test.ts (new lock of FE-68), src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the source kind, Sides on Options 1 and 2)",
++  "C2 red then C2 green: src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/format.logic.test.ts, src/tests/property/report-bylaw-value.property.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/mctest/sweep.logic.test.ts (the list, its chips and its words)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain the bylaws key and the Option 1 and 2 Sides value keys by hand, and the page goldens, props goldens and landing sample move in rendered_tree and fingerprint as report-page-capture.ts rewrites them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+

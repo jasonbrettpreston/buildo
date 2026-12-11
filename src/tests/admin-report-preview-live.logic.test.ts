@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
+import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE, BYLAWS_RULE } from '@/lib/report-projection/format';
 import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
@@ -139,7 +139,7 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', () 
     // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
     // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the neighbours project cards (format.ts NEIGHBOURS_CARDS_RULE, the coa_neighbours
     // member projects only; never a value); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].
-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
+    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE, BYLAWS_RULE].sort()); // task-520 (MF-125 C2, dated 2026-12-11): + BYLAWS_RULE, the By-laws that apply list. K2: the closed text rules and the reason rule (project.ts)
     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
   });
   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
@@ -239,6 +239,9 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  // Dated note 2026-12-11 (task-520, MF-125 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A), route (i)): the list gains the by-law
+  // label "Roof slope above the 2nd storey" as draft v4 candidate 5 :1821 draws it, a kind position (an ordinal of the storey, not a value of the lot).
+  { key: 'bylaw.target.roof_slope_max', count: 1, kind: 'position', why: 'task-520: the c5 label Roof slope above the 2nd storey (RR-0796 "the build is of the actual mock", RR-1070 c5 the one approved edition, RR-0839 no question the protocol answers); 2nd is an ordinal of the storey, not a value of the lot' },
   { key: 'option.o1.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 1 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o2.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 2 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o3.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 3 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
@@ -282,7 +285,7 @@ describe('B2: no number reaches the page through a content text, except the list
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
   it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']);
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -580,12 +583,17 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
       () => [{ lot_gate: null, table_version: 'v', evaluator_version: 'e' }],
       () => [{ present: false }],
       () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings: [] }],
+      () => [],
     ]);
     const out = await storedPageResponse(db, ` ${P0.parcel_id} `, { uid: 'u1' });
     expect(out.outcome).toBe('ok');
     // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4). The preview then reads the neighbours on the same handle
     // (REACH_SQL by the integer id; no settings stored, so no NEIGHBOURS_SQL) and the lineage names why the answer is Not yet available.
-    expect(calls).toHaveLength(5);
+    // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(5). The preview then reads the lot's stored by-law results on the same
+    // handle (BYLAW_RESULTS_SQL by the integer id; none stored here, so Sides shows the dash).
+    expect(calls).toHaveLength(6);
+    expect(calls[5]?.sql).toMatch(/FROM bylaw_resolution_results/);
+    expect(calls[5]?.values?.[0]).toEqual(Number(P0.id));
     expect(calls[4]?.sql).toMatch(/AS centroid_lat/);
     expect(calls[4]?.values?.[0]).toEqual(Number(P0.id));
     if (out.outcome === 'ok') expect(out.lineage.neighbours.status).toBe('bad');

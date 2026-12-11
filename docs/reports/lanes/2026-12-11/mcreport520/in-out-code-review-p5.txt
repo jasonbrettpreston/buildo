@@ -1,0 +1,349 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a70c9e248852a219afcaf265dd218938bc7b55f9e9bd9a944c3e5f87d681918d part 1 of 1 chunk 5 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/report-page.logic.test.ts","src/tests/surfaces/report-page.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 1b05147bb507a6bee572e741084907f21af9654e..0cf05077233a9fbc80a58f8d511eec9832bc403d 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -15,7 +15,8 @@ import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from
+ import { reportCtx } from '../../lib/surfaces/report/data';
+ import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
+-import { pageBindings, projectStoredPage, type StoredRow } from '../../lib/report-projection/project';
++import { bylawRowsOf, pageBindings, projectStoredPage, type BylawResultRow, type StoredRow } from '../../lib/report-projection/project';
++import bylawContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
+ import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
+ import { makeLotStamp, makeStoredScenarioRow } from '../factories';
+ import { pickFooterText } from '../../components/surfaces/web/footerNode';
+@@ -195,7 +196,8 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+ };
+ // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
+ // task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
+-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-520', 'task-525'];
++// task-520 (MF-125 C2, dated 2026-12-11): task-520 leaves with its last tags (the o1 and o2 B9.22 owed entries closed; o3 and o4 re-tagged task-132); prior pin: + task-520.
++const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-525'];
+ 
+ describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+   const dir = path.join(ROOT, 'backlog/tasks');
+@@ -278,11 +280,12 @@ describe('TG3b task-535: the 24 NO TASK gap rows and the 12 retire rows', () =>
+ // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
+ // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
+ // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
+-describe('TG4 task-345: the 61 owed entries by section', () => {
+-  const PINNED = { o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
+-  it('the owed list holds 61 entries, pinned by section', () => {
++describe('TG4 task-345: the owed entries by section (59 after task-520 C2)', () => {
++  // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
++  const PINNED = { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 };
++  it('the owed list holds 59 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(61);
++    expect((table().owed as Json[]).length).toBe(59); // task-520 C2: prior pin 61
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -850,11 +853,11 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
+   });
+   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
+   // task-522 (dated 2026-12-07): the version line is bound (FE-64 second member), so four wait; prior pin: five, the fifth size.panel.ver available.
+-  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly four wait, and none names task-495', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11): the face Sides is bound, so three wait; prior pin: four, the first above.row.value B9.16 available.
++  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly three wait, and none names task-495', () => {
+     const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
+     const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
+     expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
+-      ['above.row.value', 'B9.16', 'available'],
+       ['size.row.value', 'B9.12', 'estimated'],
+       ['size.row.value', 'B9.13', 'estimated'],
+       ['size.row.value', 'B9.16', 'available'],
+@@ -863,10 +866,13 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
+   });
+   // task-522 (dated 2026-12-07): the version line is bound (bylaw_version, rule version_line) and is the last part of the sheet; B9.16 stays pending until
+   // task-520. Prior test: B9.16 and the version line both read Not yet available.
+-  it('(c) B9.16 reads Not yet available on both options (task-520); the version line is bound', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11; RR-0868): the size-sheet B9.16 row is NO TASK (not a gap: c5 draws Sides on the face and in the list only), not a
++  // task-520 gap; it stays Not yet available. Prior title: (c) B9.16 reads Not yet available on both options (task-520).
++  it('(c) the size-sheet B9.16 row reads Not yet available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
+     for (const id of ['o1', 'o2']) {
+       const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
+       expect(ps.map((p) => p.pending), id).toEqual(['available']);
++      expect(ps.map((p) => String(p.task).startsWith('NO TASK (not a gap')), id).toEqual([true]);
+       const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
+       expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
+     }
+@@ -1206,7 +1212,8 @@ const FACE: Array<[view: string, label: string, brief: string, field: string | n
+   ['above', 'above.depth', 'B9.17', 'depth_fit_m', 'len_ft_m_paren', 'depth'],
+   ['above', 'above.width', 'B17', 'front_rear_wall_width_m', 'len_ft_m_paren', 'width'],
+   ['above', 'above.front', 'B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'front'],
+-  ['above', 'above.sides', 'B9.16', null, null, null],
++  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): Sides binds the by-law's side yard (bylaw_results:principal.side_setback_m); prior row: B9.16 null, null, null.
++  ['above', 'above.sides', 'B9.16', 'bylaw_side_setback_m', 'len_ft_m_paren', 'sides'],
+   ['above', 'above.rear', 'B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'rear'],
+   ['side', 'row.storeys', 'B9.2', 'storeys_fit', 'int', 'storeys'],
+   ['side', 'row.wall_storeys', 'B9.2', 'wall_storeys_fit', 'int', 'wall_storeys'],
+@@ -1247,10 +1254,13 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+     expect([reportCtx.content.page['lotview.above.label'], reportCtx.content.page['lotview.side.label']]).toEqual(['From above', 'From the side']);
+   });
+   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 face value and both Sides read Not yet available, naming MF-113, task-495 and RR-0703.
+-  it('(a) both Sides read Not yet available (RR-0661 A2); no other Option 1 face value waits', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068), prior test: both Sides read Not yet available (RR-0661 A2), the one waiting face value of each option.
++  it('(a) no Option 1 or Option 2 face value waits; both Sides bind the by-law side yard with no task tag', () => {
+     for (const id of ['o1', 'o2']) {
+       const pend = sec(table(), id).filter((x) => (x.role === 'above.row.value' || x.role === 'side.row.value') && x.pending !== undefined);
+-      expect(pend.map((p) => [p.brief, p.pending, String(p.why).includes('RR-0661 A2')]), id).toEqual([['B9.16', 'available', true]]);
++      expect(pend, id).toEqual([]);
++      const sides = sec(table(), id).find((x) => x.role === 'above.row.value' && x.brief === 'B9.16') as Json;
++      expect([sides.field, sides.rule, sides.key, sides.task], id).toEqual(['bylaw_side_setback_m', 'len_ft_m_paren', `${id}.above.sides`, undefined]);
+     }
+   });
+   // task-503 T1 (MF-113), dated 2026-12-06, prior plant: Option 1 Width bound to front_rear_wall_width_m (refused while Option 1 waited); now three plants on Option 1.
+@@ -1267,15 +1277,16 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+     (sec(c, 'o2').find((p) => p.key === 'o2.above.width') as Json).field = 'buildable_width_m';
+     expect(faceProblems(c)).toEqual([expect.stringMatching(/^o2 face row 2:/)]);
+   });
+-  it('(d) every page golden and page props fixture sends the nine face keys, each equal to its size-sheet twin where the form is the same', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11): o2.above.sides and o1.above.sides join (no size-sheet twin: that row waits); prior pin: nine face keys each.
++  it('(d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same', () => {
+     const KEYS = O2_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
+-    expect(KEYS).toHaveLength(9);
++    expect(KEYS).toHaveLength(10);
+     const TWIN: Record<string, string> = { 'o2.above.depth': 'o2.row.depth', 'o2.above.front': 'o2.row.front', 'o2.above.rear': 'o2.row.rear', 'o2.side.storeys': 'o2.row.storeys',
+       'o2.side.wall_storeys': 'o2.row.wall_storeys', 'o2.side.height': 'o2.row.height', 'o2.side.walls': 'o2.row.main_wall' };
+     // task-503 T5 (MF-113), dated 2026-12-06: the nine Option 1 face keys (each equal to its twin) and the seven Option 1 size-sheet keys join the set.
+     const O1_KEYS = O1_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
+     const O1_ROWS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
+-    expect(O1_KEYS).toHaveLength(9);
++    expect(O1_KEYS).toHaveLength(10);
+     for (const [k, t] of Object.entries(TWIN)) TWIN[k.replace(/^o2\./, 'o1.')] = t.replace(/^o2\./, 'o1.');
+     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
+       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
+@@ -1519,3 +1530,113 @@ describe('task-521 the This lot box and the phone options sheet parts', () => {
+     expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);
+   });
+ });
++
++// task-520 (MF-125 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1075 item 1 both units; RR-1076 the overlay words; FE-05, FE-41, FE-45, fe.42):
++// the By-laws that apply list of the Option 1 and 2 size sheets. The producer writes every row (bylawRowsOf), buildPage checks them (validBylaws) and builds
++// the heading, the chips, the groups and the rows; a renderer counts and sorts nothing.
++describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
++  const C = bylawContract as unknown as { categories: Array<{ id: string; label: string }>; targets: Record<string, { view: string; cat: string; label: string }> };
++  const CATS = C.categories.map((c) => c.id);
++  const LOT = { id: 7, parcel_id: 'P', address: null, zoning: null, columns: { exception_number: '604', is_in_ravine_protection_area: false, is_heritage_designated: false } };
++  const r = (target: string, o: Partial<BylawResultRow> = {}): BylawResultRow => ({ class: 'detached_house', structure: 'principal', target, option: null, status: 'applies', value_kind: 'number', value: 1, evidence_ref: 'x.1', lot_gate: null, ...o });
++  const golden = (): Json => JSON.parse(fs.readFileSync(path.join(GOLD, 'v21.web.json'), 'utf8')) as Json;
++  const sec = (resp: Json, id: string): Json[] => (((buildPage(resp as never, reportCtx) as unknown as Json).sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
++  it('(a) the contract: five categories in the c5 order, 26 targets each in one view (the roof-split three in the option view), no target twice', () => {
++    expect(CATS).toEqual(['size', 'setbacks', 'coverage', 'units', 'overlays']);
++    const t = Object.entries(C.targets);
++    expect(t).toHaveLength(26);
++    expect(t.filter(([, v]) => v.view === 'option').map(([k]) => k)).toEqual(['principal.height_m', 'principal.main_wall_height_m', 'principal.upper_storey_setback_m']);
++    expect(new Set(t.map(([k]) => k)).size).toBe(26);
++    for (const [k, v] of t) expect(reportCtx.content.page[v.label], k).toEqual(expect.any(String));
++  });
++  it('(b) the c5 sample: o1 and o2 each send 29 rows, 16, 7, 1, 2 and 3; the heading reads By-laws that apply (29); All is the sum of the five; briefs B9.22.1 upward', () => {
++    const g = golden();
++    for (const o of ['o1', 'o2']) {
++      const rows = g.response_fixture.bylaws[o] as Json[];
++      expect(rows, o).toHaveLength(29);
++      expect(CATS.map((c) => rows.filter((x) => x.cat === c).length), o).toEqual([16, 7, 1, 2, 3]);
++      const ps = sec(g.response_fixture, o);
++      expect(ps.find((p) => p.role === 'bylaws.heading')?.text).toBe('By-laws that apply (29)');
++      const n = (role: string): number => Number(ps.find((p) => p.role === role)?.text);
++      expect(n('bylaws.chip_n.all')).toBe(CATS.map((c) => n(`bylaws.chip_n.${c}`)).reduce((a, b) => a + b, 0));
++      expect(CATS.map((c) => n(`bylaws.group_n.${c}`))).toEqual([16, 7, 1, 2, 3]);
++      const briefs = [...new Set(ps.filter((p) => String(p.role).startsWith('bylaws.row.')).map((p) => p.brief))];
++      expect(briefs).toEqual(Array.from({ length: 29 }, (_, i) => `B9.22.${i + 1}`));
++      expect(ps.filter((p) => p.role === 'bylaws.chip.all' || /^bylaws\.chip\.[a-z]+$/.test(String(p.role))).map((p) => p.text)).toEqual(['All', 'Size and height', 'Setbacks', 'Coverage and density', 'Units', 'Overlays and exceptions']);
++    }
++    expect((g.response_fixture.bylaws.o1 as Json[]).find((x) => x.label === 'Upper storey step-back')?.value).toBe('Does not apply');
++    expect((g.response_fixture.bylaws.o2 as Json[]).find((x) => x.label === 'Upper storey step-back')?.value).toBe('4.6 ft (1.40 m)');
++  });
++  it('(c) one word per state: a number in its unit, No limit, Does not apply, Not yet evaluated; a number row with no number, or a count not whole, is not sent', () => {
++    const rows = bylawRowsOf([
++      r('side_setback_m', { value: 0.9 }), r('height_storeys', { value_kind: 'unlimited', value: null }), r('lot_coverage_pct', { value_kind: 'unregulated', value: null }),
++      r('building_length_m', { status: 'not_applicable', value_kind: null, value: null }), r('bedrooms', { status: 'not_evaluated', value_kind: null, value: null }),
++      r('rear_setback_m', { value: null }), r('dwelling_units_max', { value: 2.5 }), r('fsi', { value: 0.6 }), r('roof_slope_max', { value: 5 / 3 }),
++      r('attic_qualifying_area_m2', { value: 10 }),
++    ], 'detached_house', 'pitched', LOT);
++    const by = Object.fromEntries(rows.map((x) => [x.label, x.value]));
++    expect(by).toMatchObject({ 'Side yards': '3.0 ft (0.90 m) each', Storeys: 'No limit', 'Lot coverage': 'No limit', 'Building length': 'Does not apply', Bedrooms: 'Not yet evaluated',
++      'Floor space index': '0.6 × lot area', 'Roof slope above the 2nd storey': '5 up for 3 across', 'Attic area that qualifies': '108 sq ft (10 m²)' });
++    expect(by['Rear yard']).toBeUndefined();
++    expect(by['Dwelling units']).toBeUndefined();
++  });
++  it('(d) the clause is the stored evidence_ref or blank (no clause part); the overlays: exception, In the area, Designated, a null flag reads Not yet evaluated, no number no row (RR-1076)', () => {
++    const base = [r('side_setback_m', { evidence_ref: null })];
++    const a = bylawRowsOf(base, 'detached_house', 'pitched', LOT);
++    expect(a.map((x) => [x.label, x.clause, x.value])).toEqual([['Side yards', '', '3.3 ft (1.00 m) each'], ['Zoning exception x604', '900.2.10(604)', 'Applies; some rules may replace the base rules'], ['Ravine protection area', '', 'Not in the area'], ['Heritage', '', 'Not designated']]);
++    const b = bylawRowsOf(base, 'detached_house', 'pitched', { ...LOT, columns: { exception_number: null, is_in_ravine_protection_area: true, is_heritage_designated: null } });
++    expect(b.map((x) => [x.label, x.value])).toEqual([['Side yards', '3.3 ft (1.00 m) each'], ['Ravine protection area', 'In the area'], ['Heritage', 'Not yet evaluated']]);
++    const ps = sec({ ...golden().response_fixture, bylaws: { o1: a } }, 'o1');
++    expect(ps.filter((p) => p.role === 'bylaws.row.setbacks.clause')).toEqual([]);
++    expect(ps.filter((p) => p.role === 'bylaws.row.setbacks.label').map((p) => p.text)).toEqual(['Side yards']);
++  });
++  it('(e) a gated lot reads Not yet evaluated in each row; no stored row, an empty or absent list gives no part (fe.41)', () => {
++    const g = bylawRowsOf([r('side_setback_m', { lot_gate: 'G', status: 'not_evaluated', value_kind: null, value: null }), r('fsi', { lot_gate: 'G' })], 'detached_house', 'pitched', LOT);
++    expect(g.filter((x) => x.cat !== 'overlays').map((x) => x.value)).toEqual(['Not yet evaluated', 'Not yet evaluated']);
++    expect(bylawRowsOf([], 'detached_house', 'pitched', LOT)).toEqual([]);
++    expect(bylawRowsOf(undefined, 'detached_house', 'pitched', LOT)).toEqual([]);
++    const resp = golden().response_fixture;
++    for (const v of [undefined, {}, { o1: [] }]) {
++      const x = { ...resp, ...(v === undefined ? {} : { bylaws: v }) };
++      if (v === undefined) delete (x as Json).bylaws;
++      expect(sec(x, 'o1').filter((p) => String(p.role).startsWith('bylaws.')), JSON.stringify(v)).toEqual([]);
++    }
++  });
++  it('(f) RED (planted): a row with no label, a clause missing or not a string, a value not a string or an unknown category is dropped whole, and every count follows the drawn rows', () => {
++    const g = golden().response_fixture;
++    const good = g.bylaws.o1 as Json[];
++    const bad = [{ ...good[0], label: '' }, (() => { const x = { ...good[1] }; delete x.clause; return x; })(), { ...good[2], clause: 7 }, { ...good[3], value: 3 }, { ...good[4], cat: 'height' }, { ...good[5], extra: 'x' }];
++    const ps = sec({ ...g, bylaws: { o1: [...bad, ...good.slice(6)] } }, 'o1');
++    expect(ps.find((p) => p.role === 'bylaws.heading')?.text).toBe('By-laws that apply (23)');
++    expect(Number(ps.find((p) => p.role === 'bylaws.chip_n.all')?.text)).toBe(23);
++    expect(ps.filter((p) => String(p.role).endsWith('.label') && String(p.role).startsWith('bylaws.row.'))).toHaveLength(23);
++    expect(() => assertPage(buildPage({ ...g, bylaws: { o1: [...bad, ...good.slice(6)] } } as never, reportCtx), reportCtx)).not.toThrow();
++  });
++  it('(g) the response key: bylaws is accepted, a non-object bylaws and a non-option key are refused; the list part takes no value; a bylaws part outside an option section is refused', () => {
++    const g = golden().response_fixture;
++    expect(() => buildPage({ ...g, bylaws: [] } as never, reportCtx)).toThrow(/bylaws is not an object/);
++    expect(() => buildPage({ ...g, bylaws: { footer: g.bylaws.o1 } } as never, reportCtx)).toThrow(/bylaws footer: not an option section id/);
++    expect(() => buildPage({ ...g, values: { ...g.values, 'o1.bylaws': 'x' } } as never, reportCtx)).toThrow(/a bylaws part takes no value/);
++    const t = clone(table());
++    const foot = (t.sections as Json[]).find((x) => x.kind === 'footer') as Json;
++    (foot.parts as Json[]).push({ role: 'bylaws', brief: 'G1', field: 'bylaw_list', rule: 'bylaws_list', key: 'footer.bylaws', bylaws: true });
++    expect(() => buildPage(g as never, { ...reportCtx, page: t } as never)).toThrow(/a bylaws part is only in an option section/);
++  });
++  it('(h) the list is on Options 1 and 2 only, before the version line; the o3 and o4 B9.22 owed entries read task-132 and none reads task-520', () => {
++    const t = table();
++    const at = (id: string): string[] => (((t.sections as Json[]).find((x) => x.id === id) as Json).parts as Json[]).map((p) => String(p.role));
++    for (const id of ['o1', 'o2']) expect(at(id).indexOf('bylaws'), id).toBe(at(id).indexOf('size.panel.ver') - 1);
++    expect((t.sections as Json[]).filter((x) => (x.parts as Json[]).some((p) => p.bylaws === true)).map((x) => x.id)).toEqual(['o1', 'o2']);
++    const owed = (t.owed as Json[]).filter((e) => e.brief === 'B9.22');
++    expect(owed.map((e) => [e.section, e.task])).toEqual([['o3', 'task-132'], ['o4', 'task-132']]);
++    expect(JSON.stringify(t)).not.toContain('"task-520"');
++  });
++  it('(i) the projection sends the rows on o1 and o2 from the stored read, the same rows bylawRowsOf builds', () => {
++    const rows: BylawResultRow[] = [r('side_setback_m', { value: 0.9 }), r('height_m', { option: 'pitched', value: 11 }), r('height_m', { option: 'flat_or_shallow_roof', value: 10 })];
++    const out = projectStoredPage({ lot: { ...LOT, columns: { ...LOT.columns } }, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: rows }).response;
++    expect(out.bylaws?.o1?.map((x) => x.value).slice(0, 2)).toEqual(['36.1 ft (11.00 m)', '3.0 ft (0.90 m) each']);
++    expect(out.bylaws?.o2?.map((x) => x.value).slice(0, 2)).toEqual(['32.8 ft (10.00 m)', '3.0 ft (0.90 m) each']);
++    expect(Object.keys(out.bylaws ?? {})).toEqual(['o1', 'o2']);
++    expect(projectStoredPage({ lot: LOT, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: [] }).response.bylaws).toBeUndefined();
++  });
++});
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 4365a180943d0cf720940e509a14570375370ebc..7993b34cfb53b04bdcece77edf03a9663397ea70 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -323,7 +323,7 @@ describe('task-497 the two faces (T7)', () => {
+   const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
+   for (const target of TARGETS as string[]) {
+     // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
+-    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides Not yet available; (c) no drawing; (g) no fixed width`, () => {
++    it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides the by-law side yard; (c) no drawing; (g) no fixed width`, () => {
+       const { container } = mount(target);
+       expect(container.querySelector('[data-lotview]')).toBeNull();
+       for (const id of ['o1', 'o2']) {
+@@ -337,8 +337,9 @@ describe('task-497 the two faces (T7)', () => {
+           expect(dds).toHaveLength((ROWS[view] as string[]).length);
+           dds.forEach((d, i) => {
+             const sides = view === 'above' && i === 4;
+-            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(sides);
+-            if (sides) expect(d.textContent).toBe('Not yet available');
++            // task-520 (MF-125 C1, dated 2026-12-11): Sides is a value (bylaw_results, 3.0 ft (0.90 m) in the fixture); prior pin: Sides pending, Not yet available.
++            expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(false);
++            if (sides) expect(d.textContent).toBe('3.0 ft (0.90 m)');
+             else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
+           });
+           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
+@@ -346,7 +347,7 @@ describe('task-497 the two faces (T7)', () => {
+       }
+       for (const id of ['o1', 'o2']) {
+         const above = [...container.querySelectorAll(`#${id} [data-view="above"] dd`)].map((d) => d.textContent);
+-        expect(above[4], id).toBe('Not yet available'); // Sides: no source kind (RR-0661 A2)
++        expect(above[4], id).toBe('3.0 ft (0.90 m)'); // task-520 (MF-125 C1, dated 2026-12-11): Sides binds bylaw_results; prior pin: Not yet available (RR-0661 A2)
+       }
+     });
+   }
+@@ -799,3 +800,43 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
+     expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
+   });
+ });
++
++// task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821, its CSS :120-132 and :437-440; Spec 90 section 9 and Engineering Standards 1.1, 44 px; FE-45): the
++// By-laws that apply list on the web page and the admin preview (one renderer). jsdom draws no layout, so the class case is asserted (the 375 px form of the
++// tests above): the chips are one sticky row that scrolls sideways, each chip at least 44 px high and never shrinking; a row has its clause under its label and
++// its value to the right, with no breakpoint class (the same at every width). A tap selects one chip, shows only its group and changes no count.
++describe('task-520 the By-laws that apply list (AC #6 and #7)', () => {
++  it('the chip row and the row shape, at every width: sticky, overflow-x auto, 44 px chips that do not shrink; label with the clause under it, value right; no md: class', () => {
++    const { container } = mount('web');
++    for (const o of ['o1', 'o2']) {
++      const list = container.querySelector(`#${o}-size-bylaws`) as HTMLElement;
++      expect(list, o).not.toBeNull();
++      const row = list.querySelector('[data-chips]') as HTMLElement;
++      expect(row.className.split(' ')).toEqual(expect.arrayContaining(['sticky', 'flex', 'overflow-x-auto']));
++      const chips = [...list.querySelectorAll('button[data-toggle="chip"]')];
++      expect(chips.map((c) => c.getAttribute('data-cat'))).toEqual(['all', 'size', 'setbacks', 'coverage', 'units', 'overlays']);
++      for (const c of chips) expect(c.className.split(' ')).toEqual(expect.arrayContaining(['min-h-[44px]', 'flex-none']));
++      const li = list.querySelector('[data-bylaw-row]') as HTMLElement;
++      expect(li.className.split(' ')).toEqual(expect.arrayContaining(['flex', 'items-start']));
++      const [k, v] = [...li.children] as HTMLElement[];
++      expect(k?.children[1]?.className).toContain('block');
++      expect(v?.className.split(' ')).toEqual(expect.arrayContaining(['text-right', 'max-w-[55%]']));
++      expect(list.outerHTML).not.toMatch(/\bmd:/);
++    }
++  });
++  it('All is pressed on open; a tap on Setbacks presses it alone, shows only its group and changes no count; All shows every group again', () => {
++    const { container } = mount('web');
++    const list = container.querySelector('#o1-size-bylaws') as HTMLElement;
++    const chip = (cat: string): HTMLButtonElement => list.querySelector(`button[data-cat="${cat}"]`) as HTMLButtonElement;
++    const groups = (): Array<[string, boolean]> => [...list.querySelectorAll<HTMLElement>('div[data-cat]')].map((g) => [String(g.dataset.cat), g.hidden]);
++    const counts = (): string => [...list.querySelectorAll('button[data-toggle="chip"]')].map((c) => c.textContent).join('|');
++    expect(chip('all').getAttribute('aria-pressed')).toBe('true');
++    const before = counts();
++    fireEvent.click(chip('setbacks'));
++    expect([chip('all').getAttribute('aria-pressed'), chip('setbacks').getAttribute('aria-pressed')]).toEqual(['false', 'true']);
++    expect(groups()).toEqual([['size', true], ['setbacks', false], ['coverage', true], ['units', true], ['overlays', true]]);
++    expect(counts()).toBe(before);
++    fireEvent.click(chip('all'));
++    expect(groups().every(([, h]) => !h)).toBe(true);
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 52f0bc31cf8da054ecf1d433ef8c25e6ffc3fdc8..c1301e9275c947d6d6412770ef162270ad2f5ba8 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -64,7 +64,11 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
+   // (a tile and a text column per item), and drops the shade and the over-picture title block; ReportPageToggles.tsx gains PictureImg (a figure, its img
+   // and figcaption). Re-measured in the web drawing pre-commit related run: ReportPage C-2b 112 -> 111, C-8 234 -> 239; ReportPageToggles C-2b 0 -> 1,
+   // C-8 1 -> 4; ReportView unchanged; prior pins { ReportPage C-2b 112, C-8 234 }, { ReportPageToggles C-2b 0, C-8 1 }.
+-  'src/components/report/ReportPage.tsx': { 'C-2b': 111, 'C-8': 239 },
++  // task-520 (dated 2026-12-11; MF-125 C2, the By-laws that apply list from existing pieces, fe.46): ReportPage.tsx draws the list (its block, the heading, the
++  // chip row of native buttons with their label and count, one group per category with its heading row and a list of rows, each row its label and clause
++  // spans and its value). Re-measured from station run 3 on a05379050: C-2b 111 -> 113, C-8 239 -> 256; ReportPageToggles and ReportView unchanged; prior pin
++  // { ReportPage C-2b 111, C-8 239 }.
++  'src/components/report/ReportPage.tsx': { 'C-2b': 113, 'C-8': 256 },
+   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
+   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
+ };
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index 5725975716393730c7e8c9901b68f9d4f25fd66b..a1b0106a780622d7188c092367fb500fac8e744f 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -404,6 +404,13 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
+     const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
+     expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
+   });
++  // task-520 (MF-125 round 1, EXTRA 1 of grounder Sonnet-Out-G520R1; plan section 7 test (9), dated 2026-12-11): the sample draws the By-laws that apply list on
++  // Options 1 and 2 only (the clones drop it, report-page-capture.ts), each row a text, no dash or empty text.
++  it('the By-laws that apply list is on Options 1 and 2 only, every part a text', () => {
++    const opts = sampleView().sections.filter((x) => x.kind === 'option');
++    expect(opts.filter((x) => x.parts.some((p) => p.role === 'bylaws.heading')).map((x) => x.id)).toEqual(['o1', 'o2']);
++    for (const o of opts) for (const p of o.parts.filter((q) => q.role.startsWith('bylaws.'))) expect(p.text === '' || p.text === '\u2014', `${o.id} ${p.role}`).toBe(false);
++  });
+   it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
+     const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
+     expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
+

@@ -68,6 +68,9 @@ const STRIP_OPTIONS = ((reportCtx.page as Json).flags as string[]).flatMap((f) =
 const STRIP_ROLES = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.region'];
 const isStripRole = (role: unknown): boolean => STRIP_ROLES.includes(String(role)) || String(role).startsWith('nbr.card.');
 const isCardBrief = (brief: unknown): boolean => /^B15(\.\d+)?$/.test(String(brief));
+// task-520 (MF-125 C2): a clone (Options 4 to 8, cloned from o1) drops the By-laws that apply roles from its copy, in the STRIP_ROLES form: the list is on
+// Options 1 and 2 only (task-132 places it on Options 3 and 4).
+const isBylawRole = (role: unknown): boolean => String(role).startsWith('bylaws.');
 const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
   for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
     for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
@@ -97,7 +100,7 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
   const clone = (o: (typeof options)[number]): Json => {
     const t = byId.get(String(o.from));
     if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
-    const parts = (t.parts as Json[]).filter((p) => STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
+    const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
     return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
   };
   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
@@ -173,6 +176,8 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   page_all_null: (r) => {
     const rest: Json = { ...r };
     delete rest.projects;
+    // task-520 (MF-125 C2, dated 2026-12-11): and no By-laws that apply rows (a row is a value too); prior form: projects only.
+    delete rest.bylaws;
     const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));
     return { ...rest, flags, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) };
   },

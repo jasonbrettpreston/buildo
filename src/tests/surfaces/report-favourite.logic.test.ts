@@ -53,7 +53,9 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
     const hearts = [...html.matchAll(/data-heart="([a-z0-9_]+)"/g)].map((m) => m[1]);
     expect(hearts).toEqual(ids);
     expect(html).toContain('aria-pressed="true"');
-    expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(1);
+    // task-520 (MF-125 C2, dated 2026-12-11): the By-laws that apply chips carry aria-pressed too (All on open, one per list), so the count is of the heart
+    // buttons only; prior pin: every aria-pressed="true" of the page, 1.
+    expect([...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('data-heart') && t.includes('aria-pressed="true"'))).toHaveLength(1);
     expect(html).toContain(`aria-label="${(CONTENT['heart.marked'] as string).replace('{label}', 'Option 2')}"`);
     expect(html).toContain(`aria-label="${(CONTENT['heart.mark'] as string).replace('{label}', 'Option 1')}"`);
     const pictures = [...html.matchAll(/<div data-picture[^]*?<\/div><\/div>/g)].map((m) => m[0]);

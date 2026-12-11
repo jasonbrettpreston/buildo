@@ -1,0 +1,23 @@
+task-520 (MF-125) round 1 fix red proof. Lane mcreport520, session 4.
+Method: only the five changed test files and the card staged; the pre-commit related run refused the commit. During the attempt the roof-form line of
+bylawContractProblems (scripts/analysis/report-schema.mjs) was switched off in the working tree (if (false && ...)), restored after from a copy (cmp equal);
+page-text.json still read Roof slope above the second storey and the landing sample carried no bylaws rows (both changed in the green commit).
+HEAD: f588072067e2961b59b63ead792bf0b6afc5631e
+Attempt started: 2026-12-11T04:04:59Z; refused, hook exit 1.
+Staged:
+ ...ws-that-apply-list-in-the-size-sheet-Options-1-to-4.md |  4 +++-
+ src/tests/admin-report-preview-live.logic.test.ts         |  5 ++++-
+ src/tests/report-schema.logic.test.ts                     |  2 +-
+ .../surfaces/report-bylaw-results-source.logic.test.ts    | 15 +++++++++++++++
+ src/tests/surfaces/report-page.logic.test.ts              |  3 +--
+ src/tests/surfaces/web-landing.logic.test.ts              |  7 +++++++
+ 6 files changed, 31 insertions(+), 5 deletions(-)
+      Tests  6 failed | 335 passed (341)
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (a) every digit text is explained by an entry, every entry matches exactly its count, and every key of `page` is scanned
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (b) a page-text copy with "5 m" added to row.unit_size_basis fails, naming that key; a stale entry fails too
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B2: no number reaches the page through a content text, except the listed entries (fe.05) > (c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 (RED planted): an option-view target with no row for a roof form a page option names is refused, naming the target and the roof
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-520 C2 the By-laws that apply list (AC #2 to #5) > (c) one word per state: a number in its unit, No limit, Does not apply, Not yet evaluated; a number row with no number, or a count not whole, is not sent
+ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > the By-laws that apply list is on Options 1 and 2 only, every part a text
+The B2 (c) list pin also failed on the entry's place in the list (moved before option.o1.number in the green commit). The values pin (out-code-review-p3#2) and the
+two title and helper fixes (p4#1, p4#2) are pins and wording, green before and after.

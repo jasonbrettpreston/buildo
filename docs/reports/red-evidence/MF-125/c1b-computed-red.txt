@@ -1,0 +1,10 @@
+task-520 (MF-125) C1 red proof, part 2: the computed first-open page (grounder Sonnet-Files-G520 ask 2). Lane mcreport520, session 2.
+Method: git commit --only with the card and src/tests/customer-report-compute.logic.test.ts (the new C2b test and the by-law line of its fake pool); the rest
+of the C1 work stayed staged in the real index and in the working tree; src/lib/parcels/report-compute.ts was at its HEAD text (no by-law read) during the
+attempt. The pre-commit related run refused the commit. A first attempt is discarded: its fake matched the view name, which the compute batch statement
+also reads, so five unrelated tests failed (computeLot read an empty batch); the matcher was narrowed to the by-law read's own text and the attempt redone.
+HEAD: ced3eeaa9fbc359b4213283e42824dcc856ca63b
+Attempt started: 2026-12-11T02:48:03Z; refused, hook exit 1.
+      Tests  1 failed | 27 passed (28)
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2b task-520 (MF-125): the computed path carries Sides from the by-law results, equal to the stored read > a planted side yard of 0.9 m for detached_house: the computed page sends 3.0 ft (0.90 m) on o1 and o2 where shown, and W over the same record sends the same
+AssertionError: o1: expected undefined to be '3.0 ft (0.90 m)' // Object.is equality

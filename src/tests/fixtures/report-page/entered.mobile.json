@@ -25,6 +25,7 @@
       "o1.above.depth": "45.8 ft (13.95 m)",
       "o1.above.width": "19.1 ft (5.81 m)",
       "o1.above.front": "14.3 ft (4.37 m)",
+      "o1.above.sides": "3.0 ft (0.90 m)",
       "o1.above.rear": "50.0 ft (15.25 m)",
       "o1.side.storeys": "2",
       "o1.side.wall_storeys": "1",
@@ -47,6 +48,7 @@
       "o2.above.depth": "55.8 ft (17.00 m)",
       "o2.above.width": "26.9 ft (8.20 m)",
       "o2.above.front": "19.7 ft (6.00 m)",
+      "o2.above.sides": "3.0 ft (0.90 m)",
       "o2.above.rear": "24.6 ft (7.50 m)",
       "o2.side.storeys": "3",
       "o2.side.wall_storeys": "2",
@@ -117,6 +119,360 @@
       "exception_o1": false,
       "exception_o2": false,
       "width_o2": true
+    },
+    "bylaws": {
+      "o1": [
+        {
+          "cat": "size",
+          "label": "Floor space index",
+          "clause": "10.10.40.40(1)(A)",
+          "value": "0.6 × lot area"
+        },
+        {
+          "cat": "size",
+          "label": "Height",
+          "clause": "10.10.40.10(1)(A)",
+          "value": "36.1 ft (11.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Storeys",
+          "clause": "10.10.40.10(3)(B)",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Main wall height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "27.9 ft (8.50 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Side main walls at that height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "70%"
+        },
+        {
+          "cat": "size",
+          "label": "Front and rear main walls at that height",
+          "clause": "10.10.40.10(2)(B)",
+          "value": "50%"
+        },
+        {
+          "cat": "size",
+          "label": "Roof slope above the 2nd storey",
+          "clause": "10.10.40.10(4)",
+          "value": "5 up for 3 across"
+        },
+        {
+          "cat": "size",
+          "label": "Dormer width",
+          "clause": "10.10.40.10(5)(B)",
+          "value": "40%"
+        },
+        {
+          "cat": "size",
+          "label": "Front door height",
+          "clause": "10.10.40.10(6)",
+          "value": "3.9 ft (1.20 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic space counted where taller than",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic headroom that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "6.6 ft (2.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic share that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "80%"
+        },
+        {
+          "cat": "size",
+          "label": "Attic area that qualifies",
+          "clause": "10.5.40.40(1)(B)",
+          "value": "108 sq ft (10 m²)"
+        },
+        {
+          "cat": "size",
+          "label": "Building depth",
+          "clause": "10.10.40.30(1)(A)",
+          "value": "55.8 ft (17.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Building length",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Upper storey step-back",
+          "clause": "10.10.40.10(11)(A)",
+          "value": "Does not apply"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard (base rule)",
+          "clause": "10.10.40.70(1)",
+          "value": "19.7 ft (6.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard averaging reach",
+          "clause": "10.5.40.70(1)(A)",
+          "value": "49.2 ft (15.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Rear yard",
+          "clause": "10.10.40.70(2)",
+          "value": "24.6 ft (7.50 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Side yards",
+          "clause": "10.10.40.70(3)(A)",
+          "value": "3.0 ft (0.90 m) each"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Street-side yard",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "setbacks",
+          "label": "From the lane centre line",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "coverage",
+          "label": "Lot coverage",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Dwelling units",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Bedrooms",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "overlays",
+          "label": "Zoning exception x604",
+          "clause": "900.2.10(604)",
+          "value": "Applies; some rules may replace the base rules"
+        },
+        {
+          "cat": "overlays",
+          "label": "Ravine protection area",
+          "clause": "",
+          "value": "Not in the area"
+        },
+        {
+          "cat": "overlays",
+          "label": "Heritage",
+          "clause": "",
+          "value": "Not designated"
+        }
+      ],
+      "o2": [
+        {
+          "cat": "size",
+          "label": "Floor space index",
+          "clause": "10.10.40.40(1)(A)",
+          "value": "0.6 × lot area"
+        },
+        {
+          "cat": "size",
+          "label": "Height",
+          "clause": "10.10.40.10(1)(A)",
+          "value": "32.8 ft (10.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Storeys",
+          "clause": "10.10.40.10(3)(B)",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Main wall height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "27.9 ft (8.50 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Side main walls at that height",
+          "clause": "10.10.40.10(2)(A)",
+          "value": "70%"
+        },
+        {
+          "cat": "size",
+          "label": "Front and rear main walls at that height",
+          "clause": "10.10.40.10(2)(B)",
+          "value": "50%"
+        },
+        {
+          "cat": "size",
+          "label": "Roof slope above the 2nd storey",
+          "clause": "10.10.40.10(4)",
+          "value": "5 up for 3 across"
+        },
+        {
+          "cat": "size",
+          "label": "Dormer width",
+          "clause": "10.10.40.10(5)(B)",
+          "value": "40%"
+        },
+        {
+          "cat": "size",
+          "label": "Front door height",
+          "clause": "10.10.40.10(6)",
+          "value": "3.9 ft (1.20 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic space counted where taller than",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic headroom that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "6.6 ft (2.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Attic share that qualifies",
+          "clause": "10.5.40.40(1)(A)",
+          "value": "80%"
+        },
+        {
+          "cat": "size",
+          "label": "Attic area that qualifies",
+          "clause": "10.5.40.40(1)(B)",
+          "value": "108 sq ft (10 m²)"
+        },
+        {
+          "cat": "size",
+          "label": "Building depth",
+          "clause": "10.10.40.30(1)(A)",
+          "value": "55.8 ft (17.00 m)"
+        },
+        {
+          "cat": "size",
+          "label": "Building length",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "size",
+          "label": "Upper storey step-back",
+          "clause": "10.10.40.10(11)(A)",
+          "value": "4.6 ft (1.40 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard (base rule)",
+          "clause": "10.10.40.70(1)",
+          "value": "19.7 ft (6.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Front yard averaging reach",
+          "clause": "10.5.40.70(1)(A)",
+          "value": "49.2 ft (15.00 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Rear yard",
+          "clause": "10.10.40.70(2)",
+          "value": "24.6 ft (7.50 m)"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Side yards",
+          "clause": "10.10.40.70(3)(A)",
+          "value": "3.0 ft (0.90 m) each"
+        },
+        {
+          "cat": "setbacks",
+          "label": "Street-side yard",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "setbacks",
+          "label": "From the lane centre line",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "coverage",
+          "label": "Lot coverage",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Dwelling units",
+          "clause": "",
+          "value": "No limit"
+        },
+        {
+          "cat": "units",
+          "label": "Bedrooms",
+          "clause": "",
+          "value": "Not yet evaluated"
+        },
+        {
+          "cat": "overlays",
+          "label": "Zoning exception x604",
+          "clause": "900.2.10(604)",
+          "value": "Applies; some rules may replace the base rules"
+        },
+        {
+          "cat": "overlays",
+          "label": "Ravine protection area",
+          "clause": "",
+          "value": "Not in the area"
+        },
+        {
+          "cat": "overlays",
+          "label": "Heritage",
+          "clause": "",
+          "value": "Not designated"
+        }
+      ]
     }
   },
   "rendered_tree": {
@@ -665,9 +1021,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o1.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "above.row.label",
@@ -1185,6 +1543,802 @@
             "text": "1"
           },
           {
+            "role": "bylaws.heading",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.heading",
+            "text": "By-laws that apply (29)"
+          },
+          {
+            "role": "bylaws.chip.all",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.all",
+            "text": "All"
+          },
+          {
+            "role": "bylaws.chip_n.all",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "29"
+          },
+          {
+            "role": "bylaws.chip.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.chip_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.chip.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.chip_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.chip.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.chip_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.chip.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.chip_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.chip.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.chip_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.group.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.group_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Floor space index"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "0.6 × lot area"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "36.1 ft (11.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Storeys"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(3)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Main wall height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "27.9 ft (8.50 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "70%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front and rear main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "50%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Roof slope above the 2nd storey"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(4)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "5 up for 3 across"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dormer width"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(5)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "40%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front door height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(6)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic space counted where taller than"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic headroom that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "6.6 ft (2.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic share that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "80%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic area that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "108 sq ft (10 m²)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building depth"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.30(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building length"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Upper storey step-back"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(11)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Does not apply"
+          },
+          {
+            "role": "bylaws.group.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.group_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard (base rule)"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(1)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard averaging reach"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.70(1)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "49.2 ft (15.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Rear yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(2)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side yards"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(3)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.0 ft (0.90 m) each"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Street-side yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "From the lane centre line"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.group_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.row.coverage.label",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "bylaws.row.coverage.value",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.group.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.group_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dwelling units"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Bedrooms"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.group_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Zoning exception x604"
+          },
+          {
+            "role": "bylaws.row.overlays.clause",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "900.2.10(604)"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Applies; some rules may replace the base rules"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not in the area"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Heritage"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not designated"
+          },
+          {
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "value",
@@ -1515,9 +2669,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o2.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "above.row.label",
@@ -2040,6 +3196,802 @@
             "key": "o2.row.homes",
             "rule": "int",
             "text": "1"
+          },
+          {
+            "role": "bylaws.heading",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.heading",
+            "text": "By-laws that apply (29)"
+          },
+          {
+            "role": "bylaws.chip.all",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.all",
+            "text": "All"
+          },
+          {
+            "role": "bylaws.chip_n.all",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "29"
+          },
+          {
+            "role": "bylaws.chip.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.chip_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.chip.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.chip_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.chip.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.chip_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.chip.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.chip_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.chip.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.chip_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.group.size",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.size",
+            "text": "Size and height"
+          },
+          {
+            "role": "bylaws.group_n.size",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "16"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Floor space index"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.1",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "0.6 × lot area"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.2",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Storeys"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(3)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.3",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Main wall height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.4",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "27.9 ft (8.50 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.5",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "70%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front and rear main walls at that height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(2)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.6",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "50%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Roof slope above the 2nd storey"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(4)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.7",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "5 up for 3 across"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dormer width"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(5)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.8",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "40%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front door height"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(6)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.9",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.9 ft (1.20 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic space counted where taller than"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.10",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic headroom that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.11",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "6.6 ft (2.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic share that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.12",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "80%"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Attic area that qualifies"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.40(1)(B)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.13",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "108 sq ft (10 m²)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building depth"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.30(1)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.14",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Building length"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.15",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.size.label",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Upper storey step-back"
+          },
+          {
+            "role": "bylaws.row.size.clause",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.10(11)(A)"
+          },
+          {
+            "role": "bylaws.row.size.value",
+            "brief": "B9.22.16",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "4.6 ft (1.40 m)"
+          },
+          {
+            "role": "bylaws.group.setbacks",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.setbacks",
+            "text": "Setbacks"
+          },
+          {
+            "role": "bylaws.group_n.setbacks",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "7"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.17",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard (base rule)"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(1)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.18",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Front yard averaging reach"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.5.40.70(1)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.19",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "49.2 ft (15.00 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Rear yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(2)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.20",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "24.6 ft (7.50 m)"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Side yards"
+          },
+          {
+            "role": "bylaws.row.setbacks.clause",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "10.10.40.70(3)(A)"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.21",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3.0 ft (0.90 m) each"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Street-side yard"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.setbacks.label",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "From the lane centre line"
+          },
+          {
+            "role": "bylaws.row.setbacks.value",
+            "brief": "B9.22.23",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.coverage",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.coverage",
+            "text": "Coverage and density"
+          },
+          {
+            "role": "bylaws.group_n.coverage",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "1"
+          },
+          {
+            "role": "bylaws.row.coverage.label",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "bylaws.row.coverage.value",
+            "brief": "B9.22.24",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.group.units",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.units",
+            "text": "Units"
+          },
+          {
+            "role": "bylaws.group_n.units",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "2"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Dwelling units"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.25",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "No limit"
+          },
+          {
+            "role": "bylaws.row.units.label",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Bedrooms"
+          },
+          {
+            "role": "bylaws.row.units.value",
+            "brief": "B9.22.26",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "bylaws.group.overlays",
+            "brief": "B9.22",
+            "kind": "content",
+            "content": "bylaw.cat.overlays",
+            "text": "Overlays and exceptions"
+          },
+          {
+            "role": "bylaws.group_n.overlays",
+            "brief": "B9.22",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "3"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Zoning exception x604"
+          },
+          {
+            "role": "bylaws.row.overlays.clause",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "900.2.10(604)"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.27",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Applies; some rules may replace the base rules"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.28",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not in the area"
+          },
+          {
+            "role": "bylaws.row.overlays.label",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Heritage"
+          },
+          {
+            "role": "bylaws.row.overlays.value",
+            "brief": "B9.22.29",
+            "kind": "value",
+            "field": "bylaw_list",
+            "rule": "bylaws_list",
+            "text": "Not designated"
           },
           {
             "role": "size.panel.ver",
@@ -3610,14 +5562,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "0e6ee70f28613e04",
+    "response_fixture": "d6f4ab1eed756dae",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
+      "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+      "scripts/surfaces/_schema/report-presentation.json": "68c74c5d477aed9c",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10",
-      "scripts/surfaces/_schema/report-page.json": "10dcc697f53fc3c6",
+      "scripts/surfaces/_schema/report-v2.decl.json": "8b7e394532ea9606",
+      "scripts/surfaces/_schema/report-page.json": "20dd12e74c14ac64",
       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
     }
   }

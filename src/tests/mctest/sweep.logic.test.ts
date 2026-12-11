@@ -97,6 +97,19 @@ describe("shown fields (the served report page)", () => {
     expect(shownFields({ page: null })).toBeNull();
     expect(shownFields({ parcel: {} })).toBeNull();
   });
+  // task-520 (MF-125 C2; plan section 3 C2 (d)): a By-laws that apply row whose clause is blank (c5:1821 draws Building length with none) builds no clause part,
+  // so the served page holds no blank part and passes the sweep rule; a planted blank clause part is flagged.
+  it("a by-law row with a blank clause builds no clause part and passes; a planted blank clause part is flagged", () => {
+    type P = { kind: string; role: string; brief: string; field?: string; text: string };
+    const o1 = VIEW.sections.find((x: { id: string }) => x.id === "o1").parts as P[];
+    const label = o1.find((p) => p.role === "bylaws.row.size.label" && p.text === "Building length") as P;
+    expect(label).toBeDefined();
+    expect(o1.filter((p) => p.brief === label.brief).map((p) => p.role)).toEqual(["bylaws.row.size.label", "bylaws.row.size.value"]);
+    expect(emptyShown({ page: VIEW })).toEqual([]);
+    const v = JSON.parse(JSON.stringify(VIEW));
+    v.sections.find((x: { id: string }) => x.id === "o1").parts.push({ ...label, role: "bylaws.row.size.clause", text: "" });
+    expect(emptyShown({ page: v })).toEqual([`o1.${label.field}`]);
+  });
   it("flags a blank or dead-wire value part and passes the served page (the null dash is honest, not empty)", () => {
     expect(emptyShown({ page: VIEW })).toEqual([]);
     const v = JSON.parse(JSON.stringify(VIEW));

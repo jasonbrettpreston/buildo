@@ -8,12 +8,13 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-259 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+261 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
 | `bylaw_resolution_lots` | 2 |
+| `bylaw_results` | 2 |
 | `catalogue` | 171 |
 | `coa_neighbours` | 2 |
 | `content` | 35 |
@@ -41,17 +42,16 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.
+112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
-| o1 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
 | o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
-| o1 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+| o1 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
 | o1 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Area priced | MB-86 scenario cost line not on origin | task-277 |
@@ -66,17 +66,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
 | o1 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
 | o1 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
-| o1 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
 | o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
-| o2 | Sides | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-113 | task-520 |
 | o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
-| o2 | Side setbacks | no source kind (bylaw_resolution_results; the scenario computed_at); RR-0661 A2; MF-108 | NO TASK (not a gap: v3 draws Sides on the face only) |
+| o2 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
 | o2 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Area priced | MB-86 scenario cost line not on origin | task-277 |
@@ -91,7 +89,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Concept gallery | Concept gallery: See concepts, the Design concept, example slides and the 1 / N counter behind the main picture; no concept photo is stored yet | task-525 |
 | o2 | See blueprint | See blueprint: the blueprint button on the picture; the on or off flag per concept image is not stored | task-525 |
 | o2 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | NO TASK (owed: From the side is a saved image on every option, RR-1005; no views card yet) |
-| o2 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
 | o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
@@ -127,7 +124,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o3 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-132 |
 | o3 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-132 |
 | o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
-| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
+| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
 | o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132, task-277 |
 | o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
@@ -145,7 +142,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o4 | Cost sheet | Cost sheet: the Cost to build sheet of Option 4; not in the page table | task-132 |
 | o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132, task-277 |
 | o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed; task-132 places it on Option 4 | task-132 |
-| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-520 |
+| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
 | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
 | o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
@@ -430,6 +427,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
 | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
 | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |
+| Sides | `scenarios.cards[].bylaws.bylaw_side_setback_m` | number | m | live | rendered | `bylaw_results:principal.side_setback_m` | MF-125: the side yard the by-law requires (each side), from the lot stored by-law results of the option class; no row, a gated lot or a row with no number shows the dash |
+| By-laws that apply | `scenarios.cards[].bylaws.bylaw_list` | text |  | live | rendered | `bylaw_results:list` | MF-125: one row per by-law of the option class (the 26 targets c5 draws, each with its clause and its value in words, written by the server) and the three overlay rows from the lot fields; chips and group counts built by buildPage; no stored by-law row: no list |
 
 ## Rear suite (on every card) (`suite`)
 

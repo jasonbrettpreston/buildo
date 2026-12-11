@@ -1,0 +1,3774 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ce3ac899caf752322fd81336b313ea78a50011da8a5615fef1c5fedf5ef1677b part 1 of 1 chunk 3 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/report-page-capture.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index f824c0b1a3d075b70230ca4948b155c3f701d53b..8ad55e4eb3630def8e8a1ac346eb4a59bf4e9d28 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -631,6 +631,360 @@
+           }
+         ]
+       }
++    },
++    "bylaws": {
++      "o1": [
++        {
++          "cat": "size",
++          "label": "Floor space index",
++          "clause": "10.10.40.40(1)(A)",
++          "value": "0.6 × lot area"
++        },
++        {
++          "cat": "size",
++          "label": "Height",
++          "clause": "10.10.40.10(1)(A)",
++          "value": "36.1 ft (11.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Storeys",
++          "clause": "10.10.40.10(3)(B)",
++          "value": "No limit"
++        },
++        {
++          "cat": "size",
++          "label": "Main wall height",
++          "clause": "10.10.40.10(2)(A)",
++          "value": "27.9 ft (8.50 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Side main walls at that height",
++          "clause": "10.10.40.10(2)(A)",
++          "value": "70%"
++        },
++        {
++          "cat": "size",
++          "label": "Front and rear main walls at that height",
++          "clause": "10.10.40.10(2)(B)",
++          "value": "50%"
++        },
++        {
++          "cat": "size",
++          "label": "Roof slope above the 2nd storey",
++          "clause": "10.10.40.10(4)",
++          "value": "5 up for 3 across"
++        },
++        {
++          "cat": "size",
++          "label": "Dormer width",
++          "clause": "10.10.40.10(5)(B)",
++          "value": "40%"
++        },
++        {
++          "cat": "size",
++          "label": "Front door height",
++          "clause": "10.10.40.10(6)",
++          "value": "3.9 ft (1.20 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic space counted where taller than",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "4.6 ft (1.40 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic headroom that qualifies",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "6.6 ft (2.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic share that qualifies",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "80%"
++        },
++        {
++          "cat": "size",
++          "label": "Attic area that qualifies",
++          "clause": "10.5.40.40(1)(B)",
++          "value": "108 sq ft (10 m²)"
++        },
++        {
++          "cat": "size",
++          "label": "Building depth",
++          "clause": "10.10.40.30(1)(A)",
++          "value": "55.8 ft (17.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Building length",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "size",
++          "label": "Upper storey step-back",
++          "clause": "10.10.40.10(11)(A)",
++          "value": "Does not apply"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard",
++          "clause": "",
++          "value": "19.7 ft (6.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard (base rule)",
++          "clause": "10.10.40.70(1)",
++          "value": "19.7 ft (6.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard averaging reach",
++          "clause": "10.5.40.70(1)(A)",
++          "value": "49.2 ft (15.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Rear yard",
++          "clause": "10.10.40.70(2)",
++          "value": "24.6 ft (7.50 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Side yards",
++          "clause": "10.10.40.70(3)(A)",
++          "value": "3.0 ft (0.90 m) each"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Street-side yard",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "setbacks",
++          "label": "From the lane centre line",
++          "clause": "",
++          "value": "16.4 ft (5.00 m)"
++        },
++        {
++          "cat": "coverage",
++          "label": "Lot coverage",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "units",
++          "label": "Dwelling units",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "units",
++          "label": "Bedrooms",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "overlays",
++          "label": "Zoning exception x604",
++          "clause": "900.2.10(604)",
++          "value": "Applies; some rules may replace the base rules"
++        },
++        {
++          "cat": "overlays",
++          "label": "Ravine protection area",
++          "clause": "",
++          "value": "Not in the area"
++        },
++        {
++          "cat": "overlays",
++          "label": "Heritage",
++          "clause": "",
++          "value": "Not designated"
++        }
++      ],
++      "o2": [
++        {
++          "cat": "size",
++          "label": "Floor space index",
++          "clause": "10.10.40.40(1)(A)",
++          "value": "0.6 × lot area"
++        },
++        {
++          "cat": "size",
++          "label": "Height",
++          "clause": "10.10.40.10(1)(A)",
++          "value": "32.8 ft (10.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Storeys",
++          "clause": "10.10.40.10(3)(B)",
++          "value": "No limit"
++        },
++        {
++          "cat": "size",
++          "label": "Main wall height",
++          "clause": "10.10.40.10(2)(A)",
++          "value": "27.9 ft (8.50 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Side main walls at that height",
++          "clause": "10.10.40.10(2)(A)",
++          "value": "70%"
++        },
++        {
++          "cat": "size",
++          "label": "Front and rear main walls at that height",
++          "clause": "10.10.40.10(2)(B)",
++          "value": "50%"
++        },
++        {
++          "cat": "size",
++          "label": "Roof slope above the 2nd storey",
++          "clause": "10.10.40.10(4)",
++          "value": "5 up for 3 across"
++        },
++        {
++          "cat": "size",
++          "label": "Dormer width",
++          "clause": "10.10.40.10(5)(B)",
++          "value": "40%"
++        },
++        {
++          "cat": "size",
++          "label": "Front door height",
++          "clause": "10.10.40.10(6)",
++          "value": "3.9 ft (1.20 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic space counted where taller than",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "4.6 ft (1.40 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic headroom that qualifies",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "6.6 ft (2.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Attic share that qualifies",
++          "clause": "10.5.40.40(1)(A)",
++          "value": "80%"
++        },
++        {
++          "cat": "size",
++          "label": "Attic area that qualifies",
++          "clause": "10.5.40.40(1)(B)",
++          "value": "108 sq ft (10 m²)"
++        },
++        {
++          "cat": "size",
++          "label": "Building depth",
++          "clause": "10.10.40.30(1)(A)",
++          "value": "55.8 ft (17.00 m)"
++        },
++        {
++          "cat": "size",
++          "label": "Building length",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "size",
++          "label": "Upper storey step-back",
++          "clause": "10.10.40.10(11)(A)",
++          "value": "4.6 ft (1.40 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard",
++          "clause": "",
++          "value": "19.7 ft (6.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard (base rule)",
++          "clause": "10.10.40.70(1)",
++          "value": "19.7 ft (6.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Front yard averaging reach",
++          "clause": "10.5.40.70(1)(A)",
++          "value": "49.2 ft (15.00 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Rear yard",
++          "clause": "10.10.40.70(2)",
++          "value": "24.6 ft (7.50 m)"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Side yards",
++          "clause": "10.10.40.70(3)(A)",
++          "value": "3.0 ft (0.90 m) each"
++        },
++        {
++          "cat": "setbacks",
++          "label": "Street-side yard",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "setbacks",
++          "label": "From the lane centre line",
++          "clause": "",
++          "value": "16.4 ft (5.00 m)"
++        },
++        {
++          "cat": "coverage",
++          "label": "Lot coverage",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "units",
++          "label": "Dwelling units",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "units",
++          "label": "Bedrooms",
++          "clause": "",
++          "value": "No limit"
++        },
++        {
++          "cat": "overlays",
++          "label": "Zoning exception x604",
++          "clause": "900.2.10(604)",
++          "value": "Applies; some rules may replace the base rules"
++        },
++        {
++          "cat": "overlays",
++          "label": "Ravine protection area",
++          "clause": "",
++          "value": "Not in the area"
++        },
++        {
++          "cat": "overlays",
++          "label": "Heritage",
++          "clause": "",
++          "value": "Not designated"
++        }
++      ]
+     }
+   },
+   "rendered_tree": {
+@@ -1515,1067 +1869,2659 @@
+             "text": "1"
+           },
+           {
+-            "role": "size.panel.ver",
+-            "brief": "B9",
++            "role": "bylaws.heading",
++            "brief": "B9.22",
+             "kind": "content",
+-            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
++            "content": "bylaw.heading",
++            "text": "By-laws that apply (29)"
+           },
+           {
+-            "role": "size.panel.hide",
+-            "brief": "B9",
++            "role": "bylaws.chip.all",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "btn.hide_details",
+-            "text": "Hide details"
++            "content": "bylaw.cat.all",
++            "text": "All"
+           },
+           {
+-            "role": "cost.panel.h",
+-            "brief": "B10",
+-            "kind": "content",
+-            "content": "panel.cost.h",
+-            "text": "Cost to build details"
++            "role": "bylaws.chip_n.all",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "29"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.1",
++            "role": "bylaws.chip.size",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_total",
+-            "text": "Cost to build"
++            "content": "bylaw.cat.size",
++            "text": "Size and height"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.1",
+-            "kind": "content",
+-            "text": "$1,240,000"
++            "role": "bylaws.chip_n.size",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.2",
++            "role": "bylaws.chip.setbacks",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_rate",
+-            "text": "Cost per sq ft"
++            "content": "bylaw.cat.setbacks",
++            "text": "Setbacks"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.2",
+-            "kind": "content",
+-            "text": "$500 / sq ft"
++            "role": "bylaws.chip_n.setbacks",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "7"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.3",
++            "role": "bylaws.chip.coverage",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_area",
+-            "text": "Area priced"
++            "content": "bylaw.cat.coverage",
++            "text": "Coverage and density"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.3",
+-            "kind": "content",
+-            "text": "2,480 sq ft"
++            "role": "bylaws.chip_n.coverage",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "1"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.4",
++            "role": "bylaws.chip.units",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_basis",
+-            "text": "Area based on"
++            "content": "bylaw.cat.units",
++            "text": "Units"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.4",
+-            "kind": "content",
+-            "text": "Max build size"
++            "role": "bylaws.chip_n.units",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "2"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.5",
++            "role": "bylaws.chip.overlays",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_conf",
+-            "text": "Confidence"
++            "content": "bylaw.cat.overlays",
++            "text": "Overlays and exceptions"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.5",
+-            "kind": "content",
+-            "text": "Medium"
++            "role": "bylaws.chip_n.overlays",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3"
+           },
+           {
+-            "role": "cost.row.label",
+-            "brief": "B10.6",
++            "role": "bylaws.group.size",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.cost_excl",
+-            "text": "Not included"
++            "content": "bylaw.cat.size",
++            "text": "Size and height"
+           },
+           {
+-            "role": "cost.row.value",
+-            "brief": "B10.6",
+-            "kind": "content",
+-            "text": "Land, permits, design fees and HST"
++            "role": "bylaws.group_n.size",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16"
+           },
+           {
+-            "role": "cost.panel.note",
+-            "brief": "B10",
+-            "kind": "content",
+-            "text": "Construction cost only, at typical Toronto rates."
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Floor space index"
+           },
+           {
+-            "role": "cost.panel.ver",
+-            "brief": "B10",
+-            "kind": "content",
+-            "text": "Rates as of November 2026."
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.40(1)(A)"
+           },
+           {
+-            "role": "cost.panel.hide",
+-            "brief": "B10",
+-            "kind": "content",
+-            "content": "btn.hide_details",
+-            "text": "Hide details"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "0.6 × lot area"
+           },
+           {
+-            "role": "var_label",
+-            "brief": "B11",
+-            "kind": "content",
+-            "content": "var.label",
+-            "text": "By-law variances"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Height"
+           },
+           {
+-            "role": "bigger.q",
+-            "brief": "B12",
+-            "kind": "content",
+-            "content": "q.bigger",
+-            "text": "Can you build bigger?"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(1)(A)"
+           },
+           {
+-            "role": "bigger.answer",
+-            "brief": "B12",
+-            "kind": "content",
+-            "text": "Up to 3,300 sq ft with a minor variance."
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "36.1 ft (11.00 m)"
+           },
+           {
+-            "role": "bigger.how",
+-            "brief": "B13",
+-            "kind": "content",
+-            "content": "btn.how",
+-            "text": "How?"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Storeys"
+           },
+           {
+-            "role": "bigger.how.steps",
+-            "brief": "B13",
+-            "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(3)(B)"
+           },
+           {
+-            "role": "nbr.q",
+-            "brief": "B14",
+-            "kind": "content",
+-            "content": "q.neighbours",
+-            "text": "Did the neighbours build bigger?"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "nbr.answer",
+-            "brief": "B14",
+-            "kind": "content",
+-            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Main wall height"
+           },
+           {
+-            "role": "nbr.recent",
+-            "brief": "B15",
+-            "kind": "content",
+-            "content": "row.most_recent",
+-            "text": "Most recent"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(A)"
+           },
+           {
+-            "role": "nbr.swipe",
+-            "brief": "B15",
+-            "kind": "content",
+-            "content": "nbr.swipe_touch",
+-            "text": "Swipe"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "27.9 ft (8.50 m)"
+           },
+           {
+-            "role": "nbr.scroll",
+-            "brief": "B15",
+-            "kind": "content",
+-            "content": "nbr.swipe_pointer",
+-            "text": "Scroll"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.5",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Side main walls at that height"
+           },
+           {
+-            "role": "nbr.region",
+-            "brief": "B15",
+-            "kind": "content",
+-            "content": "nbr.region",
+-            "text": "Most recent nearby projects, Option 1"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.5",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(A)"
+           },
+           {
+-            "role": "nbr.card.address",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.5",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "12 Sample Avenue"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "70%"
+           },
+           {
+-            "role": "nbr.card.decision",
+-            "brief": "B15.1",
+-            "kind": "content",
+-            "content": "nbr.decision.approved",
+-            "text": "Approved"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.6",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front and rear main walls at that height"
+           },
+           {
+-            "role": "nbr.card.date",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.6",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Mar 2026"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(B)"
+           },
+           {
+-            "role": "nbr.card.desc",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.6",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Construct a two-storey rear addition."
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "50%"
+           },
+           {
+-            "role": "nbr.card.row.label",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.7",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Height allowed"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Roof slope above the 2nd storey"
+           },
+           {
+-            "role": "nbr.card.row.from",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.7",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "32.8 ft (10.00 m)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(4)"
+           },
+           {
+-            "role": "nbr.card.row.arrow",
+-            "brief": "B15.1",
+-            "kind": "content",
+-            "content": "nbr.arrow",
+-            "text": "→"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.7",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "5 up for 3 across"
+           },
+           {
+-            "role": "nbr.card.row.arrow_sr",
+-            "brief": "B15.1",
+-            "kind": "content",
+-            "content": "nbr.arrow_sr",
+-            "text": "to"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.8",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Dormer width"
+           },
+           {
+-            "role": "nbr.card.row.to",
+-            "brief": "B15.1",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.8",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "35.8 ft (10.90 m)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(5)(B)"
+           },
+           {
+-            "role": "nbr.card.address",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.8",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "18 Sample Avenue"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "40%"
+           },
+           {
+-            "role": "nbr.card.decision",
+-            "brief": "B15.2",
+-            "kind": "content",
+-            "content": "nbr.decision.approved",
+-            "text": "Approved"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.9",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front door height"
+           },
+           {
+-            "role": "nbr.card.date",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.9",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Jan 2026"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(6)"
+           },
+           {
+-            "role": "nbr.card.desc",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.9",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Construct a second-storey addition."
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3.9 ft (1.20 m)"
+           },
+           {
+-            "role": "nbr.card.row.label",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.10",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Side yard allowed"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic space counted where taller than"
+           },
+           {
+-            "role": "nbr.card.row.from",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.10",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "3.9 ft (1.20 m)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
+           },
+           {
+-            "role": "nbr.card.row.arrow",
+-            "brief": "B15.2",
+-            "kind": "content",
+-            "content": "nbr.arrow",
+-            "text": "→"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.10",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "4.6 ft (1.40 m)"
+           },
+           {
+-            "role": "nbr.card.row.arrow_sr",
+-            "brief": "B15.2",
+-            "kind": "content",
+-            "content": "nbr.arrow_sr",
+-            "text": "to"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.11",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic headroom that qualifies"
+           },
+           {
+-            "role": "nbr.card.row.to",
+-            "brief": "B15.2",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.11",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "3.0 ft (0.90 m)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
+           },
+           {
+-            "role": "nbr.card.address",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.11",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "25 Sample Avenue"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "6.6 ft (2.00 m)"
+           },
+           {
+-            "role": "nbr.card.decision",
+-            "brief": "B15.3",
+-            "kind": "content",
+-            "content": "nbr.decision.approved",
+-            "text": "Approved"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.12",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic share that qualifies"
+           },
+           {
+-            "role": "nbr.card.date",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.12",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Nov 2025"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
+           },
+           {
+-            "role": "nbr.card.desc",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.12",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Construct a new detached house."
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "80%"
+           },
+           {
+-            "role": "nbr.card.row.label",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.13",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Floor space index allowed"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic area that qualifies"
+           },
+           {
+-            "role": "nbr.card.row.from",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.13",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "0.60"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(B)"
+           },
+           {
+-            "role": "nbr.card.row.arrow",
+-            "brief": "B15.3",
+-            "kind": "content",
+-            "content": "nbr.arrow",
+-            "text": "→"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.13",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "108 sq ft (10 m²)"
+           },
+           {
+-            "role": "nbr.card.row.arrow_sr",
+-            "brief": "B15.3",
+-            "kind": "content",
+-            "content": "nbr.arrow_sr",
+-            "text": "to"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.14",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Building depth"
+           },
+           {
+-            "role": "nbr.card.row.to",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.14",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "0.75"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.30(1)(A)"
+           },
+           {
+-            "role": "nbr.card.area_label",
+-            "brief": "B15.3",
+-            "kind": "content",
+-            "content": "nbr.permit_area",
+-            "text": "Floor area on the City permit"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.14",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "55.8 ft (17.00 m)"
+           },
+           {
+-            "role": "nbr.card.area",
+-            "brief": "B15.3",
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.15",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "3,444 sq ft (320 m²)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Building length"
+           },
+           {
+-            "role": "nbr.card.address",
+-            "brief": "B15.4",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.15",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "31 Sample Avenue"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "nbr.card.decision",
+-            "brief": "B15.4",
+-            "kind": "content",
+-            "content": "nbr.decision.refused",
+-            "text": "Refused"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.16",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Upper storey step-back"
+           },
+           {
+-            "role": "nbr.card.date",
+-            "brief": "B15.4",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.16",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Aug 2025"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(11)(A)"
+           },
+           {
+-            "role": "nbr.card.desc",
+-            "brief": "B15.4",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.16",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Construct a rear deck and addition."
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Does not apply"
+           },
+           {
+-            "role": "nbr.card.row.label",
+-            "brief": "B15.4",
++            "role": "bylaws.group.setbacks",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.setbacks",
++            "text": "Setbacks"
++          },
++          {
++            "role": "bylaws.group_n.setbacks",
++            "brief": "B9.22",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "Rear yard asked"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "7"
+           },
+           {
+-            "role": "nbr.card.row.from",
+-            "brief": "B15.4",
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.17",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
+-            "text": "24.6 ft (7.50 m)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front yard"
+           },
+           {
+-            "role": "nbr.card.row.arrow",
+-            "brief": "B15.4",
+-            "kind": "content",
+-            "content": "nbr.arrow",
+-            "text": "→"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.17",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "19.7 ft (6.00 m)"
+           },
+           {
+-            "role": "nbr.card.row.arrow_sr",
+-            "brief": "B15.4",
+-            "kind": "content",
+-            "content": "nbr.arrow_sr",
+-            "text": "to"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.18",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front yard (base rule)"
+           },
+           {
+-            "role": "nbr.card.row.to",
+-            "brief": "B15.4",
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.18",
+             "kind": "value",
+-            "field": "nbr_projects",
+-            "rule": "neighbours_cards",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(1)"
++          },
++          {
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.18",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
+             "text": "19.7 ft (6.00 m)"
+-          }
+-        ]
+-      },
+-      {
+-        "kind": "option",
+-        "id": "o2",
+-        "scenario": "detached_house/flat_or_shallow_roof",
+-        "parts": [
++          },
+           {
+-            "role": "label",
+-            "brief": "B1",
+-            "kind": "content",
+-            "text": "Option 2"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front yard averaging reach"
+           },
+           {
+-            "role": "number",
+-            "brief": "B1",
+-            "kind": "content",
+-            "content": "option.o2.number",
+-            "text": "2"
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.70(1)(A)"
+           },
+           {
+-            "role": "title",
+-            "brief": "B2",
+-            "kind": "content",
+-            "text": "Detached House (Flat Roof)"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "49.2 ft (15.00 m)"
+           },
+           {
+-            "role": "tag",
+-            "brief": "B3",
+-            "kind": "content",
+-            "text": "Most space"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Rear yard"
+           },
+           {
+-            "role": "above.label",
+-            "brief": "B17",
+-            "kind": "content",
+-            "content": "lotview.above.label",
+-            "text": "From above"
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(2)"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B9.11",
+-            "kind": "content",
+-            "content": "row.footprint",
+-            "text": "Footprint"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "24.6 ft (7.50 m)"
+           },
+           {
+-            "role": "above.row.value",
+-            "brief": "B9.11",
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.21",
+             "kind": "value",
+-            "field": "footprint_fit_m2",
+-            "key": "o2.above.footprint",
+-            "rule": "area_sqft_m2_dot",
+-            "text": "1,292 sq ft · 120 m²"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Side yards"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B9.17",
+-            "kind": "content",
+-            "content": "above.depth",
+-            "text": "Depth"
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.21",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(3)(A)"
+           },
+           {
+-            "role": "above.row.value",
+-            "brief": "B9.17",
+-            "kind": "content",
+-            "text": "55.8 ft (17.00 m)"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.21",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3.0 ft (0.90 m) each"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B17",
+-            "kind": "content",
+-            "content": "above.width",
+-            "text": "Width"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Street-side yard"
+           },
+           {
+-            "role": "above.row.value",
+-            "brief": "B17",
+-            "kind": "content",
+-            "text": "26.9 ft (8.20 m)"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B9.14",
+-            "kind": "content",
+-            "content": "above.front",
+-            "text": "Front"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.23",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "From the lane centre line"
+           },
+           {
+-            "role": "above.row.value",
+-            "brief": "B9.14",
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.23",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16.4 ft (5.00 m)"
++          },
++          {
++            "role": "bylaws.group.coverage",
++            "brief": "B9.22",
+             "kind": "content",
+-            "text": "19.7 ft (6.00 m)"
++            "content": "bylaw.cat.coverage",
++            "text": "Coverage and density"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B9.16",
+-            "kind": "content",
+-            "content": "above.sides",
+-            "text": "Sides"
+-          },
+-          {
+-            "role": "above.row.value",
+-            "brief": "B9.16",
+-            "kind": "content",
+-            "text": "3.0 ft (0.90 m)"
++            "role": "bylaws.group_n.coverage",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "1"
+           },
+           {
+-            "role": "above.row.label",
+-            "brief": "B9.15",
+-            "kind": "content",
+-            "content": "above.rear",
+-            "text": "Rear"
++            "role": "bylaws.row.coverage.label",
++            "brief": "B9.22.24",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Lot coverage"
+           },
+           {
+-            "role": "above.row.value",
+-            "brief": "B9.15",
+-            "kind": "content",
+-            "text": "24.6 ft (7.50 m)"
++            "role": "bylaws.row.coverage.value",
++            "brief": "B9.22.24",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "side.label",
+-            "brief": "B17",
++            "role": "bylaws.group.units",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "lotview.side.label",
+-            "text": "From the side"
++            "content": "bylaw.cat.units",
++            "text": "Units"
+           },
+           {
+-            "role": "side.row.label",
+-            "brief": "B9.2",
+-            "kind": "content",
+-            "content": "row.storeys",
+-            "text": "Storeys"
++            "role": "bylaws.group_n.units",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "2"
+           },
+           {
+-            "role": "side.row.value",
+-            "brief": "B9.2",
++            "role": "bylaws.row.units.label",
++            "brief": "B9.22.25",
+             "kind": "value",
+-            "field": "storeys_fit",
+-            "key": "o2.side.storeys",
+-            "rule": "int",
+-            "text": "3"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Dwelling units"
+           },
+           {
+-            "role": "side.row.label",
+-            "brief": "B9.2",
+-            "kind": "content",
+-            "content": "row.wall_storeys",
+-            "text": "Storeys below the main walls"
++            "role": "bylaws.row.units.value",
++            "brief": "B9.22.25",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "side.row.value",
+-            "brief": "B9.2",
++            "role": "bylaws.row.units.label",
++            "brief": "B9.22.26",
+             "kind": "value",
+-            "field": "wall_storeys_fit",
+-            "key": "o2.side.wall_storeys",
+-            "rule": "int",
+-            "text": "2"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Bedrooms"
+           },
+           {
+-            "role": "side.row.label",
+-            "brief": "B9.3",
+-            "kind": "content",
+-            "content": "row.height",
+-            "text": "Height"
++            "role": "bylaws.row.units.value",
++            "brief": "B9.22.26",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "side.row.value",
+-            "brief": "B9.3",
++            "role": "bylaws.group.overlays",
++            "brief": "B9.22",
+             "kind": "content",
+-            "text": "32.8 ft (10.00 m)"
++            "content": "bylaw.cat.overlays",
++            "text": "Overlays and exceptions"
+           },
+           {
+-            "role": "side.row.label",
+-            "brief": "B9.18",
+-            "kind": "content",
+-            "content": "side.walls",
+-            "text": "Main wall height"
++            "role": "bylaws.group_n.overlays",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3"
+           },
+           {
+-            "role": "side.row.value",
+-            "brief": "B9.18",
+-            "kind": "content",
+-            "text": "32.8 ft (10.00 m)"
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Zoning exception x604"
+           },
+           {
+-            "role": "spec_label",
+-            "brief": "B5",
+-            "kind": "content",
+-            "content": "spec.label",
+-            "text": "By-law specifications"
++            "role": "bylaws.row.overlays.clause",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "900.2.10(604)"
+           },
+           {
+-            "role": "size.badge",
+-            "brief": "B6",
+-            "kind": "content",
+-            "text": "High"
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Applies; some rules may replace the base rules"
+           },
+           {
+-            "role": "size.label",
+-            "brief": "B6",
+-            "kind": "content",
+-            "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.28",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Ravine protection area"
+           },
+           {
+-            "role": "size.value",
+-            "brief": "B6",
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.28",
+             "kind": "value",
+-            "field": "gfa_flat_m2",
+-            "key": "o2.size.value",
+-            "rule": "area_sqft",
+-            "text": "1,650"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Not in the area"
+           },
+           {
+-            "role": "size.unit",
+-            "brief": "B6",
+-            "kind": "content",
+-            "text": "sq ft"
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.29",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Heritage"
+           },
+           {
+-            "role": "size.m2",
+-            "brief": "B6",
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.29",
+             "kind": "value",
+-            "field": "gfa_flat_m2",
+-            "key": "o2.size.m2",
+-            "rule": "area_m2",
+-            "text": "153 m²"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Not designated"
+           },
+           {
+-            "role": "size.button",
+-            "brief": "B6",
++            "role": "size.panel.ver",
++            "brief": "B9",
+             "kind": "content",
+-            "content": "btn.see_details",
+-            "text": "See details"
++            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+           },
+           {
+-            "role": "size.count",
+-            "brief": "B6",
++            "role": "size.panel.hide",
++            "brief": "B9",
+             "kind": "content",
+-            "content": "tile.size.count",
+-            "text": "21"
++            "content": "btn.hide_details",
++            "text": "Hide details"
+           },
+           {
+-            "role": "cost.badge",
+-            "brief": "B7",
++            "role": "cost.panel.h",
++            "brief": "B10",
+             "kind": "content",
+-            "text": "Medium"
++            "content": "panel.cost.h",
++            "text": "Cost to build details"
+           },
+           {
+-            "role": "cost.label",
+-            "brief": "B7",
++            "role": "cost.row.label",
++            "brief": "B10.1",
+             "kind": "content",
+-            "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "content": "row.cost_total",
++            "text": "Cost to build"
+           },
+           {
+-            "role": "cost.sub",
+-            "brief": "B7",
++            "role": "cost.row.value",
++            "brief": "B10.1",
+             "kind": "content",
+-            "content": "tile.cost.sub",
+-            "text": "(estimate)"
++            "text": "$1,240,000"
+           },
+           {
+-            "role": "cost.value",
+-            "brief": "B7",
++            "role": "cost.row.label",
++            "brief": "B10.2",
+             "kind": "content",
+-            "text": "$858,000"
++            "content": "row.cost_rate",
++            "text": "Cost per sq ft"
+           },
+           {
+-            "role": "cost.rate",
+-            "brief": "B7",
++            "role": "cost.row.value",
++            "brief": "B10.2",
+             "kind": "content",
+-            "text": "$520 / sq ft"
++            "text": "$500 / sq ft"
+           },
+           {
+-            "role": "cost.button",
+-            "brief": "B7",
++            "role": "cost.row.label",
++            "brief": "B10.3",
+             "kind": "content",
+-            "content": "btn.see_details",
+-            "text": "See details"
++            "content": "row.cost_area",
++            "text": "Area priced"
+           },
+           {
+-            "role": "size.panel.h",
+-            "brief": "B9",
++            "role": "cost.row.value",
++            "brief": "B10.3",
+             "kind": "content",
+-            "content": "panel.size.h",
+-            "text": "Max build size details"
++            "text": "2,480 sq ft"
+           },
+           {
+-            "role": "size.panel.why",
+-            "brief": "B9",
++            "role": "cost.row.label",
++            "brief": "B10.4",
+             "kind": "content",
+-            "content": "panel.settings_note",
+-            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
++            "content": "row.cost_basis",
++            "text": "Area based on"
+           },
+           {
+-            "role": "size.panel.notes_h",
+-            "brief": "B9",
++            "role": "cost.row.value",
++            "brief": "B10.4",
+             "kind": "content",
+-            "content": "panel.notes_h",
+-            "text": "Notes (4)"
++            "text": "Max build size"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "cost.row.label",
++            "brief": "B10.5",
+             "kind": "content",
+-            "content": "panel.note.narrowest",
+-            "text": "The front and rear walls are taken at the narrowest width of the lot."
++            "content": "row.cost_conf",
++            "text": "Confidence"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "cost.row.value",
++            "brief": "B10.5",
+             "kind": "content",
+-            "content": "panel.note.front_estimated",
+-            "text": "The front yard depth is estimated; a survey confirms it."
++            "text": "Medium"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "cost.row.label",
++            "brief": "B10.6",
+             "kind": "content",
+-            "content": "panel.note.simple_box",
+-            "text": "The house is worked out as a simple box on the lot."
++            "content": "row.cost_excl",
++            "text": "Not included"
+           },
+           {
+-            "role": "size.panel.notes",
+-            "brief": "B9",
++            "role": "cost.row.value",
++            "brief": "B10.6",
+             "kind": "content",
+-            "content": "panel.note.storeys",
+-            "text": "Storeys are counted from the height and a minimum ceiling height."
++            "text": "Land, permits, design fees and HST"
+           },
+           {
+-            "role": "size.panel.all",
+-            "brief": "B9",
++            "role": "cost.panel.note",
++            "brief": "B10",
+             "kind": "content",
+-            "content": "panel.all_numbers",
+-            "text": "All the numbers"
++            "text": "Construction cost only, at typical Toronto rates."
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "R+15",
++            "role": "cost.panel.ver",
++            "brief": "B10",
+             "kind": "content",
+-            "content": "lot.heritage",
+-            "text": "Heritage"
++            "text": "Rates as of November 2026."
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "R+15",
++            "role": "cost.panel.hide",
++            "brief": "B10",
+             "kind": "content",
+-            "text": "No"
++            "content": "btn.hide_details",
++            "text": "Hide details"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "R+15",
++            "role": "var_label",
++            "brief": "B11",
+             "kind": "content",
+-            "content": "lot.ravine",
+-            "text": "Ravine protection area"
++            "content": "var.label",
++            "text": "By-law variances"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "R+15",
++            "role": "bigger.q",
++            "brief": "B12",
++            "kind": "content",
++            "content": "q.bigger",
++            "text": "Can you build bigger?"
++          },
++          {
++            "role": "bigger.answer",
++            "brief": "B12",
++            "kind": "content",
++            "text": "Up to 3,300 sq ft with a minor variance."
++          },
++          {
++            "role": "bigger.how",
++            "brief": "B13",
++            "kind": "content",
++            "content": "btn.how",
++            "text": "How?"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "text": "Apply to the Committee of Adjustment for a minor variance."
++          },
++          {
++            "role": "nbr.q",
++            "brief": "B14",
++            "kind": "content",
++            "content": "q.neighbours",
++            "text": "Did the neighbours build bigger?"
++          },
++          {
++            "role": "nbr.answer",
++            "brief": "B14",
++            "kind": "content",
++            "text": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused."
++          },
++          {
++            "role": "nbr.recent",
++            "brief": "B15",
++            "kind": "content",
++            "content": "row.most_recent",
++            "text": "Most recent"
++          },
++          {
++            "role": "nbr.swipe",
++            "brief": "B15",
++            "kind": "content",
++            "content": "nbr.swipe_touch",
++            "text": "Swipe"
++          },
++          {
++            "role": "nbr.scroll",
++            "brief": "B15",
++            "kind": "content",
++            "content": "nbr.swipe_pointer",
++            "text": "Scroll"
++          },
++          {
++            "role": "nbr.region",
++            "brief": "B15",
++            "kind": "content",
++            "content": "nbr.region",
++            "text": "Most recent nearby projects, Option 1"
++          },
++          {
++            "role": "nbr.card.address",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "12 Sample Avenue"
++          },
++          {
++            "role": "nbr.card.decision",
++            "brief": "B15.1",
++            "kind": "content",
++            "content": "nbr.decision.approved",
++            "text": "Approved"
++          },
++          {
++            "role": "nbr.card.date",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Mar 2026"
++          },
++          {
++            "role": "nbr.card.desc",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Construct a two-storey rear addition."
++          },
++          {
++            "role": "nbr.card.row.label",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Height allowed"
++          },
++          {
++            "role": "nbr.card.row.from",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "nbr.card.row.arrow",
++            "brief": "B15.1",
++            "kind": "content",
++            "content": "nbr.arrow",
++            "text": "→"
++          },
++          {
++            "role": "nbr.card.row.arrow_sr",
++            "brief": "B15.1",
++            "kind": "content",
++            "content": "nbr.arrow_sr",
++            "text": "to"
++          },
++          {
++            "role": "nbr.card.row.to",
++            "brief": "B15.1",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "35.8 ft (10.90 m)"
++          },
++          {
++            "role": "nbr.card.address",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "18 Sample Avenue"
++          },
++          {
++            "role": "nbr.card.decision",
++            "brief": "B15.2",
++            "kind": "content",
++            "content": "nbr.decision.approved",
++            "text": "Approved"
++          },
++          {
++            "role": "nbr.card.date",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Jan 2026"
++          },
++          {
++            "role": "nbr.card.desc",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Construct a second-storey addition."
++          },
++          {
++            "role": "nbr.card.row.label",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Side yard allowed"
++          },
++          {
++            "role": "nbr.card.row.from",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "3.9 ft (1.20 m)"
++          },
++          {
++            "role": "nbr.card.row.arrow",
++            "brief": "B15.2",
++            "kind": "content",
++            "content": "nbr.arrow",
++            "text": "→"
++          },
++          {
++            "role": "nbr.card.row.arrow_sr",
++            "brief": "B15.2",
++            "kind": "content",
++            "content": "nbr.arrow_sr",
++            "text": "to"
++          },
++          {
++            "role": "nbr.card.row.to",
++            "brief": "B15.2",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "3.0 ft (0.90 m)"
++          },
++          {
++            "role": "nbr.card.address",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "25 Sample Avenue"
++          },
++          {
++            "role": "nbr.card.decision",
++            "brief": "B15.3",
++            "kind": "content",
++            "content": "nbr.decision.approved",
++            "text": "Approved"
++          },
++          {
++            "role": "nbr.card.date",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Nov 2025"
++          },
++          {
++            "role": "nbr.card.desc",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Construct a new detached house."
++          },
++          {
++            "role": "nbr.card.row.label",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Floor space index allowed"
++          },
++          {
++            "role": "nbr.card.row.from",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "0.60"
++          },
++          {
++            "role": "nbr.card.row.arrow",
++            "brief": "B15.3",
++            "kind": "content",
++            "content": "nbr.arrow",
++            "text": "→"
++          },
++          {
++            "role": "nbr.card.row.arrow_sr",
++            "brief": "B15.3",
++            "kind": "content",
++            "content": "nbr.arrow_sr",
++            "text": "to"
++          },
++          {
++            "role": "nbr.card.row.to",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "0.75"
++          },
++          {
++            "role": "nbr.card.area_label",
++            "brief": "B15.3",
++            "kind": "content",
++            "content": "nbr.permit_area",
++            "text": "Floor area on the City permit"
++          },
++          {
++            "role": "nbr.card.area",
++            "brief": "B15.3",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "3,444 sq ft (320 m²)"
++          },
++          {
++            "role": "nbr.card.address",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "31 Sample Avenue"
++          },
++          {
++            "role": "nbr.card.decision",
++            "brief": "B15.4",
++            "kind": "content",
++            "content": "nbr.decision.refused",
++            "text": "Refused"
++          },
++          {
++            "role": "nbr.card.date",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Aug 2025"
++          },
++          {
++            "role": "nbr.card.desc",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Construct a rear deck and addition."
++          },
++          {
++            "role": "nbr.card.row.label",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "Rear yard asked"
++          },
++          {
++            "role": "nbr.card.row.from",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "24.6 ft (7.50 m)"
++          },
++          {
++            "role": "nbr.card.row.arrow",
++            "brief": "B15.4",
++            "kind": "content",
++            "content": "nbr.arrow",
++            "text": "→"
++          },
++          {
++            "role": "nbr.card.row.arrow_sr",
++            "brief": "B15.4",
++            "kind": "content",
++            "content": "nbr.arrow_sr",
++            "text": "to"
++          },
++          {
++            "role": "nbr.card.row.to",
++            "brief": "B15.4",
++            "kind": "value",
++            "field": "nbr_projects",
++            "rule": "neighbours_cards",
++            "text": "19.7 ft (6.00 m)"
++          }
++        ]
++      },
++      {
++        "kind": "option",
++        "id": "o2",
++        "scenario": "detached_house/flat_or_shallow_roof",
++        "parts": [
++          {
++            "role": "label",
++            "brief": "B1",
++            "kind": "content",
++            "text": "Option 2"
++          },
++          {
++            "role": "number",
++            "brief": "B1",
++            "kind": "content",
++            "content": "option.o2.number",
++            "text": "2"
++          },
++          {
++            "role": "title",
++            "brief": "B2",
++            "kind": "content",
++            "text": "Detached House (Flat Roof)"
++          },
++          {
++            "role": "tag",
++            "brief": "B3",
++            "kind": "content",
++            "text": "Most space"
++          },
++          {
++            "role": "above.label",
++            "brief": "B17",
++            "kind": "content",
++            "content": "lotview.above.label",
++            "text": "From above"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B9.11",
++            "kind": "content",
++            "content": "row.footprint",
++            "text": "Footprint"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B9.11",
++            "kind": "value",
++            "field": "footprint_fit_m2",
++            "key": "o2.above.footprint",
++            "rule": "area_sqft_m2_dot",
++            "text": "1,292 sq ft · 120 m²"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B9.17",
++            "kind": "content",
++            "content": "above.depth",
++            "text": "Depth"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B9.17",
++            "kind": "content",
++            "text": "55.8 ft (17.00 m)"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B17",
++            "kind": "content",
++            "content": "above.width",
++            "text": "Width"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B17",
++            "kind": "content",
++            "text": "26.9 ft (8.20 m)"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B9.14",
++            "kind": "content",
++            "content": "above.front",
++            "text": "Front"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B9.14",
++            "kind": "content",
++            "text": "19.7 ft (6.00 m)"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B9.16",
++            "kind": "content",
++            "content": "above.sides",
++            "text": "Sides"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B9.16",
++            "kind": "content",
++            "text": "3.0 ft (0.90 m)"
++          },
++          {
++            "role": "above.row.label",
++            "brief": "B9.15",
++            "kind": "content",
++            "content": "above.rear",
++            "text": "Rear"
++          },
++          {
++            "role": "above.row.value",
++            "brief": "B9.15",
++            "kind": "content",
++            "text": "24.6 ft (7.50 m)"
++          },
++          {
++            "role": "side.label",
++            "brief": "B17",
++            "kind": "content",
++            "content": "lotview.side.label",
++            "text": "From the side"
++          },
++          {
++            "role": "side.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.storeys",
++            "text": "Storeys"
++          },
++          {
++            "role": "side.row.value",
++            "brief": "B9.2",
++            "kind": "value",
++            "field": "storeys_fit",
++            "key": "o2.side.storeys",
++            "rule": "int",
++            "text": "3"
++          },
++          {
++            "role": "side.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "side.row.value",
++            "brief": "B9.2",
++            "kind": "value",
++            "field": "wall_storeys_fit",
++            "key": "o2.side.wall_storeys",
++            "rule": "int",
++            "text": "2"
++          },
++          {
++            "role": "side.row.label",
++            "brief": "B9.3",
++            "kind": "content",
++            "content": "row.height",
++            "text": "Height"
++          },
++          {
++            "role": "side.row.value",
++            "brief": "B9.3",
++            "kind": "content",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "side.row.label",
++            "brief": "B9.18",
++            "kind": "content",
++            "content": "side.walls",
++            "text": "Main wall height"
++          },
++          {
++            "role": "side.row.value",
++            "brief": "B9.18",
++            "kind": "content",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "spec_label",
++            "brief": "B5",
++            "kind": "content",
++            "content": "spec.label",
++            "text": "By-law specifications"
++          },
++          {
++            "role": "size.badge",
++            "brief": "B6",
++            "kind": "content",
++            "text": "High"
++          },
++          {
++            "role": "size.label",
++            "brief": "B6",
++            "kind": "content",
++            "content": "tile.size.label",
++            "text": "Max Build Size"
++          },
++          {
++            "role": "size.value",
++            "brief": "B6",
++            "kind": "value",
++            "field": "gfa_flat_m2",
++            "key": "o2.size.value",
++            "rule": "area_sqft",
++            "text": "1,650"
++          },
++          {
++            "role": "size.unit",
++            "brief": "B6",
++            "kind": "content",
++            "text": "sq ft"
++          },
++          {
++            "role": "size.m2",
++            "brief": "B6",
++            "kind": "value",
++            "field": "gfa_flat_m2",
++            "key": "o2.size.m2",
++            "rule": "area_m2",
++            "text": "153 m²"
++          },
++          {
++            "role": "size.button",
++            "brief": "B6",
++            "kind": "content",
++            "content": "btn.see_details",
++            "text": "See details"
++          },
++          {
++            "role": "size.count",
++            "brief": "B6",
++            "kind": "content",
++            "content": "tile.size.count",
++            "text": "21"
++          },
++          {
++            "role": "cost.badge",
++            "brief": "B7",
++            "kind": "content",
++            "text": "Medium"
++          },
++          {
++            "role": "cost.label",
++            "brief": "B7",
++            "kind": "content",
++            "content": "tile.cost.label",
++            "text": "Cost to Build"
++          },
++          {
++            "role": "cost.sub",
++            "brief": "B7",
++            "kind": "content",
++            "content": "tile.cost.sub",
++            "text": "(estimate)"
++          },
++          {
++            "role": "cost.value",
++            "brief": "B7",
++            "kind": "content",
++            "text": "$858,000"
++          },
++          {
++            "role": "cost.rate",
++            "brief": "B7",
++            "kind": "content",
++            "text": "$520 / sq ft"
++          },
++          {
++            "role": "cost.button",
++            "brief": "B7",
++            "kind": "content",
++            "content": "btn.see_details",
++            "text": "See details"
++          },
++          {
++            "role": "size.panel.h",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.size.h",
++            "text": "Max build size details"
++          },
++          {
++            "role": "size.panel.why",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.settings_note",
++            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
++          },
++          {
++            "role": "size.panel.notes_h",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.notes_h",
++            "text": "Notes (4)"
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.narrowest",
++            "text": "The front and rear walls are taken at the narrowest width of the lot."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.front_estimated",
++            "text": "The front yard depth is estimated; a survey confirms it."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.simple_box",
++            "text": "The house is worked out as a simple box on the lot."
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.storeys",
++            "text": "Storeys are counted from the height and a minimum ceiling height."
++          },
++          {
++            "role": "size.panel.all",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.all_numbers",
++            "text": "All the numbers"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.heritage",
++            "text": "Heritage"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.ravine",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
++            "kind": "content",
++            "text": "No"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "R+15",
++            "kind": "content",
++            "content": "lot.corner",
++            "text": "Corner lot"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "R+15",
+             "kind": "content",
+             "text": "No"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "R+15",
+-            "kind": "content",
+-            "content": "lot.corner",
+-            "text": "Corner lot"
++            "role": "size.row.label",
++            "brief": "B9.1",
++            "kind": "content",
++            "content": "row.max_build_size",
++            "text": "Max build size"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.1",
++            "kind": "value",
++            "field": "gfa_flat_m2",
++            "key": "o2.row.max",
++            "rule": "area_sqft_m2_paren",
++            "text": "1,650 sq ft (153 m²)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.storeys",
++            "text": "Storeys"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "value",
++            "field": "storeys_fit",
++            "key": "o2.row.storeys",
++            "rule": "int",
++            "text": "3"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.2",
++            "kind": "content",
++            "content": "row.wall_storeys",
++            "text": "Storeys below the main walls"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.2",
++            "kind": "value",
++            "field": "wall_storeys_fit",
++            "key": "o2.row.wall_storeys",
++            "rule": "int",
++            "text": "2"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.3",
++            "kind": "content",
++            "content": "row.height",
++            "text": "Height"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.3",
++            "kind": "content",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.11",
++            "kind": "content",
++            "content": "row.footprint",
++            "text": "Footprint"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.11",
++            "kind": "value",
++            "field": "footprint_fit_m2",
++            "key": "o2.row.footprint",
++            "rule": "area_sqft_m2_paren",
++            "text": "1,292 sq ft (120 m²)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.21",
++            "kind": "content",
++            "content": "row.buildable_width",
++            "text": "Buildable width"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.21",
++            "kind": "content",
++            "text": "19.1 ft (5.81 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.12",
++            "kind": "content",
++            "content": "row.coverage",
++            "text": "Lot coverage"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.12",
++            "kind": "content",
++            "text": "35%"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.13",
++            "kind": "content",
++            "content": "row.fsi",
++            "text": "Floor space index"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.13",
++            "kind": "content",
++            "text": "0.54"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.14",
++            "kind": "content",
++            "content": "row.front_yard",
++            "text": "Front yard"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.14",
++            "kind": "content",
++            "text": "19.7 ft (6.00 m)"
++          },
++          {
++            "role": "size.row.sub",
++            "brief": "B9.14.1",
++            "kind": "content",
++            "content": "row.estimated",
++            "text": "(estimated)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.15",
++            "kind": "content",
++            "content": "row.rear_setback",
++            "text": "Rear setback"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.15",
++            "kind": "content",
++            "text": "24.6 ft (7.50 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.16",
++            "kind": "content",
++            "content": "row.side_setbacks",
++            "text": "Side setbacks"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.16",
++            "kind": "content",
++            "text": "3.0 ft (0.90 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.17",
++            "kind": "content",
++            "content": "row.depth",
++            "text": "Building depth"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.17",
++            "kind": "content",
++            "text": "55.8 ft (17.00 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.18",
++            "kind": "content",
++            "content": "row.main_wall",
++            "text": "Main wall height"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.18",
++            "kind": "content",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "size.row.label",
++            "brief": "B9.19",
++            "kind": "content",
++            "content": "row.homes",
++            "text": "Homes"
++          },
++          {
++            "role": "size.row.value",
++            "brief": "B9.19",
++            "kind": "value",
++            "field": "units_max",
++            "key": "o2.row.homes",
++            "rule": "int",
++            "text": "1"
++          },
++          {
++            "role": "bylaws.heading",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.heading",
++            "text": "By-laws that apply (29)"
++          },
++          {
++            "role": "bylaws.chip.all",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.all",
++            "text": "All"
++          },
++          {
++            "role": "bylaws.chip_n.all",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "29"
++          },
++          {
++            "role": "bylaws.chip.size",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.size",
++            "text": "Size and height"
++          },
++          {
++            "role": "bylaws.chip_n.size",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16"
++          },
++          {
++            "role": "bylaws.chip.setbacks",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.setbacks",
++            "text": "Setbacks"
++          },
++          {
++            "role": "bylaws.chip_n.setbacks",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "7"
++          },
++          {
++            "role": "bylaws.chip.coverage",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.coverage",
++            "text": "Coverage and density"
++          },
++          {
++            "role": "bylaws.chip_n.coverage",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "1"
++          },
++          {
++            "role": "bylaws.chip.units",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.units",
++            "text": "Units"
++          },
++          {
++            "role": "bylaws.chip_n.units",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "2"
++          },
++          {
++            "role": "bylaws.chip.overlays",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.overlays",
++            "text": "Overlays and exceptions"
++          },
++          {
++            "role": "bylaws.chip_n.overlays",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3"
++          },
++          {
++            "role": "bylaws.group.size",
++            "brief": "B9.22",
++            "kind": "content",
++            "content": "bylaw.cat.size",
++            "text": "Size and height"
++          },
++          {
++            "role": "bylaws.group_n.size",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Floor space index"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.40(1)(A)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.1",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "0.6 × lot area"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Height"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(1)(A)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.2",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "32.8 ft (10.00 m)"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Storeys"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(3)(B)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.3",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Main wall height"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(A)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.4",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "27.9 ft (8.50 m)"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.5",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Side main walls at that height"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.5",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(A)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.5",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "70%"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.6",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front and rear main walls at that height"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.6",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(2)(B)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.6",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "50%"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.7",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Roof slope above the 2nd storey"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.7",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(4)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.7",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "5 up for 3 across"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.8",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Dormer width"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.8",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(5)(B)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.8",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "40%"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.9",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front door height"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.9",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(6)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.9",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3.9 ft (1.20 m)"
++          },
++          {
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.10",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic space counted where taller than"
++          },
++          {
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.10",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
++          },
++          {
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.10",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "4.6 ft (1.40 m)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "R+15",
+-            "kind": "content",
+-            "text": "No"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.11",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic headroom that qualifies"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.1",
+-            "kind": "content",
+-            "content": "row.max_build_size",
+-            "text": "Max build size"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.11",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.1",
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.11",
+             "kind": "value",
+-            "field": "gfa_flat_m2",
+-            "key": "o2.row.max",
+-            "rule": "area_sqft_m2_paren",
+-            "text": "1,650 sq ft (153 m²)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "6.6 ft (2.00 m)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.2",
+-            "kind": "content",
+-            "content": "row.storeys",
+-            "text": "Storeys"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.12",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic share that qualifies"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.2",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.12",
+             "kind": "value",
+-            "field": "storeys_fit",
+-            "key": "o2.row.storeys",
+-            "rule": "int",
+-            "text": "3"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(A)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.2",
+-            "kind": "content",
+-            "content": "row.wall_storeys",
+-            "text": "Storeys below the main walls"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.12",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "80%"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.2",
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.13",
+             "kind": "value",
+-            "field": "wall_storeys_fit",
+-            "key": "o2.row.wall_storeys",
+-            "rule": "int",
+-            "text": "2"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Attic area that qualifies"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.3",
+-            "kind": "content",
+-            "content": "row.height",
+-            "text": "Height"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.13",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.40(1)(B)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.3",
+-            "kind": "content",
+-            "text": "32.8 ft (10.00 m)"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.13",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "108 sq ft (10 m²)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.11",
+-            "kind": "content",
+-            "content": "row.footprint",
+-            "text": "Footprint"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.14",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Building depth"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.11",
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.14",
+             "kind": "value",
+-            "field": "footprint_fit_m2",
+-            "key": "o2.row.footprint",
+-            "rule": "area_sqft_m2_paren",
+-            "text": "1,292 sq ft (120 m²)"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.30(1)(A)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.21",
+-            "kind": "content",
+-            "content": "row.buildable_width",
+-            "text": "Buildable width"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.14",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "55.8 ft (17.00 m)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.21",
+-            "kind": "content",
+-            "text": "19.1 ft (5.81 m)"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.15",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Building length"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.12",
+-            "kind": "content",
+-            "content": "row.coverage",
+-            "text": "Lot coverage"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.15",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.12",
+-            "kind": "content",
+-            "text": "35%"
++            "role": "bylaws.row.size.label",
++            "brief": "B9.22.16",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Upper storey step-back"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.13",
+-            "kind": "content",
+-            "content": "row.fsi",
+-            "text": "Floor space index"
++            "role": "bylaws.row.size.clause",
++            "brief": "B9.22.16",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.10(11)(A)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.13",
+-            "kind": "content",
+-            "text": "0.54"
++            "role": "bylaws.row.size.value",
++            "brief": "B9.22.16",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "4.6 ft (1.40 m)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.14",
++            "role": "bylaws.group.setbacks",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.front_yard",
++            "content": "bylaw.cat.setbacks",
++            "text": "Setbacks"
++          },
++          {
++            "role": "bylaws.group_n.setbacks",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "7"
++          },
++          {
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.17",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
+             "text": "Front yard"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.14",
+-            "kind": "content",
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.17",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
+             "text": "19.7 ft (6.00 m)"
+           },
+           {
+-            "role": "size.row.sub",
+-            "brief": "B9.14.1",
+-            "kind": "content",
+-            "content": "row.estimated",
+-            "text": "(estimated)"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.18",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front yard (base rule)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.15",
+-            "kind": "content",
+-            "content": "row.rear_setback",
+-            "text": "Rear setback"
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.18",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(1)"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.15",
+-            "kind": "content",
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.18",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "19.7 ft (6.00 m)"
++          },
++          {
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Front yard averaging reach"
++          },
++          {
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.5.40.70(1)(A)"
++          },
++          {
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.19",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "49.2 ft (15.00 m)"
++          },
++          {
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Rear yard"
++          },
++          {
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(2)"
++          },
++          {
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.20",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
+             "text": "24.6 ft (7.50 m)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.16",
+-            "kind": "content",
+-            "content": "row.side_setbacks",
+-            "text": "Side setbacks"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.21",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Side yards"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.16",
+-            "kind": "content",
+-            "text": "3.0 ft (0.90 m)"
++            "role": "bylaws.row.setbacks.clause",
++            "brief": "B9.22.21",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "10.10.40.70(3)(A)"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.17",
+-            "kind": "content",
+-            "content": "row.depth",
+-            "text": "Building depth"
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.21",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3.0 ft (0.90 m) each"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.17",
+-            "kind": "content",
+-            "text": "55.8 ft (17.00 m)"
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Street-side yard"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.18",
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
++          },
++          {
++            "role": "bylaws.row.setbacks.label",
++            "brief": "B9.22.23",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "From the lane centre line"
++          },
++          {
++            "role": "bylaws.row.setbacks.value",
++            "brief": "B9.22.23",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "16.4 ft (5.00 m)"
++          },
++          {
++            "role": "bylaws.group.coverage",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.main_wall",
+-            "text": "Main wall height"
++            "content": "bylaw.cat.coverage",
++            "text": "Coverage and density"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.18",
++            "role": "bylaws.group_n.coverage",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "1"
++          },
++          {
++            "role": "bylaws.row.coverage.label",
++            "brief": "B9.22.24",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Lot coverage"
++          },
++          {
++            "role": "bylaws.row.coverage.value",
++            "brief": "B9.22.24",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
++          },
++          {
++            "role": "bylaws.group.units",
++            "brief": "B9.22",
+             "kind": "content",
+-            "text": "32.8 ft (10.00 m)"
++            "content": "bylaw.cat.units",
++            "text": "Units"
+           },
+           {
+-            "role": "size.row.label",
+-            "brief": "B9.19",
++            "role": "bylaws.group_n.units",
++            "brief": "B9.22",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "2"
++          },
++          {
++            "role": "bylaws.row.units.label",
++            "brief": "B9.22.25",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Dwelling units"
++          },
++          {
++            "role": "bylaws.row.units.value",
++            "brief": "B9.22.25",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
++          },
++          {
++            "role": "bylaws.row.units.label",
++            "brief": "B9.22.26",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Bedrooms"
++          },
++          {
++            "role": "bylaws.row.units.value",
++            "brief": "B9.22.26",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "No limit"
++          },
++          {
++            "role": "bylaws.group.overlays",
++            "brief": "B9.22",
+             "kind": "content",
+-            "content": "row.homes",
+-            "text": "Homes"
++            "content": "bylaw.cat.overlays",
++            "text": "Overlays and exceptions"
+           },
+           {
+-            "role": "size.row.value",
+-            "brief": "B9.19",
++            "role": "bylaws.group_n.overlays",
++            "brief": "B9.22",
+             "kind": "value",
+-            "field": "units_max",
+-            "key": "o2.row.homes",
+-            "rule": "int",
+-            "text": "1"
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "3"
++          },
++          {
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Zoning exception x604"
++          },
++          {
++            "role": "bylaws.row.overlays.clause",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "900.2.10(604)"
++          },
++          {
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.27",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Applies; some rules may replace the base rules"
++          },
++          {
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.28",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Ravine protection area"
++          },
++          {
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.28",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Not in the area"
++          },
++          {
++            "role": "bylaws.row.overlays.label",
++            "brief": "B9.22.29",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Heritage"
++          },
++          {
++            "role": "bylaws.row.overlays.value",
++            "brief": "B9.22.29",
++            "kind": "value",
++            "field": "bylaw_list",
++            "rule": "bylaws_list",
++            "text": "Not designated"
+           },
+           {
+             "role": "size.panel.ver",
+@@ -7598,14 +9544,14 @@
+     ]
+   },
+   "fingerprint": {
+-    "response_fixture": "f1672e2a2eea0dcb",
++    "response_fixture": "0273f701c33392ef",
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+-      "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+-      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
++      "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
++      "scripts/surfaces/_schema/report-presentation.json": "68c74c5d477aed9c",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10",
+-      "scripts/surfaces/_schema/report-page.json": "10dcc697f53fc3c6",
++      "scripts/surfaces/_schema/report-v2.decl.json": "8b7e394532ea9606",
++      "scripts/surfaces/_schema/report-page.json": "20dd12e74c14ac64",
+       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
+     }
+   }
+diff --git a/scripts/surfaces/report-page-capture.ts b/scripts/surfaces/report-page-capture.ts
+index 6f1c58449c8ff40ef98e8ec4844901becacf59c4..c54c8b5c69a3bf4f106e86b6e37bf13fa9e2e27e 100644
+--- a/scripts/surfaces/report-page-capture.ts
++++ b/scripts/surfaces/report-page-capture.ts
+@@ -68,6 +68,9 @@ const STRIP_OPTIONS = ((reportCtx.page as Json).flags as string[]).flatMap((f) =
+ const STRIP_ROLES = ['nbr.recent', 'nbr.swipe', 'nbr.scroll', 'nbr.region'];
+ const isStripRole = (role: unknown): boolean => STRIP_ROLES.includes(String(role)) || String(role).startsWith('nbr.card.');
+ const isCardBrief = (brief: unknown): boolean => /^B15(\.\d+)?$/.test(String(brief));
++// task-520 (MF-125 C2): a clone (Options 4 to 8, cloned from o1) drops the By-laws that apply roles from its copy, in the STRIP_ROLES form: the list is on
++// Options 1 and 2 only (task-132 places it on Options 3 and 4).
++const isBylawRole = (role: unknown): boolean => String(role).startsWith('bylaws.');
+ const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
+   for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
+     for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
+@@ -97,7 +100,7 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
+   const clone = (o: (typeof options)[number]): Json => {
+     const t = byId.get(String(o.from));
+     if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
+-    const parts = (t.parts as Json[]).filter((p) => STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
++    const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
+     return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
+   };
+   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
+@@ -173,6 +176,8 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
+   page_all_null: (r) => {
+     const rest: Json = { ...r };
+     delete rest.projects;
++    // task-520 (MF-125 C2, dated 2026-12-11): and no By-laws that apply rows (a row is a value too); prior form: projects only.
++    delete rest.bylaws;
+     const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));
+     return { ...rest, flags, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) };
+   },
+

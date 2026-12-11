@@ -55,7 +55,7 @@ vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
 import { computeLot } from '@/lib/parcels/report-compute';
 import { readCustomerRecord, pageForVerdict } from '@/lib/parcels/report-page';
 import { buildPendingRecord, type PendingOption } from '@/lib/parcels/report-record';
-import { projectStoredPage, pageOptions, type StoredRow } from '@/lib/report-projection/project';
+import { projectStoredPage, pageOptions, type BylawResultRow, type StoredRow } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, type NeighboursWorld } from './factories';
 
@@ -90,13 +90,17 @@ const parcelRow = (row: Json): Json => ({
   is_heritage_designated: null, is_in_ravine_protection_area: null,
 });
 // task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: none stored, so the family options read Not yet available).
-interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld }
+// task-520 (MF-125 C1), dated 2026-12-11: + bylaws, the lot's stored by-law result rows the scripted by-law read answers (none when absent).
+interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld; bylaws?: BylawResultRow[] }
 const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
 /** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
 const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
   // task-506 (MF-110 stage 2), dated 2026-12-04: the neighbours read on both sides of the C2 parity check; prior script: without this line.
   const nb = neighboursPoolAnswer(text, binds, s.neighbours);
   if (nb) return nb;
+  // task-520 (MF-125 C1), dated 2026-12-11: the by-law results read on both sides of the parity check (the computed page and W). Prior script: without this line.
+  // Matched on its own text (NULL::text AS option), not on the view name: the compute batch statement (WITH page AS) reads the same view.
+  if (/NULL::text AS option/.test(text)) return { rows: s.bylaws ?? [] };
   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
   // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead, one statement); no entry here, so the City area stands.
   // Prior script: without this line.
@@ -206,6 +210,44 @@ describe('C2n task-506 (MF-110 stage 2): the computed path carries the neighbour
     expect([computed.flags.nbr_read_o1, computed.flags.nbr_unread_o1]).toEqual([true, false]);
     const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
     use({ batch: [ROW], neighbours }, pending?.options ?? []);
+    const stored = await readCustomerRecord(REF);
+    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
+  }, SLOW);
+});
+
+// task-520 (MF-125 C1; grounder Sonnet-Files-G520 ask 2: a reader the plan missed): the computed first-open page reads the lot's stored by-law results as the
+// stored read does, so Sides shows on Options 1 and 2 and equals what W sends over the same record. The list half of this parity lands in C2.
+describe('C2b task-520 (MF-125): the computed path carries Sides from the by-law results, equal to the stored read', () => {
+  it('a planted side yard of 0.9 m for detached_house: the computed page sends 3.0 ft (0.90 m) on o1 and o2 where shown, and W over the same record sends the same', async () => {
+    const bylaws: BylawResultRow[] = [{ class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null }];
+    use({ batch: [ROW], bylaws });
+    const lot = await computeLot(REF);
+    const computed = lot?.response as { values: Json; not_evaluated: string[]; hidden: string[] };
+    const shown = ['o1', 'o2'].filter((o) => !computed.not_evaluated.includes(o) && !computed.hidden.includes(o));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const o of shown) expect(computed.values[`${o}.above.sides`], o).toBe('3.0 ft (0.90 m)');
+    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+    use({ batch: [ROW], bylaws }, pending?.options ?? []);
+    const stored = await readCustomerRecord(REF);
+    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
+  }, SLOW);
+});
+
+// task-520 (MF-125 C2): the list half of the C2b parity: the computed first-open page sends the By-laws that apply rows of Options 1 and 2 from the same
+// stored by-law rows, and W over the same record sends the same.
+describe('C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read', () => {
+  it('planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page', async () => {
+    const bylaws: BylawResultRow[] = [
+      { class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null },
+      { class: 'detached_house', structure: 'principal', target: 'height_m', option: 'pitched', status: 'applies', value_kind: 'number', value: 11, evidence_ref: '10.10.40.10(1)(A)', lot_gate: null },
+    ];
+    use({ batch: [ROW], bylaws });
+    const lot = await computeLot(REF);
+    const computed = lot?.response as { bylaws?: Record<string, Array<{ label: string; value: string }>> };
+    expect(Object.keys(computed.bylaws ?? {})).toEqual(['o1', 'o2']);
+    expect(computed.bylaws?.o1?.find((r) => r.label === 'Side yards')?.value).toBe('3.0 ft (0.90 m) each');
+    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+    use({ batch: [ROW], bylaws }, pending?.options ?? []);
     const stored = await readCustomerRecord(REF);
     expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
   }, SLOW);

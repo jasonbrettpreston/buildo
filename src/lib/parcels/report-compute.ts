@@ -32,7 +32,7 @@
 import { pool } from '@/lib/db/client';
 import { pageForVerdict } from '@/lib/parcels/report-page';
 import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
-import { neighboursOrUnavailable, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
+import { bylawResultsOrNone, neighboursOrUnavailable, readBylawResults, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
@@ -156,7 +156,10 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
   // task-506 (MF-110 stage 2): the neighbours answer, read at open as the stored read takes it (its own client, the statement time limit; only it is
   // caught, so a failed read shows Not yet available and the page still serves). Its time falls inside project_ms; the phase keys do not move.
   const neighbours = await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id);
-  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours });
+  // task-520 (MF-125, FE-68; grounder Sonnet-Files-G520 ask 2, a reader the plan missed): the lot's stored by-law results, read as the customer read takes
+  // them (its own client, the neighbours time limit; only it is caught, zero rows on a failure), so the computed page carries Sides and the list as W does.
+  const bylaws = await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id);
+  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours, bylaws });
   const response = pageForVerdict(stored);
   const tEnd = Date.now();
   const phases: ComputePhases = {

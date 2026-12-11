@@ -48,7 +48,8 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
 export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage> };
 export type PanelName = 'size' | 'cost';
 /** Screen-local UI state (Spec 99: ephemeral, never persisted; every visit starts closed). Keyed by option section id. */
-export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean> };
+// task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
+export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string> };
 export type LifecycleState = 'loading' | 'miss' | 'error';
 /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
 export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
@@ -61,7 +62,7 @@ export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' |
 export type Ref = { part: string } | { content: string } | { derived: string }; // task-267: + derived (the checked view and the address the host passes as data.derived)
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
-export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
+export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {}, chip: {} };
 /** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
 export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
 const EXPANDED = 'expanded';
@@ -279,6 +280,52 @@ function strip(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
   }, [node('View', { key: `${id}-nbr-strip-row`, className: L.stripRow }, briefs.map(card))])];
 }
 
+/** task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; Spec 90 section 9, 44 px targets; FE-45): the By-laws that apply list of one size sheet,
+ *  from the parts the server built (bylaws.*), in their order: the heading, the chips in a horizontal ScrollView (the task-519 strip form), each a Button at
+ *  least 44 px high whose press selects its category (select_chip; All on open, accessibilityState selected), then each group shown for the chosen chip (All
+ *  shows every group) with its heading and count and its rows: the label with the clause under it (small) and the value to the right. The binding counts and
+ *  sorts nothing; a group the chip hides is marked, not drawn. No heading part, no list. */
+const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
+function bylawList(s: PageSection, P: ReturnType<typeof picker>, chosen: string | undefined): PropsNode[] {
+  const hi = P.one('bylaws.heading');
+  if (hi === undefined) return [];
+  const id = s.id;
+  const cur = chosen ?? 'all';
+  const chips = ['all', ...BYLAW_CATS].flatMap((cat) => (P.has(`bylaws.chip.${cat}`) ? [node('Button', {
+    key: `${id}-bylaws-chip-${cat}`, testID: `report-${id}-bylaws-chip-${cat}`, className: cat === cur ? `${L.chip} ${L.chipOn}` : L.chip, accessibilityRole: 'button',
+    accessibilityState: { selected: cat === cur }, onPress: { action: 'select_chip', option: id, category: cat },
+  }, [...P.text(`bylaws.chip.${cat}`, `${id}-bylaws-chip-${cat}-label`, cat === cur ? L.chipTextOn : L.chipText), ...P.text(`bylaws.chip_n.${cat}`, `${id}-bylaws-chip-${cat}-n`, L.chipCount)])] : []));
+  const groups = BYLAW_CATS.flatMap((cat) => {
+    const rowIdx = s.parts.flatMap((p, i) => (p.role.startsWith(`bylaws.row.${cat}.`) ? [i] : []));
+    if (cur !== 'all' && cur !== cat) {
+      P.mark(`bylaws.group.${cat}`); P.mark(`bylaws.group_n.${cat}`);
+      rowIdx.forEach((i) => P.used.add(i));
+      return [];
+    }
+    const briefs = [...new Set(rowIdx.map((i) => String(s.parts[i]?.brief)))];
+    const row = (b: string): PropsNode => {
+      const of = (part: string): number | undefined => rowIdx.find((i) => String(s.parts[i]?.brief) === b && s.parts[i]?.role === `bylaws.row.${cat}.${part}`);
+      const [li, ci, vi] = [of('label'), of('clause'), of('value')];
+      for (const i of [li, ci, vi]) if (i !== undefined) P.used.add(i);
+      const t = (i: number | undefined, key: string, cls: string): PropsNode[] => (i === undefined ? [] : [node('Text', { key, className: cls }, [P.ref(i)])]);
+      return node('View', { key: `${id}-bylaws-row-${b}`, className: L.bylawRow }, [
+        node('View', { key: `${id}-bylaws-row-${b}-k`, className: L.bylawKey }, [...t(li, `${id}-bylaws-row-${b}-label`, L.rowLabel), ...t(ci, `${id}-bylaws-row-${b}-clause`, L.bylawClause)]),
+        ...t(vi, `${id}-bylaws-row-${b}-value`, L.bylawValue),
+      ]);
+    };
+    return [node('View', { key: `${id}-bylaws-group-${cat}`, testID: `report-${id}-bylaws-group-${cat}`, className: L.bylawGroup }, [
+      node('View', { key: `${id}-bylaws-group-${cat}-h`, className: L.bylawGroupHead }, [...P.text(`bylaws.group.${cat}`, `${id}-bylaws-group-${cat}-label`, L.bylawGroupLabel), ...P.text(`bylaws.group_n.${cat}`, `${id}-bylaws-group-${cat}-n`, L.chipCount)]),
+      ...briefs.map(row),
+    ])];
+  });
+  return [
+    ...P.text('bylaws.heading', `${id}-bylaws-h`, L.panelH5),
+    node('ScrollView', { key: `${id}-bylaws-chips`, testID: `report-${id}-bylaws-chips`, horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip },
+      [node('View', { key: `${id}-bylaws-chips-row`, className: L.chipRow }, chips)]),
+    ...groups,
+  ];
+}
+
 /** MF-106: the heart Button of one option frame (none without the host's heart state, or while the list read failed). task-532 (MF-131; fe.63, B5 :1090-1111):
  *  it sits at the right of the option's title row (prior: a row of its own above the picture, heartRow). */
 function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
@@ -353,6 +400,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...notesList(s, P, id),
     ...P.text('size.panel.all', `${id}-size-all`, L.panelH5),
     ...P.rows('size.row.label', 'size.row.value', `${id}-size-row`, L.row, L.rowLabel, L.rowValue, L.row, { role: 'size.row.sub', col: L.factValueCol, cls: L.rowSub }),
+    ...bylawList(s, P, ui.chip?.[id]),
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
     ...hide('size'),
   ]));
@@ -366,7 +414,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   // A closed panel's parts are part of the view but not drawn until opened: mark them so the totality check holds for the closed tree.
   if (!isOpen('size')) for (const r of ['size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.all', 'size.panel.ver']) P.mark(r);
   // task-522 (MF-127 commit 2): every size.panel.notes part of a closed panel is marked, not the first only (the notes are a list).
-  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes') P.used.add(i); });
+  // task-520 (MF-125): and every By-laws that apply part of a closed panel (the list is in the size sheet).
+  if (!isOpen('size')) s.parts.forEach((p, i) => { if (p.role === 'size.row.label' || p.role === 'size.row.value' || p.role === 'size.row.sub' || p.role === 'size.panel.notes' || p.role.startsWith('bylaws.')) P.used.add(i); });
   if (!isOpen('cost')) for (const r of ['cost.panel.h', 'cost.panel.note', 'cost.panel.ver']) P.mark(r);
   if (!isOpen('cost')) s.parts.forEach((p, i) => { if (p.role === 'cost.row.label' || p.role === 'cost.row.value') P.used.add(i); });
 

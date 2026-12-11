@@ -174,3 +174,43 @@ export function formatCardValue(unit: string, v: number, sqftPerM2: number, ftPe
       return null;
   }
 }
+
+// task-520 (MF-125, FE-68; RR-0705 item 1, RR-0706 both units; RR-1070 draft v4 candidate 5 :1821 and :1856): the By-laws that apply list. Its rule constant
+// sits beside the project cards rule; the value of each row is written here, on the server (FE-05), never by a renderer.
+export const BYLAWS_RULE = 'bylaws_list';
+/** The page texts of the value words (the contract's values: content keys, resolved by the producer). Each template holds its slot. */
+export interface BylawValueTexts { no_limit: string; not_applicable: string; not_evaluated: string; times_lot_area: string; slope: string; each: string }
+/** One stored by-law results row as the value needs it (status and value_kind are the closed words of migrations/329). */
+export interface BylawValueRow { status: string; value_kind: string | null; value: number | string | null }
+/** A ratio to two decimals with trailing zeros left off ("0.60" -> "0.6", "1.00" -> "1"). */
+const ratioText = (n: number): string => decimals(Math.round(n * 100), 2).replace(/0+$/, '').replace(/\.$/, '');
+/** The slope as c5 draws it (5 up for 3 across): the smallest whole run from 1 to 12 whose whole rise gives the stored ratio to two decimals, else run 1. */
+export function slopeParts(n: number): { rise: string; run: string } {
+  const want = Math.round(n * 100);
+  for (let run = 1; run <= 12; run += 1) {
+    const rise = Math.round(n * run);
+    if (rise >= 1 && Math.round((rise / run) * 100) === want) return { rise: grouped(rise), run: grouped(run) };
+  }
+  return { rise: ratioText(n), run: grouped(1) };
+}
+const fill = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
+/**
+ * task-520 (pure, total: never throws): the value words of one by-law row. not_evaluated reads Not yet evaluated; not_applicable Does not apply; applies with
+ * unlimited or unregulated No limit (codes 1 and 2, migrations/329); applies with a number the number in its unit (formatCardValue: lengths and areas in both
+ * units), or in the target's form (times_lot_area, slope, each). A number row with no number, a count that is not whole, a pair c5 does not draw or an
+ * unknown unit gives null: the row is left out, never guessed.
+ */
+export function bylawValueText(row: BylawValueRow, unit: string, form: string | undefined, texts: BylawValueTexts, sqftPerM2: number, ftPerM: number): string | null {
+  if (row.status === 'not_evaluated') return texts.not_evaluated;
+  if (row.status === 'not_applicable') return texts.not_applicable;
+  if (row.status !== 'applies') return null;
+  if (row.value_kind === 'unlimited' || row.value_kind === 'unregulated') return texts.no_limit;
+  if (row.value_kind !== 'number' || row.value === null || row.value === '') return null;
+  const n = typeof row.value === 'number' ? row.value : Number(row.value);
+  if (!Number.isFinite(n) || n < 0) return null;
+  if (form === 'times_lot_area') return fill(texts.times_lot_area, { value: ratioText(n) });
+  if (form === 'slope') return fill(texts.slope, slopeParts(n));
+  const v = formatCardValue(unit, n, sqftPerM2, ftPerM);
+  if (v === null) return null;
+  return form === 'each' ? fill(texts.each, { value: v }) : v;
+}

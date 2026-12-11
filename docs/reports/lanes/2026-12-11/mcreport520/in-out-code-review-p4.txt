@@ -1,0 +1,1180 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:71bbf237f81c71eb3c5394abeeb7e485f0ab2a3ab60b4a7e32c4dfcf9477a42e part 1 of 1 chunk 4 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/report/ReportPage.tsx","src/components/report/ReportPageToggles.tsx","src/lib/parcels/report-compute.ts","src/lib/parcels/report-page.ts","src/lib/report-projection/format.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/surfaces/report/core.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/format.logic.test.ts","src/tests/mctest/sweep.logic.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/property/report-bylaw-value.property.test.ts","src/tests/report-compute-phases.logic.test.ts","src/tests/report-record.infra.test.ts","src/tests/report-schema.logic.test.ts","src/tests/surfaces/report-binding.logic.test.ts","src/tests/surfaces/report-bylaw-results-source.logic.test.ts","src/tests/surfaces/report-favourite.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index a3f990182dbd67cf280623396206ffee1baa491c..952a38b9eb9addf81e427682695abe32743eb387 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -158,6 +158,61 @@ const HideButton = ({ p, open }: { p: Part; open: boolean }): ReactElement | nul
+     </button>
+   );
+ 
++// task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856, its CSS :120-132 and :437-440; Spec 90 section 9 and Engineering Standards 1.1, 44 px
++// targets; FE-45 device state): the By-laws that apply list, drawn from the parts the server built (bylaws.*), in their order. The chips are native buttons in
++// one sticky row that scrolls sideways (flex none, overflow-x auto, each at least 44 px high); All is pressed on open; a tap goes through the page's one
++// delegated handler (ReportPageToggles.tsx, data-toggle chip), which marks the chip pressed and hides the other groups. Each row shows its label with the clause
++// under it (small) and its value to the right, at every width (no 768 px mode). The page counts and sorts nothing: every count is a part the server built.
++const BYLAW_CATS = ['size', 'setbacks', 'coverage', 'units', 'overlays'];
++const Bylaws = ({ s, id }: { s: PageSection; id: string }): ReactElement | null => {
++  const heading = one(s, 'bylaws.heading');
++  if (!heading) return null;
++  const chip = (cat: string): ReactElement | null => {
++    const label = one(s, `bylaws.chip.${cat}`);
++    if (!label) return null;
++    return (
++      <button key={cat} type="button" data-toggle="chip" data-cat={cat} aria-pressed={cat === 'all' ? 'true' : 'false'} aria-controls={id}
++        className="inline-flex min-h-[44px] flex-none items-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[14px] text-[14px]/[20px] font-semibold text-report-muted aria-pressed:bg-report-ink aria-pressed:text-report-card">
++        <T p={label} />
++        <T p={one(s, `bylaws.chip_n.${cat}`)} className="font-normal tabular-nums" />
++      </button>
++    );
++  };
++  return (
++    <div id={id} data-bylaws className="mt-4 grid gap-3">
++      <T p={heading} as="h5" className="m-0 px-1 text-[12px]/[16px] font-semibold uppercase tracking-[.06em] text-report-soft" />
++      <div data-chips className="sticky top-0 z-[2] -mx-4 flex gap-2 overflow-x-auto bg-report-tile px-4 py-2 [scrollbar-width:none]">
++        {['all', ...BYLAW_CATS].map(chip)}
++      </div>
++      {BYLAW_CATS.map((cat) => {
++        const rows = [...new Set(s.parts.filter((p) => p.role === `bylaws.row.${cat}.label`).map((p) => p.brief))];
++        return (
++          <div key={cat} data-cat={cat} className="rounded-2xl border border-report-tile-border bg-report-card px-4">
++            <p className="m-0 flex items-baseline justify-between gap-3 pb-[10px] pt-[14px] text-[15px]/[20px] font-semibold text-report-ink">
++              <T p={one(s, `bylaws.group.${cat}`)} />
++              <T p={one(s, `bylaws.group_n.${cat}`)} className="text-[13px]/[18px] font-medium text-report-soft tabular-nums" />
++            </p>
++            <ul className="m-0 list-none p-0">
++              {rows.map((b) => {
++                const of = (part: string): Part => s.parts.find((p) => p.brief === b && p.role === `bylaws.row.${cat}.${part}`);
++                return (
++                  <li key={b} data-bylaw-row className="flex min-h-[52px] items-start gap-3 border-t border-report-tile-border py-[14px] first:border-t-0">
++                    <span className="min-w-0 flex-1 text-[15px]/[22px] text-report-muted">
++                      <T p={of('label')} />
++                      <T p={of('clause')} className="block text-[13px]/[18px] text-report-soft" />
++                    </span>
++                    <T p={of('value')} className="max-w-[55%] flex-[0_1_auto] text-right text-[15px]/[22px] font-semibold text-report-ink" />
++                  </li>
++                );
++              })}
++            </ul>
++          </div>
++        );
++      })}
++    </div>
++  );
++};
++
+ const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean }): ReactElement => (
+   <div data-panel id={id} hidden={!open} className="mx-[2px] rounded-[14px] border border-report-tile-border bg-report-tile px-4 pb-2 pt-3">
+     <T p={one(s, 'size.panel.h')} as="h4" className="my-1 text-[14px]/[20px] font-semibold text-report-muted" />
+@@ -166,6 +221,7 @@ const SizePanel = ({ s, id, open }: { s: PageSection; id: string; open: boolean
+     <Notes ps={all(s, 'size.panel.notes')} />
+     <H5 p={one(s, 'size.panel.all')} />
+     <Rows s={s} label="size.row.label" value="size.row.value" sub="size.row.sub" />
++    <Bylaws s={s} id={`${id}-bylaws`} />
+     <T p={one(s, 'size.panel.ver')} as="p" className="mb-0 mt-[10px] text-[13px]/[18px] text-report-soft" />
+     <HideButton p={one(s, 'size.panel.hide')} open={open} />
+   </div>
+diff --git a/src/components/report/ReportPageToggles.tsx b/src/components/report/ReportPageToggles.tsx
+index 21888b9a387a3fca4a0ab123e771c7df7396e889..14440abc0e1489110c6f224ab393d0d901d188c0 100644
+--- a/src/components/report/ReportPageToggles.tsx
++++ b/src/components/report/ReportPageToggles.tsx
+@@ -89,6 +89,16 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
+     if (kind === 'sheet') { const d = byId(root, btn.getAttribute('aria-controls')); if (d instanceof HTMLDialogElement) openSheet(root, d); return; }
+     if (kind === 'sheet-close') { const d = btn.closest('dialog'); if (d) closeSheet(d); return; }
+     if (kind === 'how') { setPanel(root, btn, btn.getAttribute('aria-expanded') !== 'true'); return; }
++    // task-520 (MF-125; FE-45 device state): a By-laws that apply chip. It marks itself pressed and the other chips of its list not pressed, and shows only the
++    // group of its category (All shows every group). It reads only the data attributes the server wrote; it counts nothing and stores nothing.
++    if (kind === 'chip') {
++      const list = byId(root, btn.getAttribute('aria-controls'));
++      if (!list) return;
++      const cat = btn.dataset.cat ?? 'all';
++      for (const c of list.querySelectorAll('button[data-toggle="chip"]')) c.setAttribute('aria-pressed', c === btn ? 'true' : 'false');
++      for (const g of list.querySelectorAll<HTMLElement>('[data-cat]:not(button)')) g.hidden = cat !== 'all' && g.dataset.cat !== cat;
++      return;
++    }
+     const scope = btn.closest('[data-section="option"]');
+     if (!scope) return;
+     if (kind === 'hide') {
+diff --git a/src/lib/parcels/report-compute.ts b/src/lib/parcels/report-compute.ts
+index d1cfc642744f25d9cd2805e0ef5a9228d1dcd28b..d361a52d9f3ea7bd4192aefebce4653c8c0c2397 100644
+--- a/src/lib/parcels/report-compute.ts
++++ b/src/lib/parcels/report-compute.ts
+@@ -32,7 +32,7 @@
+ import { pool } from '@/lib/db/client';
+ import { pageForVerdict } from '@/lib/parcels/report-page';
+ import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
+-import { neighboursOrUnavailable, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
++import { bylawResultsOrNone, neighboursOrUnavailable, readBylawResults, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+ import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
+@@ -156,7 +156,10 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
+   // task-506 (MF-110 stage 2): the neighbours answer, read at open as the stored read takes it (its own client, the statement time limit; only it is
+   // caught, so a failed read shows Not yet available and the page still serves). Its time falls inside project_ms; the phase keys do not move.
+   const neighbours = await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id);
+-  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours });
++  // task-520 (MF-125, FE-68; grounder Sonnet-Files-G520 ask 2, a reader the plan missed): the lot's stored by-law results, read as the customer read takes
++  // them (its own client, the neighbours time limit; only it is caught, zero rows on a failure), so the computed page carries Sides and the list as W does.
++  const bylaws = await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id);
++  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours, bylaws });
+   const response = pageForVerdict(stored);
+   const tEnd = Date.now();
+   const phases: ComputePhases = {
+diff --git a/src/lib/parcels/report-page.ts b/src/lib/parcels/report-page.ts
+index 6c8a41af73c7783c64c1fd71516de83d18ad0a29..14a4a8c1cc97d1fcd4280475a9d2c6ec94a2f2d3 100644
+--- a/src/lib/parcels/report-page.ts
++++ b/src/lib/parcels/report-page.ts
+@@ -62,7 +62,8 @@ export async function readCustomerRecord(parcelRef: string): Promise<StoredRecor
+   if (!MAXBLD_WEB_LIVE) return null;
+   const settingsSha = await readCurrentSettingsSha(pool);
+   // task-506 (MF-110 stage 2; RR-0667 DEFAULTS Q7, read at open): the customer read takes the neighbours answer, bounded and caught inside the read.
+-  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true });
++  // task-520 (MF-125, FE-68): and the lot's stored by-law results (Sides and the By-laws that apply list), bounded and caught inside the read the same way.
++  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true, bylaws: true });
+ }
+ 
+ /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view
+diff --git a/src/lib/report-projection/format.ts b/src/lib/report-projection/format.ts
+index c950bf4f4d81572878deb5901952a318aeb614a8..30ac620903b5fe7dca86aa375129a489f772e386 100644
+--- a/src/lib/report-projection/format.ts
++++ b/src/lib/report-projection/format.ts
+@@ -174,3 +174,43 @@ export function formatCardValue(unit: string, v: number, sqftPerM2: number, ftPe
+       return null;
+   }
+ }
++
++// task-520 (MF-125, FE-68; RR-0705 item 1, RR-0706 both units; RR-1070 draft v4 candidate 5 :1821 and :1856): the By-laws that apply list. Its rule constant
++// sits beside the project cards rule; the value of each row is written here, on the server (FE-05), never by a renderer.
++export const BYLAWS_RULE = 'bylaws_list';
++/** The page texts of the value words (the contract's values: content keys, resolved by the producer). Each template holds its slot. */
++export interface BylawValueTexts { no_limit: string; not_applicable: string; not_evaluated: string; times_lot_area: string; slope: string; each: string }
++/** One stored by-law results row as the value needs it (status and value_kind are the closed words of migrations/329). */
++export interface BylawValueRow { status: string; value_kind: string | null; value: number | string | null }
++/** A ratio to two decimals with trailing zeros left off ("0.60" -> "0.6", "1.00" -> "1"). */
++const ratioText = (n: number): string => decimals(Math.round(n * 100), 2).replace(/0+$/, '').replace(/\.$/, '');
++/** The slope as c5 draws it (5 up for 3 across): the smallest whole run from 1 to 12 whose whole rise gives the stored ratio to two decimals, else run 1. */
++export function slopeParts(n: number): { rise: string; run: string } {
++  const want = Math.round(n * 100);
++  for (let run = 1; run <= 12; run += 1) {
++    const rise = Math.round(n * run);
++    if (rise >= 1 && Math.round((rise / run) * 100) === want) return { rise: grouped(rise), run: grouped(run) };
++  }
++  return { rise: ratioText(n), run: grouped(1) };
++}
++const fill = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
++/**
++ * task-520 (pure, total: never throws): the value words of one by-law row. not_evaluated reads Not yet evaluated; not_applicable Does not apply; applies with
++ * unlimited or unregulated No limit (codes 1 and 2, migrations/329); applies with a number the number in its unit (formatCardValue: lengths and areas in both
++ * units), or in the target's form (times_lot_area, slope, each). A number row with no number, a count that is not whole, a pair c5 does not draw or an
++ * unknown unit gives null: the row is left out, never guessed.
++ */
++export function bylawValueText(row: BylawValueRow, unit: string, form: string | undefined, texts: BylawValueTexts, sqftPerM2: number, ftPerM: number): string | null {
++  if (row.status === 'not_evaluated') return texts.not_evaluated;
++  if (row.status === 'not_applicable') return texts.not_applicable;
++  if (row.status !== 'applies') return null;
++  if (row.value_kind === 'unlimited' || row.value_kind === 'unregulated') return texts.no_limit;
++  if (row.value_kind !== 'number' || row.value === null || row.value === '') return null;
++  const n = typeof row.value === 'number' ? row.value : Number(row.value);
++  if (!Number.isFinite(n) || n < 0) return null;
++  if (form === 'times_lot_area') return fill(texts.times_lot_area, { value: ratioText(n) });
++  if (form === 'slope') return fill(texts.slope, slopeParts(n));
++  const v = formatCardValue(unit, n, sqftPerM2, ftPerM);
++  if (v === null) return null;
++  return form === 'each' ? fill(texts.each, { value: v }) : v;
++}
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 505d2104f2c55651d24e7f2d8bc7f09f4245cc47..738eb86a7f610ab4c4856d8eff5a601331252a38 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -24,9 +24,10 @@
+ import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
+ import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
+ import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
+-import { CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
+-import { validProjects, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
++import { BYLAWS_RULE, bylawValueText, type BylawValueTexts, CONFIDENCE_ORDER, DATA_DATE_RULE, EXCEPTION_NOTE_RULE, exceptionNote, formatCardValue, monthYear, NEIGHBOURS_CARDS_RULE, NEIGHBOURS_RULE, PAGE_RULES, VERSION_RULE, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES, versionLine } from './format';
++import { validBylaws, validProjects, type BylawRow, type OptionProjects, type ProjectCard, type ProjectCardLine } from '@/lib/surfaces/report/core';
+ import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
++import bylawResultsContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
+ import type { NeighbourCard, NeighbourResult } from './neighbours';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
+@@ -92,7 +93,8 @@ export interface RecordStamp { layer2_evaluator_version: string | null; settings
+ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
+ /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+ /** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
+-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects> }
++/** task-520 (MF-125, FE-68): `bylaws` carries the By-laws that apply rows of each option whose list has 1 or more valid rows (sent only then). */
++export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]> }
+ /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
+  *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
+  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
+@@ -100,15 +102,23 @@ export type CoaNeighboursRead =
+   | { status: 'read'; result: NeighbourResult; reach_m: Record<string, number>; since: string | null; today: string }
+   | { status: 'bad'; bad: string[] }
+   | { status: 'unavailable' };
+-/** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available. */
+-export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead }
++/** task-520 (MF-125, FE-68): one row of the lot's stored by-law results (read-stored.ts BYLAW_RESULTS_SQL over the views bylaw_resolution_results and
++ *  bylaw_resolution_option_results, migrations/329): option is null for a class-view row and the roof form for an option-view row. Read at page request,
++ *  never stored. */
++export interface BylawResultRow { class: string; structure: string; target: string; option: string | null; status: string; value_kind: string | null; value: number | string | null; evidence_ref: string | null; lot_gate: string | null }
++/** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available.
++ *  task-520 (MF-125): `bylaws` is absent on a read that takes none (the Tracked Lots list) and empty when the lot has no rows or the read failed: Sides then
++ *  shows the dash. */
++export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead; bylaws?: BylawResultRow[] }
+ 
+ type Json = Record<string, unknown>;
+ // task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
+ // task-506 (MF-110 stage 2, FE-65; RR-0667 ASK 1): + coa_neighbours, the neighbours answer, filled by the producer from the stored neighbours read.
+ // task-518 (MF-121, FE-66; RR-0866): + neighbourhoods, the lot's neighbourhood name (About this lot), read with the parcels statement.
+-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'neighbourhoods'; column: string } | { kind: 'user_input'; member: string } | { kind: 'coa_neighbours'; member: string };
+-export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
++// task-520 (MF-125, FE-68; RR-1068): + bylaw_results, a target of the lot's stored by-law results (Sides), read at page request by the option's class.
++type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'neighbourhoods'; column: string } | { kind: 'user_input'; member: string } | { kind: 'coa_neighbours'; member: string } | { kind: 'bylaw_results'; member: string };
++/** task-520: `roof` is the option section's roof form (its scenario after "/"), null when the scenario names none; an option-view target reads that form. */
++export interface Binding { section: string; building_type: string | null; roof?: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
+ 
+ /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
+  *  shows every option that would show as Not yet evaluated with the reason LOT_SIZE_IMPLAUSIBLE and no number, the lot size included (task-74; RR-0612
+@@ -126,6 +136,14 @@ const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', '
+  *  answers (o1 to o5 and o7; Options 6 and 8 have none, PLAN-487-v1 Q6 under RR-0667 DEFAULTS). */
+ const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[]; options: Record<string, string> };
+ const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
++/** task-520 (MF-125, FE-68): the bylaw_results contract (scripts/surfaces/_schema/bylaw-results-contract.json): each target ("<structure>.<target>") and the
++ *  view it is read from (class or option). */
++export const BYLAW_CONTRACT = bylawResultsContract as unknown as {
++  targets: Record<string, { view: 'class' | 'option'; cat?: string; label?: string; unit?: string; form?: string }>;
++  list_member?: string;
++  overlays?: Array<{ id: string; column: string; label: string; clause_form?: string; value?: string; yes?: string; no?: string }>;
++  values?: Record<keyof BylawValueTexts, string>;
++};
+ /** task-506: the family options, the keys of the contract's option map, in its order: each gets the flag pair nbr_read_<o> / nbr_unread_<o>. */
+ export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NEIGHBOUR_CONTRACT.options));
+ /** task-522 (MF-127): the options whose size sheet draws Front yard with "(estimated)": the flags yard_<o> of the page table's closed flag list, in its order. */
+@@ -161,7 +179,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       const src = String(hits[0]?.source ?? '');
+       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
+       const [kind, name] = src.split(':');
+-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'neighbourhoods' && kind !== 'user_input' && kind !== 'coa_neighbours')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
++      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'neighbourhoods' && kind !== 'user_input' && kind !== 'coa_neighbours' && kind !== 'bylaw_results')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+       const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' || kind === 'neighbourhoods' ? { kind, column: name } : { kind, member: name };
+       // task-518 (MF-121, FE-66): the neighbourhoods source binds the text rule and the name column only (the name as stored, never formatted otherwise).
+       if (kind === 'neighbourhoods' && (p.rule !== 'text' || name !== 'name')) throw new Error(`MB-93: the neighbourhoods source binds the text rule and the name column only (${p.field})`);
+@@ -171,6 +189,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       if ((kind === 'coa_neighbours') !== (p.rule === NEIGHBOURS_RULE || p.rule === NEIGHBOURS_CARDS_RULE)) throw new Error(`MB-93: the ${NEIGHBOURS_RULE} rule binds the coa_neighbours source only (and ${NEIGHBOURS_CARDS_RULE} too), and that source only those rules (${p.field})`);
+       if (kind === 'coa_neighbours' && !NEIGHBOUR_MEMBERS.includes(name)) throw new Error(`MB-93: page field ${p.field} names a coa_neighbours member the contract does not hold: ${name}`);
+       if (kind === 'coa_neighbours' && (p.rule === NEIGHBOURS_CARDS_RULE) !== (name === 'projects')) throw new Error(`MB-93: the ${NEIGHBOURS_CARDS_RULE} rule binds the member projects only, and that member only that rule (${p.field})`);
++      // task-520 (MF-125, FE-68): the bylaw_results source binds a contract target with the length rule len_ft_m_paren only (Sides); len_ft_m_paren stays
++      // allowed on the other kinds.
++      // task-520 C2 (dated 2026-12-11; prior form: a target with len_ft_m_paren only): the list member binds BYLAWS_RULE only, and BYLAWS_RULE binds that
++      // member of bylaw_results only.
++      if (kind === 'bylaw_results' && name !== BYLAW_CONTRACT.list_member && !Object.prototype.hasOwnProperty.call(BYLAW_CONTRACT.targets, name)) throw new Error(`MB-93: page field ${p.field} names a bylaw_results target the contract does not hold: ${name}`);
++      if (kind === 'bylaw_results' && name !== BYLAW_CONTRACT.list_member && p.rule !== 'len_ft_m_paren') throw new Error(`MB-93: a bylaw_results target binds the rule len_ft_m_paren only (${p.field})`);
++      if ((p.rule === BYLAWS_RULE) !== (kind === 'bylaw_results' && name === BYLAW_CONTRACT.list_member)) throw new Error(`MB-93: the ${BYLAWS_RULE} rule binds the bylaw_results list member only, and that member only that rule (${p.field})`);
+       // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
+       // task-522 (MF-127, FE-64 dated note: the second member table_version): the guard is dispatched on rule: the source binds data_date or version_line
+       // only, data_date the column resolved_at only and version_line the column table_version only.
+@@ -181,7 +206,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       if (p.rule === EXCEPTION_NOTE_RULE && (kind !== 'parcels' || name !== 'exception_number')) throw new Error(`MB-93: the ${EXCEPTION_NOTE_RULE} rule binds the parcels column exception_number only (${p.field})`);
+       if (kind !== 'user_input') {
+         const rule = String(p.rule);
+-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE;
++        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE || rule === VERSION_RULE || rule === EXCEPTION_NOTE_RULE || rule === NEIGHBOURS_RULE || rule === NEIGHBOURS_CARDS_RULE || rule === BYLAWS_RULE;
+         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
+         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
+       }
+@@ -189,6 +214,7 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
+       out.push({
+         section: String(s.id),
+         building_type: s.kind === 'option' && scenario ? (scenario.split('/')[0] as string) : null,
++        roof: s.kind === 'option' && scenario && scenario.includes('/') ? (scenario.split('/')[1] as string) : null,
+         key: String(p.key),
+         unitPart: String(p.role).split('.').pop() === 'unit',
+         rule: String(p.rule),
+@@ -445,6 +471,59 @@ function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current:
+   return { ...base, verdict: 'out_of_date', moved, lost: moved.map((m) => LOST[m] as string) };
+ }
+ 
++/** task-520 (MF-125): the one stored by-law results row of a class and target ("<structure>.<target>"), from the view the contract names for it (the roof
++ *  form for an option-view target); undefined when there is none. Pure. */
++export function bylawRowOf(rows: readonly BylawResultRow[] | undefined, cls: string, member: string, roof: string | null): BylawResultRow | undefined {
++  const t = BYLAW_CONTRACT.targets[member];
++  if (!t || !rows) return undefined;
++  const [structure, target] = member.split('.');
++  const option = t.view === 'option' ? roof : null;
++  if (t.view === 'option' && option === null) return undefined;
++  return rows.find((r) => r.class === cls && r.structure === structure && r.target === target && (r.option ?? null) === option);
++}
++
++/** task-520 (MF-125): the value words of the list, resolved from the contract's content keys (FE-05: page texts the server fills). */
++const BYLAW_VALUE_TEXTS = Object.fromEntries(Object.entries(BYLAW_CONTRACT.values ?? {}).map(([k, key]) => [k, String(PAGE_TEXT[key] ?? '')])) as unknown as BylawValueTexts;
++for (const [k, v] of Object.entries(BYLAW_VALUE_TEXTS)) if (v === '') throw new Error(`MF-125: the by-law value text ${k} has no page text`);
++/** task-520: the option sections whose size sheet carries the list (a bylaws part), with their class and roof form, in table order. */
++const BYLAW_OPTIONS: ReadonlyArray<{ id: string; cls: string; roof: string | null }> = Object.freeze(BINDINGS
++  .filter((b) => b.source.kind === 'bylaw_results' && b.source.member === BYLAW_CONTRACT.list_member && b.building_type !== null)
++  .map((b) => ({ id: b.section, cls: b.building_type as string, roof: b.roof ?? null })));
++/** The words of a yes-no overlay flag: null (the lot not enriched) reads Not yet evaluated and the row stays (fe.39). */
++const flagWord = (v: unknown, yes: string, no: string): string => (v === true ? yes : v === false ? no : BYLAW_VALUE_TEXTS.not_evaluated);
++/**
++ * task-520 (pure, total): the By-laws that apply rows of one option from the lot's stored by-law rows, every target of the contract in its order, each from
++ * the one view the contract names (the option's roof form for an option-view target): its label, its clause (the stored evidence_ref, or the empty string)
++ * and its value words (bylawValueText); a row on a gated lot reads Not yet evaluated; a row the value refuses is left out. Then the three overlay rows from
++ * the lot fields (RR-1076: no exception number, no exception row; a null ravine or heritage flag reads Not yet evaluated). No stored by-law row: no list.
++ * The rows are checked by validBylaws, the check buildPage runs, so the list sent is the list drawn.
++ */
++export function bylawRowsOf(rows: readonly BylawResultRow[] | undefined, cls: string, roof: string | null, lot: LotFacts): BylawRow[] {
++  const out: BylawRow[] = [];
++  for (const [member, t] of Object.entries(BYLAW_CONTRACT.targets)) {
++    if (!t.cat || !t.label || !t.unit) continue;
++    const r = bylawRowOf(rows, cls, member, roof);
++    if (!r) continue;
++    const label = String(PAGE_TEXT[t.label] ?? '');
++    const value = r.lot_gate ? BYLAW_VALUE_TEXTS.not_evaluated : bylawValueText(r, t.unit, t.form, BYLAW_VALUE_TEXTS, SQFT_PER_M2, M_TO_FT);
++    if (label === '' || value === null) continue;
++    out.push({ cat: t.cat, label, clause: typeof r.evidence_ref === 'string' ? r.evidence_ref.trim() : '', value });
++  }
++  if (out.length === 0) return [];
++  for (const o of BYLAW_CONTRACT.overlays ?? []) {
++    const v = lot.columns[o.column];
++    const label = String(PAGE_TEXT[o.label] ?? '');
++    if (o.id === 'exception') {
++      const number = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
++      if (number === '') continue;
++      out.push({ cat: 'overlays', label: fillText(label, { number }), clause: fillText(o.clause_form ?? '', { number }), value: String(PAGE_TEXT[o.value ?? ''] ?? '') });
++      continue;
++    }
++    out.push({ cat: 'overlays', label, clause: '', value: flagWord(v, String(PAGE_TEXT[o.yes ?? ''] ?? ''), String(PAGE_TEXT[o.no ?? ''] ?? '')) });
++  }
++  return validBylaws(out) ?? [];
++}
++
+ /** One lot: stored rows -> the v21 page response and the admin lineage. Pure: no I/O, no clock. */
+ export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage; picture_facts: Record<string, PictureFacts> } {
+   const { lot, stamp, rows, current, record } = input;
+@@ -485,6 +564,21 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       if (a !== undefined) values[b.key] = a;
+       continue;
+     }
++    if (b.source.kind === 'bylaw_results') {
++      // task-520 C2: the list member never takes a value (its rows travel under response.bylaws).
++      if (b.source.member === BYLAW_CONTRACT.list_member) continue;
++      // task-520 (MF-125, FE-68; RR-0705 item 1, RR-0706): the by-law's required value of a shown option, from the one row of its class (and, for an
++      // option-view target, its roof form): an applies row with a number, formatted by the part's length rule. No row, a gated lot, a row that does not
++      // apply or carries no number, or an option not shown sends no value: the page shows the dash, as Rear and Front show it.
++      if (b.building_type === null || !shownPermitted.has(b.section)) continue;
++      const r = bylawRowOf(input.bylaws, b.building_type, b.source.member, b.roof ?? null);
++      if (!r || r.lot_gate || r.status !== 'applies' || r.value_kind !== 'number') continue;
++      const n = num(r.value);
++      const f = n === null ? null : formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
++      const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
++      if (typeof text === 'string' && text !== '') values[b.key] = text;
++      continue;
++    }
+     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
+     if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
+     if (b.rule === 'reason_text') {
+@@ -613,6 +707,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   };
+   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
+   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
++  // task-520 (MF-125, FE-68; fe.41): the By-laws that apply rows of each list option, sent only when 1 or more valid rows are built; never stored.
++  const lists: Record<string, BylawRow[]> = {};
++  for (const o of BYLAW_OPTIONS) { const rs = bylawRowsOf(input.bylaws, o.cls, o.roof, lot); if (rs.length) lists[o.id] = rs; }
++  if (Object.keys(lists).length) response.bylaws = lists;
+   // task-485 (MF-130; RR-1044, RR-1045, RR-1049, RR-0632): the facts each option's main picture is chosen by. The storeys are the raw stored value of the
+   // field the option's own <option>.side.storeys part binds, through the page's own gates (the option shown, the row computed), so the picture and the
+   // count the page states read the same stored value. Beside the response, never in it (no response key moves).
+diff --git a/src/lib/report-projection/read-stored.ts b/src/lib/report-projection/read-stored.ts
+index 8197f4f627d3b75264fc5d6373ae419236f0202b..b98ec203b9b45fce183a589d2872c7f8725ee6b2 100644
+--- a/src/lib/report-projection/read-stored.ts
++++ b/src/lib/report-projection/read-stored.ts
+@@ -26,7 +26,7 @@ import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, select
+ import { VERSION_RULE } from './format';
+ import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
+ import type { PictureFacts } from './pictures';
+-import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
++import { BYLAW_CONTRACT, pageBindings, pageOptions, projectStoredPage, RECORD_SHAPE_SHA, type BylawResultRow, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+ import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
+ 
+ /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
+@@ -137,6 +137,25 @@ const NEIGHBOURS_TIMEOUT_SETTING = 'parcel_tool_meter_statement_timeout_ms';
+ const NEIGHBOURS_TIMEOUT_READ_SQL = 'SELECT variable_value FROM logic_variables WHERE variable_key = $1';
+ const NEIGHBOURS_TIMEOUT_SET_SQL = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)";
+ 
++/**
++ * task-520 (MF-125, FE-68; RR-1068): the lot's stored by-law results, one static statement over the two views of migrations/329, by parcels.id ($1) and
++ * the classes the page's option sections read ($2). Each target is read from exactly the one view the bylaw_results contract names for it: the class view
++ * for the targets in $3, the option view for the targets in $4 (one row per roof form); so a target in both views never returns twice, and there is one
++ * row per (class, structure, target, option). The projected columns are listed (the contract's columns); no select star. No LIMIT: the rows are bounded
++ * by the members the contract lists. Read at page request, never stored.
++ */
++const BYLAW_RESULTS_SQL = `SELECT r.class, r.structure, r.target, NULL::text AS option, r.status, r.value_kind, r.value::float8 AS value, r.evidence_ref, r.lot_gate
++  FROM bylaw_resolution_results r
++ WHERE r.parcel_id = $1 AND r.class = ANY($2::text[]) AND (r.structure || '.' || r.target) = ANY($3::text[])
++UNION ALL
++SELECT o.class, o.structure, o.target, o.option, o.status, o.value_kind, o.value::float8 AS value, o.evidence_ref, o.lot_gate
++  FROM bylaw_resolution_option_results o
++ WHERE o.parcel_id = $1 AND o.class = ANY($2::text[]) AND (o.structure || '.' || o.target) = ANY($4::text[]) AND o.option IS NOT NULL`;
++/** task-520: the classes the page's option sections read (each once, table order), and the contract targets of each view. */
++const BYLAW_CLASSES: string[] = [...new Set(pageOptions().map((o) => o.building_type))];
++const BYLAW_CLASS_TARGETS: string[] = Object.entries(BYLAW_CONTRACT.targets).filter(([, t]) => t.view === 'class').map(([m]) => m);
++const BYLAW_OPTION_TARGETS: string[] = Object.entries(BYLAW_CONTRACT.targets).filter(([, t]) => t.view === 'option').map(([m]) => m);
++
+ /** ST.P1: one stored field of one option inside a record's `fields` (metric numbers and codes only, doc-16 P7). */
+ export interface RecordEntry {
+   id: string;
+@@ -296,12 +315,15 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
+   // task-506: the admin preview reads the neighbours on the Queryable it is given, with no statement time limit of its own (it cannot open a
+   // transaction on it); the read stays bounded by the box of the largest reach and the decided pre-filter. Only this read is caught.
+   const neighbours = await neighboursOrUnavailable(() => queryCoaNeighbours(db, lot), lot.parcel_id);
++  // task-520 (MF-125): the by-law results on the same Queryable, with no time limit of its own (the neighbours form); only this read is caught.
++  const bylaws = await bylawResultsOrNone(() => queryBylawResults(db, lot), lot.parcel_id);
+   return projectStoredPage({
+     lot,
+     stamp,
+     rows,
+     current,
+     neighbours,
++    bylaws,
+   });
+ }
+ 
+@@ -313,7 +335,7 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
+  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
+  * A thrown query propagates: the caller decides (it is never read as a miss here).
+  */
+-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean } = {}): Promise<StoredRecordPage | null> {
++export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean; bylaws?: boolean } = {}): Promise<StoredRecordPage | null> {
+   const lot = await readLotFacts(db, parcelId);
+   if (lot === null) return null;
+   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
+@@ -322,6 +344,9 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
+   // task-506 (RR-0667 DEFAULTS Q7, read at open): only the customer read asks for the neighbours ({ neighbours: true }, report-page.ts); the Tracked
+   // Lots list reads none. The read runs on its own client under the statement time limit (readCoaNeighbours); only it is caught.
+   const neighbours = opts.neighbours === true ? await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id) : undefined;
++  // task-520 (MF-125): only the customer read asks for the by-law results ({ bylaws: true }, report-page.ts); the Tracked Lots list pays no query. The read
++  // runs on its own client under the neighbours statement time limit (readBylawResults); only it is caught.
++  const bylaws = opts.bylaws === true ? await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id) : undefined;
+   const stored = projectStoredPage({
+     lot,
+     stamp,
+@@ -329,6 +354,7 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
+     current,
+     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
+     ...(neighbours !== undefined ? { neighbours } : {}),
++    ...(bylaws !== undefined ? { bylaws } : {}),
+   });
+   return { ...stored, parcel_pk: lot.id };
+ }
+@@ -436,3 +462,33 @@ export async function neighboursOrUnavailable(read: () => Promise<CoaNeighboursR
+     return { status: 'unavailable' };
+   }
+ }
++
++/** task-520 (MF-125, FE-68): the lot's stored by-law results on the client it is given, with no time limit of its own (BYLAW_RESULTS_SQL). A thrown query
++ *  propagates. */
++export async function queryBylawResults(db: Queryable, lot: LotFacts): Promise<BylawResultRow[]> {
++  return (await db.query<BylawResultRow>(BYLAW_RESULTS_SQL, [lot.id, BYLAW_CLASSES, BYLAW_CLASS_TARGETS, BYLAW_OPTION_TARGETS])).rows;
++}
++
++/** task-520 (MF-125): the by-law results on their own client, in one transaction, under the neighbours statement time limit (the existing setting
++ *  parcel_tool_meter_statement_timeout_ms, readNeighboursTimeoutMs; no new setting). `inTx` defaults to ownClientTransaction on the shared pool. */
++export async function readBylawResults(lot: LotFacts, inTx: InTransaction = ownClientTransaction): Promise<BylawResultRow[]> {
++  return inTx(async (client) => {
++    const ms = await readNeighboursTimeoutMs(client);
++    await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);
++    return queryBylawResults(client, lot);
++  });
++}
++
++/**
++ * task-520 (MF-125; FE-54, "An unhandled state is a FAIL"): the by-law results read, with only its own failure caught. A thrown or timed-out read is logged
++ * (logError, the lot's parcel_id only) and gives zero rows, so the report still serves, the list gives no part and Sides shows the dash. Every other read
++ * of the page still propagates.
++ */
++export async function bylawResultsOrNone(read: () => Promise<BylawResultRow[]>, parcelId: string): Promise<BylawResultRow[]> {
++  try {
++    return await read();
++  } catch (err) {
++    logError('report-bylaws', err, { parcelId });
++    return [];
++  }
++}
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index 4ebb9b67ea057179abbfe43b399eb7e751061a60..150407481d5e0cba12dfe9a9c7b9f2081d8f0598 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -16,6 +16,7 @@
+ // headline lists, layout table) is an argument, so a test can inject a synthetic one and nothing here names a field. Runs on the server (the schema
+ // check is AJV, the engine of the gate: scripts/surfaces/report-checks.mjs). No maths: String(n), the declared unit, the dash for null.
+ import Ajv2020Module from 'ajv/dist/2020.js';
++import bylawResultsContract from '../../../../scripts/surfaces/_schema/bylaw-results-contract.json';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any -- the inputs are committed JSON files of a declared shape; the schema check is the guard */
+ type Json = Record<string, any>;
+@@ -430,7 +431,8 @@ const FILLS = ['count', 'details', 'notes'];
+ const FILL_ROW = 'size.row.label';
+ const FILL_NOTE = 'size.panel.notes';
+ // task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
+-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects'];
++// task-520 (MF-125, FE-68): + bylaws, the By-laws that apply rows by option section id (validBylaws), never values.
++const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws'];
+ 
+ // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
+ // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
+@@ -492,6 +494,45 @@ const cardParts = (pr: OptionProjects, p: Json, texts: Json): Json[] => {
+   });
+   return out;
+ };
++// task-520 (MF-125, FE-68; RR-1070 draft v4 candidate 5 :1821 and :1856; fe.42): the By-laws that apply rows of one option section, built and worded by the
++// server (project.ts) and checked here in the validProjects form: closed keys cat, label, clause and value; cat one of the five categories of the bylaw_results
++// contract; label and value non-empty strings; clause a string (the stored evidence_ref, or the empty string where none is stored). An invalid row is DROPPED
++// WHOLE; an option whose rows are all dropped has none (no list: fe.41).
++export interface BylawRow { cat: string; label: string; clause: string; value: string }
++const BYLAW_CONTRACT = bylawResultsContract as unknown as { categories: Array<{ id: string; label: string }>; heading: string; all: string };
++/** The five chip categories, in their order (data in the contract). */
++export const BYLAW_CATEGORIES: readonly string[] = Object.freeze(BYLAW_CONTRACT.categories.map((c) => c.id));
++const BYLAW_ROW_KEYS = ['cat', 'label', 'clause', 'value'];
++export const validBylawRow = (r: unknown): r is BylawRow => closed(r, BYLAW_ROW_KEYS) && BYLAW_CATEGORIES.includes(String(r.cat)) && leaf(r.label) && typeof r.clause === 'string' && leaf(r.value);
++export const validBylaws = (o: unknown): BylawRow[] | null => {
++  if (!Array.isArray(o)) return null;
++  const rows = (o as unknown[]).flatMap((r) => (validBylawRow(r) ? [r] : []));
++  return rows.length ? rows : null;
++};
++/** task-520: the built parts of one option's list: the heading (its {count} the number of rows), the chips All and the five categories each with its count,
++ *  then each category's group heading and count and its rows, row n under brief <brief>.n (label, the clause when not empty, value). Every count is the length
++ *  of a list of surviving rows and every number the length push returns: no arithmetic (FE-05, report-no-maths). Every value part carries the table part's
++ *  field and rule. Nothing is sorted by the renderers: the order is built here, by category in the contract order. */
++const bylawParts = (rows: BylawRow[], p: Json, texts: Json): Json[] => {
++  const b = String(p.brief);
++  const con = (role: string, content: string, text: string): Json => ({ role, brief: b, kind: 'content', content, text });
++  const val = (role: string, brief: string, text: string): Json => ({ role, brief, kind: 'value', field: p.field, rule: p.rule, text });
++  const heading = String(texts[BYLAW_CONTRACT.heading] ?? '').replace('{count}', String(rows.length));
++  const out: Json[] = [con('bylaws.heading', BYLAW_CONTRACT.heading, heading), con('bylaws.chip.all', BYLAW_CONTRACT.all, String(texts[BYLAW_CONTRACT.all])), val('bylaws.chip_n.all', b, String(rows.length))];
++  const byCat = BYLAW_CONTRACT.categories.map((c) => ({ c, rs: rows.filter((r) => r.cat === c.id) }));
++  for (const { c, rs } of byCat) out.push(con(`bylaws.chip.${c.id}`, c.label, String(texts[c.label])), val(`bylaws.chip_n.${c.id}`, b, String(rs.length)));
++  const numbered: BylawRow[] = [];
++  for (const { c, rs } of byCat) {
++    out.push(con(`bylaws.group.${c.id}`, c.label, String(texts[c.label])), val(`bylaws.group_n.${c.id}`, b, String(rs.length)));
++    for (const r of rs) {
++      const n = `${b}.${numbered.push(r)}`;
++      out.push(val(`bylaws.row.${c.id}.label`, n, r.label));
++      if (r.clause !== '') out.push(val(`bylaws.row.${c.id}.clause`, n, r.clause));
++      out.push(val(`bylaws.row.${c.id}.value`, n, r.value));
++    }
++  }
++  return out;
++};
+ const pageValidators = new WeakMap<object, any>();
+ const pageValidatorOf = (pageSchema: Json, treeSchema: Json): any => {
+   let v = pageValidators.get(pageSchema);
+@@ -552,6 +593,14 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE projects ${k}: not an option section id`);
+     else { const v = validProjects(o, texts); if (v) projects.set(k, v); }
+   }
++  // task-520 (MF-125): valid by-law rows by option section id; an invalid row is dropped whole, a non-option key or a non-object is a defect.
++  const rawBylaws: unknown = response?.bylaws;
++  const bylaws = new Map<string, BylawRow[]>();
++  if (rawBylaws !== undefined && (rawBylaws === null || typeof rawBylaws !== 'object' || Array.isArray(rawBylaws))) out.push('RR-PAGE response: bylaws is not an object');
++  else for (const [k, o] of Object.entries((rawBylaws ?? {}) as Json)) {
++    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE bylaws ${k}: not an option section id`);
++    else { const v = validBylaws(o); if (v) bylaws.set(k, v); }
++  }
+   const keys = new Set<string>();
+   const built: [Json, Json | null][] = []; // [table section, built section or null], in table order
+   for (const s of T.sections as Json[]) {
+@@ -611,6 +660,20 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+         const pr = projects.get(String(s.id));
+         return pr ? cardParts(pr, p, texts) : [];
+       }
++      // task-520 (MF-125, FE-68): the By-laws that apply part, field-only in the table (field bylaw_list, rule bylaws_list): the projection never sends a value
++      // for its key; it builds the heading, the chips, the groups and every row from response.bylaws, or none (fe.41).
++      if (p.bylaws === true) {
++        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a bylaws part is only in an option section`);
++        oneField(fields, p.field, at, out);
++        if (typeof p.key !== 'string' || p.key === '') out.push(`RR-PAGE ${at}: a bylaws part has no key`);
++        else if (keys.has(p.key)) out.push(`RR-PAGE ${p.key}: duplicate key`);
++        keys.add(String(p.key));
++        if (values[p.key] !== undefined) out.push(`RR-PAGE ${String(p.key)}: a bylaws part takes no value (the rows travel under bylaws)`);
++        for (const k of [BYLAW_CONTRACT.heading, BYLAW_CONTRACT.all, ...BYLAW_CONTRACT.categories.map((c) => c.label)]) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
++        if (!String(texts[BYLAW_CONTRACT.heading] ?? '').includes('{count}')) out.push(`RR-CONTENT ${at}: the heading text has no {count}`);
++        const rs = bylaws.get(String(s.id));
++        return rs ? bylawParts(rs, p, texts) : [];
++      }
+       if (p.field !== undefined) {
+         const f = oneField(fields, p.field, at, out);
+         if (f && kindOf(f) === AD_KIND) out.push(`RR-FIELD ${String(p.field)}: an ad_slot field is a section, never a part (R-34)`);
+@@ -766,6 +829,9 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
+     if (p?.projects !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part is only in an option section`);
+     // task-519 review round 1 fold (grounder Sonnet-Rule-OG519, p4#6): any projects value but true would build an ordinary value part showing the dash.
+     if (p?.projects !== undefined && p.projects !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a projects part must have projects: true`);
++    // task-520 (MF-125): a bylaws part is only in an option section, in the task-519 form.
++    if (p?.bylaws !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part is only in an option section`);
++    if (p?.bylaws !== undefined && p.bylaws !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part must have bylaws: true`);
+     if (p?.fill === undefined) continue;
+     const at = `${String(ts.id)}.${String(p.role)}`;
+     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index 37ee139a2210f003bc5e25014a1981f4a7dc1bd4..088930f987c665103fe54ae8a8bfc2e5ba372c2a 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
+ 
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+-import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE } from '@/lib/report-projection/format';
++import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES, DATA_DATE_RULE, NEIGHBOURS_RULE, NEIGHBOURS_CARDS_RULE, VERSION_RULE, BYLAWS_RULE } from '@/lib/report-projection/format';
+ import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+@@ -139,7 +139,7 @@ describe('F: the FE-05 server formatter (outside the no-maths directories)', ()
+     // exception_number only); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE].
+     // task-519 (MF-122 C1; dated 2026-12-08): + neighbours_cards, the rule of the neighbours project cards (format.ts NEIGHBOURS_CARDS_RULE, the coa_neighbours
+     // member projects only; never a value); prior pin: [...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note'].
+-    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE].sort()); // K2: the closed text rules and the reason rule (project.ts)
++    expect([...bound].sort()).toEqual([...PAGE_RULES, ...TEXT_RULES, 'reason_text', DATA_DATE_RULE, NEIGHBOURS_RULE, VERSION_RULE, 'exception_note', NEIGHBOURS_CARDS_RULE, BYLAWS_RULE].sort()); // task-520 (MF-125 C2, dated 2026-12-11): + BYLAWS_RULE, the By-laws that apply list. K2: the closed text rules and the reason rule (project.ts)
+     for (const r of PAGE.fe05_flagged_rules as string[]) expect(bound.has(r)).toBe(false);
+   });
+   it('formats square feet to literal expected strings (FIX.AREA-FACTOR: the phone no longer types the factor, so its helper is not the oracle) and matches the mobile m2 helper', async () => {
+@@ -239,6 +239,9 @@ const DIGIT_TEXTS: DigitText[] = [
+   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+   { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
++  // Dated note 2026-12-11 (task-520, MF-125 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A), route (i)): the list gains the by-law
++  // label "Roof slope above the 2nd storey" as draft v4 candidate 5 :1821 draws it, a kind position (an ordinal of the storey, not a value of the lot).
++  { key: 'bylaw.target.roof_slope_max', count: 1, kind: 'position', why: 'task-520: the c5 label Roof slope above the 2nd storey (RR-0796 "the build is of the actual mock", RR-1070 c5 the one approved edition, RR-0839 no question the protocol answers); 2nd is an ordinal of the storey, not a value of the lot' },
+   { key: 'option.o1.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 1 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+   { key: 'option.o2.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 2 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+   { key: 'option.o3.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 3 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+@@ -282,7 +285,7 @@ describe('B2: no number reaches the page through a content text, except the list
+   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
+   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
+   it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
+-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']);
++    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max
+     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
+     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
+   });
+@@ -580,12 +583,17 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
+       () => [{ lot_gate: null, table_version: 'v', evaluator_version: 'e' }],
+       () => [{ present: false }],
+       () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings: [] }],
++      () => [],
+     ]);
+     const out = await storedPageResponse(db, ` ${P0.parcel_id} `, { uid: 'u1' });
+     expect(out.outcome).toBe('ok');
+     // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4). The preview then reads the neighbours on the same handle
+     // (REACH_SQL by the integer id; no settings stored, so no NEIGHBOURS_SQL) and the lineage names why the answer is Not yet available.
+-    expect(calls).toHaveLength(5);
++    // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(5). The preview then reads the lot's stored by-law results on the same
++    // handle (BYLAW_RESULTS_SQL by the integer id; none stored here, so Sides shows the dash).
++    expect(calls).toHaveLength(6);
++    expect(calls[5]?.sql).toMatch(/FROM bylaw_resolution_results/);
++    expect(calls[5]?.values?.[0]).toEqual(Number(P0.id));
+     expect(calls[4]?.sql).toMatch(/AS centroid_lat/);
+     expect(calls[4]?.values?.[0]).toEqual(Number(P0.id));
+     if (out.outcome === 'ok') expect(out.lineage.neighbours.status).toBe('bad');
+diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
+index 149d7c5ff2c3e3a6fc761abf50b4d0232540e47b..bbcdb5f5ced973f0ebb478dee1ab312a70d8d1ec 100644
+--- a/src/tests/customer-report-compute.logic.test.ts
++++ b/src/tests/customer-report-compute.logic.test.ts
+@@ -55,7 +55,7 @@ vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
+ import { computeLot } from '@/lib/parcels/report-compute';
+ import { readCustomerRecord, pageForVerdict } from '@/lib/parcels/report-page';
+ import { buildPendingRecord, type PendingOption } from '@/lib/parcels/report-record';
+-import { projectStoredPage, pageOptions, type StoredRow } from '@/lib/report-projection/project';
++import { projectStoredPage, pageOptions, type BylawResultRow, type StoredRow } from '@/lib/report-projection/project';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { makeNeighbourRow, makeNeighbourSettingRows, neighboursPoolAnswer, type NeighboursWorld } from './factories';
+ 
+@@ -90,13 +90,17 @@ const parcelRow = (row: Json): Json => ({
+   is_heritage_designated: null, is_in_ravine_protection_area: null,
+ });
+ // task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: none stored, so the family options read Not yet available).
+-interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld }
++// task-520 (MF-125 C1), dated 2026-12-11: + bylaws, the lot's stored by-law result rows the scripted by-law read answers (none when absent).
++interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld; bylaws?: BylawResultRow[] }
+ const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
+ /** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
+ const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
+   // task-506 (MF-110 stage 2), dated 2026-12-04: the neighbours read on both sides of the C2 parity check; prior script: without this line.
+   const nb = neighboursPoolAnswer(text, binds, s.neighbours);
+   if (nb) return nb;
++  // task-520 (MF-125 C1), dated 2026-12-11: the by-law results read on both sides of the parity check (the computed page and W). Prior script: without this line.
++  // Matched on its own text (NULL::text AS option), not on the view name: the compute batch statement (WITH page AS) reads the same view.
++  if (/NULL::text AS option/.test(text)) return { rows: s.bylaws ?? [] };
+   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
+   // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead, one statement); no entry here, so the City area stands.
+   // Prior script: without this line.
+@@ -211,6 +215,44 @@ describe('C2n task-506 (MF-110 stage 2): the computed path carries the neighbour
+   }, SLOW);
+ });
+ 
++// task-520 (MF-125 C1; grounder Sonnet-Files-G520 ask 2: a reader the plan missed): the computed first-open page reads the lot's stored by-law results as the
++// stored read does, so Sides shows on Options 1 and 2 and equals what W sends over the same record. The list half of this parity lands in C2.
++describe('C2b task-520 (MF-125): the computed path carries Sides from the by-law results, equal to the stored read', () => {
++  it('a planted side yard of 0.9 m for detached_house: the computed page sends 3.0 ft (0.90 m) on o1 and o2 where shown, and W over the same record sends the same', async () => {
++    const bylaws: BylawResultRow[] = [{ class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null }];
++    use({ batch: [ROW], bylaws });
++    const lot = await computeLot(REF);
++    const computed = lot?.response as { values: Json; not_evaluated: string[]; hidden: string[] };
++    const shown = ['o1', 'o2'].filter((o) => !computed.not_evaluated.includes(o) && !computed.hidden.includes(o));
++    expect(shown.length).toBeGreaterThan(0);
++    for (const o of shown) expect(computed.values[`${o}.above.sides`], o).toBe('3.0 ft (0.90 m)');
++    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
++    use({ batch: [ROW], bylaws }, pending?.options ?? []);
++    const stored = await readCustomerRecord(REF);
++    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
++  }, SLOW);
++});
++
++// task-520 (MF-125 C2): the list half of the C2b parity: the computed first-open page sends the By-laws that apply rows of Options 1 and 2 from the same
++// stored by-law rows, and W over the same record sends the same.
++describe('C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read', () => {
++  it('planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page', async () => {
++    const bylaws: BylawResultRow[] = [
++      { class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null },
++      { class: 'detached_house', structure: 'principal', target: 'height_m', option: 'pitched', status: 'applies', value_kind: 'number', value: 11, evidence_ref: '10.10.40.10(1)(A)', lot_gate: null },
++    ];
++    use({ batch: [ROW], bylaws });
++    const lot = await computeLot(REF);
++    const computed = lot?.response as { bylaws?: Record<string, Array<{ label: string; value: string }>> };
++    expect(Object.keys(computed.bylaws ?? {})).toEqual(['o1', 'o2']);
++    expect(computed.bylaws?.o1?.find((r) => r.label === 'Side yards')?.value).toBe('3.0 ft (0.90 m) each');
++    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
++    use({ batch: [ROW], bylaws }, pending?.options ?? []);
++    const stored = await readCustomerRecord(REF);
++    expect(pageForVerdict(stored as NonNullable<typeof stored>)).toEqual(computed);
++  }, SLOW);
++});
++
+ describe('C3 a lot the engine cannot compute is a null, never a throw', () => {
+   // the scenarios are built inside the test (ROW exists only after beforeAll), so the stamp and parcels guards are really reached
+   it.each([
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index c3b2cb98308430b52239a826ad30c4f15de28660..4b248167aba9e7ba1e69678ab0b718982536aa58 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -143,6 +143,9 @@ const script = (lot: Lot, switchOn = true) => async (text: string, params?: unkn
+   if (lot.neighbours === 'throws' && /AS centroid_lat/.test(text)) throw new Error('canceling statement due to statement timeout');
+   const nb = neighboursPoolAnswer(text, params, lot.neighbours === 'throws' ? NO_NEIGHBOUR_SETTINGS : lot.neighbours);
+   if (nb) return nb;
++  // task-520 (MF-125 C1), dated 2026-12-11: the customer read also asks for the lot's stored by-law results (its own client, the same time limit); none stored
++  // here, so Sides shows the dash; prior script: without this line.
++  if (/NULL::text AS option/.test(text)) return { rows: [] };
+   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
+   if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
+   if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
+@@ -340,14 +343,18 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
+     const calls = poolQuery.mock.calls as Array<[string, unknown[] | undefined]>;
+     // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4) (the four record reads). The customer read then reads the
+     // neighbours on its own client: BEGIN, the time limit setting, set_config, REACH_SQL (no settings stored: bad, so no NEIGHBOURS_SQL), COMMIT.
+-    expect(calls).toHaveLength(9);
++    // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(9). The customer read then reads the lot's stored by-law results on its
++    // own client: BEGIN, the time limit setting, set_config, BYLAW_RESULTS_SQL (by the integer id), COMMIT.
++    expect(calls).toHaveLength(14);
+     expect(calls[0]?.[1]).toEqual([REF]);
+     expect(calls[1]?.[1]).toEqual([7]);
+     expect(calls[2]?.[1]).toEqual([7]);
+     expect(calls[3]?.[1]).toEqual([7]);
+     expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
+-    expect(calls.slice(4).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
++    expect(calls.slice(4, 9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
+     expect(calls[7]?.[1]).toEqual([7, expect.any(Array)]);
++    expect(calls.slice(9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/FROM bylaw_resolution_results/), 'COMMIT']);
++    expect(calls[12]?.[1]?.[0]).toBe(7);
+     for (const [sql] of calls) expect(sql).not.toContain(REF);
+   });
+   it('buildPage accepts it and the mobile view parses through the strict view schema', async () => {
+diff --git a/src/tests/format.logic.test.ts b/src/tests/format.logic.test.ts
+index 91e403143b5dcae5d833d691a94e6b72f04113da..ba7e6e2a390df2dcf4be01ba5a7ca975decb2e79 100644
+--- a/src/tests/format.logic.test.ts
++++ b/src/tests/format.logic.test.ts
+@@ -13,7 +13,7 @@ import {
+   sanitizeTelHref,
+   sanitizeWebsite,
+ } from '@/features/leads/lib/format';
+-import { formatCardValue, monthYear } from '@/lib/report-projection/format';
++import { bylawValueText, formatCardValue, monthYear, slopeParts } from '@/lib/report-projection/format';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ import { M_TO_FT } from '@/lib/parcels/geometry';
+ import { SQFT_PER_M2 } from '@/lib/report-projection/project';
+@@ -250,3 +250,27 @@ describe('task-519 the project card formats (monthYear, formatCardValue)', () =>
+     expect(v('sqm', 10)).toBeNull();
+   });
+ });
++
++// task-520 (MF-125 C2; RR-0705 item 1, RR-0706 both units; RR-1070 draft v4 candidate 5 :1821): the value words of the By-laws that apply list (FE-05: the
++// server writes them). One case per unit and per word.
++describe('bylawValueText (task-520)', () => {
++  const W = { no_limit: 'No limit', not_applicable: 'Does not apply', not_evaluated: 'Not yet evaluated', times_lot_area: '{value} × lot area', slope: '{rise} up for {run} across', each: '{value} each' };
++  const v = (status: string, value_kind: string | null, value: number | string | null, unit: string, form?: string): string | null => bylawValueText({ status, value_kind, value }, unit, form, W, SQFT_PER_M2, M_TO_FT);
++  it('a number in its unit: a length and an area in both units, a percent, a whole count; the forms each, times lot area and slope', () => {
++    expect(v('applies', 'number', 7.5, 'm')).toBe('24.6 ft (7.50 m)');
++    expect(v('applies', 'number', '10', 'm2')).toBe('108 sq ft (10 m²)');
++    expect(v('applies', 'number', 70, 'pct')).toBe('70%');
++    expect(v('applies', 'number', 3, 'units')).toBe('3');
++    expect(v('applies', 'number', 0.9, 'm', 'each')).toBe('3.0 ft (0.90 m) each');
++    expect(v('applies', 'number', 0.6, 'ratio', 'times_lot_area')).toBe('0.6 × lot area');
++    expect(v('applies', 'number', 1, 'ratio', 'times_lot_area')).toBe('1 × lot area');
++    expect(v('applies', 'number', 5 / 3, 'ratio', 'slope')).toBe('5 up for 3 across');
++    expect(slopeParts(1)).toEqual({ rise: '1', run: '1' });
++  });
++  it('the words: No limit (unlimited, unregulated), Does not apply, Not yet evaluated; no number, a count not whole or a negative gives null', () => {
++    expect([v('applies', 'unlimited', null, 'm'), v('applies', 'unregulated', null, 'pct')]).toEqual(['No limit', 'No limit']);
++    expect(v('not_applicable', null, null, 'm')).toBe('Does not apply');
++    expect(v('not_evaluated', null, null, 'm')).toBe('Not yet evaluated');
++    expect([v('applies', 'number', null, 'm'), v('applies', 'number', 2.5, 'units'), v('applies', 'number', -1, 'm'), v('odd', null, null, 'm')]).toEqual([null, null, null, null]);
++  });
++});
+diff --git a/src/tests/mctest/sweep.logic.test.ts b/src/tests/mctest/sweep.logic.test.ts
+index 27483afc22ffd2e500b65b980b09c609a02783a0..48893a51336526397c678315184cb2d86e9bb682 100644
+--- a/src/tests/mctest/sweep.logic.test.ts
++++ b/src/tests/mctest/sweep.logic.test.ts
+@@ -97,6 +97,19 @@ describe("shown fields (the served report page)", () => {
+     expect(shownFields({ page: null })).toBeNull();
+     expect(shownFields({ parcel: {} })).toBeNull();
+   });
++  // task-520 (MF-125 C2; plan section 3 C2 (d)): a By-laws that apply row whose clause is blank (c5:1821 draws Building length with none) builds no clause part,
++  // so the served page holds no blank part and passes the sweep rule; a planted blank clause part is flagged.
++  it("a by-law row with a blank clause builds no clause part and passes; a planted blank clause part is flagged", () => {
++    type P = { kind: string; role: string; brief: string; field?: string; text: string };
++    const o1 = VIEW.sections.find((x: { id: string }) => x.id === "o1").parts as P[];
++    const label = o1.find((p) => p.role === "bylaws.row.size.label" && p.text === "Building length") as P;
++    expect(label).toBeDefined();
++    expect(o1.filter((p) => p.brief === label.brief).map((p) => p.role)).toEqual(["bylaws.row.size.label", "bylaws.row.size.value"]);
++    expect(emptyShown({ page: VIEW })).toEqual([]);
++    const v = JSON.parse(JSON.stringify(VIEW));
++    v.sections.find((x: { id: string }) => x.id === "o1").parts.push({ ...label, role: "bylaws.row.size.clause", text: "" });
++    expect(emptyShown({ page: v })).toEqual([`o1.${label.field}`]);
++  });
+   it("flags a blank or dead-wire value part and passes the served page (the null dash is honest, not empty)", () => {
+     expect(emptyShown({ page: VIEW })).toEqual([]);
+     const v = JSON.parse(JSON.stringify(VIEW));
+diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
+index e4f757ba9b5a3c9251ac78d7e9d92917fdbb2a6f..f6cd1c6efdf0b8959da145590a20952654dbb0cb 100644
+--- a/src/tests/parcels-tracked.infra.test.ts
++++ b/src/tests/parcels-tracked.infra.test.ts
+@@ -153,6 +153,9 @@ function script(): void {
+     // task-506: the neighbours read of the record path (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
+     const nb = neighboursPoolAnswer(text, params);
+     if (nb) return nb;
++    // task-520 (MF-125 C1), dated 2026-12-11: the record path also reads the lot's stored by-law results (the customer read, bylaws: true); none stored here, so
++    // nothing is thrown or logged; prior script: without this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
++    if (/NULL::text AS option/.test(text)) return { rows: [] };
+     if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return SEARCH_SETTINGS;
+     if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) {
+       if (params[1] === 'parcel_tool' && (world.access === 'parcel_tool' || world.access === 'cancelled')) return { rows: [{ status: world.access === 'cancelled' ? 'cancelled_pending_deletion' : 'active', trial_started_at: null }] };
+diff --git a/src/tests/property/report-bylaw-value.property.test.ts b/src/tests/property/report-bylaw-value.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..04183d370798bcc644822122fb0cad8c7cd49c3b
+--- /dev/null
++++ b/src/tests/property/report-bylaw-value.property.test.ts
+@@ -0,0 +1,34 @@
++// 🔗 SPEC LINK: docs/specs/00_engineering_standards.md §12.12 Property-based tests ("unit conversions ... MUST have at least one fast-check property test");
++//              docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-68 (the By-laws that apply list; the server writes every value, FE-05).
++//
++// task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821, "5 up for 3 across"): the slope text of bylawValueText (src/lib/report-projection/format.ts).
++// Invariants, for generated inputs:
++//   - round trip: for every whole rise and run from 1 to 12, the slope text of rise / run gives back the stored ratio to two decimals;
++//   - smallest: the run printed is the smallest run that does so;
++//   - total: every finite non-negative ratio gives a slope text, never a throw.
++import { describe, expect, it } from 'vitest';
++import * as fc from 'fast-check';
++import { bylawValueText, slopeParts } from '@/lib/report-projection/format';
++
++const W = { no_limit: 'No limit', not_applicable: 'Does not apply', not_evaluated: 'Not yet evaluated', times_lot_area: '{value} × lot area', slope: '{rise} up for {run} across', each: '{value} each' };
++const hundredths = (x: number): number => Math.round(x * 100);
++
++describe('task-520 the slope text (property)', () => {
++  it('round trip: rise / run for whole rise and run 1..12 reads back the ratio to two decimals, with the smallest such run', () => {
++    fc.assert(fc.property(fc.integer({ min: 1, max: 12 }), fc.integer({ min: 1, max: 12 }), (rise, run) => {
++      const n = rise / run;
++      const p = slopeParts(n);
++      const r = Number(p.rise);
++      const k = Number(p.run);
++      expect(Number.isInteger(r) && Number.isInteger(k)).toBe(true);
++      expect(hundredths(r / k)).toBe(hundredths(n));
++      for (let j = 1; j < k; j += 1) expect(hundredths(Math.round(n * j) / j) === hundredths(n) && Math.round(n * j) >= 1).toBe(false);
++    }));
++  });
++  it('total: every finite non-negative ratio gives a slope text', () => {
++    fc.assert(fc.property(fc.double({ min: 0, max: 50, noNaN: true }), (n) => {
++      const t = bylawValueText({ status: 'applies', value_kind: 'number', value: n }, 'ratio', 'slope', W, 10.7639, 3.28084);
++      expect(t).toMatch(/^[0-9.,]+ up for [0-9,]+ across$/);
++    }));
++  });
++});
+diff --git a/src/tests/report-compute-phases.logic.test.ts b/src/tests/report-compute-phases.logic.test.ts
+index 449085036b5d321b3b7a74d87ec194ded4dd332e..3c3105ff7464795a5b10ff61027118ee6777a822 100644
+--- a/src/tests/report-compute-phases.logic.test.ts
++++ b/src/tests/report-compute-phases.logic.test.ts
+@@ -77,6 +77,9 @@ const use = (batch: Json[], stored: PendingOption[] = []): void => {
+     // query; its time falls inside project_ms, so the seven phase keys do not move. Prior script: without this line.
+     const nb = neighboursPoolAnswer(text, params);
+     if (nb) return nb;
++    // task-520 (MF-125 C1), dated 2026-12-11: computeLot also reads the lot's stored by-law results (BYLAW_RESULTS_SQL); none stored here. Prior script: without
++    // this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
++    if (/NULL::text AS option/.test(text)) return { rows: [] };
+     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
+     // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead) inside read_ms; no entry, so the City area stands.
+     // Prior script: without this line.
+diff --git a/src/tests/report-record.infra.test.ts b/src/tests/report-record.infra.test.ts
+index 5f61200baa52a71b62b7c0c965eeb76a0ad8eb0d..2945e64e647c0ff2dfc88f34872c99d0639d06e2 100644
+--- a/src/tests/report-record.infra.test.ts
++++ b/src/tests/report-record.infra.test.ts
+@@ -77,6 +77,9 @@ function script(): void {
+     // task-506: the neighbours read (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
+     const nb = neighboursPoolAnswer(text, params);
+     if (nb) return nb;
++    // task-520 (MF-125 C1), dated 2026-12-11: the record path also reads the lot's stored by-law results (the customer read, bylaws: true); none stored here, so
++    // nothing is thrown or logged; prior script: without this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
++    if (/NULL::text AS option/.test(text)) return { rows: [] };
+     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: world.parcel ? [makeStoredParcelRow({ id: PK, parcel_id: REF })] : [] };
+     if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: world.stamp ? [world.stamp] : [] };
+     if (/AS read_at/.test(text)) return { rows: [{ read_at: READ_AT, input_stamp: world.inputStamp }] };
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 61a6ef549e894f4b75b6244c6bfb426ef3a5fbe5..a2b19814fa1306f8548aa75ffc1437d40f91c2f8 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -300,17 +300,21 @@ describe('E-GAP the Report gaps by section table', () => {
+   // task-535 (MF-132, dated 2026-12-09; RR-0997, RR-1000 items 3 and 4, RR-1001 items 1 to 6, RR-1005, RR-1007): tags only, 103 tags retagged to open owners or
+   // NO TASK with the ruling; prior pin: 117 gaps, 66 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 146 rows. The o1 and o2 Size sheet notes rows moved
+   // under RR-1007 item 1 to task-132 (prior: NO TASK (no stored field holds the floor-area limit sentence)). No Task cell names a dead, finished or merged-away card.
+-  it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): the o1 and o2 face Sides parts are bound (bylaw_results), so the two Sides rows leave the table; prior pin:
++  // 116 gaps, 92 with a task over 144 rows, and the face Sides rows read task-520.
++  it('the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
+     const text = page();
+     expect(text).toContain('## Report gaps by section');
+     // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior
+     // 118 gaps, 94 with a task over 146 rows.
+-    expect(text).toContain('116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.');
++    // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 By-laws that apply owed entries are closed; prior pin: 114 gaps, 90 with a task over 142 rows.
++    expect(text).toContain('112 gaps, 88 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 140 rows.');
+     const rows = gapRows(text);
+-    expect(rows).toHaveLength(144);
++    expect(rows).toHaveLength(140);
++    expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+-    expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
++    expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([]);
+     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
+     expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-132 \|$/), expect.stringMatching(/\| task-132 \|$/)]);
+diff --git a/src/tests/surfaces/report-binding.logic.test.ts b/src/tests/surfaces/report-binding.logic.test.ts
+index f53d7d8d04eb51a213536c2735e2aa398a9757dd..29ae1d48ea3098e9afda1efc672d6cebceaecb5d 100644
+--- a/src/tests/surfaces/report-binding.logic.test.ts
++++ b/src/tests/surfaces/report-binding.logic.test.ts
+@@ -52,10 +52,12 @@ describe('FE-18 / Rule 20: the closed binding set (binding-sources.json)', () =>
+   // task-518 (MF-121 commit 1a, dated 2026-12-07; RR-0866, RR-0867 item 1): neighbourhoods joins (the About this lot Neighbourhood row, the lot's stored
+   // neighbourhood name; lock report-neighbourhood-source.logic.test.ts); prior pin: the nine sources below without it. A pin update, not red at the parent
+   // on its own (the new lock carries the red-first proof).
+-  it('names exactly the ten sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours, neighbourhoods (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64)', () => {
++  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): bylaw_results joins (Sides on the Option 1 and 2 faces and the By-laws that apply list, the lot's stored
++  // by-law results; lock report-bylaw-results-source.logic.test.ts); prior pin: the ten sources below without it.
++  it('names exactly the eleven sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours, neighbourhoods, bylaw_results (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64, FE-68)', () => {
+     const bs = readJson(BINDING);
+     // MF-37 (FE-32): contract joins the set; RS-1 refuses it for REPORT fields (contract-binding.logic.test.ts).
+-    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'catalogue', 'coa_neighbours', 'content', 'contract', 'external_embed', 'neighbourhoods', 'parcels', 'user_input']);
++    expect(Object.keys(bs.sources).sort()).toEqual(['ad_slot', 'bylaw_resolution_lots', 'bylaw_results', 'catalogue', 'coa_neighbours', 'content', 'contract', 'external_embed', 'neighbourhoods', 'parcels', 'user_input']);
+   });
+   it('the committed declaration binds every field and card to a source in the set, and RS-1 is green', () => {
+     expect(RS.importError).toBeUndefined();
+diff --git a/src/tests/surfaces/report-bylaw-results-source.logic.test.ts b/src/tests/surfaces/report-bylaw-results-source.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..841d95bf9a9d2d95c52becd49463dc1bc3c88cbf
+--- /dev/null
++++ b/src/tests/surfaces/report-bylaw-results-source.logic.test.ts
+@@ -0,0 +1,170 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-68 (the bylaw_results source; FE-18 the closed binding set, FE-65 and FE-67
++//            the new-kind and part precedents); docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 and 11a.1; scripts/surfaces/_schema/binding-sources.json
++//            (bylaw_results) and scripts/surfaces/_schema/bylaw-results-contract.json; migrations/329_resolve_bylaws_reno_targets.sql (the two views).
++//
++// MF-125 (task-520 C1; RR-1068, operator, verbatim: "TASK 520 - yes, ... ensure the most recent addition of the mock report is followed",
++// ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5712). The lock of the bylaw_results source: the source names the contract file; RS-1 refuses a
++// bylaw_results member the contract does not hold, a contract target that is no pair of its view and a contract column its view lacks (both ways); the views
++// are read from the newest migration that creates them; Sides on Options 1 and 2 reads the class of the option (detached_house) and the target
++// principal.side_setback_m with the length rule; a thrown read is logged and gives zero rows on both readers, and the Tracked Lots read asks for none.
++// Every check is proven red on a planted copy of the live files (changed in memory) and green on the committed tree. No DB, no network.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++const clientQuery = vi.fn();
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(), connect: async () => ({ query: (...a: unknown[]) => clientQuery(...a), release: () => undefined }) } }));
++const logError = vi.fn();
++vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: (...a: unknown[]) => logError(...a) }));
++
++import { bylawRowOf, pageBindings, projectStoredPage, type BylawResultRow } from '@/lib/report-projection/project';
++import { bylawResultsOrNone, readBylawResults, readStoredPage, readStoredRecord, type Queryable } from '@/lib/report-projection/read-stored';
++import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { makeLotStamp, makeStoredParcelRow, makeStoredScenarioRow } from '../factories';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped JSON and .mjs module surface
++const ROOT = process.cwd();
++const RS: Json = await import(pathToFileURL(path.join(ROOT, 'scripts/analysis/report-schema.mjs')).href);
++const fresh = (): Json => structuredClone(RS.loadInputs(ROOT));
++const rs1 = (inputs: Json): Json => RS.evaluate(inputs).gates.find((x: Json) => x.id === 'RS-1');
++
++const row = (o: Partial<BylawResultRow> = {}): BylawResultRow => ({ class: 'detached_house', structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null, ...o });
++const LOT = { id: 7, parcel_id: 'P-123', address: '1 Test St', zoning: 'R', columns: {} };
++const project = (bylaws: BylawResultRow[] | undefined, gate: string | null = null): Record<string, string> => projectStoredPage({
++  lot: LOT, stamp: makeLotStamp({ lot_gate: gate }), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow({ building_type: 'detached_house', field_id: 'permitted', status: 'permitted' })],
++  ...(bylaws !== undefined ? { bylaws } : {}),
++}).response.values;
++
++describe('FE-68 the bylaw_results source (task-520 C1)', () => {
++  it('is in the closed set: register FE-68, resolver contract_id, the contract file', () => {
++    expect(fresh().bindingSources.sources.bylaw_results).toMatchObject({ register: 'FE-68', resolver: 'contract_id', file: 'scripts/surfaces/_schema/bylaw-results-contract.json' });
++  });
++  it('RS-1 passes on the committed tree and refuses a field member the contract does not hold (RED planted)', () => {
++    expect(rs1(fresh()).failing).toEqual([]);
++    const a = fresh();
++    const f = a.decl.sections.flatMap((s: Json) => s.fields).find((x: Json) => x.name === 'bylaw_side_setback_m');
++    expect(f.source).toBe('bylaw_results:principal.side_setback_m');
++    f.source = 'bylaw_results:principal.no_such_target';
++    expect(rs1(a).failing.some((x: string) => x.includes('principal.no_such_target is not a target of the bylaw_results contract'))).toBe(true);
++  });
++  it('RS-1 both ways (RED planted): a target that is no pair of its view, a target in the wrong view, a column its view lacks', () => {
++    const a = fresh();
++    a.bylawResultsContract.targets['principal.no_such_target'] = { view: 'class' };
++    expect(rs1(a).failing.some((x: string) => x.includes('principal.no_such_target is not a (structure, target) pair of bylaw_resolution_results'))).toBe(true);
++    const b = fresh();
++    b.bylawResultsContract.targets['principal.side_setback_m'] = { view: 'option' };
++    expect(rs1(b).failing.some((x: string) => x.includes('principal.side_setback_m is not a (structure, target) pair of bylaw_resolution_option_results'))).toBe(true);
++    const c = fresh();
++    c.bylawResultsContract.columns.class.push('no_such_column');
++    expect(rs1(c).failing.some((x: string) => x.includes('column no_such_column is not a column of bylaw_resolution_results'))).toBe(true);
++  });
++  // task-520 round 1 (grounder Sonnet-Out-G520R1, out-code-review-p2#5; dated 2026-12-11): the roof-form check of bylawContractProblems is proven to fire.
++  it('RS-1 (RED planted): an option-view target with no row for a roof form a page option names is refused, naming the target and the roof', () => {
++    const a = fresh();
++    a.view_defs.bylaw_resolution_option_results.options = a.view_defs.bylaw_resolution_option_results.options.filter((x: string) => x !== 'principal.height_m.pitched');
++    expect(rs1(a).failing).toContain('bylaw_results: target principal.height_m has no pitched row in bylaw_resolution_option_results');
++    expect(rs1(fresh()).failing).toEqual([]);
++  });
++  // task-520 round 1 (grounder Sonnet-Out-G520R1, out-code-review-p3#2; dated 2026-12-11): the contract's value words are exactly the six the producer needs,
++  // each resolving to a non-empty page text (project.ts throws at load on an empty one; a missing key would leave bylawValueText without its word).
++  it('the contract values are exactly the six value words, each a non-empty page text', () => {
++    const c = fresh().bylawResultsContract;
++    expect(Object.keys(c.values).sort()).toEqual(['each', 'no_limit', 'not_applicable', 'not_evaluated', 'slope', 'times_lot_area']);
++    const page = fresh().presentation.page as Record<string, string>;
++    for (const [k, key] of Object.entries(c.values as Record<string, string>)) expect(page[key], k).toEqual(expect.stringMatching(/\S/));
++  });
++  it('the views are read from the newest migration that creates them (329): every contract column, the side yard pair and the two roof rows', () => {
++    const v = RS.viewDefs(ROOT);
++    expect(v.bylaw_resolution_results.migration).toMatch(/^329_/);
++    expect(v.bylaw_resolution_option_results.migration).toMatch(/^329_/);
++    const c = fresh().bylawResultsContract;
++    for (const col of c.columns.class) expect(v.bylaw_resolution_results.columns).toContain(col);
++    for (const col of c.columns.option) expect(v.bylaw_resolution_option_results.columns).toContain(col);
++    expect(v.bylaw_resolution_results.pairs).toContain('principal.side_setback_m');
++    expect(v.bylaw_resolution_option_results.options).toEqual(expect.arrayContaining(['principal.height_m.pitched', 'principal.height_m.flat_or_shallow_roof']));
++  });
++  it('Sides on Options 1 and 2 binds principal.side_setback_m with len_ft_m_paren, read by the class detached_house', () => {
++    // task-520 C2 (dated 2026-12-11): the list part binds the list member too; prior form: every bylaw_results binding (the two Sides only).
++    const b = pageBindings().filter((x) => x.source.kind === 'bylaw_results' && x.source.member !== 'list');
++    expect(b.map((x) => [x.section, x.key, x.rule, x.building_type, x.source.kind === 'bylaw_results' ? x.source.member : ''])).toEqual([
++      ['o1', 'o1.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],
++      ['o2', 'o2.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],
++    ]);
++  });
++  it('the join by class: 0.9 m of detached_house reads 3.0 ft (0.90 m); a row of another class or of the option view gives the dash (RED wrong class)', () => {
++    expect([project([row()])['o1.above.sides'], project([row()])['o2.above.sides']]).toEqual(['3.0 ft (0.90 m)', '3.0 ft (0.90 m)']);
++    expect(project([row({ class: 'detached_houseplex' })])['o1.above.sides']).toBeUndefined();
++    expect(project([row({ option: 'pitched' })])['o1.above.sides']).toBeUndefined();
++    expect(bylawRowOf([row({ class: 'detached_houseplex' })], 'detached_house', 'principal.side_setback_m', 'pitched')).toBeUndefined();
++  });
++  it('no row, no read, a gated lot, a row that does not apply or has no number: Sides sends no value (the dash)', () => {
++    expect(project([])['o1.above.sides']).toBeUndefined();
++    expect(project(undefined)['o1.above.sides']).toBeUndefined();
++    expect(project([row({ lot_gate: 'G1' })], 'G1')['o1.above.sides']).toBeUndefined();
++    expect(project([row({ status: 'not_applicable', value_kind: null, value: null })])['o1.above.sides']).toBeUndefined();
++    expect(project([row({ value_kind: 'unlimited', value: null })])['o1.above.sides']).toBeUndefined();
++    expect(project([row({ value: null })])['o1.above.sides']).toBeUndefined();
++  });
++});
++
++describe('FE-68 the by-law results read: a failure is caught and gives zero rows on both readers (FE-54)', () => {
++  beforeEach(() => { clientQuery.mockReset(); logError.mockReset(); });
++  it('bylawResultsOrNone: a thrown read is logged with the parcel id only and gives zero rows', async () => {
++    await expect(bylawResultsOrNone(async () => { throw new Error('statement timeout'); }, 'P-123')).resolves.toEqual([]);
++    expect(logError).toHaveBeenCalledTimes(1);
++    expect(logError.mock.calls[0]?.[0]).toBe('report-bylaws');
++    expect(logError.mock.calls[0]?.[2]).toEqual({ parcelId: 'P-123' });
++  });
++  it('readBylawResults runs on its own transaction under the neighbours time limit and reads both views by parcels.id and class', async () => {
++    const seen: string[] = [];
++    const tx = async <T,>(fn: (c: Queryable) => Promise<T>): Promise<T> => fn({ query: (async (text: string, params?: unknown[]) => {
++      seen.push(text);
++      if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
++      if (/set_config\('lock_timeout'/.test(text)) return { rows: [{}] };
++      if (/FROM bylaw_resolution_results/.test(text)) { expect(params?.[0]).toBe(7); expect(params?.[1]).toContain('detached_house'); expect(params?.[2]).toContain('principal.side_setback_m'); return { rows: [row()] }; }
++      throw new Error(`unexpected query: ${text}`);
++    }) as unknown as Queryable['query'] });
++    await expect(readBylawResults(LOT, tx)).resolves.toEqual([row()]);
++    expect(seen.some((t) => /UNION ALL/.test(t) && /FROM bylaw_resolution_option_results/.test(t))).toBe(true);
++    expect(seen.some((t) => /SELECT \*/.test(t))).toBe(false);
++  });
++  const fakeDb = (bylaw: 'rows' | 'throws'): Queryable & { texts: string[] } => {
++    const texts: string[] = [];
++    return { texts, query: (async (text: string) => {
++      texts.push(text);
++      if (/FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [makeStoredParcelRow()] };
++      if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: [makeLotStamp()] };
++      if (/to_regclass/.test(text)) return { rows: [{ present: true }] };
++      if (/FROM parcel_maxbld_scenarios/.test(text)) return { rows: [makeStoredScenarioRow()] };
++      if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-11T00:00:00Z', input_stamp: null, lot_area_sqm: null, owner_input: null }] };
++      if (/FROM parcel_report_records/.test(text)) return { rows: [] };
++      if (/FROM bylaw_resolution_results/.test(text)) { if (bylaw === 'throws') throw new Error('relation does not exist'); return { rows: [row()] }; }
++      if (/AS centroid_lat/.test(text)) throw new Error('neighbours not under test');
++      throw new Error(`unexpected query: ${text}`);
++    }) as unknown as Queryable['query'] };
++  };
++  it('the admin preview (readStoredPage): a throwing by-law read still serves the page, Sides has no value; with rows Sides is sent', async () => {
++    const bad = await readStoredPage(fakeDb('throws'), 'P-123');
++    expect(bad?.response.values['o1.above.sides']).toBeUndefined();
++    expect(logError.mock.calls.map((c) => c[0])).toContain('report-bylaws');
++    const good = await readStoredPage(fakeDb('rows'), 'P-123');
++    expect(good?.response.values['o1.above.sides']).toBe('3.0 ft (0.90 m)');
++  });
++  it('the customer read (readStoredRecord): with bylaws: true a throwing read on its own client still serves; without it (the Tracked Lots list) no by-law statement runs', async () => {
++    clientQuery.mockImplementation(async (text: string) => {
++      if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(text)) return { rows: [] };
++      if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
++      if (/set_config\('lock_timeout'/.test(text)) return { rows: [{}] };
++      if (/FROM bylaw_resolution_results/.test(text)) throw new Error('canceling statement due to statement timeout');
++      throw new Error(`unexpected client query: ${text}`);
++    });
++    const plain = fakeDb('rows');
++    await expect(readStoredRecord(plain, 'P-123', 'S1')).resolves.not.toBeNull();
++    expect(plain.texts.some((t) => /bylaw_resolution_results/.test(t))).toBe(false);
++    expect(clientQuery).not.toHaveBeenCalled();
++    const asked = await readStoredRecord(fakeDb('rows'), 'P-123', 'S1', undefined, { bylaws: true });
++    expect(asked).not.toBeNull();
++    expect(clientQuery.mock.calls.some((c) => /FROM bylaw_resolution_results/.test(String(c[0])))).toBe(true);
++    expect(logError.mock.calls.map((c) => [c[0], c[2]])).toContainEqual(['report-bylaws', { parcelId: 'P-123' }]);
++  });
++});
+diff --git a/src/tests/surfaces/report-favourite.logic.test.ts b/src/tests/surfaces/report-favourite.logic.test.ts
+index ce96efee90d1a4ee9acaa1b4b13d6bfb10bf82d1..66ee1361fd969ee6ae8d4f0cfaa56ff0fd926c06 100644
+--- a/src/tests/surfaces/report-favourite.logic.test.ts
++++ b/src/tests/surfaces/report-favourite.logic.test.ts
+@@ -53,7 +53,9 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
+     const hearts = [...html.matchAll(/data-heart="([a-z0-9_]+)"/g)].map((m) => m[1]);
+     expect(hearts).toEqual(ids);
+     expect(html).toContain('aria-pressed="true"');
+-    expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(1);
++    // task-520 (MF-125 C2, dated 2026-12-11): the By-laws that apply chips carry aria-pressed too (All on open, one per list), so the count is of the heart
++    // buttons only; prior pin: every aria-pressed="true" of the page, 1.
++    expect([...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes('data-heart') && t.includes('aria-pressed="true"'))).toHaveLength(1);
+     expect(html).toContain(`aria-label="${(CONTENT['heart.marked'] as string).replace('{label}', 'Option 2')}"`);
+     expect(html).toContain(`aria-label="${(CONTENT['heart.mark'] as string).replace('{label}', 'Option 1')}"`);
+     const pictures = [...html.matchAll(/<div data-picture[^]*?<\/div><\/div>/g)].map((m) => m[0]);
+

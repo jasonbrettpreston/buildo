@@ -25,6 +25,7 @@
       "o1.above.depth": null,
       "o1.above.width": null,
       "o1.above.front": null,
+      "o1.above.sides": null,
       "o1.above.rear": null,
       "o1.side.storeys": null,
       "o1.side.wall_storeys": null,
@@ -47,6 +48,7 @@
       "o2.above.depth": null,
       "o2.above.width": null,
       "o2.above.front": null,
+      "o2.above.sides": null,
       "o2.above.rear": null,
       "o2.side.storeys": null,
       "o2.side.wall_storeys": null,
@@ -676,9 +678,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o1.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -1519,9 +1523,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o2.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "—"
           },
           {
             "role": "above.row.label",
@@ -4810,7 +4816,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o1-above-row-v-13",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {
@@ -5715,7 +5721,7 @@
                               "component": "Text",
                               "props": {
                                 "key": "o2-above-row-v-13",
-                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
                               },
                               "children": [
                                 {

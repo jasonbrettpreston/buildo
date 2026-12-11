@@ -64,7 +64,11 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // (a tile and a text column per item), and drops the shade and the over-picture title block; ReportPageToggles.tsx gains PictureImg (a figure, its img
   // and figcaption). Re-measured in the web drawing pre-commit related run: ReportPage C-2b 112 -> 111, C-8 234 -> 239; ReportPageToggles C-2b 0 -> 1,
   // C-8 1 -> 4; ReportView unchanged; prior pins { ReportPage C-2b 112, C-8 234 }, { ReportPageToggles C-2b 0, C-8 1 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 111, 'C-8': 239 },
+  // task-520 (dated 2026-12-11; MF-125 C2, the By-laws that apply list from existing pieces, fe.46): ReportPage.tsx draws the list (its block, the heading, the
+  // chip row of native buttons with their label and count, one group per category with its heading row and a list of rows, each row its label and clause
+  // spans and its value). Re-measured from station run 3 on a05379050: C-2b 111 -> 113, C-8 239 -> 256; ReportPageToggles and ReportView unchanged; prior pin
+  // { ReportPage C-2b 111, C-8 239 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 113, 'C-8': 256 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
 };

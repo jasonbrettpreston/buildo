@@ -27,10 +27,10 @@
     "response_fixture": "14a7540f9538bba6",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
-      "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
+      "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+      "scripts/surfaces/_schema/report-presentation.json": "68c74c5d477aed9c",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10"
+      "scripts/surfaces/_schema/report-v2.decl.json": "8b7e394532ea9606"
     }
   }
 }

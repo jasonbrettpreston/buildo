@@ -13,7 +13,7 @@ import {
   sanitizeTelHref,
   sanitizeWebsite,
 } from '@/features/leads/lib/format';
-import { formatCardValue, monthYear } from '@/lib/report-projection/format';
+import { bylawValueText, formatCardValue, monthYear, slopeParts } from '@/lib/report-projection/format';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import { M_TO_FT } from '@/lib/parcels/geometry';
 import { SQFT_PER_M2 } from '@/lib/report-projection/project';
@@ -248,5 +248,29 @@ describe('task-519 the project card formats (monthYear, formatCardValue)', () =>
     for (const u of ['storeys', 'spaces', 'units']) expect(v(u, 2.5), u).toBeNull();
     for (const n of [-1, Number.NaN, Number.POSITIVE_INFINITY]) expect(v('m', n), String(n)).toBeNull();
     expect(v('sqm', 10)).toBeNull();
+  });
+});
+
+// task-520 (MF-125 C2; RR-0705 item 1, RR-0706 both units; RR-1070 draft v4 candidate 5 :1821): the value words of the By-laws that apply list (FE-05: the
+// server writes them). One case per unit and per word.
+describe('bylawValueText (task-520)', () => {
+  const W = { no_limit: 'No limit', not_applicable: 'Does not apply', not_evaluated: 'Not yet evaluated', times_lot_area: '{value} × lot area', slope: '{rise} up for {run} across', each: '{value} each' };
+  const v = (status: string, value_kind: string | null, value: number | string | null, unit: string, form?: string): string | null => bylawValueText({ status, value_kind, value }, unit, form, W, SQFT_PER_M2, M_TO_FT);
+  it('a number in its unit: a length and an area in both units, a percent, a whole count; the forms each, times lot area and slope', () => {
+    expect(v('applies', 'number', 7.5, 'm')).toBe('24.6 ft (7.50 m)');
+    expect(v('applies', 'number', '10', 'm2')).toBe('108 sq ft (10 m²)');
+    expect(v('applies', 'number', 70, 'pct')).toBe('70%');
+    expect(v('applies', 'number', 3, 'units')).toBe('3');
+    expect(v('applies', 'number', 0.9, 'm', 'each')).toBe('3.0 ft (0.90 m) each');
+    expect(v('applies', 'number', 0.6, 'ratio', 'times_lot_area')).toBe('0.6 × lot area');
+    expect(v('applies', 'number', 1, 'ratio', 'times_lot_area')).toBe('1 × lot area');
+    expect(v('applies', 'number', 5 / 3, 'ratio', 'slope')).toBe('5 up for 3 across');
+    expect(slopeParts(1)).toEqual({ rise: '1', run: '1' });
+  });
+  it('the words: No limit (unlimited, unregulated), Does not apply, Not yet evaluated; no number, a count not whole or a negative gives null', () => {
+    expect([v('applies', 'unlimited', null, 'm'), v('applies', 'unregulated', null, 'pct')]).toEqual(['No limit', 'No limit']);
+    expect(v('not_applicable', null, null, 'm')).toBe('Does not apply');
+    expect(v('not_evaluated', null, null, 'm')).toBe('Not yet evaluated');
+    expect([v('applies', 'number', null, 'm'), v('applies', 'number', 2.5, 'units'), v('applies', 'number', -1, 'm'), v('odd', null, null, 'm')]).toEqual([null, null, null, null]);
   });
 });

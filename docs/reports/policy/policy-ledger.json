@@ -60,6 +60,12 @@
       "item": "binding-sources.json",
       "ruling": "MD:2026-12-07:4599",
       "quote": "Approved - for the new task F"
+    },
+    {
+      "rule": "chk3-binding-source",
+      "item": "binding-sources.json",
+      "ruling": "MD:2026-12-10:5712",
+      "quote": "TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)"
     }
   ]
 }

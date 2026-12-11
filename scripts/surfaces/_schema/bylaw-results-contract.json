@@ -1,0 +1,355 @@
+{
+  "$comment": "The bylaw_results contract (Spec 135 FE-68; binding-sources.json names this file for the source bylaw_results; its lock is src/tests/surfaces/report-bylaw-results-source.logic.test.ts). MF-125 (task-520; RR-1068, operator, verbatim: \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"). views: the two views of the lot's stored by-law results (migrations/329 creates both today; report-schema.mjs viewDefs reads the newest migration that creates each), class = one row per lot x class x (structure, target), option = one row per lot x listed class x option slot (the roof form for height_m, main_wall_height_m and upper_storey_setback_m). columns: the columns the page read (src/lib/report-projection/read-stored.ts BYLAW_RESULTS_SQL) projects from each view; RS-1 fails a column its view lacks. targets: the members a report field may name as bylaw_results:<member>, each \"<structure>.<target>\" with the view it is read from (each target from exactly one view); RS-1 fails a target that is no pair of its view, and an option-view target with no row for a roof form a page option section names. C1 holds the one target Sides binds (principal.side_setback_m, the side yard the by-law requires, rule len_ft_m_paren); the By-laws that apply list adds its targets, labels, categories and units here in C2. Dated note 2026-12-11 (task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856 as a Reading of what it draws; RR-1076 the overlay words; RR-0705 item 1 and RR-0706 both units): the By-laws that apply list. list_member: the member the field-only list part names. categories: the five chip categories in their order, each a content key. targets: the 26 by-law targets c5 draws on Options 1 and 2, each with its view (the roof-split targets height_m, main_wall_height_m and upper_storey_setback_m read the option view), its category, its label content key bylaw.target.<target>, its unit (scripts/seeds/bylaw/vocab.json), its value form where c5 draws one (times_lot_area, slope, each) and its c5 lines. overlays: the three rows of Overlays and exceptions from the lot fields the size sheet lot rows bind (an exception number that is null gives no row; a null ravine or heritage flag reads Not yet evaluated). values: the content keys of the value words the server writes (FE-05). overlays[exception].clause_form: the clause of the zoning exception row as c5:1821 draws it (the by-law chapter 900.2.10 and the lot exception number), contract data filled by the producer, so no digit is typed in a page text (FE-05 digit audit).",
+  "version": 1,
+  "views": {
+    "class": "bylaw_resolution_results",
+    "option": "bylaw_resolution_option_results"
+  },
+  "columns": {
+    "class": [
+      "class",
+      "structure",
+      "target",
+      "status",
+      "value_kind",
+      "value",
+      "evidence_ref",
+      "lot_gate"
+    ],
+    "option": [
+      "class",
+      "structure",
+      "target",
+      "option",
+      "status",
+      "value_kind",
+      "value",
+      "evidence_ref",
+      "lot_gate"
+    ]
+  },
+  "targets": {
+    "principal.fsi": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.fsi",
+      "unit": "ratio",
+      "form": "times_lot_area",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.height_m": {
+      "view": "option",
+      "cat": "size",
+      "label": "bylaw.target.height_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.height_storeys": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.height_storeys",
+      "unit": "storeys",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.main_wall_height_m": {
+      "view": "option",
+      "cat": "size",
+      "label": "bylaw.target.main_wall_height_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.main_wall_side_share_pct": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.main_wall_side_share_pct",
+      "unit": "pct",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.main_wall_front_rear_share_pct": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.main_wall_front_rear_share_pct",
+      "unit": "pct",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.roof_slope_max": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.roof_slope_max",
+      "unit": "ratio",
+      "form": "slope",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.element_width_pct": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.element_width_pct",
+      "unit": "pct",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.entrance_height_m": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.entrance_height_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.attic_counted_clearance_m": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.attic_counted_clearance_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.attic_qualifying_clearance_m": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.attic_qualifying_clearance_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.attic_qualifying_share_pct": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.attic_qualifying_share_pct",
+      "unit": "pct",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.attic_qualifying_area_m2": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.attic_qualifying_area_m2",
+      "unit": "m2",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.building_depth_m": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.building_depth_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.building_length_m": {
+      "view": "class",
+      "cat": "size",
+      "label": "bylaw.target.building_length_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.upper_storey_setback_m": {
+      "view": "option",
+      "cat": "size",
+      "label": "bylaw.target.upper_storey_setback_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.front_setback_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.front_setback_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.front_setback_fallback_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.front_setback_fallback_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.averaging_distance_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.averaging_distance_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.rear_setback_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.rear_setback_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.side_setback_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.side_setback_m",
+      "unit": "m",
+      "form": "each",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.side_setback_street_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.side_setback_street_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.lane_centreline_setback_m": {
+      "view": "class",
+      "cat": "setbacks",
+      "label": "bylaw.target.lane_centreline_setback_m",
+      "unit": "m",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.lot_coverage_pct": {
+      "view": "class",
+      "cat": "coverage",
+      "label": "bylaw.target.lot_coverage_pct",
+      "unit": "pct",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.dwelling_units_max": {
+      "view": "class",
+      "cat": "units",
+      "label": "bylaw.target.dwelling_units_max",
+      "unit": "units",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    },
+    "principal.bedrooms": {
+      "view": "class",
+      "cat": "units",
+      "label": "bylaw.target.bedrooms",
+      "unit": "units",
+      "c5": {
+        "o1": 1821,
+        "o2": 1856
+      }
+    }
+  },
+  "list_member": "list",
+  "categories": [
+    {
+      "id": "size",
+      "label": "bylaw.cat.size"
+    },
+    {
+      "id": "setbacks",
+      "label": "bylaw.cat.setbacks"
+    },
+    {
+      "id": "coverage",
+      "label": "bylaw.cat.coverage"
+    },
+    {
+      "id": "units",
+      "label": "bylaw.cat.units"
+    },
+    {
+      "id": "overlays",
+      "label": "bylaw.cat.overlays"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "exception",
+      "column": "exception_number",
+      "label": "bylaw.overlay.exception",
+      "value": "bylaw.overlay.exception.value",
+      "c5": 1821,
+      "clause_form": "900.2.10({number})"
+    },
+    {
+      "id": "ravine",
+      "column": "is_in_ravine_protection_area",
+      "label": "bylaw.overlay.ravine",
+      "yes": "bylaw.overlay.ravine.yes",
+      "no": "bylaw.overlay.ravine.no",
+      "c5": 1821
+    },
+    {
+      "id": "heritage",
+      "column": "is_heritage_designated",
+      "label": "bylaw.overlay.heritage",
+      "yes": "bylaw.overlay.heritage.yes",
+      "no": "bylaw.overlay.heritage.no",
+      "c5": 1821
+    }
+  ],
+  "values": {
+    "no_limit": "bylaw.value.no_limit",
+    "not_applicable": "bylaw.value.not_applicable",
+    "not_evaluated": "bylaw.value.not_evaluated",
+    "times_lot_area": "bylaw.value.times_lot_area",
+    "slope": "bylaw.value.slope",
+    "each": "bylaw.value.each"
+  },
+  "heading": "bylaw.heading",
+  "all": "bylaw.cat.all"
+}

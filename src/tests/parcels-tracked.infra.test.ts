@@ -153,6 +153,9 @@ function script(): void {
     // task-506: the neighbours read of the record path (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
     const nb = neighboursPoolAnswer(text, params);
     if (nb) return nb;
+    // task-520 (MF-125 C1), dated 2026-12-11: the record path also reads the lot's stored by-law results (the customer read, bylaws: true); none stored here, so
+    // nothing is thrown or logged; prior script: without this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
+    if (/NULL::text AS option/.test(text)) return { rows: [] };
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return SEARCH_SETTINGS;
     if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) {
       if (params[1] === 'parcel_tool' && (world.access === 'parcel_tool' || world.access === 'cancelled')) return { rows: [{ status: world.access === 'cancelled' ? 'cancelled_pending_deletion' : 'active', trial_started_at: null }] };

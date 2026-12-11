@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T04:23:38.466Z file_sha256=2c512d164c2783bbc5b5c21cd3b19ff6fcf4f30b5f4b821bbc918c605baf06e3 prompt_sha256=19112029550075bb05a694267f154d9f4c1d7d6f6cf224c94245e458bcc397ce
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport520/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+REJECT — scripts/surfaces/report-page-capture.ts:103 "const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role))" — the bylaw strip ignores the `STRIP_OPTIONS` allowlist that the neighbour strip respects, so a clone kept as a full copy still loses its list — intended: the design (and the adjacent comment) says the list is on Options 1 and 2 only, task-132 re-adds it to 3 and 4, so dropping on every clone is correct now.
+
+REJECT — scripts/surfaces/report-page-capture.ts:180 "delete rest.bylaws;" — the deleted key `bylaws` looks mismatched against the tree parts that bind `"field": "bylaw_list"` (web_landing.sample.json "role": "bylaws.row.size.label", "field": "bylaw_list") — the task fixes the response key as `bylaws {<o>: [row]}`; the neighbouring case pairs "field": "nbr_projects" with "delete rest.projects;", so field name and response key differ by design.
+
+DEFER severity=NIT — scripts/surfaces/report-page-capture.ts:71 "a clone (Options 4 to 8, cloned from o1) drops the By-laws that apply roles from its copy" — the comment names Options 4 to 8 while the filter drops the roles from every cloned option regardless of id, so the stated range is narrower than the code — reword to "every clone" so a later reader does not assume Options 3 to 8 are special-cased by id.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  178728ms (178.7s)
+📊 Tokens — total: 68921, input: 43473, output: 25448, reasoning: 25058
