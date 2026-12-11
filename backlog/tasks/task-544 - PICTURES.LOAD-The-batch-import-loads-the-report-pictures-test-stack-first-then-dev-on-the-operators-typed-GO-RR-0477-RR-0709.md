@@ -1,0 +1,73 @@
+---
+id: TASK-544
+title: >-
+  PICTURES.LOAD The batch import loads the report pictures: test stack first,
+  then dev on the operator's typed GO (RR-0477, RR-0709)
+status: LATER
+assignee: []
+created_date: '2026-12-11T16:17:00Z'
+labels:
+  - LANE-REPORT
+milestone: m-3
+dependencies:
+  - TASK-126
+  - TASK-543
+priority: high
+type: db-go
+project: McIncrement
+ordinal: 215210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Why:
+- task-126 builds scripts/surfaces/media-import.ts with no database.
+- Loading media_assets rows and storage objects is a database step and has its own card (RR-0477, operator, verbatim: "Keep anything with a database step or its own operator question on its own card.").
+- No picture has been loaded since 7 December (RR-1081 item 3).
+
+What:
+- (1) Read-only checks on the test stack:
+  - storeys outside 2 to 4;
+  - stored main and side rows at the manifest places with their positions;
+  - the Storage schema (to_regclass('storage.objects'));
+  - the proof lots' corner fact as the stored read serves it, their side.storeys and lot_size_sqm.
+- (2) The dry run on the operator's folder and manifests.
+- (3) The --write run on the test stack through ~/Buildo-scratch/dbjobs/_common/tsenv.zsh, with the run record kept. If the test stack has no Storage, stop and tell the operator.
+- (4) The dev run, only on the operator's typed GO in his terminal, with his admin sign-in in that terminal's environment.
+- (5) The operator's phone walk of Options 1 and 2.
+
+Inputs:
+- Concepts and blueprints as WebP of about 2000 px, named per task-126.
+- The main set manifests from report-pictures.ts --set.
+- The side manifest from --side, if built.
+
+Files: none in the repo except the task file and its records (docs/reports/lanes/<date>/<lane>/ run records). No code changes.
+
+Dependency (planner): - task-126 (BUILT and folded). - The settings card, only for files over 2,000,000 bytes. - The operator's exports. - Labels: LANE-REPORT. Priority: high.
+
+Text: planner Opus-Plan-126 (read-only), from its PLAN-126-v3 hand-back (~/Buildo-scratch/lanes-20261211/plan126/PLAN-126-v3-handback.txt); its text, not a ruling. The lane label is the orchestrator's reading. The plan is made and reviewed before any lane.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The read-only checks are run on the test stack and their output is recorded with host and current_database().
+- [ ] #2 The dry run lists every file with its row and refuses nothing unexpected.
+- [ ] #3 The --write run on the test stack completes; its record lists every file written or skipped; a re-run skips all of them.
+- [ ] #4 Dev runs only on the operator's typed GO; its record is kept; a re-run on dev skips all.
+- [ ] #5 The operator opens Options 1 and 2 on his phone for a lot with a stored report and sees the main picture, the concept carousel with See blueprint and the From the side picture (task-126 AC #18).
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->
