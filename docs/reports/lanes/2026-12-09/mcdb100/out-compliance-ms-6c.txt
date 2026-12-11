@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:24:12.722Z file_sha256=007124dd2173a70b0a2fba4b172ab86bc49d343af9a2aa2bb0e5bfdd3e57aae6 prompt_sha256=0c4c1bdd50e8b2219c428acd991b342f64ebdaf0ce5389b4977930917b26fded
+🔍 Lens review of docs/reports/lanes/2026-12-09/mcdb100/in-out-compliance-ms-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card step 3 "A separate Sonnet seat reads the pinned blocks for re-run safety (IDEMPOTENCY-LENS.md) BEFORE the rehearsal; a grounder rules; CRITICAL or HIGH is fixed and re-pinned" — REPORT.md "IDEM3#2 HIGH: SUITE.lock was held at 13:27 local by a station suite ... Open for the close grounder to rule" and "NO grounder ruling on this file was found" — a HIGH raised on the pinned delta stands with neither a fix, a re-pin nor a grounder ruling, so step 3's stated condition is unmet — obtain and record the grounder's ruling on IDEM3#2 (or a seat re-read that withdraws it) in the card before the close, or re-pin after a fix.
+
+BUG severity=HIGH — acceptance #4 "The night is sized with the exact G-STOR figure plus a measured test write" (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:75) — RUN.md "The exact G-STOR figure is not applicable to an empty new table: 342 adds no row" — the ruled exact-G-STOR half is not produced, and it is waived only by a plan-grounding line (GROUNDER-PLAN-100-handback.txt:10) that the card lets win over the plan text, not over this ruling, a gap the lane itself records ("The reading that the rolled-back size leg meets AC #4 is the plan's and the brief's, not a ruling the lane checked") — record the exact G-STOR figure for 342 (its table and four indexes at 0 rows) beside the measured write, or get an operator ruling that waives it.
+
+BUG severity=MED — increment objective "Owner-input one-lot re-evaluation (renovation, semi): MB-89 / INC-6c" with card title "Rehearse J6: MB-89 one-lot run with MB-42 on test stack" — rehearsal-sizeleg.console "sizeleg PASS: lot 1, 5 entries in one rolled-back transaction" — no leg of the rehearsal computes the on-demand rows for the one lot (ST-4 "the rows are computed on demand by the same pure core"); the only lot-1 activity is five inserted and rolled-back entries, so the MB-89 one-lot re-evaluation the 6c objective names is not exercised anywhere in the material — add a leg or a card note that runs and records the on-demand row computation for lot 1 (the entered house), or state where that one-lot run is done.
+
+BUG severity=MED — card step 2 "The pin is task-97's fix commit of review round 1 (commit G 15af5a2b7) once it has its station pass, or the last commit that changes a J6-covered path if review round 2 changes one" — REPORT.md "No station pass file exists yet for 15af5a2b7 (push-station/pass lists 282a58d58 only): the pin stays @PIN@" — the record shows no station pass at the first pin and says nothing of a pass for the pin actually built and rehearsed (dfea5638149cbc996566c1c876f547a8cbdc05ab), so the pin condition is unrecorded — record the station pass file/commit for dfea56381 (or re-pin to a commit that has one) before the close.
+
+REJECT — acceptance #1 "The job ran end to end on the test stack first" — accused of losing the rehearsal record because "The files teststack/c1.console to c4.console ... are now those of this kept apply (dated 2026-12-11), not of the rehearsal" — REHEARSAL.pass, rehearse3.out and teststack/aborted-20261209t133933 still carry every leg and the 2026-12-09T18:39:33Z time, which precedes the dev run, so the ordering the clause asks for is on the record.
+
+REJECT — ST-4 "none stored for a lot without that input" — accused of storing owner-input rows for lot 1 without that input — the size leg is one transaction ending in ROLLBACK ("rows_after=0 (rolled back)") and the c3 leg records rows 0, so nothing is stored for that lot.
+
+MET — acceptance #1 — REPORT.md "REHEARSAL.pass rehearsed_at 2026-12-09T18:39:33Z, every leg rc 0, before the dev run" — end to end on the test stack before the dev step.
+MET — acceptance #2 — REPORT.md "gate.mjs --ci --base cbfee7ba1 rc 0, \"GATE OK\"" — the real hooks run on the captures with rc 0.
+MET — acceptance #3 — REPORT.md "IDEMPOTENCY-LENS.md, -2, -3; GROUNDER-LENS.md" — the idempotency lens ran on the job.
+MET — card Description "T3 ... passes 6 of 6 with nothing skipped" — REPORT.md "t3=rc=0 passed=6 skipped=0" — T3 alone, 6 of 6, 0 skipped.
+MET — card Description "the hand-written database description in task-97's code matches what the database produces" — REPORT.md "schema_block=equal; relations_block=equal" — both blocks equal at the re-pin.
+MET — card Description "Target: the test stack only (127.0.0.1:55322). The lane touches no database." — REPORT.md "the dry tests connect to no database, so no SQL is ever parsed" — the lane ran no SQL against any database.
+MET — card step 1 "the branch wf2/mcengine97 is kept and never rebased" — RUN.md "The branch wf2/mcengine97 is kept and never rebased until task-163 records 342 on dev" — the required line is stated.
+MET — owner-input rule "the existing-house input" on the renovation cards — rehearsal-sizeleg.txt "empty_lot no, lawfully_existing_status yes" — the planted entries model an existing house, not a new build.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 4
+Rules met: none
+
+---
+⏱  62272ms (62.3s)
+📊 Tokens — total: 30924, input: 16227, output: 14697, reasoning: 13314
