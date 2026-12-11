@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-11T15:44:54.903Z file_sha256=60b0ebb99fa33b782e49837cf09da787cdf2d0d6827bfea1c59bca6a0549c84b prompt_sha256=0adb4d79eab5956f86bb91d24c080aa44bcfb3cb38620e8d7376f1dd71b8c1a1
+🔍 Lens review of docs/reports/reviews/task-540/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 3.B "<quote>every non-test covered path changed after R is touched by some confirmed sha, so nothing unreviewed rides in after R</quote>" — the confirmation is keyed on the path, not the content: a path already confirmed by fix sha X that is edited again after X (a second, unreviewed commit to the same file) still satisfies facts.touches(sha, path), so an unreviewed non-test change rides in and the close passes — fix: for every confirmed path, compare its blob at HEAD against its blob at the confirmed sha (the git.blobIdsAt rule J already uses at :266-269) and refuse when they differ.
+
+BUG severity=HIGH — plan section 3.G "the same `roundSkip` path with R = Reviewed" — R is named only for the single form; the lens GROUNDER.md headers are `Grounder:` and `Lane:` with no `Reviewed:`, so fixCheckErrors has no anchor for "changed after R" under lens and either refuses every lens close or matches nothing and passes vacuously, and this card's own close runs under lens (RR-1086 Reading) — fix: state how R is derived in the lens form (the head of the last numbered out-*.txt round, or L) and refuse the close when it cannot be read.
+
+DEFER severity=MED — plan section 3.A "The budget check (#52, precommit-budget --check) times only the file-only stages, and the new lines are in the untimed tail." — the pin run has no stated time bound and sits outside the measured budget, so a pin test that waits on the network, or surface-validate at its measured 27.7 s on a loaded machine, holds every commit with no ceiling and no budget record — rationale: bound the run with a stated timeout that refuses with a named line, and record the pin-run duration in precommit-budget.json.
+
+DEFER severity=MED — plan section 3.A `PIN_TESTS="$(git diff --cached --name-only --diff-filter=ACMRD | node scripts/hooks/pin-tests.mjs)" && \` — pinTestsFor "refuses a table test file that does not exist", and a non-zero exit inside this `&& \` chain short-circuits the J2 suite run and every later gate in the untimed tail with no printed line, the plan stating nothing about the tail's exit status — rationale: test `$?` explicitly, print the refusal and `exit 1`, and keep the script out of the chain.
+
+DEFER severity=MED — plan section 3.G "The lane saves the review diff as `<lane dir>/in-out-single.txt` before the reviewer starts." — the close's single-form check list does not require this file and trap 11's write-once list does not name it, so a missing file leaves the fold's laneStage (`^(in-)?out-.+\.txt$`) with no output-review stage and a re-review silently overwrites the file the fold window opened on — rationale: require a non-empty file naming the reviewed range and give it the next-number rule (in-out-single-2.txt) like the out-*.txt files.
+
+DEFER severity=MED — plan section 3.J "its index blob equals its MERGE_HEAD blob (`git.blobIdsAt(root, ':index', [p])` against `blobIdsAt(root, mh, [p])`, the rule `joinArgsFor` already uses at :266-269)" — the plan does not state the result when either read returns no blob (a path deleted in the resolution, or a git failure); if both return null the equality holds and the prereg is dropped from binding in commit mode, the fail-open direction — rationale: state that a missing blob on either side keeps the path bound, and add a case where the merge resolution deletes the prereg's file.
+
+DEFER severity=MED — plan section 5.D "a LOW or NIT finding whose cited path is outside real code (the 137 §7.1 code roots minus the test roots) is piled by default: it needs no verdict line" — "outside real code" is decided by the first `path:line` token of the finding line, so a real-code LOW that cites its fixture or test first is piled with no verdict and the read RR-0385 preserves is skipped — rationale: judge on every path token on the line and let any real-code token force the verdict.
+
+DEFER severity=LOW — plan section 3.H "It collects every `expires_at` string at any depth and refuses one that sorts before `2090-01-01T00:00:00.000Z`" — an `expires_at` that is null, numeric or not an ISO string is skipped, so the floor passes on a fixture whose expiry the page still reads by the real clock — rationale: refuse any `expires_at` value that is not a string matching `^\d{4}-\d{2}-\d{2}T`, and test the null case.
+
+VERDICT: FAIL on error-path safety
+Paths walked: A pin run at commit, A pin-table failure, B fix confirmation after R, D pile default, E dry run, G single-form close and fold window, H expiry floor, J loop-gate merge exemption   Unguarded: 5
+
+---
+⏱  121812ms (121.8s)
+📊 Tokens — total: 54799, input: 38209, output: 16590, reasoning: 15445

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-11T15:44:54.903Z file_sha256=60b0ebb99fa33b782e49837cf09da787cdf2d0d6827bfea1c59bca6a0549c84b prompt_sha256=4a7a88981be2a9292dd218dc27a9eb7fa66e65171b504ae41199adf455629e22
+🔍 Lens review of docs/reports/reviews/task-540/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — "Moved off this card, stated at the top: C, F and the red-evidence exempt row of D go to a third tooling card (section 9)." vs design "A, E and F are built on a tooling card. B, C and D are rule changes, built and written into the protocol." — the mechanical-files join (AC#3), the fold at close (AC#6) and the red-evidence removal from the review input (AC#4) leave the card the operator said yes to, and section 10 says "the orchestrator rewrites AC#3, AC#6 and the D part of AC#4 to the moved card", so the card can close only after someone else edits its own acceptance criteria. — Keep C, F and the exempt row on this card as ruled, or put the operator's own sentence for a third card and for the AC rewrite in the card before lock.
+
+BUG severity=HIGH — "the commit-mode merge exemption of the loop gate (RR-1084, RR-1086, RR-1082, RR-1095)" vs design "#11 Nothing is added that the card does not name (DoD form of task-538)." — item J (about 9,000 characters of review diff) is a tenth item that the card's A to I never names, and RR-1095 appears nowhere in the card's ruled text pasted here, so the person who approved A to I finds work he never approved on the card while approved work was cut from it. — Put J on the card that names it, or add the RR-1095 sentence as a dated note in the card before lock.
+
+BUG severity=HIGH — "The lane saves the review diff as `<lane dir>/in-out-single.txt` before the reviewer starts." vs design "That's ridiculous to fold before the grounder review - the focus is on getting it right" (RR-0359) — the input file is written before the reviewer starts, yet the plan has the fold read the pattern in-out-single.txt as an output review, so the fold window opens with no review behind it and the operator can get a fold before the grounder has ruled. — Name the input file so the fold pattern does not match it, or open the fold window only on GROUNDER.md carrying the matching Form header.
+
+DEFER severity=MED — "It collects every `expires_at` string at any depth and refuses one that sorts before `2090-01-01T00:00:00.000Z` (ruling D's example floor), naming file and value." vs design "Teh test make sense to the report page but we need flexibility to continually update the report page if we make changes" — the first fixture that must show the expired-picture state the page itself implements is refused at commit, and the plan gives no exemption, so a future lane on the report page meets a wall it cannot pass. — The floor matches the card, so rule only that a later lane needs a named way past it, if the operator wants one.
+
+DEFER severity=LOW — "One separate reviewer, who is also the output grounder of record, writes GROUNDER.md through save-report" vs design "a FIX-CHECK.md in which a separate grounder confirms each fixed finding" — under single the person cannot tell whether that one reviewer may sign FIX-CHECK for its own findings, since the only clash rule refuses a grounder equal to the lane, so the lane cannot know in advance whether the close will accept the file. — Say in the lane brief who signs FIX-CHECK under single.
+
+DEFER severity=LOW — "The budget check (#52, precommit-budget --check) times only the file-only stages, and the new lines are in the untimed tail." vs design "If we can go 30% faster and sacrifice 5% of output quality (maybe by ehancing testing for FRont-end) that is worth it" — the number the lane must keep under 37.5 s no longer covers the up-to-40 s the pin route adds, so the person sees a commit cost the budget figure hides. — Have the budget line print the pin-route cost beside the two stages it times.
+
+REJECT — "this card's own close runs under the lens form" vs design "until it is built the close check still demands the lens files" — it looks like the switch the operator asked for is off for this card, but the log's own Reading says exactly that, and AC#7 only sets the default for lanes launched after, so no one is misled.
+
+VERDICT: FAIL on the person's experience
+States checked: lane at commit (pin route), single-form reviewer, grounder with --dry-run, lane close under lens, lane close under single, operator flipping REVIEW_FORM, fold window, report-page fixture folder   Dead ends found: 1
+
+---
+⏱  46533ms (46.5s)
+📊 Tokens — total: 49392, input: 38208, output: 11184, reasoning: 10149
