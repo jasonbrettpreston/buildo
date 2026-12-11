@@ -394,8 +394,12 @@ export function readMoveLandEntries(git, root, record, { mode, rev = 'HEAD', tre
 /**
  * MB-79 (m) (R-MA, R-LZ, M-321, R-LE; rule.md s2.4): true when range path `p` is a prereg ADDED by exactly one non-merge commit of
  * `base..tip` (--full-history), that commit is prereg-only under the BASE classifier, and the tip blob is that commit's blob: such a
- * prereg "opens the increment ... and has no run to bind" (O68-01), so it is not an input of another record. Push and CI only. Any
- * git read that fails answers false (the path stays bound).
+ * prereg "opens the increment ... and has no run to bind" (O68-01), so it is not an input of another record. Push and CI; and, since
+ * task-540 (RR-1095, the operator's word "1."), a lane's commit of a merge with ONE merge head, judged with base HEAD and tip the merge
+ * head, when the path's index blob equals its merge-head blob and both blobs are present (the rule joinArgsFor applies to a record).
+ * The commit rule does not test that the merge head is the board; it is the send-time rule applied at the commit, and the send-time
+ * gate still runs on the final range. A commit with no merge head or with several keeps every staged prereg bound. Any git read that
+ * fails answers false (the path stays bound).
  */
 function preregCommittedAlone(git, root, base, tip, nameStatus, classify, p) {
   const rows = asArray(nameStatus).filter((row) => row && row.p === p);
@@ -551,9 +555,19 @@ export async function buildContext(parsed = {}, deps = {}) {
   // revision, so they cannot bind: an honest deletion of a bound file with a fresh record is not `input_not_bound`. recordMissing
   // still sees the deletion through `nameStatus`, which keeps every row.
   // MB-79 (m): a prereg committed alone in the range binds no record (rule.md s2.4); every other changed bound path still binds.
+  // task-540 (RR-1095): at the commit of a one-head merge, the same rule with base HEAD and tip the merge head, when the index blob
+  // equals the merge-head blob and both are present; a commit with no merge head or with several keeps today's rule.
+  const mergeHead = commit ? singleMergeHead(git, root) : null;
+  const sameAsMergeHead = (p) => {
+    const atIndex = git.blobIdsAt(root, ':index', [p]);
+    const atMerge = git.blobIdsAt(root, mergeHead, [p]);
+    return Boolean(atIndex[p]) && Boolean(atMerge[p]) && atIndex[p] === atMerge[p];
+  };
   const changedBound = boundPaths(livingPaths(nameStatus), classify)
     .filter((p) => !RECORD_RE.test(p))
-    .filter((p) => commit || !preregCommittedAlone(git, root, base, tip, nameStatus, classify, p));
+    .filter((p) => (commit
+      ? !(mergeHead && preregCommittedAlone(git, root, 'HEAD', mergeHead, nameStatus, classify, p) && sameAsMergeHead(p))
+      : !preregCommittedAlone(git, root, base, tip, nameStatus, classify, p)));
   const inputs = latest && isObject(latest.rec.inputs) ? Object.keys(latest.rec.inputs) : [];
   const treeBlobs = git.blobIdsAt(root, rev, [...new Set([...changedBound, ...inputs])]);
 

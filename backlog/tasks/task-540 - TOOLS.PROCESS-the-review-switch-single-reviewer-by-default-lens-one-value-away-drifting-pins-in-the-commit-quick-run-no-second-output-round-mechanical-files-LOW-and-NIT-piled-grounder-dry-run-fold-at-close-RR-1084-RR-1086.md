@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T16:15:00Z'
+updated_date: '2026-12-11T16:20:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -634,4 +634,8 @@ seat-regression#8 MED folded is read once more at
 Dated note 2026-12-11 (orchestrator, records only; size decision for this card, logged once): the plan review's grounder Sonnet-PlanG-540 ruled (docs/reports/reviews/task-540/GROUNDER-PLAN.md, plan-ux#1) that items C, F and the red-evidence exempt row of D move to a third tooling card under Spec 137 7.1 ("a larger piece is its own card") and the words of RR-0968 ("we do have the option of expanding the size first and then expand to another card - if expansion to a reasonable level fails then add the card as a lat resort"; a precedent asked of task-528, not a ruling for this card); the third card is task-542, registered before this card's plan hash is taken; the operator was told as a notice. Acceptance items 3, 4, 6, 7 and 8 are rewritten to PLAN-540-v2 (the planner's text) and the commit-check fix of RR-1095 (operator, verbatim: "1.") is item 3. The Files line is the planner's corrected line.
 
 2026-12-11 taken on the board at lane launch (lane mctools540, worktree /Users/brettpreston_macmini/Buildo-wt-mctools540, branch wf2/mctools540), RR-0240
+
+2026-12-11 (lane mctools540) B0: the four preregs each have exactly one add commit in mcdb496 HEAD..3801978dc (MF-125-1 ced3eeaa9, MF-130-1 a92783f26, MF-133-1 53100562c, MF-135-1 734141ffc); the lane fixture board holds no scripts/hooks/check-lane-close.mjs. Commit 1 (J): tests J1 to J7 in src/tests/mcbylaws-loop-gate-context.logic.test.ts written first; red by a refused commit attempt (red-J.out).
+
+2026-12-11 (lane mctools540) Commit 1 (J) green: changedBound in scripts/analysis/mcbylaws-loop/loop-gate-context.mjs applies the prereg-committed-alone rule at the commit of a one-head merge (base HEAD, tip the merge head) when the index blob equals the merge-head blob and both are present; red-J.out failed J1 and J7 only.
 <!-- SECTION:NOTES:END -->

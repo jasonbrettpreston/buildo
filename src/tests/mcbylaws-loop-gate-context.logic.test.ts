@@ -1463,6 +1463,102 @@ describe('MB-79 (p): a lane merge in progress joins its record by the push-and-C
   });
 });
 
+// ---- task-540 J (RR-1095, operator "1."): the commit-time loop gate applies the push-time rule for a prereg committed alone to a lane's ----
+// commit of a ONE-head merge, when the prereg's index blob equals its MERGE_HEAD blob and both are present; the send-time gate still runs.
+describe('task-540 J: a prereg committed alone, brought by a one-head merge, binds no record at the commit', () => {
+  const M30 = pre('MB-30', 1);
+  const M78 = pre('MB-78', 1);
+  const naming = (violations: string[], rel: string): string[] => violations.filter((x) => x.endsWith(`:${rel}`));
+  /** The board side (branch `name`): M30 committed alone, M78 committed alone, then the round with a record that lists neither prereg. */
+  const seedBoard = (dir: string, name = 'board', besideCode = false): string => {
+    seedJoinBase(dir);
+    const home = gitQ(dir, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    gitQ(dir, ['checkout', '-q', '-b', name]);
+    if (besideCode) {
+      writeFile(dir, M30, inc1('MB-30'));
+      writeFile(dir, 'scripts/seeds/bylaw/layer3-catalogue-side.json', { rows: [3] });
+      commitAll(dir, 'board: prereg beside code');
+    } else commitAlone(dir, M30, inc1('MB-30'));
+    commitAlone(dir, M78, inc1('MB-78'));
+    landRound(dir, 'round\n\nMcBylaws-Task: MB-78');
+    gitQ(dir, ['checkout', '-q', home]);
+    commitUnrelated(dir, 'lane');
+    return home;
+  };
+  const mergeIn = (dir: string, ...heads: string[]): void => { gitQ(dir, ['merge', '--no-ff', '--no-commit', '-q', ...heads]); };
+
+  it('J1: a one-head merge brings the prereg committed alone and a new record that does not list it: no input_not_bound', async () => {
+    const dir = makeRepo();
+    seedBoard(dir);
+    mergeIn(dir, 'board');
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).not.toContain(M30);
+    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([]);
+  });
+
+  it('J2: the resolution changes the prereg\'s index blob: it stays bound', async () => {
+    const dir = makeRepo();
+    seedBoard(dir);
+    mergeIn(dir, 'board');
+    writeFile(dir, M30, inc1('MB-30', { expected_totals: { MATCH: 5 } }));
+    gitQ(dir, ['add', '--', M30]);
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).toContain(M30);
+    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([`input_not_bound:${M30}`]);
+  });
+
+  it('J3: no MERGE_HEAD, the prereg staged beside a new record: it stays bound (today\'s rule)', async () => {
+    const dir = makeRepo();
+    seedJoinBase(dir);
+    commitAlone(dir, M78, inc1('MB-78'));
+    writeFile(dir, M30, inc1('MB-30'));
+    gitQ(dir, ['add', '--', M30]);
+    writeFile(dir, CATALOGUE_NEXT, { rows: [1] });
+    gitQ(dir, ['add', '--', CATALOGUE_NEXT]);
+    stageInc1Record(dir, 1);
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).toContain(M30);
+    expect(naming((await evaluateGateOf())(ctx).violations, M30)).toEqual([`input_not_bound:${M30}`]);
+  });
+
+  it('J4: the prereg was added beside code on the board side: it stays bound', async () => {
+    const dir = makeRepo();
+    seedBoard(dir, 'board', true);
+    mergeIn(dir, 'board');
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).toContain(M30);
+  });
+
+  it('J5: two merge heads (an octopus): it stays bound', async () => {
+    const dir = makeRepo();
+    const home = seedBoard(dir);
+    gitQ(dir, ['checkout', '-q', '-b', 'other', home]);
+    commitUnrelated(dir, 'other');
+    gitQ(dir, ['checkout', '-q', home]);
+    mergeIn(dir, 'board', 'other');
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).toContain(M30);
+  });
+
+  it('J6: a missing blob on one side (the index read fails, as for a path deleted in the resolution): it stays bound', async () => {
+    const dir = makeRepo();
+    seedBoard(dir);
+    mergeIn(dir, 'board');
+    const real = await loadGit();
+    const git = { ...real, blobIdsAt: (root: string, rev: string, paths: string[]) => (rev === ':index' ? {} : real.blobIdsAt(root, rev, paths)) };
+    const ctx = await ctxOf(dir, 'commit', '', { git });
+    expect(ctx.changedBound).toContain(M30);
+  });
+
+  it('J7: the rule does not test that the merge head is the board: a one-head merge of another branch is exempted the same way', async () => {
+    const dir = makeRepo();
+    seedBoard(dir, 'feature-x');
+    mergeIn(dir, 'feature-x');
+    const ctx = await ctxOf(dir, 'commit');
+    expect(ctx.changedBound).not.toContain(M30);
+  });
+});
+
 // F1 (MB-79 (h); ba05d889): a hooks-path leak is pinned on the file that caused it.
 afterAll(() => expect(hooksPathVerdict(readRealHooksPath(ROOT), process.env.CI === 'true')).toBeNull());
 
