@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport525'
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-11T05:20:00Z'
+updated_date: '2026-12-11T05:23:00Z'
 labels:
   - McFrontend
   - R03
@@ -626,4 +626,6 @@ Dated note 2026-12-10 (orchestrator; RR-1065, operator, verbatim: "One note ensu
 2026-12-11 taken on the board at lane launch (lane mcreport525, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport525, branch wf2/mcreport525), RR-0240
 
 Dated note 2026-12-11 session 1 (lane mcreport525; plan section 0 and C0): operator rulings recorded verbatim. RR-1079 item 2 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5782): "2, yees" (See blueprint opens the See details panel with its own address; he was told the panel is 430 px wide at every screen size). RR-1080 item 1 (MORNING-DECISIONS.md:5788): "1. yes - you will have to tranform teh existing pictures is tha tokey" (until the cloud move each report picture is one WebP of about 2000 px on the long side and the phone keeps a copy on the device; the two-files idea is dropped). RR-1081 item 3 (MORNING-DECISIONS.md:5802): "3. No TASK 525 - yes" (Q5 answered: the three labels Storeys, Height and Main wall height are drawn over the side pictures at his saved positions; section 14's recommended form is built as ruled, not pending). C0 records commit: prereg-MF-135-1.json (round 274, claimed in ~/Buildo-scratch/ids/round-274) and docs/reports/panels/MF-135.json, written once by the lane tool from prereg-MF-125-1.json (round 273, the newest prereg on this tip), alone with the card before any surface path moves. rules[] holds FE-05, FE-41, FE-42, FE-43 and FE-54, the rows RULED at this commit; FE-45 reads OWED (parseRegisterRows of Spec 135) and FE-69 is not yet a row, and cite-arms.mjs runFrontend refuses a rules[] id that is neither RULED nor landing its lock (FAIL:C:not-ruled), so both are left out as task-520 and task-485 did; handed back to the orchestrator for a grounder ruling.
+
+Dated note 2026-12-11 session 2 (lane mcreport525; grounder Sonnet-Depart-G525, ~/Buildo-scratch/lanes-20261211/mcreport525/GROUNDER-DEPARTURES-C0-handback.txt): departure 1 is COMPLIANT AS BUILT (rules[] of prereg-MF-135-1.json without the owed device-state row and the new register row; no second pre-registration). Departure 2, form a): no commit message of this card names any FE id; the register row is named in words (Spec 137 section 7.6 trap 3). Plan sections 4 and 8 ('messages name MF-n and the FE id') yield to scripts/analysis/mcbylaws/cite-arms.mjs:160-169. The new register row lands in the commit that carries its lock, in the form of task-520's fa0de2c81.
 <!-- SECTION:NOTES:END -->
