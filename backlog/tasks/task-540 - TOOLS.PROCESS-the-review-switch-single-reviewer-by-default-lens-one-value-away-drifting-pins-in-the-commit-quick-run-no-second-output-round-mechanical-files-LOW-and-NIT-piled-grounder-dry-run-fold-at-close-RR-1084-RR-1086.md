@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T20:05:00Z'
+updated_date: '2026-12-11T20:13:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -648,4 +648,6 @@ Dated note 2026-12-11 (orchestrator, records only; size decision for this card, 
 2026-12-11 (lane mctools540) red-3.out (refused, rc=1): 20 failed at their assertions, no import or syntax error: B1, B2, B2c, B2d, B2e, B3, D1, E1, E1b, E3, T7 and the T3/T2 re-pins (B, D, E) and G1, G2, G3, G4, G5, G6, FB (G). Passing before the code and kept as locks of today's behaviour: D2 (a LOW citing other paths still needs a verdict) and G2 record type (with REVIEW_FORM single at the launch commit a record task stays lens). G paths with no test (Sonnet-Grounder-540-Split section (c); no code added for them, RR-1056): the --outcomes single branch (form read at L), the save-report single-form branch in rule-lists.mjs, the E2 re-read of a moved quote at the Reviewed commit, backlog-lane boardForm() when the board file cannot be read, and the git reads check() passes to the close (reviewForm, newest, pathsOf, deleted) beyond the scenario cases.
 
 2026-12-11 (lane mctools540) The first green attempt (green-3.out) failed two of this card's own new tests: G5 (backlog-brief --reviewer ran the close check's git reads in the process directory; fixed with process.chdir(root), as save-report does) and B2d (the test's extra commit used commit -a and so committed the card's closing status; fixed to commit src/a.ts only). B2d's red in red-3.out was therefore not at its designed refusal; red-3-B2d.out is a second real red attempt with the corrected test and the code set aside.
+
+2026-12-11 (lane mctools540) Joined commit 3+4 landed as 08573419f (green-3b.out: 652 passed, GATE OK). Commit 5: the Spec 08 dated note after section 7 (G, B, D), the MCINC-8 append (I; the several-lane id check form, once) and the Spec 137 7.2 note (save-report FIX-CHECK and --dry-run, --reviewer, the single form); rule-lists-by-kind.md unchanged (page --check current).
 <!-- SECTION:NOTES:END -->
