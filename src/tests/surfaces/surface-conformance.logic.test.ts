@@ -73,9 +73,13 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // Previous and Next with their chevron svg and path, the counter) and the blueprint sheets; ReportPageToggles.tsx gains GallerySlide and BlueprintImg (a
   // figure, its img and figcaption each). Re-measured from the station run on 374ffb51e: ReportPage C-2b 113 -> 126, C-8 256 -> 277; ReportPageToggles C-2b
   // 1 -> 7, C-8 4 -> 10; ReportView unchanged; prior pins { ReportPage C-2b 113, C-8 256 }, { ReportPageToggles C-2b 1, C-8 4 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 126, 'C-8': 277 },
+  // task-525 (dated 2026-12-11; MF-135, plan section 7 (14) again; the C4 ruling of grounder Sonnet-C4-G525): ReportPage.tsx gains the See chips' chevron (an svg
+  // and its path, one GalChev drawn in both chips) and the See blueprint link's sheet condition; ReportPageToggles.tsx's blueprint caption gains aria-hidden.
+  // C5 part 1 (05c9ddf14) changed classes only. Re-measured from the station run on af48c0236: ReportPage C-2b 126 -> 129, C-8 277 -> 281; ReportPageToggles
+  // C-2b 7 -> 8, C-8 unchanged; ReportView unchanged; prior pins { ReportPage C-2b 126, C-8 277 }, { ReportPageToggles C-2b 7, C-8 10 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 129, 'C-8': 281 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 7, 'C-8': 10 },
+  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };
 const roots: string[] = [];
 afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
