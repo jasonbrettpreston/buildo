@@ -763,8 +763,10 @@ if (mode !== 'noverdict') console.log('VERDICT: PASS on stub');
 type PF = Fx & { rev: string };
 // task-493 D7 (F7): every plan plan-prep reviews carries the known-traps line and a block with one line per trap; the board holds Spec 137 (prepFixture copies the real one)
 const S137 = 'docs/specs/00-architecture/137_mcqueue.md';
-const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[] } | null; } catch { return null; } })();
-const ktBlock = (o: { drop?: number; extra?: string; short?: number } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : [])].join('\n');
+const KT = (() => { try { const r = run('node', ['-e', "import('./scripts/analysis/rule-lists.mjs').then((m)=>console.log(JSON.stringify(m.knownTraps('.'))))"], { cwd: ROOT }); return JSON.parse(r.stdout) as { line: string; items: string[]; cases: string[] } | null; } catch { return null; } })();
+// task-541 (re-pin): every plan also carries the failure-path block (one line per 7.6 case) and the Ids claimed line; cases: false leaves the block out, a string drops that case
+const ktBlock = (o: { drop?: number; extra?: string; short?: number; cases?: false | string } = {}) => [KT?.line ?? 'no 7.6', 'Known traps:', ...(KT?.items ?? []).map((_, k) => k + 1).filter((n) => n !== o.drop).map((n) => (n === o.short ? `${n}: not applicable, ${'x'.repeat(29)}` : `${n}: not applicable, this plan changes no file the trap is about`)), ...(o.extra ? [o.extra] : []),
+  ...(o.cases === false ? [] : (KT?.cases ?? []).filter((c) => c !== o.cases).map((c) => `${c}: not applicable, this plan has no page, link, request or stored row`)), 'Ids claimed: none'].join('\n');
 const withSpec137 = (board: string) => { fs.mkdirSync(path.join(board, 'docs/specs/00-architecture'), { recursive: true }); fs.copyFileSync(path.join(ROOT, S137), path.join(board, S137)); };
 const PREP_BOARDS = new Map<string, string>();
 // round 2 fix out-code-review-p3#5: one HOME layout for every save-report case (the station lock lives under it)
@@ -940,6 +942,9 @@ describe('plan-prep review: the calls and what they leave', () => {
     expect(r.stdout).not.toMatch(/plan-review-deepseek\.md/); // task-470 (RR-0511): the generic plan review is off
     expect(status(f)).toBe(before);
     expect(fs.existsSync(dirOf(f))).toBe(false);
+    // task-541 (re-pin): the readers check prints nothing when it passes, so the first line is still the brief command, and --dry-run writes no READERS-PLAN.md
+    expect(r.stdout.split('\n')[0]).toMatch(/^\$ cd .* && node \S*backlog-brief\.mjs /);
+    expect(fs.existsSync(path.join(dirOf(f), 'READERS-PLAN.md'))).toBe(false);
     const e = prepFixture({ evidence: true });
     const eb = status(e);
     const p = prep(e, 'post', ['--dry-run']);
@@ -2353,5 +2358,57 @@ describe('task-538 T4: the brief step runs before the take', () => {
     refused(lane(f, ['--no-launchd', '--spec', spec]), /^backlog-lane: refused: before the take: --spec .*bad\.json does not parse: .*nothing was taken$/);
     expect(callsOf(f)).toEqual([]);
     nothingTaken(f);
+  });
+});
+
+// task-541 (RR-1085 "CArd 2 plan stage tools"; RR-0570 "add it."): plan-prep review refuses an unexplained reader, a plan without the failure-path block, a quote not in its source and a
+// new table without its grants line; READERS-PLAN.md is written for the seats and the grounder
+describe('task-541 PR1 to PR3: plan-prep review and the plan-stage checks', () => {
+  const withReader = (f: Fx) => {
+    fs.mkdirSync(path.join(f.board, 'scripts/analysis'), { recursive: true }); fs.mkdirSync(path.join(f.board, 'src/tests'), { recursive: true });
+    fs.writeFileSync(path.join(f.board, 'scripts/analysis/thing.mjs'), 'export const thing = 1;\n');
+    fs.writeFileSync(path.join(f.board, 'src/tests/thing.logic.test.ts'), "import { thing } from '../../scripts/analysis/thing.mjs';\nvoid thing;\n");
+    git(f.board, 'add', '-A'); git(f.board, 'commit', '-q', '-m', 'a module and its test');
+  };
+  it('PR1 (AC#3): a test importer not on the Files line is refused naming it; with a not-changed line the review passes and READERS-PLAN.md is in the evidence folder; --dry-run writes nothing', () => {
+    const f = prepFixture();
+    withReader(f);
+    refusal(review(f), /1 reader\(s\) of the Files line .*src\/tests\/thing\.logic\.test\.ts:1 test/);
+    expect(fs.existsSync(dirOf(f))).toBe(false);
+    backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1\nsrc/tests/thing.logic.test.ts: not changed, it only imports the module and asserts nothing new\n${ktBlock()}`]);
+    const before = status(f);
+    const dry = prep(f, 'review', ['--dry-run']);
+    expect(dry.status, dry.stdout + dry.stderr).toBe(0);
+    expect(status(f)).toBe(before);
+    expect(fs.existsSync(dirOf(f))).toBe(false);
+    const ok = review(f);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    const rp = fs.readFileSync(path.join(dirOf(f), 'READERS-PLAN.md'), 'utf8');
+    expect(rp).toContain('src/tests/thing.logic.test.ts:1  scripts/analysis/thing.mjs  imports it');
+    const g = prepFixture(); withReader(g);
+    backlog(g.board, ['task', 'edit', g.task, '--plan', `step 1\nsrc/tests/thing.logic.test.ts: not changed, too short\n${ktBlock()}`]);
+    refusal(review(g), /src\/tests\/thing\.logic\.test\.ts:1 test/); // a reason under 30 characters explains nothing
+  });
+  it('PR1b: a plan whose Files line names a new file reaches the readers check without a crash', () => {
+    const f = prepFixture({ files: 'scripts/analysis/brand-new-tool.mjs' });
+    const r = review(f);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(dirOf(f), 'READERS-PLAN.md'), 'utf8')).toContain('scripts/analysis/brand-new-tool.mjs: absent at HEAD');
+  });
+  it('PR2 (AC#4): a plan without the failure-path block, and one with a case missing, are each refused at review', () => {
+    const one = (block: string) => { const f = prepFixture({ plan: null }); backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1\n${block}`]); return review(f); };
+    refusal(one(ktBlock({ cases: false })), /the plan has no failure-path block/);
+    refusal(one(ktBlock({ cases: 'row absent' })), /case "row absent" has no line/);
+    refusal(one(ktBlock().replace('Ids claimed: none', '')), /no "Ids claimed:" line/);
+  });
+  it('PR3 (AC#5, AC#7): a Ruling quote not in its source is refused; a new-migration plan with no Table line is refused, with it the database check passes', () => {
+    const f = prepFixture({ plan: null });
+    backlog(f.board, ['task', 'edit', f.task, '--plan', `step 1\nRuling: RR-0900 "words nobody said"\n${ktBlock()}`]);
+    refusal(review(f, [], { HOME: homeDir() }), /marked quote\(s\) not found.*RR-0900/);
+    const m = prepFixture({ files: 'migrations/999_new_table.sql' });
+    refusal(review(m), /the database line of the plan: the plan has neither a Table line nor a Database line \(the Files line names the new migration migrations\/999_new_table\.sql\)/);
+    backlog(m.board, ['task', 'edit', m.task, '--plan', `step 1\nTable new_table: REVOKE ALL ON new_table FROM anon, authenticated; ENABLE ROW LEVEL SECURITY\n${ktBlock()}`]);
+    const ok = prep(m, 'review', ['--dry-run']);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
   });
 });

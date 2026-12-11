@@ -14,6 +14,7 @@
 //   findings --dir d                                        the finding ids of the lens outputs in d (<file stem>#<ordinal among BUG and DEFER lines>)
 //   plan-prep <review|post|commit|refresh> --task task-N --lane <name> [--board dir] [--dry-run] [refresh: --remake]   task-418 (LAUNCH.PREP): the MECHANICAL steps before a build launch (see planPrep below); it rules nothing; refresh (task-528 A): after a fold, the clean cite moves of a ruled plan in the tool's own record REFRESH-PLAN-<n>.md (refreshPhase); --remake (commit 4) re-makes only the rule list lenses whose text changed, all or nothing (remakeLenses)
 //   save-report --task task-N --name <file> [--lane-dir d] [--root dir] [--from f]   task-498 C2 (RR-0744): a seat or grounder session's text saved once, checked by the close check first
+//   quote (--ruling RR-NNNN | --mock <file>) --find "<text>"   task-541 P3: each line of the source holding the text exactly (<file>:<n>: <line>), and the ready plan line for one match; exit 3 when none; writes nothing
 // Rules: Spec 08 section 7 rule 4 and section 5.3 (08_agents.md), 00_engineering_standards.md section 14, operator 2026-11-20 (see the table's $comment); PLAN-PROTOCOL.md:3 simple.
 // Reused, not rebuilt: the glob matcher of scripts/analysis/mcbylaws/paths.mjs, the path maps of mcbylaws/protected-paths.json (globs_from), the Files grammar of check-task-files.mjs.
 import { spawn, spawnSync } from 'node:child_process';
@@ -82,7 +83,150 @@ export function knownTraps(root) {
   const sec = head + (j < 0 ? rest : rest.slice(0, j));
   const items = sec.split('\n').filter((l) => /^\d+\. /.test(l));
   if (items.length === 0) return null;
-  return { text: sec.trimEnd(), line: `Known traps: Spec 137 §7.6 sha256:${sha256(sec.replace(/\s+/g, ' ').trim()).slice(0, 12)}`, items };
+  // task-541 P2: the failure cases of the 7.6 note, one line "- failure case: <name>[, <gloss>]" each; the name is the text before the first comma
+  const cases = sec.split('\n').map((l) => /^- failure case: (.+)$/.exec(l)?.[1]).filter(Boolean).map((x) => x.split(',')[0].trim());
+  return { text: sec.trimEnd(), line: `Known traps: Spec 137 §7.6 sha256:${sha256(sec.replace(/\s+/g, ' ').trim()).slice(0, 12)}`, items, cases };
+}
+/**
+ * task-541 P2 (RR-1085): the refusal of a plan field without the failure-path block of Spec 137 section 7.6, one line per case: "<case>: applies, <where in the plan>" or
+ * "<case>: not applicable, <reason of 30 or more characters>" (the case name matched without regard to case); null when fine. A board whose 7.6 lists no case refuses (fail closed).
+ * The block checks that each case has a line; it does not find a case the plan missed.
+ */
+export function failurePathsError(planField, kt, taskId) {
+  const cases = kt?.cases ?? [];
+  if (cases.length === 0) return `${taskId}: the board's Spec 137 section 7.6 lists no failure case ("- failure case: <name>" lines), so the failure-path block cannot be checked (fail closed)`;
+  const want = `expected one line per failure case of Spec 137 section 7.6: "<case>: applies, <where in the plan>" or "<case>: not applicable, <reason of 30 or more characters>", for each of: ${cases.join('; ')}`;
+  const seen = new Set();
+  const problems = [];
+  for (const x of String(planField).split('\n').map((l) => l.trim())) {
+    const m = /^[-*]?\s*([^:]+?):\s*(applies|not applicable),\s*(.*)$/.exec(x);
+    if (!m) continue;
+    const c = cases.find((k) => k.toLowerCase() === m[1].trim().toLowerCase());
+    if (!c) continue;
+    if (seen.has(c)) problems.push(`case "${c}" has two lines`);
+    seen.add(c);
+    const why = m[3].replace(/\s+/g, ' ').trim();
+    if (m[2] === 'applies' && why === '') problems.push(`case "${c}": applies names no place in the plan`);
+    if (m[2] === 'not applicable' && why.length < 30) problems.push(`case "${c}": the reason is ${why.length} characters (30 or more are needed)`);
+  }
+  if (seen.size === 0) return `${taskId}: the plan has no failure-path block; ${want}`;
+  for (const c of cases) if (!seen.has(c)) problems.push(`case "${c}" has no line`);
+  return problems.length ? `${taskId}: the failure-path block of the plan: ${problems.join('; ')}; ${want}` : null;
+}
+/** The trimmed lines of a plan field outside its fenced blocks, with their fence state ([{text, fenced}]). */
+const planLines = (planField) => {
+  let fence = false;
+  return String(planField).split('\n').map((raw) => {
+    if (/^\s{0,3}(?:`{3,}|~{3,})/.test(raw)) { fence = !fence; return { text: raw.trim(), fenced: true }; }
+    return { text: raw.trim(), fenced: fence };
+  });
+};
+/** task-541 P3 (RR-1085): the rulings log under HOME (process.env.HOME only; a missing HOME is a refusal, never a fallback). */
+export const RULINGS_LOG = 'Buildo-scratch/queues-20261113/MORNING-DECISIONS.md';
+/** The marked quotes of a plan field: one per line, at the start of a trimmed line (an optional "- " bullet), outside fenced blocks; a source or id in angle brackets, or RR-NNNN itself, is a template and skipped. */
+export function markedQuotes(planField) {
+  const out = [];
+  for (const { text, fenced } of planLines(planField)) {
+    if (fenced) continue;
+    const t = text.replace(/^- /, '');
+    const m = /^(Mock|Ruling):\s+(\S+)\s+"(.*)"\s*$/.exec(t);
+    if (!m) continue;
+    if (m[2].startsWith('<') || m[2] === 'RR-NNNN') continue;
+    out.push({ kind: m[1], source: m[2], text: m[3], line: text });
+  }
+  return out;
+}
+/** The lines of the RR-NNNN section of the rulings log text ([{n, text}] with the log's line numbers), or null when the log has no "## RR-NNNN" heading. */
+function rulingSection(logText, id) {
+  const lines = logText.split('\n');
+  const at = lines.findIndex((l) => new RegExp(`^## ${id}(?!\\d)`).test(l));
+  if (at < 0) return null;
+  const out = [];
+  for (let i = at; i < lines.length; i += 1) { if (i > at && lines[i].startsWith('## ')) break; out.push({ n: i + 1, text: lines[i] }); }
+  return out;
+}
+const MOCK_FORM = `quote it as Mock: ~/${RULINGS_LOG} "<text>"`;
+/**
+ * task-541 P3: the refusals of the marked quotes of a plan field ([] when every quote is found): a Mock quote passes only when its file (repo-relative, or ~/ under home) is readable and one of
+ * its lines contains the text exactly; a Ruling quote only when the RR-NNNN section of the rulings log exists and one of its lines contains the text exactly. No whitespace is squashed.
+ * An unreadable source refuses (fail closed). Unmarked quotes are not checked (the stated limit).
+ */
+export function quoteErrors({ planField, root, home }) {
+  const errs = [];
+  const qs = markedQuotes(planField);
+  if (qs.length === 0) return errs;
+  const cache = new Map();
+  const read = (abs) => { if (!cache.has(abs)) { try { cache.set(abs, fs.readFileSync(abs, 'utf8')); } catch { cache.set(abs, null); } } return cache.get(abs); };
+  for (const q of qs) {
+    const name = `${q.kind}: ${q.source} "${q.text.length > 60 ? `${q.text.slice(0, 60)}...` : q.text}"`;
+    if (q.text === '') { errs.push(`the quote ${name} is empty`); continue; }
+    const needsHome = q.kind === 'Ruling' || q.source.startsWith('~/');
+    if (needsHome && !home) { errs.push(`the quote ${name}: HOME is not set, the source cannot be read`); continue; }
+    if (q.kind === 'Ruling') {
+      if (!/^RR-\d{4,}$/.test(q.source)) { errs.push(`the quote ${name}: ${q.source} is not a ruling id of the form RR-NNNN`); continue; }
+      const log = read(path.join(home, RULINGS_LOG));
+      if (log === null) { errs.push(`the quote ${name}: the rulings log ~/${RULINGS_LOG} cannot be read`); continue; }
+      const sec = rulingSection(log, q.source);
+      if (!sec) { errs.push(`the quote ${name}: ${q.source} has no heading: ${MOCK_FORM}`); continue; }
+      if (!sec.some((l) => l.text.includes(q.text))) errs.push(`the quote ${name} is not on any line of the ${q.source} section of ~/${RULINGS_LOG} (copy it with node scripts/analysis/rule-lists.mjs quote --ruling ${q.source} --find "<text>")`);
+      continue;
+    }
+    const abs = q.source.startsWith('~/') ? path.join(home, q.source.slice(2)) : path.join(root, q.source);
+    const text = read(abs);
+    if (text === null) { errs.push(`the quote ${name}: the mock file ${q.source} cannot be read`); continue; }
+    if (!text.split('\n').some((l) => l.includes(q.text))) errs.push(`the quote ${name} is not on any line of ${q.source} (copy it with node scripts/analysis/rule-lists.mjs quote --mock ${q.source} --find "<text>")`);
+  }
+  return errs;
+}
+/**
+ * task-541 P5: the refusals of the database line ([] when fine). It applies when the Files line names a migrations/*.sql path absent at the board HEAD (headHas) or a fenced block of the
+ * plan holds CREATE TABLE; then the plan carries one line per table 'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY' (the REVOKE for that name and
+ * the words ENABLE ROW LEVEL SECURITY, case-insensitive, whitespace squashed; the Spec 114 default), or 'Database: adds no table, <reason of 30 or more characters>'. Every table named
+ * after CREATE TABLE in a fenced block needs its own Table line. Stated limit: a table added by a migration neither on the Files line nor written as CREATE TABLE in the plan is not seen.
+ */
+export function databaseErrors({ planField, entries, headHas }) {
+  const newMig = (entries ?? []).filter((e) => /^migrations\/[^/]+\.sql$/.test(e) && !headHas(e));
+  const lines = planLines(planField);
+  const created = [...new Set(lines.filter((l) => l.fenced).flatMap((l) => [...l.text.matchAll(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?([A-Za-z_][\w.]*)/gi)].map((m) => m[1])))];
+  if (newMig.length === 0 && created.length === 0) return [];
+  const why = newMig.length ? `the Files line names the new migration ${newMig.join(', ')}` : `a fenced block of the plan creates ${created.join(', ')}`;
+  const form = "'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY' (one line per table; Spec 114 default, docs/specs/00-architecture/114_rls_policy_catalog.md) or 'Database: adds no table, <reason of 30 or more characters>'";
+  const outside = lines.filter((l) => !l.fenced).map((l) => l.text.replace(/^[-*]\s*/, ''));
+  const tables = outside.map((t) => /^Table\s+([^\s:]+):\s*(.*)$/.exec(t)).filter(Boolean);
+  const none = outside.map((t) => /^Database:\s*adds no table,\s*(.*)$/.exec(t)).filter(Boolean);
+  const errs = [];
+  for (const m of tables) {
+    const name = m[1].toLowerCase();
+    const body = m[2].replace(/\s+/g, ' ').toLowerCase();
+    if (!body.includes(`revoke all on ${name} from anon, authenticated`)) errs.push(`the line "Table ${m[1]}: ..." has no REVOKE ALL ON ${m[1]} FROM anon, authenticated`);
+    if (!body.includes('enable row level security')) errs.push(`the line "Table ${m[1]}: ..." has no ENABLE ROW LEVEL SECURITY`);
+  }
+  for (const c of created) if (!tables.some((m) => m[1].toLowerCase() === c.toLowerCase())) errs.push(`the table ${c} (CREATE TABLE in a fenced block) has no Table line`);
+  if (tables.length === 0 && created.length === 0) {
+    if (none.length === 0) errs.push(`the plan has neither a Table line nor a Database line`);
+    for (const m of none) { const r = m[1].replace(/\s+/g, ' ').trim(); if (r.length < 30) errs.push(`the Database line's reason is ${r.length} characters (30 or more are needed)`); }
+  }
+  return errs.map((e) => `${e} (${why}): ${form}`);
+}
+/**
+ * task-541 P4 (RR-1085): the claimed ids of a plan field: the trimmed lines outside fenced blocks that begin "Ids claimed:" (a bullet, bold or backticked line never begins so).
+ * "Ids claimed: none" or a comma list of MF-N, FE-N, MB-N and "migration N". Returns {lines, ids: [{kind, n, id, folder}], error}; error names no line, two lines or a token it cannot read.
+ */
+export function idsClaimed(planField) {
+  const found = planLines(planField).filter((l) => !l.fenced && l.text.startsWith('Ids claimed:')).map((l) => l.text.slice('Ids claimed:'.length).trim());
+  const form = '"Ids claimed: none" or "Ids claimed: MF-141, FE-70, MB-122, migration 347" (the MF, FE and MB ids and migration numbers the plan claims; Spec 137 section 7.1)';
+  if (found.length === 0) return { lines: 0, ids: [], error: `the plan has no "Ids claimed:" line; expected ${form}` };
+  if (found.length > 1) return { lines: found.length, ids: [], error: `the plan has ${found.length} "Ids claimed:" lines; expected one: ${form}` };
+  if (found[0] === 'none') return { lines: 1, ids: [], error: null };
+  const ids = [];
+  for (const tok of found[0].split(',').map((x) => x.trim())) {
+    const k = /^(MF|FE|MB)-(\d+)$/.exec(tok);
+    const g = /^migration (\d+)$/.exec(tok);
+    if (k) ids.push({ kind: k[1], n: Number(k[2]), id: tok, folder: `${k[1]}-${Number(k[2])}` });
+    else if (g) ids.push({ kind: 'mig', n: Number(g[1]), id: tok, folder: `mig-${Number(g[1])}` });
+    else return { lines: 1, ids: [], error: `the "Ids claimed:" token "${tok}" cannot be read; expected ${form}` };
+  }
+  return { lines: 1, ids, error: null };
 }
 /** task-493 F7 (a): the refusal of a plan field that lacks the exact known-traps line or a block with one line per trap 1..N ("n: applies, <where>" or "n: not applicable, <reason of 30+>"); null when fine. */
 export function knownTrapsError(planField, kt, taskId) {
@@ -760,6 +904,22 @@ export async function planPrep(a) {
       if (!kt) refuse(`${taskId}: the board holds no Spec 137 section 7.6 (Known traps for planners, ${KNOWN_TRAPS_SPEC}): the plan cannot be checked against the traps`);
       const kte = knownTrapsError(planField, kt, taskId);
       if (kte) refuse(kte);
+      // task-541 (RR-1085): the failure-path block, the marked quotes, the database line and the ids line, checked at review only (like the traps) and bound by the Plan hash
+      const fpe = failurePathsError(planField, kt, taskId);
+      if (fpe) refuse(fpe);
+      const qe = quoteErrors({ planField, root: board, home: process.env.HOME });
+      if (qe.length) refuse(`${taskId}: ${qe.length} marked quote(s) not found in their source: ${qe.join('; ')} (Spec 137 section 7.6)`);
+      const entries = filesEntries(t.body) ?? [];
+      const de = databaseErrors({ planField, entries, headHas: (p) => git('cat-file', '-e', `HEAD:${p}`).status === 0 });
+      if (de.length) refuse(`${taskId}: the database line of the plan: ${de.join('; ')} (Spec 137 section 7.6)`);
+      const ic = idsClaimed(planField);
+      if (ic.error) refuse(`${taskId}: ${ic.error}`);
+      // task-541 P1 (RR-0570 "add it."): the readers list of the Files line at the board HEAD; a reader neither on the Files line nor named "<path>: not changed, <reason>" is refused
+      const pr = await import('./plan-readers.mjs');
+      const cites = [...new Set([...planField.matchAll(/([A-Za-z0-9_@.\-/[\]]+\.[A-Za-z0-9]+):(\d+)/g)].map((m) => `${m[1]}:${m[2]}`).filter((c) => coveredBy(entries, c.replace(/:\d+$/, ''))))];
+      const readers = pr.readersOf({ root: board, rev: 'HEAD', entries, cites });
+      const ur = pr.unexplainedReaders({ result: readers, entries, planField });
+      if (ur.length) refuse(`${taskId}: ${ur.length} reader(s) of the Files line are neither on it nor named "<path>: not changed, <reason of 30 or more characters>" in the plan (a folder line "<folder>/: not changed, <reason>" covers tests, goldens and count or pin tests under it): ${ur.map((x) => `${x.at} ${x.group}`).join('; ')} (print the list with node scripts/analysis/plan-readers.mjs --task ${taskId}; Spec 137 section 7.1)`);
       notDirty();
       const old = fs.existsSync(evAbs) ? fs.readdirSync(evAbs).filter((f) => /^plan-.*\.txt$/.test(f)) : [];
       if (a['new-round'] === true) {
@@ -785,6 +945,9 @@ export async function planPrep(a) {
         for (const l of lenses) say(board, reviewArgv(l.file, l.tpl), denv);
         return 0;
       }
+      // task-541 P1: the readers list for the seats and the grounder, rewritten by each review run (the FINDINGS-PLAN.md precedent); never in --dry-run
+      fs.mkdirSync(evAbs, { recursive: true });
+      fs.writeFileSync(path.join(evAbs, 'READERS-PLAN.md'), pr.renderReaders(readers));
       const fail = (m) => { rm(/^(in-)?plan-.*\.txt$/); throw new Stop(1, m); };
       say(board, briefArgv);
       const b = sh(briefArgv);
@@ -1546,6 +1709,30 @@ function cli() {
     saveReport(a).then((c) => process.exit(c), (e) => die(1, `save-report: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}`));
   } else if (cmd === 'plan-prep') {
     planPrep(a).then((c) => process.exit(c), (e) => die(1, `plan-prep: ${e && e.stack ? e.stack.split('\n').slice(0, 3).join(' ') : e}`));
-  } else die(2, 'usage: rule-lists.mjs validate | resolve | lens-input | check-tasks | page | findings | unmentioned | plan-prep | save-report');
+  } else if (cmd === 'quote') {
+    // task-541 P3: the copy tool of a mock value or ruling text: every line of the source holding the text exactly, as <file>:<n>: <line>, and the ready plan line for one match; it writes nothing
+    const find = str('find', '');
+    const ruling = str('ruling', ''); const mock = str('mock', '');
+    if (!find || Boolean(ruling) === Boolean(mock)) die(2, 'usage: quote (--ruling RR-NNNN | --mock <file, repo-relative or ~/...>) --find "<text>"');
+    const home = process.env.HOME;
+    if (!home && (ruling || mock.startsWith('~/'))) die(3, 'quote: HOME is not set, the source cannot be read');
+    let shown; let lines;
+    if (ruling) {
+      if (!/^RR-\d{4,}$/.test(ruling)) die(2, `quote: ${ruling} is not a ruling id of the form RR-NNNN`);
+      let log;
+      try { log = fs.readFileSync(path.join(home, RULINGS_LOG), 'utf8'); } catch { die(3, `quote: the rulings log ~/${RULINGS_LOG} cannot be read`); }
+      const sec = rulingSection(log, ruling);
+      if (!sec) die(3, `quote: ${ruling} has no heading: ${MOCK_FORM}`);
+      shown = `~/${RULINGS_LOG}`; lines = sec;
+    } else {
+      let text;
+      try { text = fs.readFileSync(mock.startsWith('~/') ? path.join(home, mock.slice(2)) : path.join(root, mock), 'utf8'); } catch { die(3, `quote: the mock file ${mock} cannot be read`); }
+      shown = mock; lines = text.split('\n').map((t, i) => ({ n: i + 1, text: t }));
+    }
+    const hits = lines.filter((l) => l.text.includes(find));
+    if (!hits.length) die(3, `quote: "${find}" is on no line of ${ruling ? `the ${ruling} section of ${shown}` : shown}`);
+    for (const h of hits) console.log(`${shown}:${h.n}: ${h.text}`);
+    if (hits.length === 1) console.log(`${ruling ? `Ruling: ${ruling}` : `Mock: ${mock}`} "${find}"`);
+  } else die(2, 'usage: rule-lists.mjs validate | resolve | lens-input | check-tasks | page | findings | unmentioned | plan-prep | save-report | quote');
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli();

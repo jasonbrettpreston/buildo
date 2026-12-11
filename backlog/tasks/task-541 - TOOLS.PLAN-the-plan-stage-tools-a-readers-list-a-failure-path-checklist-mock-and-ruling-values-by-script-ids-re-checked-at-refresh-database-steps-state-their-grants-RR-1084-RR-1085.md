@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:59:00Z'
+updated_date: '2026-12-11T22:05:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -715,4 +715,6 @@ Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's
 2026-12-11 taken on the board at lane launch (lane mctools541, worktree /Users/brettpreston_macmini/Buildo-wt-mctools541, branch wf2/mctools541), RR-0240
 
 2026-12-11 lane mctools541 commit 1 (P1): scripts/analysis/plan-readers.mjs and its test (R1 to R7). B0 count: on this card's own Files line at the lane base the list holds 299 distinct reader paths; 289 are unexplained with no not-changed line: 279 goldens under src/tests/fixtures/ and mobile/__tests__/fixtures/ (named by the folder literals of rule-lists-table.logic.test.ts:265 and backlog-fold.logic.test.ts:84), 4 importers (.husky/pre-commit-checks.sh:37, scripts/analysis/backlog-next.mjs:60, scripts/deepseek-review.js:351, scripts/hooks/check-task-files.mjs:16), 5 count or pin tests and 1 generated output (docs/reports/generated/rule-lists-by-kind.md). The check is review-only; this card's plan is not re-reviewed.
+
+2026-12-11 lane mctools541 commit 2: the readers refusal and READERS-PLAN.md in plan-prep review, failurePathsError, quoteErrors and the quote command, databaseErrors, idsClaimed (the line form), the planner and plan grounder brief lines, and the Spec 137 7.6 dated note with its seven case lines. Deviation (recorded before commit 4): the SP5 check of the 7.1 sentence lands with that sentence in commit 4 (a test line beside the spec line), so commit 4 stages the spec and the brief test; SP5 here checks the 7.6 fragments.
 <!-- SECTION:NOTES:END -->
