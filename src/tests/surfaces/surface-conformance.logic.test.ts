@@ -77,7 +77,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // and its path, one GalChev drawn in both chips) and the See blueprint link's sheet condition; ReportPageToggles.tsx's blueprint caption gains aria-hidden.
   // C5 part 1 (05c9ddf14) changed classes only. Re-measured from the station run on af48c0236: ReportPage C-2b 126 -> 129, C-8 277 -> 281; ReportPageToggles
   // C-2b 7 -> 8, C-8 unchanged; ReportView unchanged; prior pins { ReportPage C-2b 126, C-8 277 }, { ReportPageToggles C-2b 7, C-8 10 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 129, 'C-8': 281 },
+  // task-525 C5 part 3 (dated 2026-12-11; MF-135, grounder Sonnet-C5-G525 ruling 3 and Sonnet-Cover-G525 ruling A): ReportPage.tsx draws the cover card (one
+  // wrapper div around the title, address and summary sections). C-8 281 -> 282 by count of the one added element (to be confirmed by the station run);
+  // C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 281 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 129, 'C-8': 282 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };

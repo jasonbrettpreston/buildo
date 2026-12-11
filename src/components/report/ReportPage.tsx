@@ -623,9 +623,12 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
   switch (s.kind) {
     case 'title':
       // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em] md:text-[40px]/[46px] md:tracking-[-0.035em]" /></header>;
+      // task-525 C5 part 3 (dated 2026-12-11; ruling 6's related finding, B5:369 .rc-cover .bpr-cover): inside the cover card the size is the cover's clamp on the
+      // card's own width, the line 34 and 46 from 768 px (prior: text-[28px]/[34px] md:text-[40px]/[46px]).
+      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]" /></header>;
     case 'address':
-      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
+      // task-525 C5 part 3 (dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3): the cover card's gap spaces the address (prior: className="-mt-4").
+      return <div data-section="address"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary':
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
       // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
@@ -745,6 +748,10 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
   }
 };
 
+// task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3, Sonnet-Cover-G525 ruling A; B5:366, :388 .rc-cover): the title, address and summary
+// sections sit in one cover card, a plain wrapper with no data-section (the landing hides it in its reveal state, landing-sample.css).
+const COVER_KINDS: ReadonlySet<string> = new Set(['title', 'address', 'summary']);
+
 export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
   const open = view.layout.details === 'expanded';
@@ -757,12 +764,15 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   // the 320 px box, 64 px apart (prior: 814 px, a 430 px column).
   const wide = rail ? ' min-[68.75rem]:max-w-[1120px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_320px] min-[68.75rem]:gap-x-16' : '';
   const now = Date.now(); // task-485: the one clock read, for the expiry compare of the picture links
+  const cover = view.sections.filter((s) => COVER_KINDS.has(s.kind)); // task-525 C5 part 3: drawn together at the first cover section's place
+  const section = (s: PageSection): ReactElement => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} />;
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
         {/* task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px; prior gap-6 at every width). */}
         <div data-report-column className="grid min-w-0 gap-6 md:gap-12">
-          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} />)}
+          {view.sections.map((s) => (!COVER_KINDS.has(s.kind) ? section(s)
+            : s.id === cover[0]?.id ? <div key="report-cover" data-report-cover className="grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8">{cover.map(section)}</div> : null))}
         </div>
         {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}
       </div>

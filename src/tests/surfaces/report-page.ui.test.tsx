@@ -627,7 +627,31 @@ describe('task-521 the This lot box (wide web)', () => {
     const col = container.querySelector('[data-report-column]') as HTMLElement;
     // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px): + md:gap-12 (prior 'grid min-w-0 gap-6').
     expect(col.className).toBe('grid min-w-0 gap-6 md:gap-12');
-    expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
+    // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 ruling A, Sonnet-C5-G525 ruling 3; B5:366 .rc-cover): the title, address and summary
+    // sections sit in one cover card, a plain wrapper with no data-section, so the column's own section children are the rest; prior pin: every section a
+    // direct child (sections.length, old-red value).
+    const cover = view('web').sections.filter((s) => ['title', 'address', 'summary'].includes(s.kind)).length;
+    // The children are read by element.children: the test DOM's :scope > selector also matched the sections inside the wrapper (17, not 14, in the first green attempt).
+    const sectionKids = (e: Element | null): string[] => [...(e?.children ?? [])].filter((k) => k.hasAttribute('data-section')).map((k) => String(k.getAttribute('data-section')));
+    expect(sectionKids(col).length).toBe(view('web').sections.length - cover);
+    expect(sectionKids([...col.children].find((k) => k.hasAttribute('data-report-cover')) ?? null)).toEqual(['title', 'address', 'summary']);
+  });
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3; B5:366 and :388 .rc-cover): the cover card is white, radius 24, the card
+  // shadow, padding 24/14/16 (32/32/24 from 768 px), gap 8, its own inline-size container (for the title clamp); the address drops its -mt-4 (the gap spaces it).
+  it('the cover card: one wrapper around title, address and summary, with candidate 5 .rc-cover classes; the address has no negative margin', () => {
+    const { container } = mount('web');
+    const cv = container.querySelector('[data-report-column] > [data-report-cover]') as HTMLElement;
+    expect(cv.hasAttribute('data-section')).toBe(false);
+    expect(cv.className).toBe('grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8');
+    expect(String((container.querySelector('[data-section="address"]') as HTMLElement).className)).not.toContain('-mt-4');
+  });
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 rulings A and B): the landing sample hides the cover card in its reveal state by one
+  // added rule on its own line; the existing line that hides the three sections is kept as it was (the landing pin reads it by exact text).
+  it('the landing sample hides the cover card in its reveal state (one added rule, the section rule kept)', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8').split('\n');
+    const at = css.indexOf('.landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }');
+    expect(at).toBeGreaterThan(-1);
+    expect(css[at + 1]).toBe('.landing-frame.lsa-rv .landing-sample [data-report-cover] { display:none }');
   });
   it('every box link is min-h-11 (44 px)', () => {
     const { container } = mount('web');
@@ -1044,10 +1068,13 @@ describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
     for (const c of ['md:mt-6', 'mt-3', 'col-span-2']) expect(k('[data-tile="unit"]'), c).toContain(c);
     for (const c of ['md:tracking-[-0.035em]', 'tracking-[-0.02em]']) expect(k('[data-section="title"] h1'), c).toContain(c);
   });
-  it('intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6, B5:369 .rc-cover .bpr-cover; grounder Sonnet-Cover-G525 ruling D): inside the
+  // cover card the title size is the cover's clamp on the card's own width, the line height 34 and 46 from 768 px; prior pin 'md:text-[40px]/[46px]' (old-red value).
+  it('intro title the cover clamp 28 to 48 (line 34, 46 from 768 px), address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
     const { container } = mount('web');
     const c = (q: string): string => String((container.querySelector(q) as HTMLElement | null)?.className ?? '');
-    expect(c('[data-section="title"] h1')).toContain('md:text-[40px]/[46px]');
+    for (const k of ['text-[length:clamp(28px,7.6cqi,48px)]', 'leading-[34px]', 'md:leading-[46px]']) expect(c('[data-section="title"] h1').split(' '), k).toContain(k);
+    expect(c('[data-section="title"] h1')).not.toContain('md:text-[40px]/[46px]');
     expect(c('[data-section="address"] > div')).toContain('md:text-[18px]/[26px]');
     expect(c('[data-tile="size"] .tabular-nums')).toContain('md:text-[34px]/[40px]');
     expect(c('[data-section="lot_size"]')).toContain('md:p-8');

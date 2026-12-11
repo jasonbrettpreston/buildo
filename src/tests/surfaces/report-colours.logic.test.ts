@@ -96,7 +96,10 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     // task-525 C5 (MF-135, dated 2026-12-11; plan C5 (c), section 2): candidate 5's shadows, the later mock this card follows as task-521 did (RR-1068, RR-1070);
     // the Fix 5 approval above stays the record of the Daylight-era key. + the About this lot box (B5 :213), the gallery arrows and the inset (B5 :323, :327),
     // 3 -> 6; prior pin 3 (old-red value).
-    expect(w.split('shadow-report-card').length - 1).toBe(6);
+    // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3, Sonnet-Cover-G525 ruling A): + the cover card (B5 :366), 6 -> 7; prior pin 6
+    // (old-red value).
+    expect(w.split('shadow-report-card').length - 1).toBe(7);
+    expect(/data-report-cover [^\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/rounded-\[14px\] bg-report-card px-6 py-1 shadow-report-card/.test(w)).toBe(true);
     expect(/const GAL_NAV = '[^'\n]*shadow-report-card/.test(w)).toBe(true);
     expect(/report-gal-dock [^\n]*shadow-report-card/.test(w)).toBe(true);
