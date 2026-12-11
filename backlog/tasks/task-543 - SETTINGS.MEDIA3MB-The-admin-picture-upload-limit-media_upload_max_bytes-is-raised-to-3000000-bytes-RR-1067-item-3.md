@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
+updated_date: '2026-12-11T19:00:00Z'
 labels:
   - LANE-REPORT
 milestone: m-3
@@ -68,3 +69,9 @@ Text: planner Opus-Plan-126 (read-only), from its PLAN-126-v3 hand-back (~/Build
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated 2026-12-11 (orchestrator; GROUNDER-PLAN task-546, integration#1 CONFIRMED): migration number 345 is task-546's (ids/mig-345). This card takes 346 (ids/mig-346 claimed today). The Files line and the GUESS 345 sentence are corrected by this card's own planner in its hand-back, not by hand. Its Files line also needs docs/reference/maxbld-report-field-inventory.json and .md, because any seed edit moves their seed sha. Whichever of task-546 and this card folds second regenerates the registry doc and the inventory on the merged tree (Spec 137 section 7.4).
+<!-- SECTION:NOTES:END -->
