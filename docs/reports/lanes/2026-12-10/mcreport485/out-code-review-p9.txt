@@ -1,23 +1,17 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:44.130Z file_sha256=c2cea428017eea5776c1bd30b679dafd66752c1f94584fc0aa99273e5930fb77 prompt_sha256=4e03adad367ddc4846a8c047d3ce3d5c03f57f07b8e41bb446fa1556851612ef
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:12:10.443Z file_sha256=c2cea428017eea5776c1bd30b679dafd66752c1f94584fc0aa99273e5930fb77 prompt_sha256=4e03adad367ddc4846a8c047d3ce3d5c03f57f07b8e41bb446fa1556851612ef
 🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p9.txt (model: deepseek-reasoner)
 
-LOW severity=MED — `src/tests/surfaces/report-pictures-render.logic.test.ts` "(h) no browser import at module load" `const statics = [...src.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);` — the regex only matches a whole `import ... from '...';` on one line, so a multi-line static import (e.g. `import {\n  chromium\n} from 'playwright';`) is never captured and the guard passes while a browser module is imported at load — fix: use a newline-tolerant pattern or parse the AST, e.g. `/import[\s\S]*?from\s+['"]([^'"]+)['"]/g`.
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "it('a failed glance or box tile picture is removed and its empty tile stays', () => {" — the name claims both the glance tile and the box (rail) tile, but the body only fires an error on `[data-section="summary"] a[data-item="o1"] [data-tile] img`; the 72x52 rail tile failure path is never exercised — add a second case that fires `fireEvent.error` on `aside[data-rail] a[data-item="o1"] img` and asserts the row survives with its tile empty.
 
-LOW severity=LOW — `src/tests/surfaces/report-page.ui.test.tsx` "return { ...v, sections, images } as PageView;" — the blanket `as PageView` cast silences the type of the injected part `{ role: 'number', brief: 'B0.N', kind: 'content' as const, text: s.id.slice(1) }`, so a fixture that does not match the real page-part shape still compiles and would only fail if the component happens to read the mismatched field — fix: type the injected part against the real part type and drop the cast.
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "for (const k of ['absolute', 'bottom-2', 'right-3', 'text-[13px]/[18px]', 'text-report-soft']) expect(cls(caps[0]), k).toContain(k);" — the case title says "sits bottom right in each shown frame" but only the phone frame's chip (`caps[0]`) has its classes checked, so a desktop-frame chip that lost `absolute`/`text-report-soft` would still pass — loop the class check over every entry in `caps`.
 
-LOW severity=LOW — `src/tests/surfaces/report-page.ui.test.tsx` "const box = (c: HTMLElement, o = 'o1'): HTMLElement => c.querySelector(`article#${o} [data-picture]`) as HTMLElement;" — `querySelector` returns `null` but the cast types it `HTMLElement`, so a missing box yields an opaque `Cannot read properties of null` from a later `.getAttribute`/`.split` rather than naming the absent option box — fix: assert non-null inside `box()` with the option id in the message.
+DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx "return { ...v, sections, images } as PageView;" — the cast silences the one genuinely new shape in the fixture (the injected part is written as `{ role: 'number', brief: 'B0.N', kind: 'content' as const, text: s.id.slice(1) }`, where `kind` needs `as const` but `role` widens to `string`), so a later change to the section part type will not fail to compile here — annotate the injected part with the section part type and drop the `as PageView`.
 
-NIT severity=NIT — `src/tests/surfaces/report-page.ui.test.tsx` "expect(fig.closest('[data-picture]')).not.toBeNull();" — `figs` was selected via `'[data-picture] figure[data-block="image"]'`, so `fig.closest('[data-picture]')` can never be null, the assertion is dead — fix: remove the line.
-
-NIT severity=NIT — `src/tests/surfaces/report-page.ui.test.tsx` "const PICTURE_CAPTION = String((reportCtx.content.page as Record<string, string>)['picture.caption']);" — `String(...)` turns a missing key into the literal `"undefined"` instead of failing at derivation, leaving only the later `toBe('Not from a survey. Illustrative.')` to catch it — fix: read and assert the page text directly, or drop the `String()` wrapper.
-
-REJECT — `src/tests/surfaces/surface-conformance.logic.test.ts` "const expoImageImporters = (root: string, extra: Record<string, string> = {}): string[] => {" — a regex-based importer walk looks duplicative and could be a false positive on text mentions — it mirrors the neighbouring `svgXmlImporters` form (`filter(([, t]) => SVGXML_IMPORT.test(t))`) and the regex is non-global (no stale `lastIndex`), so it is consistent and correct.
+DEFER severity=NIT — src/tests/surfaces/report-page.ui.test.tsx "expect(cap.textContent).toBe('Not from a survey. Illustrative.');" — the words are hard-coded in a second place while the same render already passes `caption: PICTURE_CAPTION`, and the single-source pin is the separate case "the page text picture.caption is the B5 words"; two literals have to be edited together with no gain — compare against `PICTURE_CAPTION` and keep the one literal in the pin.
 
 VERDICT: PASS on code correctness
 
-Top 3 defects (if FAIL): none (no CRIT or HIGH found)
-
 ---
-⏱  165685ms (165.7s)
-📊 Tokens — total: 56229, input: 33356, output: 22873, reasoning: 22093
+⏱  190590ms (190.6s)
+📊 Tokens — total: 63806, input: 33356, output: 30450, reasoning: 29910

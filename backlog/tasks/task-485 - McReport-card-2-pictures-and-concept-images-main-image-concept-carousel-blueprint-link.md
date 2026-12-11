@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-11T01:09:00Z'
+updated_date: '2026-12-11T01:15:00Z'
 labels:
   - McFrontend
   - R03
@@ -1013,4 +1013,6 @@ Session 7: STATION PASS on 574db3e8f, the round 1 fix commit (all stages and the
 Session 7: output review round 2 on the whole range after STATION PASS on 574db3e8f (context-r7.md, nine parts, the code-review lens once per part): 36 findings listed (MED 8, LOW 21, NIT 7, no HIGH or CRITICAL); part 9's output labels its five items by severity word instead of BUG or DEFER, so the findings tool lists none for it (reported to the orchestrator, the output not edited). Grounder owed.
 
 Session 7 correction: part 3's first round 2 run ended with no VERDICT line (the commit gate refused it as a failed run) and was run once more; the round 2 totals are 39 findings (MED 8, LOW 23, NIT 8).
+
+Session 8: the grounder prompt tool refused round 2 as committed (out-code-review-p4.txt: finding lines altered or unparsable, strict 5 against loose 6); by its named remedy, the code-review lens was re-run once each on the unchanged committed inputs of part 4 and part 9 (part 9's first output labelled its five items by severity word, so none was listed). Round 2 now lists 45 findings (MED 10, LOW 26, NIT 9; no HIGH or CRITICAL); the grounder prompt tool returns rc 0. Grounder owed.
 <!-- SECTION:NOTES:END -->
