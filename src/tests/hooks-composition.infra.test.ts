@@ -105,7 +105,8 @@ describe('hooks-composition (R-AG) — pre-commit', () => {
     // 2026-10-15 R-CQ (Amends R-BV, Mac mini 24 GB / 12 cores): pre-push EIGHT, pre-commit FOUR
     // (both `related` and the J2 steps run), never above TEN (cores − 2) — measured, see .husky/pre-push.
     const preCommitCaps = [...stripComments(PRE_COMMIT_CHECKS).matchAll(/\bVITEST_MIN_FORKS=(\d+) VITEST_MAX_FORKS=(\d+)\b/g)];
-    expect(preCommitCaps.length).toBe(2);
+    // task-540 A: 2 -> 3, the pin route runs at the same four forks (related, J2, pin route).
+    expect(preCommitCaps.length).toBe(3);
     for (const [, min, max] of preCommitCaps) {
       expect([min, max]).toEqual(['4', '4']);
     }
@@ -687,6 +688,83 @@ describe('task-538, one pre-commit list', () => {
       expect(put(PRE_COMMIT, PRE_COMMIT_CHECKS)).toBe(live.pass);
       expect(put(`${PRE_COMMIT} `, PRE_COMMIT_CHECKS)).toBe(false);
       expect(put(PRE_COMMIT, `${PRE_COMMIT_CHECKS} `)).toBe(false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+// task-540 A (RR-1084 item 1 "1-4 yes", A built on the tooling card): a staged file that a named drifting pin or count test reads runs
+// that test in the commit's quick run (the pin route), after STAGED_LIB= and before the J2 lib-suite gate, in the untimed tail.
+// scripts/hooks/pin-tests.mjs holds the closed table PIN_TESTS ({ test, reads, why }) and the pure pinTestsFor(paths).
+describe('task-540 A, the pin route', () => {
+  type PinRow = { test: string; reads: string[]; why: string };
+  type PinMod = { PIN_TESTS: PinRow[]; pinTestsFor: (paths: string[], table?: PinRow[], exists?: (p: string) => boolean) => string[] };
+  const PIN_MOD = path.join(REPO_ROOT, 'scripts/hooks/pin-tests.mjs');
+  const load = async (): Promise<PinMod> => (await import(PIN_MOD)) as PinMod;
+  const FLOOR = 'src/tests/report-page-expiry-floor.logic.test.ts';
+
+  it('PT1: ReportPage.tsx selects the renderer pin, the colour count and the no-maths walk (its DIRS hold src/components/report); globals.css the colour count; a report-page fixture the expiry floor; docs/x.md nothing', async () => {
+    const m = await load();
+    expect(m.pinTestsFor(['src/components/report/ReportPage.tsx'])).toEqual([
+      'src/tests/surfaces/report-colours.logic.test.ts',
+      'src/tests/surfaces/report-no-maths.logic.test.ts',
+      'src/tests/surfaces/surface-conformance.logic.test.ts',
+    ]);
+    expect(m.pinTestsFor(['src/app/globals.css'])).toEqual(['src/tests/surfaces/report-colours.logic.test.ts']);
+    expect(m.pinTestsFor(['src/tests/fixtures/report-page/gallery.web.json'])).toEqual([FLOOR]);
+    expect(m.pinTestsFor(['docs/x.md'])).toEqual([]);
+    expect(m.pinTestsFor([])).toEqual([]);
+  });
+
+  it('PT2: every table test exists and has a why; the table names the expiry floor; pinTestsFor refuses a table test that does not exist', async () => {
+    const m = await load();
+    expect(m.PIN_TESTS.length).toBeGreaterThan(0);
+    for (const row of m.PIN_TESTS) {
+      expect(fs.existsSync(path.join(REPO_ROOT, row.test)), row.test).toBe(true);
+      expect(row.why.trim().length, row.test).toBeGreaterThan(20);
+      expect(row.reads.length, row.test).toBeGreaterThan(0);
+    }
+    expect(m.PIN_TESTS.map((r) => r.test)).toContain(FLOOR);
+    const table = [{ test: 'src/tests/nope.logic.test.ts', reads: ['docs/'], why: 'a planted row that names a missing test file' }];
+    expect(() => m.pinTestsFor(['docs/x.md'], table, () => false)).toThrow(/src\/tests\/nope\.logic\.test\.ts/);
+  });
+
+  // PURE: the pin route holds in a list text: the PIN_TESTS= line once, after STAGED_LIB= and before the J2 if, fed by the staged
+  // names (with deletions) through pin-tests.mjs, and the run in the related line's form (tr, xargs -0, forks 4/4, --run, || exit 1).
+  const pinRouteOk = (list: string): boolean => {
+    const code = stripComments(list);
+    const line = /PIN_TESTS="\$\(git diff --cached --name-only --diff-filter=ACMRD \| node scripts\/hooks\/pin-tests\.mjs\)" && \\/;
+    const run = /printf '%s\\n' "\$PIN_TESTS" \| tr '\\n' '\\0' \| VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 xargs -0 npx vitest --run \|\| exit 1/;
+    const j2 = code.indexOf('if [ -n "$STAGED_LIB" ]');
+    const at = code.search(line);
+    return at > -1 && code.split('PIN_TESTS="$(').length - 1 === 1 && run.test(code)
+      && at > code.indexOf('STAGED_LIB=') && at < j2 && code.search(run) < j2
+      && /if \[ -n "\$PIN_TESTS" \]; then/.test(code);
+  };
+
+  it('PT3: the list holds the pin route once, in place and in form; the fork caps go 2 to 3; a tampered list is caught; no full suite', () => {
+    expect(pinRouteOk(PRE_COMMIT_CHECKS)).toBe(true);
+    expect([...stripComments(PRE_COMMIT_CHECKS).matchAll(/\bVITEST_MIN_FORKS=(\d+) VITEST_MAX_FORKS=(\d+)\b/g)].length).toBe(3);
+    expect(invokesFullSuite(PRE_COMMIT_CHECKS)).toBe(false);
+    expect(pinRouteOk(PRE_COMMIT_CHECKS.replace('--diff-filter=ACMRD | node scripts/hooks/pin-tests.mjs', '--diff-filter=ACMR | node scripts/hooks/pin-tests.mjs'))).toBe(false);
+    expect(pinRouteOk(PRE_COMMIT_CHECKS.replace('xargs -0 npx vitest --run || exit 1', 'xargs -0 npx vitest --run'))).toBe(false);
+    expect(pinRouteOk(PRE_COMMIT_CHECKS.split('\n').filter((l) => !l.includes('PIN_TESTS="$(')).join('\n'))).toBe(false);
+    expect(budget.hookStages(PRE_COMMIT_CHECKS).some((c: string) => c.includes('pin-tests'))).toBe(false); // the untimed tail
+  });
+
+  it('PT4: the CLI on a table naming a missing file exits non-zero and prints its refusal line on stderr', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task540-pt4-'));
+    try {
+      const table = path.join(dir, 'table.json');
+      fs.writeFileSync(table, JSON.stringify([{ test: 'src/tests/nope.logic.test.ts', reads: ['docs/'], why: 'a planted row that names a missing test file' }]));
+      const r = spawnSync('node', [PIN_MOD, '--table', table], { cwd: REPO_ROOT, input: 'docs/x.md\n', encoding: 'utf8' });
+      expect(r.status).not.toBe(0);
+      expect(r.stdout).toBe('');
+      expect(r.stderr).toMatch(/^pin-tests: REFUSED: the table names src\/tests\/nope\.logic\.test\.ts, which does not exist/m);
+      const ok = spawnSync('node', [PIN_MOD], { cwd: REPO_ROOT, input: 'src/app/globals.css\ndocs/x.md\n', encoding: 'utf8' });
+      expect(ok.status).toBe(0);
+      expect(ok.stdout).toBe('src/tests/surfaces/report-colours.logic.test.ts\n');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T16:20:00Z'
+updated_date: '2026-12-11T19:52:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -638,4 +638,8 @@ Dated note 2026-12-11 (orchestrator, records only; size decision for this card, 
 2026-12-11 (lane mctools540) B0: the four preregs each have exactly one add commit in mcdb496 HEAD..3801978dc (MF-125-1 ced3eeaa9, MF-130-1 a92783f26, MF-133-1 53100562c, MF-135-1 734141ffc); the lane fixture board holds no scripts/hooks/check-lane-close.mjs. Commit 1 (J): tests J1 to J7 in src/tests/mcbylaws-loop-gate-context.logic.test.ts written first; red by a refused commit attempt (red-J.out).
 
 2026-12-11 (lane mctools540) Commit 1 (J) green: changedBound in scripts/analysis/mcbylaws-loop/loop-gate-context.mjs applies the prereg-committed-alone rule at the commit of a one-head merge (base HEAD, tip the merge head) when the index blob equals the merge-head blob and both are present; red-J.out failed J1 and J7 only.
+
+2026-12-11 (lane mctools540) Commit 2 (A and H): tests PT1 to PT4 (src/tests/hooks-composition.infra.test.ts, describe task-540 A; fork-cap count re-pinned 2 to 3) and EF1, EF2 (src/tests/report-page-expiry-floor.logic.test.ts) written first; red by a refused commit attempt (red-A1.out).
+
+2026-12-11 (lane mctools540) Commit 2 (A and H) green: scripts/hooks/pin-tests.mjs (PIN_TESTS, pinTestsFor) and the pin route in .husky/pre-commit-checks.sh after STAGED_LIB=; budget re-measured (precommit-budget --measure, warm, empty index, commit-2-only worktree, the photo-analysis daemon paused, RR-1113): warm-up 25.38/36.43 at load 1.37 set aside, counted run 1 docs-only 24.23 s, registry 35.02 s (start load 1.68), within 25.3 and 37.5 (nothing raised); worst-case pin route (a scripts/surfaces/_schema path staged): 3 tests, 12.81 s runner time.
 <!-- SECTION:NOTES:END -->

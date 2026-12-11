@@ -48,6 +48,15 @@ node scripts/analysis/step-churn-complexity.mjs --check && \
   npm run lint && \
   RELATED_FILES="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(src|scripts)/.*\.(ts|tsx|js|mjs)$' || true)" && \
   STAGED_LIB="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^scripts/lib/(step|compute)/' || true)" && \
+  # task-540 A (RR-1084 item 1; the pin route): the related run follows imports only, so it cannot see a test that pins a count
+  # or a line of a file it reads as text. scripts/hooks/pin-tests.mjs names each such test and the paths it reads; a staged path
+  # (deletions included) selects them and they run here, at the related run's four forks. A table test that does not exist
+  # refuses (pin-tests exits 2) and stops the chain. In the untimed tail (the budget times only the stages before RELATED_FILES=).
+  PIN_TESTS="$(git diff --cached --name-only --diff-filter=ACMRD | node scripts/hooks/pin-tests.mjs)" && \
+  if [ -n "$PIN_TESTS" ]; then
+    echo "pre-commit: a staged file a drifting pin reads, running the pin route: $(printf '%s' "$PIN_TESTS" | tr '\n' ' ')" && \
+    printf '%s\n' "$PIN_TESTS" | tr '\n' '\0' | VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 xargs -0 npx vitest --run || exit 1
+  fi && \
   if [ -n "$STAGED_LIB" ]; then
     # Gate J2 (Spec 124 §5 R-BA, WF2 "standardized gates", 2026-09-26) — a
     # scripts/lib/step/** or scripts/lib/compute/** change can break a
