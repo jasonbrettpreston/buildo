@@ -382,7 +382,10 @@ const conceptSlides = (s: PageSection, cs: ConceptView[]): Array<{ b: string; c:
     return c ? [{ b, c, bp: s.parts.find((p) => p.role === 'bp.button' && p.brief === b.replace('GAL.', 'BP.')) }] : [];
   });
 const blueprintRoute = (s: PageSection, b: string): string => `#${s.id}/blueprints-${b.replace('GAL.', '')}`;
-const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | undefined; now: number; cs: ConceptView[] }): ReactElement => {
+// C4 ruling 5 (grounder Sonnet-C4-G525): the chips end with B5's chevron in the amber ink (B5 :1094-1095, .chev :44, .hint .chev :333), the rail's path.
+const GalChev = (): ReactElement => <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[14px] flex-none fill-none stroke-current text-report-amber-ink" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={RAIL_CHEVRON_PATH} /></svg>;
+// C4 ruling 2: See blueprint is drawn only where its sheet exists (details as a sheet); an inline row (admin, pdf: plan section 11) draws the gallery without it.
+const Gallery = ({ s, image, now, cs, sheet }: { s: PageSection; image: ViewImage | undefined; now: number; cs: ConceptView[]; sheet: boolean }): ReactElement => {
   const track = `${s.id}-gal`;
   const first = one(s, 'gal.slide.first') as PagePart;
   const last = [...slideBriefs(s)].reverse()[0];
@@ -392,11 +395,11 @@ const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | und
       <div id={track} role="region" aria-roledescription="carousel" aria-label={one(s, 'gal.region')?.text} tabIndex={0} data-gal-track className={GAL_TRACK}>
         <div {...flags(first.brief)} data-current="true" role="group" aria-roledescription="slide" aria-label={first.text} className={`${GAL_SLIDE} ${STAGE}`}>
           <Frames im={image} now={now} />
-          <button type="button" data-toggle="gal-concepts" aria-controls={track} className={GAL_HINT}>{one(s, 'gal.concepts')?.text}</button>
+          <button type="button" data-toggle="gal-concepts" aria-controls={track} className={GAL_HINT}>{one(s, 'gal.concepts')?.text}<GalChev /></button>
         </div>
         {conceptSlides(s, cs).map(({ b, c, bp }) => (
           <GallerySlide key={b} attrs={flags(b)} label={ofSlide(s, b, 'gal.slide')?.text ?? ''} className={`${GAL_SLIDE} bg-report-stage`} src={c.src} alt={c.alt} caption={ofSlide(s, b, 'gal.caption')?.text} captionClass={GAL_CAPTION}>
-            {bp ? <a href={blueprintRoute(s, b)} data-detail="open" aria-haspopup="dialog" data-part={bp.role} className={GAL_HINT}>{bp.text}</a> : null}
+            {bp && sheet ? <a href={blueprintRoute(s, b)} data-detail="open" aria-haspopup="dialog" data-part={bp.role} className={GAL_HINT}>{bp.text}<GalChev /></a> : null}
           </GallerySlide>
         ))}
       </div>
@@ -411,11 +414,12 @@ const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | und
 };
 // task-525 (RR-1079 item 2 "2, yees": the See details sheet with its own address, 430 px at every width; RR-0874 up to five, in position order): one Detail
 // dialog per concept that has a See blueprint part, its route #<option>/blueprints-<i>, holding that concept's blueprints contained, each with its alt words
-// under it. A blueprint that fails to load is removed; when the last one fails the sheet closes and its See blueprint comes off (BlueprintImg).
+// under it. A blueprint that fails to load is removed; when the last one fails the sheet closes and its See blueprint comes off (BlueprintImg). C4 ruling 1
+// (grounder Sonnet-C4-G525, 2026-12-11): Back takes its words from the option's own bp.back part (the existing text btn.hide_details), on o4 and o8 too.
 const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title: string }): ReactElement => (
   <>
     {conceptSlides(s, cs).filter(({ bp, c }) => bp && c.blueprints.length).map(({ b, c }) => (
-      <Detail key={b} route={blueprintRoute(s, b)} optionId={s.id} title={title} back={one(s, 'size.panel.hide')}>
+      <Detail key={b} route={blueprintRoute(s, b)} optionId={s.id} title={title} back={one(s, 'bp.back')}>
         <div data-blueprints={b} className="grid gap-4">
           {c.blueprints.map((p) => <BlueprintImg key={p.asset_id} src={p.src} alt={p.alt} route={blueprintRoute(s, b)} />)}
         </div>
@@ -443,7 +447,7 @@ const Option = ({ s, open, image, now, sheet, heart, concepts }: { s: PageSectio
         {/* task-485 (MF-130; RR-0989, B5:86-91, :261): the picture box, 204 px, radius 18, on the lit stage (its three stops), from 768 px 320 px, radius 16; the
             option's picture in its framing (Frames). With no picture for a width nothing is drawn in it there: no figure, no caption (MF-38, the ruled empty state). */}
         <div data-picture className={`relative h-[204px] overflow-hidden rounded-[18px] ${STAGE} md:h-[320px] md:rounded-[16px]`}>
-          {galleryOf(s, concepts) ? <Gallery s={s} image={image} now={now} cs={concepts ?? []} /> : <Frames im={image} now={now} />}
+          {galleryOf(s, concepts) ? <Gallery s={s} image={image} now={now} cs={concepts ?? []} sheet={sheet} /> : <Frames im={image} now={now} />}
           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
         </div>
         <LotView s={s} />

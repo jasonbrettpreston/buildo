@@ -994,6 +994,41 @@ describe('task-525 the concept gallery on the web (MF-135)', () => {
 // task-525 C5 (MF-135, dated 2026-12-11; plan C5 (b), B5 :254-268): candidate 5's 768 px rules on child elements (the root and column strings stay pinned
 // above). jsdom draws no layout, so these are class cases. The values that wait on a ruling (the spacing-step values, the column gap, the cover card, the tile
 // pill) are not here.
+// task-525 C4 ruling (grounder Sonnet-C4-G525, 2026-12-11): rulings 1, 2 and 5 on the web.
+describe('task-525 the C4 ruling on the web gallery (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
+  const galView = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), concepts: CONCEPTS });
+  it('ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them', () => {
+    const v = galView();
+    const noSize = { ...v, sections: v.sections.map((x) => (x.id === 'o1' ? { ...x, parts: x.parts.filter((p) => !p.role.startsWith('size.')) } : x)) };
+    const { container } = render(<ReportPage view={noSize} footer={FOOTER} />);
+    const backs = [...container.querySelectorAll('dialog[data-route^="#o1/blueprints-"] a[data-detail="close"]')].map((a) => a.textContent);
+    expect(backs.length).toBeGreaterThan(0);
+    for (const b of backs) expect(b).toBe('Hide details');
+  });
+  it('ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)', () => {
+    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
+    const f = container.querySelector('figure[data-block="blueprint"]') as HTMLElement;
+    expect(f.querySelector('img')?.getAttribute('alt')).toBe(f.querySelector('figcaption')?.textContent);
+    expect(f.querySelector('figcaption')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn', () => {
+    const v = galView();
+    const { container } = render(<ReportPage view={{ ...v, layout: { ...(v.layout as Json), details_view: 'inline' } } as PageView} footer={FOOTER} />);
+    expect(container.querySelectorAll('[data-gallery]').length).toBe(2);
+    expect(container.querySelectorAll('a[data-part="bp.button"]').length).toBe(0);
+  });
+  it('ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)', () => {
+    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
+    const chips = [container.querySelector('[data-gallery="o1"] button[data-toggle="gal-concepts"]'), container.querySelector('[data-gallery="o1"] a[data-part="bp.button"]')] as HTMLElement[];
+    for (const c of chips) {
+      const svg = c.lastElementChild as SVGElement;
+      expect([svg.tagName.toLowerCase(), svg.getAttribute('aria-hidden'), svg.getAttribute('class')?.includes('text-report-amber-ink')]).toEqual(['svg', 'true', true]);
+    }
+  });
+});
+
 describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
   it('intro title 40/46, address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
     const { container } = mount('web');

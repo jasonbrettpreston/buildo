@@ -177,7 +177,7 @@ export const REPORT_PAGE_LAYOUT = {
   galNext: 'right-[12px]',
   galDock: 'absolute left-[12px] top-[12px] h-[68px] w-[68px] min-h-[44px] min-w-[44px] overflow-hidden rounded-[14px] bg-report-stage p-[0px] shadow-report-card',
   galCount: 'absolute right-[52px] top-[12px] overflow-hidden rounded-full bg-report-card px-[9px] py-[3px] text-[12px] leading-[16px] font-semibold text-report-soft',
-  galHint: 'absolute bottom-[8px] left-[12px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card px-[12px] h-auto shadow-report-small',
+  galHint: 'absolute bottom-[8px] left-[12px] min-h-[44px] min-w-[44px] items-center justify-center flex-row gap-[2px] rounded-full bg-report-card px-[12px] h-auto shadow-report-small',
   galHintText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
   galCaption: 'absolute bottom-[56px] left-[12px] overflow-hidden rounded-full bg-report-card px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-report-soft',
   // the blueprint sheet (RR-1079 item 2: the existing detail sheet): each blueprint contained, as wide as the sheet, its alt words under it

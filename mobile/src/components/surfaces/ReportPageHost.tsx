@@ -90,6 +90,14 @@ const markFailed = (v: PageView, failed: ReadonlySet<string>): PageView['concept
     })];
   }));
 
+/** C4 ruling 2 (grounder Sonnet-C4-G525, 2026-12-11): every blueprint of the concept at this slide has failed on this screen (found as markFailed finds it). */
+const blueprintsGone = (v: PageView, failed: ReadonlySet<string>, o: string, slide: string): boolean => {
+  const s = v.sections.find((x) => x.id === o);
+  const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
+  const c = v.concepts?.[o]?.[briefs.indexOf(slide)];
+  return c !== undefined && c.blueprints.every((p) => failed.has(`${o}/${slide}/${p.asset_id}`));
+};
+
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
 /** task-499 W: the data the story's end area reads (data.derived.story): the rest of the server's ready sentence after the report name (readyParts). */
@@ -128,6 +136,11 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) };
     return v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
   }, [view, broken, brokenSlides]);
+  // C4 ruling 2 (plan C4 (b): a failed last blueprint closes the sheet as closeDetail does): the blueprint state is cleared too, so the first Back is not held.
+  React.useEffect(() => {
+    if (view === null || brokenSlides.size === 0) return;
+    setUi((u) => (Object.entries(u.blueprint ?? {}).some(([o, on]) => on && u.slide?.[o] !== undefined && blueprintsGone(view, brokenSlides, o, u.slide[o] as string)) ? REPORT_UI.closeDetail(u) : u));
+  }, [view, brokenSlides]);
   const Box = COMPONENTS['View'];
   const Renderer = COMPONENTS['SurfaceRenderer'];
   const Sheet = COMPONENTS['BottomSheet'];

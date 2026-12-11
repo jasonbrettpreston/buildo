@@ -20,6 +20,7 @@ import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost'
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, reportProps, type HeartState, type LifecycleState, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
 import { ReportPageViewSchema } from '@/lib/schemas';
+import { REPORT_HEX } from '@/constants/reportPage';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
@@ -968,6 +969,9 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     }
   });
   it('a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off', () => {
+    // C4 ruling 2 (grounder Sonnet-C4-G525, 2026-12-11): the failed last blueprint also clears the blueprint state (closeDetail), so Back is not held.
+    const remove = jest.fn();
+    const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(() => ({ remove }));
     host({ ...galView(), images: { o1: { asset_id: 'main-1', alt: 'Option 1 main', caption: 'c', src: 'https://store.test/o1.png' } } });
     fireEvent.press(screen.getByTestId('report-o1-gal-next'));
     fireEvent.press(screen.getByTestId('report-o1-gal-next'));
@@ -981,6 +985,18 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     fireEvent.press(screen.getByTestId('report-o1-gal-bp'));
     act(() => { fireEvent(screen.getByTestId('report-o1-bp-0-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
     expect([screen.queryByTestId('report-o1-bp-sheet'), screen.queryByTestId('report-o1-gal-bp')]).toEqual([null, null]);
+    expect(remove).toHaveBeenCalledTimes(1); // the Back listener the blueprint sheet added is removed with it
+    spy.mockRestore();
+  });
+  it('C4 ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095), hidden from assistive tech', () => {
+    const n = tree(reportProps(galView(), { ...REPORT_UI_CLOSED, slide: { o1: 'GAL.2' } }).page);
+    const n1 = tree(reportProps(galView(), REPORT_UI_CLOSED).page);
+    for (const [t, k] of [[n, 'o1-gal-bp'], [n1, 'o1-gal-concepts']] as const) {
+      const b = t.find((x) => x.props.key === k) as PropsNode;
+      const svg = b.children[b.children.length - 1] as PropsNode;
+      const line = svg.children[0] as PropsNode | undefined;
+      expect([k, svg.component, svg.props.accessibilityElementsHidden, line?.props?.stroke]).toEqual([k, 'Svg', true, REPORT_HEX.amberInk]);
+    }
   });
   it('the gallery parts with no concepts entry draw no gallery and are left out (fe.41)', () => {
     host(g.view as PageView);

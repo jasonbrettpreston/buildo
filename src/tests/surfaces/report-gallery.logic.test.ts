@@ -73,6 +73,7 @@ describe('FE-69 the gallery and See blueprint parts', () => {
       ['gal.slide', 'GAL.3', '3 of 4: design concept, example'], ['gal.caption', 'GAL.3', 'Design concept, example'], ['gal.count', 'GAL.3', '3 / 4'],
       ['gal.slide', 'GAL.4', '4 of 4: design concept, example'], ['gal.caption', 'GAL.4', 'Design concept, example'], ['gal.count', 'GAL.4', '4 / 4'],
       ['bp.button', 'BP.2', 'See blueprint'], ['bp.button', 'BP.4', 'See blueprint'],
+      ['bp.back', 'BP', 'Hide details'], // C4 ruling 1 (grounder Sonnet-C4-G525, 2026-12-11): the blueprint sheet's Back words
     ]);
   });
   it('o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part', () => {
@@ -90,6 +91,18 @@ describe('FE-69 the gallery and See blueprint parts', () => {
     const o1 = (t.sections as Json[]).find((s) => s.id === 'o1') as Json;
     o1.parts = (o1.parts as Json[]).filter((p) => p.blueprints !== true);
     expect(galParts(buildPage(gallery(), { ...reportCtx, page: t }), 'o1').filter((p) => p.role === 'bp.button')).toEqual([]);
+  });
+  // C4 ruling 1 (grounder Sonnet-C4-G525, 2026-12-11): the blueprint sheet's Back words are their own part on every option that draws See blueprint
+  // (o4 and o8 carry no See details text), bound to the existing page text btn.hide_details; o5 has none.
+  it('the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option', () => {
+    const named = (table().sections as Json[]).filter((s) => (s.parts as Json[]).some((p) => p.role === 'bp.back' && p.brief === 'BP' && p.content === 'btn.hide_details')).map((s) => s.id);
+    expect(named).toEqual(['o1', 'o2', 'o3', 'o4', 'o8']);
+    const r = clone(gallery());
+    r.concepts = { o4: r.concepts.o1, o5: r.concepts.o1, o8: r.concepts.o1 };
+    const t = buildPage(r, reportCtx);
+    for (const o of ['o4', 'o8']) expect(galParts(t, o).filter((p) => p.role === 'bp.back').map((p) => p.text), o).toEqual(['Hide details']);
+    expect(galParts(t, 'o5').filter((p) => p.role.startsWith('bp.'))).toEqual([]);
+    expect(galParts(buildPage({ ...gallery(), concepts: { o2: gallery().concepts.o2 } }, reportCtx), 'o1')).toEqual([]);
   });
   it('the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states', () => {
     expect(PAGE_STATES).toHaveLength(9);

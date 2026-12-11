@@ -235,7 +235,8 @@ export function BlueprintImg({ src, alt, route }: { src: string; alt: string; ro
     <figure data-block="blueprint" className="m-0 grid gap-1">
       {/* eslint-disable-next-line @next/next/no-img-element -- MF-38 plan D-5: a native img for the server-signed link */}
       <img data-blueprint src={src} alt={alt} loading="lazy" decoding="async" className="block h-auto w-full object-contain" onError={onError} />
-      <figcaption className="text-[13px]/[18px] text-report-muted">{alt}</figcaption>
+      {/* C4 ruling 2 (grounder Sonnet-C4-G525): the words are the image's alt; the visible caption repeats them, so it is hidden from assistive tech. */}
+      <figcaption aria-hidden="true" className="text-[13px]/[18px] text-report-muted">{alt}</figcaption>
     </figure>
   );
 }

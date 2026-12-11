@@ -84,7 +84,9 @@ const COVER_KINDS = ['title', 'address', 'summary'];
 // task-521 (MF-126; dated 2026-12-08): + summary lot.heading, lot.label, lot.value and lot.all, the This lot box parts: the box is wide web only (v3 :270);
 // the phone's options sheet draws the list heading, the items and Close (optionsBody).
 export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> = {
-  option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }],
+// task-525 C4 ruling 1 (grounder Sonnet-C4-G525, dated 2026-12-11; prior list: size.count, nbr.scroll): + bp.back, the web blueprint sheet's Back words; the
+// phone's blueprint sheet closes with its own detail bar Back (detail.back), so the part is placed by gallery() and drawn on the web only.
+  option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }, { role: 'bp.back', whenPending: false }],
   summary: [{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }],
   sheet: [{ role: 'error', whenPending: true }],
 };
@@ -378,7 +380,12 @@ const pictureNode = (o: string, key: string, testID: string, cls: string): Props
  *  blueprint sheet (blueprint: true), drawn by the existing detail-sheet host. A slide whose picture failed (the host marks it) is left out with its See
  *  blueprint; a blueprint that failed is left out of its sheet, and with none left the See blueprint goes. Every Image carries its asset id as its cache
  *  key inside its source (RR-0923 (b), RR-1080 item 1: the phone keeps a copy). */
-const GAL_ROLE = /^(gal|bp)\./;
+const GAL_ROLE = /^(gal|bp)\./; // C4 ruling 1: bp.back (the web sheet's Back words) is placed here too; the phone sheet keeps its own Back (detail.back)
+/** C4 ruling 5 (grounder Sonnet-C4-G525; B5 :1094-1095, .hint .chev :333): the chips end with the chevron the project strip draws, in the amber ink. */
+const galChev = (key: string): PropsNode => node('Svg', { key, viewBox: '0 0 24 24', width: L.chevronSize, height: L.chevronSize, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, [
+  node('SvgLine', { key: `${key}-a`, x1: '9', y1: '6', x2: '15', y2: '12', stroke: H.amberInk, strokeWidth: '2' }),
+  node('SvgLine', { key: `${key}-b`, x1: '15', y1: '12', x2: '9', y2: '18', stroke: H.amberInk, strokeWidth: '2' }),
+]);
 const imageNode = (key: string, testID: string, cls: string, base: string, onError: Record<string, unknown>): PropsNode =>
   node('Image', { key, testID, className: cls, source: { derived: `${base}.source` }, cachePolicy: 'memory-disk', contentFit: 'contain', accessibilityLabel: { derived: `${base}.alt` }, onError });
 function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs: PageConcept[] | undefined, pictured: boolean): { first: boolean; nodes: PropsNode[]; sheet: PropsNode | null; region: number } | null {
@@ -419,12 +426,14 @@ function gallery(s: PageSection, P: ReturnType<typeof picker>, ui: ReportUi, cs:
       node('Text', { key: `${id}-gal-caption`, testID: `report-${id}-gal-caption`, className: L.galCaption }, [ref('gal.caption', shown.b)]),
       ...(shown.bp ? [node('Button', { key: `${id}-gal-bp`, testID: `report-${id}-gal-bp`, className: L.galHint, accessibilityRole: 'button', ...go(shown.b, { blueprint: true }) }, [
         node('Text', { key: `${id}-gal-bp-text`, className: L.galHintText }, [ref('bp.button', shown.b.replace('GAL.', 'BP.'))]),
+        galChev(`${id}-gal-bp-chev`),
       ])] : []),
       node('Button', { key: `${id}-gal-dock`, testID: `report-${id}-gal-dock`, className: L.galDock, accessibilityRole: 'button', accessibilityLabel: P.ref(P.one('gal.dock') as number), ...go(firstPart.brief) },
         pictured ? [pictureNode(id, `${id}-gal-dock-image`, `report-${id}-gal-dock-image`, L.thumbImage)] : []),
     ] : [
       node('Button', { key: `${id}-gal-concepts`, testID: `report-${id}-gal-concepts`, className: L.galHint, accessibilityRole: 'button', ...go(concepts[0]?.b) }, [
         node('Text', { key: `${id}-gal-concepts-text`, className: L.galHintText }, [P.ref(P.one('gal.concepts') as number)]),
+        galChev(`${id}-gal-concepts-chev`),
       ]),
     ]),
     node('Button', { key: `${id}-gal-prev`, testID: `report-${id}-gal-prev`, className: `${L.galNav} ${L.galPrev}`, accessibilityRole: 'button', accessibilityLabel: P.ref(P.one('gal.prev') as number), disabled: before === undefined, accessibilityState: { disabled: before === undefined }, ...go(before) }, [

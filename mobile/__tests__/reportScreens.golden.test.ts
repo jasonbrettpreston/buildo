@@ -478,6 +478,7 @@ describe('T8 task-519 the neighbours project strip', () => {
     expect(() => reportProps(v)).not.toThrow();
     expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
     expect(UNSHOWN.option).toContainEqual({ role: 'nbr.scroll', whenPending: false });
+    expect(UNSHOWN.option).toContainEqual({ role: 'bp.back', whenPending: false }); // task-525 C4 ruling 1: the web blueprint sheet's Back words, not drawn on the phone
     const planted = clone(v);
     const o1 = planted.sections.find((x) => x.id === 'o1')!;
     o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });
