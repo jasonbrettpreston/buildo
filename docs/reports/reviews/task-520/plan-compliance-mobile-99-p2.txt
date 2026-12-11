@@ -1,25 +1,41 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-10T18:58:18.460Z file_sha256=93c680f31d852c9b5bf9377bc44ce966d703bd5e4eda06688c20f9ffc45ba3d9 prompt_sha256=64e14b35df775bbf4b02d0d58c071f1aac986e4bea40d6aba375b1f661a2737b
-🔍 Lens review of docs/reports/reviews/task-520/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T02:05:52.240Z file_sha256=3fb1e7d1720d3c8b61b8f1eac50a0d8880ff194558c2885a1f5898a88da1aec3 prompt_sha256=c4076d9f803adb07dc3a39038dff6daf039be60512afe99d31cbd9aa312df0f8
+🔍 Lens review of docs/reports/reviews/task-520/.remake-41054-in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — Dependencies "After the push and task-345." — PLAN-520-v1 step 0 "Order: after task-518 and task-132 fold. STOP if either has not." — the launch gate omits two of the three named dependencies, the push and task-345 fold (also in the Implementation Notes, "launches after task-345 folds (RR-0863)") — add task-345 fold and the push to the step 0 STOP condition
-DEFER severity=MED — Scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled" (also RR-0867 item 3 "scope = what v3 draws plus later rulings") — PLAN-520-v1 C2 "The contract file, the content keys" — no step performs the per-option hand-walk of the four v3 lines, so the contract's target set has no named source — add a C2 sub-step that walks :1811, :1846, :1881, :1916 per option and records each target with its label in the contract
-DEFER severity=MED — Scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15" — PLAN-520-v1 section 3 "report-binding: the sources pin goes from ten to eleven" — the plan pins one count but no step or test carries the FE-05 pin at 15 or the len1_each unbound state, so a rebind or pin bump passes unnoticed — add an FE-05-count assertion at 15 and a len1_each-unbound assertion to the named tests
-DEFER severity=MED — "Chip state is device state (FE-45)." — PLAN-520-v1 section 1 "FE-05; FE-45; fe.41" — FE-45 appears only in the rules list, no plan step or test names chip selection or its filtering on web and phone, which by the walk rule is a mention, not a build — add a chip-select step plus a behaviour test on both surfaces
-DEFER severity=LOW — "375 px: the chips wrap onto rows of 44 px targets, and each by-law row stacks label, clause and value." — PLAN-520-v1 trap 12 "applies, the Description layout lines for 375 px, tablet and phone" — a trap acknowledgement is the only trace, no step or test states the 44 px target or the stacked row — name the 44 px chip row and stacked row in C2 with a ui test
-DEFER severity=LOW — Scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — PLAN-520-v1 C3 "records and the close" — no step runs the generator per commit, only the pins are said to move per commit — add "report-schema --write in each of the C1 and C2 commits" to C3
-DEFER severity=NIT — Scope 3 "a response key bylaws {<o>: [row]} with a validator in the validDrawing and validProjects form (core.ts :428-437)" — PLAN-520-v1 C2 "assertPage refusal outside an option section" — the plan adds a page refusal no pasted clause or ruling names — cite the clause authorizing the refusal or drop it
-MET — §10 Out-of-Scope Files — plan Files line — no mobile/src/store/*.ts, app _layout, (onboarding), useUserProfile.ts or stateDebug.ts on it
-MET — §10 Authorized amendment process — PLAN-520-v1 section 2 — no change to §3 Field Ownership, §4 Bridge Patterns or §5 Routing Authority
-MET — Scope 1 "Register row: the next free id after FE-66 and FE-67 (FE-68 expected; re-read at launch)." — C1 "a register row, ledger row and trailer" and step 0 "Re-read \"Next free id\""
-MET — Scope 3 "an empty or absent list gives no part (fe.41)" — section 3 "empty gives no part"
-MET — Not in scope "the size-sheet Sides rows (not a gap, RR-0868)" — trap 14 "the size-sheet Sides kept as not a gap (RR-0868)"
-MET — RR-0871 "ensure it runs after the parent task" — step 0 "after task-518 and task-132 fold"
+BUG severity=HIGH — card scope 2 "Sides on the four faces (B9.16 above.row.value o1 to o4), rule len_ft_m_paren." — plan C1 "The o1 to o4 face Sides parts are bound." — the parts are bound but no plan step names the len_ft_m_paren rule entry in surface-rule-map.json, so acceptance #1's both-units form has no implementing step — add a C1 step binding len_ft_m_paren on each of the four face Sides parts plus a test asserting the "3.0 ft (0.9 m)" form.
+
+BUG severity=HIGH — Dependencies "After the push and task-345." — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — the STOP gate omits task-345 and the push, so the card can launch before a named predecessor folds — add task-345 and the push to the step 0 STOP condition.
+
+DEFER severity=MED — scope 3 "the target set per option is the set v3 draws (B-current.html :1811, :1846, :1881, :1916), hand-walked and labelled." — plan C2 "The contract file, the content keys, and core.ts" — no step hand-walks the four v3 refs, so the per-option target set has no named source — add a C2 step naming the four v3 line refs and the targets walked from each into the contract.
+
+DEFER severity=MED — scope 5 "Tags task-520 are removed as each gap closes, and each commit runs report-schema --write." — plan "the sources pin, E-GAP and TG4 move in C1 and C2, each re-pinned in its commit." — no step removes the task-520 tags from the B9.16 and B9.22 gap entries and no step names report-schema --write — add a per-commit close step that removes the tags and runs report-schema --write.
+
+DEFER severity=MED — scope 4 "len1_each stays flagged and unbound, and the FE-05 pin stays at 15." — plan "the new lock: kind, RS-1 both directions, the join by class, null gives no value;" — no named test asserts len1_each stays unbound or that the FE-05 pin is still 15 — add a test pinning FE-05 at 15 with len1_each unbound.
+
+DEFER severity=MED — RR-0871 "A lable the lane and priority aw aell as everything else" — card header "labels: LANE-REPORT, McFrontend" (no priority visible) — the lane is labelled but no priority appears on the pasted card and no plan step carries it — record the priority label on the card before launch.
+
+DEFER severity=LOW — Description "The phone draws the same list. Chip state is device state (FE-45)." — plan C2 "The renderers draw the list and chips on the web, and the list and chips on the phone with existing pieces" — no step places the chip filter state in device state rather than in the report projection — name the chip-state location in the C2 step and cover it in the mobile behaviour test.
+
+DEFER severity=LOW — Acceptance #3 "A lot with no results shows no list and Sides shows the dash." — plan "null gives no value;" — the assertion is named generically, the dash acceptance #3 requires for Sides is never stated — state the dash as the Sides no-value word in the C1 test.
+
+MET — Dependencies "task-518 (parent, runs first)" — plan "0. Order: after task-518 and task-132 fold. STOP if either has not." — parent-first ordering is gated.
+
+MET — scope 1 "Its member is "<structure>.<target>" for the option's class, plus the option view bylaw_resolution_option_results (:3705)" — plan "one static BYLAW_RESULTS_SQL by parcels.id and the option's class, unioned with the option view for the roof-split targets." — member shape and roof-split union both specified.
+
+MET — scope 1 "report-schema.mjs learns to resolve a view's columns, because RS-1 today reads only table columns (:95)." — plan "report-schema.mjs resolves the members against the view's columns in its migration" — the view resolver is a named step.
+
+MET — scope 3 "an empty or absent list gives no part (fe.41)" — plan "empty gives no part;" — the no-part rule is a named test.
+
+MET — scope 4 "A gated lot (lot_gate) shows "Not yet evaluated" per row." — plan "4. Data sources: ... A gated lot (lot_gate) shows "Not yet evaluated" per row." — the pending word for gated lots is named.
+
+MET — §10 Out-of-Scope Files "All mobile/src/store/*.ts" and "mobile/app/**/_layout.tsx" — plan Files "mobile/src/components/surfaces/ReportBinding.tsx", "mobile/src/constants/reportPage.ts" — no out-of-scope store, layout or onboarding file is touched.
+
+REJECT — §9.4a / §9.8 "Spec 99's normative rules are violated until landed." — accused of not landing the P0 mobile-state items — §9 "it does not perform it." makes each item its own WF, and task-520 touches no store, layout or persister file.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 15   Unmet: 7
+Clauses checked: 19   Unmet: 8
 Rules met: none
 
 ---
-⏱  26838ms (26.8s)
-📊 Tokens — total: 14612, input: 7157, output: 7455, reasoning: 6448
+⏱  44196ms (44.2s)
+📊 Tokens — total: 22013, input: 11697, output: 10316, reasoning: 9087
