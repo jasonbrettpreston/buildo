@@ -4,7 +4,7 @@ title: Sides and the By-laws that apply list in the size sheet (Options 1 to 4)
 status: LATER
 assignee: []
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-10T21:04:00Z'
+updated_date: '2026-12-11T02:24:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -341,16 +341,14 @@ plan-compliance-mobile-90#2 MED folded they neither count n
 plan-compliance-mobile-98#2 MED folded task-518, task-522 a
 plan-compliance-mobile-98#6 MED folded It writes every targ
 plan-compliance-mobile-98#7 MED folded the dash is asserted
-plan-compliance-mobile-99-p1#1 MED folded found 29 rows on eac
+plan-compliance-mobile-99-p1#1 MED folded a new server text in
+plan-compliance-mobile-99-p1#2 MED folded C1 removes the task-
 plan-compliance-mobile-99-p1#3 MED folded nothing is stored, n
-plan-compliance-mobile-99-p1#4 MED folded the lane does not in
-plan-compliance-mobile-99-p1#5 MED folded the TG3 owners pin m
-plan-compliance-mobile-99-p1#7 MED folded There is one class-s
-plan-compliance-mobile-99-p2#1 MED folded Spec 137 7.1 lists t
-plan-compliance-mobile-99-p2#2 MED folded so the target set ha
-plan-compliance-mobile-99-p2#4 MED folded The selection is dev
-plan-compliance-mobile-99-p2#5 MED folded the chips sit in one
-plan-compliance-mobile-99-p2#6 MED folded Each commit runs rep
+plan-compliance-mobile-99-p1#4 MED folded There is one class-s
+plan-compliance-mobile-99-p1#5 MED folded The lane walks the t
+plan-compliance-mobile-99-p2#2 MED folded STOP unless all of t
+plan-compliance-mobile-99-p2#3 MED folded so the target set ha
+plan-compliance-mobile-99-p2#4 MED folded Each commit runs rep
 plan-compliance-ms-1#2 MED folded The Description's wo
 plan-compliance-ms-1#3 MED folded the pre-commit repor
 plan-compliance-ms-1#5 MED folded The clause key is re
