@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T20:13:00Z'
+updated_date: '2026-12-11T20:36:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -650,4 +650,6 @@ Dated note 2026-12-11 (orchestrator, records only; size decision for this card, 
 2026-12-11 (lane mctools540) The first green attempt (green-3.out) failed two of this card's own new tests: G5 (backlog-brief --reviewer ran the close check's git reads in the process directory; fixed with process.chdir(root), as save-report does) and B2d (the test's extra commit used commit -a and so committed the card's closing status; fixed to commit src/a.ts only). B2d's red in red-3.out was therefore not at its designed refusal; red-3-B2d.out is a second real red attempt with the corrected test and the code set aside.
 
 2026-12-11 (lane mctools540) Joined commit 3+4 landed as 08573419f (green-3b.out: 652 passed, GATE OK). Commit 5: the Spec 08 dated note after section 7 (G, B, D), the MCINC-8 append (I; the several-lane id check form, once) and the Spec 137 7.2 note (save-report FIX-CHECK and --dry-run, --reviewer, the single form); rule-lists-by-kind.md unchanged (page --check current).
+
+2026-12-11 (lane mctools540) STATION PASS on 7219b7f16 (push-station pass file 7219b7f16a0f917021fe80ef05e368e609b91fc6.pass). Review range (--review-diff task-540) 166,378 characters (under 180,000). Output review in the lens form (the form at the launch commit f20990daa, which holds no REVIEW_FORM): code-review split by lens-input into 3 parts, run once each with context-r4.md; 16 findings (4 MED, 7 LOW, 5 NIT), listed in FINDINGS.md. Grounder owed: the lane does not rule on its own findings.
 <!-- SECTION:NOTES:END -->
