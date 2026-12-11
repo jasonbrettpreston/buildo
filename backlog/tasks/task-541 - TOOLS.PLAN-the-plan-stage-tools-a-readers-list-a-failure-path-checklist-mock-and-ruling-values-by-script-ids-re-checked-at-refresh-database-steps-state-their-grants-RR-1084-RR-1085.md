@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:09:00Z'
+updated_date: '2026-12-11T21:39:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -62,7 +62,7 @@ Ruling (verbatim from MORNING-DECISIONS.md):
 
 Order: second in the tooling lane (RR-1085, RR-1091). It launches only after card 1 folds, because shared files are likely: scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-brief.mjs, scripts/analysis/rule-lists.mjs and 137_mcqueue.md. Spec 137 section 7.4 bars a change to a tool a running lane uses (cited in task-538's description).
 
-Files: scripts/analysis/plan-readers.mjs, scripts/analysis/rule-lists.mjs, scripts/analysis/backlog-brief.mjs, scripts/analysis/backlog-lane.mjs, scripts/hooks/check-lane-close.mjs, docs/specs/00-architecture/137_mcqueue.md, src/tests/backlog/plan-readers.logic.test.ts, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts
+Files: scripts/analysis/plan-readers.mjs, scripts/analysis/rule-lists.mjs, scripts/analysis/backlog-brief.mjs, scripts/analysis/backlog-lane.mjs, scripts/hooks/check-lane-close.mjs, docs/specs/00-architecture/137_mcqueue.md, src/tests/backlog/plan-readers.logic.test.ts, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/backlog-brief.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, scripts/analysis/backlog-fold.mjs, src/tests/backlog/backlog-fold.logic.test.ts
 (The planner must add generated outputs that move, for example rule-lists-by-kind.md, and any spec 08 or plan-protocol line.)
 
 Spec lines that gain rule text (one copy each):
@@ -89,11 +89,11 @@ Open questions for the planner and what the drafter did not verify (Sonnet-Draft
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The readers list, given a Files line, prints each reader with file:line, grouped as importer, test, snapshot or golden, count or pin, and generated output with its generator. It writes no file outside the evidence folder.
-- [ ] #2 Replay: run on task-485's Files line (docs/reports/reviews/task-485/context-r1.md:59) at the commit before its fold, it lists the five props goldens and the other files the grounder found. The grounder's file (docs/reports/reviews/task-485/GROUNDER-PLAN.md:19) names the golden finding, where the plan said "no stored snapshot moves". The list must show mobile/src/constants/reportPage.ts:120 and its goldens. The test fixture is that range.
-- [ ] #3 plan-prep review refuses a plan whose readers list holds a path that is neither on the Files line nor named "not changed, <reason of 30+ characters>". A red-then-green test exists.
+- [ ] #2 Replay: run on task-485's Files line (docs/reports/reviews/task-485/context-r1.md:59) at commit 6a7d848e8 (the task-485 plan grounder's commit; at 640bc546a, the fold's first parent, line 120 of reportPage.ts is a comment), it lists the five props goldens and the other files of the grounder's file (docs/reports/reviews/task-485/GROUNDER-PLAN.md:19) that a resolved import or a full-path read reaches. The list must show mobile/src/constants/reportPage.ts:120 and its goldens. The replay proves the list's contents only: that Files line already holds reportPage.ts and the five goldens, so it does not show the item 3 refusal would have fired. The test fixture is that range.
+- [ ] #3 plan-prep review refuses a plan whose readers list holds a path that is neither on the Files line nor named "not changed, <reason of 30+ characters>". A red-then-green test exists. A reader is a resolved import, require, spawn or read of the full path, never a stem, a comment or a prose mention. A red-then-green test on a fixture proves the refusal.
 - [ ] #4 plan-prep review refuses a plan without the failure-path block, or one with a missing case line. Tested in both directions. backlog-brief --planner prints the block.
 - [ ] #5 A plan quoting a mock value or ruling text absent from its source file is refused. One quoting a present value passes. The copy tool returns the exact line.
-- [ ] #6 plan-prep refresh and the launch dry run refuse a plan claiming an id with an owner other than the plan's lane, or a migration number already in migrations/. A test uses a fixture ledger. No ledger file is edited.
+- [ ] #6 plan-prep refresh and the launch dry run refuse a plan claiming an id whose owner file names neither the plan's lane nor, as its first task id, this card, or a migration number already in migrations/. A test uses a fixture ledger. No ledger file is edited.
 - [ ] #7 A plan adding a table with no grants and RLS statement is refused. One with it passes.
 - [ ] #8 Every new rule line sits once in the spec. The existing tests in src/tests/backlog/ stay green. The real commit hooks pass.
 <!-- AC:END -->
@@ -115,9 +115,12 @@ Open questions for the planner and what the drafter did not verify (Sonnet-Draft
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-541-v1: TOOLS.PLAN. The plan-stage tools: a readers list run by plan-prep review, a failure-path block, mock and ruling quotes found by script, claimed ids re-checked by the launch gate (the launch, its dry run and plan-prep refresh), and a grants and row-level-security line for a new table (RR-1084, RR-1085).
+# PLAN-541-v2: TOOLS.PLAN. The plan-stage tools: a readers list run by plan-prep review, a failure-path block, mock and ruling quotes found by script, claimed ids re-checked by the launch gate (the launch, its dry run and plan-prep refresh), and a grants and row-level-security line for a new table (RR-1084, RR-1085).
 
 **Board HEAD:** 3ed59a67205612605a1254d779bfc0e2372246fa. Every cite below was re-read at this head. It is after the task-540 fold (eec6fe0cb), so every rule-lists.mjs, check-lane-close.mjs, backlog-brief.mjs, backlog-lane.mjs and 137 cite is the post-540 text.
+Board head now 27aa7059b: only the card changed since 3ed59a672; B0 re-reads every cite at the lane base.
+
+**v2** folds plan review round 1 as ruled by grounder Sonnet-Grounder-541-Plan (docs/reports/reviews/task-541/GROUNDER-PLAN.md): every CONFIRMED and CONFLICT fold, word for word where it could be placed.
 
 **Card:** type fix. Lane mctools541, label LANE-RECORDS, milestone m-3, priority high. Lane folder: docs/reports/lanes/<date>/mctools541/.
 
@@ -127,23 +130,23 @@ Open questions for the planner and what the drafter did not verify (Sonnet-Draft
 - FIX-CHECK.md for a fix after Reviewed;
 - the pin route at commit.
 
-**Files line:** no change. The card's Files line is the one list, in the Description (trap 10).
+**Files line, as it will stand:** the card's line plus scripts/analysis/backlog-fold.mjs and src/tests/backlog/backlog-fold.logic.test.ts. The orchestrator adds them through the card tool before the fold check (integration#4). The Files line is the one list, in the Description (trap 10); the plan refers to it and does not repeat it.
 - No generated output moves (section 3.7).
 - scripts/analysis/backlog-lane.mjs is expected to stay unchanged (section 3.4). It stays listed: a listed path that is not staged is allowed.
 
-**Ids claimed:** none.
+Ids claimed: none
 
 Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 
 ## 0. Rules and rulings (verbatim, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
 
 - **RR-1084** (MD:5884): "1-4 yes. Let's do one card for 5.  which is more valuable or can we done both on one card.  Teh test make sense to the report page but we need flexibility to continually update the report page if we make changes. Thoughts. Pushing".
-- Item 5 ("Plan-stage tools and front-end tests: plan them as cards?") is one card.
+  - Item 5 ("Plan-stage tools and front-end tests: plan them as cards?") is one card.
 - **RR-1085** (MD:5889): "CArd 1 tooling - let's run it first and then CArd 2 plan stage tools - let's run it second in the tooling lane".
-- Its Ruled line names four tools: "the readers list, the failure-path checklist, mock and ruling values copied by script, ids re-checked at refresh".
-- The database line (P5) is not in that list. It is built because the card names it (DoD #8).
-- The log's Reading: the report-page tests are not placed by this card.
-- **RR-1091** (MD:5921): "Both tooling cards should have TASK numbers and lane lables.  Start Tooling TASK 1 and have Tooling TASK 2 Next. ..."
+  - Its Ruled line names four tools: "the readers list, the failure-path checklist, mock and ruling values copied by script, ids re-checked at refresh".
+  - The database line (P5) is not in that list. It is built because the card names it (DoD #8).
+  - The log's Reading: the report-page tests are not placed by this card.
+- **RR-1091** (MD:5921): "Both tooling cards should have TASK numbers and lane lables.  Start Tooling TASK 1 and have Tooling TASK 2 Next."
 - **RR-0570** (MD:2947): "add it." This is the basis of P1. It was a seat prompt then: "No code, no card" (MD:2946).
 - **RR-0711** (MD:3665): "... The planner could be told these up front." This is the basis of 7.6 and the planner brief.
 - **RR-1083** (MD:5879) is the yardstick: "If we can go 30% faster and sacrifice 5% of output quality ...". It is not an approval.
@@ -152,10 +155,10 @@ Known traps: Spec 137 §7.6 sha256:dd765dcdab10
 - **RR-0968** (MD:5115) is the size precedent: "expanding the size first ... add the card as a lat resort".
 - **Spec 137 §7.1** (137_mcqueue.md:209): "A review range stays within about 80,000 characters of diff per part, two parts at most".
 - **Spec 137 §7.6** (:223-238): at most 15 traps. A trap joins on two cards or by name in a ruling.
-- The database finding is on one card (task-97, HIGH-FINDINGS-handback.txt:131 "the REVOKE step was missing"; the card says :127).
-- So the database line cannot be trap 15. It sits in the 7.6 note below, outside the numbered list.
+  - The database finding is on one card (task-97, HIGH-FINDINGS-handback.txt:131 "the REVOKE step was missing"; the card says :127).
+  - So the database line cannot be trap 15. It sits in the 7.6 note below, outside the numbered list.
 - **Spec 114** (docs/specs/00-architecture/114_rls_policy_catalog.md:69, :71) is the existing practice the database line points to: "RLS on, no policy, the client grants revoked in the migration (pre-approved D-86)".
-- The card says "no existing rule text"; this corrects it.
+  - The card says "no existing rule text"; this corrects it.
 
 ## 1. Size (GUESS, characters of review diff)
 
@@ -186,8 +189,11 @@ The landing rule:
 - This card changes none of base_ref, finished_statuses, protected_paths or exempt in scripts/analysis/rule-lists.json, so R5 does not refuse its fold.
 - No plan cite is into a file a running lane changes (trap 4).
 - task-542 (LATER, depends on this card) shares check-lane-close.mjs, rule-lists.mjs and 137. It is planned after this fold.
+- task-542, task-547 and task-548 are planned after this fold, so their cites, their ktBlock use and their Known traps line carry the new text (their dependencies lines name TASK-541 or TASK-547; RR-1112 does not name 541).
 - The cards waiting on the board (task-542, task-547, task-548 and others) are unaffected until their next plan review. The new blocks are checked at plan-prep review only, like the traps (7.6), and the 7.6 hash line changes for them then (section 5).
+- task-524, task-132 and task-546 are LATER with a reviewed plan; each needs the new 7.6 hash, the failure-path block and an Ids claimed line at its next plan-prep review or --new-round; task-546 (migrations/345 on its Files line) also needs a Table or Database line, and its mig-345 owner passes by R3.
 - The ids check runs in the gate for every waiting card, but only on a plan that carries an `Ids claimed:` line. No waiting plan carries one today (the form is new), so no waiting launch is refused by it.
+- The scheduled fold starts no child for an ids-only refusal.
 
 ## 3. What changes, item by item (functions and lines at 3ed59a672)
 
@@ -197,41 +203,51 @@ The landing rule:
 - No tool exists. A grep of scripts/ for "readers", "impact" and "who reads" finds none.
 - The Files-line side is checked by scripts/hooks/check-task-files.mjs. The reader side is checked only by the seat prompt of RR-0570.
 
-**Reused, read only (none of these files changes):**
+**Reused, read only** (none of these files changes for P1; backlog-fold.mjs changes for P4 only, section 3.4):
 - `filesEntries` (rule-lists.mjs:261), `coveredBy` (:326) and `TEST_ROOT` (:276).
 - `pinTestsFor` and `PIN_TESTS` (scripts/hooks/pin-tests.mjs:21, :79; task-540).
 - `generatedSet(show)` (scripts/analysis/backlog-fold.mjs:104-139). This is the fold's own writer set:
-- the rule lists whose generated_by is a script;
-- the rule-lists page;
-- the system map;
-- the report family seed-report-v2, report-schema, report-capture and report-page-capture, with their run and --check commands.
+  - the rule lists whose generated_by is a script;
+  - the rule-lists page;
+  - the system map;
+  - the report family seed-report-v2, report-schema, report-capture and report-page-capture, with their run and --check commands.
 
 **The tool.**
 - Command: `node scripts/analysis/plan-readers.mjs (--task task-N | --files "<Files line text>") [--root <dir>] [--at <rev>] [--cite <path>:<line>]... [--out docs/reports/reviews/task-N/READERS-PLAN.md]`.
 - It reads only through git at the rev (default HEAD): `git grep -n` at the rev, `git ls-tree -r --name-only <rev>`, and `git show <rev>:<path>`. So a replay at an old commit reads that commit's tree.
+- A Files entry or --cite path that is absent at the rev yields an empty set and prints one line <path>: absent at <rev>; exit codes 1 (no match) and 128 (no such path) of git grep, git ls-tree and git show are read and never thrown; an absent entry is not a refusal by itself (a card creates files).
+- Every git call of plan-readers.mjs runs with cwd set to the root and env gitFreeEnv() (rule-lists.mjs:56).
 - It writes nothing without `--out`. `--out` is refused unless it is a path directly inside docs/reports/reviews/<task>/ (AC#1).
 - An entry that is a directory or a glob expands to the tracked files it covers at the rev.
 
 It prints one section per group. Each reader line is `<reader path>:<line>  <Files path it reads>  <how>`. The groups:
-1. **importer.** A non-test file with an import, require, dynamic import, mock or re-export specifier that resolves to the Files path. Resolution is by grep on the file stem, then the specifier is resolved against:
- - the file's folder (relative);
- - `@/` as src/ for a root file;
- - `@/` as mobile/src/ and `@app/` as mobile/app/ for a file under mobile/ (tsconfig.json:22-24, mobile/tsconfig.json:10-16);
- - the extensions '', .ts, .tsx, .js, .mjs, .cjs, .jsx, .json and /index.*.
+1. **importer.** A non-test file with an import, require, dynamic import, mock or re-export specifier that resolves to the Files path, resolved (by the readers rule below) against:
+   - the file's folder (relative);
+   - `@/` as src/ for a root file;
+   - `@/` as mobile/src/ and `@app/` as mobile/app/ for a file under mobile/ (tsconfig.json:22-24, mobile/tsconfig.json:10-16);
+   - the extensions '', .ts, .tsx, .js, .mjs, .cjs, .jsx, .json and /index.*.
 
- A non-test file that names the Files path as a string literal (it reads the file as text) is an importer, marked "reads as text".
+   A non-test file that names the Files path as a string literal (it reads the file as text) is an importer, marked "reads as text".
 2. **test.** A test file (TEST_ROOT, or a name `*.test.*`) that imports the Files path by the same resolution, at line N.
 3. **snapshot or golden.**
- - For each test of groups 2 and 4: every string literal on one of its lines that names a tracked file or folder under a `fixtures/`, `golden/` or `__snapshots__/` path, expanded to its files at the rev.
- - Also `__snapshots__/<test name>.snap` beside the test.
+   - For each test of groups 2 and 4: every string literal on one of its lines that names a tracked file or folder under a `fixtures/`, `golden/` or `__snapshots__/` path, expanded to its files at the rev.
+   - Also `__snapshots__/<test name>.snap` beside the test.
 
- The line printed is the golden path, then "read at <test>:<line>".
+   The line printed is the golden path, then "read at <test>:<line>".
 4. **count or pin.**
- - A test that names the Files path as a string literal, at its line.
- - Every `pinTestsFor` row, at the line of its `test:` entry in pin-tests.mjs. Rows whose test is absent at the rev are dropped, so an old rev never throws.
+   - A test that names the Files path as a string literal, at its line.
+   - Every `pinTestsFor` row, at the line of its `test:` entry in pin-tests.mjs. Rows whose test is absent at the rev are dropped, so an old rev never throws.
 5. **generated output.**
- - A Files path that is an output of a `generatedSet` writer, or lies under one of its folders, prints its generator run and check commands.
- - A Files path in a writer's forward import closure, made by the same resolver, prints every output of that writer, its run and check commands, and the import line that reaches it.
+   - A Files path that is an output of a `generatedSet` writer, or lies under one of its folders, prints its generator run and check commands.
+   - A Files path in a writer's forward import closure, made by the same resolver, prints every output of that writer, its run and check commands, and the import line that reaches it.
+
+**The readers rule (R1):**
+A reader of a Files path is a line that (a) imports, requires, dynamically imports, mocks or re-exports a specifier that resolves to the path (relative, @/, @app/, the extensions and /index.* as listed); or (b) holds the path's full repo-relative text as a string literal on a code line that opens or runs it (spawn, exec, execFile, readFile, readFileSync, existsSync, path.join or path.resolve, git show, or node <path> in a shell script) or assigns it to a constant (one hop: the constant's line is the reader); or (c) is a test, golden, pin or generated-output reader of groups 2 to 5.
+Never a file-stem match, never a comment or a prose mention; a spec path counts only when a script opens it.
+Skipped roots: docs/, backlog/, node_modules/, .git/, every .md, .mdc and .txt file, and any line whose first non-blank characters are //, /*, * or # (a trailing comment on a code line is not skipped: stated limit).
+One folder line <folder>/: not changed, <reason of 30 or more characters> covers the files under it only for the groups test, snapshot or golden, and count or pin; an importer, a spawner or a generated output is named one by one.
+The refusal prints every unexplained reader at once, one line path:line group, and the count; there is no first-five cut and no cap (no ruling gives a number; the list is about 22 files for this card's own Files line, of which at least 8 are comment lines the comment rule drops).
+RR-0570 ('add it.': list every file and test that reads what the plan moves) still holds: importers, spawners, tests, goldens (group 3), pin tests (group 4) and generated outputs (group 5) are listed.
 
 `--cite <path>:<line>` prints:
 - that line's text at the rev;
@@ -242,6 +258,7 @@ plan-prep review passes every `path:line` token in the plan field whose path is 
 
 **Stated limit:**
 - A reader is found only by grep, one hop. A path built from strings at run time, or a reader of a reader, is not listed (the "wrong assumption" class of the card).
+- A path built from a constant (path.join(REPO, SCHEMA, 'bindings.json')) and a basename-only mention are not listed.
 - The writers are the fold's set only.
 - The tool lists readers. It does not judge them.
 
@@ -250,25 +267,29 @@ plan-prep review passes every `path:line` token in the plan field whose path is 
 - `renderReaders(result)`;
 - `unexplainedReaders({ result, entries, planField })`.
 
-**The refusal (AC#3).** In `reviewPhase` (rule-lists.mjs:744), after the knownTrapsError refusal (:759-762) and before `notDirty()` (:763):
-- plan-prep review imports plan-readers.mjs dynamically (the precedent of the check-lane-close.mjs import at :805) and runs `readersOf` on the card's Files line at the board HEAD.
-- It refuses when any reader path (groups 1 to 5; never a writer script itself) is neither covered by a Files entry (`coveredBy`) nor named by a plan line `<path>: not changed, <reason of 30 or more characters>`. A path ending in / covers the files under it.
-- The refusal names the first five such paths and the count, and prints the command that lists them.
+**The refusal (AC#3).** In `reviewPhase` (rule-lists.mjs:746), after the knownTrapsError refusal (:759-762) and before `notDirty()` (:763):
+- plan-prep review imports plan-readers.mjs dynamically (the precedent of the check-lane-close.mjs import at :807) and runs `readersOf` on the card's Files line at the board HEAD.
+- It refuses when any reader path (groups 1 to 5; never a writer script itself) is neither covered by a Files entry (`coveredBy`) nor named by a plan line `<path>: not changed, <reason of 30 or more characters>`. A path ending in / covers the files under it, as the readers rule limits it.
+- The refusal prints every unexplained reader at once (the readers rule above).
 - On a pass, outside --dry-run, it writes `READERS-PLAN.md` into the evidence folder for the seat and the grounder. This is the FINDINGS-PLAN.md precedent (:810): rewritten by each review run, and the earlier one stays in history once committed.
-- The name is not `plan-*.txt`, so the gate never reads it as a lens output (check-lane-close.mjs:1044).
+- The name is not `plan-*.txt`, so the gate never reads it as a lens output (check-lane-close.mjs:1038).
+- The readers, quote, failure-path and database checks print nothing to stdout when they pass and write no file in --dry-run (READERS-PLAN.md is written only outside --dry-run); a refusal uses refuse().
 
 ### 3.2 P2. The failure-path block
 
 **Today:** `knownTraps` (rule-lists.mjs:73-86) reads 7.6 and counts the numbered lines. `knownTrapsError` (:88-107) checks one line per trap. plan-prep review refuses at :759-762. Traps 8 and 13 touch null and placeholder values only.
 
 **Change:**
-- The 7.6 note (section 5) adds seven case lines `- failure case: <name>`: null, link expired, request fails, row absent, user not entitled, Reduce Motion, read error. They do not start with a digit, so `knownTraps().items` and the KT1 cap (backlog-brief.logic.test.ts:126-145) still count 14.
+- The 7.6 note (section 5) adds seven case lines `- failure case: <name>`: null, link expired (the line reads "link expired, including a cached link that lapses later"), request fails, row absent, user not entitled, Reduce Motion, read error.
+  - They do not start with a digit, so `knownTraps().items` and the KT1 cap (backlog-brief.logic.test.ts:126-145) still count 14.
+  - The match key is the text before the first comma, so the other six names are unchanged.
 - `knownTraps` gains `cases`: the names on those lines, read from the same section text.
 - New `failurePathsError(planField, kt, taskId)`, in the knownTrapsError form:
-- one plan line per case, `<case>: applies, <where in the plan>` or `<case>: not applicable, <reason of 30 or more characters>`;
-- the case name is matched case-insensitively;
-- refused: no case line at all ("without the block"), a missing case, two lines for one case, an empty place, a reason under 30 characters.
-- A board whose 7.6 lists no case refuses (fail closed).
+  - one plan line per case, `<case>: applies, <where in the plan>` or `<case>: not applicable, <reason of 30 or more characters>`;
+  - the case name is matched case-insensitively;
+  - refused: no case line at all ("without the block"), a missing case, two lines for one case, an empty place, a reason under 30 characters.
+  - A board whose 7.6 lists no case refuses (fail closed).
+- This block checks that each case has a line; it does not find a case the plan missed.
 - plan-prep review calls it right after knownTrapsError.
 - The planner brief prints it with no code change: it prints `kt.text`, the whole of 7.6 (backlog-brief.mjs:47-59).
 
@@ -281,17 +302,24 @@ plan-prep review passes every `path:line` token in the plan field whose path is 
 - So the plan names the file in the quote.
 - The rulings log is ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, one `## RR-NNNN` section per ruling.
 
-**The marked forms.** One per line, anywhere in the plan field:
+**The marked forms.** One per line, at the start of a trimmed line (an optional '- ' bullet allowed; no backtick or bold mark before it; a line inside a fenced block is not scanned):
 - `Mock: <file> "<exact text>"`. The file is repo-relative or starts with ~/.
 - `Ruling: RR-NNNN "<exact text>"`.
+
+A marked line whose source or id is wrapped in angle brackets (<file>, RR-NNNN) is a template and is skipped.
 
 **New `quoteErrors({ planField, root, home })`:**
 - A Mock quote passes only when the file is readable and one of its lines contains the text exactly.
 - A Ruling quote passes only when the RR-NNNN section exists (from its heading to the next `## `) and one of its lines contains the text exactly.
 - No whitespace is squashed. The log keeps the operator's double spaces.
 - Every failure is one refusal naming the quote. An unreadable source refuses (fail closed).
+- The quoted text of a Ruling line runs from the first double quote after the id to the last double quote on the plan line; inner double quotes are part of the text and are copied exactly as the log holds them (with any backslash).
+- A quote lies within one line of the log; a ruling that wraps is quoted one line piece at a time.
+- A Ruling line for an id with no ## RR-NNNN heading (rulings before RR-0480) refuses with 'RR-NNNN has no heading: quote it as Mock: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md "<text>"', which matches anywhere in the log.
+- A short quote matches anywhere on a line, so the check is a backstop for a missing quote, not for a misquoted one.
 - Unmarked quotes are not checked. This is the stated limit, and the 7.6 note says quotes use the forms.
-- The log path is `path.join(os.homedir(), 'Buildo-scratch/queues-20261113/MORNING-DECISIONS.md')`, the `STATION_LOCK` pattern (:964). Tests set HOME, as the save-report tests do (backlog-lane.logic.test.ts:770, :1432).
+- The log path is `path.join(process.env.HOME, 'Buildo-scratch/queues-20261113/MORNING-DECISIONS.md')`. It reads HOME as R3 point (4) of 3.4 says (unset or empty refuses). Tests set HOME, as the save-report tests do (backlog-lane.logic.test.ts:770, :1432).
+- The readers, quote, failure-path and database checks print nothing to stdout when they pass and write no file in --dry-run (READERS-PLAN.md is written only outside --dry-run); a refusal uses refuse().
 
 **The copy tool:** `node scripts/analysis/rule-lists.mjs quote (--ruling RR-NNNN | --mock <file>) --find "<text>"`.
 - It prints each matching line as `<file>:<n>: <the exact line>`, and for one match the ready plan line.
@@ -310,20 +338,28 @@ plan-prep review calls `quoteErrors` after the failure-path check.
 
 **The plan line:** `Ids claimed: none` or `Ids claimed: MF-141, FE-70, MB-122, migration 347`. The kinds MF, FE and MB, and migration, are the ones the card names. D, M and round are out (section 9).
 - New `idsClaimed(planField)` in rule-lists.mjs parses it.
+- It scans the trimmed lines of the plan field that begin Ids claimed: (the knownTrapsError line form, rule-lists.mjs:89); a line that begins with a bullet, a bold mark or a backtick, or sits inside a fenced block, is not scanned, so a plan may quote the form in prose; no scanned line, two scanned lines or an unparsable token refuses.
 - plan-prep review refuses a plan with no such line, two lines, or an unparsable token. The check is at review only, like the traps.
 
 **New pure `planIdErrors({ id, lane, claims, ownerOf, migrations })`** in check-lane-close.mjs. For each claim:
 - **mig-N or <kind>-N with no ledger folder:** refused, "<id> is not claimed in the ledger".
 - **An owner file that is empty or absent:** refused.
-- **An owner that does not name the lane:** refused, "<id> is owned by another lane: <first owner line>".
-- The lane must appear as a whole word, or as wf2/<lane>. This is the README rule "names neither the branch nor the lane", made exact.
+- **The owner rule (R3):**
+  - (1) The gate reads <HOME>/Buildo-scratch/ids/<kind>-<n>/owner by one read of exactly that name, the call check.mjs makes; a folder with no owner file, or with only OWNER.txt, CLAIM.txt or claim.txt, refuses with <id>: no owner file named owner (found: <names>).
+  - (2) An owner passes when its text (a) names the plan's lane as a whole token: not preceded by a letter, digit, underscore, dot or hyphen, not followed by a letter, digit, underscore or hyphen, nor by a dot and a name character, case-sensitive, so wf2/mctools541 and lane: mctools541 pass and mctools54 does not (never looser than check.mjs; skipped when the lane is empty); or (b) the first task id in the text (task-N not followed by a digit) is this card's.
+    - The task id is accepted because the orchestrator's claims before a launch read lane: (not launched) with task: task-502 (mig-341), task-97 (mig-342), task-79 (mig-343), task-546 (mig-345) and task-543 (mig-346).
+    - It is the first task id only, because mig-346's text also names task-546, so task-546's plan claiming mig-346 refuses.
+  - (3) This card rewrites no owner line (AC#6, README, RR-1082); the push check of check.mjs is unchanged and still wants the branch or the lane in the text (pending the operator's yes or no on appending the lane at launch; a no changes nothing in this card).
+  - (4) HOME is process.env.HOME only; unset or empty refuses with <id>: HOME is not set, the ids ledger cannot be read, only when ids are claimed; no os.homedir fallback and no relative path; the rulings-log path of 3.3 uses the same read.
 - **A migration number that is already a `migrations/<n>_*.sql` at the board HEAD:** refused, "migration <n> is already on the board: <file>".
+- Every ids refusal line of planGateAt begins ids: .
 
 **Wiring:**
 - `planGateInner` calls it only when the plan field holds an `Ids claimed:` line that is not none. A plan without the line is untouched, so every existing gate fixture stays green.
+- planGateInner reads the plan field itself, once, before the grounder branch; the ids check runs whether or not GROUNDER-PLAN.md exists.
 - `planGateAt` passes:
-- `ownerOf`, which reads `<home>/Buildo-scratch/ids/<kind>-<n>/owner` and gives null for a missing folder and '' for a missing file;
-- the `migrations/` listing at HEAD.
+  - `ownerOf`, which reads `<home>/Buildo-scratch/ids/<kind>-<n>/owner` and gives null for a missing folder and '' for a missing file;
+  - the `migrations/` listing at HEAD.
 - A missing ledger folder, when ids are claimed, is one refusal (fail closed).
 
 So, with no other change:
@@ -331,6 +367,8 @@ So, with no other change:
 - plan-prep commit's gate run refuses (rule-lists.mjs:936, :949-951);
 - plan-prep refresh exits 3, naming the id in "the launch gate also refuses" (:1257, :1318-1324);
 - backlog-next --lanes shows the card as not ready.
+
+**The scheduled fold:** In refreshWaiting (backlog-fold.mjs:882), when every error of the first gate run begins ids: , no refresh child is started and the status line reads refresh: not run: ids only (refresh cannot repair an id claim). backlog-fold.mjs is not in protected_paths (rule-lists.json:32).
 
 The ledger is read, never written: no mkdir, no write.
 
@@ -342,12 +380,12 @@ The ledger is read, never written: no mkdir, no write.
 
 **New `databaseErrors({ planField, entries, headHas })`** in rule-lists.mjs.
 - **It applies when either holds:**
-- the Files line names a `migrations/*.sql` path that is absent at the board HEAD;
-- the plan text holds `CREATE TABLE` (case-insensitive).
+  - the Files line names a `migrations/*.sql` path that is absent at the board HEAD;
+  - a fenced block of the plan holds CREATE TABLE (case-insensitive); plan prose never triggers the check.
 - **Then the plan must hold one of these:**
-- one line per table, `Table <name>: grants <text holding GRANT or REVOKE>; row level security <text holding "row level security" or RLS>`;
-- or `Database: adds no table, <reason of 30 or more characters>`.
-- **Each table named after `CREATE TABLE` in the plan needs its own Table line.**
+  - one line per table: 'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY' (one line per table; the check requires the REVOKE statement for that table name and the words ENABLE ROW LEVEL SECURITY, case-insensitive, whitespace squashed; a multi-line Table heading is refused until written as one line; the Spec 114 default is cited);
+  - or `Database: adds no table, <reason of 30 or more characters>`.
+- **Each table named after CREATE TABLE inside a fenced block of the plan needs its own Table line.**
 - **Refused:** a missing line, a line missing either part, or a table with no line.
 - **Stated limit:** a table added by a migration that is neither on the Files line nor written as CREATE TABLE in the plan is not seen.
 
@@ -362,18 +400,20 @@ plan-prep review calls it after quoteErrors.
 
 The failure-path cases, the quote forms and the Table line are printed from 7.6 itself.
 
-**`--grounder plan`** (grounderBrief, :283) gains one line: the readers list is `READERS-PLAN.md` in the evidence folder.
+**`--grounder plan`** (grounderBrief, :283) gains one line, printed only when READERS-PLAN.md exists in the evidence folder, placed before the final Plan: line, which stays last.
 
 ### 3.7 Generated outputs (trap 2)
 
 - **docs/reports/generated/rule-lists-by-kind.md** does not move:
-- the page renders only the lists a kinds row resolves (rule-lists.mjs:634-660);
-- queue-137 is attached by no row (rule-lists.json:176, "no row attaches them");
-- rule-lists.json and the templates are unchanged.
-- The lane confirms with `node scripts/analysis/rule-lists.mjs page --check` after the spec edit (halt rule).
+  - the page renders only the lists a kinds row resolves (rule-lists.mjs:634-660);
+  - queue-137 is attached by no row (rule-lists.json:176, "no row attaches them");
+  - rule-lists.json and the templates are unchanged.
+  - The lane confirms with `node scripts/analysis/rule-lists.mjs page --check` after the spec edit (halt rule).
 - **The system map** did not move when task-540 added scripts/hooks/pin-tests.mjs: the fold eec6fe0cb changed only precommit-budget.json under the generated outputs.
-- The lane runs `node scripts/generate-system-map.mjs` in its worktree after commit 1. If `git status` shows 00_system_map.md changed, it restores the file and halts (Files line change through the orchestrator).
-- NOT VERIFIED that a new scripts/analysis file is outside the map's listing.
+  - The lane runs node scripts/generate-system-map.mjs and the system-map drift test after commits 1, 2 and 4 (commits 2 and 4 edit 137).
+  - If `git status` shows 00_system_map.md changed, it restores the file and halts (Files line change through the orchestrator).
+  - The 7.1 and 7.6 text holds no backticked src/lib, src/app or src/components path (the generator reads them when a spec has no Operating Boundaries).
+  - NOT VERIFIED that a new scripts/analysis file is outside the map's listing.
 - **docs/reports/generated/precommit-budget.json** does not move: no .husky file changes, so hook_sha256 is unchanged.
 
 ## 4. Tests written first
@@ -385,22 +425,29 @@ Each test is red by a refused commit attempt that stages only the tests and the 
 ### P1 (src/tests/backlog/plan-readers.logic.test.ts, new, SPEC LINK header to 137 §7.1)
 
 - **R1**, on a fixture git repo:
-- a module, its relative importer and its alias importer;
-- a test that imports it;
-- a test that reads it as text and holds a `fixtures/x/` literal;
-- a `__snapshots__` file.
+  - a module, its relative importer and its alias importer;
+  - a test that imports it;
+  - a test that reads it as text and holds a `fixtures/x/` literal;
+  - a `__snapshots__` file.
 
-Each lands in its group with file:line. A Files path under a `generatedSet` output folder prints the generator and check commands. Nothing is written.
+  Each lands in its group with file:line. A Files path under a `generatedSet` output folder prints the generator and check commands. Nothing is written.
 - **R2:** `--out` outside docs/reports/reviews/<task>/ is refused (exit 2) and writes nothing. Inside it, the file holds the printed text.
 - **R3 (replay, AC#2):** on the real repo at 6a7d848e8 (the task-485 plan grounder's commit; mobile/src/constants/reportPage.ts:120 there reads `picture: 'relative h-[240px] overflow-hidden rounded-[14px] bg-report-sky',`), with the Files line read from docs/reports/reviews/task-485/context-r1.md:59 and `--cite mobile/src/constants/reportPage.ts:120`. The list holds:
-- the cite with its export REPORT_PAGE_LAYOUT (:36);
-- test mobile/__tests__/reportScreens.golden.test.ts:19;
-- goldens read at its :25 (`DIR = path.join(REPO, 'src/tests/fixtures/report-page/props')`): the five page_*.mobile.json props goldens of the grounder's plan-compliance-inc-1#1 (GROUNDER-PLAN.md:19) among them;
-- count or pin src/tests/surfaces/report-colours.logic.test.ts:47, :82 and :97;
-- test src/tests/surfaces/report-failure.logic.test.ts:15.
+  - the cite with its export REPORT_PAGE_LAYOUT (:36);
+  - test mobile/__tests__/reportScreens.golden.test.ts:19;
+  - goldens read at its :25 (`DIR = path.join(REPO, 'src/tests/fixtures/report-page/props')`): the five page_*.mobile.json props goldens of the grounder's plan-compliance-inc-1#1 (GROUNDER-PLAN.md:19) among them;
+  - count or pin src/tests/surfaces/report-colours.logic.test.ts:47, :82 and :97;
+  - test src/tests/surfaces/report-failure.logic.test.ts:15.
 
-B0 lists the other reader findings of that grounder file. R3 asserts each one the grep rules can find, and its comment names the rest as the stated limit.
+  B0 lists the other reader findings of that grounder file. R3 asserts each one the grep rules can find, and its comment names the rest as the stated limit.
+
+  It proves list contents only; the refusal is proved by PR1. The readers the rules do not reach are the stated limit: ReportPage.tsx:349, route.ts:141, .husky/pre-push-checks.sh:12, report-record.ts:31.
 - **R4:** an old rev that lacks a PIN_TESTS test does not throw.
+- **R5:** a Files line holding an absent path and a --cite of an absent path exit 0 with the absent line and no stack trace.
+- **R6:** a fixture plants these mentions:
+  - a comment mention, a docs/ mention and a stem-only mention: none listed;
+  - a spawn line and a readFileSync line: listed.
+- **R7:** readersOf on a fixture repo with GIT_DIR and GIT_INDEX_FILE set in the test's environment to another repo returns the fixture's readers.
 
 ### P2, P3, P5 and the ids line form (src/tests/backlog/rule-lists.logic.test.ts)
 
@@ -409,42 +456,67 @@ B0 lists the other reader findings of that grounder file. R3 asserts each one th
 - **Q1:** a Ruling quote present in its fixture RR section passes. One absent, one in another section, and an unknown RR id are refused.
 - **Q2:** the same for Mock, plus an unreadable file.
 - **Q3:** the `quote` CLI prints `<file>:<n>: <line>` and exits 0, or exits 3 with one stderr line, and writes nothing.
-- **DB1:** a new migration on the Files line with no Table line is refused; with the line it passes. A CREATE TABLE name without its line is refused. `Database: adds no table, <30+>` passes.
+- **Q4:** a plan that prints both templates in prose and in backticks passes; the same forms at the start of a line with a missing source or an unknown id refuse.
+- **Q5:** these cases:
+  - a quote with inner double quotes;
+  - a pre-0480 id, refused with the Mock-form text;
+  - the Mock form, which passes.
+- **DB1:**
+  - A new migration on the Files line with no Table line is refused; with the line it passes.
+  - A CREATE TABLE name without its line is refused.
+  - `Database: adds no table, <30+>` passes.
+  - 'grants: none, no REVOKE' refuses; a REVOKE for another table name refuses.
+- **DB2:** a plan whose prose names CREATE TABLE and whose Files line names no new migration passes with no Table line.
 - **IC1:** `idsClaimed` parses `none` and the four kinds and refuses a bad token.
+- **IC2:**
+  - A plan with one real line and the form quoted in a bullet and in backticks passes, and re-running review on it passes.
+  - Two real lines refuse.
 
 ### P4 (src/tests/backlog/check-lane-close.logic.test.ts)
 
 - **ID1:** `planIdErrors` cases:
-- a fixture owner naming the lane passes;
-- another lane is refused, naming the id;
-- no folder is refused;
-- an empty owner is refused;
-- a migration already in the listing is refused;
-- a lane name that is only a substring of the owner text is refused.
+  - a fixture owner naming the lane passes;
+  - another lane is refused, naming the id;
+  - no folder is refused;
+  - an empty owner is refused;
+  - a migration already in the listing is refused;
+  - a lane name that is only a substring of the owner text is refused.
+  - (5) ID1 adds: mig-342's text passes for task-97 and refuses for task-98; mig-346's text refuses for task-546; mctools54 in mctools541 refuses; an OWNER.txt-only folder refuses; an empty lane with a task-only owner passes by (b); HOME unset and HOME empty each refuse.
 - **ID2:** `planGateErrors` on a plan with no `Ids claimed:` line returns the same errors as before; the existing gate fixtures are untouched.
+- **ID3:** a plan claiming an unclaimed id with no GROUNDER-PLAN.md returns both the missing-grounder line and the ids line.
+
+### P4, the scheduled fold (src/tests/backlog/backlog-fold.logic.test.ts)
+
+- **FW1** (with the refreshBin seam):
+  - A waiting card whose gate refuses only with an ids line starts no child.
+  - A card with another refusal still starts one.
 
 ### plan-prep and the launch (src/tests/backlog/backlog-lane.logic.test.ts)
 
 - **Re-pin:** the `ktBlock` helper (:767) gains the seven case lines and `Ids claimed: none`. This is the one helper every plan-prep fixture plan uses (:784, :807, :1282, :1382, :1386, :1390, :1913).
-- Trap 7: it is the only exact plan form the change breaks.
-- The traps-block refusals (:1391-1393) still fire first, because the new checks run after knownTrapsError.
+  - Trap 7: it is the only exact plan form the change breaks.
+  - The traps-block refusals (:1391-1393) still fire first, because the new checks run after knownTrapsError.
+- **Re-pin:** backlog-lane.logic.test.ts:925-932 (the review --dry-run test). Two assertions are added:
+  - the first output line is still the brief command;
+  - no READERS-PLAN.md exists after the run.
 - **PR1 (AC#3):**
-- plan-prep review on a fixture whose Files path has a test importer not on the Files line is refused, naming it.
-- With a `<path>: not changed, <30+>` line it passes the readers check, and READERS-PLAN.md is in the evidence folder.
-- --dry-run writes nothing.
+  - plan-prep review on a fixture whose Files path has a test importer not on the Files line is refused, naming it.
+  - With a `<path>: not changed, <30+>` line it passes the readers check, and READERS-PLAN.md is in the evidence folder.
+  - --dry-run writes nothing.
+- **PR1b:** plan-prep review on a plan whose Files line names a new file reaches the readers check without a crash.
 - **PR2 (AC#4):** a plan without the block, and one with a case missing, are each refused at review.
 - **PR3 (AC#5, AC#7):** a bad Ruling quote is refused; a new-migration plan with no Table line is refused.
 - **PR4 (AC#6):** with HOME holding a fixture ledger:
-- the launch dry run of a plan claiming MF-900 owned by `lane: mcother` exits 3, naming MF-900;
-- a claimed migration whose file is on the fixture board is refused;
-- an owner naming the lane passes the ids check;
-- `plan-prep refresh` on the same card exits 3 and names the id;
-- the fixture ledger's bytes are unchanged after every case.
+  - the launch dry run of a plan claiming MF-900 owned by `lane: mcother` exits 3, naming MF-900;
+  - a claimed migration whose file is on the fixture board is refused;
+  - an owner naming the lane passes the ids check;
+  - `plan-prep refresh` on the same card exits 3 and names the id;
+  - the fixture ledger's bytes are unchanged after every case.
 
 ### Brief and spec (src/tests/backlog/backlog-brief.logic.test.ts)
 
 - **PB1 (AC#4):** `--planner` prints every `- failure case:` line of the real 7.6, the plan-readers command, the `Ids claimed:` form and the quote command, and writes no file.
-- **PB2:** `--grounder plan` names READERS-PLAN.md.
+- **PB2:** `--grounder plan` names READERS-PLAN.md when the file exists. With no file, no line is printed.
 - **SP5 (AC#8):** each new rule fragment (the 7.6 note's lead words, each case line, the 7.1 sentence's lead words) occurs exactly once in the real 137.
 - KT1 and KT2 stay green unchanged.
 
@@ -454,24 +526,36 @@ B0 lists the other reader findings of that grounder file. R3 asserts each one th
 
 "Dated note D (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1084 "1-4 yes. Let's do one card for 5.", RR-1085 "CArd 2 plan stage tools - let's run it second in the tooling lane"):
 - Every plan also carries a failure-path block, one line per case below: `<case>: applies, <where in the plan>` or `<case>: not applicable, <reason of 30 or more characters>`.
+  - This block checks that each case has a line; it does not find a case the plan missed.
 - It quotes a mock value as `Mock: <file> "<exact text>"` and ruling text as `Ruling: RR-NNNN "<exact text>"`. Each is found on one line of its source (the mock file; the RR-NNNN section of the rulings log) and is copied with `node scripts/analysis/rule-lists.mjs quote`.
-- When its Files line names a new migration, or its text holds CREATE TABLE, it carries one line per table: `Table <name>: grants <the GRANT or REVOKE statement>; row level security <the statement>` (the Spec 114 class). Otherwise it carries `Database: adds no table, <reason of 30 or more characters>`.
+  - The quoted text of a Ruling line runs from the first double quote after the id to the last double quote on the plan line; inner double quotes are part of the text and are copied exactly as the log holds them (with any backslash).
+  - A quote lies within one line of the log; a ruling that wraps is quoted one line piece at a time.
+  - A Ruling line for an id with no ## RR-NNNN heading (rulings before RR-0480) refuses with 'RR-NNNN has no heading: quote it as Mock: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md "<text>"', which matches anywhere in the log.
+- When its Files line names a new migration, or a fenced block of its text holds CREATE TABLE, it carries one line per table: 'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY' (one line per table; the check requires the REVOKE statement for that table name and the words ENABLE ROW LEVEL SECURITY, case-insensitive, whitespace squashed; a multi-line Table heading is refused until written as one line; the Spec 114 default is cited). Otherwise it carries `Database: adds no table, <reason of 30 or more characters>`.
 - plan-prep review refuses a plan without them; they are bound by the Plan hash."
 
-Then seven lines: `- failure case: null`, `- failure case: link expired`, `- failure case: request fails`, `- failure case: row absent`, `- failure case: user not entitled`, `- failure case: Reduce Motion`, `- failure case: read error`.
+Then seven lines:
+- `- failure case: null`
+- `- failure case: link expired, including a cached link that lapses later`
+- `- failure case: request fails`
+- `- failure case: row absent`
+- `- failure case: user not entitled`
+- `- failure case: Reduce Motion`
+- `- failure case: read error`
 
 This changes the 7.6 hash line, so a waiting plan copies the new line at its next review (a review-only check). Trap 15 stays free.
 
 ### Spec 137 §7.1: one sentence appended to the 7.1 paragraph (:209)
 
-"Dated note D (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1085 "CArd 2 plan stage tools - let's run it second in the tooling lane"): plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder, and refuses a plan whose listed reader is neither on the Files line nor named `<path>: not changed, <reason of 30 or more characters>`; every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims, and the launch gate (the launch, its dry run and plan-prep refresh) refuses a claimed id with no ledger folder or whose owner file does not name the lane, and a migration number already in migrations/."
+"Dated note D (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1085 "CArd 2 plan stage tools - let's run it second in the tooling lane"): plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder, and refuses a plan whose listed reader is neither on the Files line nor named `<path>: not changed, <reason of 30 or more characters>`; every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims, and the launch gate (the launch, its dry run and plan-prep refresh) refuses a claimed id with no ledger folder or whose owner file names neither the lane nor, as its first task id, this card, and a migration number already in migrations/."
 
 No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the McLane page (137:206). D is the lane's commit date.
 
 ## 6. Commits (through the real hooks; each carries `Task: task-541`; rules named in words, trap 3; no M-n, LC-n, R-XX, INV-n or BOOT-1 token)
 
 **The commit budget** (scripts/seeds/logic_variables.json:9777, :9787):
-- No commit changes .husky or a timed stage, so precommit-budget.json is not re-measured. The task-540 figures (24.23 s, 35.02 s) stand against 25.3 and 37.5.
+- No commit changes .husky or a timed stage, so precommit-budget.json is not re-measured.
+- B0 re-reads tooling_precommit_budget_docs_only_s and tooling_precommit_budget_registry_s (scripts/seeds/logic_variables.json) at the lane base and records both in NEXT.md; the plan quotes no fixed figure (at 27aa7059b they read 25.3 and 37.5, and task-546 may re-pin them first).
 - No PIN_TESTS row reads a path this card changes (pin-tests.mjs:21-70), so the pin route adds 0 s.
 - What commits 1 to 3 add is the related run's time for the new and changed backlog tests (the untimed tail). The lane records each commit's hook seconds in NEXT.md.
 - Whether a scripts/analysis commit is a "registry-input" commit for the budget class is NOT VERIFIED. No budget file changes either way.
@@ -480,10 +564,11 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 
 1. Re-read every cite at the lane base.
 2. Grep and record in NEXT.md:
- - every use of `ktBlock`, `knownTraps`, `knownTrapsError`, `planGateErrors`, `planGateAt`, `refreshPhase`, the usage line and `--planner` in src/tests;
- - every test that asserts the planner brief's or the plan-prep review's exact output;
- - the reader findings of docs/reports/reviews/task-485/GROUNDER-PLAN.md (for R3).
+   - every use of `ktBlock`, `knownTraps`, `knownTrapsError`, `planGateErrors`, `planGateAt`, `refreshPhase`, the usage line and `--planner` in src/tests;
+   - every test that asserts the planner brief's or the plan-prep review's exact output;
+   - the reader findings of docs/reports/reviews/task-485/GROUNDER-PLAN.md (for R3).
 3. Check that a fixture plan-prep board's Files line (`scripts/analysis/x.mjs, src/tests/`, backlog-lane.logic.test.ts:382) has no reader the new check would refuse. If it has one, the fix is in the fixture plan (RR-1056).
+4. B0 runs readersOf on this card's own Files line and records the count.
 
 ### Commit 1 (P1 tool)
 
@@ -502,7 +587,7 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 
 ### Commit 3 (P4)
 
-- Stages: check-lane-close.mjs, check-lane-close.logic.test.ts, backlog-lane.logic.test.ts (PR4), the card.
+- Stages: check-lane-close.mjs, backlog-fold.mjs, check-lane-close.logic.test.ts, backlog-fold.logic.test.ts (FW1), backlog-lane.logic.test.ts (PR4), the card.
 - Red: red-3.out.
 - check-lane-close.mjs is a protected path. It lands in a commit before the close (137:212).
 
@@ -532,7 +617,9 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 ## 8. Outside the repo (orchestrator or operator steps)
 
 - **The ledger:** read only (card, "OUTSIDE THE REPO"). This card does not depend on the RR-1082 change of check.mjs.
-- **Notice to the orchestrator:** from this fold on, a claim made for a planned card names the planned lane in its owner file, as FE-69's owner does ("lane: mcreport525"). An owner reading "lane: (not launched)" (for example mig-343) is refused at that card's launch if its plan claims the id.
+- **Notice to the orchestrator:** A claim made for a planned card may name the card (task-N) as its first task id; the gate accepts it.
+  - An owner reading "lane: (not launched)" or "lane to be named at launch" passes by its first task id, for example mig-345 and mig-346, which the old rule would have refused for task-546 and task-543.
+- **Pending, not needed by this card:** the operator's yes or no on whether the orchestrator may append the lane name at launch to an owner file it created itself. The push check of check.mjs is unchanged and still wants the branch or the lane in the text; a no changes nothing in this card (R3 point 3).
 - **Notice to the operator:** plan-prep review now refuses a plan with an unexplained reader, a missing failure-path or ids line, a quote not in its source, or a new table without its grants line. Planning a card takes longer, and the time is moved from the output review (RR-1083).
 
 ## 9. Not built on this card (carried)
@@ -542,13 +629,13 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 - **D, M and prereg-round ids in the launch check:** the card names migration, MF, FE and MB only.
 - **Transitive readers, and readers found only at run time:** the stated limit of 3.1.
 - **Unmarked quotes:** the stated limit of 3.3.
+- **A minimum length for a quote:** piled until the first lane's data (plan-error-paths#7).
 - **Re-pointing the card's boilerplate Definition of Done cites:** 08_agents.md:462, :490 and :505 are now :501, :529 and :546. As task-540 decision 11, nobody re-points them.
 
 ## 10. Acceptance (card items)
 
 - AC#1: R1, R2.
-- AC#2: R3 (at 6a7d848e8; see the question outside this plan).
-- AC#3: PR1 and the red of commit 2.
+- AC#2: R3 at 6a7d848e8 (list contents only). AC#3: PR1 and the red of commit 2 (the refusal).
 - AC#4: FP1, FP2, PR2, PB1.
 - AC#5: Q1 to Q3, PR3.
 - AC#6: ID1, ID2, PR4.
@@ -558,7 +645,7 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 ## 11. Planner decisions (grounded)
 
 1. **The ids check sits in planGateAt and runs only on a plan that claims ids.** Then the launch, its dry run, plan-prep commit, refresh and backlog-next agree, through one reader.
-2. **HOME is the seam for the ledger and the rulings log** (the STATION_LOCK precedent). No new flag.
+2. **HOME is the seam for the ledger and the rulings log.** It is process.env.HOME only (R3 point 4). No new flag.
 3. **The failure cases are read from 7.6.** It is the one source, read like the traps.
 4. **The new blocks are checked at plan-prep review only,** like the traps (137:224). The ids are also checked at the gate, because the card asks for it.
 5. **READERS-PLAN.md follows FINDINGS-PLAN.md.**
@@ -568,15 +655,21 @@ No Spec 08 and no plan-protocol.md text: the card names neither, and 137 is the 
 1: not applicable, no test count is moved by two commits; the one exact form re-pinned is the ktBlock helper, changed in commit 2 only
 2: applies, section 3.7: no generated output moves (page, system map, budget json); each is checked after its commit and a move halts the lane
 3: applies, section 6: subjects and bodies name the rules in words and carry no M-n, LC-n, R-XX, INV-n or BOOT-1 token
-4: applies, header and section 2: every cite re-read at 3ed59a672; no cite into a file a running lane changes (mcdb496 covers only .cursor/MCBYLAWS-QUEUE.md)
+4: applies, header and section 2: every cite re-read at 3ed59a672 and the fold cites at 27aa7059b, B0 re-reads at the lane base; no cite into a file a running lane changes (mcdb496 covers only .cursor/MCBYLAWS-QUEUE.md)
 5: not applicable, no page-table key is added or removed and no response fixture, page golden or landing sample changes here
 6: not applicable, the new files are scripts/analysis/plan-readers.mjs and a test under src/tests/backlog, outside every chk3 component glob
-7: applies, section 4 and B0: ktBlock (backlog-lane.logic.test.ts:767) re-pinned; KT1, KT2 and every gate fixture stay green because the new checks run after the traps check and ids only when claimed
+7: applies, section 4 and B0: ktBlock (backlog-lane.logic.test.ts:767) and the review --dry-run test (:925-932) re-pinned; KT1, KT2 and every gate fixture stay green because the new checks run after the traps check and ids only when claimed
 8: applies, sections 3.3 and 3.4: the ledger is read from HOME/Buildo-scratch/ids at each gate call and the rulings log from HOME at each review
 9: not applicable, no capture runs on this card and no golden member is carried over or rewritten by any writer here
-10: applies, header: the Files line stays written once in the Description; the plan refers to it and changes nothing on it
+10: applies, header: the Files line stays written once in the Description; the orchestrator adds backlog-fold.mjs and its test through the card tool (integration#4); the plan refers to it and does not repeat it
 11: applies, section 3.1: READERS-PLAN.md is rewritten by each review run, like FINDINGS-PLAN.md, and the earlier copy stays in history; the lane's red-n.out files take next numbers
 12: not applicable, there is no UI change; every product and page file is untouched on this card under RR-1056
 13: applies, section 3.3: a quoted ruling or mock value must be found in its named source, so placeholder copy names its source by rule
 14: applies, section 9: P6, the RR-1084 front-end tests and the other carried items are in the not-built list
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's fold of plan review round 1 as ruled by the separate grounder Sonnet-Grounder-541-Plan (docs/reports/reviews/task-541/GROUNDER-PLAN.md). By its ruling the Files line gains the fold tool and its test (the scheduled fold starts no refresh child for an ids-only refusal), and acceptance items 2, 3 and 6 take its wording. Its three CONFLICT findings are resolved by RR-1082 (no owner file is edited) and RR-0570 (the readers list).
+<!-- SECTION:NOTES:END -->
