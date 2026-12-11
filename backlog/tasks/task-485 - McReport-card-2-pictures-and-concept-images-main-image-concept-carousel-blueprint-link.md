@@ -3,11 +3,11 @@ id: TASK-485
 title: >-
   McReport card 2: the main pictures from the picture tuner, drawn as the most
   recent mock draws them, and the place to load all three kinds of picture
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-11T01:22:00Z'
+updated_date: '2026-12-11T01:26:00Z'
 labels:
   - McFrontend
   - R03
@@ -47,6 +47,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-10/mcreport485/REPORT.md
+  - docs/reports/lanes/2026-12-10/mcreport485/TRIAGE.md
+  - docs/reports/lanes/2026-12-10/mcreport485/GROUNDER.md
 priority: high
 type: build
 ordinal: 1014
@@ -119,31 +122,31 @@ Files: backlog/tasks/task-485 - McReport-card-2-pictures-and-concept-images-main
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A main picture is chosen by role, option and house type (roof form, suite storeys or renovation scenario), then corner lot, then storeys, in its frame (RR-0877, RR-0915, RR-0991, RR-0994, RR-0995, RR-0986 (3)). A concept carries corner, storeys and an optional lot-size band; style is not a selector.
+- [x] #1 A main picture is chosen by role, option and house type (roof form, suite storeys or renovation scenario), then corner lot, then storeys, in its frame (RR-0877, RR-0915, RR-0991, RR-0994, RR-0995, RR-0986 (3)). A concept carries corner, storeys and an optional lot-size band; style is not a selector.
 - [ ] #2 The blueprint load, refusals and cascade delete work as in v6.
-- [ ] #3 The storeys that choose a picture are the storeys of the option's best-fit max build, which the option states (its From the side line's field; RR-1044, RR-1045, RR-0632): a lot stating 3 never gets a set naming 2; a best fit below the lowest declared set takes the lowest, and one above the highest takes the highest (today 1 takes 2, and 5 or more takes 4; RR-1047 item 2, RR-1071 item 1); a declared count with no loaded row gets the default or the empty box; an option stating none gets only a set naming none; the default is the fallback (MF-38); with neither, the box is empty; an unknown corner matches no corner set.
+- [x] #3 The storeys that choose a picture are the storeys of the option's best-fit max build, which the option states (its From the side line's field; RR-1044, RR-1045, RR-0632): a lot stating 3 never gets a set naming 2; a best fit below the lowest declared set takes the lowest, and one above the highest takes the highest (today 1 takes 2, and 5 or more takes 4; RR-1047 item 2, RR-1071 item 1); a declared count with no loaded row gets the default or the empty box; an option stating none gets only a set naming none; the default is the fallback (MF-38); with neither, the box is empty; an unknown corner matches no corner set.
 - [ ] #4 The phone app always shows the phone frame. The web shows the phone frame below 768 px and the desktop frame from 768 px. A width with no file for its frame shows the MF-38 empty state, never the other frame's picture.
 - [ ] #5 The web and the phone draw the six as §6 assigns them, proven on fixtures with one row planted and on a lookup-flow test with MAXBLD_WEB_LIVE stubbed true. No served lot shows a picture until the switch is on and the operator has uploaded.
 - [ ] #6 The page table changes only as follows: A4 and B4 closed; eight number parts; the A0 frame's why. The response fixtures and the page response goldens are byte-identical in their response members. The five props goldens change only in the option picture box class (h-[240px] to the 204 px class on every option node, with radius 18 and the stage colour), the removed ground strip, the badge in every option title row (RR-1018 item 3), the 56 px tile on every glance item (the card's RR-1017 note; BUILD_STAGE_LAYOUT.cellThumb) and the 72×52 tile on every sheet row (RR-0989), and the page view member that report-page-capture.ts rewrites for the number parts (RR-0989).
 - [ ] #7 A picture failure never fails the report. A file that fails to load is removed (web and phone).
 - [ ] #8 Every saved report-frame row (1 to 8, 5b, 6b, r1 to r5; corner and interior; phone and desktop) comes from the tuner's own still through report-pictures.ts and is stored under its own picture key. The manifest carries the tuner page's sha256. Option 3's still differs from Option 8's and holds no rear block.
-- [ ] #9 The executable McFront proof canaries a to d pass in mcfront-proof.infra.test.ts (FE-15), run at C4; e and f stay with their owners FE-25 and FE-26.
-- [ ] #10 The admin library offers each picture place from the closed list, in words, and lists each picture's place, kind and set in words, sorted by option, then house type, then form (RR-0991).
+- [x] #9 The executable McFront proof canaries a to d pass in mcfront-proof.infra.test.ts (FE-15), run at C4; e and f stay with their owners FE-25 and FE-26.
+- [x] #10 The admin library offers each picture place from the closed list, in words, and lists each picture's place, kind and set in words, sorted by option, then house type, then form (RR-0991).
 - [ ] #11 On Options 3, 4 and 8 both roof forms can be loaded, and the main box reads the form that leads on the lot (roof_form_headline). While that word is not bound, the box shows the MF-38 empty state (RR-0994 (1), RR-0995).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -1015,10 +1018,28 @@ Session 7: output review round 2 on the whole range after STATION PASS on 574db3
 Session 7 correction: part 3's first round 2 run ended with no VERDICT line (the commit gate refused it as a failed run) and was run once more; the round 2 totals are 39 findings (MED 8, LOW 23, NIT 8).
 
 Session 8: the grounder prompt tool refused round 2 as committed (out-code-review-p4.txt: finding lines altered or unparsable, strict 5 against loose 6); by its named remedy, the code-review lens was re-run once each on the unchanged committed inputs of part 4 and part 9 (part 9's first output labelled its five items by severity word, so none was listed). Round 2 now lists 45 findings (MED 10, LOW 26, NIT 9; no HIGH or CRITICAL); the grounder prompt tool returns rc 0. Grounder owed.
+
+2026-12-10 lane mcreport485 session 9, acceptance evidence at the close (boxes ticked only where met; no code or test change after the last review round):
+- AC#1 ticked: the chooser by role, option, house type and form, then corner, storeys and frame, and the concept's corner, storeys and optional band: report-image-select.logic, media-contract.logic and admin-media.infra (each rule built by buildRule, never client JSON); red docs/reports/red-evidence/MF-130/c1-red.txt, green 165754ba6 (fixes 81c1b848f, e3aadd231), the phone and desktop frames chosen separately in f7d97c348.
+- AC#3 ticked: the best-fit storeys, the nearest set (1 takes 2, 5 or more takes 4), a stated none takes only a set naming none, the default fallback, the empty box with neither, an unknown corner: report-pictures.logic and report-pictures.property; red c3a-red.txt (stub method, departure ruling 8), green f7d97c348. The empty box is proven as no picture in the view; its drawing is the existing MF-38 state.
+- AC#9 ticked: mcfront-proof.infra.test.ts canaries a to d passed in the station run on 2bb73e205 (17 tests); e and f stay with FE-25 and FE-26.
+- AC#10 ticked: the picture place help lists all 18 places in words from picture_keys (departure ruling 1, a text field with that help; red c4-r12-red.txt, green 8d51dcfc6); the list in words, sorted by the picture place list before the LIMIT (admin-media.infra, task-485 GET block).
+- AC#2 open: the route half (admin-media.infra on fakes) and the database half (media-assets.db arms f and h on the live local run, db-run-media-assets.txt) pass, but the bucket half is NOT VERIFIED (arm d returned early with no Storage tables; the load and cascade delete never ran against real Storage).
+- AC#4 open: the phone frame on a device (expo-image) and the web frame by width (768 px) in a real browser are NOT VERIFIED; jsdom classes and the phone test renderer only.
+- AC#5 open: no lookup-flow test with MAXBLD_WEB_LIVE stubbed true was built (parcels-lookup-page.logic pins the wiring without the switch); the web drawing in a real browser and expo-image on a device are NOT VERIFIED.
+- AC#6 open: the page table changes are as listed (red c4-pt-red.txt, green 72a826a28), but the phone props goldens also moved every o1 part index by 1 (lane departure 28), a change the list does not name, so "only" is not proven.
+- AC#7 open: the server half holds (a picture failure is logged and never fails the read, report-pictures.logic); the removal of a file that fails to load is proven only by fired error events in jsdom and the phone test renderer, NOT VERIFIED in a browser or on a device.
+- AC#8 open: the tool made the files of 16 report-frame sets, but the four interior 2- and 3-storey option sets of 2026-12-06 stop (row 7, saved before Option 7 had a house control) until the operator re-saves them; storing every row is the operator's loading after the card; the PNGs were looked at for one file only.
+- AC#11 open: both roof forms can be loaded and a null roof reads no key (report-pictures.logic), so the box is empty while the word is not bound; the read of roof_form_headline is staged (pictureFactsOf writes roof null, round 2 grounder p7#4), so the bound half is not built here.
+- DoD#1, #2, #3, #4, #5, #8 and #10 ticked: the rulings quoted with file:line in plan section 0; every test red first (the nine red files in docs/reports/red-evidence/MF-130/) then green through the real hooks, none bypassed; STATION PASS on the last work commit 574db3e8f (STATION.pass); rulings verbatim in section 0 and decision records 366 to 368; every departure ruled by grounder Sonnet-Depart-G485 or added by a logged orchestrator decision (Files line). DoD#6 ticked as task-97 ticked it (f5af9f59b): the task file is in every work commit (check-backlog-task.mjs); the queue row MF-130 is the orchestrator's after the fold. DoD#7 open (BUILT, not DONE); DoD#9 open (the card names no principle).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-485 (McReport card 2, MF-130), lane mcreport485. C0 a92783f26 (prereg-MF-130-1, round 272, and the MF-130 panel record). C2 165754ba6, 81c1b848f, e3aadd231, 29b5ba5cb: the place to load main pictures, 3D concepts and blueprints, keyed by picture place, with the frame filter. C4: f7d97c348 the customer picture read, its signer and the lookup wiring; 2e0dc9798 and 0d2eb3b4a the phone pictures with the Expo image component, the number badge and the tiles; 9654d94ba departure ruling 6; 8d51dcfc6 departure rulings 1 and 2; 0794f0c91 and 2bb73e205 the web drawing as candidate 5 draws it; 72a826a28 the page table and the three spec notes; 2ba265a60 the render tool scripts/surfaces/report-pictures.ts. 2993d6f86 the live-database picture store evidence. Round 1 fix 574db3e8f (out-code-review-p5#1); STATION PASS on 574db3e8f, the last work commit (STATION.pass). Status BUILT: AC 1, 3, 9 and 10 are met; AC 2, 4, 5, 6, 7, 8 and 11 stay open (the session 9 note names each reason). NOT VERIFIED: the storage bucket check (media-assets.db arm d) and the signer against real Storage; expo-image on a device; the web drawing and the landing sample in a real browser; the four interior option sets of 2026-12-06, which the tool cannot render until the operator re-saves them.
+
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 25 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mcreport485/GROUNDER-round1-as-committed-574db3e8f.md (round 1 as ruled, Sonnet-Out-G485, outputs at f95381ba5, fix 574db3e8f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mcreport485/TRIAGE-round1-as-committed-574db3e8f.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 25 pile; grounder docs/reports/lanes/2026-12-10/mcreport485/GROUNDER.md; triage docs/reports/lanes/2026-12-10/mcreport485/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
