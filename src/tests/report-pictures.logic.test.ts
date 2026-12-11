@@ -5,9 +5,11 @@
 // RR-0995), phone and desktop chosen separately (RR-0986 (3)), one batch of short-lived signed links (RR-0923 (a)), and failures that never fail the
 // page (fe.54): each is logged by stage, counts and ids, never a URL.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { projectStoredPage, RECORD_FIELDS, RECORD_TYPES, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
-import { clampStoreys, mainKeyOf, PICTURES_SQL, pictureFactsOf, readOptionPictures, STOREY_SETS, type PictureFacts, type Signer } from '@/lib/report-projection/pictures';
+import { BLUEPRINTS_SQL, CONCEPT_EDGES_SQL, clampStoreys, mainKeyOf, PICTURE_ROLES, PICTURES_SQL, pictureFactsOf, readOptionPictures, readOptionPictureSet, STOREY_SETS, type PictureFacts, type Signer } from '@/lib/report-projection/pictures';
 import cfg from '../../scripts/surfaces/_schema/report-images.json';
 
 const STAMP: LotStamp = { lot_gate: null, table_version: 'T485', evaluator_version: 'T485' };
@@ -203,16 +205,22 @@ describe('readOptionPictures: the choice', () => {
 });
 
 describe('readOptionPictures: the read, the links and the failures', () => {
-  it('one SQL over kind report_image and role main, the keys the options name, ordered by key and position', async () => {
+  // task-525 (MF-135, dated 2026-12-11; plan C2 (a)): the one read takes the main and concept roles (role = ANY($2), the role selected) in key, role and
+  // position order; prior pin: role = 'main', ORDER BY scenario_key, position, params [[O1, O2]].
+  it('one SQL over kind report_image and the roles main and concept, the keys the options name, ordered by key, role and position', async () => {
     expect(PICTURES_SQL).toMatch(/kind = 'report_image'/);
-    expect(PICTURES_SQL).toMatch(/role = 'main'/);
+    expect(PICTURES_SQL).not.toMatch(/role = 'main'/);
+    expect(PICTURES_SQL).toMatch(/SELECT asset_id, scenario_key, role, rule/);
+    expect(PICTURES_SQL).toMatch(/role = ANY\(\$2::text\[\]\)/);
     expect(PICTURES_SQL).toMatch(/scenario_key = ANY\(\$1::text\[\]\)/);
-    expect(PICTURES_SQL).toMatch(/ORDER BY scenario_key, position/);
+    expect(PICTURES_SQL).toMatch(/ORDER BY scenario_key, role, position/);
+    expect(PICTURE_ROLES).toEqual(['main', 'concept']);
     const db = fakeDb([]);
     await readOptionPictures(db, { o1: F(), o2: F(), o3: F({ roof: null }) }, signer(), OPTS);
     const media = db.seen.filter((s) => s.sql === PICTURES_SQL);
     expect(media).toHaveLength(1);
-    expect(media[0]!.params).toEqual([[O1, O2]]);
+    // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): the side keys of o1 and o2 are read in the same statement, after the main keys; prior pin [[O1, O2], ...].
+    expect(media[0]!.params).toEqual([[O1, O2, `${O1}/side`, `${O2}/side`], ['main', 'concept']]);
   });
   it('no option names a key: no media read and no signing', async () => {
     const db = fakeDb([]);
@@ -271,4 +279,266 @@ describe('readOptionPictures: the read, the links and the failures', () => {
     expect(logged.join('\n')).toMatch(/report_pictures_deadline/);
   });
 });
-// task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+
+// task-525 (MF-135; plan C2 (a), section 7 (2)): the concept gallery read beside the main pictures: the option's own key, the main picture's facts (corner
+// as read, the nearest declared set, the lot-size band), the blueprints in position order, one batch under the one deadline; a concept failure never
+// touches the main pictures (fe.54) and is logged by stage, option and ids.
+const EDGES = [
+  { variable_key: 'report_image_lot_size_edge1_m2', variable_value: '92.9' }, { variable_key: 'report_image_lot_size_edge2_m2', variable_value: '185.8' },
+  { variable_key: 'report_image_lot_size_edge3_m2', variable_value: '278.7' }, { variable_key: 'report_image_lot_size_edge4_m2', variable_value: '371.6' },
+  { variable_key: 'report_image_lot_size_edge5_m2', variable_value: '464.5' },
+];
+type BpRow = { asset_id: string; concept_asset_id: string; position: number; alt: string; path: string };
+const concept = (scenario_key: string, rule: Record<string, unknown> | null, position = 1) => ({ ...asset(scenario_key, rule, position), role: 'concept' });
+const main = (scenario_key: string, rule: Record<string, unknown> | null, position = 1) => ({ ...asset(scenario_key, rule, position), role: 'main' });
+const bp = (of: { asset_id: string }, position: number): BpRow => {
+  const a = asset('unused', null, position);
+  return { asset_id: a.asset_id, concept_asset_id: of.asset_id, position, alt: `Blueprint ${position}`, path: `blueprint/${a.asset_id}.png` };
+};
+const conceptDb = (rows: MediaRow[], bps: BpRow[] = [], opts: { edges?: unknown[] | 'throw'; bpThrow?: boolean; hang?: boolean } = {}) => {
+  const seen: Array<{ sql: string; params: unknown[] | undefined }> = [];
+  return {
+    seen,
+    query: async (sql: string, params?: unknown[]) => {
+      seen.push({ sql, params });
+      // the edges statement has the media limits' text (both read logic_variables by key name), so it is told apart by the keys it names
+      if (sql === CONCEPT_EDGES_SQL && ((params?.[0] as string[]) ?? []).some((k) => k.startsWith('report_image_lot_size_edge'))) {
+        if (opts.edges === 'throw') throw new Error('edges down');
+        return { rows: opts.edges ?? EDGES } as never;
+      }
+      if (sql.includes('logic_variables')) return { rows: LIMITS } as never;
+      if (opts.hang) return new Promise(() => undefined) as never;
+      if (sql === BLUEPRINTS_SQL) {
+        if (opts.bpThrow) throw new Error('bp down');
+        const ids = (params?.[0] as string[]) ?? [];
+        return { rows: bps.filter((b) => ids.includes(b.concept_asset_id)).sort((a, b) => (a.concept_asset_id < b.concept_asset_id ? -1 : a.concept_asset_id > b.concept_asset_id ? 1 : a.position - b.position)) } as never;
+      }
+      const keys = (params?.[0] as string[]) ?? [];
+      const roles = (params?.[1] as string[]) ?? ['main'];
+      return { rows: rows.filter((r) => keys.includes(r.scenario_key) && roles.includes((r as MediaRow & { role?: string }).role ?? 'main')) } as never;
+    },
+  };
+};
+const quiet = () => {
+  const logged: string[] = [];
+  const keep = (...a: unknown[]) => { logged.push(a.map((x) => (x instanceof Error ? x.message : JSON.stringify(x))).join(' ')); };
+  vi.spyOn(console, 'error').mockImplementation(keep);
+  vi.spyOn(console, 'warn').mockImplementation(keep);
+  vi.spyOn(console, 'log').mockImplementation(keep);
+  return logged;
+};
+
+describe('task-525 readOptionPictureSet: the concept gallery', () => {
+  it('the concepts of the chosen set, in position order, each signed with its expiry; the main picture is unchanged', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c2 = concept(O1, { corner: false, storeys: 3 }, 2);
+    const c1 = concept(O1, { corner: false, storeys: 3 }, 1);
+    const c3 = concept(O1, { corner: false, storeys: 3 }, 3);
+    const c4 = concept(O1, { corner: false, storeys: 3 }, 4);
+    const out = await readOptionPictureSet(conceptDb([m, c2, c1, c3, c4]), { o1: F() }, signer(), OPTS);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    expect(out.concepts.o1?.map((c) => c.asset_id)).toEqual([c1.asset_id, c2.asset_id, c3.asset_id, c4.asset_id]);
+    expect(out.concepts.o1?.[0]).toEqual({ asset_id: c1.asset_id, alt: c1.alt, src: `https://store.test/sign/${c1.path}?t=1`, expires_at: '2026-12-10T12:10:00.000Z', blueprints: [] });
+  });
+  it('the concept read uses the option own key only: o3 never receives o8 concept rows', async () => {
+    const o8c = concept('o8/detached_houseplex/pitched', { corner: false, storeys: 3 });
+    const o3c = concept('o3/detached_houseplex/pitched', { corner: false, storeys: 3 });
+    const out = await readOptionPictureSet(conceptDb([o8c, o3c]), { o3: F({ roof: 'pitched' }) }, signer(), OPTS);
+    expect(out.concepts.o3?.map((c) => c.asset_id)).toEqual([o3c.asset_id]);
+    expect(out.concepts.o8).toBeUndefined();
+  });
+  it('nearest set: a best fit of 1 takes the 2-storey concept set, 5 or more the 4-storey set', async () => {
+    const rows = [2, 3, 4].map((st) => concept(O1, { corner: false, storeys: st }));
+    for (const [fact, want] of [[1, 0], [5, 2], [3, 1]] as const) {
+      const out = await readOptionPictureSet(conceptDb(rows), { o1: F({ storeys: fact }) }, signer(), OPTS);
+      expect(out.concepts.o1?.map((c) => c.asset_id)).toEqual([rows[want]!.asset_id]);
+    }
+  });
+  it('an unknown corner matches no corner concept set', async () => {
+    const c = concept(O1, { corner: true });
+    expect((await readOptionPictureSet(conceptDb([c]), { o1: F({ corner: null }) }, signer(), OPTS)).concepts.o1).toBeUndefined();
+    expect((await readOptionPictureSet(conceptDb([c]), { o1: F({ corner: true }) }, signer(), OPTS)).concepts.o1?.map((x) => x.asset_id)).toEqual([c.asset_id]);
+  });
+  it('the lot-size band is read from the five edges by key name: a 300 m2 lot is in 3000_4000 sq ft', async () => {
+    const mid = concept(O1, { lot_size_band: '3000_4000' });
+    const small = concept(O1, { lot_size_band: 'under_1000' });
+    const db = conceptDb([mid, small]);
+    const out = await readOptionPictureSet(db, { o1: F({ lot_size_m2: 300 }) }, signer(), OPTS);
+    expect(out.concepts.o1?.map((c) => c.asset_id)).toEqual([mid.asset_id]);
+    // the limits read shares the statement text; the edges statement is the one that names the edge keys
+    expect(db.seen.filter((x) => x.sql === CONCEPT_EDGES_SQL).map((x) => x.params)).toContainEqual([EDGES.map((e) => e.variable_key)]);
+  });
+  it('edges missing give no concepts and a log line; the main picture stays', async () => {
+    const logged = quiet();
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c = concept(O1, { lot_size_band: '3000_4000' });
+    const out = await readOptionPictureSet(conceptDb([m, c], [], { edges: [] }), { o1: F() }, signer(), OPTS);
+    expect(out.concepts).toEqual({});
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    expect(logged.join('\n')).toMatch(/report_concepts_read/);
+  });
+  it('a throwing edges statement gives no concepts and keeps the main pictures', async () => {
+    const logged = quiet();
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c = concept(O1, { corner: false, storeys: 3 });
+    const out = await readOptionPictureSet(conceptDb([m, c], [], { edges: 'throw' }), { o1: F() }, signer(), OPTS);
+    expect(out.concepts).toEqual({});
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    expect(logged.join('\n')).toMatch(/report_concepts_read/);
+    expect(logged.join('\n')).not.toMatch(/https?:\/\//);
+  });
+  it('a throwing blueprint read gives no concepts and keeps the main pictures', async () => {
+    quiet();
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c = concept(O1, { corner: false, storeys: 3 });
+    const out = await readOptionPictureSet(conceptDb([m, c], [bp(c, 1)], { bpThrow: true }), { o1: F() }, signer(), OPTS);
+    expect(out.concepts).toEqual({});
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+  });
+  it('an option with no main row still gets its concepts', async () => {
+    const c = concept(O2, { corner: false, storeys: 3 });
+    const out = await readOptionPictureSet(conceptDb([c]), { o2: F() }, signer(), OPTS);
+    expect(out.images).toEqual({});
+    expect(out.concepts.o2?.map((x) => x.asset_id)).toEqual([c.asset_id]);
+  });
+  it('a planted concept row never becomes the main picture and never throws a duplicate; a concept row reaches the concept choice', async () => {
+    const c = concept(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const out = await readOptionPictureSet(conceptDb([c, m]), { o1: F() }, signer(), OPTS);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    const only = await readOptionPictureSet(conceptDb([concept(O1, { corner: false, storeys: 3 })]), { o1: F() }, signer(), OPTS);
+    expect(only.images.o1).toBeUndefined();
+    expect(only.concepts.o1).toHaveLength(1);
+  });
+  it('blueprints in position order, at most five; an unsigned concept or blueprint is left out and counted in the log line', async () => {
+    const logged = quiet();
+    const c1 = concept(O1, { corner: false, storeys: 3 }, 1);
+    const c2 = concept(O1, { corner: false, storeys: 3 }, 2);
+    const b3 = bp(c1, 3); const b1 = bp(c1, 1); const b2 = bp(c1, 2);
+    const out = await readOptionPictureSet(conceptDb([c1, c2], [b3, b1, b2]), { o1: F() }, signer(), OPTS);
+    expect(out.concepts.o1?.[0]?.blueprints.map((b) => b.asset_id)).toEqual([b1.asset_id, b2.asset_id, b3.asset_id]);
+    expect(out.concepts.o1?.[0]?.blueprints[0]).toEqual({ asset_id: b1.asset_id, alt: 'Blueprint 1', src: `https://store.test/sign/${b1.path}?t=1`, expires_at: '2026-12-10T12:10:00.000Z' });
+    const unsign = new Set([c2.path, b2.path]);
+    const part = await readOptionPictureSet(conceptDb([c1, c2], [b1, b2]), { o1: F() }, (async (paths: string[]) => paths.map((p) => (unsign.has(p) ? null : `https://s/${p}`))) as Signer, OPTS);
+    expect(part.concepts.o1?.map((c) => c.asset_id)).toEqual([c1.asset_id]);
+    expect(part.concepts.o1?.[0]?.blueprints.map((b) => b.asset_id)).toEqual([b1.asset_id]);
+    const line = logged.find((l) => l.includes('report_concepts_sign'));
+    expect(line).toContain(c2.asset_id);
+    expect(line).toContain(b2.asset_id);
+    expect(line).toContain('o1');
+  });
+  it('main, concept and blueprint paths are signed in one batch with the media limits', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c = concept(O1, { corner: false, storeys: 3 });
+    const b = bp(c, 1);
+    const s = signer();
+    await readOptionPictureSet(conceptDb([m, c], [b]), { o1: F() }, s, OPTS);
+    expect(s.calls).toEqual([{ paths: [m.path, c.path, b.path], ttl: 600, timeout: 15000 }]);
+  });
+  it('the blueprint read names only the chosen concept ids', async () => {
+    const c = concept(O1, { corner: false, storeys: 3 });
+    const other = concept(O1, { corner: false, storeys: 2 });
+    const db = conceptDb([c, other], [bp(c, 1), bp(other, 1)]);
+    await readOptionPictureSet(db, { o1: F() }, signer(), OPTS);
+    expect(db.seen.filter((x) => x.sql === BLUEPRINTS_SQL).map((x) => x.params)).toEqual([[[c.asset_id]]]);
+  });
+  it('an expired deadline gives no pictures and no concepts, one log line, and does not throw', async () => {
+    const logged = quiet();
+    const c = concept(O1, { corner: false, storeys: 3 });
+    vi.useFakeTimers();
+    try {
+      const pending = readOptionPictureSet(conceptDb([c], [], { hang: true }), { o1: F() }, signer(), OPTS);
+      await vi.advanceTimersByTimeAsync(15001);
+      // task-525 C7 (dated 2026-12-11): + sides; prior pin { images: {}, concepts: {} }.
+      expect(await pending).toEqual({ images: {}, concepts: {}, sides: {} });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(logged.filter((l) => l.includes('report_pictures_deadline'))).toHaveLength(1);
+  });
+  it('readOptionPictures still returns the main pictures alone', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const c = concept(O1, { corner: false, storeys: 3 });
+    const out = await readOptionPictures(conceptDb([m, c]), { o1: F() }, signer(), OPTS);
+    expect(Object.keys(out)).toEqual(['o1']);
+    expect(out.o1?.asset_id).toBe(m.asset_id);
+    expect('concepts' in out).toBe(false);
+  });
+});
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and section 7 (16); RR-1049, RR-1047 item 2; RR-1018): the From the side pictures. A side picture is a
+// main-role row under its own side key (view side), chosen by the same storeys selector at the nearest declared set, read in the one statement and signed in the
+// one batch; it never becomes the main picture; no side row gives no side entry.
+const S1 = `${O1}/side`;
+const sidesOf = (x: unknown): Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> | undefined => (x as { sides?: Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> }).sides;
+describe('task-525 C7 readOptionPictureSet: the From the side pictures', () => {
+  it('a side key is never a main key: every option and roof reads its main key without /side', () => {
+    for (const o of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) for (const roof of [null, 'pitched', 'flat_or_shallow_roof']) expect(mainKeyOf(o, F({ roof })) ?? '').not.toMatch(/\/side$/);
+    expect((cfg.picture_keys as Array<{ view?: string }>).filter((k) => k.view === 'side')).toHaveLength(8);
+  });
+  it('the side picture is chosen at the best-fit storeys, the nearest set: 5 storeys takes the 4-storey side set; the main picture is untouched', async () => {
+    const m = main(O1, { corner: false, storeys: 4, frame: 'phone' });
+    const s3 = main(S1, { corner: false, storeys: 3, frame: 'phone' });
+    const s4 = main(S1, { corner: false, storeys: 4, frame: 'phone' });
+    const d4 = main(S1, { corner: false, storeys: 4, frame: 'desktop' });
+    const out = await readOptionPictureSet(conceptDb([m, s3, s4, d4]), { o1: F({ storeys: 5 }) }, signer(), OPTS);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    expect(sidesOf(out)?.o1?.asset_id).toBe(s4.asset_id);
+    expect(sidesOf(out)?.o1?.desktop?.asset_id).toBe(d4.asset_id);
+    expect(sidesOf(out)?.o1?.src).toBe(`https://store.test/sign/${s4.path}?t=1`);
+  });
+  it('main and side paths are signed in one batch; the side rows never reach the main choice', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const sd = main(S1, { corner: false, storeys: 3, frame: 'phone' });
+    const sg = signer();
+    const out = await readOptionPictureSet(conceptDb([sd, m]), { o1: F() }, sg, OPTS);
+    expect(sg.calls).toHaveLength(1);
+    expect(sg.calls[0]!.paths).toEqual([m.path, sd.path]);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    const only = await readOptionPictureSet(conceptDb([sd]), { o1: F() }, signer(), OPTS);
+    expect(only.images).toEqual({});
+    expect(sidesOf(only)?.o1?.asset_id).toBe(sd.asset_id);
+  });
+  it('no side row gives no side entry; o3 with no roof fact and o5 read no side key', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const db = conceptDb([m]);
+    const out = await readOptionPictureSet(db, { o1: F(), o3: F({ roof: null }), o5: F() }, signer(), OPTS);
+    expect(sidesOf(out)).toEqual({});
+    expect(db.seen.filter((x) => x.sql === PICTURES_SQL).map((x) => (x.params?.[0] as string[]))).toEqual([[O1, S1]]);
+  });
+});
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; plan C7 (c) and section 7 (16); RR-1081 item 3, card Q5; RR-1013; RR-1050; grounder Sonnet-Labels-G525):
+// the label file and the labels the server sends beside a side picture: the saved row of the key's side, building and roof form at the chosen storeys set, each
+// shown label's place, anchor and leader line as strings; a label the saved row switches off is not sent (Main wall height on a flat roof); Option 5 sends none.
+const LABEL_FILE = path.join(process.cwd(), 'scripts/surfaces/_schema/report-side-labels.json');
+type LabelsOut = Record<string, Record<string, string>>;
+const labelsOf = (x: unknown, o: string): LabelsOut | undefined => (x as { sides?: Record<string, { labels?: LabelsOut }> }).sides?.[o]?.labels;
+describe('task-525 C7 the From the side labels', () => {
+  it('the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 only', () => {
+    expect(fs.existsSync(LABEL_FILE)).toBe(true);
+    const f = JSON.parse(fs.readFileSync(LABEL_FILE, 'utf8'));
+    expect(f.rows).toHaveLength(60);
+    const marks = (m: string) => f.rows.filter((r: { mark: string }) => r.mark === m);
+    expect([marks('placed').length, marks('start').length, marks('estimated').length]).toEqual([57, 1, 2]);
+    expect(marks('estimated').map((r: { side: string; storeys: number }) => `${r.side}/${r.storeys}`)).toEqual(['r3/2', 'r4/2']);
+    expect(f.sources.map((s: { sha256: string }) => s.sha256.slice(0, 8))).toEqual(['0268278f', '31d2289d']);
+    expect(Object.keys(f.keys).map((k) => k.split('/')[0]).filter((o, i, a) => a.indexOf(o) === i)).toEqual(['o1', 'o2', 'o3', 'o4']);
+    expect(f.anchors).toEqual({ storeys: 'left middle', height: 'centre', wall_right: 'left middle', wall_left: 'right middle' });
+  });
+  it('o1 (pitched) at 2 storeys sends all three labels with the saved places, anchors and leader lines as strings', async () => {
+    const sd = main(S1, { corner: false, storeys: 2, frame: 'phone' });
+    const out = await readOptionPictureSet(conceptDb([sd]), { o1: F({ storeys: 2 }) }, signer(), OPTS);
+    expect(labelsOf(out, 'o1')).toEqual({
+      storeys: { across: '18.2%', down: '29.4%', anchor: 'left middle' },
+      height: { across: '84.5%', down: '40.7%', anchor: 'centre', from_across: '27.2%', from_down: '47.5%', to_across: '71.5%', to_down: '40.7%' },
+      wall: { across: '54.5%', down: '72.5%', anchor: 'left middle', from_across: '50.9%', from_down: '85.9%', to_across: '50.9%', to_down: '59.1%' },
+    });
+  });
+  it('o2 (flat) sends no Main wall height label (the saved flat-roof row switches it off); 5 storeys takes the 4-storey row', async () => {
+    const S2 = `${O2}/side`;
+    const sd = main(S2, { corner: false, storeys: 4, frame: 'phone' });
+    const out = await readOptionPictureSet(conceptDb([sd]), { o2: F({ storeys: 5 }) }, signer(), OPTS);
+    expect(Object.keys(labelsOf(out, 'o2') ?? {})).toEqual(['storeys', 'height']);
+  });
+});

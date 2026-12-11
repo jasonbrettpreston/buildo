@@ -87,8 +87,12 @@ export type ReportActions = {
   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
   retry: () => void;
   back: () => void;
-  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). */
-  picture_failed: (option: string) => void;
+  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). task-525 (MF-135): with a
+   *  slide id, the failed picture is that gallery slide's (the host drops the slide, never the option's main picture); with a blueprint asset id too, that
+   *  blueprint of the slide's sheet. */
+  picture_failed: (option: string, slide?: string, blueprint?: string) => void;
+  /** task-525 (MF-135; FE-45 device state): show this gallery slide of the option (its id, the brief GAL.i); with blueprint, also open its blueprint sheet. */
+  select_slide: (option: string, slide: string, blueprint: boolean) => void;
 };
 export type SurfaceTree = { component: string; props: Json; children: unknown[] };
 /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
@@ -202,7 +206,9 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
     case 'close_options':
       return () => act.close_options();
     case 'picture_failed':
-      return () => act.picture_failed(String(a.option));
+      return () => act.picture_failed(String(a.option), a.slide === undefined ? undefined : String(a.slide), a.blueprint === undefined ? undefined : String(a.blueprint));
+    case 'select_slide':
+      return () => act.select_slide(String(a.option), String(a.slide), a.blueprint === true);
     default: {
       const unhandled: never = name;
       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);

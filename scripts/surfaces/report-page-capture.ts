@@ -26,7 +26,9 @@ export const PAGE_GOLDEN_DIR = 'src/tests/fixtures/report-page';
 export const PAGE_FP_FILES = [...(FP_FILES as string[]), 'scripts/surfaces/_schema/report-page.json', 'scripts/surfaces/_schema/report-page.schema.json'];
 
 // MF-83 group 2 (FE-42): + one state per closed lot-view state (the data-absent state is v21, which sends no drawings).
-export const PAGE_STATES = ['v21', 'entry_off', 'entered', 'entered_used', 'lot_view_drawn', 'lot_view_shape', 'lot_view_edges', 'lot_view_unevaluated'] as const;
+// task-525 (MF-135; plan section 6; grounder ruling A on 7(15)): + gallery, a hand-authored response holding the concepts key (o1 three concepts, blueprints on
+// two; o2 one), so its four page goldens are written here (the old tree family's states.json is unchanged).
+export const PAGE_STATES = ['v21', 'entry_off', 'entered', 'entered_used', 'lot_view_drawn', 'lot_view_shape', 'lot_view_edges', 'lot_view_unevaluated', 'gallery'] as const;
 
 export const capturePages = (root: string): Map<string, string> => {
   const files: Record<string, string> = {};
@@ -71,6 +73,8 @@ const isCardBrief = (brief: unknown): boolean => /^B15(\.\d+)?$/.test(String(bri
 // task-520 (MF-125 C2): a clone (Options 4 to 8, cloned from o1) drops the By-laws that apply roles from its copy, in the STRIP_ROLES form: the list is on
 // Options 1 and 2 only (task-132 places it on Options 3 and 4).
 const isBylawRole = (role: unknown): boolean => String(role).startsWith('bylaws.');
+// task-525 (MF-135 C2 (i)): a clone drops the gallery and See blueprint roles in the same form; the landing fill sends no concepts, so no gallery is drawn there.
+const isGalleryRole = (role: unknown): boolean => /^(gal|bp)\./.test(String(role));
 const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
   for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
     for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
@@ -100,7 +104,7 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
   const clone = (o: (typeof options)[number]): Json => {
     const t = byId.get(String(o.from));
     if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
-    const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
+    const parts = (t.parts as Json[]).filter((p) => (STRIP_OPTIONS.includes(o.id) || !isStripRole(p.role)) && !isBylawRole(p.role) && !isGalleryRole(p.role)).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
     return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
   };
   const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
@@ -180,6 +184,15 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
     delete rest.bylaws;
     const flags = Object.fromEntries(Object.entries(r.flags as Json).map(([k, v]) => [k, k.startsWith('nbr_cards_') ? false : v]));
     return { ...rest, flags, values: Object.fromEntries(Object.keys(r.values as Json).map((k) => [k, null])) };
+  },
+  // task-525 (MF-135 C4, dated 2026-12-11; plan section 7 (9) and (11), the lane's reading: the phone gallery cases need a captured gallery view): the v21
+  // response with the concepts of the gallery page state (o1 with three concepts, blueprints on two; o2 with one), so buildPage builds the gallery parts.
+  // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): and the From the side pictures of the gallery page state (o1 both frames, o2 phone only), so
+  // buildPage builds the view.picture parts; prior form: the concepts only.
+  page_gallery: (r) => {
+    const g = (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json;
+    // task-525 C7 label commit (dated 2026-12-11): and the values of the label keys the gallery response carries (o<n>.view.*), so the labels are built; prior form: concepts and sides.
+    return { ...r, values: { ...(r.values as Json), ...(g.values as Json) }, concepts: g.concepts, sides: g.sides };
   },
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];

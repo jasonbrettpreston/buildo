@@ -13,8 +13,8 @@
 // web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
-import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
-import { PictureImg, ReportPageToggles } from './ReportPageToggles';
+import type { ConceptView, PagePart, PageSection, PageView, SideLabels, SideView, ViewImage } from '../../lib/surfaces/report/core';
+import { BlueprintImg, GallerySlide, PictureImg, ReportPageToggles } from './ReportPageToggles';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
 type Part = PagePart | undefined;
@@ -95,7 +95,7 @@ const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
   );
 
 const Badge = ({ p }: { p: Part }): ReactElement | null =>
-  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
+  p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
 
 const PanelButton = ({ panelId, see, hide, count, open }: { panelId: string; see: Part; hide: Part; count: Part; open: boolean }): ReactElement | null => {
   if (open) return null;
@@ -132,15 +132,17 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
   </dialog>
 );
 
+// task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1 and 4; RR-1070, RR-1068, RR-1018; B5:102-103, :265): from 768 px the key
+// tile is left-aligned with its pill at left 16, padded 24/16/16, the unit tile 24 below the pair (row gap 0, column gap 12); below 768 px it is as built.
 const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
-  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
+  <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center md:justify-items-start md:px-4 md:pb-4 md:pt-6 md:text-left ${wide ? 'col-span-2 mt-3 md:mt-6' : ''}`}>
     <Badge p={one(s, `${pre}.badge`)} />
     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
       <T p={one(s, `${pre}.label`)} />
       <T p={one(s, `${pre}.sub`)} className="text-[12px]/[16px] font-normal text-report-quiet" />
     </div>
     {/* D-J (operator 2026-11-11): the number and its unit are two server-formatted parts; the unit takes the smaller v21 unit style (13/18, report-dim). */}
-    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums">
+    <div className="mt-2 text-[26px]/[30px] font-bold tracking-[-0.01em] tabular-nums md:text-[34px]/[40px]">
       <T p={one(s, `${pre}.value`)} />
       {one(s, `${pre}.unit`) ? <>{' '}<T p={one(s, `${pre}.unit`)} className="text-[13px]/[18px] font-semibold tracking-normal text-report-dim" /></> : null}
     </div>
@@ -266,12 +268,56 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
 
 // task-497 (MF-113; RR-0652 (f) the fitted house; RR-0703 item 4 reuse): a face of the option (From above, From the side) is its label and label/value rows in
 // the existing row form inside the lot view's frame classes; a div, not a figure (the MF-38 empty-image lock). Mobile-first: no width of its own (F20).
-const Face = ({ s, view }: { s: PageSection; view: 'above' | 'side' }): ReactElement | null => {
+// task-525 (MF-135; plan C7 (b) and (d); RR-1018; B5:1106 the picture box aspect-ratio 400/206): the From the side face also draws the option's saved side
+// picture, in its two framings as the main picture (Frames' leaf PictureImg: a failed load removes it, fe.54), only when the server built the view.picture
+// part AND sent the option's side picture (no picture, no part: fe.41). No caption chip (B5:1106 draws none); the face's own label names it.
+// task-525 (MF-135 C7, the label commit; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525 (web parity); B5:1106 and the .lbl9 rules :507-509, :529-531):
+// the From the side labels over the side picture, at the server's places: each a positioned span (inline left and top, the server's percent strings, as B5:1106
+// places them) anchored by a closed class table (the tuner's anchors), holding the label's word part and its value part (Storeys: the bold number, then the word;
+// Height and Main wall height: the word, then the bold value); the leader lines in one svg with the server's percent coordinates, hidden from assistive tech.
+// A label is drawn only when its value part, its word part and its place are all there (buildPage keeps the parts only for a shown label with a value).
+const LABEL_NAMES = ['storeys', 'height', 'wall'] as const;
+const ANCHOR: Record<string, string> = { 'left middle': '-translate-y-1/2', centre: '-translate-x-1/2 -translate-y-1/2', 'right middle': '-translate-x-full -translate-y-1/2' };
+const LABEL_PILL = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-[9px] py-[2px] text-[13px]/[18px] font-medium text-report-muted shadow-report-small ring-1 ring-report-line';
+const LABEL_KEY = 'inline-flex items-center gap-[5px] whitespace-nowrap rounded-full bg-report-card px-3 py-1 text-[15px]/[20px] font-semibold text-report-ink shadow-report-small ring-1 ring-report-line';
+const SideLabelLayer = ({ s, labels }: { s: PageSection; labels: SideLabels }): ReactElement => (
+  <>
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] size-full overflow-visible">
+      {LABEL_NAMES.map((k) => {
+        const l = labels[k];
+        return l?.from_across !== undefined && one(s, `view.label.${k}`) ? <line key={k} data-side-line={k} x1={l.from_across} y1={l.from_down} x2={l.to_across} y2={l.to_down} className="stroke-report-muted" strokeWidth="1" vectorEffect="non-scaling-stroke" /> : null;
+      })}
+    </svg>
+    {LABEL_NAMES.map((k) => {
+      const l = labels[k];
+      const v = one(s, `view.label.${k}`);
+      const w = one(s, `view.word.${k}`);
+      if (!l || !v || !w) return null;
+      return (
+        <span key={k} data-side-label={k} className={`pointer-events-none absolute z-[2] ${ANCHOR[l.anchor] ?? ''}`} style={{ left: l.across, top: l.down }}>
+          {k === 'storeys' ? (
+            <span className={LABEL_KEY}><T p={v} className="text-[17px] font-bold tabular-nums text-report-amber-ink" /><T p={w} /></span>
+          ) : (
+            <span className={LABEL_PILL}><T p={w} /><T p={v} className="font-bold tabular-nums text-report-ink" /></span>
+          )}
+        </span>
+      );
+    })}
+  </>
+);
+const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; side?: SideView | undefined; now?: number }): ReactElement | null => {
   const label = one(s, `${view}.label`);
-  if (!label) return null;
+  const pic = view === 'side' && side !== undefined && now !== undefined && one(s, 'view.picture') !== undefined ? framesOf(side, now) : [];
+  if (!label && pic.length === 0) return null;
   return (
     <div data-view={view} className="m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3">
       <T p={label} as="div" className="text-[13px]/[18px] font-semibold text-report-muted" />
+      {pic.length ? (
+        <div data-side-picture className={`relative aspect-[400/206] overflow-hidden rounded-[10px] ${STAGE}`}>
+          {pic.map((f) => <PictureImg key={f.frame} frame={f.frame} field={side?.field ?? ''} src={f.src} alt={f.alt} figure={`absolute inset-0 m-0 ${SHOWN[f.frame]}`} img={TILE_IMG} captionClass={CAPTION_CHIP} />)}
+          {side?.labels ? <SideLabelLayer s={s} labels={side.labels} /> : null}
+        </div>
+      ) : null}
       <Rows s={s} label={`${view}.row.label`} value={`${view}.row.value`} />
     </div>
   );
@@ -287,7 +333,7 @@ const ProjectCard = ({ ps }: { ps: PagePart[] }): ReactElement => {
   const of = (role: string): PagePart[] => ps.filter((p) => p.role === role);
   const [froms, arrows, words, tos] = [of('nbr.card.row.from'), of('nbr.card.row.arrow'), of('nbr.card.row.arrow_sr'), of('nbr.card.row.to')];
   return (
-    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
+    <article data-card={ps[0]?.brief} className="grid w-[80%] max-w-[280px] shrink-0 snap-start md:basis-[260px] content-start gap-1 rounded-xl border border-report-tile-border bg-report-card p-3 text-[13px]/[18px] text-report-ink">
       <T p={of('nbr.card.address')[0]} as="h4" className="m-0 text-[14px]/[20px] font-semibold" />
       <div className="flex flex-wrap gap-x-1 text-report-muted">
         <T p={of('nbr.card.decision')[0]} className="font-semibold" />
@@ -350,7 +396,84 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
   );
 };
 
-const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
+// task-525 (MF-135; RR-1011 item 2, RR-1012 item 2, RR-0621, RR-0874, RR-1079 item 2; RR-1070 draft v4 candidate 5 B5:301-337, :464-466, :1092-1101 as a
+// Reading of what it draws): the concept gallery behind the option's main picture. Drawn only when the server built the gallery parts (gal_<o> true) and
+// the page carries the option's signed concepts; otherwise the box is task-485's, unchanged. The track reuses the neighbour strip's sideways snap row (no
+// carousel library, Spec 126:75, fe.46); slide 1 is the main picture (or the empty stage) with See concepts, then one slide per concept in position order,
+// each with its caption chip and, where the server built a See blueprint part (BP.i for slide GAL.i), a link to that concept's blueprint sheet. The server's
+// parts carry every text, the spoken slide names and each slide's counter text; the page writes slide 1's state (Previous disabled, inset hidden, count
+// 1 / n) and each slide's data-first, data-last and data-count, and the island copies them (ReportPageToggles.tsx): no slide is counted here (FE-05).
+const STAGE = 'bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)]';
+const GAL_TRACK = 'absolute inset-0 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain rounded-[18px] [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_SLIDE = 'report-gal-slide group relative m-0 h-full w-[calc(100%-40px)] flex-none snap-start overflow-hidden rounded-[18px] last:snap-end';
+const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink shadow-report-card disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
+// task-525 C5 (MF-135, dated 2026-12-11; plan section 2): the gallery controls' shadows, B5 .gnav and .dock --sh-2 (:323, :327), .hint --sh-1 (:332).
+// See concepts and See blueprint: a 44 px high hit area with the pill drawn 7 px inside it (B5:332), bottom left at touch widths, right for a fine pointer (B5:331, :336).
+const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card before:shadow-report-small pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_COUNT = 'absolute right-[52px] top-3 z-[3] m-0 rounded-full bg-report-card px-[9px] py-[3px] text-[12px]/[16px] font-semibold text-report-soft tabular-nums';
+const GAL_CAPTION = 'absolute bottom-2 left-3 z-[2] m-0 rounded-full bg-report-card px-[10px] py-[3px] text-[12px]/[16px] font-medium text-report-soft opacity-0 group-data-[current]:opacity-100 pointer-fine:left-auto pointer-fine:right-3';
+const PREV_PATH = 'M10 3L5 8l5 5';
+const NavIcon = ({ flip }: { flip?: boolean }): ReactElement => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 fill-none stroke-current${flip ? ' rotate-180' : ''}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PREV_PATH} /></svg>
+);
+/** The slide briefs GAL.i in the order built (slide 1 first). */
+const slideBriefs = (s: PageSection): string[] => [...new Set(s.parts.filter((p) => p.brief.startsWith('GAL.')).map((p) => p.brief))];
+const ofSlide = (s: PageSection, b: string, role: string): Part => s.parts.find((p) => p.brief === b && p.role === role);
+/** The gallery is drawn only with the server's gallery parts AND the option's signed concepts (fe.41: no gallery is no part). */
+const galleryOf = (s: PageSection, cs: ConceptView[] | undefined): boolean => Boolean(cs?.length) && one(s, 'gal.region') !== undefined && one(s, 'gal.slide.first') !== undefined;
+/** The concept slides, each paired with its concept by order (both are in position order; the server built one slide per concept). */
+const conceptSlides = (s: PageSection, cs: ConceptView[]): Array<{ b: string; c: ConceptView; bp: Part }> =>
+  slideBriefs(s).filter((b) => ofSlide(s, b, 'gal.slide') !== undefined).flatMap((b, k) => {
+    const c = cs[k];
+    return c ? [{ b, c, bp: s.parts.find((p) => p.role === 'bp.button' && p.brief === b.replace('GAL.', 'BP.')) }] : [];
+  });
+const blueprintRoute = (s: PageSection, b: string): string => `#${s.id}/blueprints-${b.replace('GAL.', '')}`;
+// C4 ruling 5 (grounder Sonnet-C4-G525): the chips end with B5's chevron in the amber ink (B5 :1094-1095, .chev :44, .hint .chev :333), the rail's path.
+const GalChev = (): ReactElement => <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[14px] flex-none fill-none stroke-current text-report-amber-ink" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={RAIL_CHEVRON_PATH} /></svg>;
+// C4 ruling 2: See blueprint is drawn only where its sheet exists (details as a sheet); an inline row (admin, pdf: plan section 11) draws the gallery without it.
+const Gallery = ({ s, image, now, cs, sheet }: { s: PageSection; image: ViewImage | undefined; now: number; cs: ConceptView[]; sheet: boolean }): ReactElement => {
+  const track = `${s.id}-gal`;
+  const first = one(s, 'gal.slide.first') as PagePart;
+  const last = [...slideBriefs(s)].reverse()[0];
+  const flags = (b: string) => ({ 'data-slide': b, 'data-first': b === first.brief ? 'true' : undefined, 'data-last': b === last ? 'true' : undefined, 'data-count': ofSlide(s, b, 'gal.count')?.text });
+  return (
+    <div data-gallery={s.id} className="absolute inset-0">
+      <div id={track} role="region" aria-roledescription="carousel" aria-label={one(s, 'gal.region')?.text} tabIndex={0} data-gal-track className={GAL_TRACK}>
+        <div {...flags(first.brief)} data-current="true" role="group" aria-roledescription="slide" aria-label={first.text} className={`${GAL_SLIDE} ${STAGE}`}>
+          <Frames im={image} now={now} />
+          <button type="button" data-toggle="gal-concepts" aria-controls={track} className={GAL_HINT}>{one(s, 'gal.concepts')?.text}<GalChev /></button>
+        </div>
+        {conceptSlides(s, cs).map(({ b, c, bp }) => (
+          <GallerySlide key={b} attrs={flags(b)} label={ofSlide(s, b, 'gal.slide')?.text ?? ''} className={`${GAL_SLIDE} bg-report-stage`} src={c.src} alt={c.alt} caption={ofSlide(s, b, 'gal.caption')?.text} captionClass={GAL_CAPTION}>
+            {bp && sheet ? <a href={blueprintRoute(s, b)} data-detail="open" aria-haspopup="dialog" data-part={bp.role} className={GAL_HINT}>{bp.text}<GalChev /></a> : null}
+          </GallerySlide>
+        ))}
+      </div>
+      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 shadow-report-card ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
+        <Frames im={image} now={now} tile />
+      </button>
+      <button type="button" data-toggle="gal-prev" aria-controls={track} aria-label={one(s, 'gal.prev')?.text} disabled className={`${GAL_NAV} left-3`}><NavIcon /></button>
+      <button type="button" data-toggle="gal-next" aria-controls={track} aria-label={one(s, 'gal.next')?.text} className={`${GAL_NAV} right-3`}><NavIcon flip /></button>
+      <p data-gal-count aria-live="polite" className={GAL_COUNT}>{ofSlide(s, first.brief, 'gal.count')?.text}</p>
+    </div>
+  );
+};
+// task-525 (RR-1079 item 2 "2, yees": the See details sheet with its own address, 430 px at every width; RR-0874 up to five, in position order): one Detail
+// dialog per concept that has a See blueprint part, its route #<option>/blueprints-<i>, holding that concept's blueprints contained, each with its alt words
+// under it. A blueprint that fails to load is removed; when the last one fails the sheet closes and its See blueprint comes off (BlueprintImg). C4 ruling 1
+// (grounder Sonnet-C4-G525, 2026-12-11): Back takes its words from the option's own bp.back part (the existing text btn.hide_details), on o4 and o8 too.
+const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title: string }): ReactElement => (
+  <>
+    {conceptSlides(s, cs).filter(({ bp, c }) => bp && c.blueprints.length).map(({ b, c }) => (
+      <Detail key={b} route={blueprintRoute(s, b)} optionId={s.id} title={title} back={one(s, 'bp.back')}>
+        <div data-blueprints={b} className="grid gap-4">
+          {c.blueprints.map((p) => <BlueprintImg key={p.asset_id} src={p.src} alt={p.alt} route={blueprintRoute(s, b)} />)}
+        </div>
+      </Detail>
+    ))}
+  </>
+);
+const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined; side?: SideView | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   const num = one(s, 'number');
@@ -369,15 +492,15 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
         </div>
         {/* task-485 (MF-130; RR-0989, B5:86-91, :261): the picture box, 204 px, radius 18, on the lit stage (its three stops), from 768 px 320 px, radius 16; the
             option's picture in its framing (Frames). With no picture for a width nothing is drawn in it there: no figure, no caption (MF-38, the ruled empty state). */}
-        <div data-picture className="relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)] md:h-[320px] md:rounded-[16px]">
-          <Frames im={image} now={now} />
+        <div data-picture className={`relative h-[204px] overflow-hidden rounded-[18px] ${STAGE} md:h-[320px] md:rounded-[16px]`}>
+          {galleryOf(s, concepts) ? <Gallery s={s} image={image} now={now} cs={concepts ?? []} sheet={sheet} /> : <Frames im={image} now={now} />}
           <T p={one(s, 'tag')} className="absolute bottom-3 left-4 z-[2] rounded-full bg-report-sky px-2 py-[2px] text-[12px]/[18px] font-semibold text-report-ink shadow-[0_0_0_1px_var(--color-report-line)]" />
         </div>
         <LotView s={s} />
         <Face s={s} view="above" />
-        <Face s={s} view="side" />
+        <Face s={s} view="side" side={side} now={now} />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
-        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
+        <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px] md:gap-x-3 md:gap-y-0">
           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
           <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
           <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
@@ -387,6 +510,7 @@ const Option = ({ s, open, image, now, sheet, heart }: { s: PageSection; open: b
           <>
             {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
             {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
+            {galleryOf(s, concepts) ? <Blueprints s={s} cs={concepts ?? []} title={id('t')} /> : null}
           </>
         ) : (
           <>
@@ -539,12 +663,16 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
+const Section = ({ s, open, images, now, sheet, footer, heart, concepts, sides }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts']; sides?: PageView['sides'] }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
+      // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
+      // task-525 C5 part 3 (dated 2026-12-11; ruling 6's related finding, B5:369 .rc-cover .bpr-cover): inside the cover card the size is the cover's clamp on the
+      // card's own width, the line 34 and 46 from 768 px (prior: text-[28px]/[34px] md:text-[40px]/[46px]).
+      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]" /></header>;
     case 'address':
-      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
+      // task-525 C5 part 3 (dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3): the cover card's gap spaces the address (prior: className="-mt-4").
+      return <div data-section="address"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary':
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
       // task-521 (MF-126): the box parts (list.heading, lot.*, close) are drawn by the Rail, not here.
@@ -559,10 +687,10 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
       );
     case 'option':
       // task-485 (MF-130): the images record is keyed by option id (the server resolves each option to its picture place before it signs).
-      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} />;
+      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} side={sides?.[s.id]} />;
     case 'lot_size':
       return (
-        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
+        <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card md:p-8">
           <T p={one(s, 'title')} as="h2" id="report-ls-t" className="m-0 text-[17px]/[24px] font-semibold" />
           <T p={one(s, 'body')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" />
           <button type="button" data-toggle="sheet" aria-haspopup="dialog" aria-controls="report-sheet" className="min-h-12 rounded-xl border-0 bg-report-amber text-[16px]/[24px] font-bold text-report-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber">
@@ -603,7 +731,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
       return (
         <section data-section="lot_facts" id={s.id} aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
-          <div className="rounded-[14px] bg-report-card px-6 py-1">
+          <div className="rounded-[14px] bg-report-card px-6 py-1 shadow-report-card">
             {ls.map((l) => (
               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
                 <T p={l} className="text-report-muted" />
@@ -622,7 +750,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
       );
     case 'sheet':
       return (
-        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink backdrop:bg-report-scrim">
+        <dialog data-section="sheet" id="report-sheet" aria-labelledby="report-sheet-t" className="mx-auto mb-0 mt-auto max-h-[100dvh] overflow-y-auto w-full max-w-[430px] rounded-t-[20px] border border-b-0 border-report-outer-border bg-report-inner p-0 text-report-ink shadow-report-deep backdrop:bg-report-scrim">
           <form method="dialog" className="m-0 grid gap-3 px-4 pb-6 pt-3">
             <div aria-hidden="true" className="h-1 w-10 justify-self-center rounded-sm bg-report-button-border" />
             <T p={one(s, 'title')} as="h2" id="report-sheet-t" className="mb-0 mt-1 text-[18px]/[24px] font-bold" />
@@ -664,6 +792,10 @@ const Section = ({ s, open, images, now, sheet, footer, heart }: { s: PageSectio
   }
 };
 
+// task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3, Sonnet-Cover-G525 ruling A; B5:366, :388 .rc-cover): the title, address and summary
+// sections sit in one cover card, a plain wrapper with no data-section (the landing hides it in its reveal state, landing-sample.css).
+const COVER_KINDS: ReadonlySet<string> = new Set(['title', 'address', 'summary']);
+
 export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
   const open = view.layout.details === 'expanded';
@@ -676,11 +808,15 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   // the 320 px box, 64 px apart (prior: 814 px, a 430 px column).
   const wide = rail ? ' min-[68.75rem]:max-w-[1120px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_320px] min-[68.75rem]:gap-x-16' : '';
   const now = Date.now(); // task-485: the one clock read, for the expiry compare of the picture links
+  const cover = view.sections.filter((s) => COVER_KINDS.has(s.kind)); // task-525 C5 part 3: drawn together at the first cover section's place
+  const section = (s: PageSection): ReactElement => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} sides={view.sides} />;
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>
-        <div data-report-column className="grid min-w-0 gap-6">
-          {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} />)}
+        {/* task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px; prior gap-6 at every width). */}
+        <div data-report-column className="grid min-w-0 gap-6 md:gap-12">
+          {view.sections.map((s) => (!COVER_KINDS.has(s.kind) ? section(s)
+            : s.id === cover[0]?.id ? <div key="report-cover" data-report-cover className="grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8">{cover.map(section)}</div> : null))}
         </div>
         {rail ? <Rail s={rail} lotId={view.sections.find((s) => s.kind === 'lot_facts')?.id} images={view.images} now={now} /> : null}
       </div>

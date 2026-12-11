@@ -194,9 +194,18 @@
   animation: report-check-skip-in 200ms ease-out backwards, report-check-skip-out 200ms ease-in forwards;
   animation-delay: var(--skip, 0ms), var(--ready, 0ms);
 }
+/* task-525 (MF-135; RR-1070 draft v4 candidate 5 B5:315-320 and :337 as a Reading of what it draws): the concept gallery. A slide grows to full size as it
+   enters the track (scroll-driven, clip-path so the snap position does not move; browsers without view timelines show the plain row), and the inset of
+   the main picture fades in off slide 1. Both end under reduced motion (the block below). No colour of its own. */
+@supports (animation-timeline: view()) {
+  .report-gal-slide { animation: report-gal-stack linear both; animation-timeline: view(inline); animation-range: entry 0% entry 100%; }
+  @keyframes report-gal-stack { from { clip-path: inset(7% 0 7% 0 round 18px); opacity: .8; } to { clip-path: inset(0 round 18px); opacity: 1; } }
+}
+.report-gal-dock { animation: report-check-in 300ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .report-check-line, .report-check-fact, .report-check-ready, .report-check-view { animation: none; }
   .report-check-verb, .report-check-skip { display: none; }
+  .report-gal-slide, .report-gal-dock { animation: none; }
 }
 @media print {
   .report-check-line, .report-check-fact, .report-check-ready, .report-check-view { animation: none; }

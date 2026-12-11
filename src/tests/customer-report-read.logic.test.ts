@@ -182,12 +182,17 @@ const EXPECTED_CURRENT = {
     // the face Footprint takes the dot form (100 m2 = 1,076 sq ft); 8 m = 26.2 ft (the width row added above).
     'o2.above.footprint': '1,076 sq ft · 100 m²', 'o2.above.depth': '55.8 ft (17.00 m)', 'o2.above.width': '26.2 ft (8.00 m)', 'o2.above.front': '19.7 ft (6.00 m)',
     'o2.above.rear': '24.6 ft (7.50 m)', 'o2.side.storeys': '2', 'o2.side.wall_storeys': '2', 'o2.side.height': '24.6 ft (7.50 m)', 'o2.side.walls': '23.0 ft (7.00 m)',
+    // task-525 (MF-135 C7, the label commit, dated 2026-12-11; grounder Sonnet-LabelCommit-G525 ruling 1): + the From the side label keys (view.label.* parts under VIEW-S,
+    // the side row field under its own key, FE-18), equal to the side rows above; prior pin: the set without these keys.
+    'o2.view.storeys': '2', 'o2.view.height': '24.6 ft (7.50 m)', 'o2.view.wall': '23.0 ft (7.00 m)',
     // task-503 (MF-113; RR-0777 b), dated 2026-12-06, prior pin: the set above without these keys (Option 1 sent only its front setback). Option 1 reads the
     // pitched fitted rows; Width and Front the base rows: 90 m2 = 969 sq ft, 6.5 m = 21.3 ft, 9 m = 29.5 ft, 15 m = 49.2 ft, 3.5 m = 11.5 ft, 8 m = 26.2 ft, 6 m = 19.7 ft.
     'o1.row.storeys': '2', 'o1.row.wall_storeys': '1', 'o1.row.height': '21.3 ft (6.50 m)', 'o1.row.footprint': '969 sq ft (90 m²)',
     'o1.row.rear': '29.5 ft (9.00 m)', 'o1.row.depth': '49.2 ft (15.00 m)', 'o1.row.main_wall': '11.5 ft (3.50 m)',
     'o1.above.footprint': '969 sq ft · 90 m²', 'o1.above.depth': '49.2 ft (15.00 m)', 'o1.above.width': '26.2 ft (8.00 m)', 'o1.above.front': '19.7 ft (6.00 m)',
     'o1.above.rear': '29.5 ft (9.00 m)', 'o1.side.storeys': '2', 'o1.side.wall_storeys': '1', 'o1.side.height': '21.3 ft (6.50 m)', 'o1.side.walls': '11.5 ft (3.50 m)',
+    // task-525 (MF-135 C7, the label commit, dated 2026-12-11; ruling as above): + the o1 label keys, equal to the o1 side rows; prior pin: the set without these keys.
+    'o1.view.storeys': '2', 'o1.view.height': '21.3 ft (6.50 m)', 'o1.view.wall': '11.5 ft (3.50 m)',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
     'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
     // task-489: the seven lot fields from the planted row; 1234 in plain digits (rule text), never 1,234

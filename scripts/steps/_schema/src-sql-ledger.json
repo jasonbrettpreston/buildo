@@ -3167,18 +3167,21 @@
     },
     "src/lib/report-projection/pictures.ts": {
       "class": "static",
-      "statements": 1,
+      "statements": 3,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
-        "42aa5aab94523f2a"
+        "4e2050b9872f55d2",
+        "b5a1b0d462a3ba3c",
+        "f4b88f15793eacb8"
       ],
       "reads": {
         "media_assets": [
           "alt",
           "asset_id",
+          "concept_asset_id",
           "kind",
           "path",
           "position",

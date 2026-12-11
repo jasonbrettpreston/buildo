@@ -1,0 +1,552 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:128887b3f611a8b5719da6c88e9a920fe0930269b66aebb1a3cabf9b5f203d9c part 1 of 1 chunk 5 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/reportPage.ts","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/schemas.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/media-contract.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index 916efcb9308659a19bb8b4753baa71d433ec6eb3..fe335bda56dd5cd0f948c08eeadd49400fd18ec1 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -42,8 +42,8 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
+ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
+ import { markXmlOf, readyParts } from '@/lib/buildFrame';
+ import { openMaxbldPage } from '@/lib/maxbldHelp';
+-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+-import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
++import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
++import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+ const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
+@@ -62,8 +62,44 @@ export const REPORT_UI = {
+     else chip[option] = category;
+     return { ...u, chip };
+   },
+-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
+-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
++  /** task-525 (MF-135; Spec 99 6.3 form): show a gallery slide (its id) and, with blueprint, open its blueprint sheet; the same ui object when nothing changes. */
++  selectSlide: (u: ReportUi, option: string, slide: string, blueprint = false): ReportUi =>
++    (u.slide?.[option] === slide && (u.blueprint?.[option] === true) === blueprint ? u : { ...u, slide: { ...u.slide, [option]: slide }, blueprint: blueprint ? { ...u.blueprint, [option]: true } : {} }),
++  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. task-525: and the blueprint sheet;
++   *  the slide shown is kept. */
++  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {}, blueprint: {} }),
++};
++
++/** task-525 (MF-135; RR-0923 (b) item 1, RR-1080 item 1): every report picture's Image source is { uri, cacheKey } with the cache key its asset id, so the
++ *  phone keeps one copy on the device (expo-image's own disk cache) and a re-signed link reuses it. Built here as data the binding refers to (source). */
++const sourceOf = (p: { src: string; asset_id: string }): { uri: string; cacheKey: string } => ({ uri: p.src, cacheKey: p.asset_id });
++const withSources = <T extends { src: string; asset_id: string }>(r: Record<string, T>): Record<string, T & { source: { uri: string; cacheKey: string } }> =>
++  Object.fromEntries(Object.entries(r).map(([k, p]) => [k, { ...p, source: sourceOf(p) }]));
++const conceptSources = (c: PageView['concepts']): Record<string, unknown> =>
++  Object.fromEntries(Object.entries(c ?? {}).map(([o, cs]) => [o, cs.map((x) => ({ ...x, source: sourceOf(x), blueprints: x.blueprints.map((b) => ({ ...b, source: sourceOf(b) })) }))]));
++/** task-525 (MF-135 C7, the label commit; grounder Sonnet-PhoneLabel-G525 step 3): each side label with its style object built whole from the server's strings
++ *  (absolute, left and top as sent), the derived value the binding refers to (a nested ref inside an object is not resolved). Object building only, no maths. */
++const labelStyles = (l: PageSide['labels']): Record<string, unknown> | undefined =>
++  l === undefined ? undefined : Object.fromEntries(Object.entries(l).map(([k, x]) => [k, { ...x, style: { position: 'absolute', left: x?.across, top: x?.down } }]));
++/** task-525: the concepts with the slides and blueprints that failed on this screen marked failed (the binding leaves them out). A concept slide is found by
++ *  its id as the binding finds it: the option's GAL.i briefs that carry a slide part, paired with the concepts in order (no renumbering). */
++const markFailed = (v: PageView, failed: ReadonlySet<string>): PageView['concepts'] =>
++  Object.fromEntries(Object.entries(v.concepts ?? {}).map(([o, cs]) => {
++    const s = v.sections.find((x) => x.id === o);
++    const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
++    return [o, cs.map((c, k) => {
++      const b = briefs[k];
++      if (b === undefined) return c;
++      return { ...c, failed: c.failed === true || failed.has(`${o}/${b}`), blueprints: c.blueprints.map((p) => (failed.has(`${o}/${b}/${p.asset_id}`) ? { ...p, failed: true } : p)) };
++    })];
++  }));
++
++/** C4 ruling 2 (grounder Sonnet-C4-G525, 2026-12-11): every blueprint of the concept at this slide has failed on this screen (found as markFailed finds it). */
++const blueprintsGone = (v: PageView, failed: ReadonlySet<string>, o: string, slide: string): boolean => {
++  const s = v.sections.find((x) => x.id === o);
++  const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
++  const c = v.concepts?.[o]?.[briefs.indexOf(slide)];
++  return c !== undefined && c.blueprints.every((p) => failed.has(`${o}/${slide}/${p.asset_id}`));
+ };
+ 
+ /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
+@@ -96,8 +132,21 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
+   // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
+   const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
+-  const shown = React.useMemo(() => (view === null || view.images === undefined || broken.size === 0 ? view
+-    : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) }), [view, broken]);
++  // task-525 (MF-135; launch note 2 WATCH): a failed gallery picture is kept apart from the main pictures, by option and slide id (and blueprint asset id), so it
++  // never drops the option's main picture; the binding leaves that slide (or blueprint) out.
++  const [brokenSlides, setBrokenSlides] = React.useState<ReadonlySet<string>>(() => new Set());
++  const shown = React.useMemo(() => {
++    const v = view === null || view.images === undefined || broken.size === 0 ? view
++      : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) };
++    const w = v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
++    // task-525 (MF-135; plan C7): a From the side picture that failed here (picture_failed with the slide id VIEW-S) is left out; the main picture stays.
++    return w === null || w.sides === undefined || brokenSlides.size === 0 ? w : { ...w, sides: Object.fromEntries(Object.entries(w.sides).filter(([o]) => !brokenSlides.has(`${o}/VIEW-S`))) };
++  }, [view, broken, brokenSlides]);
++  // C4 ruling 2 (plan C4 (b): a failed last blueprint closes the sheet as closeDetail does): the blueprint state is cleared too, so the first Back is not held.
++  React.useEffect(() => {
++    if (view === null || brokenSlides.size === 0) return;
++    setUi((u) => (Object.entries(u.blueprint ?? {}).some(([o, on]) => on && u.slide?.[o] !== undefined && blueprintsGone(view, brokenSlides, o, u.slide[o] as string)) ? REPORT_UI.closeDetail(u) : u));
++  }, [view, brokenSlides]);
+   const Box = COMPONENTS['View'];
+   const Renderer = COMPONENTS['SurfaceRenderer'];
+   const Sheet = COMPONENTS['BottomSheet'];
+@@ -126,9 +175,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     save_lot: () => track?.onTrack(), // task-269: Track this lot
+     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
+     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
+-    picture_failed: (option) => setBroken((s) => (s.has(option) ? s : new Set([...s, option]))), // task-485: a failed picture is dropped
++    picture_failed: (option, slide, blueprint) => {
++      if (slide === undefined) { setBroken((s) => (s.has(option) ? s : new Set([...s, option]))); return; } // task-485: a failed picture is dropped
++      const k = blueprint === undefined ? `${option}/${slide}` : `${option}/${slide}/${blueprint}`; // task-525: a failed slide or blueprint is left out
++      setBrokenSlides((s) => (s.has(k) ? s : new Set([...s, k])));
++    },
++    select_slide: (option, slide, blueprint) => setUi((u) => REPORT_UI.selectSlide(u, option, slide, blueprint)),
+   };
+-  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
++  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
+   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
+   React.useEffect(() => {
+     if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
+@@ -163,7 +217,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+       </Box>
+     );
+   }
+-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: shown?.images ?? {} }, page: shown ?? undefined };
++  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
+   return (
+     <Box className={L.host} testID="report-host">
+       {top}
+@@ -192,7 +246,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+           enablePanDownToClose
+           onClose={actions.close_sheet}
+           backdropComponent={backdrop}
+-          backgroundStyle={{ backgroundColor: H.inner }}
++          // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225): the Add lot size sheet only, radius 24 on top and the deep shadow.
++          backgroundStyle={{ backgroundColor: H.inner, borderTopLeftRadius: SHEET.radius, borderTopRightRadius: SHEET.radius }}
++          style={SHEET.shadow}
+           handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
+         >
+           <SheetBody>
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index 481b0808ac233f204f425f5a77a527b4adc1737f..e8e2cff4724c49c74e6b070648f29b575c6f04a6 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -87,8 +87,12 @@ export type ReportActions = {
+   /** MF-48 Stage B: the error state's Retry (refetch) and the screen's Back (the same action names and cases as SEARCH and LIST). */
+   retry: () => void;
+   back: () => void;
+-  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). */
+-  picture_failed: (option: string) => void;
++  /** task-485 (MF-130; fe.54): a picture of this option failed to load; the host drops it (the Image, its caption and its tiles). task-525 (MF-135): with a
++   *  slide id, the failed picture is that gallery slide's (the host drops the slide, never the option's main picture); with a blueprint asset id too, that
++   *  blueprint of the slide's sheet. */
++  picture_failed: (option: string, slide?: string, blueprint?: string) => void;
++  /** task-525 (MF-135; FE-45 device state): show this gallery slide of the option (its id, the brief GAL.i); with blueprint, also open its blueprint sheet. */
++  select_slide: (option: string, slide: string, blueprint: boolean) => void;
+ };
+ export type SurfaceTree = { component: string; props: Json; children: unknown[] };
+ /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
+@@ -202,7 +206,9 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+     case 'close_options':
+       return () => act.close_options();
+     case 'picture_failed':
+-      return () => act.picture_failed(String(a.option));
++      return () => act.picture_failed(String(a.option), a.slide === undefined ? undefined : String(a.slide), a.blueprint === undefined ? undefined : String(a.blueprint));
++    case 'select_slide':
++      return () => act.select_slide(String(a.option), String(a.slide), a.blueprint === true);
+     default: {
+       const unhandled: never = name;
+       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index cf3e5f0bd30c5a47e0887a19c0cb3b887ba49b41..23665237de07ee6f489c68c32954fea600d5d551 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -52,6 +52,14 @@ export const REPORT_GLANCE = { titleLines: 2 } as const;
+ /** task-532 (MF-131; B5 :1810-1835 See details as a full-height page): the detail sheet's one snap point (a prop, not a class). */
+ export const REPORT_DETAIL = { snap: ['100%'] } as const;
+ 
++/** task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225 .sheet radius 24 24 0 0 and --sh-3): the Add lot size sheet's
++ *  top radius and its deep shadow as React Native style values (gorhom styles it through props, not classes). One layer, the main layer of --sh-3, the
++ *  twin of tailwind report-deep (0 24px 64px -12px rgba(70,50,20,0.22)); React Native has no spread, so the -12 px is not carried. */
++export const REPORT_SHEET = {
++  radius: 24,
++  shadow: { shadowColor: 'rgb(70,50,20)', shadowOffset: { width: 0, height: 24 }, shadowOpacity: 0.22, shadowRadius: 32, elevation: 24 },
++} as const;
++
+ export const REPORT_PAGE_LAYOUT = {
+   host: 'flex-1 bg-report-page',
+   scroll: 'flex-1 bg-report-page',
+@@ -116,9 +124,9 @@ export const REPORT_PAGE_LAYOUT = {
+   title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
+   address: 'text-[17px] leading-[24px] font-medium text-report-muted',
+   // task-532 (MF-131; B5 :366-370, :694, :1088; RR-1009, RR-1010): the cover card at the head of the column (the white card, radius 24, padding 24/14/16,
+-  // gap 8; no card shadow: report-colours.logic keeps the card shadow key to the option card and the lot-size box), the two-tone wordmark (BLD in the wordmark
++  // gap 8; task-525 C5 (MF-135, dated 2026-12-11; B5 :366, plan section 2 shadows): the card shadow, which report-colours.logic counts), the two-tone wordmark (BLD in the wordmark
+   // amber), the title row (the 54 px house mark beside the title, B5 :653-654), the TM nested in the title.
+-  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px]',
++  cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px] shadow-report-card',
+   coverWordmark: 'text-[24px] leading-[28px] font-bold text-report-ink',
+   coverWordmarkTail: 'text-report-wordmark',
+   coverHead: 'flex-row items-start gap-[10px]',
+@@ -145,6 +153,21 @@ export const REPORT_PAGE_LAYOUT = {
+   // lot view (MF-83 group 2, FE-42)
+   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
+   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
++  // task-525 (MF-135; plan C7; B5:1106 the side picture box aspect-ratio 400/206): the From the side picture, contained, full width of the face.
++  // task-525 C7 label commit (grounder Sonnet-PhoneLabel-G525; B5:1106, .lbl9 :507-509, .k9 :529-531): the picture moves into a relative box of its aspect,
++  // over which the leader-line layer and the labels sit; the anchors are zero-size Views (left middle, centre, right middle); the pills in existing tokens.
++  sideBox: 'relative w-full aspect-[400/206] overflow-hidden rounded-[10px]',
++  sidePicture: 'absolute inset-0 w-full h-full',
++  sideLayer: 'absolute inset-0',
++  sideAnchorLeft: 'w-0 h-0 items-start justify-center',
++  sideAnchorCentre: 'w-0 h-0 items-center justify-center',
++  sideAnchorRight: 'w-0 h-0 items-end justify-center',
++  sidePill: 'flex-row items-center gap-[5px] rounded-full border border-report-line bg-report-card px-[9px] py-[2px]',
++  sideWord: 'text-[13px] leading-[18px] font-medium text-report-muted',
++  sideValue: 'text-[13px] leading-[18px] font-bold text-report-ink',
++  sideKeyPill: 'flex-row items-center gap-[5px] rounded-full border border-report-line bg-report-card px-[12px] py-[4px]',
++  sideKeyNum: 'text-[17px] leading-[20px] font-bold text-report-amber-ink',
++  sideKeyWord: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   lotViewNote: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   lotViewCaption: 'text-[12px] leading-[16px] font-normal text-report-soft',
+   // option card
+@@ -168,6 +191,22 @@ export const REPORT_PAGE_LAYOUT = {
+   picture: 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage',
+   pictureImage: 'absolute bottom-[18px] left-[4px] right-[4px] top-[6px]',
+   badge28: 'h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft',
++  // task-525 (MF-135; RR-1011 item 2; B5 :321-337, :464-466, :1092-1101 as a Reading): the concept gallery in the picture box, one slide at a time (D4: no
++  // swipe). The concept picture contained in the box; Previous and Next 44 round at top 62 % (B5:466); the 68 inset (radius 14) at the top left 12/12; the
++  // counter top right (40 + 12 from the edge); See concepts and See blueprint a 44 high Button at the bottom left (B5:331), the caption chip above it.
++  galImage: 'absolute bottom-[0px] left-[0px] right-[0px] top-[0px]',
++  galNav: 'absolute top-[62%] -mt-[22px] h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-report-card shadow-report-card',
++  galPrev: 'left-[12px]',
++  galNext: 'right-[12px]',
++  galDock: 'absolute left-[12px] top-[12px] h-[68px] w-[68px] min-h-[44px] min-w-[44px] overflow-hidden rounded-[14px] bg-report-stage p-[0px] shadow-report-card',
++  galCount: 'absolute right-[52px] top-[12px] overflow-hidden rounded-full bg-report-card px-[9px] py-[3px] text-[12px] leading-[16px] font-semibold text-report-soft',
++  galHint: 'absolute bottom-[8px] left-[12px] min-h-[44px] min-w-[44px] items-center justify-center flex-row gap-[2px] rounded-full bg-report-card px-[12px] h-auto shadow-report-small',
++  galHintText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  galCaption: 'absolute bottom-[56px] left-[12px] overflow-hidden rounded-full bg-report-card px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-report-soft',
++  // the blueprint sheet (RR-1079 item 2: the existing detail sheet): each blueprint contained, as wide as the sheet, its alt words under it
++  blueprintList: 'gap-[16px]',
++  blueprintImage: 'h-[240px] w-full',
++  blueprintAlt: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   badgeNumber: 'text-[14px] leading-[18px] font-bold text-report-amber-ink',
+   // the glance tile's picture fills the tile (BUILD_STAGE_LAYOUT.cellThumb, by reference in the binding); the options sheet row's 72 x 52 tile at its left
+   // (B5 :294-295), the row's texts beside it.
+@@ -257,7 +296,10 @@ export const REPORT_PAGE_LAYOUT = {
+   cardValue: 'text-[13px] leading-[18px] font-normal text-report-ink tabular-nums',
+   cardArrow: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   // lot-size box, ad, lists, legal, footer
+-  box: 'gap-[10px] rounded-[14px] bg-report-card px-[24px] py-[16px] shadow-report-card',
++  // task-525 C5 (MF-135, dated 2026-12-11; B5 :194, :213, plan C5 (a)): the lot-size box radius 24 (its padding waits on a ruling) and the About this lot
++  // box radius 20, padding 4/16, the card shadow.
++  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 1; B5:194 .lotsize padding var(--s5) 24 on every side; prior py-[16px]).
++  box: 'gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[24px] shadow-report-card',
+   boxTitle: 'text-[17px] leading-[24px] font-semibold text-report-ink',
+   boxBody: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   boxButton: 'min-h-[44px] rounded-[12px] border-0 bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
+@@ -268,7 +310,7 @@ export const REPORT_PAGE_LAYOUT = {
+   h2: 'mb-[10px] text-[20px] leading-[26px] font-bold text-report-ink',
+   list: 'gap-[8px]',
+   listItem: 'text-[16px] leading-[24px] font-normal text-report-muted',
+-  facts: 'rounded-[14px] bg-report-card px-[24px] py-[4px]',
++  facts: 'rounded-[20px] bg-report-card px-[16px] py-[4px] shadow-report-card',
+   factRow: 'flex-row justify-between gap-[12px] border-t border-report-line py-[12px]',
+   factLabel: 'flex-1 text-[16px] leading-[24px] font-normal text-report-muted',
+   factRowFirst: 'flex-row justify-between gap-[12px] py-[12px]',
+diff --git a/mobile/src/hooks/useParcelLookup.ts b/mobile/src/hooks/useParcelLookup.ts
+index 305f0a7c68869027c500e8e5e0b8b0a26d7d3c6d..3706f85ae857beba69d2b1e7d9d5241d90899e1e 100644
+--- a/mobile/src/hooks/useParcelLookup.ts
++++ b/mobile/src/hooks/useParcelLookup.ts
+@@ -364,16 +364,34 @@ export function useParcelEntitlement() {
+ 
+ /** task-485 (MF-130; plan section 3 "Expiry"): the page without the pictures whose signed link has expired at nowMs (the host then draws the empty box until
+  *  the silent refetch re-signs them). A page with no images, or none expired, is returned as is (the same object). No maths: a compare of two instants. */
+-export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number): P | null | undefined {
+-  const images = (page as { images?: Record<string, { expires_at?: string }> } | null | undefined)?.images;
++export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number, key: 'images' | 'sides' = 'images'): P | null | undefined {
++  const images = (page as Record<string, Record<string, { expires_at?: string }> | undefined> | null | undefined)?.[key];
+   if (!page || !images) return page;
+   const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);
+-  return live.length === Object.keys(images).length ? page : { ...page, images: Object.fromEntries(live) };
++  return live.length === Object.keys(images).length ? page : { ...page, [key]: Object.fromEntries(live) };
++}
++
++/** task-525 (MF-135; plan C4 (d); grounder Sonnet-C2-G525 item 1): the page without the gallery of any option one of whose concept links has expired at nowMs:
++ *  that option's WHOLE concepts entry is dropped, so the binding draws no gallery for it and the server's counts never describe slides that are gone (the
++ *  built page carries no gallery flag for the phone to clear: the binding draws a gallery only when the entry is there). Where only a blueprint link has
++ *  expired, that concept's blueprints are dropped, so its See blueprint goes. The same object when nothing expired. No maths: a compare of two instants. */
++export function dropExpiredConcepts<P extends object>(page: P | null | undefined, nowMs: number): P | null | undefined {
++  type B = { expires_at: string };
++  const concepts = (page as { concepts?: Record<string, Array<B & { blueprints: B[] }>> } | null | undefined)?.concepts;
++  if (!page || !concepts) return page;
++  const live = (x: B): boolean => Date.parse(x.expires_at) > nowMs;
++  let changed = false;
++  const kept = Object.entries(concepts).flatMap(([o, cs]) => {
++    if (!cs.every(live)) { changed = true; return []; }
++    return [[o, cs.map((c) => { if (c.blueprints.every(live)) return c; changed = true; return { ...c, blueprints: [] }; })] as const];
++  });
++  return changed ? { ...page, concepts: Object.fromEntries(kept) } : page;
+ }
+ 
+ /** task-485 (MF-130): the lookup result with its page's expired pictures dropped (dropExpiredImages); the same object when none expired. Defined last so
+- *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. */
++ *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. task-525: and its expired concepts (dropExpiredConcepts). */
+ function liveDataOf(d: ConsumerParcelLookupResult | undefined, nowMs: number): ConsumerParcelLookupResult | undefined {
+-  const page = dropExpiredImages(d?.page, nowMs);
++  // task-525 (MF-135; plan C7): and its expired From the side pictures (dropExpiredImages over the sides key, the same compare).
++  const page = dropExpiredImages(dropExpiredConcepts(dropExpiredImages(d?.page, nowMs), nowMs), nowMs, 'sides');
+   return d === undefined || page === d.page ? d : { ...d, page };
+ }
+diff --git a/mobile/src/lib/schemas.ts b/mobile/src/lib/schemas.ts
+index 2dccdc7ecc76b14ae3981558ac122f597b8d281b..1a16c30e0abae732f73eb06745b69b1e7124afce 100644
+--- a/mobile/src/lib/schemas.ts
++++ b/mobile/src/lib/schemas.ts
+@@ -413,6 +413,25 @@ const ReportImagesSchema = z.record(z.string(), z.unknown()).transform((r) => Ob
+   const p = ReportImageSchema.safeParse(v);
+   return p.success ? [[k, p.data] as const] : [];
+ })) as Record<string, ReportImage>);
++// task-525 (MF-135; plan C4 (d)): one option's signed concepts and their blueprints (at most five each, RR-0874). The record parses LENIENTLY: a bad concept
++// or blueprint entry is dropped, an option left with none is dropped, and the lookup is kept (the binding then draws no gallery for it: fe.41).
++const ReportBlueprintSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() });
++const ReportConceptSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string(), blueprints: z.array(z.unknown()) }).transform((c) => ({
++  ...c, blueprints: c.blueprints.flatMap((b) => { const p = ReportBlueprintSchema.safeParse(b); return p.success ? [p.data] : []; }),
++}));
++export type ReportConcept = z.infer<typeof ReportConceptSchema>;
++const ReportConceptsSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
++  const list = Array.isArray(v) ? v.flatMap((c) => { const p = ReportConceptSchema.safeParse(c); return p.success ? [p.data] : []; }) : [];
++  return list.length === 0 ? [] : [[k, list] as const];
++})) as Record<string, ReportConcept[]>);
++// task-525 (MF-135 C7, the label commit): a side picture is the images form plus its saved label places (strings only); the record parses LENIENTLY as the
++// images record does: an entry that is not a phone picture with valid labels is dropped and the lookup is kept.
++const ReportSideLabelSchema = z.object({ across: z.string(), down: z.string(), anchor: z.string(), from_across: z.string().optional(), from_down: z.string().optional(), to_across: z.string().optional(), to_down: z.string().optional() });
++const ReportSideSchema = ReportImageSchema.extend({ labels: z.object({ storeys: ReportSideLabelSchema.optional(), height: ReportSideLabelSchema.optional(), wall: ReportSideLabelSchema.optional() }).optional() });
++const ReportSidesSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
++  const p = ReportSideSchema.safeParse(v);
++  return p.success ? [[k, p.data] as const] : [];
++})) as Record<string, z.infer<typeof ReportSideSchema>>);
+ export const ReportPageViewSchema = z.object({
+   target: z.string(),
+   layout: z.object({ details: z.string(), details_view: z.string().optional() }), // MF-83 (FE-43)
+@@ -426,6 +445,8 @@ export const ReportPageViewSchema = z.object({
+     }),
+   ),
+   images: ReportImagesSchema.optional(), // task-485 (MF-130)
++  concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
++  sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
+ });
+ 
+ // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..414ccce682be1d802bb58920d0aec8733f016ac7
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-135-1.json
+@@ -0,0 +1,107 @@
++{
++ "$comment": "Pre-registration, task MF-135 (task-525, the concept gallery and See blueprint on the report page, split from task-485; lane mcreport525), prereg 1, round 274 (claimed in ~/Buildo-scratch/ids/round-274 by the orchestrator for this lane, 2026-12-11), committed in the MF-135 records commit before any surface path of task-525 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-135-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored concept and blueprint picture rows beside task-485 main pictures, signs them in the one batch, and draws the gallery, See blueprint, the From the side pictures, candidate 5 frames, wide-screen rules and shadows (PLAN-525-v2). Every CoA total is copied by script from prereg-MF-125-1.json (round 273, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only, as the plan section 4 C0 asks (all RULED at commit): FE-05, FE-41, FE-42, FE-43, FE-54. FE-45 (device state) reads OWED at this commit and is not named; the new register row FE-69 lands with its lock in C2 and is therefore not named here (the task-520 and task-485 form).",
++ "schema": "coa-round-prereg-v1",
++ "round": 274,
++ "task": "MF-135",
++ "rules": [
++  "FE-05",
++  "FE-41",
++  "FE-42",
++  "FE-43",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0920 part (d) (MD:4752, \"yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority\"): this card",
++  "RR-1011 item 2 (MD:5370) and RR-1012 item 2 (MD:5377, \"we should use a existing component for the carousel - this is not difficult\"): the gallery, its arrows and the inset",
++  "RR-0621 (MD:3187), RR-0632 (MD:3235), RR-0874 (MD:4613, \"May have more than one blueprint with a #D concept photo or none. Maximum five\"): See blueprint",
++  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\") and RR-1068 (MD:5712): draft v4 candidate 5 is the mock",
++  "RR-1018 (MD:5411, \"When you say not in this card you ned to find an existing card and add - but yes to all\"): the frames, the wide-screen rules, the shadows and the From the side pictures are this card",
++  "RR-1079 item 2 (MD:5782, \"2, yees\"): See blueprint opens the See details panel with its own address",
++  "RR-1080 item 1 (MD:5788, \"1. yes - you will have to tranform teh existing pictures is tha tokey\"): one WebP of about 2000 px per picture until the cloud move; the phone keeps a copy",
++  "RR-1081 item 3 (MD:5802, \"3. No TASK 525 - yes\"): Q5, the three labels are drawn over the side pictures at the saved positions",
++  "RR-1075 item 4 (MD:5751) and RR-1066 (MD:5700): order task-485, task-520, task-525, task-132"
++ ],
++ "plan_ref": "backlog task-525 Implementation Plan (PLAN-525-v2; plan review with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-525/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-525/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C1 red then C2 green: src/tests/surfaces/report-gallery.logic.test.ts (new lock of FE-69), src/tests/report-pictures.logic.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the concepts key, the gallery and blueprint parts)",
++  "C3 red then C4 green: src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportScreens.golden.test.ts (the web and phone gallery, the blueprint sheet, the cache key)",
++  "C5 red then green: src/tests/surfaces/report-colours.logic.test.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/surfaces/report-page.ui.test.tsx (frames, wide-screen rules, shadows)",
++  "C6 red then C7 green: src/tests/report-pictures.logic.test.ts, src/tests/media-contract.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx (the From the side pictures and their labels)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain one gallery state with the concepts key (and a side entry in C7) by hand, and the page goldens, props goldens, landing sample and the report surface goldens move as their writers rewrite them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 7830b04dfa783355905feae0c334c4d056df5adc..013925e8600f6d825365a387515125b3192bfef3 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3167,18 +3167,21 @@
+     },
+     "src/lib/report-projection/pictures.ts": {
+       "class": "static",
+-      "statements": 1,
++      "statements": 3,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+-        "42aa5aab94523f2a"
++        "4e2050b9872f55d2",
++        "b5a1b0d462a3ba3c",
++        "f4b88f15793eacb8"
+       ],
+       "reads": {
+         "media_assets": [
+           "alt",
+           "asset_id",
++          "concept_asset_id",
+           "kind",
+           "path",
+           "position",
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index b6ea68d76184301928c957f262f6114f2f0cef18..756d5586bb5a4cde269099ce3a8927ed81081795 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -22031,7 +22031,7 @@
+     "status": "exists",
+     "docs": {
+       "purpose": "Lets a paying subscriber search for a property by address, or pick a specific close match, and see the estimated construction costs and nearby neighbourhood build activity for that property.",
+-      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 102 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only; with semi=answered too since task-480 (RR-0532 W6 B), so the semi page plays the check lines of a lot not yet stored; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
++      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 115 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only; with semi=answered too since task-480 (RR-0532 W6 B), so the semi page plays the check lines of a lot not yet stored; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
+       "under_126": "Becomes a **CONTRACT descriptor** of archetype `QUERY`. It declares its `database.reads[]` with named columns, its response projection as an explicit whitelist, its auth class, its rate bucket and its staleness — and `outputs.writes` is forced to `\"none\"`. Its `consumers[]` becomes the edge list of the fan-out graph — the join nothing in this estate holds today."
+     },
+     "evidence": {
+@@ -22221,7 +22221,20 @@
+         "caption",
+         "src",
+         "expires_at",
+-        "desktop"
++        "desktop",
++        "concepts",
++        "blueprints",
++        "sides",
++        "labels",
++        "height",
++        "wall",
++        "across",
++        "down",
++        "anchor",
++        "from_across",
++        "from_down",
++        "to_across",
++        "to_down"
+       ],
+       "tables": [
+         {
+@@ -22698,7 +22711,7 @@
+         "severity": "FAIL",
+         "blocking": false,
+         "when": "post",
+-        "why": "The response is an explicit pick-by-name of 102 field(s) (the inputs.field_whitelist names, projected at src/app/api/parcels/lookup/route.ts:85-90, src/app/api/parcels/lookup/route.ts:101-106, src/app/api/parcels/lookup/types.ts:94-101, src/lib/parcels/consumer-lookup.ts:139-157), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): + whatWeChecked and the keys inside it (the fast read's checked view, CheckedViewSchema, src/app/api/parcels/lookup/types.ts), appended at the end of the list; 80 names before."
++        "why": "The response is an explicit pick-by-name of 115 field(s) (the inputs.field_whitelist names, projected at src/app/api/parcels/lookup/route.ts:85-90, src/app/api/parcels/lookup/route.ts:101-106, src/app/api/parcels/lookup/types.ts:94-101, src/lib/parcels/consumer-lookup.ts:139-157), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): + whatWeChecked and the keys inside it (the fast read's checked view, CheckedViewSchema, src/app/api/parcels/lookup/types.ts), appended at the end of the list; 80 names before. Dated 2026-12-11 (task-525, MF-135; plan C2 (h); prior text kept): + concepts (the signed concept gallery by option id, PageConceptSchema in src/app/api/parcels/lookup/types.ts) and blueprints (the blueprints of a concept), appended after desktop; the other names inside a concept (asset_id, alt, src, expires_at) were already listed; 102 names before. Dated 2026-12-11 (task-525, MF-135 C7; plan C7 (b); prior text kept): + sides (the signed From the side picture by option id, PageImageSchema in src/app/api/parcels/lookup/types.ts), appended after blueprints; the names inside a side picture were already listed; 104 names before. Dated 2026-12-11 (task-525, MF-135 C7, the label commit; prior text kept): + labels, height, wall, across, down, anchor, from_across, from_down, to_across, to_down (the saved label places of a side picture, PageSideSchema in src/app/api/parcels/lookup/types.ts), appended after sides; storeys was already listed; 105 names before."
+       },
+       {
+         "id": "contract_parcels_lookup__schema_declared",
+diff --git a/scripts/surfaces/_schema/media-contract.json b/scripts/surfaces/_schema/media-contract.json
+index b1022f976986f712cf552a6af7af0b0bbfb02509..864357452b2f00d62002bbca5723e0cd1901c727 100644
+--- a/scripts/surfaces/_schema/media-contract.json
++++ b/scripts/surfaces/_schema/media-contract.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-37 admin media library contract (Spec 126 section 6.5, Spec 114 section 6 dated notes 2026-11-09; plan ~/Buildo-scratch/mcfrontend/MF-37/plan.v3.md section 3.2). One private bucket; one object per media_assets row at path_template; limits name logic_variables keys (values live in the table); request_schema is the POST /api/admin/media body in MF-42's keyword subset (no format, no conditionals) and the route builds its validator from it with z.fromJSONSchema, then applies kinds[kind].requires and the strict data-URL decode with magic bytes. scenario_key enum = the picture place list, report-images.json picture_keys (T2 join lock, both ways; task-485, RR-0991). task-485 (MF-130; RR-0874): the kind blueprint (a blueprint names its concept and its place 1 to 5); roles name the rule keys the server builds the rule from (buildRule, src/lib/media/rule.ts; main: corner, storeys and frame; concept: corner, storeys and an optional lot-size band); naming any required rule key of a role means naming all of them; a raw rule is never accepted. Read by src/lib/media/contract.ts; locked by src/tests/media-contract.logic.test.ts.",
++  "$comment": "MF-37 admin media library contract (Spec 126 section 6.5, Spec 114 section 6 dated notes 2026-11-09; plan ~/Buildo-scratch/mcfrontend/MF-37/plan.v3.md section 3.2). One private bucket; one object per media_assets row at path_template; limits name logic_variables keys (values live in the table); request_schema is the POST /api/admin/media body in MF-42's keyword subset (no format, no conditionals) and the route builds its validator from it with z.fromJSONSchema, then applies kinds[kind].requires and the strict data-URL decode with magic bytes. scenario_key enum = the picture place list, report-images.json picture_keys (T2 join lock, both ways; task-485, RR-0991). task-485 (MF-130; RR-0874): the kind blueprint (a blueprint names its concept and its place 1 to 5); roles name the rule keys the server builds the rule from (buildRule, src/lib/media/rule.ts; main: corner, storeys and frame; concept: corner, storeys and an optional lot-size band); naming any required rule key of a role means naming all of them; a raw rule is never accepted. Read by src/lib/media/contract.ts; locked by src/tests/media-contract.logic.test.ts. Dated note 2026-12-11 (task-525, MF-135 C7; plan C7 (b), RR-1018, RR-1049, RR-1047 item 2; grounder Sonnet-C7-G525 rulings A and B; prior text kept): the scenario_key enum gains the eight From the side keys (report-images.json picture_keys with view side), still equal to the picture place list both ways.",
+   "bucket": {
+     "id": "surface-media",
+     "public": false
+@@ -95,7 +95,15 @@
+           "o7/renovation_basement_underpinned",
+           "o7/renovation_basement_finish",
+           "o8/detached_houseplex/pitched",
+-          "o8/detached_houseplex/flat_or_shallow_roof"
++          "o8/detached_houseplex/flat_or_shallow_roof",
++          "o1/detached_house/pitched/side",
++          "o2/detached_house/flat_or_shallow_roof/side",
++          "o3/detached_houseplex/pitched/side",
++          "o3/detached_houseplex/flat_or_shallow_roof/side",
++          "o4/house_with_secondary_suite/pitched/side",
++          "o4/house_with_secondary_suite/flat_or_shallow_roof/side",
++          "o5/detached_house_garden_suite/suite_2/side",
++          "o5/detached_house_garden_suite/suite_1/side"
+         ]
+       },
+       "corner": {
+

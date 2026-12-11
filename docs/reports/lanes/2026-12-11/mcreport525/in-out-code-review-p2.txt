@@ -1,0 +1,416 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:09e119cdf9fc2f6c81caf91d6617bdda71515911e12a17445b00da19c8594dc3 part 1 of 1 chunk 2 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/reports/red-evidence/MF-135/c5c-red.txt","docs/reports/red-evidence/MF-135/c7a-red.txt","docs/reports/red-evidence/MF-135/c7b-red.txt","docs/specs/00-architecture/00_system_map.md"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/reports/red-evidence/MF-135/c5c-red.txt b/docs/reports/red-evidence/MF-135/c5c-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0fc88b1c76f96bcbf3f35e15dcdb3d489c83f500
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c5c-red.txt
+@@ -0,0 +1,37 @@
++task-525 C5 part 3 red evidence (MF-135; plan section 8, the C1 method; grounder Sonnet-Cover-G525 rulings A to D; grounder Sonnet-C5-G525 rulings 3 and 6). Written 2026-12-11 by lane mcreport525.
++
++WEB (tools/c5c-red.mjs; ReportPage.tsx and landing-sample.css held at their HEAD text, the tests and card staged; a commit attempt):
++HEAD: 7313711e01e6c519ac929c46cc536271053a6ef3 (C5 part 2 is committed; the C5 part 3 work is in the working tree, uncommitted)
++6 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-real.tar (sha256 9e43b94da014859c55e6bd9257511085cd5be057b2a9571ddd6a8035b1c4e970)
++Held at their HEAD text during the attempt (2): src/components/report/ReportPage.tsx, src/components/surfaces/web/landing-sample.css; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |  6 +++--
++ src/tests/surfaces/report-colours.logic.test.ts    |  5 +++-
++ src/tests/surfaces/report-page.ui.test.tsx         | 31 +++++++++++++++++++---
++ .../surfaces/surface-conformance.logic.test.ts     |  5 +++-
++ 4 files changed, 40 insertions(+), 7 deletions(-)
++
++Attempt started 2026-12-11T08:19:53.336Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++
++Failing cases (7, all assertion failures; the hook's related run, /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-red.out):
++   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name 2ms
++   × C-12 the web report renderer files have a census owner and are judged by C-2b and C-8 (Spec 126 section 11b.1: kept as a component, not converted) > the real tree: C-2b and C-8 judge the three files; display text is 0 and the structural counts equal the pin 17ms
++   × C-12 the web report renderer files have a census owner and are judged by C-2b and C-8 (Spec 126 section 11b.1: kept as a component, not converted) > RED (in memory): planted display text, a new intrinsic element, a fixed finding and a missing file each fail; the real texts are the control 13ms
++   × task-521 the This lot box (wide web) > 375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today's (with the 688 px column from 768 px); the box is hidden there and the column is unchanged 29ms
++   × task-521 the This lot box (wide web) > the cover card: one wrapper around title, address and summary, with candidate 5 .rc-cover classes; the address has no negative margin 18ms
++   × task-521 the This lot box (wide web) > the landing sample hides the cover card in its reveal state (one added rule, the section rule kept) 1ms
++   × task-525 C5 the 768 px rules on the web (MF-135) > intro title the cover clamp 28 to 48 (line 34, 46 from 768 px), address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px 20ms
++
++Assertion lines:
+++   "C-12 src/components/report/ReportPage.tsx: C-8 structural findings 281, pinned 282 (fewer: lower the pin)",
++AssertionError: expected '.landing-frame .lsa-hint { display:fl…' to be '.landing-frame.lsa-rv .landing-sample…' // Object.is equality
++AssertionError: expected [ Array(1) ] to deeply equal []
++AssertionError: expected 17 to be 14 // Object.is equality
++AssertionError: expected 6 to be 7 // Object.is equality
++AssertionError: text-[length:clamp(28px,7.6cqi,48px)]: expected [ 'm-0', 'text-[28px]/[34px]', …(4) ] to include 'text-[length:clamp(28px,7.6cqi,48px)]'
++
++ Test Files  3 failed (3)
++      Tests  7 failed | 188 passed (195)
++One case fails by a TypeError, not an assertion: the cover card test reads hasAttribute on the cover wrapper, which the held renderer does not draw (querySelector returns null, "Cannot read properties of null (reading 'hasAttribute')"); the missing element is the condition under test. The other six are assertion failures. The two C-12 cases fail at the held count 281 against the new pin 282 (the green run confirms 282).
+diff --git a/docs/reports/red-evidence/MF-135/c7a-red.txt b/docs/reports/red-evidence/MF-135/c7a-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b5962f78b59c1fa6879897a46bc9f5892e5ae3d
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c7a-red.txt
+@@ -0,0 +1,140 @@
++task-525 C6 red for the C7 picture commit (plan section 8 C6; the C1 method's six conditions). Written 2026-12-11T08:56:02Z.
++
++== web (tools/c7a-red.mjs) ==
++HEAD: 6ae9bf0a4b5d9b012ee77a51b6b531b3a44addc6 (C5 part 3 is committed; the C7 picture work is in the working tree, uncommitted)
++68 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-real.tar (sha256 f6f25c2afabeb9d13af5e4e7eaf9cdd9efa33691417355d16b6fecab1cf0db3e)
++Held at their HEAD text during the attempt (22): docs/reference/maxbld-report-v2-schema.md, docs/reports/generated/127-surface-registry.md, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/useParcelLookup.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/schemas.ts, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/report-page-capture.ts, src/app/api/parcels/lookup/types.ts, src/components/report/ReportPage.tsx, src/lib/parcels/lookup-flow.ts, src/lib/report-projection/pictures.ts, src/lib/surfaces/report/core.ts; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |   4 +-
++ src/tests/fix-tune.logic.test.ts                   |   5 +-
++ src/tests/fixtures/report-page/entered.admin.json  |   4 +-
++ src/tests/fixtures/report-page/entered.mobile.json |   4 +-
++ src/tests/fixtures/report-page/entered.pdf.json    |   4 +-
++ src/tests/fixtures/report-page/entered.web.json    |   4 +-
++ .../fixtures/report-page/entered_used.admin.json   |   4 +-
++ .../fixtures/report-page/entered_used.mobile.json  |   4 +-
++ .../fixtures/report-page/entered_used.pdf.json     |   4 +-
++ .../fixtures/report-page/entered_used.web.json     |   4 +-
++ .../fixtures/report-page/entry_off.admin.json      |   4 +-
++ .../fixtures/report-page/entry_off.mobile.json     |   4 +-
++ src/tests/fixtures/report-page/entry_off.pdf.json  |   4 +-
++ src/tests/fixtures/report-page/entry_off.web.json  |   4 +-
++ src/tests/fixtures/report-page/gallery.admin.json  |  46 ++-
++ src/tests/fixtures/report-page/gallery.mobile.json |  46 ++-
++ src/tests/fixtures/report-page/gallery.pdf.json    |  46 ++-
++ src/tests/fixtures/report-page/gallery.web.json    |  46 ++-
++ .../fixtures/report-page/lot_view_drawn.admin.json |   4 +-
++ .../report-page/lot_view_drawn.mobile.json         |   4 +-
++ .../fixtures/report-page/lot_view_drawn.pdf.json   |   4 +-
++ .../fixtures/report-page/lot_view_drawn.web.json   |   4 +-
++ .../fixtures/report-page/lot_view_edges.admin.json |   4 +-
++ .../report-page/lot_view_edges.mobile.json         |   4 +-
++ .../fixtures/report-page/lot_view_edges.pdf.json   |   4 +-
++ .../fixtures/report-page/lot_view_edges.web.json   |   4 +-
++ .../fixtures/report-page/lot_view_shape.admin.json |   4 +-
++ .../report-page/lot_view_shape.mobile.json         |   4 +-
++ .../fixtures/report-page/lot_view_shape.pdf.json   |   4 +-
++ .../fixtures/report-page/lot_view_shape.web.json   |   4 +-
++ .../report-page/lot_view_unevaluated.admin.json    |   4 +-
++ .../report-page/lot_view_unevaluated.mobile.json   |   4 +-
++ .../report-page/lot_view_unevaluated.pdf.json      |   4 +-
++ .../report-page/lot_view_unevaluated.web.json      |   4 +-
++ .../report-page/props/page_gallery.mobile.json     | 444 +++++++++++----------
++ src/tests/fixtures/report-page/v21.admin.json      |   4 +-
++ src/tests/fixtures/report-page/v21.mobile.json     |   4 +-
++ src/tests/fixtures/report-page/v21.pdf.json        |   4 +-
++ src/tests/fixtures/report-page/v21.web.json        |   4 +-
++ src/tests/media-contract.logic.test.ts             |  17 +-
++ src/tests/parcels-lookup-page.logic.test.ts        |  22 +-
++ src/tests/report-pictures.logic.test.ts            |  48 ++-
++ src/tests/report-schema.logic.test.ts              |  10 +-
++ src/tests/surfaces/report-gallery.logic.test.ts    |  48 ++-
++ src/tests/surfaces/report-page.logic.test.ts       |  23 +-
++ src/tests/surfaces/report-page.ui.test.tsx         |  27 ++
++ 46 files changed, 658 insertions(+), 302 deletions(-)
++
++Attempt started 2026-12-11T08:54:58.246Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++Result: Test Files 8 failed (8); Tests 46 failed | 409 passed (455). No TS or import error (typecheck exit 0 on the held tree). The failures are assertions on the HEAD code, and, in the existing gallery cases, the HEAD buildPage refusing the gallery fixture's new sides key (RR-PAGE response: unexpected key sides) - the red of the new response key. Failing cases:
++   × media contract — request_schema and delete_schema > the From the side keys: one per main key of Options 1 to 5, view side, the main pick, a side_row of the tuner side and no tuner_row
++   × readOptionPictures: the read, the links and the failures > one SQL over kind report_image and the roles main and concept, the keys the options name, ordered by key, role and position
++   × task-525 readOptionPictureSet: the concept gallery > an expired deadline gives no pictures and no concepts, one log line, and does not throw
++   × task-525 C7 readOptionPictureSet: the From the side pictures > a side key is never a main key: every option and roof reads its main key without /side
++   × task-525 C7 readOptionPictureSet: the From the side pictures > the side picture is chosen at the best-fit storeys, the nearest set: 5 storeys takes the 4-storey side set; the main picture is untouched
++   × task-525 C7 readOptionPictureSet: the From the side pictures > main and side paths are signed in one batch; the side rows never reach the main choice
++   × task-525 C7 readOptionPictureSet: the From the side pictures > no side row gives no side entry; o3 with no roof fact and o5 read no side key
++   × task-525 the concepts ride the page > with sides: page.sides is the signed record, the page is built with them (view.picture parts), and the lot response is not mutated
++   × FE-69 the concepts response key > concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused
++   × FE-69 the gal_<o> flag is buildPage's own > with no concepts key, a sent gal flag true reads false and no gallery part is built
++   × FE-69 the gal_<o> flag is buildPage's own > an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own
++   × FE-69 the gallery and See blueprint parts > o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order
++   × FE-69 the gallery and See blueprint parts > o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part
++   × FE-69 the gallery and See blueprint parts > See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do
++   × FE-69 the gallery and See blueprint parts > the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option
++   × FE-69 the gallery and See blueprint parts > the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states
++   × FE-69 a gallery or See blueprint part only in an option picture box > a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused
++   × task-525 C7 the From the side picture part > the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only
++   × task-525 C7 the From the side picture part > the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option
++   × task-525 C7 the From the side picture part > with no sides key, a sent side flag true reads false and no side part is built; an invalid entry is dropped whole and the other option keeps its own
++   × task-525 C7 the From the side picture part > a sides key that is not an option section id, or sides that is not an object, is a defect
++   × task-525 C7 the From the side picture part > a From the side part outside an option section, or under another brief, is refused by assertPage
++   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends)
++   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
++   × TG4 task-345: the owed entries by section (43 after task-525 C7) > the owed list holds 43 entries, pinned by section
++   × P2 buildPage: the capture, the throw and Q-G4 a > capture twice writes identical bytes and equals the committed files
++   × task-521 the This lot box and the phone options sheet parts > the widened brief pattern: GAL, GAL.n, BP, BP.n and VIEW-S pass; GA, GALL, GAL.1.2, BP.1.3, VIEW, VIEW-T, VIEWS and VIEW-S.1 fail
++   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
++   × task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips
++   × task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged
++   × task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state
++   × task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides
++   × task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last
++   × task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it
++   × task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card
++   × task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)
++   × task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not
++   × task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path
++   × task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails
++   × task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)
++   × task-525 C7 the From the side picture on the web (MF-135) > o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption
++   × task-525 C7 the From the side picture on the web (MF-135) > no side picture without the sides key, and none without the view.picture part
++
++== phone (tools/c7a-phone-red.mjs; the phone runner from mobile/, the five phone source files held at HEAD; no stub) ==
++HEAD 6ae9bf0a4b5d9b012ee77a51b6b531b3a44addc6; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
++npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T08:54:43.268Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-phone-red.out
++The new phone code copied back with tar -xf; a second tar is byte-identical (cmp).
++Result: Tests:       20 failed, 139 passed, 159 total. The new C7 cases fail by assertion (no side Image, no sides key parsed, the expiry drop ignores sides); the props goldens and the existing gallery cases fail because the HEAD binding refuses the new view.picture part as not placed (no UNSHOWN entry). Failing cases:
++  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
++  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
++  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
++  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
++  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
++  ● task-525 C7 the From the side picture on the phone (MF-135) › a failed side picture is left out and the main picture stays
++  ● task-525 C7 the From the side picture on the phone (MF-135) › no sides key draws no side picture, and the side face is drawn as before
++  ● task-525 C7 the From the side picture on the phone (MF-135) › o1 and o2 draw their side picture inside the side face, sourced with the asset id as the cache key; no sides key draws none
++  ● task-525 C7 the From the side pictures at the boundary and on expiry › an expired side picture is dropped and the others kept; nothing expired returns the same object
++  ● task-525 C7 the From the side pictures at the boundary and on expiry › the page key keeps a phone side picture and drops a desktop-only entry
++  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
++  ● task-525 the concept gallery on the phone (MF-135) › C4 ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095), hidden from assistive tech
++  ● task-525 the concept gallery on the phone (MF-135) › each chip and arrow is a Button of at least 44 by 44
++  ● task-525 the concept gallery on the phone (MF-135) › each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › every Image carries its asset id as the cache key inside its source, with the memory-disk policy
++  ● task-525 the concept gallery on the phone (MF-135) › See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide
++  ● task-525 the concept gallery on the phone (MF-135) › select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name
++  ● task-525 the concept gallery on the phone (MF-135) › slide 3 has no blueprints: no See blueprint there
++  ● task-525 the concept gallery on the phone (MF-135) › the gallery parts with no concepts entry draw no gallery and are left out (fe.41)
++
++== Addendum: first green attempt refused (lane folder c7a-commit.out), 2026-12-11T09:01:09Z ==
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++ FAIL  src/tests/media-contract.logic.test.ts > task-485 the admin help words (departure rulings 1 and 2) > the picture place help lists every picture place key with its words, built from picture_keys in list order
++ FAIL  src/tests/surfaces/admin-media.golden.test.ts > T7 (a) the committed goldens equal a fresh build > 56 goldens, byte for byte
++ Test Files  2 failed | 71 passed | 5 skipped (78)
++      Tests  2 failed | 2271 passed | 22 skipped | 1 todo (2296)
++Cause: the side keys moved two off-Files-line outputs (the admin upload help and the admin media goldens). Grounder Sonnet-Admin-G525 ruled the three entries onto the Files line; the help was rebuilt, the 10 admin goldens re-written (buildGoldens) and the help pin re-pinned 18 -> 26 in the same commit.
+diff --git a/docs/reports/red-evidence/MF-135/c7b-red.txt b/docs/reports/red-evidence/MF-135/c7b-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..46d13c100ea547da8114b26e0aedddf0d38606cc
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-135/c7b-red.txt
+@@ -0,0 +1,202 @@
++task-525 C6 red for the C7 label commit (plan section 8 C6; the C1 method's six conditions). Written 2026-12-11T09:45:09Z.
++
++== web (tools/c7b-red.mjs) ==
++HEAD: 87ba5056ddcde8063ac5d305c4215d80f7ee66ad (the C7 picture commit and its station fix are committed; the C7 label work is in the working tree, uncommitted)
++135 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7b-real.tar (sha256 13f8134667ed66b34bfd5255a30981f5dac93d6f75d563ff024ee4d80be4cd42)
++New files removed during the attempt (not at HEAD): scripts/surfaces/_schema/report-side-labels.json.
++Held at their HEAD text during the attempt (21): docs/reports/generated/127-surface-registry.md, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/src/lib/schemas.ts, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/report-page-capture.ts, src/app/api/parcels/lookup/types.ts, src/components/report/ReportPage.tsx, src/lib/report-projection/pictures.ts, src/lib/surfaces/report/core.ts, scripts/surfaces/_schema/report-side-labels.json; no stub was used (the tests import no new export).
++npm run typecheck on the held tree: exit 0
++Staged (git diff --cached --stat):
++ ...print-on-the-report-page-split-from-task-485.md |   4 +-
++ src/tests/fix-tune.logic.test.ts                   |   5 +-
++ src/tests/fixtures/report-page/entered.admin.json  |   6 +-
++ src/tests/fixtures/report-page/entered.mobile.json |   6 +-
++ src/tests/fixtures/report-page/entered.pdf.json    |   6 +-
++ src/tests/fixtures/report-page/entered.web.json    |   6 +-
++ .../fixtures/report-page/entered_used.admin.json   |   6 +-
++ .../fixtures/report-page/entered_used.mobile.json  |   6 +-
++ .../fixtures/report-page/entered_used.pdf.json     |   6 +-
++ .../fixtures/report-page/entered_used.web.json     |   6 +-
++ .../fixtures/report-page/entry_off.admin.json      |   6 +-
++ .../fixtures/report-page/entry_off.mobile.json     |   6 +-
++ src/tests/fixtures/report-page/entry_off.pdf.json  |   6 +-
++ src/tests/fixtures/report-page/entry_off.web.json  |   6 +-
++ src/tests/fixtures/report-page/gallery.admin.json  | 139 +++++-
++ src/tests/fixtures/report-page/gallery.mobile.json | 139 +++++-
++ src/tests/fixtures/report-page/gallery.pdf.json    | 139 +++++-
++ src/tests/fixtures/report-page/gallery.web.json    | 139 +++++-
++ .../fixtures/report-page/lot_view_drawn.admin.json |   6 +-
++ .../report-page/lot_view_drawn.mobile.json         |   6 +-
++ .../fixtures/report-page/lot_view_drawn.pdf.json   |   6 +-
++ .../fixtures/report-page/lot_view_drawn.web.json   |   6 +-
++ .../fixtures/report-page/lot_view_edges.admin.json |   6 +-
++ .../report-page/lot_view_edges.mobile.json         |   6 +-
++ .../fixtures/report-page/lot_view_edges.pdf.json   |   6 +-
++ .../fixtures/report-page/lot_view_edges.web.json   |   6 +-
++ .../fixtures/report-page/lot_view_shape.admin.json |   6 +-
++ .../report-page/lot_view_shape.mobile.json         |   6 +-
++ .../fixtures/report-page/lot_view_shape.pdf.json   |   6 +-
++ .../fixtures/report-page/lot_view_shape.web.json   |   6 +-
++ .../report-page/lot_view_unevaluated.admin.json    |   6 +-
++ .../report-page/lot_view_unevaluated.mobile.json   |   6 +-
++ .../report-page/lot_view_unevaluated.pdf.json      |   6 +-
++ .../report-page/lot_view_unevaluated.web.json      |   6 +-
++ .../report-page/props/page_gallery.mobile.json     | 535 +++++++++++++--------
++ src/tests/fixtures/report-page/v21.admin.json      |   6 +-
++ src/tests/fixtures/report-page/v21.mobile.json     |   6 +-
++ src/tests/fixtures/report-page/v21.pdf.json        |   6 +-
++ src/tests/fixtures/report-page/v21.web.json        |   6 +-
++ .../surfaces/report/ad_slot_absent.admin.json      |   4 +-
++ .../surfaces/report/ad_slot_absent.mobile.json     |   4 +-
++ .../surfaces/report/ad_slot_absent.pdf.json        |   4 +-
++ .../surfaces/report/ad_slot_absent.web.json        |   4 +-
++ .../surfaces/report/ad_slot_present.admin.json     |   4 +-
++ .../surfaces/report/ad_slot_present.mobile.json    |   4 +-
++ .../surfaces/report/ad_slot_present.pdf.json       |   4 +-
++ .../surfaces/report/ad_slot_present.web.json       |   4 +-
++ .../fixtures/surfaces/report/at_least.admin.json   |   4 +-
++ .../fixtures/surfaces/report/at_least.mobile.json  |   4 +-
++ .../fixtures/surfaces/report/at_least.pdf.json     |   4 +-
++ .../fixtures/surfaces/report/at_least.web.json     |   4 +-
++ .../fixtures/surfaces/report/error.admin.json      |   4 +-
++ .../fixtures/surfaces/report/error.mobile.json     |   4 +-
++ src/tests/fixtures/surfaces/report/error.pdf.json  |   4 +-
++ src/tests/fixtures/surfaces/report/error.web.json  |   4 +-
++ .../surfaces/report/images_empty.admin.json        |   4 +-
++ .../surfaces/report/images_empty.mobile.json       |   4 +-
++ .../fixtures/surfaces/report/images_empty.pdf.json |   4 +-
++ .../fixtures/surfaces/report/images_empty.web.json |   4 +-
++ .../surfaces/report/images_present.admin.json      |   4 +-
++ .../surfaces/report/images_present.mobile.json     |   4 +-
++ .../surfaces/report/images_present.pdf.json        |   4 +-
++ .../surfaces/report/images_present.web.json        |   4 +-
++ .../fixtures/surfaces/report/loading.admin.json    |   4 +-
++ .../fixtures/surfaces/report/loading.mobile.json   |   4 +-
++ .../fixtures/surfaces/report/loading.pdf.json      |   4 +-
++ .../fixtures/surfaces/report/loading.web.json      |   4 +-
++ .../surfaces/report/loading_checked.admin.json     |   4 +-
++ .../surfaces/report/loading_checked.mobile.json    |   4 +-
++ .../surfaces/report/loading_checked.pdf.json       |   4 +-
++ .../surfaces/report/loading_checked.web.json       |   4 +-
++ .../report/loading_checked_gated.admin.json        |   4 +-
++ .../report/loading_checked_gated.mobile.json       |   4 +-
++ .../surfaces/report/loading_checked_gated.pdf.json |   4 +-
++ .../surfaces/report/loading_checked_gated.web.json |   4 +-
++ src/tests/fixtures/surfaces/report/miss.admin.json |   4 +-
++ .../fixtures/surfaces/report/miss.mobile.json      |   4 +-
++ src/tests/fixtures/surfaces/report/miss.pdf.json   |   4 +-
++ src/tests/fixtures/surfaces/report/miss.web.json   |   4 +-
++ .../surfaces/report/not_buildable.admin.json       |   4 +-
++ .../surfaces/report/not_buildable.mobile.json      |   4 +-
++ .../surfaces/report/not_buildable.pdf.json         |   4 +-
++ .../surfaces/report/not_buildable.web.json         |   4 +-
++ .../surfaces/report/not_evaluated.admin.json       |   4 +-
++ .../surfaces/report/not_evaluated.mobile.json      |   4 +-
++ .../surfaces/report/not_evaluated.pdf.json         |   4 +-
++ .../surfaces/report/not_evaluated.web.json         |   4 +-
++ .../surfaces/report/not_modelled.admin.json        |   4 +-
++ .../surfaces/report/not_modelled.mobile.json       |   4 +-
++ .../fixtures/surfaces/report/not_modelled.pdf.json |   4 +-
++ .../fixtures/surfaces/report/not_modelled.web.json |   4 +-
++ .../surfaces/report/not_permitted.admin.json       |   4 +-
++ .../surfaces/report/not_permitted.mobile.json      |   4 +-
++ .../surfaces/report/not_permitted.pdf.json         |   4 +-
++ .../surfaces/report/not_permitted.web.json         |   4 +-
++ .../fixtures/surfaces/report/permitted.admin.json  |   4 +-
++ .../fixtures/surfaces/report/permitted.mobile.json |   4 +-
++ .../fixtures/surfaces/report/permitted.pdf.json    |   4 +-
++ .../fixtures/surfaces/report/permitted.web.json    |   4 +-
++ .../surfaces/report/variant_flat.admin.json        |   4 +-
++ .../surfaces/report/variant_flat.mobile.json       |   4 +-
++ .../fixtures/surfaces/report/variant_flat.pdf.json |   4 +-
++ .../fixtures/surfaces/report/variant_flat.web.json |   4 +-
++ .../surfaces/report/variant_pitched_a.admin.json   |   4 +-
++ .../surfaces/report/variant_pitched_a.mobile.json  |   4 +-
++ .../surfaces/report/variant_pitched_a.pdf.json     |   4 +-
++ .../surfaces/report/variant_pitched_a.web.json     |   4 +-
++ .../surfaces/report/variant_pitched_b.admin.json   |   4 +-
++ .../surfaces/report/variant_pitched_b.mobile.json  |   4 +-
++ .../surfaces/report/variant_pitched_b.pdf.json     |   4 +-
++ .../surfaces/report/variant_pitched_b.web.json     |   4 +-
++ src/tests/report-pictures.logic.test.ts            |  37 ++
++ src/tests/surfaces/report-gallery.logic.test.ts    |  44 +-
++ src/tests/surfaces/report-page.ui.test.tsx         |  29 ++
++ 114 files changed, 1218 insertions(+), 472 deletions(-)
++
++Attempt started 2026-12-11T09:44:11.482Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7b-red.out
++Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
++Result: Test Files 4 failed (4); Tests 40 failed | 170 passed (210). No TS or import error (typecheck exit 0 on the held tree; the new label file removed during the attempt). The failures are assertions on the HEAD code: no label is sent, no label part is built (the HEAD table has none and the HEAD validSide refuses a labels member, so the gallery fixture's side pictures drop), no label is drawn, the whitelist pin. Failing cases:
++   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends)
++   × task-525 C7 the From the side labels > the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 only
++   × task-525 C7 the From the side labels > o1 (pitched) at 2 storeys sends all three labels with the saved places, anchors and leader lines as strings
++   × task-525 C7 the From the side labels > o2 (flat) sends no Main wall height label (the saved flat-roof row switches it off); 5 storeys takes the 4-storey row
++   × FE-69 the concepts response key > concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused
++   × FE-69 the gal_<o> flag is buildPage's own > with no concepts key, a sent gal flag true reads false and no gallery part is built
++   × FE-69 the gal_<o> flag is buildPage's own > an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own
++   × FE-69 the gallery and See blueprint parts > o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order
++   × FE-69 the gallery and See blueprint parts > o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part
++   × FE-69 the gallery and See blueprint parts > See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do
++   × FE-69 the gallery and See blueprint parts > the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option
++   × FE-69 the gallery and See blueprint parts > the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states
++   × FE-69 a gallery or See blueprint part only in an option picture box > a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused
++   × task-525 C7 the From the side picture part > the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option
++   × task-525 C7 the From the side picture part > with no sides key, a sent side flag true reads false and no side part is built; an invalid entry is dropped whole and the other option keeps its own
++   × task-525 C7 the From the side picture part > a From the side part outside an option section, or under another brief, is refused by assertPage
++   × task-525 C7 the From the side label parts > the table places the label parts on o1 and o2 only, each bound to the field its side row binds, under VIEW-S, shown when side_<o>
++   × task-525 C7 the From the side label parts > the gallery fixture builds the three labels of o1 and Storeys and Height of o2 (no Main wall height: saved off), the value from the lot data
++   × task-525 C7 the From the side label parts > a label with no value, or one the side picture does not carry, is left out whole (never a dash); with no side picture no label part is built
++   × task-525 C7 the From the side label parts > a labels member with an unknown name or anchor drops the side picture whole; a label part outside an option section is refused
++   × task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips
++   × task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged
++   × task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state
++   × task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides
++   × task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last
++   × task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it
++   × task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card
++   × task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)
++   × task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not
++   × task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path
++   × task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails
++   × task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn
++   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)
++   × task-525 C7 the From the side picture on the web (MF-135) > o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption
++   × task-525 C7 the From the side picture on the web (MF-135) > no side picture without the sides key, and none without the view.picture part
++   × task-525 C7 the From the side labels on the web (MF-135) > o1 draws three labels at the sent places with their anchors and two leader lines; o2 draws Storeys and Height and one line
++   × task-525 C7 the From the side labels on the web (MF-135) > no labels without the side picture labels, and none without the label parts
++
++== phone (tools/c7b-phone-red.mjs; the phone runner from mobile/, the phone source files held at HEAD; no stub) ==
++HEAD 87ba5056ddcde8063ac5d305c4215d80f7ee66ad; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7b-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
++npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T09:43:56.212Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7b-phone-red.out
++The new phone code copied back with tar -xf; a second tar is byte-identical (cmp).
++Result: Tests:       21 failed, 141 passed, 162 total. The new label cases fail by assertion (no label View or line); the props goldens and the gallery cases fail because the HEAD binding does not place the new label parts. Failing cases:
++  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
++  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
++  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
++  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
++  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
++  ● task-525 C7 the From the side labels on the phone (MF-135) › o1 draws three labels, each placed by the style object built from the sent strings, with its anchor class and one accessible pill
++  ● task-525 C7 the From the side labels on the phone (MF-135) › the leader lines carry the sent percent strings; o2 has one (Height); the line layer is hidden from assistive tech
++  ● task-525 C7 the From the side picture on the phone (MF-135) › a failed side picture is left out and the main picture stays
++  ● task-525 C7 the From the side picture on the phone (MF-135) › no sides key draws no side picture, and the side face is drawn as before
++  ● task-525 C7 the From the side picture on the phone (MF-135) › o1 and o2 draw their side picture inside the side face, sourced with the asset id as the cache key; no sides key draws none
++  ● task-525 C7 the side labels at the boundary › labels survive the parse; a bad label entry drops that side picture only
++  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
++  ● task-525 the concept gallery on the phone (MF-135) › C4 ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095), hidden from assistive tech
++  ● task-525 the concept gallery on the phone (MF-135) › each chip and arrow is a Button of at least 44 by 44
++  ● task-525 the concept gallery on the phone (MF-135) › each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › every Image carries its asset id as the cache key inside its source, with the memory-disk policy
++  ● task-525 the concept gallery on the phone (MF-135) › See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide
++  ● task-525 the concept gallery on the phone (MF-135) › select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1
++  ● task-525 the concept gallery on the phone (MF-135) › slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name
++  ● task-525 the concept gallery on the phone (MF-135) › slide 3 has no blueprints: no See blueprint there
++  ● task-525 the concept gallery on the phone (MF-135) › the gallery parts with no concepts entry draw no gallery and are left out (fe.41)
++
++== Addendum: first green attempt of the label commit refused (lane folder c7b-commit.out), 2026-12-11T09:49:46Z ==
++      Tests  13 passed (13)
++ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
++ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > task-525 C7 the From the side label parts > a label with no value, or one the side picture does not carry, is left out whole (never a dash); with no side picture no label part is built
++      Tests  2 failed | 2213 passed | 22 skipped | 1 todo (2238)
++Cause (1): a lane test filter matched 'Main wall height' when filtering 'height' (fixed in the test). Cause (2): src/tests/customer-report-read.logic.test.ts T4: the projection now sends the six label keys (o1.view.storeys, o1.view.height, o1.view.wall, o2.view.storeys, o2.view.height, o2.view.wall), which the hand-written EXPECTED_CURRENT did not hold; grounder Sonnet-LabelCommit-G525 ruling 1: the test joins the Files line and gains the six keys with the side rows' own values in the same commit.
+diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
+index 110e350be34e5a2bcaa5160b7267fe7912bf7c43..6e2fdd6c86353a7206bb19aaae6db3eaa1117e1f 100644
+--- a/docs/specs/00-architecture/00_system_map.md
++++ b/docs/specs/00-architecture/00_system_map.md
+@@ -97,7 +97,7 @@
+ | 126 | `02-web-admin/126_maxbld_surface_standard.md` | MaxBLD Surface Standard (the surface descriptor as contract) | `scripts/violations/generate-spec-mirror.mjs`, `src/surfaces/_schema/surface.schema.json`, `src/surfaces/_schema/contract.schema.json`, `src/surfaces/_schema/job.schema.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/system-map.infra.test.ts`, `src/tests/golden-fingerprint.infra.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surface-registry.infra.test.ts`, `src/tests/logic-variable-groups.infra.test.ts`, `src/tests/parcel-cost-line-keys.logic.test.ts`, `src/tests/admin-lead-schemas.contract.test.ts`, `src/tests/surface-schema-drift.infra.test.ts`, `src/tests/contracts.infra.test.ts`, `src/tests/admin-placements-seed.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/parcels-lot-size-route.infra.test.ts`, `src/tests/surfaces/error-class-409.logic.test.ts`, `src/tests/surfaces/search-parity.golden.test.ts`, `src/tests/surfaces/search-web-binding.ui.test.tsx`, `src/tests/maxbld-web-pages.logic.test.ts`, `src/tests/host-policy.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/safe-redirect.logic.test.ts`, `src/tests/migration-322-plan-checkout.infra.test.ts`, `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-webhook.infra.test.ts`, `src/tests/db/mf47-checkout.db.test.ts` | DRAFT |
+ | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
+ | 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
+-| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts`, `src/tests/surfaces/report-bylaw-results-source.logic.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts`, `src/tests/surfaces/report-bylaw-results-source.logic.test.ts`, `src/tests/surfaces/report-gallery.logic.test.ts` | DRAFT |
+ | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
+ | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/lib/stripe/client.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/admin/subscription-ops-schemas.ts` | `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-checkout-actions.infra.test.ts` | ACTIVE |
+ | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |
+

@@ -9,10 +9,11 @@
 // (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
 // by stage, counts and ids, never a URL.
 import cfg from '../../../scripts/surfaces/_schema/report-images.json';
+import labelsCfg from '../../../scripts/surfaces/_schema/report-side-labels.json';
 import { readMediaLimits } from '@/lib/media/contract';
 import { logError, logWarn } from '@/lib/logger';
-import { ImageSelectError, selectImage, type ImageSet } from '@/lib/surfaces/report-images/select';
-import type { ViewImage } from '@/lib/surfaces/report/core';
+import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
+import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, type SideLabels, type SideView, type ViewImage } from '@/lib/surfaces/report/core';
 
 const TAG = '[report-pictures]';
 
@@ -22,11 +23,14 @@ export interface PictureFacts { corner: boolean | null; storeys: number | null; 
 export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
 export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
 interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
-interface PictureKey { key: string; option: string; form?: string; pick: string | null }
+interface PictureKey { key: string; option: string; form?: string | null; pick: string | null; view?: string; side_row?: string }
 
 /** The declared storey sets (report-images.json storey_sets), lowest to highest. */
 export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-const KEYS = cfg.picture_keys as PictureKey[];
+// task-525 (MF-135; plan C7 (b)): a key with view side is a From the side picture place; it is never a main key (mainKeyOf reads only keys with no view).
+const KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === undefined);
+const SIDE_VIEW = 'side';
+const SIDE_KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === SIDE_VIEW);
 
 /** The nearest declared set: below the lowest -> the lowest, above the highest -> the highest, otherwise unchanged; null stays null. */
 export function clampStoreys(n: number | null): number | null {
@@ -65,25 +69,44 @@ export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueO
  * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
  * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
  */
-export function mainKeyOf(option: string, facts: PictureFacts): string | null {
-  const own = KEYS.filter((k) => k.option === option);
+const keyIn = (keys: PictureKey[], option: string, facts: PictureFacts): string | null => {
+  const own = keys.filter((k) => k.option === option);
   const fixed = own.find((k) => k.pick === 'fixed');
   if (fixed) return fixed.key;
   if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;
   return null;
+};
+export function mainKeyOf(option: string, facts: PictureFacts): string | null {
+  return keyIn(KEYS, option, facts);
+}
+/** task-525 (MF-135; plan C7 (b)): the From the side picture place an option reads, by the same picks over the keys with view side only (o3 and o4 none
+ *  until task-132 binds the roof, o5 none until task-135 binds the suite storeys). */
+export function sideKeyOf(option: string, facts: PictureFacts): string | null {
+  return keyIn(SIDE_KEYS, option, facts);
 }
 
-/** The one read: the main rows of the report pictures under the keys the options name, in key and position order (media_assets_report_order). */
-export const PICTURES_SQL = `SELECT asset_id, scenario_key, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, position`;
+/** The one read: the main and concept rows of the report pictures under the keys the options name, in key, role and position order
+ *  (media_assets_report_order). task-525 (MF-135; plan C2 (a)): + role in the select and role = ANY($2) (PICTURE_ROLES); prior: role = 'main' only,
+ *  ORDER BY scenario_key, position. */
+export const PICTURES_SQL = `SELECT asset_id, scenario_key, role, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = ANY($2::text[]) AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, role, position`;
+/** The roles the one read takes: the main picture and the concept gallery (migration 341 roles; a blueprint is its own kind). */
+export const PICTURE_ROLES: readonly string[] = Object.freeze(['main', 'concept']);
+/** task-525: the five lot-size band edges by key name (report-images.json bands.lot_size.edges; logic_variables rows of migration 341). */
+export const CONCEPT_EDGES_SQL = `SELECT variable_key, variable_value FROM logic_variables WHERE variable_key = ANY($1::text[])`;
+/** task-525: the blueprints of the chosen concepts, in concept and position order (media_assets_blueprint_order; positions 1 to 5, migration 341). */
+export const BLUEPRINTS_SQL = `SELECT asset_id, concept_asset_id, position, alt, path FROM media_assets WHERE kind = 'blueprint' AND concept_asset_id = ANY($1::uuid[]) ORDER BY concept_asset_id, position`;
 
-interface MediaRow { asset_id: string; scenario_key: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
+interface MediaRow { asset_id: string; scenario_key: string; role?: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
+interface BlueprintRow { asset_id: string; concept_asset_id: string; position: number; alt: string; path: string }
 
-/** Rows of one key grouped into sets by rule (a null rule is the place's default). */
+/** Rows of one key grouped into sets by role and rule (a null rule is the place's default); each set carries its rows' role (task-525: a concept row
+ *  never joins a main set). A row with no role read is a main row. */
 const setsOf = (rows: MediaRow[]): ImageSet[] => {
   const by = new Map<string, ImageSet>();
   for (const r of rows) {
-    const id = r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]]));
-    const set = by.get(id) ?? { rule: r.rule, images: [], role: 'main' as const };
+    const role: ImageRole = r.role === 'concept' ? 'concept' : 'main';
+    const id = role + (r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]])));
+    const set = by.get(id) ?? { rule: r.rule, images: [], role };
     set.images.push({ asset_id: r.asset_id, alt: r.alt, position: Number(r.position) });
     by.set(id, set);
   }
@@ -94,14 +117,75 @@ class PicturesDeadline extends Error { constructor() { super('report pictures de
 
 interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
 
-async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<Record<string, ViewImage>> {
-  const keys = [...new Set(Object.values(keyOf))];
-  const rows = (await db.query(PICTURES_SQL, [keys])).rows as MediaRow[];
-  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
+/** What one read gives: the main pictures, the concept galleries and (task-525 C7) the From the side pictures, by option section id. */
+export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]>; sides: Record<string, SideView> }
+// task-525 (MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3; RR-1013): the saved label places of a side picture (report-side-labels.json), sent as strings.
+type PlaceRow = { shown: boolean; across: string; down: string; line?: { from: { across: string; down: string }; to: { across: string; down: string } }; side?: string };
+type LabelRow = { side: string; building: string; roof: string; storeys: number; labels: Partial<Record<'storeys' | 'height' | 'wall', PlaceRow>> };
+const LABELS = labelsCfg as unknown as { anchors: Record<string, string>; keys: Record<string, { side: string; building: string; roof: string }>; rows: LabelRow[] };
+/** The shown labels of the side picture under key at the chosen storeys set (the label row of that key's side, building and roof form): each label's place,
+ *  its anchor and its leader line as strings; a label the saved row switches off is not sent; a key with no named rows (Option 5 until task-135) sends none. */
+export function sideLabelsOf(key: string, storeys: number | null): SideLabels | null {
+  const k = LABELS.keys[key];
+  const row = k === undefined ? undefined : LABELS.rows.find((r) => r.side === k.side && r.building === k.building && r.roof === k.roof && r.storeys === storeys);
+  if (!row) return null;
+  const out: SideLabels = {};
+  for (const name of ['storeys', 'height', 'wall'] as const) {
+    const p = row.labels[name];
+    if (!p || !p.shown) continue;
+    const anchor = name === 'wall' ? LABELS.anchors[p.side === 'left' ? 'wall_left' : 'wall_right'] : LABELS.anchors[name];
+    const label: SideLabel = { across: p.across, down: p.down, anchor: String(anchor) };
+    if (p.line) Object.assign(label, { from_across: p.line.from.across, from_down: p.line.from.down, to_across: p.line.to.across, to_down: p.line.to.down });
+    out[name] = label;
+  }
+  return Object.keys(out).length ? out : null;
+}
+const NO_PICTURES = (): PictureSet => ({ images: {}, concepts: {}, sides: {} });
+interface ChosenConcepts { byOption: Map<string, ImageRef[]>; blueprints: BlueprintRow[] }
+const NO_CONCEPTS = (): ChosenConcepts => ({ byOption: new Map(), blueprints: [] });
+
+/**
+ * task-525 (MF-135; plan C2 (a)): the concept stage, inside the one deadline. Each option's concept key is its main key; the facts are the main
+ * picture's (corner as read, the nearest declared set, the lot size), the five edges read by key name. A failure of the edges statement or the blueprint
+ * read gives no concepts for any option; an ImageSelectError (a missing or non-rising edge set, twin sets) gives none for that option. Each is logged as
+ * report_concepts_read with the option keys; the main pictures are untouched.
+ */
+async function chooseConcepts(db: Queryable, rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Promise<ChosenConcepts> {
+  const concepts = rows.filter((r) => r.role === 'concept');
+  if (concepts.length === 0) return NO_CONCEPTS();
+  try {
+    const edgeNames = cfg.bands.lot_size.edges as Record<string, string>;
+    const edgeRows = (await db.query(CONCEPT_EDGES_SQL, [Object.values(edgeNames)])).rows as Array<{ variable_key: string; variable_value: unknown }>;
+    const valueOf = new Map(edgeRows.map((r) => [r.variable_key, numOrNull(r.variable_value)]));
+    const edges = Object.fromEntries(Object.entries(edgeNames).map(([k, name]) => [k, valueOf.get(name) ?? undefined])) as unknown as LotEdges;
+    const byOption = new Map<string, ImageRef[]>();
+    for (const [option, key] of Object.entries(keyOf)) {
+      const f = facts[option] as PictureFacts;
+      const sets = setsOf(concepts.filter((r) => r.scenario_key === key));
+      if (sets.length === 0) continue;
+      try {
+        const chosen = selectConcepts(sets, { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 }, edges, cfg);
+        if (chosen.length > 0) byOption.set(option, chosen);
+      } catch (err) {
+        if (!(err instanceof ImageSelectError)) throw err;
+        logError(TAG, new Error(`report_concepts_read ${option}: ${err.message}`), { stage: 'report_concepts_read', option, sets: sets.length });
+      }
+    }
+    const ids = [...byOption.values()].flat().map((c) => c.asset_id);
+    const blueprints = ids.length === 0 ? [] : ((await db.query(BLUEPRINTS_SQL, [ids])).rows as BlueprintRow[]);
+    return { byOption, blueprints };
+  } catch (err) {
+    logError(TAG, new Error(`report_concepts_read: ${err instanceof Error ? err.name : 'unknown'}`), { stage: 'report_concepts_read', options: Object.keys(keyOf) });
+    return NO_CONCEPTS();
+  }
+}
+
+/** The main (or, task-525 C7, the From the side) picture of each option named in keyOf, phone and desktop chosen separately by the one storeys selector. */
+const chooseFrames = (rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Chosen[] => {
   const chosen: Chosen[] = [];
   for (const [option, key] of Object.entries(keyOf)) {
     const f = facts[option] as PictureFacts;
-    const sets = setsOf(rows.filter((r) => r.scenario_key === key));
+    const sets = setsOf(rows.filter((r) => r.scenario_key === key && r.role !== 'concept'));
     const asked = { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 };
     try {
       const phone = selectImage(sets, asked, undefined, cfg, 'phone');
@@ -109,14 +193,48 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
       if (phone || desktop) chosen.push({ option, phone, desktop });
     } catch (err) {
       if (!(err instanceof ImageSelectError)) throw err;
-      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
+      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, key, sets: sets.length });
     }
   }
-  const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
-  if (paths.length === 0) return {};
+  return chosen;
+};
+const framePaths = (chosen: Chosen[], pathOf: Map<string, string>): string[] =>
+  chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
+
+async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, sideOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<PictureSet> {
+  // task-525 (MF-135; plan C7 (b)): the side keys are read in the same statement, after the main keys
+  const keys = [...new Set([...Object.values(keyOf), ...Object.values(sideOf)])];
+  const rows = (await db.query(PICTURES_SQL, [keys, PICTURE_ROLES])).rows as MediaRow[];
+  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
+  const chosen = chooseFrames(rows, facts, keyOf);
+  const chosenSides = chooseFrames(rows, facts, sideOf);
+  const mainPaths = framePaths(chosen, pathOf);
+  const sidePaths = framePaths(chosenSides, pathOf);
+  // concepts do not depend on a main picture: an option whose main box is empty still gets its concepts
+  const picked = await chooseConcepts(db, rows, facts, keyOf);
+  const bpOf = new Map<string, BlueprintRow[]>();
+  for (const b of picked.blueprints) bpOf.set(b.concept_asset_id, [...(bpOf.get(b.concept_asset_id) ?? []), b]);
+  const conceptPaths = [...picked.byOption.values()].flat().flatMap((c) => [pathOf.get(c.asset_id) as string, ...(bpOf.get(c.asset_id) ?? []).map((b) => b.path)]);
+  const paths = [...mainPaths, ...sidePaths, ...conceptPaths];
+  if (paths.length === 0) return NO_PICTURES();
   const links = await signer(paths, ttl, timeoutMs);
   const linkOf = new Map(paths.map((p, i) => [p, links[i] ?? null]));
   const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
+  const main = framesOf(chosen, pathOf, linkOf, opts, expires_at);
+  const sides = framesOf(chosenSides, pathOf, linkOf, opts, expires_at);
+  // task-525 C7 label commit: each side picture carries the shown labels of its key at the chosen storeys set (strings; the client does no maths).
+  const sideOut: Record<string, SideView> = {};
+  for (const [o, image] of Object.entries(sides.out)) {
+    const labels = sideLabelsOf(sideOf[o] as string, clampStoreys((facts[o] as PictureFacts).storeys));
+    sideOut[o] = labels ? { ...image, labels } : image;
+  }
+  const unsigned = main.unsigned + sides.unsigned;
+  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: mainPaths.length + sidePaths.length - unsigned });
+  return { images: main.out, concepts: conceptsOf(picked, bpOf, pathOf, linkOf, expires_at), sides: sideOut };
+}
+
+/** Each chosen option's picture with its signed links: each frame on its own, the option left out only when neither frame signed. */
+const framesOf = (chosen: Chosen[], pathOf: Map<string, string>, linkOf: Map<string, string | null>, opts: PictureOpts, expires_at: string): { out: Record<string, ViewImage>; unsigned: number } => {
   const out: Record<string, ViewImage> = {};
   let unsigned = 0;
   for (const c of chosen) {
@@ -131,9 +249,30 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
     if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
     out[c.option] = image;
   }
-  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: paths.length - unsigned });
-  return out;
-}
+  return { out, unsigned };
+};
+const conceptsOf = (picked: ChosenConcepts, bpOf: Map<string, BlueprintRow[]>, pathOf: Map<string, string>, linkOf: Map<string, string | null>, expires_at: string): Record<string, ConceptView[]> => {
+  const concepts: Record<string, ConceptView[]> = {};
+  for (const [option, list] of picked.byOption) {
+    const leftConcepts: string[] = [];
+    const leftBlueprints: string[] = [];
+    const views: ConceptView[] = [];
+    for (const c of list) {
+      const src = linkOf.get(pathOf.get(c.asset_id) as string) ?? null;
+      if (src === null) { leftConcepts.push(c.asset_id); continue; }
+      const blueprints: BlueprintView[] = [];
+      for (const b of (bpOf.get(c.asset_id) ?? []).slice(0, MAX_BLUEPRINTS)) {
+        const bsrc = linkOf.get(b.path) ?? null;
+        if (bsrc === null) leftBlueprints.push(b.asset_id);
+        else blueprints.push({ asset_id: b.asset_id, alt: b.alt, src: bsrc, expires_at });
+      }
+      views.push({ asset_id: c.asset_id, alt: c.alt, src, expires_at, blueprints });
+    }
+    if (leftConcepts.length > 0 || leftBlueprints.length > 0) logWarn(TAG, 'concepts left out: not signed', { stage: 'report_concepts_sign', option, concepts: leftConcepts, blueprints: leftBlueprints });
+    if (views.length > 0) concepts[option] = views;
+  }
+  return concepts;
+};
 
 /**
  * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
@@ -141,22 +280,36 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
  * state). Never throws.
  */
 export async function readOptionPictures(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<Record<string, ViewImage>> {
+  return (await readOptionPictureSet(db, facts, signer, opts)).images;
+}
+
+/**
+ * task-525 (MF-135; plan C2 (a)): the main pictures and the concept galleries of a lot's options from the one read, signed in the one batch under the
+ * one deadline. The deadline gives no pictures and no concepts; any other failure of the main read gives none either. Never throws. task-525 C7 (plan C7 (b)):
+ * + sides, each option's From the side picture under its side key (sideKeyOf), read, chosen and signed with the main pictures.
+ */
+export async function readOptionPictureSet(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<PictureSet> {
   const keyOf: Record<string, string> = {};
   for (const [option, f] of Object.entries(facts)) {
     const key = mainKeyOf(option, f);
     if (key !== null) keyOf[option] = key;
   }
-  if (Object.keys(keyOf).length === 0) return {};
+  const sideOf: Record<string, string> = {};
+  for (const [option, f] of Object.entries(facts)) {
+    const key = sideKeyOf(option, f);
+    if (key !== null) sideOf[option] = key;
+  }
+  if (Object.keys(keyOf).length === 0 && Object.keys(sideOf).length === 0) return NO_PICTURES();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const limits = await readMediaLimits(db as never);
     const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new PicturesDeadline()), limits.storage_timeout_ms); });
-    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
+    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, sideOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
   } catch (err) {
     const stage = err instanceof PicturesDeadline ? 'report_pictures_deadline' : 'report_pictures_read';
     // the error is logged by its name only: a storage error message may carry a link
     logError(TAG, new Error(`${stage}: ${err instanceof Error ? err.name : 'unknown'}`), { stage, options: Object.keys(keyOf).length });
-    return {};
+    return NO_PICTURES();
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

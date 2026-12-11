@@ -39,6 +39,7 @@ import {
   storyDoneOf,
   storyLatchOf,
   dropExpiredImages,
+  dropExpiredConcepts,
 } from '@/hooks/useParcelLookup';
 import { marks } from '@/lib/buildScene';
 
@@ -392,5 +393,62 @@ describe('task-485 dropExpiredImages (the route hook drops an expired picture)',
     const bare = { target: 't', layout: { details: 'collapsed' }, sections: [] };
     expect(dropExpiredImages(bare, now)).toBe(bare);
     expect(dropExpiredImages(null, now)).toBeNull();
+  });
+});
+
+// task-525 (MF-135; plan section 7 (10), C4 (d)): an expired concept link drops the option's whole concepts entry (the binding then draws no gallery and the
+// server's counts never describe a slide that is gone); an expired blueprint link drops only that concept's blueprints (its See blueprint goes).
+describe('task-525 dropExpiredConcepts (the route hook drops an expired concept)', () => {
+  const now = Date.parse('2026-12-11T12:00:00.000Z');
+  const PAST = '2026-12-11T11:59:59.000Z';
+  const LATER = '2026-12-11T12:10:00.000Z';
+  const pic = (id: string, expires_at: string) => ({ asset_id: id, alt: id, src: `https://s.test/${id}.webp`, expires_at });
+  const concept = (id: string, at: string, bps: string[] = []) => ({ ...pic(id, at), blueprints: bps.map((b, i) => pic(`${id}-b${i}`, b)) });
+  const page = (concepts: Record<string, ReturnType<typeof concept>[]>) => ({ target: 't', layout: { details: 'collapsed' }, sections: [], concepts });
+  it('an expired concept removes the option entry and the page still serves; the other option keeps its gallery', () => {
+    const p = page({ o1: [concept('a', LATER), concept('b', PAST)], o2: [concept('c', LATER)] });
+    const out = dropExpiredConcepts(p, now);
+    expect(Object.keys(out?.concepts ?? {})).toEqual(['o2']);
+    expect(out?.sections).toBe(p.sections);
+  });
+  it('an expired blueprint link drops only that concept blueprints; nothing expired returns the same object', () => {
+    const p = page({ o1: [concept('a', LATER, [LATER, PAST]), concept('b', LATER, [LATER])] });
+    const out = dropExpiredConcepts(p, now);
+    expect(out?.concepts?.o1?.map((c) => c.blueprints.length)).toEqual([0, 1]);
+    const fine = page({ o1: [concept('a', LATER, [LATER])] });
+    expect(dropExpiredConcepts(fine, now)).toBe(fine);
+    expect(dropExpiredConcepts(null, now)).toBeNull();
+  });
+});
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): the From the side pictures ride the lookup like the main pictures: the page key parses them leniently
+// (phone frame only; a bad entry is dropped, the lookup kept), and an expired one is dropped by the same compare (dropExpiredImages over the sides key).
+describe('task-525 C7 the From the side pictures at the boundary and on expiry', () => {
+  const now = Date.parse('2026-12-11T12:00:00.000Z');
+  const pic = (id: string, expires_at: string) => ({ asset_id: id, alt: id, caption: 'c', src: `https://s.test/${id}.webp`, expires_at });
+  it('an expired side picture is dropped and the others kept; nothing expired returns the same object', () => {
+    const page = { target: 't', layout: { details: 'collapsed' }, sections: [], sides: { o1: pic('a', '2026-12-11T11:59:59.000Z'), o2: pic('b', '2026-12-11T12:10:00.000Z') } };
+    expect(Object.keys((dropExpiredImages(page, now, 'sides') as typeof page).sides)).toEqual(['o2']);
+    const fine = { ...page, sides: { o2: page.sides.o2 } };
+    expect(dropExpiredImages(fine, now, 'sides')).toBe(fine);
+  });
+  it('the page key keeps a phone side picture and drops a desktop-only entry', () => {
+    const view = { target: 'mobile', layout: { details: 'collapsed' }, sections: [], sides: { o1: pic('a', '2026-12-11T12:10:00.000Z'), o2: { caption: 'c', desktop: {} } } };
+    const r = ConsumerParcelLookupResultSchema.safeParse({ ...ConsumerParcelLookupResultSchema.parse(hitResponse), page: view });
+    expect(r.success).toBe(true);
+    expect(Object.keys(((r as { data: { page: { sides?: Record<string, unknown> } } }).data.page.sides) ?? {})).toEqual(['o1']);
+  });
+});
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11): the page key keeps a side picture's label places (strings); an entry whose labels are not strings is dropped.
+describe('task-525 C7 the side labels at the boundary', () => {
+  it('labels survive the parse; a bad label entry drops that side picture only', () => {
+    const pic = (id: string) => ({ asset_id: id, alt: id, caption: 'c', src: `https://s.test/${id}.webp`, expires_at: '2026-12-11T12:10:00.000Z' });
+    const labels = { storeys: { across: '18.2%', down: '29.4%', anchor: 'left middle' }, height: { across: '84.5%', down: '40.7%', anchor: 'centre', from_across: '27.2%', from_down: '47.5%', to_across: '71.5%', to_down: '40.7%' } };
+    const view = { target: 'mobile', layout: { details: 'collapsed' }, sections: [], sides: { o1: { ...pic('a'), labels }, o2: { ...pic('b'), labels: { storeys: { across: 18 } } } } };
+    const r = ConsumerParcelLookupResultSchema.parse({ ...ConsumerParcelLookupResultSchema.parse(hitResponse), page: view });
+    const sides = (r as unknown as { page: { sides: Record<string, { labels?: unknown }> } }).page.sides;
+    expect(Object.keys(sides)).toEqual(['o1']);
+    expect(sides.o1?.labels).toEqual(labels);
   });
 });

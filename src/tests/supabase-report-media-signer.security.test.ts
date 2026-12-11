@@ -61,12 +61,26 @@ describe('signReportPaths', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { mod, createSignedUrls, from } = await load((p) => p.map((x) => ({ path: x, signedUrl: `u/${x}`, error: null })));
     const good = [`report_image/${ID}.png`, `report_image/${ID}.jpg`, `report_image/${ID}.webp`];
-    const bad = [`ad_creative/${ID}.png`, `report_image/${ID}.gif`, `report_image/../${ID}.png`, `report_image/not-a-uuid.png`, `blueprint/${ID}.png`];
+    // task-525 (MF-135, dated 2026-12-11; plan C2 (b)): the blueprint path pathFor writes (blueprint/<uuid>.png|.jpg|.webp) moves out of the refused
+    // list; prior refused list: + `blueprint/${ID}.png`.
+    const bad = [`ad_creative/${ID}.png`, `report_image/${ID}.gif`, `report_image/../${ID}.png`, `report_image/not-a-uuid.png`];
     const out = await mod.signReportPaths([...good, ...bad], 600, 1000);
     expect(out).toEqual([...good.map((g) => `u/${g}`), ...bad.map(() => null)]);
     expect(createSignedUrls).toHaveBeenCalledTimes(1);
     expect(createSignedUrls).toHaveBeenCalledWith(good, 600);
     expect(from).toHaveBeenCalledWith('surface-media');
+  });
+  it('task-525: signs blueprint/<uuid>.png|.jpg|.webp in the same one call; other blueprint shapes, svg and html names stay refused', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:1');
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'k');
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { mod, createSignedUrls } = await load((p) => p.map((x) => ({ path: x, signedUrl: `u/${x}`, error: null })));
+    const good = [`report_image/${ID}.png`, `blueprint/${ID}.jpg`, `blueprint/${ID}.png`, `blueprint/${ID}.webp`];
+    const bad = [`blueprint/${ID}.gif`, `blueprint/../${ID}.png`, `blueprint/not-a-uuid.png`, `blueprint/${ID}.svg`, `blueprint/${ID}.html`, `report_image/${ID}.svg`, `ad_creative/${ID}.jpg`, `blueprints/${ID}.png`];
+    const out = await mod.signReportPaths([...good, ...bad], 600, 1000);
+    expect(out).toEqual([...good.map((g) => `u/${g}`), ...bad.map(() => null)]);
+    expect(createSignedUrls).toHaveBeenCalledTimes(1);
+    expect(createSignedUrls).toHaveBeenCalledWith(good, 600);
   });
   it('an empty or all-refused list signs nothing', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:1');

@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.365Z file_sha256=7538e74a556a57c857d932b49b7d3e389b62e8008bcd5db48bea63e979fcb716 prompt_sha256=c10ec06ce5da9b8a77236dc10a49a06aaba61c55dbdcc7553d61dc1d98b91675
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/_schema/report-images.json `"side_row": "5b",` — the eight new side picture_keys carry `view` and `side_row` but no `tuner_row`, unlike all 18 main keys; I cannot see the picture-key type, so if `tuner_row` is declared required these rows fail it and every reader of the row shape must tolerate two optional row fields — declare `view`, `side_row` and `tuner_row` optional where the key type lives and guard the readers.
+DEFER severity=LOW — scripts/surfaces/_schema/report-page.json o3 `"role": "view.picture",` (when `side_o3`) — the part is placed while this same file's $comment says "on Options 3 to 5 no side key can be chosen until task-132 (the roof) and task-135 (the suite storeys) bind their facts ... so it draws nothing there", and the same diff removes the VIEW-S owed entries of o3, o4 and o5, so those gaps close with parts that cannot render today — keep the gap entry for o3 to o5 until task-132 and task-135 bind the roof form and the suite storeys, or mark the placeholder in the table.
+DEFER severity=LOW — scripts/surfaces/_schema/report-images.json `"max_blueprints": 5,` — a new top-level number in data with no report-images schema on the Files line and no reader visible here, so nothing pasted validates the key or proves "core.ts MAX_BLUEPRINTS reads it" — confirm the key is declared where that reader is typed and that no schema for report-images.json refuses an extra property.
+REJECT — scripts/surfaces/_schema/report-page.json o2 `"field": "main_wall_height_fit_m",` — looks like a placed wall label that can never show on Option 2 ("Main wall height is therefore not drawn on Option 2") and so dead data — it is correct: buildPage keeps the part only when the side picture's saved row sends that label, which is server-side row data, so the part is a live conditional, not dead code.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, the pasted data is internally consistent (every placed role is in the option role list, every `when` flag is declared, the 16 removed owed entries match the 11 GAL/BP and 5 VIEW-S closes, and all eight side keys mirror their main keys)
+
+---
+⏱  62780ms (62.8s)
+📊 Tokens — total: 56922, input: 40534, output: 16388, reasoning: 15840

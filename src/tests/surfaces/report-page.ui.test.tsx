@@ -625,8 +625,33 @@ describe('task-521 the This lot box (wide web)', () => {
     expect(below).toBe(TODAY_ROOT); // 375 and 900 px are both below the one step (68.75rem), so they read the same classes
     expect(railOf(container).className.split(' ').filter((c) => !c.startsWith(WIDE))).toEqual(['hidden']);
     const col = container.querySelector('[data-report-column]') as HTMLElement;
-    expect(col.className).toBe('grid min-w-0 gap-6');
-    expect([...col.querySelectorAll(':scope > [data-section]')].length).toBe(view('web').sections.length);
+    // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 2; B5:259 .col gap var(--s7) 48 at 768 px): + md:gap-12 (prior 'grid min-w-0 gap-6').
+    expect(col.className).toBe('grid min-w-0 gap-6 md:gap-12');
+    // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 ruling A, Sonnet-C5-G525 ruling 3; B5:366 .rc-cover): the title, address and summary
+    // sections sit in one cover card, a plain wrapper with no data-section, so the column's own section children are the rest; prior pin: every section a
+    // direct child (sections.length, old-red value).
+    const cover = view('web').sections.filter((s) => ['title', 'address', 'summary'].includes(s.kind)).length;
+    // The children are read by element.children: the test DOM's :scope > selector also matched the sections inside the wrapper (17, not 14, in the first green attempt).
+    const sectionKids = (e: Element | null): string[] => [...(e?.children ?? [])].filter((k) => k.hasAttribute('data-section')).map((k) => String(k.getAttribute('data-section')));
+    expect(sectionKids(col).length).toBe(view('web').sections.length - cover);
+    expect(sectionKids([...col.children].find((k) => k.hasAttribute('data-report-cover')) ?? null)).toEqual(['title', 'address', 'summary']);
+  });
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3; B5:366 and :388 .rc-cover): the cover card is white, radius 24, the card
+  // shadow, padding 24/14/16 (32/32/24 from 768 px), gap 8, its own inline-size container (for the title clamp); the address drops its -mt-4 (the gap spaces it).
+  it('the cover card: one wrapper around title, address and summary, with candidate 5 .rc-cover classes; the address has no negative margin', () => {
+    const { container } = mount('web');
+    const cv = container.querySelector('[data-report-column] > [data-report-cover]') as HTMLElement;
+    expect(cv.hasAttribute('data-section')).toBe(false);
+    expect(cv.className).toBe('grid gap-2 rounded-[24px] bg-report-card px-[14px] pb-4 pt-6 shadow-report-card [container-type:inline-size] md:px-8 md:pb-6 md:pt-8');
+    expect(String((container.querySelector('[data-section="address"]') as HTMLElement).className)).not.toContain('-mt-4');
+  });
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-Cover-G525 rulings A and B): the landing sample hides the cover card in its reveal state by one
+  // added rule on its own line; the existing line that hides the three sections is kept as it was (the landing pin reads it by exact text).
+  it('the landing sample hides the cover card in its reveal state (one added rule, the section rule kept)', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8').split('\n');
+    const at = css.indexOf('.landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }');
+    expect(at).toBeGreaterThan(-1);
+    expect(css[at + 1]).toBe('.landing-frame.lsa-rv .landing-sample [data-report-cover] { display:none }');
   });
   it('every box link is min-h-11 (44 px)', () => {
     const { container } = mount('web');
@@ -797,7 +822,7 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
     expect(cls(container.querySelector('aside[data-rail]'))[0]).toBe('hidden');
     expect(cls(box(container))).toContain('h-[204px]');
-    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6']);
+    expect(cls(container.querySelector('[data-report-column]'))).toEqual(['grid', 'min-w-0', 'gap-6', 'md:gap-12']); // task-525 C5 part 2 (dated 2026-12-11): + md:gap-12, the 48 px column gap from 768 px
   });
 });
 
@@ -838,5 +863,282 @@ describe('task-520 the By-laws that apply list (AC #6 and #7)', () => {
     expect(counts()).toBe(before);
     fireEvent.click(chip('all'));
     expect(groups().every(([, h]) => !h)).toBe(true);
+  });
+});
+
+// task-525 (MF-135; plan section 7 (7); RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; B5:301-337, :464-466, :1092-1101 as a Reading): the concept gallery
+// on the web. jsdom draws no layout, so the widths are read from the classes (375 px: no prefix; 768 px: md:; 1100 px: the Rail), and scrollIntoView and
+// IntersectionObserver are stubbed per case. The view is the gallery page golden (built by buildPage) with the concepts its response carried.
+describe('task-525 the concept gallery on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
+  const galView = (concepts: PageView['concepts'] | null = CONCEPTS): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(concepts ? { concepts } : {}) });
+  const mountGal = (concepts: PageView['concepts'] | null = CONCEPTS) => render(<ReportPage view={galView(concepts)} footer={FOOTER} />);
+  const gal = (c: HTMLElement, o = 'o1'): HTMLElement => c.querySelector(`[data-gallery="${o}"]`) as HTMLElement;
+  const btn = (c: HTMLElement, k: string, o = 'o1'): HTMLButtonElement => gal(c, o).querySelector(`button[data-toggle="${k}"]`) as HTMLButtonElement;
+  const cls = (e: Element | null | undefined): string[] => (e?.getAttribute('class') ?? '').split(' ');
+  const count = (c: HTMLElement, o = 'o1'): string => (gal(c, o).querySelector('[data-gal-count]') as HTMLElement).textContent ?? '';
+  const slide = (c: HTMLElement, b: string, o = 'o1'): HTMLElement => gal(c, o).querySelector(`[data-slide="${b}"]`) as HTMLElement;
+  const noIO = (): void => { delete (window as unknown as Record<string, unknown>).IntersectionObserver; };
+  afterEach(() => { noIO(); delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollIntoView; });
+
+  it('at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips', () => {
+    const { container } = mountGal();
+    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
+    expect([track.getAttribute('role'), track.getAttribute('aria-roledescription'), track.getAttribute('tabindex')]).toEqual(['region', 'carousel', '0']);
+    for (const k of ['flex', 'flex-nowrap', 'overflow-x-auto', 'snap-x', 'snap-mandatory', 'gap-2']) expect(cls(track), k).toContain(k);
+    const slides = [...gal(container).querySelectorAll('[data-slide]')] as HTMLElement[];
+    expect(slides.map((x) => x.dataset.slide)).toEqual(['GAL.1', 'GAL.2', 'GAL.3', 'GAL.4']);
+    for (const x of slides) for (const k of ['w-[calc(100%-40px)]', 'flex-none', 'snap-start']) expect(cls(x), k).toContain(k);
+    for (const k of ['gal-prev', 'gal-next']) for (const c of ['top-[62%]', 'size-11', 'rounded-full']) expect(cls(btn(container, k)), `${k} ${c}`).toContain(c);
+    expect(count(container)).toBe('1 / 4');
+    expect(gal(container).querySelector('[data-gal-count]')?.getAttribute('aria-live')).toBe('polite');
+    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-next').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([true, false, true, false]);
+    expect(cls(btn(container, 'gal-dock'))).toEqual(expect.arrayContaining(['size-[68px]', 'rounded-[14px]', 'left-3', 'top-3']));
+    for (const chip of [btn(container, 'gal-concepts'), gal(container).querySelector('a[data-part="bp.button"]') as HTMLElement]) expect(cls(chip)).toContain('min-h-11');
+    expect(btn(container, 'gal-prev').getAttribute('aria-label')).toBe('Previous picture, Option 1');
+  });
+  it('at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged', () => {
+    const { container } = mountGal();
+    for (const k of ['gal-prev', 'gal-next']) expect(cls(btn(container, k))).toContain('md:top-1/2');
+    const plain = render(<ReportPage view={view('web')} footer={FOOTER} />).container; expect(container.querySelector('aside[data-rail]')).not.toBeNull();
+    expect(container.querySelector('aside[data-rail]')?.outerHTML).toBe(plain.querySelector('aside[data-rail]')?.outerHTML);
+  });
+  it('a click on Next scrolls slide 2 into view with behavior auto and applies its state', () => {
+    const calls: Array<[string | undefined, unknown]> = [];
+    (HTMLElement.prototype as unknown as { scrollIntoView: (o: unknown) => void }).scrollIntoView = function (this: HTMLElement, o: unknown) { calls.push([this.dataset.slide, o]); };
+    const { container } = mountGal();
+    fireEvent.click(btn(container, 'gal-next'));
+    expect(calls).toEqual([['GAL.2', { behavior: 'auto', inline: 'start', block: 'nearest' }]]);
+    expect(count(container)).toBe('2 / 4');
+  });
+  it('the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides', () => {
+    type Fire = (e: Array<{ isIntersecting: boolean; target: Element }>) => void;
+    const fires: Fire[] = [];
+    const seen: Array<unknown> = [];
+    (window as unknown as Record<string, unknown>).IntersectionObserver = class { constructor(cb: Fire, opts: unknown) { fires.push(cb); seen.push(opts); } observe(): void {} disconnect(): void {} };
+    const { container } = mountGal();
+    expect((seen[0] as { threshold: number }).threshold).toBe(1);
+    expect(fires.length).toBe(2); // one observer per gallery (o1 and o2), o1 first
+    act(() => { fires[0]?.([{ isIntersecting: true, target: slide(container, 'GAL.2') }]); });
+    expect(count(container)).toBe('2 / 4');
+    expect([btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden, btn(container, 'gal-concepts').hidden]).toEqual([false, false, true]);
+    expect(slide(container, 'GAL.2').hasAttribute('data-current')).toBe(true);
+    expect(slide(container, 'GAL.1').hasAttribute('data-current')).toBe(false);
+  });
+  it('with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last', () => {
+    noIO();
+    const { container } = mountGal();
+    fireEvent.click(btn(container, 'gal-next'));
+    expect([count(container), btn(container, 'gal-prev').disabled]).toEqual(['2 / 4', false]);
+    fireEvent.click(btn(container, 'gal-dock'));
+    expect([count(container), btn(container, 'gal-prev').disabled, btn(container, 'gal-dock').hidden]).toEqual(['1 / 4', true, true]);
+    fireEvent.click(btn(container, 'gal-concepts'));
+    expect(count(container)).toBe('2 / 4');
+    fireEvent.click(btn(container, 'gal-next'));
+    fireEvent.click(btn(container, 'gal-next'));
+    expect([count(container), btn(container, 'gal-next').disabled]).toEqual(['4 / 4', true]);
+  });
+  it('See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it', () => {
+    const { container } = mountGal();
+    const links = [...gal(container).querySelectorAll('a[data-part="bp.button"]')] as HTMLAnchorElement[];
+    expect(links.map((a) => [a.getAttribute('href'), a.getAttribute('data-detail'), a.closest('[data-slide]')?.getAttribute('data-slide')])).toEqual([['#o1/blueprints-2', 'open', 'GAL.2'], ['#o1/blueprints-4', 'open', 'GAL.4']]);
+    window.location.hash = '#o1/blueprints-2';
+    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    const d = container.querySelector('dialog[data-route="#o1/blueprints-2"]') as HTMLDialogElement;
+    expect(d.open || d.hasAttribute('open')).toBe(true);
+    expect([...d.querySelectorAll('img[data-blueprint]')].map((i) => i.getAttribute('alt'))).toEqual(CONCEPTS.o1?.[0]?.blueprints.map((b) => b.alt));
+    expect(cls(d)).toContain('max-w-[430px]');
+    act(() => { d.dispatchEvent(new Event('close')); });
+    expect(document.activeElement).toBe(links[0]);
+    window.location.hash = '';
+  });
+  it('no gallery without concepts, and no See blueprint inside any nearby-project card', () => {
+    const { container } = mountGal(null);
+    expect(container.querySelector('[data-gallery]')).toBeNull();
+    const c2 = mountGal().container;
+    expect(c2.querySelectorAll('[data-card] a[data-part="bp.button"]').length).toBe(0);
+    expect(c2.querySelectorAll('[data-gallery]').length).toBe(2);
+  });
+  it('a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)', () => {
+    const v = galView(null);
+    expect('concepts' in v).toBe(false);
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^(gal|bp)\./.test(p.role)) })) };
+    const html = render(<ReportPage view={v} footer={FOOTER} />).container.innerHTML;
+    cleanup();
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.innerHTML).toBe(html);
+    expect(html).not.toContain('data-gallery');
+  });
+  it('slides from 2 on and the blueprints load lazily and decode async; slide 1 does not', () => {
+    const { container } = mountGal();
+    for (const b of ['GAL.2', 'GAL.3', 'GAL.4']) expect([slide(container, b).querySelector('img')?.getAttribute('loading'), slide(container, b).querySelector('img')?.getAttribute('decoding')]).toEqual(['lazy', 'async']);
+    for (const i of container.querySelectorAll('img[data-blueprint]')) expect([i.getAttribute('loading'), i.getAttribute('decoding')]).toEqual(['lazy', 'async']);
+    expect(slide(container, 'GAL.1').querySelector('img[loading]')).toBeNull();
+  });
+  it('arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path', () => {
+    const { container } = mountGal();
+    const outside = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    (container.querySelector('[data-section="title"]') as HTMLElement).dispatchEvent(outside);
+    expect([outside.defaultPrevented, count(container)]).toEqual([false, '1 / 4']);
+    const track = gal(container).querySelector('[data-gal-track]') as HTMLElement;
+    fireEvent.keyDown(track, { key: 'End' });
+    expect(count(container)).toBe('4 / 4');
+    fireEvent.keyDown(track, { key: 'Home' });
+    expect(count(container)).toBe('1 / 4');
+    fireEvent.keyDown(track, { key: 'ArrowRight' });
+    expect(count(container)).toBe('2 / 4');
+  });
+  it('the stacked animation and the inset fade end inside the existing reduced-motion block', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    const blocks = css.split('@media (prefers-reduced-motion: reduce) {').slice(1).map((b) => b.slice(0, b.indexOf('}\n}') + 1));
+    expect(blocks.some((b) => b.includes('.report-gal-slide, .report-gal-dock { animation: none; }'))).toBe(true);
+    expect(css).toContain('@supports (animation-timeline: view())');
+  });
+  it('the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails', () => {
+    const { container } = mountGal();
+    const chip = cls(gal(container).querySelector('[data-gal-count]'));
+    expect(chip).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
+    expect(cls(slide(container, 'GAL.2').querySelector('figcaption'))).toEqual(expect.arrayContaining(['bg-report-card', 'text-report-soft']));
+    expect(ratio(token('report-soft'), token('report-card'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token('report-stage'), token('report-card'))).toBeLessThan(4.5); // the plant: the stage colour as text would fail
+  });
+  it('a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off', () => {
+    const { container } = mountGal();
+    act(() => { (slide(container, 'GAL.3').querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error')); });
+    expect(slide(container, 'GAL.3')).toBeNull();
+    window.location.hash = '#o1/blueprints-4';
+    act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    const d = container.querySelector('dialog[data-route="#o1/blueprints-4"]') as HTMLDialogElement;
+    act(() => { (d.querySelector('img[data-blueprint]') as HTMLImageElement).dispatchEvent(new Event('error')); });
+    expect(d.open || d.hasAttribute('open')).toBe(false);
+    expect((gal(container).querySelector('a[href="#o1/blueprints-4"]') as HTMLElement).hidden).toBe(true);
+    window.location.hash = '';
+  });
+});
+
+// task-525 C5 (MF-135, dated 2026-12-11; plan C5 (b), B5 :254-268): candidate 5's 768 px rules on child elements (the root and column strings stay pinned
+// above). jsdom draws no layout, so these are class cases. The values that wait on a ruling (the spacing-step values, the column gap, the cover card, the tile
+// pill) are not here.
+// task-525 C4 ruling (grounder Sonnet-C4-G525, 2026-12-11): rulings 1, 2 and 5 on the web.
+describe('task-525 the C4 ruling on the web gallery (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const CONCEPTS = golden.response_fixture.concepts as NonNullable<PageView['concepts']>;
+  const galView = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), concepts: CONCEPTS });
+  it('ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them', () => {
+    const v = galView();
+    const noSize = { ...v, sections: v.sections.map((x) => (x.id === 'o1' ? { ...x, parts: x.parts.filter((p) => !p.role.startsWith('size.')) } : x)) };
+    const { container } = render(<ReportPage view={noSize} footer={FOOTER} />);
+    const backs = [...container.querySelectorAll('dialog[data-route^="#o1/blueprints-"] a[data-detail="close"]')].map((a) => a.textContent);
+    expect(backs.length).toBeGreaterThan(0);
+    for (const b of backs) expect(b).toBe('Hide details');
+  });
+  it('ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)', () => {
+    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
+    const f = container.querySelector('figure[data-block="blueprint"]') as HTMLElement;
+    expect(f.querySelector('img')?.getAttribute('alt')).toBe(f.querySelector('figcaption')?.textContent);
+    expect(f.querySelector('figcaption')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn', () => {
+    const v = galView();
+    const { container } = render(<ReportPage view={{ ...v, layout: { ...(v.layout as Json), details_view: 'inline' } } as PageView} footer={FOOTER} />);
+    expect(container.querySelectorAll('[data-gallery]').length).toBe(2);
+    expect(container.querySelectorAll('a[data-part="bp.button"]').length).toBe(0);
+  });
+  it('ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)', () => {
+    const { container } = render(<ReportPage view={galView()} footer={FOOTER} />);
+    const chips = [container.querySelector('[data-gallery="o1"] button[data-toggle="gal-concepts"]'), container.querySelector('[data-gallery="o1"] a[data-part="bp.button"]')] as HTMLElement[];
+    for (const c of chips) {
+      const svg = c.lastElementChild as SVGElement;
+      expect([svg.tagName.toLowerCase(), svg.getAttribute('aria-hidden'), svg.getAttribute('class')?.includes('text-report-amber-ink')]).toEqual(['svg', 'true', true]);
+    }
+  });
+});
+
+describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
+  // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1, 4 and 6; RR-1070, RR-1068, RR-1018; B5:102-103, :257, :265): from 768 px the key
+  // tiles are left-aligned, padded 24/16/16, the pill at left 16, the tile grid 12 across and 0 down with the unit tile 24 below; the title tracks -0.035em.
+  // Below 768 px every class is as built (the md: prefix only).
+  it('768 px: key tiles left-aligned with the pill at left 16 and padding 24/16/16; tile grid gap 12/0, unit tile 24 below; title tracking -0.035em', () => {
+    const { container } = mount('web');
+    const k = (q: string): string[] => String((container.querySelector(q) as HTMLElement | null)?.className ?? '').split(' ');
+    for (const c of ['md:justify-items-start', 'md:text-left', 'md:pt-6', 'md:px-4', 'md:pb-4', 'justify-items-center', 'text-center', 'pt-[18px]']) expect(k('[data-tile="size"]'), c).toContain(c);
+    for (const c of ['md:left-4', 'md:translate-x-0', 'left-1/2', '-translate-x-1/2']) expect(k('[data-tile="size"] > :first-child'), c).toContain(c);
+    const grid = String(container.querySelector('[data-tile="size"]')?.parentElement?.className ?? '').split(' ');
+    for (const c of ['md:gap-x-3', 'md:gap-y-0', 'gap-[10px]']) expect(grid, c).toContain(c);
+    for (const c of ['md:mt-6', 'mt-3', 'col-span-2']) expect(k('[data-tile="unit"]'), c).toContain(c);
+    for (const c of ['md:tracking-[-0.035em]', 'tracking-[-0.02em]']) expect(k('[data-section="title"] h1'), c).toContain(c);
+  });
+  // task-525 C5 part 3 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6, B5:369 .rc-cover .bpr-cover; grounder Sonnet-Cover-G525 ruling D): inside the
+  // cover card the title size is the cover's clamp on the card's own width, the line height 34 and 46 from 768 px; prior pin 'md:text-[40px]/[46px]' (old-red value).
+  it('intro title the cover clamp 28 to 48 (line 34, 46 from 768 px), address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px', () => {
+    const { container } = mount('web');
+    const c = (q: string): string => String((container.querySelector(q) as HTMLElement | null)?.className ?? '');
+    for (const k of ['text-[length:clamp(28px,7.6cqi,48px)]', 'leading-[34px]', 'md:leading-[46px]']) expect(c('[data-section="title"] h1').split(' '), k).toContain(k);
+    expect(c('[data-section="title"] h1')).not.toContain('md:text-[40px]/[46px]');
+    expect(c('[data-section="address"] > div')).toContain('md:text-[18px]/[26px]');
+    expect(c('[data-tile="size"] .tabular-nums')).toContain('md:text-[34px]/[40px]');
+    expect(c('[data-section="lot_size"]')).toContain('md:p-8');
+    expect(c('[data-section="lot_facts"] > div')).toContain('shadow-report-card');
+    expect(c('dialog#report-sheet')).toContain('shadow-report-deep');
+  });
+  it('a neighbour project card takes a 260 px basis from 768 px', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/report/ReportPage.tsx'), 'utf8');
+    expect(/<article data-card=[^\n]*md:basis-\[260px\]/.test(src)).toBe(true);
+  });
+});
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and (d), section 7 (16); RR-1018; B5:1106 the side picture box): the From the side picture on the web. It
+// draws inside the side face only with the server's view.picture part AND the option's signed side picture (no picture, no part: fe.41), in its two framings
+// as the main picture, contained, with no caption chip. The view is the gallery page golden with the sides its response carried.
+describe('task-525 C7 the From the side picture on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const SIDES = golden.response_fixture.sides as Record<string, Record<string, unknown>>;
+  const view = (sides: Record<string, unknown> | null = SIDES): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(sides ? { sides } : {}) } as PageView);
+  const pics = (c: HTMLElement, o: string): HTMLElement[] => [...c.querySelectorAll(`#${o} [data-view="side"] [data-side-picture] figure[data-block="image"]`)] as HTMLElement[];
+  it('o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption', () => {
+    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
+    expect(pics(container, 'o1').map((f) => f.dataset.frame)).toEqual(['phone', 'desktop']);
+    expect(pics(container, 'o2').map((f) => f.dataset.frame)).toEqual(['phone']);
+    expect(pics(container, 'o1')[0]?.querySelector('img')?.getAttribute('alt')).toBe(SIDES.o1?.alt);
+    expect(container.querySelectorAll('[data-side-picture] figcaption').length).toBe(0);
+    const face = container.querySelector('#o1 [data-view="side"]') as HTMLElement;
+    expect(face.children[1]?.hasAttribute('data-side-picture')).toBe(true);
+    expect(container.querySelectorAll('[data-side-picture]').length).toBe(2);
+  });
+  it('no side picture without the sides key, and none without the view.picture part', () => {
+    expect(render(<ReportPage view={view(null)} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
+    cleanup();
+    const v = view();
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => p.role !== 'view.picture') })) };
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
+  });
+});
+
+// task-525 (MF-135 C7, the label commit, dated 2026-12-11; RR-1081 item 3, card Q5; grounder Sonnet-PhoneLabel-G525, web parity; B5:1106): the From the side
+// labels on the web: a positioned span per label at the server's percent strings (inline left and top), its anchor class from the closed table, the Storeys
+// pill number first then the word, Height and Main wall height the word then the bold value; the leader lines in one aria-hidden svg at the server's strings.
+describe('task-525 C7 the From the side labels on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const SIDES = golden.response_fixture.sides as Record<string, { labels: Record<string, Record<string, string>> }>;
+  const view = (): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), sides: SIDES } as unknown as PageView);
+  it('o1 draws three labels at the sent places with their anchors and two leader lines; o2 draws Storeys and Height and one line', () => {
+    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
+    const labels = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] [data-side-label]`)] as HTMLElement[];
+    expect(labels('o1').map((l) => [l.dataset.sideLabel, l.style.left, l.style.top])).toEqual(['storeys', 'height', 'wall'].map((k) => [k, SIDES.o1!.labels[k]!.across, SIDES.o1!.labels[k]!.down]));
+    expect(labels('o1').map((l) => l.className.includes('-translate-x-1/2'))).toEqual([false, true, false]);
+    expect(labels('o2').map((l) => l.dataset.sideLabel)).toEqual(['storeys', 'height']);
+    expect(labels('o1')[0]!.textContent).toBe(`${golden.response_fixture.values['o1.side.storeys']}storeys`);
+    expect(labels('o1')[1]!.textContent).toBe(`Height${golden.response_fixture.values['o1.side.height']}`);
+    const lines = (o: string) => [...container.querySelectorAll(`#${o} [data-side-picture] svg[aria-hidden="true"] line`)] as SVGLineElement[];
+    expect(lines('o1').map((l) => [l.getAttribute('x1'), l.getAttribute('y2')])).toEqual([[SIDES.o1!.labels.height!.from_across, SIDES.o1!.labels.height!.to_down], [SIDES.o1!.labels.wall!.from_across, SIDES.o1!.labels.wall!.to_down]]);
+    expect(lines('o2')).toHaveLength(1);
+  });
+  it('no labels without the side picture labels, and none without the label parts', () => {
+    const v = view();
+    const noLabels = { ...v, sides: { o1: { ...SIDES.o1, labels: undefined }, o2: { ...SIDES.o2, labels: undefined } } } as unknown as PageView;
+    expect(render(<ReportPage view={noLabels} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
+    cleanup();
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^view\.(label|word)\./.test(p.role)) })) };
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
   });
 });

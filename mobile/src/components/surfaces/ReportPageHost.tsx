@@ -42,8 +42,8 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
-import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
@@ -62,8 +62,44 @@ export const REPORT_UI = {
     else chip[option] = category;
     return { ...u, chip };
   },
-  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. */
-  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {} }),
+  /** task-525 (MF-135; Spec 99 6.3 form): show a gallery slide (its id) and, with blueprint, open its blueprint sheet; the same ui object when nothing changes. */
+  selectSlide: (u: ReportUi, option: string, slide: string, blueprint = false): ReportUi =>
+    (u.slide?.[option] === slide && (u.blueprint?.[option] === true) === blueprint ? u : { ...u, slide: { ...u.slide, [option]: slide }, blueprint: blueprint ? { ...u.blueprint, [option]: true } : {} }),
+  /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. task-525: and the blueprint sheet;
+   *  the slide shown is kept. */
+  closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {}, blueprint: {} }),
+};
+
+/** task-525 (MF-135; RR-0923 (b) item 1, RR-1080 item 1): every report picture's Image source is { uri, cacheKey } with the cache key its asset id, so the
+ *  phone keeps one copy on the device (expo-image's own disk cache) and a re-signed link reuses it. Built here as data the binding refers to (source). */
+const sourceOf = (p: { src: string; asset_id: string }): { uri: string; cacheKey: string } => ({ uri: p.src, cacheKey: p.asset_id });
+const withSources = <T extends { src: string; asset_id: string }>(r: Record<string, T>): Record<string, T & { source: { uri: string; cacheKey: string } }> =>
+  Object.fromEntries(Object.entries(r).map(([k, p]) => [k, { ...p, source: sourceOf(p) }]));
+const conceptSources = (c: PageView['concepts']): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(c ?? {}).map(([o, cs]) => [o, cs.map((x) => ({ ...x, source: sourceOf(x), blueprints: x.blueprints.map((b) => ({ ...b, source: sourceOf(b) })) }))]));
+/** task-525 (MF-135 C7, the label commit; grounder Sonnet-PhoneLabel-G525 step 3): each side label with its style object built whole from the server's strings
+ *  (absolute, left and top as sent), the derived value the binding refers to (a nested ref inside an object is not resolved). Object building only, no maths. */
+const labelStyles = (l: PageSide['labels']): Record<string, unknown> | undefined =>
+  l === undefined ? undefined : Object.fromEntries(Object.entries(l).map(([k, x]) => [k, { ...x, style: { position: 'absolute', left: x?.across, top: x?.down } }]));
+/** task-525: the concepts with the slides and blueprints that failed on this screen marked failed (the binding leaves them out). A concept slide is found by
+ *  its id as the binding finds it: the option's GAL.i briefs that carry a slide part, paired with the concepts in order (no renumbering). */
+const markFailed = (v: PageView, failed: ReadonlySet<string>): PageView['concepts'] =>
+  Object.fromEntries(Object.entries(v.concepts ?? {}).map(([o, cs]) => {
+    const s = v.sections.find((x) => x.id === o);
+    const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
+    return [o, cs.map((c, k) => {
+      const b = briefs[k];
+      if (b === undefined) return c;
+      return { ...c, failed: c.failed === true || failed.has(`${o}/${b}`), blueprints: c.blueprints.map((p) => (failed.has(`${o}/${b}/${p.asset_id}`) ? { ...p, failed: true } : p)) };
+    })];
+  }));
+
+/** C4 ruling 2 (grounder Sonnet-C4-G525, 2026-12-11): every blueprint of the concept at this slide has failed on this screen (found as markFailed finds it). */
+const blueprintsGone = (v: PageView, failed: ReadonlySet<string>, o: string, slide: string): boolean => {
+  const s = v.sections.find((x) => x.id === o);
+  const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];
+  const c = v.concepts?.[o]?.[briefs.indexOf(slide)];
+  return c !== undefined && c.blueprints.every((p) => failed.has(`${o}/${slide}/${p.asset_id}`));
 };
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
@@ -96,8 +132,21 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-485 (MF-130; fe.54, plan section 3 "onError removes the Image and its caption chip"): the options whose picture failed to load on this screen
   // (screen state, never persisted). The host hands the binding and the renderer the view without them, so the Image, its caption and its tiles go.
   const [broken, setBroken] = React.useState<ReadonlySet<string>>(() => new Set());
-  const shown = React.useMemo(() => (view === null || view.images === undefined || broken.size === 0 ? view
-    : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) }), [view, broken]);
+  // task-525 (MF-135; launch note 2 WATCH): a failed gallery picture is kept apart from the main pictures, by option and slide id (and blueprint asset id), so it
+  // never drops the option's main picture; the binding leaves that slide (or blueprint) out.
+  const [brokenSlides, setBrokenSlides] = React.useState<ReadonlySet<string>>(() => new Set());
+  const shown = React.useMemo(() => {
+    const v = view === null || view.images === undefined || broken.size === 0 ? view
+      : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) };
+    const w = v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
+    // task-525 (MF-135; plan C7): a From the side picture that failed here (picture_failed with the slide id VIEW-S) is left out; the main picture stays.
+    return w === null || w.sides === undefined || brokenSlides.size === 0 ? w : { ...w, sides: Object.fromEntries(Object.entries(w.sides).filter(([o]) => !brokenSlides.has(`${o}/VIEW-S`))) };
+  }, [view, broken, brokenSlides]);
+  // C4 ruling 2 (plan C4 (b): a failed last blueprint closes the sheet as closeDetail does): the blueprint state is cleared too, so the first Back is not held.
+  React.useEffect(() => {
+    if (view === null || brokenSlides.size === 0) return;
+    setUi((u) => (Object.entries(u.blueprint ?? {}).some(([o, on]) => on && u.slide?.[o] !== undefined && blueprintsGone(view, brokenSlides, o, u.slide[o] as string)) ? REPORT_UI.closeDetail(u) : u));
+  }, [view, brokenSlides]);
   const Box = COMPONENTS['View'];
   const Renderer = COMPONENTS['SurfaceRenderer'];
   const Sheet = COMPONENTS['BottomSheet'];
@@ -126,9 +175,14 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     save_lot: () => track?.onTrack(), // task-269: Track this lot
     heart: (option) => heart?.onHeart(option), // MF-106: the favourite heart
     open_page: (page) => { void openMaxbldPage(page); }, // task-532: the footer links (the Account screen's form, account.tsx)
-    picture_failed: (option) => setBroken((s) => (s.has(option) ? s : new Set([...s, option]))), // task-485: a failed picture is dropped
+    picture_failed: (option, slide, blueprint) => {
+      if (slide === undefined) { setBroken((s) => (s.has(option) ? s : new Set([...s, option]))); return; } // task-485: a failed picture is dropped
+      const k = blueprint === undefined ? `${option}/${slide}` : `${option}/${slide}/${blueprint}`; // task-525: a failed slide or blueprint is left out
+      setBrokenSlides((s) => (s.has(k) ? s : new Set([...s, k])));
+    },
+    select_slide: (option, slide, blueprint) => setUi((u) => REPORT_UI.selectSlide(u, option, slide, blueprint)),
   };
-  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+  const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
   React.useEffect(() => {
     if (!optionsOpen && !sheetOpen && !detailOpen) return undefined;
@@ -163,7 +217,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: shown?.images ?? {} }, page: shown ?? undefined };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}
@@ -192,7 +246,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
           enablePanDownToClose
           onClose={actions.close_sheet}
           backdropComponent={backdrop}
-          backgroundStyle={{ backgroundColor: H.inner }}
+          // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 5; B5:225): the Add lot size sheet only, radius 24 on top and the deep shadow.
+          backgroundStyle={{ backgroundColor: H.inner, borderTopLeftRadius: SHEET.radius, borderTopRightRadius: SHEET.radius }}
+          style={SHEET.shadow}
           handleIndicatorStyle={{ backgroundColor: H.buttonBorder }}
         >
           <SheetBody>

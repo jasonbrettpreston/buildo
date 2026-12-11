@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.082Z file_sha256=4a12e7063218c301e922f596e437410504a3f2082844354a69648610e9c3ecfd prompt_sha256=1e870fc7d378015efb862681ac62274e62160a6d787c44dd943e9bc2858f8921
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+REJECT — docs/reference/maxbld-report-v2-schema.md:45 "96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows." — the row math can look broken after 16 rows are removed — it reconciles exactly: 77+19=96 gaps, 96+12+16=124 rows, and the removed 11 task-525 rows take 88-11=77 while the 5 removed NO TASK VIEW-S rows take 24-5=19.
+
+DEFER severity=MED — docs/reference/maxbld-report-v2-schema.md:45 "over 124 rows." — this diff pins the generated table at 124 rows, but the red evidence records the E-GAP pin as "its count line and 140 rows" (docs/reports/red-evidence/MF-135/c1-red.txt, failed-test list) — confirm the final src/tests/report-schema.logic.test.ts asserts 124 and not the stale 140, otherwise the E-GAP case reds the tip.
+
+DEFER severity=NIT — docs/reports/red-evidence/MF-135/c1-red.txt "138 files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c1-real.tar" — the accounting does not close: 124 held ("Held at their HEAD text during the attempt (124 files)") plus 9 staged ("9 files changed, 437 insertions(+), 30 deletions(-)") plus 4 unstaged gallery fixtures equals 137, one short of 138 — bookkeeping only, no runtime or gate effect, so safe to leave.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none confirmed; the 124-row count line is arithmetically correct and the only open item is the 140-vs-124 test-title cross-reference in c1-red.txt (DEFER, to be confirmed by the grounder against the final report-schema.logic.test.ts).
+
+---
+⏱  51031ms (51.0s)
+📊 Tokens — total: 52702, input: 39413, output: 13289, reasoning: 12836

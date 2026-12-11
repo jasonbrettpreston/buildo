@@ -411,6 +411,22 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
     expect(opts.filter((x) => x.parts.some((p) => p.role === 'bylaws.heading')).map((x) => x.id)).toEqual(['o1', 'o2']);
     for (const o of opts) for (const p of o.parts.filter((q) => q.role.startsWith('bylaws.'))) expect(p.text === '' || p.text === '\u2014', `${o.id} ${p.role}`).toBe(false);
   });
+  // task-525 (MF-135 C2 (i); plan section 7 (13), dated 2026-12-11): the landing draws no concept gallery: its response sends no concepts key, a gal flag sent
+  // true with no concepts builds nothing (buildPage's own flag), and a clone (Options 4 to 8) drops the gal and bp roles (report-page-capture.ts isGalleryRole).
+  it('no gallery or See blueprint part on the landing; a sent gal flag or a concepts key cannot put one on a clone', () => {
+    const gal = (v: { sections: Array<{ id: string; parts: Array<{ role: string }> }> }): string[] => v.sections.flatMap((x) => x.parts.filter((p) => /^(gal|bp)\./.test(p.role)).map((p) => `${x.id}.${p.role}`));
+    expect(gal(sampleView())).toEqual([]);
+    const s = rj(LANDING_SAMPLE);
+    expect(Object.keys(s.response_fixture)).not.toContain('concepts');
+    const flagged = { ...s.response_fixture, flags: { ...s.response_fixture.flags, gal_o1: true } };
+    expect(gal(buildPage(flagged, reportCtx) as never)).toEqual([]);
+    const gallery = rj('src/tests/fixtures/report-page/gallery.web.json').response_fixture.concepts;
+    const planted = applyIllustrative(buildPage({ ...s.response_fixture, concepts: { o1: gallery.o1 } }, reportCtx), s.illustrative);
+    const clones = (s.illustrative.options as Array<{ id: string; from?: string }>).filter((o) => o.from !== undefined).map((o) => o.id);
+    expect(clones.length).toBeGreaterThan(0);
+    expect(gal(planted as never).filter((x) => clones.includes(x.split('.')[0] as string))).toEqual([]);
+    expect(gal(planted as never).some((x) => x.startsWith('o1.'))).toBe(true);
+  });
   it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
     const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
     expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);

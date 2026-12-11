@@ -63,6 +63,7 @@ const ROUTER_METHODS = new Set(['push', 'replace', 'back', 'navigate']);
 const ROUTER_OBJECTS = new Set(['router', 'Router']);
 // Binding-tree action names that move the user (the hosts map them to router calls: mobile SearchBinding `push`/`open_account`,
 // LotMapBinding `back` on MF-53). Disclosure actions (toggle_panel, toggle_how, open_sheet, close_sheet, select) are not here.
+// task-525 (MF-135, dated 2026-12-11): select_slide (a gallery slide of the report, and its blueprint sheet) is a disclosure action too; it is not here.
 const NAV_ACTIONS = new Set(['push', 'replace', 'back', 'navigate', 'open_account']);
 
 interface Finding { file: string; line: number; rule: string; component: string; handler: string }
@@ -529,5 +530,16 @@ describe('task-271 the retired and fixed sign-in rows (T11, both directions)', (
   it('the real sign-in and sign-up files carry no NAV finding but the two phone-sheet disclosures (audit 17, 21) and Create account\'s error line (audit 24)', () => {
     const f = scanTree(ROOT).findings.filter((x) => x.file === SIGN_IN || x.file === SIGN_UP);
     expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21, 24]);
+  });
+});
+
+// task-525 (MF-135; plan section 7 (8)): the gallery controls are disclosure, not navigation: the report action select_slide is no NAV action, the phone binding's
+// gallery Buttons carry it, and the web island keeps its one delegated wrapper (the ReportPageToggles row keeps one handler key, count 1).
+describe('task-525 the gallery controls are not navigation', () => {
+  it('select_slide is not a NAV action, the binding carries it, and the ReportPageToggles row is one wrapper', () => {
+    expect(NAV_ACTIONS.has('select_slide')).toBe(false);
+    expect(fs.readFileSync(path.join(process.cwd(), 'mobile/src/components/surfaces/ReportBinding.tsx'), 'utf8')).toContain("action: 'select_slide'");
+    const rows = ALLOW.filter((x) => x.file === 'src/components/report/ReportPageToggles.tsx');
+    expect(rows.map((x) => [x.handler, x.count])).toEqual([['onClick+onKeyDown', 1]]);
   });
 });

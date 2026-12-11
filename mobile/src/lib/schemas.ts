@@ -413,6 +413,25 @@ const ReportImagesSchema = z.record(z.string(), z.unknown()).transform((r) => Ob
   const p = ReportImageSchema.safeParse(v);
   return p.success ? [[k, p.data] as const] : [];
 })) as Record<string, ReportImage>);
+// task-525 (MF-135; plan C4 (d)): one option's signed concepts and their blueprints (at most five each, RR-0874). The record parses LENIENTLY: a bad concept
+// or blueprint entry is dropped, an option left with none is dropped, and the lookup is kept (the binding then draws no gallery for it: fe.41).
+const ReportBlueprintSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() });
+const ReportConceptSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string(), blueprints: z.array(z.unknown()) }).transform((c) => ({
+  ...c, blueprints: c.blueprints.flatMap((b) => { const p = ReportBlueprintSchema.safeParse(b); return p.success ? [p.data] : []; }),
+}));
+export type ReportConcept = z.infer<typeof ReportConceptSchema>;
+const ReportConceptsSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
+  const list = Array.isArray(v) ? v.flatMap((c) => { const p = ReportConceptSchema.safeParse(c); return p.success ? [p.data] : []; }) : [];
+  return list.length === 0 ? [] : [[k, list] as const];
+})) as Record<string, ReportConcept[]>);
+// task-525 (MF-135 C7, the label commit): a side picture is the images form plus its saved label places (strings only); the record parses LENIENTLY as the
+// images record does: an entry that is not a phone picture with valid labels is dropped and the lookup is kept.
+const ReportSideLabelSchema = z.object({ across: z.string(), down: z.string(), anchor: z.string(), from_across: z.string().optional(), from_down: z.string().optional(), to_across: z.string().optional(), to_down: z.string().optional() });
+const ReportSideSchema = ReportImageSchema.extend({ labels: z.object({ storeys: ReportSideLabelSchema.optional(), height: ReportSideLabelSchema.optional(), wall: ReportSideLabelSchema.optional() }).optional() });
+const ReportSidesSchema = z.record(z.string(), z.unknown()).transform((r) => Object.fromEntries(Object.entries(r).flatMap(([k, v]) => {
+  const p = ReportSideSchema.safeParse(v);
+  return p.success ? [[k, p.data] as const] : [];
+})) as Record<string, z.infer<typeof ReportSideSchema>>);
 export const ReportPageViewSchema = z.object({
   target: z.string(),
   layout: z.object({ details: z.string(), details_view: z.string().optional() }), // MF-83 (FE-43)
@@ -426,6 +445,8 @@ export const ReportPageViewSchema = z.object({
     }),
   ),
   images: ReportImagesSchema.optional(), // task-485 (MF-130)
+  concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
+  sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
 });
 
 // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts

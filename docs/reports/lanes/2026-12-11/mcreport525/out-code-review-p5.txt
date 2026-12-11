@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T10:22:44.298Z file_sha256=c6aacdbc49d5b988b2234c70c002ed17f6a7e647def95092dbe05aee65f8bd18 prompt_sha256=4e41ce1119fe317df4ab05b5a24a0fb370fc1da17dce7401e2b4f871f9f36cea
+🔍 Lens review of docs/reports/lanes/2026-12-11/mcreport525/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:116 "return c !== undefined && c.blueprints.every((p) => failed.has(`${o}/${slide}/${p.asset_id}`));" — every() on an empty blueprints array is true, so a concept whose blueprints were emptied (dropExpiredConcepts sets "blueprints: []") counts as all-gone and the effect closes the detail — guard the length: "c !== undefined && c.blueprints.length > 0 && c.blueprints.every(...)".
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:68 "(u.slide?.[option] === slide && (u.blueprint?.[option] === true) === blueprint ? u : { ...u, slide: { ...u.slide, [option]: slide }, blueprint: blueprint ? { ...u.blueprint, [option]: true } : {} })" — the equality guard reads only this option's flag while the update clears every option's flag ("blueprint: {}"), so the same call either wipes or keeps another option's open sheet depending on this option's slide — make both sides per-option (delete only [option]) or both global, and compare the same shape the update writes.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:220 "sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : []))))" — the pairs are arrays, not tuples, so TS resolves Object.fromEntries to its "Iterable<readonly any[]>" overload and returns, leaving withSources and the whole sides shape unchecked (no error if a side loses src or labels) — return the pair as a tuple ("[[o, {...}] as const]") so the overload keeps the element type.
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:104 "const briefs = [...new Set((s?.parts ?? []).filter((p) => p.role === 'gal.slide').map((p) => p.brief))];" — the same derivation is copied inside markFailed and blueprintsGone, so a change to the role filter in one (the drop path) leaves the close path pairing concepts against a different brief list and the sheet silently stops closing — extract one helper slideBriefsOf(section) used by both.
+
+DEFER severity=LOW — mobile/src/hooks/useParcelLookup.ts:382 "const live = (x: B): boolean => Date.parse(x.expires_at) > nowMs;" — a concept or blueprint whose expires_at is missing or unparsable (NaN) drops the option's whole gallery, while the neighbouring dropExpiredImages treats a missing expires_at as live ("i.expires_at === undefined || Date.parse(i.expires_at) > nowMs"), so the two expiry rules disagree on the same data — mirror the images rule in live().
+
+DEFER severity=LOW — mobile/src/components/surfaces/ReportPageHost.tsx:139 "const [brokenSlides, setBrokenSlides] = React.useState<ReadonlySet<string>>(() => new Set());" — the set is never cleared and its keys ("${option}/${slide}", e.g. o1/GAL.2) are the same for every lot, so a slide that failed on one lot stays hidden when the same host draws the next lot's page — reset both sets when view.target changes (or key the host on it), as the main-picture "broken" set also needs.
+
+DEFER severity=NIT — mobile/src/lib/schemas.ts:424 "export type ReportConcept = z.infer<typeof ReportConceptSchema>;" — no reference anywhere in this chunk; if no other module imports it, it is a dead export the diff introduces — drop it or type the page's concepts field with it.
+
+DEFER severity=NIT — mobile/src/components/surfaces/SurfaceRenderer.tsx:209 "return () => act.picture_failed(String(a.option), a.slide === undefined ? undefined : String(a.slide), a.blueprint === undefined ? undefined : String(a.blueprint));" — a JSON null passes the === undefined test and becomes the literal slide "null", adding a junk key to brokenSlides — use "a.slide == null ? undefined : String(a.slide)" (same for blueprint).
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, the findings above are LOW/NIT and safe to defer
+
+---
+⏱  109383ms (109.4s)
+📊 Tokens — total: 63675, input: 35470, output: 28205, reasoning: 27182

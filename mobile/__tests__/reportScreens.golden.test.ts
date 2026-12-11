@@ -23,7 +23,8 @@ const MOBILE = path.resolve(__dirname, '..');
 const REPO = path.resolve(MOBILE, '..');
 const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
 const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
-const PAGE_STATES = ['page_all_null', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_v21'];
+// task-525 (MF-135 C4, dated 2026-12-11): + page_gallery (the v21 response with the gallery concepts); prior list the five below without it.
+const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_v21'];
 // task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
 // module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
 // written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
@@ -117,7 +118,7 @@ const noActions = {} as unknown as SurfaceActions;
 const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}, page: v }, actions: noActions });
 
 describe('MF-48 mobile REPORT props goldens', () => {
-  it('13 committed goldens: 5 page states, the 3 lifecycle states and the 5 loading screen states', () => {
+  it('14 committed goldens: 6 page states (task-525: + page_gallery; prior 13 and 5), the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
     // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
     expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
@@ -203,10 +204,14 @@ describe('MF-48 mobile REPORT props goldens', () => {
   });
   it('T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role', () => {
     for (const n of PAGE_STATES) {
-      const v = viewOf(n);
+      // task-525 (MF-135 C4, dated 2026-12-11): the gallery view is drawn with the concepts it was built from (the lookup hands them to the host), and every
+      // gallery slide of every option is shown with its blueprint sheet open; prior form: viewOf(n) alone and the UI states below without the slides.
+      // task-525 C7 label commit (dated 2026-12-11): and with the side pictures it was built from, so the From the side labels are drawn; prior form: concepts only.
+      const v = n === 'page_gallery' ? { ...viewOf(n), concepts: (goldens[n]!.response_fixture as Json).concepts as PageView['concepts'], sides: (goldens[n]!.response_fixture as Json).sides as PageView['sides'] } : viewOf(n);
+      const slides = v.sections.flatMap((s) => [...new Set(s.parts.filter((p) => p.role.startsWith('gal.')).map((p) => p.brief))].map((b): ReportUi => ({ ...REPORT_UI_CLOSED, slide: { [s.id]: b }, blueprint: { [s.id]: true } })));
       // MF-83: the sheet shows one panel at a time, so each option is opened on its own (size, How?, cost) as well as all at once
       const one = (id: string, panel: 'size' | 'cost' | null, how: boolean): ReportUi => ({ panel: { [id]: panel }, how: { [id]: how } });
-      const uis = [REPORT_UI_CLOSED, uiAll(v, 'size', true), uiAll(v, 'cost', false), ...optionIds(v).flatMap((id) => [one(id, 'size', false), one(id, 'cost', false), one(id, null, true)])];
+      const uis = [REPORT_UI_CLOSED, uiAll(v, 'size', true), uiAll(v, 'cost', false), ...optionIds(v).flatMap((id) => [one(id, 'size', false), one(id, 'cost', false), one(id, null, true)]), ...slides];
       const shown = new Set(uis.flatMap((ui) => both(reportProps(v, ui)).flatMap((t) => refs(t, 'part'))));
       for (const s of v.sections) s.parts.forEach((p, i) => {
         const r = `${s.id}.${i}.${p.role}`;
@@ -474,6 +479,7 @@ describe('T8 task-519 the neighbours project strip', () => {
     expect(() => reportProps(v)).not.toThrow();
     expect(nodes(page).some((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.scroll')).toBe(false);
     expect(UNSHOWN.option).toContainEqual({ role: 'nbr.scroll', whenPending: false });
+    expect(UNSHOWN.option).toContainEqual({ role: 'bp.back', whenPending: false }); // task-525 C4 ruling 1: the web blueprint sheet's Back words, not drawn on the phone
     const planted = clone(v);
     const o1 = planted.sections.find((x) => x.id === 'o1')!;
     o1.parts.push({ role: 'nbr.card.address', brief: 'B15.99', kind: 'value', text: 'x' });

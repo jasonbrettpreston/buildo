@@ -1,0 +1,37 @@
+task-525 C5 part 3 red evidence (MF-135; plan section 8, the C1 method; grounder Sonnet-Cover-G525 rulings A to D; grounder Sonnet-C5-G525 rulings 3 and 6). Written 2026-12-11 by lane mcreport525.
+
+WEB (tools/c5c-red.mjs; ReportPage.tsx and landing-sample.css held at their HEAD text, the tests and card staged; a commit attempt):
+HEAD: 7313711e01e6c519ac929c46cc536271053a6ef3 (C5 part 2 is committed; the C5 part 3 work is in the working tree, uncommitted)
+6 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-real.tar (sha256 9e43b94da014859c55e6bd9257511085cd5be057b2a9571ddd6a8035b1c4e970)
+Held at their HEAD text during the attempt (2): src/components/report/ReportPage.tsx, src/components/surfaces/web/landing-sample.css; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...print-on-the-report-page-split-from-task-485.md |  6 +++--
+ src/tests/surfaces/report-colours.logic.test.ts    |  5 +++-
+ src/tests/surfaces/report-page.ui.test.tsx         | 31 +++++++++++++++++++---
+ .../surfaces/surface-conformance.logic.test.ts     |  5 +++-
+ 4 files changed, 40 insertions(+), 7 deletions(-)
+
+Attempt started 2026-12-11T08:19:53.336Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+
+Failing cases (7, all assertion failures; the hook's related run, /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c5c-red.out):
+   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card and the lot-size box first); no shadow literal beside them; mobile carries the nearest single shadow under the same name 2ms
+   × C-12 the web report renderer files have a census owner and are judged by C-2b and C-8 (Spec 126 section 11b.1: kept as a component, not converted) > the real tree: C-2b and C-8 judge the three files; display text is 0 and the structural counts equal the pin 17ms
+   × C-12 the web report renderer files have a census owner and are judged by C-2b and C-8 (Spec 126 section 11b.1: kept as a component, not converted) > RED (in memory): planted display text, a new intrinsic element, a fixed finding and a missing file each fail; the real texts are the control 13ms
+   × task-521 the This lot box (wide web) > 375 px and 900 px: the root class string, without the min-[68.75rem]: classes, is today's (with the 688 px column from 768 px); the box is hidden there and the column is unchanged 29ms
+   × task-521 the This lot box (wide web) > the cover card: one wrapper around title, address and summary, with candidate 5 .rc-cover classes; the address has no negative margin 18ms
+   × task-521 the This lot box (wide web) > the landing sample hides the cover card in its reveal state (one added rule, the section rule kept) 1ms
+   × task-525 C5 the 768 px rules on the web (MF-135) > intro title the cover clamp 28 to 48 (line 34, 46 from 768 px), address 18/26, key tile value 34/40, project card basis 260, lot-size box padding 32 from 768 px 20ms
+
+Assertion lines:
++   "C-12 src/components/report/ReportPage.tsx: C-8 structural findings 281, pinned 282 (fewer: lower the pin)",
+AssertionError: expected '.landing-frame .lsa-hint { display:fl…' to be '.landing-frame.lsa-rv .landing-sample…' // Object.is equality
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected 17 to be 14 // Object.is equality
+AssertionError: expected 6 to be 7 // Object.is equality
+AssertionError: text-[length:clamp(28px,7.6cqi,48px)]: expected [ 'm-0', 'text-[28px]/[34px]', …(4) ] to include 'text-[length:clamp(28px,7.6cqi,48px)]'
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 188 passed (195)
+One case fails by a TypeError, not an assertion: the cover card test reads hasAttribute on the cover wrapper, which the held renderer does not draw (querySelector returns null, "Cannot read properties of null (reading 'hasAttribute')"); the missing element is the condition under test. The other six are assertion failures. The two C-12 cases fail at the held count 281 against the new pin 282 (the green run confirms 282).

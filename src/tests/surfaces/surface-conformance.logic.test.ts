@@ -68,9 +68,26 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // chip row of native buttons with their label and count, one group per category with its heading row and a list of rows, each row its label and clause
   // spans and its value). Re-measured from station run 3 on a05379050: C-2b 111 -> 113, C-8 239 -> 256; ReportPageToggles and ReportView unchanged; prior pin
   // { ReportPage C-2b 111, C-8 239 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 113, 'C-8': 256 },
+  // task-525 (dated 2026-12-11; MF-135 C4, plan section 7 (14) "re-measured after the renderer commits ... with a dated comment"; RR-1011 item 2, RR-1012 item 2,
+  // the card adds hand-built elements): ReportPage.tsx draws the concept gallery (its box, the track, slide 1, See concepts, See blueprint links, the inset,
+  // Previous and Next with their chevron svg and path, the counter) and the blueprint sheets; ReportPageToggles.tsx gains GallerySlide and BlueprintImg (a
+  // figure, its img and figcaption each). Re-measured from the station run on 374ffb51e: ReportPage C-2b 113 -> 126, C-8 256 -> 277; ReportPageToggles C-2b
+  // 1 -> 7, C-8 4 -> 10; ReportView unchanged; prior pins { ReportPage C-2b 113, C-8 256 }, { ReportPageToggles C-2b 1, C-8 4 }.
+  // task-525 (dated 2026-12-11; MF-135, plan section 7 (14) again; the C4 ruling of grounder Sonnet-C4-G525): ReportPage.tsx gains the See chips' chevron (an svg
+  // and its path, one GalChev drawn in both chips) and the See blueprint link's sheet condition; ReportPageToggles.tsx's blueprint caption gains aria-hidden.
+  // C5 part 1 (05c9ddf14) changed classes only. Re-measured from the station run on af48c0236: ReportPage C-2b 126 -> 129, C-8 277 -> 281; ReportPageToggles
+  // C-2b 7 -> 8, C-8 unchanged; ReportView unchanged; prior pins { ReportPage C-2b 126, C-8 277 }, { ReportPageToggles C-2b 7, C-8 10 }.
+  // task-525 C5 part 3 (dated 2026-12-11; MF-135, grounder Sonnet-C5-G525 ruling 3 and Sonnet-Cover-G525 ruling A): ReportPage.tsx draws the cover card (one
+  // wrapper div around the title, address and summary sections). C-8 281 -> 282 by count of the one added element (to be confirmed by the station run);
+  // C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 281 }.
+  // task-525 C7 (dated 2026-12-11; MF-135, plan section 7 (14) and C7 (b)): the side face draws the From the side picture (its box div and the one PictureImg per
+  // frame). Re-measured from the station run on 0a89ba5ef: ReportPage C-8 282 -> 284, C-2b unchanged; prior pin { ReportPage C-2b 129, C-8 282 }.
+  // task-525 C7 label commit (dated 2026-12-11; MF-135, plan section 7 (14); grounder Sonnet-PhoneLabel-G525 web parity): the side face draws the labels (an aria-hidden svg
+  // with a line per leader, a positioned span per label with its pill and the word and value parts). Re-measured from the station run on 96476e9fc: ReportPage C-2b
+  // 129 -> 131, C-8 284 -> 294; prior pin { ReportPage C-2b 129, C-8 284 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 131, 'C-8': 294 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
+  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };
 const roots: string[] = [];
 afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });

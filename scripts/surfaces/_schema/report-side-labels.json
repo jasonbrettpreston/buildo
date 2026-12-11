@@ -1,0 +1,2291 @@
+{
+  "$comment": "task-525 (MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3 \"3. No TASK 525 - yes\" (Q5: the three labels Storeys, Height and Main wall height are drawn over the side pictures at his saved positions); RR-1013 (labels on side views only); RR-1050 (the two estimated rows); grounders Sonnet-C7-G525, Sonnet-Labels-G525 and Sonnet-PhoneLabel-G525). THE one home of the From the side label places. rows: one per (side picture, building, roof form, storeys), copied from the picture tuner's saved files (sources, by sha256): each label's shown or off flag as saved, its place in percent of the picture box (across from the left edge, down from the top edge) and, for Height and Main wall height, its leader line from and to, and for Main wall height the side of its line; all places are strings, so no code computes one (FE-05). mark keeps the tuner's own word: placed (\"placed by you\"), start (\"start places (the report draft's)\", side 5b garden suite) or estimated (the RR-1050 file); 57 placed, 1 start, 2 estimated. anchors: the point of the label each place names, from the tuner's header line (\"Storeys is placed by its left middle, Height by its centre, Main wall height by its left middle when right of its line and its right middle when left of it\"). keys: the From the side picture keys whose rows are named here (side, building and roof form as the tuner saves them); Options 1 to 4 only: Option 5's house and garden suite labels wait on task-135 (the suite storeys and fields), and no Option 5 key is listed. Read by src/lib/report-projection/pictures.ts (the server sends each shown label's place as strings beside the side picture); locked by src/tests/report-pictures.logic.test.ts.",
+  "version": 1,
+  "sources": [
+    {
+      "file": "~/Buildo-scratch/artifacts/picture-tuner/saved/from-the-side-label-places-2-3-4-storeys-20261209-update1.txt",
+      "sha256": "0268278ffbb1232dc31138dbb2d016ad78c84e35f5d8de1ddf15110ff6903930",
+      "ruling": "RR-1043"
+    },
+    {
+      "file": "~/Buildo-scratch/artifacts/picture-tuner/saved/from-the-side-label-places-r3-r4-2-storeys-estimate-20261209.txt",
+      "sha256": "31d2289dd5d4454722706af02a01dcdd7e4b9be9670611732335ad941358685b",
+      "ruling": "RR-1050"
+    }
+  ],
+  "anchors": {
+    "storeys": "left middle",
+    "height": "centre",
+    "wall_right": "left middle",
+    "wall_left": "right middle"
+  },
+  "keys": {
+    "o1/detached_house/pitched/side": {
+      "side": "1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o2/detached_house/flat_or_shallow_roof/side": {
+      "side": "2",
+      "building": "house",
+      "roof": "flat"
+    },
+    "o3/detached_houseplex/pitched/side": {
+      "side": "3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o3/detached_houseplex/flat_or_shallow_roof/side": {
+      "side": "3",
+      "building": "house",
+      "roof": "flat"
+    },
+    "o4/house_with_secondary_suite/pitched/side": {
+      "side": "4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o4/house_with_secondary_suite/flat_or_shallow_roof/side": {
+      "side": "4",
+      "building": "house",
+      "roof": "flat"
+    }
+  },
+  "rows": [
+    {
+      "side": "1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.2%",
+          "down": "29.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "40.7%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "47.5%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "40.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "72.5%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "59.1%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "21.0%",
+          "down": "18.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "27.3%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "34.1%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "27.3%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.9%",
+          "down": "10.8%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "13.9%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "20.7%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "13.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "2",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "26.8%",
+          "down": "34.0%"
+        },
+        "height": {
+          "shown": true,
+          "across": "83.6%",
+          "down": "36.6%",
+          "line": {
+            "from": {
+              "across": "60.0%",
+              "down": "54.0%"
+            },
+            "to": {
+              "across": "70.6%",
+              "down": "36.6%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "67.5%",
+          "down": "76.1%",
+          "line": {
+            "from": {
+              "across": "64.0%",
+              "down": "94.2%"
+            },
+            "to": {
+              "across": "64.0%",
+              "down": "58.0%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "2",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.3%",
+          "down": "28.1%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "38.8%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "45.6%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "38.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "2",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.2%",
+          "down": "15.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "25.4%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "32.2%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "25.4%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "37.2%",
+          "down": "30.1%"
+        },
+        "height": {
+          "shown": true,
+          "across": "85.8%",
+          "down": "41.7%",
+          "line": {
+            "from": {
+              "across": "68.5%",
+              "down": "53.9%"
+            },
+            "to": {
+              "across": "72.8%",
+              "down": "41.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "72.5%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "59.1%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.0%",
+          "down": "28.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "38.8%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "45.6%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "38.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.0%",
+          "down": "17.6%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "25.4%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "32.2%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "25.4%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.9%",
+          "down": "27.0%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "40.7%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "47.5%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "40.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "72.5%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "59.1%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.8%",
+          "down": "19.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.2%",
+          "down": "24.6%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "34.1%"
+            },
+            "to": {
+              "across": "71.2%",
+              "down": "24.6%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.9%",
+          "down": "9.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "13.9%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "20.7%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "13.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "22.3%",
+          "down": "25.5%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "40.7%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "47.5%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "40.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "72.5%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "59.1%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.4%",
+          "down": "18.1%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "26.9%",
+          "line": {
+            "from": {
+              "across": "26.7%",
+              "down": "33.7%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "26.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "66.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "86.7%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.5%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.6%",
+          "down": "10.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "13.9%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "20.7%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "13.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "29.6%",
+          "down": "23.0%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.8%",
+          "down": "32.8%",
+          "line": {
+            "from": {
+              "across": "69.8%",
+              "down": "45.1%"
+            },
+            "to": {
+              "across": "74.3%",
+              "down": "32.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "92.5%",
+          "down": "71.0%",
+          "line": {
+            "from": {
+              "across": "89.0%",
+              "down": "95.8%"
+            },
+            "to": {
+              "across": "89.0%",
+              "down": "46.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.1%",
+          "down": "26.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "38.8%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "45.6%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "38.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "4",
+      "building": "house",
+      "roof": "flat",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.8%",
+          "down": "16.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "25.4%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "32.2%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "25.4%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.1%",
+          "down": "23.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "33.8%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "40.6%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "33.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "70.8%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "55.7%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.0%",
+          "down": "12.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "18.7%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "25.5%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "18.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "63.3%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "40.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "51.0%",
+          "down": "37.5%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "6.0%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "10.4%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "6.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "55.7%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "25.5%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.4%",
+          "down": "24.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "33.8%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "40.6%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "33.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "70.8%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "55.7%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "17.9%",
+          "down": "12.6%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "18.7%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "25.5%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "18.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "63.3%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "40.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "5b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "51.2%",
+          "down": "36.8%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "6.0%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "10.4%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "6.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "55.7%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "25.5%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.0%",
+          "down": "22.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "81.6%",
+          "down": "35.4%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "40.6%"
+            },
+            "to": {
+              "across": "73.1%",
+              "down": "35.4%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "70.8%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "55.7%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "18.5%",
+          "down": "11.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "18.7%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "25.5%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "18.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "63.3%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "40.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "51.6%",
+          "down": "36.3%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "6.0%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "10.4%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "6.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "55.7%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "25.5%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.7%",
+          "down": "24.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "81.5%",
+          "down": "32.8%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "40.6%"
+            },
+            "to": {
+              "across": "73.0%",
+              "down": "32.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "70.8%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "55.7%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "17.7%",
+          "down": "11.3%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "18.7%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "25.5%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "18.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "63.3%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "40.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "6b",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "50.7%",
+          "down": "37.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "62.5%",
+          "down": "6.0%",
+          "line": {
+            "from": {
+              "across": "25.3%",
+              "down": "10.4%"
+            },
+            "to": {
+              "across": "54.0%",
+              "down": "6.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "50.6%",
+          "down": "55.7%",
+          "line": {
+            "from": {
+              "across": "47.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "47.1%",
+              "down": "25.5%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "7",
+      "building": "house",
+      "roof": "pitched (existing house in dashed lines; the addition with a flat top, no roof)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "23.1%",
+          "down": "24.8%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.1%",
+          "down": "37.9%",
+          "line": {
+            "from": {
+              "across": "20.8%",
+              "down": "47.2%"
+            },
+            "to": {
+              "across": "70.6%",
+              "down": "37.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "53.2%",
+          "down": "72.6%",
+          "line": {
+            "from": {
+              "across": "49.7%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "49.7%",
+              "down": "59.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "7",
+      "building": "house",
+      "roof": "pitched (existing house in dashed lines; the addition with a flat top, no roof)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "35.9%",
+          "down": "20.2%"
+        },
+        "height": {
+          "shown": false,
+          "across": "75.0%",
+          "down": "27.0%",
+          "line": {
+            "from": {
+              "across": "20.8%",
+              "down": "33.8%"
+            },
+            "to": {
+              "across": "61.5%",
+              "down": "27.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "53.2%",
+          "down": "65.9%",
+          "line": {
+            "from": {
+              "across": "49.7%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "49.7%",
+              "down": "45.9%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "7",
+      "building": "house",
+      "roof": "pitched (existing house in dashed lines; the addition with a flat top, no roof)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "22.5%",
+          "down": "11.9%"
+        },
+        "height": {
+          "shown": true,
+          "across": "75.0%",
+          "down": "13.7%",
+          "line": {
+            "from": {
+              "across": "20.8%",
+              "down": "20.5%"
+            },
+            "to": {
+              "across": "61.5%",
+              "down": "13.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "53.2%",
+          "down": "59.2%",
+          "line": {
+            "from": {
+              "across": "49.7%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "49.7%",
+              "down": "32.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "flat (one roof over the whole building)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "29.4%",
+          "down": "23.9%"
+        },
+        "height": {
+          "shown": true,
+          "across": "86.0%",
+          "down": "22.6%",
+          "line": {
+            "from": {
+              "across": "67.8%",
+              "down": "48.3%"
+            },
+            "to": {
+              "across": "73.0%",
+              "down": "22.6%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "53.4%",
+          "down": "84.2%",
+          "line": {
+            "from": {
+              "across": "49.9%",
+              "down": "104.5%"
+            },
+            "to": {
+              "across": "49.9%",
+              "down": "63.8%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "flat (one roof over the whole building)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.5%",
+          "down": "29.5%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "38.8%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "45.6%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "38.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "flat (one roof over the whole building)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "19.4%",
+          "down": "19.4%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "25.4%",
+          "line": {
+            "from": {
+              "across": "48.0%",
+              "down": "32.2%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "25.4%"
+            }
+          }
+        },
+        "wall": {
+          "shown": false,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "pitched (one roof over the whole building)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "21.4%",
+          "down": "30.3%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "40.7%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "47.5%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "40.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "72.5%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "59.1%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "pitched (one roof over the whole building)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "20.0%",
+          "down": "18.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "27.3%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "34.1%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "27.3%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "65.8%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "45.6%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "8",
+      "building": "house",
+      "roof": "pitched (one roof over the whole building)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "54.6%",
+          "down": "42.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "84.5%",
+          "down": "13.9%",
+          "line": {
+            "from": {
+              "across": "27.2%",
+              "down": "20.7%"
+            },
+            "to": {
+              "across": "71.5%",
+              "down": "13.9%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "54.5%",
+          "down": "59.1%",
+          "line": {
+            "from": {
+              "across": "50.9%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "50.9%",
+              "down": "32.2%"
+            }
+          },
+          "side": "right"
+        }
+      }
+    },
+    {
+      "side": "r1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "37.0%",
+          "down": "29.0%"
+        }
+      }
+    },
+    {
+      "side": "r1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "38.9%",
+          "down": "17.1%"
+        }
+      }
+    },
+    {
+      "side": "r1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "64.8%",
+          "down": "55.0%"
+        }
+      }
+    },
+    {
+      "side": "r2",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "36.0%",
+          "down": "22.9%"
+        }
+      }
+    },
+    {
+      "side": "r2",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "40.4%",
+          "down": "11.2%"
+        }
+      }
+    },
+    {
+      "side": "r2",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "65.6%",
+          "down": "48.2%"
+        }
+      }
+    },
+    {
+      "side": "r3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "40.2%",
+          "down": "14.6%"
+        }
+      }
+    },
+    {
+      "side": "r3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "69.3%",
+          "down": "52.5%"
+        }
+      }
+    },
+    {
+      "side": "r4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "41.3%",
+          "down": "20.7%"
+        }
+      }
+    },
+    {
+      "side": "r4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "75.1%",
+          "down": "58.1%"
+        }
+      }
+    },
+    {
+      "side": "r5",
+      "building": "house",
+      "roof": "pitched (over the added storey)",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "39.6%",
+          "down": "28.1%"
+        }
+      }
+    },
+    {
+      "side": "r5",
+      "building": "house",
+      "roof": "pitched (over the added storey)",
+      "storeys": 3,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "37.7%",
+          "down": "15.8%"
+        }
+      }
+    },
+    {
+      "side": "r5",
+      "building": "house",
+      "roof": "pitched (over the added storey)",
+      "storeys": 4,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "77.3%",
+          "down": "57.5%"
+        }
+      }
+    },
+    {
+      "side": "5",
+      "building": "garden suite",
+      "roof": "pitched",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "43.5%",
+          "down": "25.3%"
+        },
+        "height": {
+          "shown": true,
+          "across": "86.5%",
+          "down": "36.7%",
+          "line": {
+            "from": {
+              "across": "63.8%",
+              "down": "52.0%"
+            },
+            "to": {
+              "across": "78.0%",
+              "down": "36.7%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "29.4%",
+          "down": "70.0%",
+          "line": {
+            "from": {
+              "across": "34.0%",
+              "down": "88.6%"
+            },
+            "to": {
+              "across": "34.0%",
+              "down": "51.9%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "5",
+      "building": "garden suite",
+      "roof": "pitched",
+      "storeys": 1,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "44.3%",
+          "down": "31.5%"
+        },
+        "height": {
+          "shown": true,
+          "across": "82.9%",
+          "down": "44.0%",
+          "line": {
+            "from": {
+              "across": "50.7%",
+              "down": "51.5%"
+            },
+            "to": {
+              "across": "74.4%",
+              "down": "44.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "28.1%",
+          "down": "75.8%",
+          "line": {
+            "from": {
+              "across": "32.2%",
+              "down": "88.9%"
+            },
+            "to": {
+              "across": "32.1%",
+              "down": "66.7%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "5b",
+      "building": "garden suite",
+      "roof": "single slope",
+      "storeys": 1,
+      "mark": "start",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "54.8%",
+          "down": "28.5%"
+        },
+        "height": {
+          "shown": true,
+          "across": "93.3%",
+          "down": "43.0%",
+          "line": {
+            "from": {
+              "across": "73.1%",
+              "down": "49.8%"
+            },
+            "to": {
+              "across": "84.8%",
+              "down": "43.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "30.1%",
+          "down": "72.6%",
+          "line": {
+            "from": {
+              "across": "33.6%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "33.6%",
+              "down": "59.3%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "6",
+      "building": "laneway suite",
+      "roof": "flat",
+      "storeys": 2,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "43.7%",
+          "down": "24.2%"
+        },
+        "height": {
+          "shown": true,
+          "across": "85.6%",
+          "down": "35.2%",
+          "line": {
+            "from": {
+              "across": "65.3%",
+              "down": "42.0%"
+            },
+            "to": {
+              "across": "77.1%",
+              "down": "35.2%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "29.0%",
+          "down": "63.7%",
+          "line": {
+            "from": {
+              "across": "32.5%",
+              "down": "85.4%"
+            },
+            "to": {
+              "across": "32.5%",
+              "down": "42.0%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "6",
+      "building": "laneway suite",
+      "roof": "flat",
+      "storeys": 1,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "46.3%",
+          "down": "31.7%"
+        },
+        "height": {
+          "shown": true,
+          "across": "86.3%",
+          "down": "43.8%",
+          "line": {
+            "from": {
+              "across": "73.8%",
+              "down": "56.1%"
+            },
+            "to": {
+              "across": "77.8%",
+              "down": "43.8%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "27.0%",
+          "down": "70.8%",
+          "line": {
+            "from": {
+              "across": "30.5%",
+              "down": "85.4%"
+            },
+            "to": {
+              "across": "30.5%",
+              "down": "56.1%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "6b",
+      "building": "laneway suite",
+      "roof": "single slope",
+      "storeys": 1,
+      "mark": "placed",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "47.4%",
+          "down": "32.1%"
+        },
+        "height": {
+          "shown": true,
+          "across": "88.9%",
+          "down": "46.0%",
+          "line": {
+            "from": {
+              "across": "68.6%",
+              "down": "52.8%"
+            },
+            "to": {
+              "across": "80.4%",
+              "down": "46.0%"
+            }
+          }
+        },
+        "wall": {
+          "shown": true,
+          "across": "28.6%",
+          "down": "73.7%",
+          "line": {
+            "from": {
+              "across": "32.1%",
+              "down": "85.9%"
+            },
+            "to": {
+              "across": "32.1%",
+              "down": "61.5%"
+            }
+          },
+          "side": "left"
+        }
+      }
+    },
+    {
+      "side": "r3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "estimated",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "38.7%",
+          "down": "26.6%"
+        }
+      }
+    },
+    {
+      "side": "r4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)",
+      "storeys": 2,
+      "mark": "estimated",
+      "labels": {
+        "storeys": {
+          "shown": true,
+          "across": "39.8%",
+          "down": "32.7%"
+        }
+      }
+    }
+  ]
+}
