@@ -422,7 +422,13 @@ export interface PageTree { page: string; sections: PageSection[] }
 // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage> }
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]> }
+// task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
+// server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
+export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
+export interface ConceptView { asset_id: string; alt: string; src: string; expires_at: string; blueprints: BlueprintView[] }
+/** The most blueprints one concept holds: migration 341's position CHECK (1 to 5), RR-0874 "Maximum five". */
+export const MAX_BLUEPRINTS = 5;
 
 const AD_KIND_SECTION = 'ad';
 /** task-522 (MF-127 commit 2; FE-41 and FE-34 dated notes): the fills a content part may name: count (the summary's drawn options), details and notes
@@ -432,7 +438,8 @@ const FILL_ROW = 'size.row.label';
 const FILL_NOTE = 'size.panel.notes';
 // task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
 // task-520 (MF-125, FE-68): + bylaws, the By-laws that apply rows by option section id (validBylaws), never values.
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws'];
+// task-525 (MF-135; plan C2 (d)): + concepts, the signed concept gallery by option section id (validConcepts), never values.
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts'];
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
 // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
@@ -533,6 +540,45 @@ const bylawParts = (rows: BylawRow[], p: Json, texts: Json): Json[] => {
   }
   return out;
 };
+// task-525 (MF-135; plan C2 (d)): one option's concept gallery, checked in the validProjects form: closed keys, every leaf a non-empty string, at most
+// MAX_BLUEPRINTS blueprints. An invalid concept is DROPPED WHOLE and the option's other concepts stay; an option left with none has no gallery (fe.41).
+// The concept count is the stored count of the chosen set (no stored cap).
+const PICTURE_KEYS = ['asset_id', 'alt', 'src', 'expires_at'];
+const validPicture = (x: unknown, keys: string[]): x is Json => closed(x, keys) && PICTURE_KEYS.every((k) => leaf((x as Json)[k]));
+export const validConcept = (c: unknown): c is ConceptView =>
+  validPicture(c, [...PICTURE_KEYS, 'blueprints']) && Array.isArray(c.blueprints) && c.blueprints.length <= MAX_BLUEPRINTS && c.blueprints.every((b: unknown) => validPicture(b, PICTURE_KEYS));
+export const validConcepts = (o: unknown): ConceptView[] | null => {
+  if (!Array.isArray(o)) return null;
+  const list = (o as unknown[]).flatMap((c) => (validConcept(c) ? [c] : []));
+  return list.length ? list : null;
+};
+/** The page flag of an option's gallery, derived by buildPage from the validated entry (the producer sends none). */
+export const galleryFlagOf = (option: string): string => `gal_${option}`;
+/** The page texts of the built slide parts (B5 :1094, :1095, :1101); the slide parts fill {i} and {n} here, never on screen (FE-05). */
+export const GALLERY_TEXTS = { first: 'gal.slide.first', slide: 'gal.slide', caption: 'gal.caption', count: 'gal.count', blueprint: 'bp.button' } as const;
+/** The option roles that may hold the section's own label ({label}, filled from the section's BUILT label part: FE-18, no copied value). */
+export const GALLERY_LABEL_ROLES: readonly string[] = ['gal.region', 'gal.prev', 'gal.next', 'gal.dock'];
+/** task-525: the built slide parts of one option's gallery. The slide list starts with slide 1 (the main picture) and each concept is pushed; a slide's
+ *  number is the length push returns and N the list length, so no number is computed (FE-05, report-no-maths). Slide i is brief GAL.i (its spoken name and
+ *  its counter; a concept slide also its caption chip). */
+const slidesOf = (cs: ConceptView[]): { first: number; numbered: Array<{ c: ConceptView; i: number }>; n: string } => {
+  const slides: Array<ConceptView | null> = [];
+  const first = slides.push(null);
+  const numbered = cs.map((c) => ({ c, i: slides.push(c) }));
+  return { first, numbered, n: String(slides.length) };
+};
+const galleryParts = (cs: ConceptView[], texts: Json): Json[] => {
+  const con = (role: string, brief: string, content: string, text: string): Json => ({ role, brief, kind: 'content', content, text });
+  const { first, numbered, n } = slidesOf(cs);
+  const fill = (k: string, i: number): string => String(texts[k]).replace('{i}', String(i)).replace('{n}', n);
+  const out: Json[] = [con('gal.slide.first', `GAL.${first}`, GALLERY_TEXTS.first, fill(GALLERY_TEXTS.first, first)), con('gal.count', `GAL.${first}`, GALLERY_TEXTS.count, fill(GALLERY_TEXTS.count, first))];
+  for (const { i } of numbered) out.push(con('gal.slide', `GAL.${i}`, GALLERY_TEXTS.slide, fill(GALLERY_TEXTS.slide, i)), con('gal.caption', `GAL.${i}`, GALLERY_TEXTS.caption, String(texts[GALLERY_TEXTS.caption])), con('gal.count', `GAL.${i}`, GALLERY_TEXTS.count, fill(GALLERY_TEXTS.count, i)));
+  return out;
+};
+/** task-525: the See blueprint parts of one option: for each concept slide i with blueprints, bp.button under brief BP.i, numbered as the slides are (the
+ *  sheet draws that concept's blueprints from the signed list, in position order; it adds no text). */
+const blueprintParts = (cs: ConceptView[], texts: Json): Json[] =>
+  slidesOf(cs).numbered.flatMap(({ c, i }) => (c.blueprints.length ? [{ role: 'bp.button', brief: `BP.${i}`, kind: 'content', content: GALLERY_TEXTS.blueprint, text: String(texts[GALLERY_TEXTS.blueprint]) }] : []));
 const pageValidators = new WeakMap<object, any>();
 const pageValidatorOf = (pageSchema: Json, treeSchema: Json): any => {
   let v = pageValidators.get(pageSchema);
@@ -566,8 +612,20 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   // `when` flag is not sent true is left out: no flag, no section (fail closed). A hidden part's key is still a declared key (the values check).
   const declared: unknown[] = Array.isArray(T.flags) ? T.flags : [];
   const rawFlags: unknown = response?.flags;
-  const flags: Json = rawFlags !== null && typeof rawFlags === 'object' && !Array.isArray(rawFlags) ? (rawFlags as Json) : {};
-  if (rawFlags !== undefined && flags !== rawFlags) out.push('RR-PAGE response: flags is not an object');
+  const sentFlags: Json = rawFlags !== null && typeof rawFlags === 'object' && !Array.isArray(rawFlags) ? (rawFlags as Json) : {};
+  if (rawFlags !== undefined && sentFlags !== rawFlags) out.push('RR-PAGE response: flags is not an object');
+  // task-525 (MF-135; plan C2 (d)): valid concept galleries by option section id; an invalid concept is dropped whole, a non-option key or a non-object is a
+  // defect. The gal_<o> flag is buildPage's own, set in its own copy of the flags from the validated entry, so the stored response and the producer send none
+  // and a sent gal flag with no valid entry reads false.
+  const rawConcepts: unknown = response?.concepts;
+  const concepts = new Map<string, ConceptView[]>();
+  if (rawConcepts !== undefined && (rawConcepts === null || typeof rawConcepts !== 'object' || Array.isArray(rawConcepts))) out.push('RR-PAGE response: concepts is not an object');
+  else for (const [k, o] of Object.entries((rawConcepts ?? {}) as Json)) {
+    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE concepts ${k}: not an option section id`);
+    else { const v = validConcepts(o); if (v) concepts.set(k, v); }
+  }
+  const flags: Json = { ...sentFlags };
+  for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(galleryFlagOf(String(s.id)))) flags[galleryFlagOf(String(s.id))] = concepts.has(String(s.id));
   for (const [k, v] of Object.entries(flags)) {
     if (!declared.includes(k)) out.push(`RR-PAGE flag ${k}: not a flag of the page table`);
     if (typeof v !== 'boolean') out.push(`RR-PAGE flag ${k}: not a boolean`);
@@ -674,6 +732,18 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         const rs = bylaws.get(String(s.id));
         return rs ? bylawParts(rs, p, texts) : [];
       }
+      // task-525 (MF-135; plan C2 (d) and (e); grounder Sonnet-Schema-G525 ruling 2): the gallery part (content gal.slide, gallery: true) and, on the options
+      // that draw See blueprint, the blueprints part (content bp.button, blueprints: true), content-bound in the table and shown when gal_<o>: they build every
+      // slide part and every See blueprint part from response.concepts, or none (fe.41).
+      if (p.gallery === true || p.blueprints === true) {
+        const want = p.gallery === true ? GALLERY_TEXTS.slide : GALLERY_TEXTS.blueprint;
+        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a ${p.gallery === true ? 'gallery' : 'blueprints'} part is only in an option section`);
+        if (p.gallery === true && p.blueprints === true) out.push(`RR-PAGE ${at}: a part is a gallery part or a blueprints part, not both`);
+        if (p.content !== want) out.push(`RR-PAGE ${at}: the part is bound to the content ${want}`);
+        for (const k of Object.values(GALLERY_TEXTS)) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
+        const cs = concepts.get(String(s.id));
+        return cs ? (p.gallery === true ? galleryParts(cs, texts) : blueprintParts(cs, texts)) : [];
+      }
       if (p.field !== undefined) {
         const f = oneField(fields, p.field, at, out);
         if (f && kindOf(f) === AD_KIND) out.push(`RR-FIELD ${String(p.field)}: an ad_slot field is a section, never a part (R-34)`);
@@ -726,7 +796,13 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     const notes = xs.filter((p) => p.role === FILL_NOTE);
     const labels = xs.filter((p) => p.role === FILL_ROW);
     const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };
+    // task-525 (MF-135): a gallery part's {label} is the text of the section's one BUILT label part (FE-18: never a copied value).
+    const own = xs.filter((p) => p.role === 'label');
     b[1] = { ...x, parts: xs.flatMap((p): Json[] => {
+      if (GALLERY_LABEL_ROLES.includes(String(p.role))) {
+        if (own.length !== 1) { out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: ${own.length} built label parts (one is required for {label})`); return [p]; }
+        return [{ ...p, text: String(p.text).replace('{label}', String(own[0]?.text)) }];
+      }
       const spec = tp.find((q) => q.role === p.role && q.content !== undefined && q.content === p.content && q.fill !== undefined);
       if (!spec) return [p];
       const c = counts[spec.fill];
@@ -832,6 +908,11 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
     // task-520 (MF-125): a bylaws part is only in an option section, in the task-519 form.
     if (p?.bylaws !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part is only in an option section`);
     if (p?.bylaws !== undefined && p.bylaws !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part must have bylaws: true`);
+    // task-525 (MF-135): a gallery or blueprints part is only in an option section, and its marker is exactly true, in the task-519 form.
+    for (const m of ['gallery', 'blueprints']) {
+      if (p?.[m] !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a ${m} part is only in an option section`);
+      if (p?.[m] !== undefined && p[m] !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a ${m} part must have ${m}: true`);
+    }
     if (p?.fill === undefined) continue;
     const at = `${String(ts.id)}.${String(p.role)}`;
     if (p.content === undefined) out.push(`RR-PAGE ${at}: a fill part is a content part`);
@@ -860,6 +941,9 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
       if (p?.kind === 'drawing' && s?.kind !== 'option') out.push(`RR-PAGE ${at}: a drawing part is only in an option section (FE-42)`);
       if (p?.kind === 'drawing' && !validDrawing(p.drawing, T.drawing)) out.push(`RR-PAGE ${at}: drawing geometry is not valid (FE-42)`);
       if (p?.kind === 'pending' && !pend.has(p.text)) out.push(`RR-CONTENT ${at}: a pending part shows only a ruled pending text (Q-G4 a)`);
+      // task-525 (MF-135; plan C2 (d)): a gallery or See blueprint part is only a picture-box part of an option section, under its own element id (GAL, GAL.n,
+      // BP.n), so none can reach a CoA box, a nearby-project card (B15.n) or any other section.
+      if (/^(gal|bp)\./.test(String(p?.role)) && (s?.kind !== 'option' || !/^(GAL|BP)([.][0-9]+)?$/.test(String(p?.brief)))) out.push(`RR-PAGE ${at}: a gallery or See blueprint part is only in an option section's picture box, under brief GAL, GAL.n or BP.n`);
     }
   }
   if (out.length) throw new ReportRenderError(out);

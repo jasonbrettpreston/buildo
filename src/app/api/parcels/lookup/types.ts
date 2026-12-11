@@ -193,12 +193,17 @@ const PageImageSchema = z
     if (phone !== 0 && phone !== 3) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a phone picture needs asset_id, alt and src together' });
     if (phone === 0 && v.desktop === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'a picture entry needs at least one frame' });
   });
+// task-525 (MF-135; plan C2 (h)): one option's concept gallery, keyed by option id under concepts: each concept's short-lived link and expires_at and its
+// blueprints (at most five, migration 341) in position order. Strict at every level.
+const PagePictureSchema = z.object({ asset_id: z.string(), alt: z.string(), src: z.string(), expires_at: z.string() }).strict();
+const PageConceptSchema = PagePictureSchema.extend({ blueprints: z.array(PagePictureSchema).max(5) }).strict();
 export const ReportPageViewSchema = z
   .object({
     target: z.literal('mobile'),
     layout: z.object({ columns: z.number(), details: z.string(), details_view: z.string(), meta: z.string(), page_break: z.string() }).strict(),
     sections: z.array(PageSectionSchema),
     images: z.record(z.string(), PageImageSchema).optional(),
+    concepts: z.record(z.string(), z.array(PageConceptSchema)).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

@@ -32,7 +32,7 @@ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
 import { buildTree, viewOf } from '@/lib/surfaces/report/core';
 import { pool } from '@/lib/db/client';
-import { readOptionPictures, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
+import { readOptionPictureSet, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
@@ -165,12 +165,19 @@ export async function runLookupFlow(input: {
         pageResponse = lot.response;
         pictureFacts = lot.picture_facts;
       }
-      const page = pageResponse === null ? null : mobilePageView(pageResponse);
       // task-485 (MF-130; RR-0923 (a), fe.54): the options' main pictures, injected beside the tree by option id, only when a page exists; the fast read
-      // skips them. readOptionPictures never throws: a failure is logged and gives no pictures (the MF-38 empty state).
-      if (page !== null && fast === undefined && pictureFacts !== undefined) {
-        const images = await readOptionPictures(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now });
-        if (Object.keys(images).length > 0) page.images = images;
+      // skips them. The read never throws: a failure is logged and gives no pictures (the MF-38 empty state).
+      // task-525 (MF-135; plan C2 (c)): the picture set (main pictures and concepts, one read, one sign batch, one deadline) is read BEFORE the page is built,
+      // so buildPage sees the concepts key; the page is built from a request-scoped copy, and lot.response, the stored record and the pending record are never
+      // mutated. With no concepts the page is task-485's, byte for byte.
+      const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
+        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now })
+        : null;
+      const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
+      const page = pageResponse === null ? null : mobilePageView(concepts === null ? pageResponse : { ...pageResponse, concepts });
+      if (page !== null && set !== null) {
+        if (Object.keys(set.images).length > 0) page.images = set.images;
+        if (concepts !== null) page.concepts = concepts;
       }
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;

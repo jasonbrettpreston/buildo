@@ -1,0 +1,122 @@
+// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-69 (the concept gallery and See blueprint: the concepts response key, the GAL and
+//            BP parts, the gal_<o> flags); FE-67 (the part form), FE-41 (no part, no empty box), FE-05 (no maths: counts are push lengths), fe.54;
+//            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0, 11a.1 and 11a.7; scripts/surfaces/_schema/report-page.json (task-525 dated note).
+// task-525 (MF-135; plan section 7 (1)): the lock of FE-69. Every plant is a mutated copy of the committed gallery fixture or table (both directions).
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { MAX_BLUEPRINTS, ReportRenderError, assertPage, buildPage, validConcepts } from '../../lib/surfaces/report/core';
+import { reportCtx } from '../../lib/surfaces/report/data';
+import { PAGE_GOLDEN_DIR, PAGE_STATES } from '../../../scripts/surfaces/report-page-capture';
+
+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+const GOLD = path.join(process.cwd(), PAGE_GOLDEN_DIR);
+const golden = (s: string): Json => JSON.parse(fs.readFileSync(path.join(GOLD, `${s}.web.json`), 'utf8'));
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+const problemsOf = (fn: () => unknown): string[] => {
+  try { fn(); } catch (e) { if (e instanceof ReportRenderError) return e.problems; throw e; }
+  return [];
+};
+const gallery = (): Json => golden('gallery').response_fixture;
+const section = (tree: Json, id: string): Json => (tree.sections as Json[]).find((s) => s.id === id) ?? { parts: [] };
+const galParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => /^(gal|bp)\./.test(String(p.role)));
+const table = (): Json => reportCtx.page as Json;
+
+describe('FE-69 the concepts response key', () => {
+  it('concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused', () => {
+    expect(problemsOf(() => buildPage(gallery(), reportCtx))).toEqual([]);
+    const r = { ...gallery(), sides: {} };
+    expect(problemsOf(() => buildPage(r, reportCtx)).some((p) => p.includes('sides'))).toBe(true);
+  });
+  it('a concepts key that is not an option section id, or concepts that is not an object, is a defect', () => {
+    expect(problemsOf(() => buildPage({ ...gallery(), concepts: { lot: gallery().concepts.o1 } }, reportCtx))).toContain('RR-PAGE concepts lot: not an option section id');
+    expect(problemsOf(() => buildPage({ ...gallery(), concepts: [] }, reportCtx))).toContain('RR-PAGE response: concepts is not an object');
+  });
+  it('validConcepts drops a concept with no src or with a sixth blueprint and keeps the rest; a fourth concept is kept; none left is null', () => {
+    const [a, b, c] = gallery().concepts.o1 as [Json, Json, Json];
+    const noSrc = clone(a); delete noSrc.src;
+    const six = clone(a); six.blueprints = Array.from({ length: MAX_BLUEPRINTS + 1 }, () => clone(a.blueprints[0]));
+    const fourth = clone(b); fourth.asset_id = '5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4d09';
+    expect(MAX_BLUEPRINTS).toBe(5);
+    expect(validConcepts([noSrc, b, six, c, fourth])).toEqual([b, c, fourth]);
+    expect(validConcepts([noSrc, six])).toBeNull();
+    expect(validConcepts({})).toBeNull();
+  });
+});
+
+describe('FE-69 the gal_<o> flag is buildPage\'s own', () => {
+  it('the table declares gal_o1 to gal_o5 and gal_o8, and no gal flag for o6 or o7', () => {
+    expect((table().flags as string[]).filter((f) => f.startsWith('gal_'))).toEqual(['gal_o1', 'gal_o2', 'gal_o3', 'gal_o4', 'gal_o5', 'gal_o8']);
+  });
+  it('with no concepts key, a sent gal flag true reads false and no gallery part is built', () => {
+    const r = clone(gallery()); delete r.concepts;
+    r.flags = { ...r.flags, gal_o1: true };
+    expect(galParts(buildPage(r, reportCtx), 'o1')).toEqual([]);
+  });
+  it('an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own', () => {
+    const r = clone(gallery());
+    for (const c of r.concepts.o1 as Json[]) delete c.alt;
+    const t = buildPage(r, reportCtx);
+    expect(galParts(t, 'o1')).toEqual([]);
+    expect(galParts(t, 'o2').length).toBeGreaterThan(0);
+  });
+});
+
+describe('FE-69 the gallery and See blueprint parts', () => {
+  it('o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order', () => {
+    const ps = galParts(buildPage(gallery(), reportCtx), 'o1').map((p) => [p.role, p.brief, p.text]);
+    expect(ps).toEqual([
+      ['gal.region', 'GAL', 'Pictures, Option 1. Use the arrow keys to move.'], ['gal.concepts', 'GAL', 'See concepts'],
+      ['gal.prev', 'GAL', 'Previous picture, Option 1'], ['gal.next', 'GAL', 'Next picture, Option 1'], ['gal.dock', 'GAL', 'Back to the massing model, Option 1'],
+      ['gal.slide.first', 'GAL.1', '1 of 4: massing model'], ['gal.count', 'GAL.1', '1 / 4'],
+      ['gal.slide', 'GAL.2', '2 of 4: design concept, example'], ['gal.caption', 'GAL.2', 'Design concept, example'], ['gal.count', 'GAL.2', '2 / 4'],
+      ['gal.slide', 'GAL.3', '3 of 4: design concept, example'], ['gal.caption', 'GAL.3', 'Design concept, example'], ['gal.count', 'GAL.3', '3 / 4'],
+      ['gal.slide', 'GAL.4', '4 of 4: design concept, example'], ['gal.caption', 'GAL.4', 'Design concept, example'], ['gal.count', 'GAL.4', '4 / 4'],
+      ['bp.button', 'BP.2', 'See blueprint'], ['bp.button', 'BP.4', 'See blueprint'],
+    ]);
+  });
+  it('o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part', () => {
+    const t = buildPage(gallery(), reportCtx);
+    expect(galParts(t, 'o2').filter((p) => p.role === 'gal.count').map((p) => p.text)).toEqual(['1 / 2', '2 / 2']);
+    expect(galParts(t, 'o3')).toEqual([]);
+    const r = clone(gallery()); delete r.concepts;
+    const none = buildPage(r, reportCtx);
+    expect((none.sections as Json[]).flatMap((s) => galParts(none, String(s.id)))).toEqual([]);
+  });
+  it('See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do', () => {
+    const named = (table().sections as Json[]).filter((s) => (s.parts as Json[]).some((p) => p.blueprints === true && p.brief === 'BP' && p.content === 'bp.button')).map((s) => s.id);
+    expect(named).toEqual(['o1', 'o2', 'o3', 'o4', 'o8']);
+    const t = clone(table());
+    const o1 = (t.sections as Json[]).find((s) => s.id === 'o1') as Json;
+    o1.parts = (o1.parts as Json[]).filter((p) => p.blueprints !== true);
+    expect(galParts(buildPage(gallery(), { ...reportCtx, page: t }), 'o1').filter((p) => p.role === 'bp.button')).toEqual([]);
+  });
+  it('the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states', () => {
+    expect(PAGE_STATES).toHaveLength(9);
+    expect(PAGE_STATES).toContain('gallery');
+    const g = golden('gallery');
+    expect(buildPage(g.response_fixture, reportCtx)).toEqual(g.rendered_tree);
+    expect(problemsOf(() => assertPage(g.rendered_tree, reportCtx))).toEqual([]);
+  });
+});
+
+describe('FE-69 a gallery or See blueprint part only in an option picture box', () => {
+  it('a table gallery part outside an option section is refused', () => {
+    const t = clone(table());
+    const part = ((t.sections as Json[]).find((s) => s.id === 'o1')!.parts as Json[]).find((p) => p.gallery === true);
+    const other = (t.sections as Json[]).find((s) => s.kind !== 'option' && s.kind !== 'ad' && Array.isArray(s.parts)) as Json;
+    (other.parts as Json[]).push(clone(part as Json));
+    expect(problemsOf(() => assertPage({ page: 'v21', sections: [] }, { ...reportCtx, page: t })).some((p) => p.includes('a gallery part is only in an option section'))).toBe(true);
+  });
+  it('a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused', () => {
+    const g = golden('gallery');
+    const tree = clone(g.rendered_tree);
+    ((section(tree, 'o1').parts as Json[]).find((p) => p.role === 'bp.button') as Json).brief = 'B15.1';
+    expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.includes('a gallery or See blueprint part is only'))).toBe(true);
+    const tree2 = clone(g.rendered_tree);
+    const lot = (tree2.sections as Json[]).find((s) => s.kind === 'lot_facts') as Json;
+    (lot.parts as Json[]).push(clone((section(tree2, 'o1').parts as Json[]).find((p) => p.role === 'gal.count') as Json));
+    expect(problemsOf(() => assertPage(tree2, reportCtx)).some((p) => p.includes('a gallery or See blueprint part is only'))).toBe(true);
+    expect(problemsOf(() => assertPage(g.rendered_tree, reportCtx))).toEqual([]);
+  });
+});

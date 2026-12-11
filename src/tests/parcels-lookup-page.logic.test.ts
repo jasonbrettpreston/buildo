@@ -44,9 +44,11 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
 }));
 vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: vi.fn(), logError: vi.fn() }));
 // task-485 (MF-130): the picture read is replaced by a spy (its own lock is report-pictures.logic.test.ts); the flow's wiring is what this file pins.
+// task-525 (MF-135 C2 (c), dated 2026-12-11): the flow reads the picture set (main pictures and concepts) once, before the page is built; the spy is
+// readOptionPictureSet (prior: readOptionPictures, which stays a thin wrapper returning .images).
 vi.mock('@/lib/report-projection/pictures', async (orig) => {
   const a = await orig<typeof import('@/lib/report-projection/pictures')>();
-  return { ...a, readOptionPictures: vi.fn(async () => ({})) };
+  return { ...a, readOptionPictureSet: vi.fn(async () => ({ images: {}, concepts: {} })) };
 });
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
@@ -56,7 +58,9 @@ import { readOrComputeLot, type LotOutcome } from '@/lib/parcels/report-record';
 import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
 import { ConsumerParcelLookupResponseSchema, ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
 import { GET } from '@/app/api/parcels/lookup/route';
-import { readOptionPictures, type PictureFacts } from '@/lib/report-projection/pictures';
+import { readOptionPictureSet, type PictureFacts } from '@/lib/report-projection/pictures';
+import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';
+import { reportCtx } from '@/lib/surfaces/report/data';
 
 type Json = Record<string, unknown>;
 /** readOrComputeLot's answer for a stored page (nothing to write). */
@@ -228,17 +232,17 @@ describe('task-485 the main pictures ride the page', () => {
   const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
   it('with picture facts: one read with those facts, and page.images carries the phone and desktop pictures', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
-    vi.mocked(readOptionPictures).mockResolvedValueOnce({ o1: IMG });
+    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: { o1: IMG } as never, concepts: {} });
     const r = await call();
     expect(r.status).toBe(200);
     expect((r.body.data?.page as Json).images).toEqual({ o1: IMG });
-    expect(vi.mocked(readOptionPictures).mock.calls).toHaveLength(1);
-    expect(vi.mocked(readOptionPictures).mock.calls[0]?.[1]).toEqual(FACTS);
+    expect(vi.mocked(readOptionPictureSet).mock.calls).toHaveLength(1);
+    expect(vi.mocked(readOptionPictureSet).mock.calls[0]?.[1]).toEqual(FACTS);
   });
   it('without picture facts, or with no picture chosen: no images key and the page is the golden view', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     expect((await call()).body.data?.page).toEqual(GOLDEN.view);
-    expect(readOptionPictures).not.toHaveBeenCalled();
+    expect(readOptionPictureSet).not.toHaveBeenCalled();
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     expect((await call()).body.data?.page).toEqual(GOLDEN.view);
   });
@@ -247,7 +251,7 @@ describe('task-485 the main pictures ride the page', () => {
     await call('parcelId=P-48&fast=1');
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: null, source: 'none', computeMs: null, pending: null, phases: null, picture_facts: FACTS });
     await call();
-    expect(readOptionPictures).not.toHaveBeenCalled();
+    expect(readOptionPictureSet).not.toHaveBeenCalled();
   });
   it('the strict server schema: a picture entry with a stray key, or a stray desktop key, is refused; the entry as built passes', () => {
     expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: IMG } }).success).toBe(true);
@@ -266,4 +270,46 @@ describe('task-485 the main pictures ride the page', () => {
     expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, images: { o1: { ...deskOnly, src: IMG.src } } }).success).toBe(false);
   });
 });
+// task-525 (MF-135; plan C2 (c) and section 7 (6), dated 2026-12-11): the concepts ride the page. The page is built from a request-scoped copy holding the
+// signed concepts, so its gallery parts are built; the response the lot read gave (lot.response, the stored and pending record) is never mutated; the fast
+// read, a lookup with no page and the web live switch off (readOrComputeLot gives no page and no picture facts) read none and send no concepts key.
+describe('task-525 the concepts ride the page', () => {
+  const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
+  const CONCEPTS = JSON.parse(read('src/tests/fixtures/report-page/gallery.mobile.json')).response_fixture.concepts as Json;
+  it('with concepts: page.concepts is the signed list, the page is built with them (gallery parts), and the lot response is not mutated', async () => {
+    const response = JSON.parse(JSON.stringify(GOLDEN.response_fixture)) as Json;
+    const before = JSON.stringify(response);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(response), picture_facts: FACTS });
+    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: {}, concepts: CONCEPTS as never });
+    const page = (await call()).body.data?.page as Json;
+    expect(page.concepts).toEqual(CONCEPTS);
+    expect(page.sections).toEqual(pageViewOf(buildPage({ ...response, concepts: CONCEPTS }, reportCtx), { target: 'mobile' }, reportCtx).sections);
+    expect((page.sections as Json[]).flatMap((x) => x.parts as Json[]).some((p) => p.role === 'gal.count')).toBe(true);
+    expect(JSON.stringify(response)).toBe(before);
+    expect(Object.keys(response)).not.toContain('concepts');
+  });
+  it('with no concepts the page is the golden view, byte for byte, and has no concepts key', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    const page = (await call()).body.data?.page as Json;
+    expect(page).toEqual(GOLDEN.view);
+    expect(Object.keys(page)).not.toContain('concepts');
+  });
+  it('the fast read, a lookup with no page and the web live switch off (no page, no picture facts) read none and send no concepts', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    const fast = (await call('parcelId=P-48&fast=1')).body.data?.page as Json | null;
+    expect(Object.keys(fast ?? {})).not.toContain('concepts');
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: null, source: 'none', computeMs: null, pending: null, phases: null });
+    expect((await call()).body.data?.page ?? null).toBeNull();
+    expect(readOptionPictureSet).not.toHaveBeenCalled();
+  });
+  it('the strict server schema: concepts as built passes; a stray concept or blueprint key, or a sixth blueprint, is refused', () => {
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, concepts: CONCEPTS }).success).toBe(true);
+    const c = (CONCEPTS.o1 as Json[])[0] as Json;
+    const b0 = (c.blueprints as Json[])[0] as Json;
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, concepts: { o1: [{ ...c, path: 'x' }] } }).success).toBe(false);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, concepts: { o1: [{ ...c, blueprints: [{ ...b0, url: 'x' }] }] } }).success).toBe(false);
+    expect(ReportPageViewSchema.safeParse({ ...GOLDEN.view, concepts: { o1: [{ ...c, blueprints: Array.from({ length: 6 }, () => b0) }] } }).success).toBe(false);
+  });
+});
+
 // task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
