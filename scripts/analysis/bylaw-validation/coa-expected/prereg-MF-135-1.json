@@ -1,0 +1,107 @@
+{
+ "$comment": "Pre-registration, task MF-135 (task-525, the concept gallery and See blueprint on the report page, split from task-485; lane mcreport525), prereg 1, round 274 (claimed in ~/Buildo-scratch/ids/round-274 by the orchestrator for this lane, 2026-12-11), committed in the MF-135 records commit before any surface path of task-525 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-135-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored concept and blueprint picture rows beside task-485 main pictures, signs them in the one batch, and draws the gallery, See blueprint, the From the side pictures, candidate 5 frames, wide-screen rules and shadows (PLAN-525-v2). Every CoA total is copied by script from prereg-MF-125-1.json (round 273, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only, as the plan section 4 C0 asks (all RULED at commit): FE-05, FE-41, FE-42, FE-43, FE-54. FE-45 (device state) reads OWED at this commit and is not named; the new register row FE-69 lands with its lock in C2 and is therefore not named here (the task-520 and task-485 form).",
+ "schema": "coa-round-prereg-v1",
+ "round": 274,
+ "task": "MF-135",
+ "rules": [
+  "FE-05",
+  "FE-41",
+  "FE-42",
+  "FE-43",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-0920 part (d) (MD:4752, \"yes picture card concept carousel and see blueprint can move to a new card - ensure it runs right after and is labeled with the right lane and priority\"): this card",
+  "RR-1011 item 2 (MD:5370) and RR-1012 item 2 (MD:5377, \"we should use a existing component for the carousel - this is not difficult\"): the gallery, its arrows and the inset",
+  "RR-0621 (MD:3187), RR-0632 (MD:3235), RR-0874 (MD:4613, \"May have more than one blueprint with a #D concept photo or none. Maximum five\"): See blueprint",
+  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\") and RR-1068 (MD:5712): draft v4 candidate 5 is the mock",
+  "RR-1018 (MD:5411, \"When you say not in this card you ned to find an existing card and add - but yes to all\"): the frames, the wide-screen rules, the shadows and the From the side pictures are this card",
+  "RR-1079 item 2 (MD:5782, \"2, yees\"): See blueprint opens the See details panel with its own address",
+  "RR-1080 item 1 (MD:5788, \"1. yes - you will have to tranform teh existing pictures is tha tokey\"): one WebP of about 2000 px per picture until the cloud move; the phone keeps a copy",
+  "RR-1081 item 3 (MD:5802, \"3. No TASK 525 - yes\"): Q5, the three labels are drawn over the side pictures at the saved positions",
+  "RR-1075 item 4 (MD:5751) and RR-1066 (MD:5700): order task-485, task-520, task-525, task-132"
+ ],
+ "plan_ref": "backlog task-525 Implementation Plan (PLAN-525-v2; plan review with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-525/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-525/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 red then C2 green: src/tests/surfaces/report-gallery.logic.test.ts (new lock of FE-69), src/tests/report-pictures.logic.test.ts, src/tests/supabase-report-media-signer.security.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the concepts key, the gallery and blueprint parts)",
+  "C3 red then C4 green: src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportScreens.golden.test.ts (the web and phone gallery, the blueprint sheet, the cache key)",
+  "C5 red then green: src/tests/surfaces/report-colours.logic.test.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/surfaces/report-page.ui.test.tsx (frames, wide-screen rules, shadows)",
+  "C6 red then C7 green: src/tests/report-pictures.logic.test.ts, src/tests/media-contract.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx (the From the side pictures and their labels)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain one gallery state with the concepts key (and a side entry in C7) by hand, and the page goldens, props goldens, landing sample and the report surface goldens move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
