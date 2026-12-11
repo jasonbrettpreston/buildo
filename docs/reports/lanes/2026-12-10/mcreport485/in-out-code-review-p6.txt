@@ -1,8 +1,132 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1a192f88c0af4aac2ea198aa13fd95fd413ab160a5e47f3733490de75666dc55 part 1 of 1 chunk 6 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/app/api/admin/media/route.ts","src/app/api/admin/media/types.ts","src/app/api/parcels/lookup/types.ts","src/app/globals.css","src/components/report/ReportPage.tsx","src/components/report/ReportPageToggles.tsx","src/components/report/ReportView.tsx","src/lib/media/contract.ts","src/lib/media/list.ts","src/lib/media/rule.ts","src/lib/parcels/lookup-flow.ts","src/lib/parcels/report-compute.ts","src/lib/parcels/report-record.ts","src/lib/report-projection/pictures.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9277c26abd4865be15b16197a5e63c9bc54c8cd414268a8a96d778ccedadbd95 part 1 of 1 chunk 6 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/app/api/admin/media/[asset_id]/route.ts","src/app/api/admin/media/route.ts","src/app/api/admin/media/types.ts","src/app/api/parcels/lookup/types.ts","src/app/globals.css","src/components/report/ReportPage.tsx","src/components/report/ReportPageToggles.tsx","src/components/report/ReportView.tsx","src/lib/media/contract.ts","src/lib/media/list.ts","src/lib/media/rule.ts","src/lib/parcels/lookup-flow.ts","src/lib/parcels/report-compute.ts","src/lib/parcels/report-record.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/app/api/admin/media/[asset_id]/route.ts b/src/app/api/admin/media/[asset_id]/route.ts
+index 760d5e686707deedc8dc78efc886aaf534630f11..afe7afec7331216d30a91169d05d40b0a2a4a370 100644
+--- a/src/app/api/admin/media/[asset_id]/route.ts
++++ b/src/app/api/admin/media/[asset_id]/route.ts
+@@ -7,6 +7,10 @@
+ // → storage remove. The row and its audit commit first; a failed object removal is logged (stage
+ // media_delete_remove) and reported as 200 with meta.object_removed false (an orphan object, never an
+ // orphan row). Auth: verifyAdminAuth FIRST line; authMethod === 'session' required.
++// task-485 (MF-130; RR-0874, migration 341 ON DELETE RESTRICT): a concept's blueprints are locked FOR UPDATE and deleted first, inside the same
++// transaction, with one media_delete audit row each, then the concept. Every storage object is removed after the COMMIT; object_removed is false
++// if any removal fails, and each failure is logged at stage media_delete_remove. A failed delete inside the transaction rolls back and is a 500
++// with a human message (internalError), never the raw error text.
+ 
+ import type { NextRequest } from 'next/server';
+ import * as Sentry from '@sentry/nextjs';
+@@ -16,7 +20,7 @@ import { verifyAdminAuth } from '@/lib/auth/verify-admin';
+ import { pool, withTransaction } from '@/lib/db/client';
+ import { writeAdminAudit } from '@/lib/admin/admin-audit';
+ import { ok, err } from '@/features/leads/api/envelope';
+-import { badRequestZod } from '@/features/leads/api/error-mapping';
++import { badRequestZod, internalError } from '@/features/leads/api/error-mapping';
+ import { logError, logInfo } from '@/lib/logger';
+ import { track } from '@/lib/admin/analytics';
+ import { hashAdminUid } from '@/lib/media/hash-admin-uid';
+@@ -42,9 +46,14 @@ interface MediaRow {
+   position: number | null;
+   uploaded_by: string | null;
+   created_at: Date | string;
++  role?: string | null;
++  rule?: unknown;
++  concept_asset_id?: string | null;
+ }
+ 
+-type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow };
++type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow; paths: string[] };
++
++const auditRow = (row: MediaRow) => ({ ...row, created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at });
+ 
+ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest, context?: unknown) {
+   // Spec 33 §8 admin auth boundary — FIRST line.
+@@ -75,30 +84,36 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
+   Sentry.addBreadcrumb({ category: 'admin_action', message: ACTION, data: { target: TARGET } });
+   void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod });
+ 
+-  const result = await withTransaction(async (client): Promise<TxOutcome> => {
+-    const sel = await client.query<MediaRow>(
+-      `SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at FROM media_assets WHERE asset_id = $1 FOR UPDATE`,
+-      [assetId],
+-    );
+-    const row = sel.rows[0];
+-    if (!row) return { kind: 'not_found' };
+-    if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
+-    await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
+-    await writeAdminAudit(
+-      {
+-        adminUid: adminCtx.uid,
+-        action: 'media_delete',
+-        targetUid: assetId,
+-        oldValue: {
+-          ...row,
+-          created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+-        },
+-        reason: 'admin media delete',
+-      },
+-      client,
+-    );
+-    return { kind: 'deleted', row };
+-  });
++  let result: TxOutcome;
++  try {
++    result = await withTransaction(async (client): Promise<TxOutcome> => {
++      const sel = await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE asset_id = $1 FOR UPDATE`, [assetId]);
++      const row = sel.rows[0];
++      if (!row) return { kind: 'not_found' };
++      if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
++      // A concept's blueprints go first (the 341 link is ON DELETE RESTRICT), each with its own audit row.
++      const linked =
++        row.role === 'concept'
++          ? (await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE concept_asset_id = $1 ORDER BY position FOR UPDATE`, [assetId])).rows
++          : [];
++      for (const bp of linked) {
++        await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [bp.asset_id]);
++        await writeAdminAudit(
++          { adminUid: adminCtx.uid, action: 'media_delete', targetUid: bp.asset_id, oldValue: auditRow(bp), reason: 'admin media delete: a blueprint of the deleted concept' },
++          client,
++        );
++      }
++      await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
++      await writeAdminAudit(
++        { adminUid: adminCtx.uid, action: 'media_delete', targetUid: assetId, oldValue: auditRow(row), reason: 'admin media delete' },
++        client,
++      );
++      return { kind: 'deleted', row, paths: [...linked.map((b) => b.path), row.path] };
++    });
++  } catch (cause) {
++    void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod, result: 'error', reason: 'internal', duration_ms: Date.now() - t0 });
++    return internalError(cause, { route: 'DELETE /api/admin/media/[asset_id]', asset_id: assetId });
++  }
+ 
+   const outcome = (res: 'ok' | 'error', reason: string | null) =>
+     void track(distinctId, 'admin_action_performed', {
+@@ -120,14 +135,16 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
+   }
+ 
+   let objectRemoved = true;
+-  try {
+-    await storage.remove(result.row.path);
+-  } catch (cause) {
+-    objectRemoved = false;
+-    logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path: result.row.path });
++  for (const path of result.paths) {
++    try {
++      await storage.remove(path);
++    } catch (cause) {
++      objectRemoved = false;
++      logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path });
++    }
+   }
+   outcome('ok', objectRemoved ? null : 'object_not_removed');
+-  logInfo(TAG, 'media deleted', { asset_id: assetId, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
++  logInfo(TAG, 'media deleted', { asset_id: assetId, blueprints: result.paths.length - 1, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
+   return ok(
+     MediaDeleteResponseSchema.parse({ asset_id: assetId, deleted: true }),
+     MediaDeleteMetaSchema.parse({ object_removed: objectRemoved }),
 diff --git a/src/app/api/admin/media/route.ts b/src/app/api/admin/media/route.ts
 index f81ce9a6d9d14976b532aaa25a6eb581b063a524..430c11a94bdedc0a963d5885a942b27f9c2f5a46 100644
 --- a/src/app/api/admin/media/route.ts
@@ -752,176 +876,4 @@ index 481eac1add8c58dbe87e9cb5b3139d1198f785d7..f8cc3ebe59f83ca05f7c042b7f26f3f6
  }
  
  /** The record transaction's time limit in ms: the existing setting, fail closed (missing, not an integer, outside the seed bounds). */
-diff --git a/src/lib/report-projection/pictures.ts b/src/lib/report-projection/pictures.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..0a6643a4d2c9b0d58f6abe3e63ccb028906f1fe8
---- /dev/null
-+++ b/src/lib/report-projection/pictures.ts
-@@ -0,0 +1,166 @@
-+// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §6.5 (dated note 2026-12-10, task-485) and 11a.7 (MF-38: one image per option);
-+//            Spec 135 FE-42 (dated note 2026-12-09, items (1), (4), (5)); docs/specs/00-architecture/114_rls_policy_catalog.md §6 (dated note 2026-12-10).
-+//
-+// task-485 (MF-130), the customer picture read (PLAN-485-v8 §3). Each option's main picture is the picture tuner's own still of a row the operator
-+// saved (RR-0985), filed by picture place (option, house type, roof form; RR-0991) and chosen by corner lot, then the storeys of the option's best-fit
-+// max build, the count the option states (RR-1044, RR-1045, RR-1049, RR-0632), in the phone and the desktop framing separately (RR-0986 (3)). A best fit
-+// below the lowest declared set takes the lowest and one above the highest takes the highest (RR-1047 item 2, RR-1071 item 1): comparisons only.
-+// One read of the stored rows, the choice through select.ts, one batch of short-lived signed links (RR-0923 (a)), all under one deadline
-+// (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
-+// by stage, counts and ids, never a URL.
-+import cfg from '../../../scripts/surfaces/_schema/report-images.json';
-+import { readMediaLimits } from '@/lib/media/contract';
-+import { logError, logWarn } from '@/lib/logger';
-+import { ImageSelectError, selectImage, type ImageSet } from '@/lib/surfaces/report-images/select';
-+import type { ViewImage } from '@/lib/surfaces/report/core';
-+
-+const TAG = '[report-pictures]';
-+
-+/** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
-+export interface PictureFacts { corner: boolean | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
-+/** paths, the link lifetime in seconds and the time limit in ms -> one signed link per path, null where it could not be signed. */
-+export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
-+export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
-+interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
-+interface PictureKey { key: string; option: string; form?: string; pick: string | null }
-+
-+/** The declared storey sets (report-images.json storey_sets), lowest to highest. */
-+export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-+const KEYS = cfg.picture_keys as PictureKey[];
-+
-+/** The nearest declared set: below the lowest -> the lowest, above the highest -> the highest, otherwise unchanged; null stays null. */
-+export function clampStoreys(n: number | null): number | null {
-+  if (n === null) return null;
-+  const lo = STOREY_SETS[0] as number;
-+  const hi = STOREY_SETS[STOREY_SETS.length - 1] as number;
-+  if (n < lo) return lo;
-+  if (n > hi) return hi;
-+  return n;
-+}
-+
-+const numOrNull = (v: unknown): number | null => {
-+  if (v === null || v === undefined || v === '') return null;
-+  const n = Number(v);
-+  return Number.isFinite(n) ? n : null;
-+};
-+/** A whole count, else null (the page's int rule prints nothing for a non-whole or non-finite value). */
-+const wholeOrNull = (v: unknown): number | null => {
-+  const n = numOrNull(v);
-+  return n !== null && Number.isInteger(n) ? n : null;
-+};
-+
-+/**
-+ * The picture facts of every option section (pure). valueOf(<option>.side.storeys) is the raw stored value of the field that option's storeys part
-+ * binds, read through the page's own gates (the option shown, the row computed), else null; corner is parcels.is_corner_lot as read.
-+ */
-+export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[]): Record<string, PictureFacts> {
-+  const c = lot.columns.is_corner_lot;
-+  const corner = typeof c === 'boolean' ? c : null;
-+  const frontage = numOrNull(lot.columns.frontage_m);
-+  const size = numOrNull(lot.columns.lot_size_sqm);
-+  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: null }]));
-+}
-+
-+/**
-+ * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
-+ * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
-+ */
-+export function mainKeyOf(option: string, facts: PictureFacts): string | null {
-+  const own = KEYS.filter((k) => k.option === option);
-+  const fixed = own.find((k) => k.pick === 'fixed');
-+  if (fixed) return fixed.key;
-+  if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;
-+  return null;
-+}
-+
-+/** The one read: the main rows of the report pictures under the keys the options name, in key and position order (media_assets_report_order). */
-+export const PICTURES_SQL = `SELECT asset_id, scenario_key, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, position`;
-+
-+interface MediaRow { asset_id: string; scenario_key: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
-+
-+/** Rows of one key grouped into sets by rule (a null rule is the place's default). */
-+const setsOf = (rows: MediaRow[]): ImageSet[] => {
-+  const by = new Map<string, ImageSet>();
-+  for (const r of rows) {
-+    const id = r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]]));
-+    const set = by.get(id) ?? { rule: r.rule, images: [], role: 'main' as const };
-+    set.images.push({ asset_id: r.asset_id, alt: r.alt, position: Number(r.position) });
-+    by.set(id, set);
-+  }
-+  return [...by.values()];
-+};
-+
-+class PicturesDeadline extends Error { constructor() { super('report pictures deadline'); this.name = 'PicturesDeadline'; } }
-+
-+interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
-+
-+async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<Record<string, ViewImage>> {
-+  const keys = [...new Set(Object.values(keyOf))];
-+  const rows = (await db.query(PICTURES_SQL, [keys])).rows as MediaRow[];
-+  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
-+  const chosen: Chosen[] = [];
-+  for (const [option, key] of Object.entries(keyOf)) {
-+    const f = facts[option] as PictureFacts;
-+    const sets = setsOf(rows.filter((r) => r.scenario_key === key));
-+    const asked = { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 };
-+    try {
-+      const phone = selectImage(sets, asked, undefined, cfg, 'phone');
-+      const desktop = selectImage(sets, asked, undefined, cfg, 'desktop');
-+      if (phone || desktop) chosen.push({ option, phone, desktop });
-+    } catch (err) {
-+      if (!(err instanceof ImageSelectError)) throw err;
-+      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
-+    }
-+  }
-+  const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
-+  if (paths.length === 0) return {};
-+  const links = await signer(paths, ttl, timeoutMs);
-+  const linkOf = new Map(paths.map((p, i) => [p, links[i] ?? null]));
-+  const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
-+  const out: Record<string, ViewImage> = {};
-+  let unsigned = 0;
-+  for (const c of chosen) {
-+    // each frame on its own (departure ruling 6): a frame with no picture or no link is left out, and the option is left out only when both are
-+    const phoneSrc = c.phone ? linkOf.get(pathOf.get(c.phone.asset_id) as string) ?? null : null;
-+    const deskSrc = c.desktop ? linkOf.get(pathOf.get(c.desktop.asset_id) as string) ?? null : null;
-+    if (c.phone && phoneSrc === null) unsigned += 1;
-+    if (c.desktop && deskSrc === null) unsigned += 1;
-+    if (phoneSrc === null && deskSrc === null) continue;
-+    const image: ViewImage = { field: c.option, label: opts.labelOf(c.option), caption: opts.caption, expires_at };
-+    if (c.phone && phoneSrc !== null) Object.assign(image, { asset_id: c.phone.asset_id, alt: c.phone.alt, src: phoneSrc });
-+    if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
-+    out[c.option] = image;
-+  }
-+  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: paths.length - unsigned });
-+  return out;
-+}
-+
-+/**
-+ * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
-+ * fits (departure ruling 6). An option names no key, or no picture fits either frame, or no link could be signed: it is left out (the MF-38 empty
-+ * state). Never throws.
-+ */
-+export async function readOptionPictures(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<Record<string, ViewImage>> {
-+  const keyOf: Record<string, string> = {};
-+  for (const [option, f] of Object.entries(facts)) {
-+    const key = mainKeyOf(option, f);
-+    if (key !== null) keyOf[option] = key;
-+  }
-+  if (Object.keys(keyOf).length === 0) return {};
-+  let timer: ReturnType<typeof setTimeout> | undefined;
-+  try {
-+    const limits = await readMediaLimits(db as never);
-+    const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new PicturesDeadline()), limits.storage_timeout_ms); });
-+    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
-+  } catch (err) {
-+    const stage = err instanceof PicturesDeadline ? 'report_pictures_deadline' : 'report_pictures_read';
-+    // the error is logged by its name only: a storage error message may carry a link
-+    logError(TAG, new Error(`${stage}: ${err instanceof Error ? err.name : 'unknown'}`), { stage, options: Object.keys(keyOf).length });
-+    return {};
-+  } finally {
-+    if (timer !== undefined) clearTimeout(timer);
-+  }
-+}
-+
-+/** The production signer, the report pictures' own (RR-0923 (a)); loaded on first use, so the pure facts above import no storage client. */
-+export const REPORT_SIGNER: Signer = async (paths, ttlSeconds, timeoutMs) => (await import('@/lib/supabase/report-media-signer')).signReportPaths(paths, ttlSeconds, timeoutMs);
 

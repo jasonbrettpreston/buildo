@@ -1,29 +1,29 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.281Z file_sha256=a2e3c0eb3524830ce9eba62f8b707884c47b4d3ec0feae68c72288a16553041b prompt_sha256=856499f4d6bd704cffa88e48b1f679c5610c2862ef586fbda7cb1afb0bcaf10d
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p6.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.984Z file_sha256=b126923b628a3ab42a418914b0f16f515bf8191dc3874a3c9eb8060390bba944 prompt_sha256=1f7f9db6c597b789652dc5e410e8e9a60d22f89da6e7d6cae4098aedeca8e00d
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/lib/media/contract.ts "const spec = CONTRACT.roles[role];" — for kind report_image the role is a client-supplied string cast to MediaRole, so any value outside main/concept (e.g. the literal 'blueprint') leaves spec undefined and spec.rule_keys throws a TypeError inside requestValidator, answering 500 instead of a field issue — fix: look up with a hasOwn guard and push an issue for an unknown role before reading rule_keys
+DEFER severity=MED — src/lib/media/contract.ts:94 "const spec = CONTRACT.roles[role];" — role is cast, not checked, so a report_image posting an unknown role word (for example "blueprint") leaves spec undefined and "const required = spec.rule_keys.filter(...)" throws a TypeError out of superRefine, giving a 500 instead of an issue naming the field — guard with Object.hasOwn(CONTRACT.roles, role) and push a role issue before reading spec.
 
-DEFER severity=MED — src/app/api/admin/media/route.ts "if (isCheckViolation(cause)) {" — every 23514 is reported as NOT_A_CONCEPT with the 3D-concept message and counted as outcome('error', 'not_a_concept') whatever the kind, so a check failure on an ad_creative or report_image row is mislabelled and drops its real cause from the logs — fix: gate the NOT_A_CONCEPT mapping on body.kind === 'blueprint' and log and return a distinct code otherwise
+DEFER severity=MED — src/components/report/ReportPageToggles.tsx:119 "const [failed, setFailed] = useState(false);" — the failure state never tracks src, so once a load fails for a frame key the component keeps returning null ("if (failed) return null;") and a later render of the same option with a fresh signed src shows nothing until the tree remounts — key the element on src (or reset failed when src changes) so a new link gets a new attempt.
 
-DEFER severity=MED — src/app/api/admin/media/route.ts "AND scenario_key = $1 AND position = $2 AND rule IS NOT DISTINCT FROM $3::jsonb" — position = $2 is never true when position is null (SQL NULL comparison), so the friendly duplicate precheck silently misses a position-less report_image while the rule it sits beside uses IS NOT DISTINCT FROM for exactly this reason — fix: use position IS NOT DISTINCT FROM $2::int, or require a position for report_image
+DEFER severity=LOW — src/lib/media/rule.ts:19 "if (body.kind !== 'report_image' || role === 'blueprint') return null;" — the second disjunct can never be true, because roleOf returns 'blueprint' only when kind is 'blueprint', which the first disjunct already catches — drop it, or widen MediaRole to include 'blueprint' and make the test meaningful.
 
-DEFER severity=MED — src/components/report/ReportPage.tsx "<T p={num} hidden" — the number part carries a DOM-style hidden prop while the same component receives id two lines later, so if T forwards attributes the 28 px badge renders display:none and the title row loses the badge acceptance #6 requires; cannot see T's props in this chunk — fix: drop hidden or confirm T treats it as aria-hidden rather than the HTML attribute
+DEFER severity=LOW — src/lib/media/list.ts:148 "if (typeof rule.corner === 'boolean') parts.push(C[`admin_media.set.corner.${String(rule.corner)}`] as string);" — unlike the neighbouring band and frame lines, which fall back to "?? String(...)", this one has no fallback, so a words key that is missing puts undefined into parts and the row reads "undefined · 3 storeys", contradicting the file header "an unknown key shows as its raw text (never a throw)"; line 149 ("parts.push(`${String(rule.storeys)} ${C['admin_media.set.storeys']}`)") has the same gap — add the raw-value fallback to both.
 
-DEFER severity=LOW — src/lib/media/list.ts "if (rule.frontage_band !== undefined) parts.push(String(rule.frontage_band));" — frontage_band is not on MediaUploadBody (contract.ts adds corner, storeys, frame, lot_size_band, concept_asset_id only), so buildRule can never write it through the typed body and this branch is dead or the interface is missing the field; it also prints a raw value with no admin words unlike lot_size_band — fix: drop the branch or add the field and its words
+DEFER severity=LOW — src/lib/media/contract.ts:90 "const named = (f: string) => body[f] !== undefined;" — an explicit null counts as named, so a body carrying {"frame": null} is stored as {"frame":null} rather than the place default and setWords then prints "null" for it — treat null as absent (body[f] !== undefined && body[f] !== null) or reject null in the schema.
 
-DEFER severity=LOW — src/lib/media/list.ts "((m.rule->>'storeys')::int) NULLS FIRST" — a stored rule whose storeys is not an integer text makes the cast raise 22P02 and the whole listMedia query fail with no local catch, contradicting this file's own rule that an unknown rule value shows as raw text and never throws — fix: cast defensively (e.g. nullif plus a CASE) or sort in JS
+DEFER severity=LOW — src/app/api/admin/media/route.ts:225 "return err('NOT_A_CONCEPT', NOT_A_CONCEPT, 409);" — every 23514 is reported as the concept-role case, so a check violation on a report image or on another 341 constraint tells the operator "That picture is not a 3D concept" with outcome reason 'not_a_concept' even though the log line names the real kind — keep the log, but report the generic 400/409 message unless the row is a blueprint.
 
-DEFER severity=LOW — src/lib/parcels/lookup-flow.ts "const pageText = (key: string): string => String((reportCtx.content as { page: Record<string, unknown> }).page[key] ?? '');" — unchecked cast: if the presentation content has no page member, .page[key] throws inside the lookup flow, outside readOptionPictures' never-throw guarantee, and the report page fails with it — fix: read through optional access with a '' fallback
+DEFER severity=LOW — src/lib/media/list.ts:103 "((m.rule->>'storeys')::int) NULLS FIRST" — an unguarded cast in the ORDER BY runs over every row before the LIMIT, so one row whose rule names a non-numeric storeys fails the whole list with 22P02 and the admin media page shows nothing — guard it with a CASE/regular-expression check so a bad row only loses its position.
 
-DEFER severity=NIT — src/lib/report-projection/pictures.ts "const limits = await readMediaLimits(db as never);" — as never defeats the type check of the dependency, so a method mismatch would become a caught runtime error that silently empties every option's picture and only shows up as a log line — fix: type the local Queryable against the interface readMediaLimits expects instead of casting to never
+REJECT — src/app/api/admin/media/[asset_id]/route.ts:100 "WHERE concept_asset_id = $1 ORDER BY position FOR UPDATE" — it looks like the locking clause sits in the wrong place syntactically — Postgres accepts FOR UPDATE after ORDER BY, so the rows are locked in position order as intended.
 
-VERDICT: FAIL on code correctness
+VERDICT: PASS on code correctness
 Top 3 defects (if FAIL):
-- contract.ts role lookup can throw a TypeError (500) inside the request validator for a report_image naming an unknown role
-- route.ts maps every 23514 to NOT_A_CONCEPT regardless of kind, mislabelling the error and the outcome metric
-- route.ts duplicate precheck uses position = $2, which never matches a null position, so position-less duplicates bypass the friendly 409
+- none blocking; the two MED items (unguarded CONTRACT.roles[role] lookup, PictureImg failure state not tied to src) are deferred, not merge blockers
+- LOW: setWords corner and storeys lack the raw-value fallback their neighbours have
+- LOW: any 23514 is reported as NOT_A_CONCEPT regardless of the actual check
 
 ---
-⏱  315440ms (315.4s)
-📊 Tokens — total: 75949, input: 34129, output: 41820, reasoning: 40887
+⏱  171257ms (171.3s)
+📊 Tokens — total: 54504, input: 33164, output: 21340, reasoning: 20411

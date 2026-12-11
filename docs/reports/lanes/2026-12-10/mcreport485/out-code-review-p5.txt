@@ -1,27 +1,18 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.231Z file_sha256=df6d1af3e5dcf83424c73b7e8ac476fa751c7ca5295bd62d4920b3d8a3ad145b prompt_sha256=864d4886a2574e134e13018ba189fe1542529aee3f45e809881fb2651abc1f32
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p5.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.933Z file_sha256=b907797eb9116de24cde22d04a4b86d7d6451cceff9b4380783348524ce6dde5 prompt_sha256=eb5bb2aa5a9114676ec6887bd2837062067e3cd2a90322d8994160c5d93826be
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "            "content": "option.o1.number"," — under the Option 4 block (and again in Options 5, 6 and 7, each with "text": "1"), and Option 8 carries "content": "option.o3.number", "text": "3", so five of the eight number parts bind the wrong page-text key and render the wrong badge digit, unlike Options 1 to 3 which are self-consistent — give each block its own key and digit: Option 4 option.o4.number/"4" through Option 8 option.o8.number/"8".
+DEFER severity=MED — scripts/surfaces/report-pictures.ts:114 "if (!ROW_ID.test(cells[0] ?? '')) continue;" — any data line whose first cell is not 1-8/5b/6b/r1-r5 (a new option id, a mangled id) is dropped without a stop, so the manifest can silently omit a row the tool's own header says it stops on ("Stops (nothing is written): a row the set file cannot be read for") — treat a line whose first cell starts with a digit or "r" and fails ROW_ID as an error, or stop when the parsed row count differs from the set's expected rows.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:271 "await browser.close();" inside the "finally" block — if close rejects it replaces the original STOP error, so the log names the wrong cause for a failed run — close in its own try/catch and log that separately, keeping the first failure.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:231 "as { chromium: { launch: () => Promise<any> } }" — the declared launch returns Promise<any>, so browser, page and raster are all any and no Playwright call (goto, evaluate, screenshot) is signature-checked — cast to "typeof import('playwright')" instead.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:258 "if (!m.ok) continue;" — unreachable, since line 224 already stops on any refused entry, and the branch exists only to narrow the type — filter once into an ok list ("m is Extract<Mapped, { ok: true }>") and iterate that.
+DEFER severity=LOW — scripts/surfaces/report-pictures.ts:183 "if (v === undefined) throw new Error(`admin_words has no ${id}`);" — a missing word throws out of the map and bypasses the joined per-row refusal report, and the message names no row — return the row's refusal ("no(…)") or prefix the message with the row id.
+DEFER severity=LOW — scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json:5 "the list row says so before the delete (admin_media_delete.help.concept)" — the doc cites a per-row content key that this diff does not add (the content change only rewrites "admin_media_delete.help.confirm"), and the lane note records the per-row help was not built — drop the citation or add the key.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json:3887 "\"text\": \"4\"" — the number parts added for Options 4 to 8 carry no content binding, while the ones added for Options 1 to 3 do ("\"content\": \"option.o1.number\""), so four of the eight parts are literal-only in the same fixture — give all eight the matching "option.oN.number" content key.
+DEFER severity=NIT — scripts/surfaces/report-pictures.ts:246 "return { setKey: set.key, frame: state.frame, clean: …" — the evaluated page returns a frame member that "Got" (line 236) does not declare and nothing reads, so the frame the tuner actually applied is never compared to frameId — drop it, or add it to Got and check it equals frameId.
 
-DEFER severity=MED — scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json "          "concept_asset_id"" — the tables[].columns list gains role and concept_asset_id only, while data_story says each row carries "its set in words", which is built from the stored rule (corner, storeys, frame, band); if list.ts reads media_assets.rule to build set_display/delete_display the declared reads are short one column (cannot see src/lib/media/list.ts) — check list.ts and add "rule" to the columns list, or state that the words come from columns already declared.
-
-DEFER severity=MED — scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json "the list row says so before the delete (admin_media_delete.help.concept)" — no admin_media_delete.help.concept key is added to admin_media_delete.content.json (only help.confirm changes; the by-kind sentence lives in admin_media.col.delete_note per the lane note), so the descriptor cites a content key that does not exist — drop the parenthetical or point it at admin_media.col.delete_note.
-
-DEFER severity=LOW — scripts/surfaces/report-pictures.ts "  if (/^report phone 342:204$/i.test(c) || /^Report \\(phone\\)?$/.test(c)) return 'phone';" — the parenthesised and "Animation stage" alternatives carry no i flag while the table form and the neighbouring parseLot do, so a lower-case or upper-case cell throws and stops the whole run — add the i flag to both parenthesised patterns (and the stage one) as parseLot does.
-
-DEFER severity=LOW — src/app/api/admin/media/[asset_id]/route.ts "    return internalError(cause, { route: 'DELETE /api/admin/media/[asset_id]', asset_id: assetId });" — the catch hands the cause to internalError and never calls logError itself, so whether a failed delete is logged at all depends on that helper (cannot see src/features/leads/api/error-mapping.ts); the header comment promises the failure is not silent — grounder to confirm internalError logs (or add a logError with the stage) before merge.
-
-DEFER severity=LOW — scripts/surfaces/report-pictures.ts "  const w = (id: string): string => { const v = words[id]; if (v === undefined) throw new Error(`admin_words has no ${id}`); return v; };" — rowToUpload is typed to return the Mapped union but throws here, so a missing admin word aborts the run through main's catch instead of joining the per-row refusal list it prints; the other row-level failures return ok:false — either return no(`admin_words has no ${id}`) or document that a missing word is a hard stop.
-
-DEFER severity=NIT — scripts/surfaces/report-pictures.ts "      return { setKey: set.key, frame: state.frame, clean: JSON.parse(JSON.stringify(clean)), stills, o3Pieces: o3, rearIds: HAS_REAR[3].rear };" — frame is not a member of the declared type Got and no reader uses it (the code takes its frame from frames[0]), so the value is computed and dropped — delete the member, or declare it in Got and assert got.frame equals the set's frame.
-
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- web_landing.sample.json: the number parts of Options 4 to 8 bind option.o1.number/option.o3.number with texts 1 and 3, so five badge digits are wrong
-- contract_admin_media_list.descriptor.json: the declared columns gain role and concept_asset_id but not rule, though the new set words are built from the rule (cannot see list.ts)
-- admin_media_delete.descriptor.json cites admin_media_delete.help.concept, a content key that does not exist in the content file
+VERDICT: PASS on code correctness
 
 ---
-⏱  145742ms (145.7s)
-📊 Tokens — total: 53941, input: 34565, output: 19376, reasoning: 18353
+⏱  212177ms (212.2s)
+📊 Tokens — total: 61674, input: 33840, output: 27834, reasoning: 27078

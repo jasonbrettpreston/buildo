@@ -1,8 +1,32 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a7dadad8a2542e77caeae2b0a1c0baaeb7fbe346c665b6ddc36fdc2467e84d91 part 1 of 1 chunk 5 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json","scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/report-pictures.ts","src/app/api/admin/media/[asset_id]/route.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:75126fca5e06dd68973c60dc9eaf33149c0069f5804bed4b17ecfd40f43a2ae3 part 1 of 1 chunk 5 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json","scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json","scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.descriptor.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json","scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/report-pictures.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
+index 3fa6f7587beda187bcc80562495162151845ecca..c946f8df9bacebb89358ec10e7ef9e5bf87ab1e3 100644
+--- a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
++++ b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "new",
+   "docs": {
+     "purpose": "Deletes one media row after the admin types its alt text, writes the audit row, then removes the object from the bucket.",
+-    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged.",
++    "data_story": "It locks the row, checks confirm against alt, deletes it with its audit row and commits; the object removal runs after COMMIT and its failure is reported as object_removed false and logged. task-485 (RR-0874): deleting a 3D concept first deletes its blueprints in the same transaction, one audit row each, and removes every object after the commit; object_removed is false if any removal fails.",
+     "under_126": "A MUTATION CONTRACT; the audit row is committed before the object is removed, so a failed removal never loses the audit."
+   },
+   "evidence": {
+@@ -81,7 +81,9 @@
+           "position",
+           "rule",
+           "uploaded_by",
+-          "created_at"
++          "created_at",
++          "role",
++          "concept_asset_id"
+         ],
+         "producing_steps": "none",
+         "chain_position": "n/a",
 diff --git a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json b/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json
 index f61f48d92acf0ad675934897a0c74ef8a614208e..a8396b6d3bd27c97d231a050804b90186bfd29a3 100644
 --- a/scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json
@@ -353,10 +377,50 @@ index 36c73c91b291401586eca22a9c47683f4e9eecf5..5e16de1132f4e33ca1eede5115210280
      {
        "id": "contract_parcels_lookup__schema_declared",
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
-index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca74053b1b 100644
+index 9bc612a807017c4cfedc7dffb291acea0044b757..f824c0b1a3d075b70230ca4948b155c3f701d53b 100644
 --- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
 +++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
-@@ -1019,6 +1019,13 @@
+@@ -153,6 +153,7 @@
+         "scenario": "secondary_suite",
+         "parts": {
+           "label": "Option 4",
++          "number": "4",
+           "title": "House with a Secondary Suite",
+           "size.value": "2,950",
+           "size.m2": "274 m²",
+@@ -185,6 +186,7 @@
+         "scenario": "garden_suite",
+         "parts": {
+           "label": "Option 5",
++          "number": "5",
+           "title": "Garden Suite",
+           "size.value": "1,280",
+           "size.m2": "119 m²",
+@@ -216,6 +218,7 @@
+         "scenario": "laneway_suite",
+         "parts": {
+           "label": "Option 6",
++          "number": "6",
+           "title": "Laneway Suite",
+           "size.value": "1,180",
+           "size.m2": "110 m²",
+@@ -247,6 +250,7 @@
+         "scenario": "rear_addition",
+         "parts": {
+           "label": "Option 7",
++          "number": "7",
+           "title": "Renovation (Rear Addition)",
+           "size.value": "640",
+           "size.m2": "59 m²",
+@@ -278,6 +282,7 @@
+         "scenario": "houseplex_6_units",
+         "parts": {
+           "label": "Option 8",
++          "number": "8",
+           "title": "Houseplex (6 Units)",
+           "size.value": "5,420",
+           "size.m2": "504 m²",
+@@ -1019,6 +1024,13 @@
              "kind": "content",
              "text": "Option 1"
            },
@@ -370,7 +434,7 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
            {
              "role": "title",
              "brief": "B2",
-@@ -1997,6 +2004,13 @@
+@@ -1997,6 +2009,13 @@
              "kind": "content",
              "text": "Option 2"
            },
@@ -384,7 +448,7 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
            {
              "role": "title",
              "brief": "B2",
-@@ -3068,6 +3082,13 @@
+@@ -3068,6 +3087,13 @@
              "kind": "content",
              "text": "Option 3"
            },
@@ -398,7 +462,7 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
            {
              "role": "title",
              "brief": "B2",
-@@ -3858,6 +3879,13 @@
+@@ -3858,6 +3884,12 @@
              "kind": "content",
              "text": "Option 4"
            },
@@ -406,13 +470,12 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
 +            "role": "number",
 +            "brief": "B1",
 +            "kind": "content",
-+            "content": "option.o1.number",
-+            "text": "1"
++            "text": "4"
 +          },
            {
              "role": "title",
              "brief": "B2",
-@@ -4835,6 +4863,13 @@
+@@ -4835,6 +4867,12 @@
              "kind": "content",
              "text": "Option 5"
            },
@@ -420,13 +483,12 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
 +            "role": "number",
 +            "brief": "B1",
 +            "kind": "content",
-+            "content": "option.o1.number",
-+            "text": "1"
++            "text": "5"
 +          },
            {
              "role": "title",
              "brief": "B2",
-@@ -5494,6 +5529,13 @@
+@@ -5494,6 +5532,12 @@
              "kind": "content",
              "text": "Option 6"
            },
@@ -434,13 +496,12 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
 +            "role": "number",
 +            "brief": "B1",
 +            "kind": "content",
-+            "content": "option.o1.number",
-+            "text": "1"
++            "text": "6"
 +          },
            {
              "role": "title",
              "brief": "B2",
-@@ -6153,6 +6195,13 @@
+@@ -6153,6 +6197,12 @@
              "kind": "content",
              "text": "Option 7"
            },
@@ -448,13 +509,12 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
 +            "role": "number",
 +            "brief": "B1",
 +            "kind": "content",
-+            "content": "option.o1.number",
-+            "text": "1"
++            "text": "7"
 +          },
            {
              "role": "title",
              "brief": "B2",
-@@ -6812,6 +6861,13 @@
+@@ -6812,6 +6862,12 @@
              "kind": "content",
              "text": "Option 8"
            },
@@ -462,8 +522,7 @@ index 9bc612a807017c4cfedc7dffb291acea0044b757..8eac2338b46e9b98212e633c21b045ca
 +            "role": "number",
 +            "brief": "B1",
 +            "kind": "content",
-+            "content": "option.o3.number",
-+            "text": "3"
++            "text": "8"
 +          },
            {
              "role": "title",
@@ -770,128 +829,4 @@ index 0000000000000000000000000000000000000000..795ee8df2bc9eb30335142a6afcfe911
 +if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 +  main(process.argv.slice(2)).catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)));
 +}
-diff --git a/src/app/api/admin/media/[asset_id]/route.ts b/src/app/api/admin/media/[asset_id]/route.ts
-index 760d5e686707deedc8dc78efc886aaf534630f11..afe7afec7331216d30a91169d05d40b0a2a4a370 100644
---- a/src/app/api/admin/media/[asset_id]/route.ts
-+++ b/src/app/api/admin/media/[asset_id]/route.ts
-@@ -7,6 +7,10 @@
- // → storage remove. The row and its audit commit first; a failed object removal is logged (stage
- // media_delete_remove) and reported as 200 with meta.object_removed false (an orphan object, never an
- // orphan row). Auth: verifyAdminAuth FIRST line; authMethod === 'session' required.
-+// task-485 (MF-130; RR-0874, migration 341 ON DELETE RESTRICT): a concept's blueprints are locked FOR UPDATE and deleted first, inside the same
-+// transaction, with one media_delete audit row each, then the concept. Every storage object is removed after the COMMIT; object_removed is false
-+// if any removal fails, and each failure is logged at stage media_delete_remove. A failed delete inside the transaction rolls back and is a 500
-+// with a human message (internalError), never the raw error text.
- 
- import type { NextRequest } from 'next/server';
- import * as Sentry from '@sentry/nextjs';
-@@ -16,7 +20,7 @@ import { verifyAdminAuth } from '@/lib/auth/verify-admin';
- import { pool, withTransaction } from '@/lib/db/client';
- import { writeAdminAudit } from '@/lib/admin/admin-audit';
- import { ok, err } from '@/features/leads/api/envelope';
--import { badRequestZod } from '@/features/leads/api/error-mapping';
-+import { badRequestZod, internalError } from '@/features/leads/api/error-mapping';
- import { logError, logInfo } from '@/lib/logger';
- import { track } from '@/lib/admin/analytics';
- import { hashAdminUid } from '@/lib/media/hash-admin-uid';
-@@ -42,9 +46,14 @@ interface MediaRow {
-   position: number | null;
-   uploaded_by: string | null;
-   created_at: Date | string;
-+  role?: string | null;
-+  rule?: unknown;
-+  concept_asset_id?: string | null;
- }
- 
--type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow };
-+type TxOutcome = { kind: 'not_found' } | { kind: 'mismatch' } | { kind: 'deleted'; row: MediaRow; paths: string[] };
-+
-+const auditRow = (row: MediaRow) => ({ ...row, created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at });
- 
- export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest, context?: unknown) {
-   // Spec 33 §8 admin auth boundary — FIRST line.
-@@ -75,30 +84,36 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
-   Sentry.addBreadcrumb({ category: 'admin_action', message: ACTION, data: { target: TARGET } });
-   void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod });
- 
--  const result = await withTransaction(async (client): Promise<TxOutcome> => {
--    const sel = await client.query<MediaRow>(
--      `SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at FROM media_assets WHERE asset_id = $1 FOR UPDATE`,
--      [assetId],
--    );
--    const row = sel.rows[0];
--    if (!row) return { kind: 'not_found' };
--    if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
--    await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
--    await writeAdminAudit(
--      {
--        adminUid: adminCtx.uid,
--        action: 'media_delete',
--        targetUid: assetId,
--        oldValue: {
--          ...row,
--          created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
--        },
--        reason: 'admin media delete',
--      },
--      client,
--    );
--    return { kind: 'deleted', row };
--  });
-+  let result: TxOutcome;
-+  try {
-+    result = await withTransaction(async (client): Promise<TxOutcome> => {
-+      const sel = await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE asset_id = $1 FOR UPDATE`, [assetId]);
-+      const row = sel.rows[0];
-+      if (!row) return { kind: 'not_found' };
-+      if (parsed.data.confirm !== row.alt) return { kind: 'mismatch' };
-+      // A concept's blueprints go first (the 341 link is ON DELETE RESTRICT), each with its own audit row.
-+      const linked =
-+        row.role === 'concept'
-+          ? (await client.query<MediaRow>(`SELECT asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, created_at, role, rule, concept_asset_id FROM media_assets WHERE concept_asset_id = $1 ORDER BY position FOR UPDATE`, [assetId])).rows
-+          : [];
-+      for (const bp of linked) {
-+        await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [bp.asset_id]);
-+        await writeAdminAudit(
-+          { adminUid: adminCtx.uid, action: 'media_delete', targetUid: bp.asset_id, oldValue: auditRow(bp), reason: 'admin media delete: a blueprint of the deleted concept' },
-+          client,
-+        );
-+      }
-+      await client.query(`DELETE FROM media_assets WHERE asset_id = $1`, [assetId]);
-+      await writeAdminAudit(
-+        { adminUid: adminCtx.uid, action: 'media_delete', targetUid: assetId, oldValue: auditRow(row), reason: 'admin media delete' },
-+        client,
-+      );
-+      return { kind: 'deleted', row, paths: [...linked.map((b) => b.path), row.path] };
-+    });
-+  } catch (cause) {
-+    void track(distinctId, 'admin_action_performed', { action: ACTION, target: TARGET, auth_method: adminCtx.authMethod, result: 'error', reason: 'internal', duration_ms: Date.now() - t0 });
-+    return internalError(cause, { route: 'DELETE /api/admin/media/[asset_id]', asset_id: assetId });
-+  }
- 
-   const outcome = (res: 'ok' | 'error', reason: string | null) =>
-     void track(distinctId, 'admin_action_performed', {
-@@ -120,14 +135,16 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
-   }
- 
-   let objectRemoved = true;
--  try {
--    await storage.remove(result.row.path);
--  } catch (cause) {
--    objectRemoved = false;
--    logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path: result.row.path });
-+  for (const path of result.paths) {
-+    try {
-+      await storage.remove(path);
-+    } catch (cause) {
-+      objectRemoved = false;
-+      logError(TAG, cause, { stage: 'media_delete_remove', asset_id: assetId, path });
-+    }
-   }
-   outcome('ok', objectRemoved ? null : 'object_not_removed');
--  logInfo(TAG, 'media deleted', { asset_id: assetId, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
-+  logInfo(TAG, 'media deleted', { asset_id: assetId, blueprints: result.paths.length - 1, object_removed: objectRemoved, duration_ms: Date.now() - t0 });
-   return ok(
-     MediaDeleteResponseSchema.parse({ asset_id: assetId, deleted: true }),
-     MediaDeleteMetaSchema.parse({ object_removed: objectRemoved }),
 

@@ -1,25 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.183Z file_sha256=c665cf7f26b71c50817c2a32a4a4f3e979453a3c85d13f8a8e9149c8d094d357 prompt_sha256=e8f76023b915185db2ca6643768ac7cec89cdd9c95d54f23aca1148b933db81f
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p4.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:43.884Z file_sha256=882226d83bfca04df551e92423e8a4f1a1d0eae261530e1d89f18eeea7c4f13e prompt_sha256=a23098ef11cfb61f3360bd6b89bbaa9a131082915efb4148b104181276530b9a
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-BUG severity=MED — scripts/surfaces/_schema/media-contract.json "position": { "type": "integer", "minimum": 0 } — the new blueprint kind makes position (its place, stated "1 to 5" in the $comment) a required field, but the schema allows 0 and sets no maximum and the $comment itself says the request_schema has "no conditionals", so 0 or 6+ passes unless the route rejects it — add the 1..5 bound where kinds[kind].requires is applied (or a bound check in the media route).
+BUG severity check first: I found no CRIT/HIGH in this chunk. Findings below are data-correctness, naming and doc nits inside the four schema files.
 
-DEFER severity=MED — scripts/surfaces/_schema/media-contract.json "rule_keys": [ "corner", "storeys", "lot_size_band" ], "optional_keys": [ "lot_size_band" ] — lot_size_band is listed both as a rule key and as an optional key; if buildRule (src/lib/media/rule.ts, not in this chunk) requires every rule_key, the concept's band silently becomes mandatory — confirm buildRule subtracts optional_keys, or keep the band only in optional_keys.
+DEFER severity=MED — scripts/surfaces/_schema/media-contract.json "the kind blueprint (a blueprint names its concept and its place 1 to 5)" — the same file binds the blueprint's place with `"position": { "type": "integer", "minimum": 0` and no maximum, so a blueprint at place 0 or 99 validates against the contract that says 1 to 5; `kinds.blueprint.requires` names position but cannot constrain it — bound it per kind (min 1, max 5 for blueprint) or add the per-kind position check the `$comment` already describes for `requires`.
 
-DEFER severity=LOW — scripts/surfaces/_schema/report-images.json "frames": { "ids": ["phone", "desktop"] } — the new closed frame list is an object while the sibling closed lists (storey_sets, deferred) are bare arrays; a reader that treats report-images.frames as an array would iterate the key "ids" (select.ts not in this chunk, cannot see) — make frames a bare array or confirm every reader uses frames.ids.
+DEFER severity=LOW — scripts/surfaces/_schema/media-contract.json `"rule_keys": [ "corner", "storeys", "lot_size_band" ],` — concept lists lot_size_band here and again under `"optional_keys": [ "lot_size_band" ],` while the file's own rule says "naming any required rule key of a role means naming all of them"; a reader (or buildRule copy) that treats rule_keys as the required set will demand the band the card makes optional — drop lot_size_band from rule_keys or state that optional_keys are subtracted from it.
 
-NIT severity=NIT — scripts/surfaces/_schema/report-presentation.json "picture.caption": "Not from a survey. Illustrative." — this duplicates lotview.caption verbatim with no lock between them, yet the page-text $comment says lotview.caption "keeps the same words", so the two can silently drift — add a test pinning equality, or reuse one key.
+DEFER severity=LOW — scripts/surfaces/_schema/report-images.json `"role.ad_creative": "Ad creative",` — the "role." prefix carries two role ids (`role.main`, `role.concept`) and two kind ids (`role.ad_creative`, `role.blueprint`), while `"role": { "type": "string", "enum": [ "main", "concept" ]` forbids the last two as role values; no single lookup (by kind or by role) resolves all four words, so list.ts must special-case one namespace — split the keys (kind.* / role.*) or pin the resolution rule where the words are read.
 
-REJECT — scripts/surfaces/_schema/media-contract.json "o7/renovation_expand", "o7/renovation_interior", "o7/renovation_basement_underpinned", "o7/renovation_basement_finish" — these look like malformed two-segment keys beside the three-segment o1..o8 keys, but they are correct: picture_keys gives them "form": null so the form segment is omitted, and all 18 strings match picture_keys both ways.
+DEFER severity=LOW — scripts/surfaces/_schema/report-images.json `"set.band.under_1000": "Under 1,000 sq ft",` — the same file's `$comment` states the band edges are "logic_variables rows in m², injected at call time", so the admin is shown square feet for bands whose stored edges are square metres; one of the two is stale — confirm the unit and make the six words and the comment agree.
 
-REJECT — scripts/surfaces/_schema/media-contract.json "o1/detached_house/pitched" ... "o8/detached_houseplex/flat_or_shallow_roof" — the rewritten scenario_key enum looks like it could drift from report-images picture_keys, but both hold the same 18 keys in the same order (o3/o4/o8 paired, o5 5 then 5b, o6 6 then 6b, o7 six keys), so the T2 join lock holds.
+DEFER severity=NIT — scripts/surfaces/_schema/report-page.json `"why": "tile pictures: the small picture of each option on every glance item (56 px, 104 from 768 px) and every This lot box row (72 x 52), the option main picture in its framing, the empty stage with none (task-485, ...)"` — A4 is the tile list, but this why also carries B4's subject (the option main picture and its empty stage), so the two closed frames now describe the same drawing — keep A4 to the tiles and leave the main picture and empty stage in B4.
 
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- Blueprint place (position) is not bounded to 1..5 by the schema or the described requires step.
-- Concept role lists lot_size_band as both a required rule key and an optional key, risking a mandatory band.
-- The new frames closed list is an object where its siblings are arrays, a shape break for any array reader.
+REJECT — scripts/surfaces/_schema/report-images.json `{"key": "o7/renovation_expand", "option": "o7", "house_type": "renovation_expand", "form": null,` — the two-segment scenario key looks like it breaks the "option id / house type / form" shape and the join lock — `form` is explicitly null on those five rows, and the media-contract `scenario_key` enum matches these 18 picture_keys one for one (both ways), which is exactly what the T2 lock asserts.
+
+VERDICT: PASS on code correctness
 
 ---
-⏱  137091ms (137.1s)
-📊 Tokens — total: 65730, input: 34009, output: 31721, reasoning: 30986
+⏱  107405ms (107.4s)
+📊 Tokens — total: 53787, input: 33965, output: 19822, reasoning: 19010

@@ -1,23 +1,17 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.381Z file_sha256=1aa20eb70ff1ea2d368ee62269dd97f4636e1e94c6048395abd3b112e250238d prompt_sha256=983f8a8175373bf569892ba070764c2a8137a355137eaf17f241d01a9c69cf15
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p8.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:44.083Z file_sha256=29726bda165c364a8fa207eb047723fd18c2020c4aaf3423cf9c6e8f3e4c0e6d prompt_sha256=2c0c8dc3f918c37b87a7946a6f44827eb0991167c0f402f2bbcd1fccdf4afa24
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p8.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/tests/surfaces/report-image-select.logic.test.ts:260 "expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');" — the test named for lazy edges passes valid FACTS (frontage 10, default edges), so it is green whether or not the selector reads frontage and its edges, and locks nothing — pass {...FACTS, frontage_m: '12'} and {narrow_max: '9', wide_min: 15} with a set naming no frontage_band and expect the picture, no throw.
+DEFER severity=MED — src/tests/surfaces/report-image-select.logic.test.ts:260 "expect(pickF([set({ storeys: 3, frame: 'phone' }, img('p'))], 'phone')).toBe('p');" — the test titled "lazy edges: with no frontage_band set the frontage edges are not read" passes the default, valid FACTS, so it also passes if the edges are read eagerly; the lock cannot detect the F6 regression it names — call it with "{ ...FACTS, frontage_m: '12' }" (a value that throws when read) and no frontage_band set, and expect 'p'.
 
-DEFER severity=MED — src/tests/report-pictures.logic.test.ts:46 "return { rows: rows.filter((r) => keys.includes(r.scenario_key)) } as never;" — the fake db's query is typed never (also lines 42 and 44), so the compiler never checks that the fake returns what the real query returns and a changed result shape still type-checks — type fakeDb against the real db query signature (Pick of the DB type on 'query') and return the real row shape.
+DEFER severity=LOW — src/tests/supabase-report-media-signer.security.test.ts:50 "it('fails closed with no project URL or no secret key: nothing is signed', async () => {" — the body stubs an empty URL with a secret key present, so the "no secret key" half of the title is never exercised — add a second case that stubs a URL and "SUPABASE_SECRET_KEY" empty and expects the same rejection.
 
-DEFER severity=LOW — src/tests/report-pictures.logic.test.ts:21 "as unknown as { picture_facts: Record<string, PictureFacts> }).picture_facts" — the double cast discards projectStoredPage's declared answer, so if picture_facts stops being projected every fact test dies on a TypeError at .o1 rather than at a typed access — use the function's real return type and assert picture_facts is defined before reading it.
+DEFER severity=NIT — src/tests/report-schema.logic.test.ts:303 "it('the schema page holds the section, its count line and 146 rows; ..." — the title still pins 146 rows while the body now asserts "over 144 rows" and toHaveLength(144) — change 146 to 144 in the it title.
 
-DEFER severity=LOW — src/tests/report-pictures.logic.test.ts:75 "rows.find((r) => r.field_id === 'storeys_fit_pitched')!.status = 'not_evaluated';" — the non-null assertion turns a renamed field id into a TypeError inside the test instead of a failed assertion — store the find result and assert it is defined before mutating it.
-
-DEFER severity=LOW — src/tests/surfaces/report-page.ui.test.tsx:671 "return { ...v, sections, images } as PageView;" — the cast hides whether the planted number part ({ role: 'number', brief: 'B0.N', kind: 'content' }) is a legal page part, so a schema mismatch on the number part cannot surface in these UI tests — type the part against the view's part type instead of casting the whole view.
-
-DEFER severity=LOW — src/tests/report-pictures.property.test.ts:31 "else expect(Object.keys(rule as object)).toEqual(main.filter((k) => keys.includes(k)));" — the as object cast makes a null rule throw inside Object.keys instead of failing the property's own null check, hiding the real counter-example — assert rule is not null first, then read its keys.
-
-DEFER severity=LOW — src/tests/supabase-report-media-signer.security.test.ts:50 "it('fails closed with no project URL or no secret key: nothing is signed', async () => {" — only the empty-URL arm runs (line 51 '' with SUPABASE_SECRET_KEY 'k' at line 52), so the missing-secret-key half of the claim is never exercised — add the second arm with the URL set and SUPABASE_SECRET_KEY empty.
+DEFER severity=NIT — src/tests/media-contract.logic.test.ts:175 "// o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it." — the exempt set the comment introduces (PENDING_TYPE) holds two keys, suite_1 and suite_2 — say "these two keys" so the comment matches the set.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  223920ms (223.9s)
-📊 Tokens — total: 70470, input: 35571, output: 34899, reasoning: 34173
+⏱  307124ms (307.1s)
+📊 Tokens — total: 76696, input: 35719, output: 40977, reasoning: 40549

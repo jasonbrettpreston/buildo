@@ -1,8 +1,180 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:18b40d8297911bd7de5eb1443b2a6fe3d25f1bb633e86457e2eb800b5a3ae999 part 1 of 1 chunk 7 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/supabase/report-media-signer.ts","src/lib/surfaces/report-images/select.ts","src/lib/surfaces/report/core.ts","src/lib/surfaces/web/theme.generated.json","src/tests/admin-media.infra.test.ts","src/tests/admin-media.security.test.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/db/media-assets.db.test.ts","src/tests/fix-tune.logic.test.ts","src/tests/media-contract.logic.test.ts","src/tests/migration-341-media-assets-picture-role.infra.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:974ef940d2968206b8b0ff2a3c566d177f7f8539534e421d0964abfcf4b8ae20 part 1 of 1 chunk 7 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/report-projection/pictures.ts","src/lib/report-projection/project.ts","src/lib/report-projection/read-stored.ts","src/lib/supabase/report-media-signer.ts","src/lib/surfaces/report-images/select.ts","src/lib/surfaces/report/core.ts","src/lib/surfaces/web/theme.generated.json","src/tests/admin-media.infra.test.ts","src/tests/admin-media.security.test.ts","src/tests/admin-report-preview-live.logic.test.ts","src/tests/db/media-assets.db.test.ts","src/tests/fix-tune.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/report-projection/pictures.ts b/src/lib/report-projection/pictures.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a6643a4d2c9b0d58f6abe3e63ccb028906f1fe8
+--- /dev/null
++++ b/src/lib/report-projection/pictures.ts
+@@ -0,0 +1,166 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §6.5 (dated note 2026-12-10, task-485) and 11a.7 (MF-38: one image per option);
++//            Spec 135 FE-42 (dated note 2026-12-09, items (1), (4), (5)); docs/specs/00-architecture/114_rls_policy_catalog.md §6 (dated note 2026-12-10).
++//
++// task-485 (MF-130), the customer picture read (PLAN-485-v8 §3). Each option's main picture is the picture tuner's own still of a row the operator
++// saved (RR-0985), filed by picture place (option, house type, roof form; RR-0991) and chosen by corner lot, then the storeys of the option's best-fit
++// max build, the count the option states (RR-1044, RR-1045, RR-1049, RR-0632), in the phone and the desktop framing separately (RR-0986 (3)). A best fit
++// below the lowest declared set takes the lowest and one above the highest takes the highest (RR-1047 item 2, RR-1071 item 1): comparisons only.
++// One read of the stored rows, the choice through select.ts, one batch of short-lived signed links (RR-0923 (a)), all under one deadline
++// (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
++// by stage, counts and ids, never a URL.
++import cfg from '../../../scripts/surfaces/_schema/report-images.json';
++import { readMediaLimits } from '@/lib/media/contract';
++import { logError, logWarn } from '@/lib/logger';
++import { ImageSelectError, selectImage, type ImageSet } from '@/lib/surfaces/report-images/select';
++import type { ViewImage } from '@/lib/surfaces/report/core';
++
++const TAG = '[report-pictures]';
++
++/** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
++export interface PictureFacts { corner: boolean | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
++/** paths, the link lifetime in seconds and the time limit in ms -> one signed link per path, null where it could not be signed. */
++export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
++export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
++interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
++interface PictureKey { key: string; option: string; form?: string; pick: string | null }
++
++/** The declared storey sets (report-images.json storey_sets), lowest to highest. */
++export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
++const KEYS = cfg.picture_keys as PictureKey[];
++
++/** The nearest declared set: below the lowest -> the lowest, above the highest -> the highest, otherwise unchanged; null stays null. */
++export function clampStoreys(n: number | null): number | null {
++  if (n === null) return null;
++  const lo = STOREY_SETS[0] as number;
++  const hi = STOREY_SETS[STOREY_SETS.length - 1] as number;
++  if (n < lo) return lo;
++  if (n > hi) return hi;
++  return n;
++}
++
++const numOrNull = (v: unknown): number | null => {
++  if (v === null || v === undefined || v === '') return null;
++  const n = Number(v);
++  return Number.isFinite(n) ? n : null;
++};
++/** A whole count, else null (the page's int rule prints nothing for a non-whole or non-finite value). */
++const wholeOrNull = (v: unknown): number | null => {
++  const n = numOrNull(v);
++  return n !== null && Number.isInteger(n) ? n : null;
++};
++
++/**
++ * The picture facts of every option section (pure). valueOf(<option>.side.storeys) is the raw stored value of the field that option's storeys part
++ * binds, read through the page's own gates (the option shown, the row computed), else null; corner is parcels.is_corner_lot as read.
++ */
++export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[]): Record<string, PictureFacts> {
++  const c = lot.columns.is_corner_lot;
++  const corner = typeof c === 'boolean' ? c : null;
++  const frontage = numOrNull(lot.columns.frontage_m);
++  const size = numOrNull(lot.columns.lot_size_sqm);
++  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: null }]));
++}
++
++/**
++ * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
++ * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
++ */
++export function mainKeyOf(option: string, facts: PictureFacts): string | null {
++  const own = KEYS.filter((k) => k.option === option);
++  const fixed = own.find((k) => k.pick === 'fixed');
++  if (fixed) return fixed.key;
++  if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;
++  return null;
++}
++
++/** The one read: the main rows of the report pictures under the keys the options name, in key and position order (media_assets_report_order). */
++export const PICTURES_SQL = `SELECT asset_id, scenario_key, rule, position, alt, path FROM media_assets WHERE kind = 'report_image' AND role = 'main' AND scenario_key = ANY($1::text[]) ORDER BY scenario_key, position`;
++
++interface MediaRow { asset_id: string; scenario_key: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }
++
++/** Rows of one key grouped into sets by rule (a null rule is the place's default). */
++const setsOf = (rows: MediaRow[]): ImageSet[] => {
++  const by = new Map<string, ImageSet>();
++  for (const r of rows) {
++    const id = r.rule === null ? 'null' : JSON.stringify(Object.keys(r.rule).sort().map((k) => [k, (r.rule as Record<string, unknown>)[k]]));
++    const set = by.get(id) ?? { rule: r.rule, images: [], role: 'main' as const };
++    set.images.push({ asset_id: r.asset_id, alt: r.alt, position: Number(r.position) });
++    by.set(id, set);
++  }
++  return [...by.values()];
++};
++
++class PicturesDeadline extends Error { constructor() { super('report pictures deadline'); this.name = 'PicturesDeadline'; } }
++
++interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
++
++async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<Record<string, ViewImage>> {
++  const keys = [...new Set(Object.values(keyOf))];
++  const rows = (await db.query(PICTURES_SQL, [keys])).rows as MediaRow[];
++  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
++  const chosen: Chosen[] = [];
++  for (const [option, key] of Object.entries(keyOf)) {
++    const f = facts[option] as PictureFacts;
++    const sets = setsOf(rows.filter((r) => r.scenario_key === key));
++    const asked = { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 };
++    try {
++      const phone = selectImage(sets, asked, undefined, cfg, 'phone');
++      const desktop = selectImage(sets, asked, undefined, cfg, 'desktop');
++      if (phone || desktop) chosen.push({ option, phone, desktop });
++    } catch (err) {
++      if (!(err instanceof ImageSelectError)) throw err;
++      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
++    }
++  }
++  const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
++  if (paths.length === 0) return {};
++  const links = await signer(paths, ttl, timeoutMs);
++  const linkOf = new Map(paths.map((p, i) => [p, links[i] ?? null]));
++  const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
++  const out: Record<string, ViewImage> = {};
++  let unsigned = 0;
++  for (const c of chosen) {
++    // each frame on its own (departure ruling 6): a frame with no picture or no link is left out, and the option is left out only when both are
++    const phoneSrc = c.phone ? linkOf.get(pathOf.get(c.phone.asset_id) as string) ?? null : null;
++    const deskSrc = c.desktop ? linkOf.get(pathOf.get(c.desktop.asset_id) as string) ?? null : null;
++    if (c.phone && phoneSrc === null) unsigned += 1;
++    if (c.desktop && deskSrc === null) unsigned += 1;
++    if (phoneSrc === null && deskSrc === null) continue;
++    const image: ViewImage = { field: c.option, label: opts.labelOf(c.option), caption: opts.caption, expires_at };
++    if (c.phone && phoneSrc !== null) Object.assign(image, { asset_id: c.phone.asset_id, alt: c.phone.alt, src: phoneSrc });
++    if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
++    out[c.option] = image;
++  }
++  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: paths.length - unsigned });
++  return out;
++}
++
++/**
++ * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
++ * fits (departure ruling 6). An option names no key, or no picture fits either frame, or no link could be signed: it is left out (the MF-38 empty
++ * state). Never throws.
++ */
++export async function readOptionPictures(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<Record<string, ViewImage>> {
++  const keyOf: Record<string, string> = {};
++  for (const [option, f] of Object.entries(facts)) {
++    const key = mainKeyOf(option, f);
++    if (key !== null) keyOf[option] = key;
++  }
++  if (Object.keys(keyOf).length === 0) return {};
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    const limits = await readMediaLimits(db as never);
++    const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new PicturesDeadline()), limits.storage_timeout_ms); });
++    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
++  } catch (err) {
++    const stage = err instanceof PicturesDeadline ? 'report_pictures_deadline' : 'report_pictures_read';
++    // the error is logged by its name only: a storage error message may carry a link
++    logError(TAG, new Error(`${stage}: ${err instanceof Error ? err.name : 'unknown'}`), { stage, options: Object.keys(keyOf).length });
++    return {};
++  } finally {
++    if (timer !== undefined) clearTimeout(timer);
++  }
++}
++
++/** The production signer, the report pictures' own (RR-0923 (a)); loaded on first use, so the pure facts above import no storage client. */
++export const REPORT_SIGNER: Signer = async (paths, ttlSeconds, timeoutMs) => (await import('@/lib/supabase/report-media-signer')).signReportPaths(paths, ttlSeconds, timeoutMs);
 diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
 index 081656e5d05355c10a876fbc707ead88a1223a3a..505d2104f2c55651d24e7f2d8bc7f09f4245cc47 100644
 --- a/src/lib/report-projection/project.ts
@@ -601,217 +773,4 @@ index f2787e825a75c8677f6a73e990387848cfad2b5e..fc1216b08f0191d6eeba606065d212a2
      expect(whitelist).not.toContain('fast'); // the fast flag is a request parameter, like semi
    });
    it('the entitlement contract names the line of useParcelEntitlement in the hook as its call site (found by reading the hook, not a typed number)', () => {
-diff --git a/src/tests/media-contract.logic.test.ts b/src/tests/media-contract.logic.test.ts
-index f28d354d73c334021571cf2dd05c086309465a2c..5176c4f462f6f748a6d29fa19eb31fe484ee893c 100644
---- a/src/tests/media-contract.logic.test.ts
-+++ b/src/tests/media-contract.logic.test.ts
-@@ -8,6 +8,10 @@
- // only the keyword subset and compile under z.fromJSONSchema; scenario_key enum = row-presentation keys
- // (both ways); kind enum = kinds; the five limit keys exist in the seed; the seed max fits the request
- // limit; the strict data-URL decode. Each RED plant is an in-memory copy, never a file edit.
-+// task-485 (MF-130; RR-0874 three kinds of picture, RR-0991 the picture place "option and house type (roof type)"): the blueprint kind,
-+// the main and concept roles and their rule keys (joined to report-images.json selectors plus frame), the frame and lot-size band enums
-+// joined to report-images.json, the scenario_key enum joined to the picture place list (picture_keys) both ways, the all-or-none rule set,
-+// and an alt with braces refused.
- 
- import { describe, it, expect } from 'vitest';
- import fs from 'node:fs';
-@@ -29,7 +33,12 @@ import {
- 
- const ROOT = path.resolve(__dirname, '../..');
- const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8')) as Record<string, unknown>;
--const ROW_PRESENTATION = readJson('scripts/surfaces/_schema/report-v2-seed/row-presentation.json');
-+const IMAGES = readJson('scripts/surfaces/_schema/report-images.json') as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
-+const REPORT_PAGE = readJson('scripts/surfaces/_schema/report-page.json') as { sections: Array<{ id: string; kind: string }> };
-+const BUILDING_TYPES = readJson('scripts/seeds/bylaw/building-types.json') as { rows: Array<{ id: string }> };
-+type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string };
-+const PICTURE_KEYS = (IMAGES.picture_keys ?? []) as PictureKey[];
-+const SCENARIO = 'o1/detached_house/pitched';
- const SEED = readJson('scripts/seeds/logic_variables.json') as Record<string, { default: number; max?: number }>;
- const REQUEST_LIMIT_BYTES = 4_500_000;
- const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
-@@ -46,7 +55,19 @@ const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
- function contractFindings(c: typeof CONTRACT): string[] {
-   const f: string[] = [];
-   const kinds = Object.keys(c.kinds).sort();
--  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'report_image'])) f.push(`kinds ${kinds}`);
-+  if (JSON.stringify(kinds) !== JSON.stringify(['ad_creative', 'blueprint', 'report_image'])) f.push(`kinds ${kinds}`);
-+  // task-485: each role's rule keys are selector ids of its list (main: selectors; concept: concept_selectors) or frame.
-+  const roles = (c as unknown as { roles?: Record<string, { rule_keys: string[]; optional_keys?: string[] }> }).roles ?? {};
-+  if (JSON.stringify(Object.keys(roles).sort()) !== JSON.stringify(['concept', 'main'])) f.push(`roles ${Object.keys(roles)}`);
-+  const ids = (list: Array<{ id: string }>) => list.map((s) => s.id);
-+  const allowed: Record<string, string[]> = { main: [...ids(IMAGES.selectors), 'frame'], concept: ids(IMAGES.concept_selectors) };
-+  for (const [role, r] of Object.entries(roles)) {
-+    for (const k of r.rule_keys ?? []) if (!(allowed[role] ?? []).includes(k)) f.push(`rule key ${role}.${k} not a selector`);
-+    for (const k of r.optional_keys ?? []) if (!(r.rule_keys ?? []).includes(k)) f.push(`optional key ${role}.${k} not a rule key`);
-+  }
-+  const p = props(c.request_schema);
-+  if (JSON.stringify(p.frame?.enum) !== JSON.stringify(IMAGES.frames?.ids)) f.push('frame enum != report-images frames');
-+  if (JSON.stringify(p.lot_size_band?.enum) !== JSON.stringify(IMAGES.bands.lot_size.ids)) f.push('lot_size_band enum != report-images bands');
-   const mimes = Object.keys(c.ext_by_mime).sort();
-   if (JSON.stringify(mimes) !== JSON.stringify(['image/jpeg', 'image/png', 'image/webp'])) f.push(`mimes ${mimes}`);
-   if (mimes.some((m) => m.includes('svg'))) f.push('svg');
-@@ -79,9 +100,18 @@ describe('media contract — closed sets and privacy', () => {
-     expect(() => pathFor('report_image', ASSET, 'image/svg+xml')).toThrow();
-   });
- 
--  it('report_image requires scenario_key and position; ad_creative requires nothing', () => {
-+  it('report_image requires scenario_key and position; ad_creative requires nothing; blueprint requires its concept and place', () => {
-     expect(CONTRACT.kinds.report_image!.requires).toEqual(['scenario_key', 'position']);
-     expect(CONTRACT.kinds.ad_creative!.requires).toEqual([]);
-+    expect(CONTRACT.kinds.blueprint).toEqual({ requires: ['concept_asset_id', 'position'], alt_required: true });
-+  });
-+
-+  it('task-485 roles: main is chosen by corner, storeys and frame; a concept by corner, storeys and an optional lot-size band', () => {
-+    const roles = (CONTRACT as unknown as { roles: Record<string, unknown> }).roles;
-+    expect(roles).toEqual({
-+      main: { rule_keys: ['corner', 'storeys', 'frame'] },
-+      concept: { rule_keys: ['corner', 'storeys', 'lot_size_band'], optional_keys: ['lot_size_band'] },
-+    });
-   });
- 
-   it('RED plants: public bucket, svg MIME, a uid path segment, a third kind, alt optional', () => {
-@@ -91,6 +121,9 @@ describe('media contract — closed sets and privacy', () => {
-       ['path_template', (c) => { c.path_template = '{uid}/{kind}/{asset_id}.{ext}'; }],
-       ['kinds', (c) => { c.kinds.banner = { requires: [], alt_required: true }; }],
-       ['alt not required', (c) => { c.kinds.ad_creative!.alt_required = false; }],
-+      ['not a selector', (c) => { (c as unknown as { roles: Record<string, { rule_keys: string[] }> }).roles.main!.rule_keys.push('style'); }],
-+      ['frame enum', (c) => { props(c.request_schema).frame!.enum = ['phone']; }],
-+      ['lot_size_band enum', (c) => { props(c.request_schema).lot_size_band!.enum = ['small']; }],
-     ];
-     for (const [needle, plant] of plants) {
-       const c = clone(CONTRACT);
-@@ -123,23 +156,78 @@ describe('media contract — request_schema and delete_schema', () => {
-   });
- 
-   it('request properties and required are exactly the contract', () => {
--    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(['alt', 'file', 'kind', 'position', 'scenario_key']);
-+    expect(Object.keys(props(CONTRACT.request_schema)).sort()).toEqual(
-+      ['alt', 'concept_asset_id', 'corner', 'file', 'frame', 'kind', 'lot_size_band', 'position', 'role', 'scenario_key', 'storeys'],
-+    );
-     expect(CONTRACT.request_schema.required).toEqual(['kind', 'alt', 'file']);
-     expect(CONTRACT.delete_schema.required).toEqual(['asset_id', 'confirm']);
-   });
- 
--  it('scenario_key enum equals the row-presentation keys, both ways (kept verbatim, "/" included)', () => {
-+  it('scenario_key enum equals the picture keys of report-images.json, both ways', () => {
-     const enumKeys = (props(CONTRACT.request_schema).scenario_key!.enum as string[]).slice().sort();
--    const seedKeys = Object.keys(ROW_PRESENTATION).sort();
--    expect(enumKeys.filter((k) => !seedKeys.includes(k))).toEqual([]);
--    expect(seedKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
-+    const pictureKeys = PICTURE_KEYS.map((p) => p.key).sort();
-+    expect(pictureKeys.length).toBeGreaterThan(0);
-+    expect(enumKeys.filter((k) => !pictureKeys.includes(k))).toEqual([]);
-+    expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
-+  });
-+
-+  it('the picture place list joins both ways: option ids, house types and forms (RR-0991)', () => {
-+    const optionIds = REPORT_PAGE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
-+    const types = BUILDING_TYPES.rows.map((r) => r.id);
-+    // o6's house type has no building-types id yet (Option 6 held, RR-0060, MB-107; owner task-135): only this one key passes without it.
-+    const PENDING_TYPE = new Set(['o6/detached_house_laneway_suite/suite_2', 'o6/detached_house_laneway_suite/suite_1']);
-+    const FORMS = ['pitched', 'flat_or_shallow_roof', 'suite_2', 'suite_1', 'back', 'back_and_up'];
-+    for (const p of PICTURE_KEYS) {
-+      expect(optionIds, p.key).toContain(p.option);
-+      if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
-+      if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
-+      expect(p.key, p.key).toBe([p.option, p.house_type, p.form].filter((x) => x !== null).join('/'));
-+      expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
-+    }
-+    expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
-+    expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
-+    // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
-+    expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
-+  });
-+
-+  it('task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses', () => {
-+    const file = url('image/png', PNG);
-+    const main = { kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0 };
-+    expect(requestValidator.safeParse(main).success).toBe(true);
-+    expect(requestValidator.safeParse({ ...main, role: 'main', corner: true, storeys: 3, frame: 'phone' }).success).toBe(true);
-+    const partial = requestValidator.safeParse({ ...main, corner: true, frame: 'desktop' });
-+    expect(partial.success).toBe(false);
-+    expect(JSON.stringify(partial.error?.issues)).toContain('storeys');
-+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2 }).success).toBe(true);
-+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, lot_size_band: '1000_2000' }).success).toBe(true);
-+    expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, frame: 'phone' }).success).toBe(false);
-+    expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
-+  });
-+
-+  it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
-+    const file = url('image/png', PNG);
-+    const bp = { kind: 'blueprint', alt: 'Plan', file, concept_asset_id: ASSET, position: 1 };
-+    expect(requestValidator.safeParse(bp).success).toBe(true);
-+    expect(requestValidator.safeParse({ ...bp, concept_asset_id: 'not-a-uuid' }).success).toBe(false);
-+    for (const [field, extra] of [['scenario_key', { scenario_key: SCENARIO }], ['storeys', { storeys: 3 }], ['role', { role: 'concept' }]] as const) {
-+      const r = requestValidator.safeParse({ ...bp, ...extra });
-+      expect(r.success, field).toBe(false);
-+      expect(JSON.stringify(r.error?.issues), field).toContain(field);
-+    }
-+    for (const [field, extra] of [['corner', { corner: true }], ['frame', { frame: 'phone' }], ['concept_asset_id', { concept_asset_id: ASSET }]] as const) {
-+      const r = requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file, ...extra });
-+      expect(r.success, field).toBe(false);
-+      expect(JSON.stringify(r.error?.issues), field).toContain(field);
-+    }
-+    expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'Hero {name}', file }).success).toBe(false);
-+    expect(requestValidator.safeParse({ ...bp, position: undefined }).success).toBe(false);
-   });
- 
-   it('the validator applies the kind requires and the schema bounds', () => {
-     const file = url('image/png', PNG);
-     expect(requestValidator.safeParse({ kind: 'ad_creative', alt: 'a', file }).success).toBe(true);
-     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file }).success).toBe(false);
--    const sk = Object.keys(ROW_PRESENTATION)[0];
-+    const sk = SCENARIO;
-     expect(requestValidator.safeParse({ kind: 'report_image', alt: 'a', file, scenario_key: sk, position: 0 }).success).toBe(true);
-     for (const bad of [
-       { kind: 'ad_creative', alt: '', file },
-@@ -220,3 +308,29 @@ describe('decodeDataUrl — strict', () => {
-     });
-   }
- });
-+
-+// task-485 (MF-130) departure rulings 1 and 2 (2026-12-10, grounder Sonnet-Depart-G485; AC #10 "offers each picture place from the closed list, in words";
-+// card: the confirm step says a concept delete removes its blueprints). The picture place is a text field (MF-37 form), so its help lists every place
-+// key with its words, built from picture_keys in list order; the delete confirm help covers both kinds. The admin goldens carry content keys, not words.
-+const UPLOAD_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json') as Record<string, string>;
-+const DELETE_TEXT = readJson('scripts/surfaces/parcel_admin/F08/surfaces/admin_media_delete.content.json') as Record<string, string>;
-+/** The picture place help as built from the list: one lead sentence, then every place "key (words)", in list order. */
-+const placeHelpOf = (keys: PictureKey[]): string => `For a main picture or a 3D concept, type one picture place key. The places: ${keys.map((k) => `${k.key} (${k.words})`).join('; ')}.`;
-+const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
-+  keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
-+describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
-+  it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
-+    expect(PICTURE_KEYS.length).toBe(18);
-+    expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
-+  });
-+  it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
-+    const help = UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string;
-+    const dropped = help.replace(`; ${PICTURE_KEYS[3]!.key} (${PICTURE_KEYS[3]!.words})`, '');
-+    expect(placeHelpProblems(dropped, PICTURE_KEYS)).toContain(`picture place ${PICTURE_KEYS[3]!.key} is not in the help`);
-+    const more = [...PICTURE_KEYS, { key: 'o9/planted/form', option: 'o9', house_type: 'planted', form: 'form', words: 'Option 9 · Planted' }];
-+    expect(placeHelpProblems(help, more)).toContain('picture place o9/planted/form is not in the help');
-+  });
-+  it('the delete confirm help says a concept delete also deletes its linked blueprints, for both kinds', () => {
-+    expect(DELETE_TEXT['admin_media_delete.help.confirm']).toBe('This deletes the picture and its file. Deleting a concept also deletes its linked blueprints. It cannot be undone.');
-+  });
-+});
-diff --git a/src/tests/migration-341-media-assets-picture-role.infra.test.ts b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
-index 32692c7c9494d3f0f952f8b8ca453abc994e0648..6116fea58f12a759ef206e2345066a10bf858b9b 100644
---- a/src/tests/migration-341-media-assets-picture-role.infra.test.ts
-+++ b/src/tests/migration-341-media-assets-picture-role.infra.test.ts
-@@ -88,10 +88,10 @@ describe('migration 341: the picture role, the blueprint link and the lot-size e
-       expect(SEED[k]?.description, k).toContain('migration 341');
-     }
-   });
--  it('today\'s upload route INSERT names neither role nor concept_asset_id, so it inserts a main picture (F9)', () => {
-+  // task-485 (MF-130) moves this pin once: the upload route now names role, rule and concept_asset_id (a role-less post inserts main, rule NULL).
-+  it('the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485)', () => {
-     const ins = /INSERT INTO media_assets \(([^)]*)\)/.exec(read(ROUTE));
--    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by');
--    expect(ins?.[1]).not.toMatch(/\brole\b|concept_asset_id/);
-+    expect(ins?.[1]).toBe('asset_id, kind, path, mime, bytes, alt, scenario_key, position, uploaded_by, role, rule, concept_asset_id');
-   });
-   it('RED plants: each constraint removed or weakened is caught', () => {
-     const t = exists(MIGRATION) ? read(MIGRATION) : '';
 

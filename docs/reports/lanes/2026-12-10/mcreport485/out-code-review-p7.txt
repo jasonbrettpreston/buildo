@@ -1,27 +1,16 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:29:27.331Z file_sha256=787e9413eb2e0350395c67b26474412ae94bb04350f440f3e8b7887d92532d34 prompt_sha256=02a7caeb795c315c001625a58c8d2b917315eb2f7dbf99f3b7ae9ef731adfca8
-🔍 Lens review of /Users/brettpreston_macmini/Buildo-wt-mcreport485/docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p7.txt (model: deepseek-reasoner)
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T01:01:44.034Z file_sha256=219bc08d1086a95fb734dc51d819a168512a62c3f98a19d4edd18c31b0496509 prompt_sha256=b20b6315fa53c1df43d4931781ec673815ea9b95a3650ea8526ca81315e865c2
+🔍 Lens review of docs/reports/lanes/2026-12-10/mcreport485/in-out-code-review-p7.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/lib/supabase/report-media-signer.ts:29 "const byPath = new Map(ok.map((p, i) => [p, links[i] ?? null]));" — the map callback returns an array literal, which TypeScript infers as (string | null)[], not a readonly tuple entry, so new Map infers K and V as unknown and the declared return Promise<Array<string | null>> (line 30, byPath.get(p) ?? null) no longer typechecks — annotate the pair, for example "[p, links[i] ?? null] as const" or "as [string, string | null]".
+DEFER severity=MED — src/lib/report-projection/pictures.ts "const limits = await readMediaLimits(db as never);" — the "as never" cast is assignable to anything, so TypeScript cannot check that this Queryable really satisfies readMediaLimits' parameter; if readMediaLimits calls a method Queryable lacks it compiles and fails at runtime — widen Queryable to readMediaLimits' real parameter type, or cast to that type instead of never.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "const paths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);" — the trailing "as string" hides an undefined when an asset_id is missing from pathOf, so that undefined is passed to the signer and reported as "not signed" by the regex skip rather than as a missing-path fault — filter out entries whose path is undefined, or branch on the undefined explicitly.
+DEFER severity=LOW — src/lib/report-projection/pictures.ts "const lo = STOREY_SETS[0] as number;" and "const hi = STOREY_SETS[STOREY_SETS.length - 1] as number;" — with an empty storey_sets both are undefined, both comparisons return false, and clampStoreys silently returns the raw count unchanged, letting a count outside any declared set reach the chooser — guard the empty array before indexing.
+DEFER severity=NIT — src/lib/report-projection/pictures.ts "if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;" — this branch is inert today because pictureFactsOf always writes "roof: null", so o3/o4/o8 never resolve a key; intentional staging for task-132/186, no fix now but flag that the path is unreachable.
+REJECT — src/lib/report-projection/project.ts "if (!b || b.source.kind !== 'catalogue' || b.building_type === null || !shownPermitted.has(b.section)) return null;" — the repeated "b.source.kind !== 'catalogue'" looks like unreachable dead code after the find predicate — it is not: the predicate passed to BINDINGS.find does not narrow the returned element type, so this second test is what narrows b.source for the compiler.
 
-BUG severity=MED — src/lib/report-projection/project.ts:625 "return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOf, ALL_OPTION_IDS) };" — pictureFactsOf is called inline with no try/catch and no log, so any throw it makes fails the whole projection (and every caller of projectStoredPage, admin preview and goldens included) instead of degrading to no pictures — wrap it, logError a stage (report_picture_facts) and fall back to {}.
-
-DEFER severity=MED — src/tests/admin-media.infra.test.ts:358 "if (sql.includes('logic_variables')) return { rows: Object.entries(limits).map(...) }" — the file declares "const LIMITS = { media_upload_max_bytes: '2000000', ..." at line 78 with exactly these keys and the helper reads lowercase limits; cannot see any lowercase declaration between the two lines, and if there is none the mock throws ReferenceError on every upload — use LIMITS here (or read the exact declaration).
-
-DEFER severity=MED — src/lib/surfaces/report-images/select.ts:144 "band = bandOf(facts.frontage_m, edges, bandIds);" — the isNum guards do not narrow the edges variable, so bandOf still receives FrontageEdges | undefined; cannot see bandOf's signature, and if it still requires FrontageEdges this is a type error where the old code passed a narrowed value — bind the narrowed value first (const e = edges after the guard) or keep a single non-null assertion with a comment.
-
-DEFER severity=LOW — src/lib/surfaces/report/core.ts:38 "export interface ViewImage { field: string; label: string; asset_id?: string; alt?: string; caption: string; src?: string; ... }" — making asset_id, alt and src optional removes the compile-time guarantee for the preview card and print row that the comment on line 34 says always carry src, so an omission there is now silent — keep the always-present shape as a second variant (a union with the desktop member) rather than one all-optional record.
-
-DEFER severity=LOW — src/lib/report-projection/read-stored.ts:268 "picture_facts?: Record<string, PictureFacts>;" — declared optional although projectStoredPage always returns it (project.ts:625), so every consumer must test for undefined for a field that is never absent — make it required, or say in the comment which constructor omits it.
-
-REJECT — src/lib/surfaces/report-images/select.ts:134 "const { frame: _drop, ...rest } = s.rule;" — an underscore-named, eslint-disabled variable reads as dead code — it is the omit idiom, rest is the rule with frame stripped and _drop is intentionally unused, so it is correct.
-
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- new Map(ok.map(...)) pair is not typed as a tuple, so the signer's declared Array<string | null> return does not typecheck
-- pictureFactsOf runs unguarded inside projectStoredPage, so a picture-fact throw takes the report down with no log instead of degrading
-- the new test helper reads limits while the file declares LIMITS, a probable ReferenceError inside the pool mock
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none (verdict is PASS; the MED cast and two LOW cast/guard items above are advisory)
 
 ---
-⏱  234337ms (234.3s)
-📊 Tokens — total: 65859, input: 33082, output: 32777, reasoning: 31915
+⏱  127482ms (127.5s)
+📊 Tokens — total: 56777, input: 32015, output: 24762, reasoning: 24161
