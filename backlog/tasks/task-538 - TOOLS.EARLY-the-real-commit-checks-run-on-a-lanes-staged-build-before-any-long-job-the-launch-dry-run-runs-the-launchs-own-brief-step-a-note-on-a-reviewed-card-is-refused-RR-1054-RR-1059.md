@@ -8,7 +8,7 @@ status: BUILT
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-11T00:19:00Z'
+updated_date: '2026-12-11T02:48:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -58,7 +58,7 @@ Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-val
 <!-- AC:BEGIN -->
 - [ ] #1 (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head and no FAIL file exists for that diff. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the stale #44 witness rows. A real commit never reaches that tolerance.
 - [x] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
-- [ ] #3 (T6) On a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash, lane-guard refuses a backlog task edit that carries any flag outside the allowlist, and a hand edit that changes that hash. The guard uses the repo's planHash and Plan-line match.
+- [x] #3 (T6) On a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash, lane-guard refuses a backlog task edit that carries any flag outside the allowlist, and a hand edit that changes that hash. The guard uses the repo's planHash and Plan-line match.
 - [x] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
 - [x] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
 <!-- AC:END -->
@@ -707,6 +707,8 @@ Round 1 fix (GROUNDER.md Sonnet-Out-G538, out-code-review-p1#1 MEDIUM): --review
 Station after the round 1 fix: STATION PASS on 27f4c92eb (~/Buildo-scratch/push-station/pass/27f4c92ebeb12366a8a385fa73b84fb8e1032da2.pass), copied to the lane folder as STATION.pass. Output review round 2 of the whole range follows (the fix touched non-test code).
 
 2026-12-10 output review round 2 (lane mctools538): after STATION PASS on the round 1 fix 27f4c92eb (~/Buildo-scratch/push-station/pass/27f4c92ebeb12366a8a385fa73b84fb8e1032da2.pass, recorded in 5ec78474f), the whole-range diff (check-lane-close.mjs --review-diff task-538: 146,450 characters, 17 paths) went through lens-input in two parts cut at file boundaries, under the round 1 names; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-538/context-r5.md (written by backlog-brief for this round) and the five sections. 10 findings (MED 2, LOW 3, NIT 5) in docs/reports/lanes/2026-12-10/mctools538/FINDINGS.md; both parts VERDICT PASS. None triaged or folded: round 2 grounder owed (RR-0359).
+
+Dated note 2026-12-10 (orchestrator; task-538 section 7, the local installs; RR-1080 item 2; grounder Sonnet-Local-G538): the three local installs are made after the fold (dcdfc8d14). L2: ~/.claude/hooks/lane-guard.mjs is the lane's lane-guard.mjs.new (sha256 42e0eec9...; rollback copy lane-guard.mjs.pre-538) and its test script is installed beside the enforce files (sha256 98ecfb71...). Evidence for acceptance 3: the installed guard's own test run passes 58 of 58 with the three refusal cases N1a, N1e and N1g refused "BLOCKED by lane-guard N1", and the same test on the old guard passes 55 of 58 with exactly those three failing (~/Buildo-scratch/lanes-20261210/mctools538/L2-green.out, L2-red.out); the guard imports the repo's planBoundAt, lastPlanLine and planHash from scripts/hooks/check-lane-close.mjs on the board. L1: ~/Buildo-scratch/push-station/station.sh is the lane's corrected station.sh.new2 (sha256 af41d4d3...; the precommit mode's lock line in the suite form, after the grounder's INSTALL WITH CHANGE on the first file; rollback copy station.sh.pre-538); with nothing staged the mode refuses, exit 3 (L1-precommit-refusal.out). L3: the job form note is on task-533 (75e26592f). Acceptance 1 stays open: no capture job of the task-533 form has yet run against the new station mode, so its refusal at c1 is not yet seen; it is proven at the next database job. Definition of Done 7 and 9 stay open with it.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
