@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport485'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-11T01:15:00Z'
+updated_date: '2026-12-11T01:22:00Z'
 labels:
   - McFrontend
   - R03
@@ -1016,3 +1016,9 @@ Session 7 correction: part 3's first round 2 run ended with no VERDICT line (the
 
 Session 8: the grounder prompt tool refused round 2 as committed (out-code-review-p4.txt: finding lines altered or unparsable, strict 5 against loose 6); by its named remedy, the code-review lens was re-run once each on the unchanged committed inputs of part 4 and part 9 (part 9's first output labelled its five items by severity word, so none was listed). Round 2 now lists 45 findings (MED 10, LOW 26, NIT 9; no HIGH or CRITICAL); the grounder prompt tool returns rc 0. Grounder owed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 25 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mcreport485/GROUNDER-round1-as-committed-574db3e8f.md (round 1 as ruled, Sonnet-Out-G485, outputs at f95381ba5, fix 574db3e8f); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mcreport485/TRIAGE-round1-as-committed-574db3e8f.md
+<!-- SECTION:FINAL_SUMMARY:END -->
