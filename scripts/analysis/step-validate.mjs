@@ -354,17 +354,19 @@ const LEDGER_STATUS_VOCAB = /\b(CLOSED|PIN)\b/i;
 // CLI
 // ---------------------------------------------------------------------------
 function parseArgs(argv) {
-  const out = { fast: false, write: false, all: false, staged: false, step: null, selfTestOnly: false, v3Json: null };
+  const out = { fast: false, write: false, all: false, staged: false, step: null, selfTestOnly: false, v3Json: null, preCapture: false };
   for (const a of argv) {
     if (a === '--all') out.all = true;
     else if (a === '--staged') out.staged = true;
     else if (a === '--write') out.write = true;
     else if (a === '--fast') out.fast = true;
     else if (a === '--self-test-only') out.selfTestOnly = true;
+    else if (a === '--pre-capture') out.preCapture = true; // task-538: the push station's pre-capture form (preCaptureTolerance)
     else if (a.startsWith('--step=')) out.step = a.slice('--step='.length);
     else if (a.startsWith('--v3-json=')) out.v3Json = a.slice('--v3-json='.length); // R-EY: the E1 generator's input
     else throw new Error(`unrecognised argument: ${a}`);
   }
+  if (out.preCapture && !out.staged) throw new Error("usage: --pre-capture needs --staged (the push station's pre-capture form; a commit never passes it)");
   if (!out.all && !out.staged && !out.step && !out.selfTestOnly) {
     throw new Error('usage: --step=<slug> | --all | --staged [--write] [--fast] [--v3-json=<path>]');
   }
@@ -508,6 +510,22 @@ export function stagedRowsFor(registry, stagedPaths, { exists }) {
 
 function filterToStaged(registry) {
   return stagedRowsFor(registry, gitStagedFiles(), { exists: (rel) => existsSync(path.join(REPO_ROOT, rel)) });
+}
+
+/**
+ * task-538 (RR-1054, RR-1059, RR-1060; plan PLAN-538-v2 1.3 (c)): the pre-capture tolerance. PURE.
+ * Read only under --pre-capture, which parseArgs accepts only with --staged and only the push station's precommit mode
+ * passes (.husky/pre-commit sets SV_EXTRA empty itself). A #44 result is tolerated when it has no attribution and every
+ * row is FAIL:STALE:<slug>:<invocation>: the capture that follows rewrites those traces. Every other #44 kind, the #44
+ * attribution and every registry row stay hard; a real commit never reaches this.
+ * @param {{witness44: {rows?: string[], attributed?: string[]}|null}} input
+ * @returns {boolean}
+ */
+export function preCaptureTolerance({ witness44 }) {
+  if (!witness44 || typeof witness44 !== 'object') return false;
+  if ((witness44.attributed || []).length > 0) return false;
+  const rows = Array.isArray(witness44.rows) ? witness44.rows : [];
+  return rows.length > 0 && rows.every((r) => /^FAIL:STALE:[^:\s]+:[^:\s]+$/.test(String(r)));
 }
 
 /**
@@ -2545,7 +2563,7 @@ function fastInvariants(rows, converted, pending, puritySites = []) {
   }
 
   // 52. PRECOMMIT-BUDGET (Spec 124 R-EC, the R-DJ (2) budget registered and observed) — file-only: the
-  // committed per-stage evidence must be keyed to the live .husky/pre-commit sha256 and inside the two
+  // committed per-stage evidence must be keyed to the live .husky/pre-commit and its list (task-538) and inside the two
   // pinned tooling_precommit_budget_*_s variables. Timing never runs here (precommit-budget.mjs --measure
   // does, one stage at a time on the Mac mini), so a loaded machine cannot flake a commit.
   {
@@ -6424,7 +6442,7 @@ async function main() {
       console.log(`[step-validate] ${row.slug}: hard-stop scored but NOT gating — ${row.blocking === undefined ? 'pending with no descriptor yet (Spec 124 R-DU)' : 'only its report/tests are staged, not its code (--staged doc-only rule), or pending with no descriptor (R-DU)'}`);
     }
     if (sc.hardStop && isBlocking) anyHardStop = true;
-    if (witness44 && witness44.hardStop && isBlocking) { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 WITNESS failed for ${row.stage} slug ${row.slug}`); }
+    if (witness44 && witness44.hardStop && isBlocking) { if (opts.preCapture && preCaptureTolerance({ witness44 })) console.log(`[step-validate] PRE-CAPTURE: #44 WITNESS stale for ${row.slug}, tolerated (the capture fixes it; the real commit still refuses it)`); else { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 WITNESS failed for ${row.stage} slug ${row.slug}`); } }
     // R-BZ: #44 compute-attributed FAILs turn hard at max(CP-S1, P1-C9); both are BUILT (P1-C9 folded into LDG-10, R-DI).
     if (witness44 && (witness44.attributed || []).length > 0 && isBlocking) { anyHardStop = true; console.error(`[step-validate] HARD STOP: #44 ATTRIBUTION — ${witness44.attributed.length} compute-attributed FAIL(s) for ${row.slug}`); }
     summaries.push({ slug: row.slug, total: sc.total, maxTotal: sc.maxTotal, hardStop: sc.hardStop, blocking: isBlocking, fiveWord, attributedFails: (witness44 && witness44.attributed ? witness44.attributed.length : 0) });

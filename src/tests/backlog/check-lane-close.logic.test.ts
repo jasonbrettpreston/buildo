@@ -2242,3 +2242,168 @@ describe('task-528 A: the cite move rule (repointCites) and the gate re-proof (r
     expect(count(132)).toMatchObject({ total: 96, moved: 19, gone: 2, hunk: 1, other: 0 });
   });
 });
+
+
+// task-538 T6 (RR-1060 "Editing the lane guard to refuse notes on reviewed cards"; plan PLAN-538-v2 section 3): planBoundAt, the repo's plan predicate the LOCAL lane guard imports.
+// Bound means only that the latest GROUNDER-PLAN file at root HEAD ends with "Plan: <id> sha256:<planHash of the card on disk>" and the card is LATER or WAITS; it never throws.
+describe('task-538 T6: planBoundAt, the plan-hash predicate for the lane guard', () => {
+  type Bound = { bound: boolean; file?: string; line?: string; status?: string; error?: string };
+  const load = async () => (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { planBoundAt?: (i: { root: string; taskId: string }) => Bound; planHash: (t: string) => string };
+  const gitIn = (cwd: string, ...a: string[]) => run('git', ['-c', 'commit.gpgsign=false', '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd });
+  const board = (o: { status?: string } = {}) => {
+    const d = makeProject();
+    const id = mk(d, 'Bound card', ['-d', 'Plan text of the card.', ...(o.status ? ['-s', o.status] : [])]);
+    const file = fs.readdirSync(path.join(d, 'backlog/tasks')).find((f) => f.startsWith(`${id} `))!;
+    return { d, id, file: path.join(d, 'backlog/tasks', file) };
+  };
+  const ground = (d: string, id: string, name: string, hash: string) => {
+    const dir = path.join(d, 'docs/reports/reviews', id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, name), `Grounder: G\nLane: L\nsome verdicts\nPlan: ${id} sha256:${hash}\n`);
+    gitIn(d, 'add', '-A'); gitIn(d, 'commit', '-q', '-m', 'ground');
+  };
+  it('PB-1: a LATER card whose GROUNDER-PLAN.md ends with the hash of the card on disk is bound', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound, JSON.stringify(r)).toBe(true);
+    expect(r.file).toBe('GROUNDER-PLAN.md');
+    expect(r.status).toBe('LATER');
+    expect(r.line).toBe(`Plan: ${b.id} sha256:${m.planHash(fs.readFileSync(b.file, 'utf8'))}`);
+  });
+  it('PB-2: a note appended on disk changes the hash: not bound', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    backlog(b.d, ['task', 'edit', b.id, '--append-notes', 'a note after the plan was grounded']);
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(r.error).toBeUndefined();
+  });
+  it('PB-3: a RUNNING card is not bound, even with a matching hash', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board({ status: 'RUNNING' });
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', m.planHash(fs.readFileSync(b.file, 'utf8')));
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(r.status).toBe('RUNNING');
+  });
+  it('PB-4: the highest numbered successor GROUNDER-PLAN-2.md is the file read', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    const h = m.planHash(fs.readFileSync(b.file, 'utf8'));
+    ground(b.d, b.id, 'GROUNDER-PLAN.md', h);
+    ground(b.d, b.id, 'GROUNDER-PLAN-2.md', '000000000000');
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: false, file: 'GROUNDER-PLAN-2.md' });
+    ground(b.d, b.id, 'GROUNDER-PLAN-2.md', h);
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: true, file: 'GROUNDER-PLAN-2.md' });
+  });
+  it('PB-5: no grounder folder gives bound false; a root that is not a repository gives bound false with the error set; it never throws', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    expect(m.planBoundAt!({ root: b.d, taskId: b.id })).toMatchObject({ bound: false });
+    const bare = tmp('pb5');
+    fs.mkdirSync(path.join(bare, 'backlog/tasks'), { recursive: true });
+    fs.copyFileSync(b.file, path.join(bare, 'backlog/tasks', path.basename(b.file)));
+    const r = m.planBoundAt!({ root: bare, taskId: b.id });
+    expect(r.bound).toBe(false);
+    expect(typeof r.error).toBe('string');
+    expect(() => m.planBoundAt!({ root: path.join(bare, 'missing'), taskId: 'task-1' })).not.toThrow();
+  });
+  it('PB-6: a committed board with no grounder folder for the card: bound false and no error (the lane guard then lets the note through)', async () => {
+    const m = await load();
+    expect(typeof m.planBoundAt).toBe('function');
+    const b = board();
+    gitIn(b.d, 'add', '-A'); gitIn(b.d, 'commit', '-q', '-m', 'cards');
+    const r = m.planBoundAt!({ root: b.d, taskId: b.id });
+    expect(r).toEqual({ bound: false, status: 'LATER' });
+  });
+});
+
+
+// task-538 T3, migration form only (RR-1060 "The new rule that a database rehearsal comes before the output review"; plan PLAN-538-v2 section 4): --review-diff refuses a covered
+// range that adds or changes migrations/<f> when no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names that file with the sha256 of its HEAD blob. HOME is a temp folder in every case.
+describe('task-538 T3: a database rehearsal comes before the output review (migration form)', () => {
+  const MIG = 'select 1;\n';
+  const MIG_SHA = sha(MIG);
+  const homeWith = (passes: Record<string, string> | null) => {
+    const h = tmp('t3home');
+    if (passes) fs.mkdirSync(path.join(h, 'Buildo-scratch/dbjobs'), { recursive: true }); // an empty object is a readable dbjobs with no pass
+    if (passes) for (const [job, text] of Object.entries(passes)) { const p = path.join(h, 'Buildo-scratch/dbjobs', job); fs.mkdirSync(p, { recursive: true }); fs.writeFileSync(path.join(p, 'REHEARSAL.pass'), text); }
+    return h;
+  };
+  const diffWith = (home: string, o: Opts) => {
+    let dir = '';
+    scenario({ ...o, reviewDiff: true, afterStage: (x) => { dir = x; } });
+    return run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: home } });
+  };
+  const withMig: Opts = { files: 'src/a.ts, migrations/999_x.sql', laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'migrations/999_x.sql': MIG } };
+  const single = (shaHex: string, target = '127.0.0.1:55322/postgres') => `blocks_sha256=${HEX64}\ntarget=${target}\nhooks_rc=0\nmigration=999_x.sql sha256=${shaHex}\nrestore=PASS\n`;
+  const REFUSAL = /^check-lane-close: task-7: the range adds or changes migrations\/999_x\.sql \(sha256 [0-9a-f]{12}\) and no test-stack REHEARSAL\.pass under ~\/Buildo-scratch\/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff \(RR-1060: a database rehearsal comes before the output review\)$/m;
+  it('RD-M1: a covered range adding migrations/999_x.sql with no pass is refused, exit 1, no diff printed', () => {
+    const r = diffWith(homeWith({}), withMig);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(REFUSAL);
+    expect(r.stdout).toBe('');
+  });
+  it('RD-M2: a singular-form pass on port 55322 with the right sha256 prints the diff', () => {
+    const r = diffWith(homeWith({ 'MBX-999': single(MIG_SHA) }), withMig);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('diff --git a/migrations/999_x.sql b/migrations/999_x.sql');
+  });
+  it('RD-M3: a pass with another sha256 is refused', () => {
+    expect(diffWith(homeWith({ 'MBX-999': single('b'.repeat(64)) }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('RD-M4: a pass whose target is the dev port 54322 is refused', () => {
+    expect(diffWith(homeWith({ 'MBX-999': single(MIG_SHA, '127.0.0.1:54322/postgres') }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('RD-M5: no migration in range: the diff is unchanged, even with dbjobs missing', () => {
+    const r = diffWith(homeWith(null), {});
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toBe(LAST_MATERIAL);
+  });
+  it('RD-M6: dbjobs unreadable with a migration in range: refused, fail closed', () => {
+    const h = homeWith(null);
+    fs.mkdirSync(path.join(h, 'Buildo-scratch'), { recursive: true });
+    fs.writeFileSync(path.join(h, 'Buildo-scratch/dbjobs'), 'not a folder\n');
+    const r = diffWith(h, withMig);
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/the rehearsal cannot be proven \(fail closed\)/);
+  });
+  it('RD-M7: a migration outside the Files line (as a board merge brings it, Spec 137 7.4) gives no refusal', () => {
+    const r = diffWith(homeWith({}), { laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'migrations/998_y.sql': MIG } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).not.toContain('migrations/998_y.sql');
+  });
+  it('RD-M8: a plural-form pass naming the file with the right sha256 prints the diff; a free-text pass does not count', () => {
+    const plural = `target=127.0.0.1:55322/postgres\nmigrations=998_other.sql sha256=${'c'.repeat(64)} (present); 999_x.sql sha256=${MIG_SHA} (applied by c2, undone by r-restore)\n`;
+    expect(diffWith(homeWith({ 'MBX-GO2': plural }), withMig).status).toBe(0);
+    const free = `REHEARSAL PASS MBX 2026-12-05\ntarget=127.0.0.1:55322/postgres\nhooks: 999_x.sql sha256=${MIG_SHA} rehearsed\n`;
+    expect(diffWith(homeWith({ 'MBX-RECAP': free }), withMig).stderr).toMatch(REFUSAL);
+  });
+  it('RD-M9 (round 1 out-code-review-p1#1): a covered migration still at HEAD whose blob cannot be read is refused by name, exit 1, no diff printed (fail closed, not dropped)', () => {
+    let dir = '';
+    scenario({ ...withMig, reviewDiff: true, afterStage: (x) => { dir = x; } });
+    const oid = run('git', ['rev-parse', 'HEAD:migrations/999_x.sql'], { cwd: dir }).stdout.trim();
+    fs.rmSync(path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2))); // the tree still lists the file; only its blob read fails
+    const r = run('node', [path.join(ROOT, 'scripts/hooks/check-lane-close.mjs'), '--review-diff', 'task-7'], { cwd: dir, env: { HOME: homeWith({ 'MBX-999': single(MIG_SHA) }) } });
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toMatch(/^check-lane-close: task-7: the range adds or changes migrations\/999_x\.sql, which HEAD still lists, but its HEAD blob cannot be read \(git cat-file exit \d+\): its sha256 is unknown, so the rehearsal cannot be proven \(fail closed\)/m);
+    expect(r.stdout).toBe('');
+  });
+  it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {
+    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as unknown as { migrationRehearsalErrors?: (i: { migrations: { path: string; sha256: string }[]; passes: { name: string; text: string }[] }) => string[] };
+    expect(typeof m.migrationRehearsalErrors).toBe('function');
+    const mig = [{ path: 'migrations/999_x.sql', sha256: MIG_SHA }];
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single(MIG_SHA, 'localhost:55322/postgres') }] })).toEqual([]);
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [] })).toHaveLength(1);
+    expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single(MIG_SHA, '127.0.0.1:55323/postgres') }] })).toHaveLength(1);
+    expect(m.migrationRehearsalErrors!({ migrations: [], passes: [] })).toEqual([]);
+  });
+});

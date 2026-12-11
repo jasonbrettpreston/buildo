@@ -256,8 +256,8 @@ describe('M-260 / R-IY — the rows, the decision log and the pre-commit wiring'
     expect(r.status, r.stdout + r.stderr).toBe(0);
   });
 
-  it('.husky/pre-commit runs the by-law handbook --check once, beside the step handbook', () => {
-    const hook = read('.husky/pre-commit');
+  it('the pre-commit check list (.husky/pre-commit-checks.sh, task-538) runs the by-law handbook --check once, beside the step handbook', () => {
+    const hook = fs.existsSync(path.join(REPO_ROOT, '.husky/pre-commit-checks.sh')) ? read('.husky/pre-commit-checks.sh') : '';
     const cmd = 'node scripts/generate-bylaw-handbook.mjs --check';
     expect(hook.split(cmd).length).toBe(2);
     expect(hook.indexOf(cmd)).toBeGreaterThan(hook.indexOf('node scripts/generate-step-handbook.mjs --check'));

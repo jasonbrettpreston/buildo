@@ -853,7 +853,7 @@ function planGateInner(i) {
     errors.push(...oc.errors.map((x) => x.replace(/Final Summary/g, 'Implementation Plan field')));
     findings = ge.verdicts.size;
     // the Plan line, last
-    const pl = [...g.matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+    const pl = lastPlanLine(g); // task-538 T6: the one reader of the last Plan line, shared with planBoundAt
     if (!pl) errors.push(`GROUNDER-PLAN.md: no last "Plan: <task id> sha256:<12 hex>" line; expected: ${line}`);
     else if (`Plan: ${pl[1]} sha256:${pl[2]}` !== line) errors.push(`GROUNDER-PLAN.md: the Plan line "Plan: ${pl[1]} sha256:${pl[2]}" is not the hash of the task as it is now (the title or body was edited after the grounder ruled, so the plan must be grounded again); expected: ${line}`);
     // references on the task: the repo paths of the grounder file, the triage file (when there is one) and every seat report
@@ -1325,6 +1325,9 @@ export function reviewDiffCli(taskArg) {
   const cv = coverageOf({ L, end: 'HEAD', entries, exempt: boardTable.exempt ?? [], num });
   if (!cv) return fail([`${id}: git diff --name-only ${L.slice(0, 9)} HEAD failed: the changed paths cannot be recomputed (fail closed)`]);
   if (cv.expected.length === 0) return fail([emptyRangeLine(id)]);
+  // task-538 T3 (RR-1060 "The new rule that a database rehearsal comes before the output review"; PLAN-538-v2 section 4): a covered migration needs a test-stack rehearsal of its sha256
+  const migs = []; for (const p of cv.expected.filter((x) => MIGRATION_RE.test(x))) { const b = git(['cat-file', 'blob', `HEAD:${p}`]); if (b.status === 0) { migs.push({ path: p, sha256: sha(b.stdout) }); continue; } const t = git(['ls-tree', '--name-only', 'HEAD', '--', p]); if (t.status === 0 && t.stdout.trim() === '') continue; /* round 1 p1#1: gone at HEAD = a deleted migration, nothing to rehearse; any other failed read refuses (fail closed) */ return fail([`${id}: the range adds or changes ${p}, which HEAD ${t.status === 0 ? 'still lists' : 'may still list (git ls-tree failed)'}, but its HEAD blob cannot be read (git cat-file exit ${b.status}): its sha256 is unknown, so the rehearsal cannot be proven (fail closed)${b.stderr.trim() ? `; git: ${b.stderr.trim().split('\n')[0]}` : ''}`]); }
+  if (migs.length) { const passes = readRehearsalPasses(); if (passes.error) return fail([`${id}: the range adds or changes ${migs.map((m) => m.path).join(', ')} and ${passes.error}: the rehearsal cannot be proven (fail closed)`]); const me = migrationRehearsalErrors({ migrations: migs, passes: passes.list }); if (me.length) return fail(me.map((x) => `${id}: ${x}`)); }
   const out = cv.diffOf(cv.expected);
   if (out === null) return fail([`${id}: git diff ${L.slice(0, 9)} HEAD failed for the covered paths: the review diff cannot be printed (fail closed)`]);
   process.stdout.write(out);
@@ -1355,6 +1358,79 @@ export function refreshMoves(files, gName, gText, line, gitRun) {
     if (!p.kept && p.to === m.to) moved.set(m.id, { file: m.file, from: m.from, to: m.to });
   }
   return moved;
+}
+/** task-538 T6 (PLAN-538-v2 section 3): the last "Plan: <id> sha256:<12 hex>" line of a grounder plan file, as a match ([1] id, [2] hash), or undefined. PURE. */
+export function lastPlanLine(text) {
+  return [...String(text ?? '').matchAll(/^\s*Plan:\s*(\S+)\s+sha256:([0-9a-f]{12})\s*$/gm)].pop();
+}
+/**
+ * task-538 T6 (RR-1060 "Editing the lane guard to refuse notes on reviewed cards"; PLAN-538-v2 section 3): the plan predicate the LOCAL lane guard (rule N1) imports. A card is bound
+ * when its file on disk in root is LATER or WAITS and the latest GROUNDER-PLAN file (latestRecord, the gate's successor rule) of docs/reports/reviews/<id>/ at root HEAD ends with
+ * "Plan: <id> sha256:<planHash of the card on disk>". Bound means only that; the gate's other checks are not run. It never throws: a git or read failure gives bound false with error.
+ * @param {{root: string, taskId: string}} i  taskId as 538, task-538 or TASK-538
+ * @returns {{bound: boolean, file?: string, line?: string, status?: string, error?: string}}
+ */
+export function planBoundAt({ root, taskId }) {
+  try {
+    const num = /^(?:task-)?0*(\d+)$/i.exec(String(taskId ?? '').trim())?.[1];
+    if (!num) return { bound: false, error: `not a task id: ${taskId}` };
+    const id = `task-${num}`;
+    const t = readItems(root).find((x) => x.id === id);
+    if (!t) return { bound: false };
+    const status = String(t.fm.status ?? '').toUpperCase();
+    if (status !== 'LATER' && status !== 'WAITS') return { bound: false, status };
+    const text = fs.readFileSync(t.file, 'utf8');
+    const g = (...a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: gitFreeEnv() });
+    const ev = `docs/reports/reviews/${id}`;
+    const ls = g('ls-tree', '--name-only', 'HEAD', `${ev}/`);
+    if (ls.status !== 0) return { bound: false, status, error: `git ls-tree HEAD ${ev}/ failed in ${root}: ${String(ls.stderr || ls.error || '').trim().split('\n')[0]}` };
+    const names = ls.stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x));
+    const file = latestRecord(names, 'GROUNDER-PLAN');
+    if (!file || !names.includes(file)) return { bound: false, status }; // latestRecord names the base file even when the folder holds none
+    const shown = g('show', `HEAD:${ev}/${file}`);
+    if (shown.status !== 0) return { bound: false, status, file, error: `git show HEAD:${ev}/${file} failed in ${root}` };
+    const line = `Plan: ${id} sha256:${planHash(text)}`;
+    const pl = lastPlanLine(shown.stdout);
+    return { bound: !!pl && `Plan: ${pl[1]} sha256:${pl[2]}` === line, file, line, status };
+  } catch (e) {
+    return { bound: false, error: String((e && e.message) || e).split('\n')[0] };
+  }
+}
+/** task-538 T3: a migration path of the repo (migrations/<file>.sql). */
+const MIGRATION_RE = /^migrations\/[^/]+\.sql$/;
+/** task-538 T3: the test-stack rehearsal target, the repo's own rule (scripts/analysis/lot-map-data-check.mjs:11: host 127.0.0.1 or localhost, port 55322). */
+const REHEARSAL_TARGET = /^(127\.0\.0\.1|localhost):55322(\/|$)/;
+/**
+ * task-538 T3 (PLAN-538-v2 section 4): the rehearsal rule. PURE. Each migration { path, sha256 } needs one pass whose target line is the test stack and that names its file with that
+ * sha256, in the singular form (migration=<f> sha256=<h>, as MB42-342) or the plural form (migrations=<f> sha256=<h> (...); <f> sha256=<h> ...; as MB119-GO2). A free-text pass with no
+ * migration line never counts (as MB118-RECAP). Returns one line per migration with no such pass.
+ * @param {{migrations: {path: string, sha256: string}[], passes: {name: string, text: string}[]}} i
+ * @returns {string[]}
+ */
+export function migrationRehearsalErrors({ migrations, passes }) {
+  const entries = [];
+  for (const p of passes ?? []) {
+    const text = String(p.text ?? '');
+    const target = /^target=(\S+)\s*$/m.exec(text)?.[1] ?? '';
+    if (!REHEARSAL_TARGET.test(target)) continue;
+    for (const line of text.split('\n')) {
+      const one = /^migration=(\S+) sha256=([0-9a-f]{64})\b/.exec(line);
+      if (one) entries.push({ file: one[1], sha256: one[2] });
+      const many = /^migrations=(.*)$/.exec(line);
+      if (many) for (const part of many[1].split(';')) { const m = /^\s*(\S+) sha256=([0-9a-f]{64})\b/.exec(part); if (m) entries.push({ file: m[1], sha256: m[2] }); }
+    }
+  }
+  return (migrations ?? []).filter((m) => !entries.some((e) => e.file === path.posix.basename(m.path) && e.sha256 === m.sha256))
+    .map((m) => `the range adds or changes ${m.path} (sha256 ${m.sha256.slice(0, 12)}) and no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names it with that sha256: run the database rehearsal of this migration on the test stack first, then make the review diff (RR-1060: a database rehearsal comes before the output review)`);
+}
+/** task-538 T3: every ~/Buildo-scratch/dbjobs/<job>/REHEARSAL.pass, read at call time; { error } when the folder cannot be read (the caller fails closed). DISK. */
+function readRehearsalPasses() {
+  const dir = path.join(process.env.HOME || '', 'Buildo-scratch/dbjobs');
+  let jobs;
+  try { jobs = fs.readdirSync(dir); } catch (e) { return { error: `~/Buildo-scratch/dbjobs cannot be read (${String((e && e.code) || (e && e.message) || e)})` }; }
+  const list = [];
+  for (const j of jobs) { try { list.push({ name: j, text: fs.readFileSync(path.join(dir, j, 'REHEARSAL.pass'), 'utf8') }); } catch { /* a job with no pass file */ } }
+  return { list };
 }
 const argAfter =(k) => { const i = process.argv.indexOf(k, 4); return i > 0 ? process.argv[i + 1] : undefined; };
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = process.argv[2] === '--outcomes' ? outcomesCli(process.argv[3], { task: argAfter('--task'), lane: argAfter('--lane') }) : process.argv[2] === '--review-diff' ? reviewDiffCli(process.argv[3]) : check(process.argv[2]);

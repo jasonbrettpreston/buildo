@@ -1,8 +1,8 @@
 {
-  "$comment": "R-EC (Spec 124): per-stage timings of .husky/pre-commit file-only stages, one command at a time (never a whole-hook run). registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.",
-  "measured_at": "2026-11-20T19:37:21.468Z",
+  "$comment": "R-EC (Spec 124): per-stage timings of the file-only stages of .husky/pre-commit and the list it sources, .husky/pre-commit-checks.sh (task-538), one command at a time (never a whole-hook run). hook_sha256 is the sha256 of the hook text, a NUL, then the list text. registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.",
+  "measured_at": "2026-12-10T23:29:28.131Z",
   "host": "Bretts-Mac-Mini.local (darwin arm64, 12 cpu)",
-  "hook_sha256": "9dccc6ac9438a823a3da34047599b9e3b9ff9bd7eed0716cabf955c21f15458d",
+  "hook_sha256": "dfcb3db4d8a6c9ec0e4870df6438d264387d4d5b553fdc38652a5fce8671ed0d",
   "stages": [
     {
       "command": "bash scripts/hooks/check-partial-staging.sh",
@@ -14,11 +14,11 @@
     },
     {
       "command": "node scripts/analysis/step-churn-complexity.mjs --check",
-      "s": 0.88
+      "s": 0.86
     },
     {
       "command": "node scripts/steps/_schema/generate-template-freeze.mjs --check",
-      "s": 0.04
+      "s": 0.05
     },
     {
       "command": "node scripts/analysis/generate-target-files.mjs --check",
@@ -26,23 +26,23 @@
     },
     {
       "command": "node scripts/analysis/src-sql-ledger.mjs --check",
-      "s": 0.39
+      "s": 0.4
     },
     {
       "command": "node scripts/analysis/generate-chain-args.mjs --check",
-      "s": 0.04
+      "s": 0.03
     },
     {
       "command": "node scripts/generate-bylaw-provisions.mjs --check",
-      "s": 7.33
+      "s": 7.05
     },
     {
       "command": "node scripts/generate-ingest-batch.js --check",
-      "s": 0.12
+      "s": 0.11
     },
     {
       "command": "node scripts/generate-sharing-phase.js --check",
-      "s": 0.05
+      "s": 0.04
     },
     {
       "command": "node scripts/generate-logic-variable-groups.mjs --check",
@@ -74,7 +74,7 @@
     },
     {
       "command": "node scripts/analysis/report-fields.mjs --check",
-      "s": 0.29
+      "s": 0.28
     },
     {
       "command": "node scripts/violations/generate-conversion-roadmap.mjs --check",
@@ -90,11 +90,11 @@
     },
     {
       "command": "node scripts/generate-step-handbook.mjs --check",
-      "s": 0.17
+      "s": 0.16
     },
     {
       "command": "node scripts/generate-bylaw-handbook.mjs --check",
-      "s": 0.63
+      "s": 0.6
     },
     {
       "command": "node scripts/analysis/decision-log.mjs --check",
@@ -106,15 +106,15 @@
     },
     {
       "command": "node scripts/generate-bylaw-layer2-input.mjs --check",
-      "s": 0.13
+      "s": 0.12
     },
     {
       "command": "node scripts/analysis/rule-lists.mjs page --check",
-      "s": 0.09
+      "s": 0.08
     },
     {
       "command": "node scripts/analysis/spec-split-check.mjs --check",
-      "s": 2.75
+      "s": 3.06
     },
     {
       "command": "node scripts/violations/schema-to-vocab.mjs --check docs/reports/generated/122-vocabulary.md",
@@ -122,15 +122,15 @@
     },
     {
       "command": "npx vitest src/tests/system-map.infra.test.ts --run",
-      "s": 0.77
+      "s": 0.72
     },
     {
       "command": "node scripts/analysis/gates/generated-docs.mjs",
       "s": 0.03
     },
     {
-      "command": "node scripts/analysis/step-validate.mjs --staged --fast",
-      "s": 0.35
+      "command": "node scripts/analysis/step-validate.mjs --staged --fast $SV_EXTRA",
+      "s": 0.31
     },
     {
       "command": "bash scripts/hooks/validate-migrations.sh",
@@ -142,21 +142,21 @@
     },
     {
       "command": "bash scripts/hooks/ast-grep-leads.sh",
-      "s": 3.49
+      "s": 3.48
     },
     {
       "command": "npm run typecheck",
-      "s": 2.86
+      "s": 3.08
     },
     {
       "command": "npm run lint",
-      "s": 1.35
+      "s": 1.3
     }
   ],
   "registry_stage": {
     "command": "node scripts/analysis/step-validate.mjs --all --fast",
-    "s": 10.7
+    "s": 10.8
   },
   "docs_only_s": 22.84,
-  "registry_s": 33.19
+  "registry_s": 33.33
 }

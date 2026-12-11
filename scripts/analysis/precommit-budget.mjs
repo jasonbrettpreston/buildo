@@ -17,6 +17,11 @@
 //              hook_sha256 differs from the live hook (re-measure owed), when a total exceeds its
 //              variable, or when a variable is unpinned. Timing never fails a developer's commit, so a
 //              loaded machine cannot flake it; the hook TEXT is what is proven. Fast invariant #52.
+//
+// task-538 (RR-1054, RR-1059, RR-1060): the checks moved into the ONE list .husky/pre-commit-checks.sh, which the
+// hook sources. R-EC's "each file-only stage of .husky/pre-commit" and "the live hook" are read as the hook together
+// with the list it sources (as task-424 read pre-push): the stages are parsed from the list, and hook_sha256 is the
+// sha256 of the hook text, a NUL, then the list text, so a one-byte change to either file owes a re-measure.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,6 +35,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
 export const HOOK_REL_PATH = '.husky/pre-commit';
+export const LIST_REL_PATH = '.husky/pre-commit-checks.sh';
 export const EVIDENCE_REL_PATH = 'docs/reports/generated/precommit-budget.json';
 export const BUDGET_VARIABLES = Object.freeze({
   docs_only_s: 'tooling_precommit_budget_docs_only_s',
@@ -42,6 +48,11 @@ const WHOLE_REGISTRY_STEP_VALIDATE = 'node scripts/analysis/step-validate.mjs --
 
 export function sha256(text) {
   return crypto.createHash('sha256').update(String(text).replace(/\r\n/g, '\n')).digest('hex');
+}
+
+/** task-538: the evidence key, over both files (the hook text, a NUL, then the list text). PURE. */
+export function hookSha(hookText, listText) {
+  return sha256(`${hookText}\0${listText}`);
 }
 
 /**
@@ -66,10 +77,10 @@ export function hookStages(hookText) {
 
 /**
  * The budget verdict. PURE.
- * @param {{evidence: object|null, hookText: string, budgets: Record<string, number|Error>}} input
+ * @param {{evidence: object|null, hookText: string, listText: string, budgets: Record<string, number|Error>}} input
  * @returns {{pass: boolean, problems: string[]}}
  */
-export function budgetDecision({ evidence, hookText, budgets }) {
+export function budgetDecision({ evidence, hookText, listText, budgets }) {
   const problems = [];
   for (const [field, name] of Object.entries(BUDGET_VARIABLES)) {
     if (budgets[field] instanceof Error) problems.push(`${name}: ${budgets[field].message}`);
@@ -78,8 +89,9 @@ export function budgetDecision({ evidence, hookText, budgets }) {
     problems.push(`${EVIDENCE_REL_PATH} is missing or unparsable — run \`node scripts/analysis/precommit-budget.mjs --measure\``);
     return { pass: false, problems };
   }
-  if (evidence.hook_sha256 !== sha256(hookText)) {
-    problems.push(`${EVIDENCE_REL_PATH} was measured against another ${HOOK_REL_PATH} (hook_sha256 ${String(evidence.hook_sha256).slice(0, 12)} vs live ${sha256(hookText).slice(0, 12)}) — re-measure owed`);
+  const live = hookSha(hookText, listText);
+  if (evidence.hook_sha256 !== live) {
+    problems.push(`${EVIDENCE_REL_PATH} was measured against another ${HOOK_REL_PATH} + ${LIST_REL_PATH} (hook_sha256 ${String(evidence.hook_sha256).slice(0, 12)} vs live ${live.slice(0, 12)}) — re-measure owed`);
   }
   for (const field of Object.keys(BUDGET_VARIABLES)) {
     const got = evidence[field];
@@ -102,9 +114,10 @@ function readBudgets() {
   return out;
 }
 
-/** Fast invariant #52, file-only. DISK. */
+/** Fast invariant #52, file-only. DISK. A missing list file reads as empty text (the key then differs: RED). */
 export function checkPrecommitBudget(repoRoot = REPO_ROOT) {
   const hookText = fs.readFileSync(path.join(repoRoot, HOOK_REL_PATH), 'utf8');
+  const listText = readList(repoRoot);
   let evidence = null;
   try {
     evidence = JSON.parse(fs.readFileSync(path.join(repoRoot, EVIDENCE_REL_PATH), 'utf8'));
@@ -112,11 +125,16 @@ export function checkPrecommitBudget(repoRoot = REPO_ROOT) {
     evidence = null;
   }
   const budgets = readBudgets();
-  const d = budgetDecision({ evidence, hookText, budgets });
+  const d = budgetDecision({ evidence, hookText, listText, budgets });
   const detail = d.pass
     ? `PRECOMMIT-BUDGET (R-EC): docs-only ${evidence.docs_only_s} s <= ${budgets.docs_only_s} s; registry-input ${evidence.registry_s} s <= ${budgets.registry_s} s; measured ${evidence.measured_at} on ${evidence.host}, hook sha matches`
     : `PRECOMMIT-BUDGET (R-EC): RED [${d.problems.join('; ')}]`;
-  return { pass: d.pass, problems: d.problems, detail };
+  return { pass: d.pass, problems: d.problems, detail, stages: hookStages(listText) };
+}
+
+function readList(repoRoot) {
+  const p = path.join(repoRoot, LIST_REL_PATH);
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
 }
 
 function timeCommand(cmd, repoRoot) {
@@ -132,8 +150,9 @@ export function measure(repoRoot = REPO_ROOT) {
   const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
   if (staged) throw new Error('--measure needs an empty index (the docs-only class times step-validate --staged with nothing staged)');
   const hookText = fs.readFileSync(path.join(repoRoot, HOOK_REL_PATH), 'utf8');
+  const listText = readList(repoRoot);
   const stages = [];
-  for (const command of hookStages(hookText)) {
+  for (const command of hookStages(listText)) {
     const s = timeCommand(command, repoRoot);
     stages.push({ command, s });
     process.stdout.write(`  ${s.toFixed(2).padStart(6)} s  ${command}\n`);
@@ -141,13 +160,14 @@ export function measure(repoRoot = REPO_ROOT) {
   const registryStage = timeCommand(WHOLE_REGISTRY_STEP_VALIDATE, repoRoot);
   const sum = (xs) => Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100;
   const docsOnly = sum(stages.map((x) => x.s));
-  const stagedStage = stages.find((x) => x.command === STAGED_STEP_VALIDATE);
+  // task-538: the list line carries the caller's $SV_EXTRA, so the staged stage is matched by prefix.
+  const stagedStage = stages.find((x) => x.command.startsWith(STAGED_STEP_VALIDATE));
   const registry = sum([docsOnly, registryStage, stagedStage ? -stagedStage.s : 0]);
   const doc = {
-    $comment: 'R-EC (Spec 124): per-stage timings of .husky/pre-commit file-only stages, one command at a time (never a whole-hook run). registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.',
+    $comment: 'R-EC (Spec 124): per-stage timings of the file-only stages of .husky/pre-commit and the list it sources, .husky/pre-commit-checks.sh (task-538), one command at a time (never a whole-hook run). hook_sha256 is the sha256 of the hook text, a NUL, then the list text. registry_s replaces the staged step-validate stage with the whole-registry selection. Checked file-only by fast invariant #52 against tooling_precommit_budget_*_s.',
     measured_at: new Date().toISOString(),
     host: `${os.hostname()} (${os.platform()} ${os.arch()}, ${os.cpus().length} cpu)`,
-    hook_sha256: sha256(hookText),
+    hook_sha256: hookSha(hookText, listText),
     stages,
     registry_stage: { command: WHOLE_REGISTRY_STEP_VALIDATE, s: registryStage },
     docs_only_s: docsOnly,
@@ -161,16 +181,20 @@ export function measure(repoRoot = REPO_ROOT) {
 /** In-memory fixtures, both directions. Throws on the first failure. */
 export function selfTest() {
   const fail = (m) => { throw new Error(`precommit-budget self-test FAILED: ${m}`); };
-  const hook = ['#!/bin/sh', '# comment', 'bash scripts/hooks/a.sh && \\', '  node x.mjs --check && \\', '  npx lint-staged --allow-empty && \\', '  npm run lint && \\', '  RELATED_FILES="$(git diff)" && \\', '  npx vitest related'].join('\n');
-  const st = hookStages(hook);
+  // task-538: the stages are parsed from the list; the key is over both files.
+  const hook = ['#!/bin/sh', 'SV_EXTRA=', '. ./.husky/pre-commit-checks.sh'].join('\n');
+  const list = ['#!/bin/sh', '# comment', 'bash scripts/hooks/a.sh && \\', '  node x.mjs --check && \\', '  npx lint-staged --allow-empty && \\', '  npm run lint && \\', '  RELATED_FILES="$(git diff)" && \\', '  npx vitest related'].join('\n');
+  const st = hookStages(list);
   if (JSON.stringify(st) !== JSON.stringify(['bash scripts/hooks/a.sh', 'node x.mjs --check', 'npm run lint'])) fail(`hookStages ${JSON.stringify(st)}`);
   const budgets = { docs_only_s: 25.3, registry_s: 27.5 };
-  const good = { hook_sha256: sha256(hook), docs_only_s: 20, registry_s: 22 };
-  if (!budgetDecision({ evidence: good, hookText: hook, budgets }).pass) fail('matching evidence under budget must be GREEN');
-  if (budgetDecision({ evidence: null, hookText: hook, budgets }).pass) fail('missing evidence must be RED');
-  if (budgetDecision({ evidence: { ...good, hook_sha256: 'x' }, hookText: hook, budgets }).pass) fail('a hook sha mismatch must be RED');
-  if (budgetDecision({ evidence: { ...good, docs_only_s: 30 }, hookText: hook, budgets }).pass) fail('over budget must be RED');
-  if (budgetDecision({ evidence: good, hookText: hook, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass) fail('an unpinned variable must be RED');
+  const good = { hook_sha256: hookSha(hook, list), docs_only_s: 20, registry_s: 22 };
+  if (!budgetDecision({ evidence: good, hookText: hook, listText: list, budgets }).pass) fail('matching evidence under budget must be GREEN');
+  if (budgetDecision({ evidence: null, hookText: hook, listText: list, budgets }).pass) fail('missing evidence must be RED');
+  if (budgetDecision({ evidence: { ...good, hook_sha256: 'x' }, hookText: hook, listText: list, budgets }).pass) fail('a hook sha mismatch must be RED');
+  if (budgetDecision({ evidence: good, hookText: `${hook} `, listText: list, budgets }).pass) fail('a one-byte hook change must be RED');
+  if (budgetDecision({ evidence: good, hookText: hook, listText: `${list} `, budgets }).pass) fail('a one-byte list change must be RED');
+  if (budgetDecision({ evidence: { ...good, docs_only_s: 30 }, hookText: hook, listText: list, budgets }).pass) fail('over budget must be RED');
+  if (budgetDecision({ evidence: good, hookText: hook, listText: list, budgets: { ...budgets, registry_s: new Error('unpinned') } }).pass) fail('an unpinned variable must be RED');
 }
 
 function main(argv) {

@@ -4,11 +4,11 @@ title: >-
   TOOLS.EARLY - the real commit checks run on a lane's staged build before any
   long job; the launch dry run runs the launch's own brief step; a note on a
   reviewed card is refused (RR-1054, RR-1059)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools538'
 created_date: '2026-12-10T02:08:00Z'
-updated_date: '2026-12-10T19:57:00Z'
+updated_date: '2026-12-11T00:19:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-10/mctools538/REPORT.md
+  - docs/reports/lanes/2026-12-10/mctools538/TRIAGE.md
+  - docs/reports/lanes/2026-12-10/mctools538/GROUNDER.md
 priority: high
 type: fix
 ordinal: 209210
@@ -54,24 +57,24 @@ Files: .husky/pre-commit, .husky/pre-commit-checks.sh, scripts/analysis/step-val
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 (T1) A capture job of the task-533 form refuses at c1, before any database write, unless a station precommit PASS exists for its pinned staged diff and head and no FAIL file exists for that diff. The pass comes from the repo's one pre-commit list run on the staged build. It tolerates only the stale #44 witness rows. A real commit never reaches that tolerance.
-- [ ] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
+- [x] #2 (T4) The launch dry run and the launch run brief.mjs on the launch's own spec before the take. A refusal that does not depend on the real ticket takes nothing and makes no worktree. One that does depend on it comes after the take, with the undo text.
 - [ ] #3 (T6) On a LATER or WAITS card whose latest grounder plan file ends with the card's current Plan hash, lane-guard refuses a backlog task edit that carries any flag outside the allowlist, and a hand edit that changes that hash. The guard uses the repo's planHash and Plan-line match.
-- [ ] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
-- [ ] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
+- [x] #4 (T3) check-lane-close.mjs --review-diff refuses a range whose covered paths add or change a migration when no test-stack REHEARSAL.pass names that file's sha256.
+- [x] #5 (T5) backlog-next --lanes also prints each waiting plan's gate state, the RUNNING cards with no live lane, the push line, and the SUITE.lock and test-stack dblock holders.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -674,4 +677,44 @@ regression#7 MED folded Flags are read as ar
 2026-12-10 added after grounding, not yet grounded (output grounder Sonnet-Out-G191 on task-191, ~/Buildo-scratch/lanes-20261209/mcengine191/GROUNDER-out-r1.md and OUT-G191-merge-route.txt): finding out-code-review-p1#1 of task-191's output review is carried here. The stdout_lines entry of docs/reports/golden/compute_maxbld_scenarios/explained-diffs.json (commit ae587ec1e, written by the orchestrator) gives a wrong cause for the measured move of the migration count from 315 to 324. The measured chain is: the committed POST stack held 315 with migration 340 applied by that job (dbjobs/MB42-RECAP/teststack/cap.out:8); that job's undo returned it to 314 (MB42-RECAP/teststack/UNDO.txt:2-3); lane mcphone531 then applied ten, 340 among them (lanes-20261209/mcphone531/O1-apply.out:3-4, :28), giving 324; the net move from 315 is nine, not ten. The numbers 315 and 324 in the record are right. Owed on this card: the sentence in explained-diffs.json is corrected at the next touch of that file, and a check that an explained-diffs count sentence agrees with the measured chain joins this card's capture-job checks if a grounder rules it in scope.
 
 2026-12-10 taken on the board at lane launch (lane mctools538, worktree /Users/brettpreston_macmini/Buildo-wt-mctools538, branch wf2/mctools538), RR-0240
+
+2026-12-10 lane mctools538 commit 2 (T4), built before commit 1 (commits 2 to 5 built first while the budget word was awaited: RR-1073, task-539; the plan grounder's order ruling ~/Buildo-scratch/lanes-20261210/plan538/GROUNDER-ORDER-RULING-handback.txt): backlog-lane.mjs builds the spec with no write, runs brief.mjs on it from stdin before the take (exit 3, nothing taken, on any refusal), refuses a --spec that does not parse before the take, and writes task.json and runs brief.mjs --out after G1 with the real ticket. Tests BL-T4a to BL-T4f (BL-T4e is the re-pointed D16 / T9 case); red evidence red-2.out in the lane folder.
+
+2026-12-10 lane mctools538 commit 2 (T4) landed at c920a0096 through the real hooks (red: red-2.out, 5 of the new cases failed, BL-T4e passed both ways as the after-take guard; green: 169 passed in the related run). Commit 3 (T6, repo half): check-lane-close.mjs:856 reads the last Plan line through lastPlanLine(text); planBoundAt({ root, taskId }) returns whether a LATER or WAITS card's latest GROUNDER-PLAN file at root HEAD ends with the Plan hash of the card on disk; Spec 137 7.3 note. Tests PB-1 to PB-5; red evidence red-3.out. The lane-guard rule N1 is LOCAL and is drafted in the lane folder (lane-guard.mjs.new, test-hook.mjs.new), not installed.
+
+2026-12-10 lane mctools538 commit 3: the first green attempt was stopped by the lane before it landed, because the drafted guard proof (lane folder chk/n1-green.out) showed planBoundAt reporting an error for a committed board with no grounder folder (latestRecord names the base file when the folder holds none). planBoundAt now returns bound false with no error then; test PB-6 added (red evidence red-3b.out). The drafted guard passes all 58 cases of test-hook.mjs.new against this predicate and fails the three N1 refusal cases with the base guard.
+
+2026-12-10 lane mctools538 commit 3 (T6) landed at 0e846c05d through the real hooks (red: red-3.out, PB-1 to PB-5 failed, and red-3b.out for PB-6; green: 429 passed in the related run). Commit 4 (T3, migration form only): check-lane-close.mjs --review-diff refuses a covered range that adds or changes migrations/<f> when no REHEARSAL.pass under ~/Buildo-scratch/dbjobs on the test stack (port 55322) names that file with the sha256 of its HEAD blob, in the singular or plural form; fail closed when dbjobs cannot be read; Spec 137 7.2 note. Tests RD-M1 to RD-M8 and the pure migrationRehearsalErrors case; red evidence red-4.out.
+
+2026-12-10 lane mctools538 commit 4: the first green attempt was refused by the related run on RD-M1 only, a fixture defect of the new test (an empty pass set made no dbjobs folder, so the fail-closed refusal answered instead; green-4.out kept as green-4-refused.out); the fixture now makes the folder.
+
+2026-12-10 lane mctools538 commit 4 (T3) landed at b274cf860 through the real hooks (red: red-4.out, 6 cases failed, RD-M2, RD-M5 and RD-M7 passed both ways as guards; green: 438 passed). Commit 5 (T5, tool half only): backlog-next --lanes keeps its label lines first and then prints each waiting card's plan gate line, each live lane, each RUNNING card with no live lane, the push line and the SUITE.lock and test-stack dblock holders; it refuses nothing. NX1, NX3 and NX5 compare the first line, NX2 the first line plus the waiting line; tests NX6 to NX9 with HOME a temp folder; red evidence red-5.out.
+
+2026-12-10 lane mctools538 commit 5: the first green attempt was refused by the related run on NX6 only, a test defect (the worktree path the test expected was not the real path that git worktree list prints on macOS; green-5-refused.out); the test now compares the real path.
+
+2026-12-10 lane mctools538, applying RR-1074 (MORNING-DECISIONS.md, ## RR-1074, operator "1 yes 2 yes"): task-539 is closed and folded at board commit f4f4cf48c (the commit hook time limit re-pinned from 33.2 s to 37.5 s by the seed and migration 344; the docs-only limit stays 25.3 s). Where this card says 33.2 (six places: the stop rule of 1.3 (e) and 1.7 B0, the risk line, the check list and the operator line), 37.5 applies; the card text is not rewritten, since a body edit would void the plan grounding. The orchestrator's message on that fold (the task-539 plan, section 3 step 3): (1) the named fold commit f4f4cf48c alone is merged into this lane (Spec 137 7.4), merge commit b4fe377aa, the only merge; (2) the stop rule and ceilings are 37.5 s registry and 25.3 s docs-only; (3) the local budgets object in the hooks-composition R-EC describe is re-pinned to 37.5 (the live case reads the seed); (4) the re-measure is warm, never the first run in a worktree; (5) 33.2 is grepped once more before commit 1 (the remaining hits are the seed's history text and task-539's DOWN checks of migration 344, not limits this card uses).
+
+2026-12-10 lane mctools538 B0 and B1 (plan 1.7): B0 measured the unchanged hook three times with an empty index (lane folder B0-measure.out, -2, -3): a cold first run 44.09 s docs-only and 54.92 s registry (no tsc build info yet in the new worktree: typecheck 14.05 s, lint 11.30 s), then 23.49 s and 34.09 s at load 7, then 22.62 s and 33.14 s, inside 25.3 s and 33.2 s; the registry figure sits at its pin, as the committed 33.19 s did. B1: step-validate --staged --fast on a private index staging one comment line in the scenarios compute file printed only the #44 FAIL:STALE row of that step and exited 1 (lane folder B1-step-validate-staged-fast.out); no registry row failed, so the registry half stays dropped (plan 1.3 (c)). Commit 1 (T1) tests: hooks-composition PC1, PC2, PC3, PB1 and the pre-commit pins re-pointed to the list; capture-guard PCAP1, PCAP2, PCAP4; hook-partial-staging, spec133 and rule-lists-table re-pointed; red evidence red-1.out in the lane folder.
+
+2026-12-10 lane mctools538 commit 1 (T1) after the merge b4fe377aa: red re-proved with only the five test files and this card staged (lane folder red-1b.out: 30 failed, 143 passed, the same 30 as red-1.out; the R-EC local budgets object now reads registry_s 37.5, RR-1074). The 1.3 (e) re-measure, warm (not the first run in this worktree): two runs with the merge at HEAD gave docs-only 33.4 s and 33.41 s (measure-c1.out, measure-c1-2.out), because with an empty index step-validate --staged falls back to HEAD~1..HEAD (step-validate.mjs:406-410) and the merge's diff carries scripts/seeds/logic_variables.json, which selects the whole registry (10.83 s and 11.01 s for that one stage; with one docs file in a private index the same stage takes 0.29 s, diag-sv.out). The launch context file context-r3.md was therefore committed first on its own (1b089c66b), and the measure re-run on the unchanged worktree: docs-only 22.84 s <= 25.3 s, registry-input 33.33 s <= 37.5 s (measure-c1-3.out), the evidence committed here. 33.2 grepped again before this commit: the remaining hits are the seed's history text and task-539's DOWN checks of migration 344.
+
+2026-12-10 lane mctools538 commit 1: the first green attempt was refused by the related run on PC3 only (lane folder green-1-refused.out: 1 failed, 247 passed), a test defect: the planted case replaced the first $SV_EXTRA of the list, which is in its header comment, so the step check line was unchanged; the case now replaces '--fast $SV_EXTRA' on the step check line itself. No code change; the budget evidence is unchanged (the test file is not in the hook hash).
+
+2026-12-10 output review round 1 (lane mctools538): after STATION PASS on e27d30cf1 (the last work commit; ~/Buildo-scratch/push-station/pass/e27d30cf1c5c0bf6c609629031da19f5e71cad7e.pass), the whole-range diff (check-lane-close.mjs --review-diff task-538: 144,801 characters, 17 paths) went through lens-input in two parts cut at file boundaries; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-538/context-r4.md (written by backlog-brief for this round) and the five sections. 12 findings (HIGH 1, LOW 6, NIT 5) in docs/reports/lanes/2026-12-10/mctools538/FINDINGS.md; part 1 VERDICT FAIL, part 2 VERDICT PASS (one REJECT line in each part, not counted by the findings list). None triaged or folded: grounder owed (RR-0359).
+
+Round 1 fix (GROUNDER.md Sonnet-Out-G538, out-code-review-p1#1 MEDIUM): --review-diff fails closed with a named message when a covered migration that HEAD still lists cannot be read; a migration the range deleted (gone at HEAD) is skipped, nothing to rehearse. Test RD-M9 in check-lane-close.logic.test.ts (red then green).
+
+Station after the round 1 fix: STATION PASS on 27f4c92eb (~/Buildo-scratch/push-station/pass/27f4c92ebeb12366a8a385fa73b84fb8e1032da2.pass), copied to the lane folder as STATION.pass. Output review round 2 of the whole range follows (the fix touched non-test code).
+
+2026-12-10 output review round 2 (lane mctools538): after STATION PASS on the round 1 fix 27f4c92eb (~/Buildo-scratch/push-station/pass/27f4c92ebeb12366a8a385fa73b84fb8e1032da2.pass, recorded in 5ec78474f), the whole-range diff (check-lane-close.mjs --review-diff task-538: 146,450 characters, 17 paths) went through lens-input in two parts cut at file boundaries, under the round 1 names; the review tool ran once per part with lens-code-review.md, --context docs/reports/reviews/task-538/context-r5.md (written by backlog-brief for this round) and the five sections. 10 findings (MED 2, LOW 3, NIT 5) in docs/reports/lanes/2026-12-10/mctools538/FINDINGS.md; both parts VERDICT PASS. None triaged or folded: round 2 grounder owed (RR-0359).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-538 (TOOLS.EARLY), lane mctools538. Commit 1 e27d30cf1 (T1): one pre-commit check list sourced by the hook and the push station, step-validate --pre-capture tolerating only the stale witness rows, the budget keyed to both hook files and re-measured warm (docs-only 22.84 s <= 25.3 s, registry 33.33 s <= 37.5 s, RR-1074). Commit 2 c920a0096 (T4): the launch dry run and the launch run the brief step before the take. Commit 3 0e846c05d (T6, repo half): planBoundAt, the plan-hash predicate. Commit 4 b274cf860 (T3, migration form only): --review-diff refuses a covered migration with no test-stack rehearsal of its sha256. Commit 5 5e86d0f39 (T5, tool half): backlog-next --lanes prints waiting plans, running cards with no live lane, the push line and the lock holders. One board merge b4fe377aa (f4f4cf48c, task-539 fold). Round 1 fix 27f4c92eb (out-code-review-p1#1, RD-M9); STATION PASS on 27f4c92eb, the last work commit (STATION.pass). Status BUILT: the LOCAL installs L1 to L3 (station precommit mode, lane-guard N1, task-533 job form; proposals in the lane folder with sha256 in REPORT.md) are the orchestrator's after the fold, so AC 1 and AC 3 stay open and the card is DONE only after them.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mctools538/GROUNDER-round1-as-committed-27f4c92eb.md (round 1 as ruled, Sonnet-Out-G538, outputs at efed905bb, fix 27f4c92eb); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261210/mctools538/TRIAGE-round1-as-committed-27f4c92eb.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/lanes/2026-12-10/mctools538/GROUNDER.md; triage docs/reports/lanes/2026-12-10/mctools538/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

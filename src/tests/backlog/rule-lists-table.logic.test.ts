@@ -246,8 +246,9 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     }
   });
   // task-490 (RR-0690 decision 6): the rules page is proved by page --check, run at commit.
-  it('the named check of docs/reports/generated/rule-lists-by-kind.md exists: the pre-commit hook runs rule-lists.mjs page --check (planted defect: a hook that writes instead, or comments it out, fails)', () => {
-    const hook = fs.readFileSync(path.join(ROOT, '.husky/pre-commit'), 'utf8');
+  it('the named check of docs/reports/generated/rule-lists-by-kind.md exists: the pre-commit check list (.husky/pre-commit-checks.sh, sourced by the hook since task-538) runs rule-lists.mjs page --check (planted defect: a hook that writes instead, or comments it out, fails)', () => {
+    const listPath = path.join(ROOT, '.husky/pre-commit-checks.sh');
+    const hook = fs.existsSync(listPath) ? fs.readFileSync(listPath, 'utf8') : '';
     // fold F5: the page canary matches the command without the line continuation, so a later reorder of the hook chain does not turn it red while the check is wired
     const wired = (s: string) => /^[ \t]*node scripts\/analysis\/rule-lists\.mjs page --check\b/m.test(s);
     expect(wired(hook)).toBe(true);

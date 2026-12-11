@@ -13,74 +13,8 @@
 # runs here, file-only (no DB, no network); the budget is measured per stage.
 # Item 5 (WF2 conversion simplification): the hook tests the INDEX — a staged
 # file that also has unstaged edits is blocked before any check reads the tree.
-bash scripts/hooks/check-partial-staging.sh && \
-# MB-67 (R-KM, R-KP): the McBylaws gate, file-only, AFTER the partial-staging refusal (so the staged files are the
-# worktree files) and before any other check; no flag or environment variable turns it off.
-node scripts/analysis/mcbylaws/gate.mjs --staged && \
-node scripts/analysis/step-churn-complexity.mjs --check && \
-  node scripts/steps/_schema/generate-template-freeze.mjs --check && \
-  node scripts/analysis/generate-target-files.mjs --check && \
-  node scripts/analysis/src-sql-ledger.mjs --check && \
-  node scripts/analysis/generate-chain-args.mjs --check && \
-  node scripts/generate-bylaw-provisions.mjs --check && \
-  node scripts/generate-ingest-batch.js --check && \
-  node scripts/generate-sharing-phase.js --check && \
-  node scripts/generate-logic-variable-groups.mjs --check && \
-  node scripts/generate-logic-vars-docs.mjs --check && \
-  node scripts/generate-assert-schema-probe-lists.js --check && \
-  node scripts/generate-assert-parcel-sanity-descriptor.js --check && \
-  node scripts/generate-assert-global-coverage-descriptor.js --check && \
-  node scripts/generate-assert-data-bounds-descriptor.js --check && \
-  node scripts/analysis/generate-last-measured.mjs --check && \
-  node scripts/analysis/report-fields.mjs --check && \
-  node scripts/violations/generate-conversion-roadmap.mjs --check && \
-  node scripts/violations/generate-programme-backlog.mjs --check && \
-  node scripts/violations/generate-surface-registry.mjs --check && \
-  node scripts/generate-step-handbook.mjs --check && \
-  node scripts/generate-bylaw-handbook.mjs --check && \
-  node scripts/analysis/decision-log.mjs --check && \
-  node scripts/analysis/report-schema.mjs --check && \
-  node scripts/generate-bylaw-layer2-input.mjs --check && \
-  node scripts/analysis/rule-lists.mjs page --check && \
-  node scripts/analysis/spec-split-check.mjs --check && \
-  node scripts/violations/schema-to-vocab.mjs --check docs/reports/generated/122-vocabulary.md && \
-  npx vitest src/tests/system-map.infra.test.ts --run && \
-  node scripts/analysis/gates/generated-docs.mjs && \
-  node scripts/analysis/step-validate.mjs --staged --fast && \
-  npx lint-staged --allow-empty && \
-  bash scripts/hooks/validate-migrations.sh && \
-  bash scripts/hooks/check-migration-down-comments.sh && \
-  bash scripts/hooks/ast-grep-leads.sh && \
-  npm run typecheck && \
-  npm run lint && \
-  RELATED_FILES="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(src|scripts)/.*\.(ts|tsx|js|mjs)$' || true)" && \
-  STAGED_LIB="$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^scripts/lib/(step|compute)/' || true)" && \
-  if [ -n "$STAGED_LIB" ]; then
-    # Gate J2 (Spec 124 §5 R-BA, WF2 "standardized gates", 2026-09-26) — a
-    # scripts/lib/step/** or scripts/lib/compute/** change can break a
-    # text-reading lock `vitest related`'s import-graph analysis cannot see
-    # (lesson 2026-09-23: cb21b6f3 broke load_ravines' F2 fence and the
-    # lander's `vitest related` run never caught it — it surfaced only at a
-    # later full run). Run every converted step's violation suite too.
-    echo "pre-commit: scripts/lib/step|compute staged — running the full src/tests/steps/ suite (gate J2)" && \
-    VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 npx vitest src/tests/steps/ --run || exit 1
-  fi && \
-  if [ -z "$RELATED_FILES" ]; then
-    # Code Reviewer 2026-09-14: `vitest related` on a non-source file (package.json, a
-    # .md report, a JSON registry) falls back to a WIDE run of unrelated suites, not a
-    # skip — so only src/** and scripts/** source files are ever passed to it.
-    echo "pre-commit: no staged src/ or scripts/ source files — skipping the related-tests run"
-  else
-    # One path per line, converted to NUL-separated for `xargs -0`, keeps paths with spaces intact
-    # (POSIX sh has no arrays). WF3 B1 (2026-10-15, Mac mini): was `xargs -d '\n'`, which BSD/macOS
-    # xargs rejects (`xargs: invalid option -- d`); `tr | xargs -0` works on GNU and BSD.
-    # VITEST_MAX_FORKS is the real cap for vitest's default `forks` pool — VITEST_MAX_WORKERS
-    # is not read by vitest at all (measured 2026-09-14; a 4-fork run was OS-killed for memory).
-    # VITEST_MIN_FORKS is required alongside the cap: vitest derives its default minForks from
-    # the CPU count (12 here) and throws "minThreads and maxThreads must not conflict" otherwise.
-    # History: ONE fork for `related` from 2026-09-16 (I5 commit 9: at two forks the step-conformance
-    # suite died on `[vitest-worker]: Timeout calling "onTaskUpdate"`; suite-speed step 1 removed that
-    # cause, R-BV). R-CQ (Spec 124, 2026-10-15, Mac mini): FOUR forks here and for the J2 steps run
-    # above; pre-push runs eight; never above ten.
-    printf '%s\n' "$RELATED_FILES" | tr '\n' '\0' | VITEST_MIN_FORKS=4 VITEST_MAX_FORKS=4 xargs -0 npx vitest related --run
-  fi
+# task-538 (RR-1054, RR-1059, RR-1060): the checks live in the ONE list .husky/pre-commit-checks.sh, also run by the
+# push station's precommit mode on a lane's staged build. The hook sets SV_EXTRA empty itself, so no value in a
+# commit's environment, no lock and no flag can reach the step check's pre-capture form from a commit.
+SV_EXTRA=
+. ./.husky/pre-commit-checks.sh

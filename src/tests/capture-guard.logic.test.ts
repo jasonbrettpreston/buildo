@@ -363,3 +363,46 @@ describe('capture-step-golden postCaptureGuard — refuses a POST capture on a n
     expect(main.indexOf('sameSessionDecision(preDoc, doc)')).toBeLessThan(main.indexOf('runRerunProof({'));
   });
 });
+
+// task-538 T1 (RR-1054, RR-1059, RR-1060; plan PLAN-538-v2 sections 1.3 (c) and 1.6): the named pre-capture form of the
+// step check. Only the push station's precommit mode passes --pre-capture (with --staged); with it, a #44 result whose
+// every row is FAIL:STALE:<slug>:<invocation> and that has no attribution is tolerated (the capture fixes it). Every
+// other #44 kind, the attribution and the registry stay hard. The rows below are the B1 output shape (lane folder
+// B1-step-validate-staged-fast.out: "#44 WITNESS <slug> (pending): FAIL:STALE:<slug>:standalone"). PCAP4 spawns the CLI
+// once (the only child process in this file).
+describe('task-538, pre-capture form', () => {
+  const svPath = require('node:path').join(__dirname, '../../scripts/analysis/step-validate.mjs');
+  const load = async () => (await import('../../scripts/analysis/step-validate.mjs')) as unknown as {
+    preCaptureTolerance?: (input: { witness44: unknown }) => boolean;
+  };
+  const stale = (slug: string, inv: string) => `FAIL:STALE:${slug}:${inv}`;
+
+  it('PCAP1: an all-FAIL:STALE #44 with no attribution is tolerated', async () => {
+    const { preCaptureTolerance } = await load();
+    expect(typeof preCaptureTolerance).toBe('function');
+    const w = { answer: stale('step_x', 'standalone'), rows: [stale('step_x', 'standalone')], hardStop: true, attributed: [] };
+    expect(preCaptureTolerance!({ witness44: w })).toBe(true);
+    const two = { answer: stale('step_x', 'a'), rows: [stale('step_x', 'a'), stale('step_x', 'b')], hardStop: true, attributed: [] };
+    expect(preCaptureTolerance!({ witness44: two })).toBe(true);
+  });
+
+  it('PCAP2: FAIL:MISSING, any other #44 kind beside the stale row, or any attributed row is not tolerated', async () => {
+    const { preCaptureTolerance } = await load();
+    expect(typeof preCaptureTolerance).toBe('function');
+    const base = { answer: '', hardStop: true, attributed: [] as string[] };
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: ['FAIL:MISSING:step_x:standalone'] } })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: [stale('step_x', 'standalone'), 'FAIL:WITNESS:step_x:a:t.c'] } })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: [stale('step_x', 'standalone'), 'FAIL:INPUT:step_x:standalone:boom'] } })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: [stale('step_x', 'standalone')], attributed: ['FAIL:ATTR:step_x:x'] } })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: [] } })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: null })).toBe(false);
+    expect(preCaptureTolerance!({ witness44: { ...base, rows: ['FAIL:STALE:step_x'] } })).toBe(false);
+  });
+
+  it('PCAP4: the CLI refuses --pre-capture without --staged, exit 2, with the usage text', () => {
+    const { spawnSync } = require('node:child_process');
+    const r = spawnSync(process.execPath, [svPath, '--pre-capture', '--fast'], { encoding: 'utf8' });
+    expect(r.status).toBe(2);
+    expect(`${r.stdout}${r.stderr}`).toContain("usage: --pre-capture needs --staged (the push station's pre-capture form; a commit never passes it)");
+  });
+});

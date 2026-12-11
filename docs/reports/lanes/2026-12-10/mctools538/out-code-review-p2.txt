@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-11T00:11:16.322Z file_sha256=6b1f8f832cbc9e90a5b68ced12a0a8248c76b6fa783f3985ab224a16a106dcb1 prompt_sha256=5365ac2e4d71bddbfdd4379a731eb8f8ec04faacf6476e18c99fc497ae521479
+🔍 Lens review of docs/reports/lanes/2026-12-10/mctools538/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 14155 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 29340 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 44467 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 59238 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 73445 chars, answer 0 chars, 75s
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "it('migrationRehearsalErrors (pure): a matching entry on localhost:55322 passes; no entry, a wrong port or a wrong sha256 each gives one line', async () => {" — the case name promises a wrong-sha256 assertion but the body only exercises the wrong port (55323), so a sha256 mismatch is proved only at the CLI level (RD-M3) — add `expect(m.migrationRehearsalErrors!({ migrations: mig, passes: [{ name: 'a', text: single('b'.repeat(64)) }] })).toHaveLength(1)`.
+
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts "if (passes) fs.mkdirSync(path.join(h, 'Buildo-scratch/dbjobs'), { recursive: true });" — the identical truthiness guard is repeated on the next line ("if (passes) for (const [job, text] of Object.entries(passes))"), so the block carries a redundant branch — merge the mkdir and the loop into one `if (passes) { ... }`.
+
+DEFER severity=NIT — src/tests/capture-guard.logic.test.ts "const svPath = require('node:path').join(__dirname, '../../scripts/analysis/step-validate.mjs');" — CJS `require` and `__dirname` sit in a file that loads the module with `await import(...)`, while the sibling hook-partial-staging.infra.test.ts uses "import { spawnSync } from 'node:child_process';", so one module system per file — hoist `import path` and `import { spawnSync }` to the top.
+
+DEFER severity=NIT — src/tests/hooks-composition.infra.test.ts "keyed to the hook text" — the R-EC describe title still says the evidence is keyed to the hook alone while every case now keys hook and list (the new comment above it says so) — retitle to "keyed to the hook and list text".
+
+DEFER severity=NIT — src/tests/backlog/rule-lists-table.logic.test.ts "const hook = fs.existsSync(listPath) ? fs.readFileSync(listPath, 'utf8') : '';" — the variable is still named `hook` although it now holds the check list, unlike the sibling pins that read the same file into PRE_COMMIT_CHECKS — rename it to `checks`.
+
+REJECT — src/tests/spec133-bylaw-handbook.logic.test.ts "const hook = fs.existsSync(path.join(REPO_ROOT, '.husky/pre-commit-checks.sh')) ? read('.husky/pre-commit-checks.sh') : '';" — an unreadable list looks like a swallowed error that would make the case vacuous — the next `expect(hook.split(cmd).length).toBe(2)` fails on the empty string, the same fail-red-not-crash idiom as the neighbour's `PRE_PUSH_CHECKS` fallback.
+
+REJECT — src/tests/backlog/check-lane-close.logic.test.ts "const r = m.planBoundAt!({ root: b.d, taskId: b.id });" — the non-null assertion looks like it hides a real undefined — each case first asserts `expect(typeof m.planBoundAt).toBe('function')`, and the property is optional only because the module arrives through a dynamic-import cast.
+
+REJECT — src/tests/hooks-composition.infra.test.ts "const budgetApi = budget as unknown as {" — a double cast on the module looks like it erases the real signature and lets a fictional `listText` through — the RED case feeds the tampered list through `listText` and expects pass false, so an implementation that ignores it turns that case red.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, the verdict is PASS; the five DEFER items above are the deferred list
+
+---
+⏱  88863ms (88.9s)
+📊 Tokens — total: 45455, input: 20927, output: 24528, reasoning: 23651
