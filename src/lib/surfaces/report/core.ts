@@ -17,6 +17,7 @@
 // check is AJV, the engine of the gate: scripts/surfaces/report-checks.mjs). No maths: String(n), the declared unit, the dash for null.
 import Ajv2020Module from 'ajv/dist/2020.js';
 import bylawResultsContract from '../../../../scripts/surfaces/_schema/bylaw-results-contract.json';
+import reportImagesConfig from '../../../../scripts/surfaces/_schema/report-images.json';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the inputs are committed JSON files of a declared shape; the schema check is the guard */
 type Json = Record<string, any>;
@@ -427,8 +428,8 @@ export interface PageView { target: string; layout: Json; sections: PageSection[
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
 export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
 export interface ConceptView { asset_id: string; alt: string; src: string; expires_at: string; blueprints: BlueprintView[] }
-/** The most blueprints one concept holds: migration 341's position CHECK (1 to 5), RR-0874 "Maximum five". */
-export const MAX_BLUEPRINTS = 5;
+/** The most blueprints one concept holds: migration 341's position CHECK (1 to 5), RR-0874 "Maximum five"; data in report-images.json (FE-05: no number here). */
+export const MAX_BLUEPRINTS: number = (reportImagesConfig as { max_blueprints: number }).max_blueprints;
 
 const AD_KIND_SECTION = 'ad';
 /** task-522 (MF-127 commit 2; FE-41 and FE-34 dated notes): the fills a content part may name: count (the summary's drawn options), details and notes
