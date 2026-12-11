@@ -8,11 +8,17 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T16:09:00Z'
+updated_date: '2026-12-11T16:10:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-540/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-540/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-540/seat-integration-1.md
+  - docs/reports/reviews/task-540/seat-reality-check-1.md
+  - docs/reports/reviews/task-540/seat-regression-1.md
 priority: high
 type: fix
 project: McIncrement
@@ -591,6 +597,26 @@ The orchestrator rewrites AC#3, AC#6 and the D part of AC#4 and registers the th
 12: not applicable, there is no UI change; the report page and every product file are untouched on this card
 13: applies, sections 3.D and 3.H: the default pile line and the floor 2090-01-01T00:00:00.000Z name their sources (RR-1084 D; GROUNDER-PUSHFAIL ruling D)
 14: applies, section 9: the moved items (C, F, the exempt row) and the carried items are each in the not-built list
+
+Plan review round 1: 31 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-540/GROUNDER-PLAN.md; triage docs/reports/reviews/task-540/TRIAGE-PLAN.md
+plan-error-paths#1 HIGH folded that Fixed line's sh
+plan-error-paths#4 MED folded The CLI prints its o
+plan-error-paths#5 MED folded a re-review saves in
+plan-error-paths#6 MED folded a missing blob on ei
+plan-error-paths#7 MED folded every path token of
+plan-ux#1 MED folded registers the third
+seat-integration#1 HIGH folded at the top level of
+seat-integration#2 MED folded keeps every fragment
+seat-integration#3 MED folded launched as the read
+seat-integration#4 MED folded The 137 7.2 note is
+seat-regression#1 HIGH folded every non-test path
+seat-regression#2 MED folded a test path deleted
+seat-regression#3 HIGH folded that Diff-sha256 equ
+seat-regression#4 MED folded one line per drop, p
+seat-regression#5 MED folded red-green from the l
+seat-regression#6 MED folded The single form appl
+seat-regression#7 MED folded that cites only path
+seat-regression#8 MED folded is read once more at
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
