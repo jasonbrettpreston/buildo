@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T02:26:00Z'
+updated_date: '2026-12-11T02:28:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -410,4 +410,6 @@ regression#8 MED folded there is no 768 px m
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-520-v1 posted. Card F (task-518) measured too big for one card at the planner check (~/Buildo-scratch/lanes-20261207/mcreport518/grounder-planner-check.txt section 2). The operator ruled option A (RR-0871): Sides and the By-laws that apply list are task-520, which runs after its parent task-518; the This-lot box and the phone options sheet are task-521 under his section ruling RR-0864 (the orchestrator's reading, recorded in RR-0871). The grounder ruled the planner's other two questions answered (the protected-file sign-off by RR-0866 and RR-0867 item 1; the counts by draft v3, RR-0794 and RR-0867 item 3) and the retire switch settled by RR-0868 (nothing retired). The three plans were handed back together by the task-518 planner (planner-handback-v2.txt in the same folder). The card title is left as created, so the card file name on the Files line holds. Planning only: launches after task-345 folds (RR-0863), task-518 first.
 
 2026-12-11 taken on the board at lane launch (lane mcreport520, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport520, branch wf2/mcreport520), RR-0240
+
+2026-12-11 session 1 (lane mcreport520): C0 records commit, prereg-MF-125-1.json (round 273, claimed in ~/Buildo-scratch/ids/round-273) and docs/reports/panels/MF-125.json, written once by the lane tool from prereg-MF-130-1.json (round 272, the newest prereg on this tip), alone with the card before any surface path moves.
 <!-- SECTION:NOTES:END -->

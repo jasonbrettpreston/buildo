@@ -1,0 +1,106 @@
+{
+ "$comment": "Pre-registration, task MF-125 (task-520, Sides and the By-laws that apply list in the size sheet, Options 1 and 2 since the split of 2026-12-10, RR-1072; lane mcreport520), prereg 1, round 273 (claimed in ~/Buildo-scratch/ids/round-273 by the orchestrator for this lane, 2026-12-10), committed in the MF-125 records commit before any surface path of task-520 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-125-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads the stored by-law results views (bylaw_resolution_results, bylaw_resolution_option_results) through one new source kind bylaw_results (register row FE-68, which lands with its lock in C1 and is therefore not named here), binds Sides on the Option 1 and 2 faces and adds the By-laws that apply list to the Option 1 and 2 size sheets (PLAN-520-v3). Every CoA total is copied by script from prereg-MF-130-1.json (round 272, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-41, FE-42, FE-54, FE-64, FE-65, FE-67. FE-45 (device state) is OWED and is not named. FE-68 is taken by this card in C1.",
+ "schema": "coa-round-prereg-v1",
+ "round": 273,
+ "task": "MF-125",
+ "rules": [
+  "FE-05",
+  "FE-41",
+  "FE-42",
+  "FE-54",
+  "FE-64",
+  "FE-65",
+  "FE-67"
+ ],
+ "rulings": [
+  "RR-0871 (MD:4607, \"A lable the lane and priority aw aell as everything else and ensure it runs after the parent task.\"): option A, Sides and the By-laws that apply list are this card",
+  "RR-1068 (MD:5712, \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"): the new by-law results source kind in the protected file is approved; the most recent mock edition is followed",
+  "RR-1070 (MD:5724, \"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the mock",
+  "RR-1072 (MD:5735): the split, Options 3 and 4 move to task-132",
+  "RR-0705 item 1 (MD:3635) and RR-0706 (MD:3639): one both-units rule for every length on the report",
+  "RR-0868 (MD:4601): the size-sheet rows the mock does not draw are kept and marked not a gap",
+  "RR-1075 (MD:5751, \"1 yes - the mock gives the user the choice but this is fine for now 2 please explain 3. yes 4. yes\"): both units for now; review parts of about 80,000 characters; order task-485, task-520, task-525, task-132",
+  "RR-1076 (MD:5756, \"Item 2 yes\"): the overlay words In the area and Designated; no zoning exception row without an exception number"
+ ],
+ "plan_ref": "backlog task-520 Implementation Plan (PLAN-520-v3; plan review rounds 1 and 2 with the integration, reality-check and regression seats; the plan grounder docs/reports/reviews/task-520/GROUNDER-PLAN-4.md and TRIAGE-PLAN.md); docs/reports/reviews/task-520/; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 red then C1 green: src/tests/surfaces/report-bylaw-results-source.logic.test.ts (new lock of FE-68), src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts and the re-pinned goldens (the source kind, Sides on Options 1 and 2)",
+  "C2 red then C2 green: src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/format.logic.test.ts, src/tests/property/report-bylaw-value.property.test.ts, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/mctest/sweep.logic.test.ts (the list, its chips and its words)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; the response fixtures of src/tests/fixtures/report-page/ gain the bylaws key and the Option 1 and 2 Sides value keys by hand, and the page goldens, props goldens and landing sample move in rendered_tree and fingerprint as report-page-capture.ts rewrites them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
