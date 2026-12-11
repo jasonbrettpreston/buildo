@@ -1,5 +1,5 @@
 {
-  "$comment": "MF-37 admin media library contract (Spec 126 section 6.5, Spec 114 section 6 dated notes 2026-11-09; plan ~/Buildo-scratch/mcfrontend/MF-37/plan.v3.md section 3.2). One private bucket; one object per media_assets row at path_template; limits name logic_variables keys (values live in the table); request_schema is the POST /api/admin/media body in MF-42's keyword subset (no format, no conditionals) and the route builds its validator from it with z.fromJSONSchema, then applies kinds[kind].requires and the strict data-URL decode with magic bytes. scenario_key enum = the picture place list, report-images.json picture_keys (T2 join lock, both ways; task-485, RR-0991). task-485 (MF-130; RR-0874): the kind blueprint (a blueprint names its concept and its place 1 to 5); roles name the rule keys the server builds the rule from (buildRule, src/lib/media/rule.ts; main: corner, storeys and frame; concept: corner, storeys and an optional lot-size band); naming any required rule key of a role means naming all of them; a raw rule is never accepted. Read by src/lib/media/contract.ts; locked by src/tests/media-contract.logic.test.ts.",
+  "$comment": "MF-37 admin media library contract (Spec 126 section 6.5, Spec 114 section 6 dated notes 2026-11-09; plan ~/Buildo-scratch/mcfrontend/MF-37/plan.v3.md section 3.2). One private bucket; one object per media_assets row at path_template; limits name logic_variables keys (values live in the table); request_schema is the POST /api/admin/media body in MF-42's keyword subset (no format, no conditionals) and the route builds its validator from it with z.fromJSONSchema, then applies kinds[kind].requires and the strict data-URL decode with magic bytes. scenario_key enum = the picture place list, report-images.json picture_keys (T2 join lock, both ways; task-485, RR-0991). task-485 (MF-130; RR-0874): the kind blueprint (a blueprint names its concept and its place 1 to 5); roles name the rule keys the server builds the rule from (buildRule, src/lib/media/rule.ts; main: corner, storeys and frame; concept: corner, storeys and an optional lot-size band); naming any required rule key of a role means naming all of them; a raw rule is never accepted. Read by src/lib/media/contract.ts; locked by src/tests/media-contract.logic.test.ts. Dated note 2026-12-11 (task-525, MF-135 C7; plan C7 (b), RR-1018, RR-1049, RR-1047 item 2; grounder Sonnet-C7-G525 rulings A and B; prior text kept): the scenario_key enum gains the eight From the side keys (report-images.json picture_keys with view side), still equal to the picture place list both ways.",
   "bucket": {
     "id": "surface-media",
     "public": false
@@ -95,7 +95,15 @@
           "o7/renovation_basement_underpinned",
           "o7/renovation_basement_finish",
           "o8/detached_houseplex/pitched",
-          "o8/detached_houseplex/flat_or_shallow_roof"
+          "o8/detached_houseplex/flat_or_shallow_roof",
+          "o1/detached_house/pitched/side",
+          "o2/detached_house/flat_or_shallow_roof/side",
+          "o3/detached_houseplex/pitched/side",
+          "o3/detached_houseplex/flat_or_shallow_roof/side",
+          "o4/house_with_secondary_suite/pitched/side",
+          "o4/house_with_secondary_suite/flat_or_shallow_roof/side",
+          "o5/detached_house_garden_suite/suite_2/side",
+          "o5/detached_house_garden_suite/suite_1/side"
         ]
       },
       "corner": {

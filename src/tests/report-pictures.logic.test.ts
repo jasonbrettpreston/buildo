@@ -217,7 +217,8 @@ describe('readOptionPictures: the read, the links and the failures', () => {
     await readOptionPictures(db, { o1: F(), o2: F(), o3: F({ roof: null }) }, signer(), OPTS);
     const media = db.seen.filter((s) => s.sql === PICTURES_SQL);
     expect(media).toHaveLength(1);
-    expect(media[0]!.params).toEqual([[O1, O2], ['main', 'concept']]);
+    // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): the side keys of o1 and o2 are read in the same statement, after the main keys; prior pin [[O1, O2], ...].
+    expect(media[0]!.params).toEqual([[O1, O2, `${O1}/side`, `${O2}/side`], ['main', 'concept']]);
   });
   it('no option names a key: no media read and no signing', async () => {
     const db = fakeDb([]);
@@ -446,7 +447,8 @@ describe('task-525 readOptionPictureSet: the concept gallery', () => {
     try {
       const pending = readOptionPictureSet(conceptDb([c], [], { hang: true }), { o1: F() }, signer(), OPTS);
       await vi.advanceTimersByTimeAsync(15001);
-      expect(await pending).toEqual({ images: {}, concepts: {} });
+      // task-525 C7 (dated 2026-12-11): + sides; prior pin { images: {}, concepts: {} }.
+      expect(await pending).toEqual({ images: {}, concepts: {}, sides: {} });
     } finally {
       vi.useRealTimers();
     }
@@ -459,5 +461,47 @@ describe('task-525 readOptionPictureSet: the concept gallery', () => {
     expect(Object.keys(out)).toEqual(['o1']);
     expect(out.o1?.asset_id).toBe(m.asset_id);
     expect('concepts' in out).toBe(false);
+  });
+});
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and section 7 (16); RR-1049, RR-1047 item 2; RR-1018): the From the side pictures. A side picture is a
+// main-role row under its own side key (view side), chosen by the same storeys selector at the nearest declared set, read in the one statement and signed in the
+// one batch; it never becomes the main picture; no side row gives no side entry. The sides member is read through a cast so the file compiles before C7.
+const S1 = `${O1}/side`;
+const sidesOf = (x: unknown): Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> | undefined => (x as { sides?: Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> }).sides;
+describe('task-525 C7 readOptionPictureSet: the From the side pictures', () => {
+  it('a side key is never a main key: every option and roof reads its main key without /side', () => {
+    for (const o of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) for (const roof of [null, 'pitched', 'flat_or_shallow_roof']) expect(mainKeyOf(o, F({ roof })) ?? '').not.toMatch(/\/side$/);
+    expect((cfg.picture_keys as Array<{ view?: string }>).filter((k) => k.view === 'side')).toHaveLength(8);
+  });
+  it('the side picture is chosen at the best-fit storeys, the nearest set: 5 storeys takes the 4-storey side set; the main picture is untouched', async () => {
+    const m = main(O1, { corner: false, storeys: 4, frame: 'phone' });
+    const s3 = main(S1, { corner: false, storeys: 3, frame: 'phone' });
+    const s4 = main(S1, { corner: false, storeys: 4, frame: 'phone' });
+    const d4 = main(S1, { corner: false, storeys: 4, frame: 'desktop' });
+    const out = await readOptionPictureSet(conceptDb([m, s3, s4, d4]), { o1: F({ storeys: 5 }) }, signer(), OPTS);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    expect(sidesOf(out)?.o1?.asset_id).toBe(s4.asset_id);
+    expect(sidesOf(out)?.o1?.desktop?.asset_id).toBe(d4.asset_id);
+    expect(sidesOf(out)?.o1?.src).toBe(`https://store.test/sign/${s4.path}?t=1`);
+  });
+  it('main and side paths are signed in one batch; the side rows never reach the main choice', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const sd = main(S1, { corner: false, storeys: 3, frame: 'phone' });
+    const sg = signer();
+    const out = await readOptionPictureSet(conceptDb([sd, m]), { o1: F() }, sg, OPTS);
+    expect(sg.calls).toHaveLength(1);
+    expect(sg.calls[0]!.paths).toEqual([m.path, sd.path]);
+    expect(out.images.o1?.asset_id).toBe(m.asset_id);
+    const only = await readOptionPictureSet(conceptDb([sd]), { o1: F() }, signer(), OPTS);
+    expect(only.images).toEqual({});
+    expect(sidesOf(only)?.o1?.asset_id).toBe(sd.asset_id);
+  });
+  it('no side row gives no side entry; o3 with no roof fact and o5 read no side key', async () => {
+    const m = main(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const db = conceptDb([m]);
+    const out = await readOptionPictureSet(db, { o1: F(), o3: F({ roof: null }), o5: F() }, signer(), OPTS);
+    expect(sidesOf(out)).toEqual({});
+    expect(db.seen.filter((x) => x.sql === PICTURES_SQL).map((x) => (x.params?.[0] as string[]))).toEqual([[O1, S1]]);
   });
 });

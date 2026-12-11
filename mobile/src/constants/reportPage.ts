@@ -153,6 +153,8 @@ export const REPORT_PAGE_LAYOUT = {
   // lot view (MF-83 group 2, FE-42)
   lotView: 'mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]',
   lotViewLabel: 'text-[13px] leading-[18px] font-semibold text-report-muted',
+  // task-525 (MF-135; plan C7; B5:1106 the side picture box aspect-ratio 400/206): the From the side picture, contained, full width of the face.
+  sidePicture: 'w-full aspect-[400/206] rounded-[10px]',
   lotViewNote: 'text-[13px] leading-[18px] font-normal text-report-muted',
   lotViewCaption: 'text-[12px] leading-[16px] font-normal text-report-soft',
   // option card

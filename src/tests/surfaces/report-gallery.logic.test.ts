@@ -25,8 +25,9 @@ const table = (): Json => reportCtx.page as Json;
 describe('FE-69 the concepts response key', () => {
   it('concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused', () => {
     expect(problemsOf(() => buildPage(gallery(), reportCtx))).toEqual([]);
-    const r = { ...gallery(), sides: {} };
-    expect(problemsOf(() => buildPage(r, reportCtx)).some((p) => p.includes('sides'))).toBe(true);
+    // task-525 C7 (dated 2026-12-11): sides is now a response key (the From the side pictures), so the planted unknown key is another name; prior plant: sides.
+    const r = { ...gallery(), side_labels: {} };
+    expect(problemsOf(() => buildPage(r, reportCtx)).some((p) => p.includes('side_labels'))).toBe(true);
   });
   it('a concepts key that is not an option section id, or concepts that is not an object, is a defect', () => {
     expect(problemsOf(() => buildPage({ ...gallery(), concepts: { lot: gallery().concepts.o1 } }, reportCtx))).toContain('RR-PAGE concepts lot: not an option section id');
@@ -171,5 +172,48 @@ describe('FE-69 the phone binding and host keep the slide id and the cache key',
     expect(h).toContain('setBrokenSlides(');
     expect(h).toContain('({ uri: p.src, cacheKey: p.asset_id })');
     for (const k of ['images.${o}.source', '${base}.source']) expect(src('components/surfaces/ReportBinding.tsx'), k).toContain(k);
+  });
+});
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b), (d) and (e); section 7 (16); grounder Sonnet-C7-G525 rulings A and B): the From the side picture part.
+// The sides response key (validSide, the main picture's form), side_<o> buildPage's own flag, the view.picture part on o1 to o5 under brief VIEW-S, built only
+// with a valid signed side picture (no picture, no part: fe.41), and only in an option section under VIEW-S.
+const sideParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => /^view\./.test(String(p.role)));
+describe('task-525 C7 the From the side picture part', () => {
+  it('the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only', () => {
+    const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
+    expect(placed).toEqual(['o1', 'o2', 'o3', 'o4', 'o5'].map((o) => [o, 'VIEW-S', `side_${o}`, true]));
+    expect((table().flags as string[]).filter((x) => x.startsWith('side_'))).toEqual(['side_o1', 'side_o2', 'side_o3', 'side_o4', 'side_o5']);
+    expect((table().owed as Json[]).filter((o) => o.brief === 'VIEW-S')).toEqual([]);
+  });
+  it('the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option', () => {
+    const tree = buildPage(gallery(), reportCtx);
+    expect(['o1', 'o2', 'o3', 'o4', 'o5'].map((o) => sideParts(tree, o).map((p) => [p.role, p.brief, p.kind, p.content]))).toEqual([
+      [['view.picture', 'VIEW-S', 'content', 'lotview.side.label']], [['view.picture', 'VIEW-S', 'content', 'lotview.side.label']], [], [], [],
+    ]);
+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
+  });
+  it('with no sides key, a sent side flag true reads false and no side part is built; an invalid entry is dropped whole and the other option keeps its own', () => {
+    const r = clone(gallery()); delete r.sides; r.flags = { ...(r.flags ?? {}), side_o1: true };
+    expect(sideParts(buildPage(r, reportCtx), 'o1')).toEqual([]);
+    const bad = clone(gallery()); delete bad.sides.o1.src;
+    const t = buildPage(bad, reportCtx);
+    expect(sideParts(t, 'o1')).toEqual([]);
+    expect(sideParts(t, 'o2')).toHaveLength(1);
+    const extra = clone(gallery()); extra.sides.o2.labels = [];
+    expect(sideParts(buildPage(extra, reportCtx), 'o2')).toEqual([]);
+  });
+  it('a sides key that is not an option section id, or sides that is not an object, is a defect', () => {
+    expect(problemsOf(() => buildPage({ ...gallery(), sides: { lot: gallery().sides.o1 } }, reportCtx))).toContain('RR-PAGE sides lot: not an option section id');
+    expect(problemsOf(() => buildPage({ ...gallery(), sides: [] }, reportCtx))).toContain('RR-PAGE response: sides is not an object');
+  });
+  it('a From the side part outside an option section, or under another brief, is refused by assertPage', () => {
+    const tree = buildPage(gallery(), reportCtx);
+    const moved = clone(tree);
+    section(moved, 'o1').parts.find((p: Json) => p.role === 'view.picture').brief = 'B17';
+    expect(problemsOf(() => assertPage(moved, reportCtx))).toContain('RR-PAGE o1.view.picture: a From the side part is only in an option section, under brief VIEW-S');
+    const t2 = clone(table());
+    (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'lotview.side.label', side: true });
+    expect(problemsOf(() => assertPage(tree, { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a side part is only in an option section'))).toBe(true);
   });
 });

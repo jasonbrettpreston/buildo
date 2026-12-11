@@ -1086,3 +1086,30 @@ describe('task-525 C5 the 768 px rules on the web (MF-135)', () => {
     expect(/<article data-card=[^\n]*md:basis-\[260px\]/.test(src)).toBe(true);
   });
 });
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and (d), section 7 (16); RR-1018; B5:1106 the side picture box): the From the side picture on the web. It
+// draws inside the side face only with the server's view.picture part AND the option's signed side picture (no picture, no part: fe.41), in its two framings
+// as the main picture, contained, with no caption chip. The view is the gallery page golden with the sides its response carried.
+describe('task-525 C7 the From the side picture on the web (MF-135)', () => {
+  const golden = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.web.json'), 'utf8'));
+  const SIDES = golden.response_fixture.sides as Record<string, Record<string, unknown>>;
+  const view = (sides: Record<string, unknown> | null = SIDES): PageView => ({ ...(pageViewOf(golden.rendered_tree, { target: 'web' }, reportCtx) as PageView), ...(sides ? { sides } : {}) } as PageView);
+  const pics = (c: HTMLElement, o: string): HTMLElement[] => [...c.querySelectorAll(`#${o} [data-view="side"] [data-side-picture] figure[data-block="image"]`)] as HTMLElement[];
+  it('o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption', () => {
+    const { container } = render(<ReportPage view={view()} footer={FOOTER} />);
+    expect(pics(container, 'o1').map((f) => f.dataset.frame)).toEqual(['phone', 'desktop']);
+    expect(pics(container, 'o2').map((f) => f.dataset.frame)).toEqual(['phone']);
+    expect(pics(container, 'o1')[0]?.querySelector('img')?.getAttribute('alt')).toBe(SIDES.o1?.alt);
+    expect(container.querySelectorAll('[data-side-picture] figcaption').length).toBe(0);
+    const face = container.querySelector('#o1 [data-view="side"]') as HTMLElement;
+    expect(face.children[1]?.hasAttribute('data-side-picture')).toBe(true);
+    expect(container.querySelectorAll('[data-side-picture]').length).toBe(2);
+  });
+  it('no side picture without the sides key, and none without the view.picture part', () => {
+    expect(render(<ReportPage view={view(null)} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
+    cleanup();
+    const v = view();
+    const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => p.role !== 'view.picture') })) };
+    expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-picture]')).toBeNull();
+  });
+});

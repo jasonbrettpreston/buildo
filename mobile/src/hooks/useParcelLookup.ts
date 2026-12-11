@@ -364,11 +364,11 @@ export function useParcelEntitlement() {
 
 /** task-485 (MF-130; plan section 3 "Expiry"): the page without the pictures whose signed link has expired at nowMs (the host then draws the empty box until
  *  the silent refetch re-signs them). A page with no images, or none expired, is returned as is (the same object). No maths: a compare of two instants. */
-export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number): P | null | undefined {
-  const images = (page as { images?: Record<string, { expires_at?: string }> } | null | undefined)?.images;
+export function dropExpiredImages<P extends object>(page: P | null | undefined, nowMs: number, key: 'images' | 'sides' = 'images'): P | null | undefined {
+  const images = (page as Record<string, Record<string, { expires_at?: string }> | undefined> | null | undefined)?.[key];
   if (!page || !images) return page;
   const live = Object.entries(images).filter(([, i]) => i.expires_at === undefined || Date.parse(i.expires_at) > nowMs);
-  return live.length === Object.keys(images).length ? page : { ...page, images: Object.fromEntries(live) };
+  return live.length === Object.keys(images).length ? page : { ...page, [key]: Object.fromEntries(live) };
 }
 
 /** task-525 (MF-135; plan C4 (d); grounder Sonnet-C2-G525 item 1): the page without the gallery of any option one of whose concept links has expired at nowMs:
@@ -391,6 +391,7 @@ export function dropExpiredConcepts<P extends object>(page: P | null | undefined
 /** task-485 (MF-130): the lookup result with its page's expired pictures dropped (dropExpiredImages); the same object when none expired. Defined last so
  *  the line cites of the descriptors into this file (useParcelEntitlement) do not move. task-525: and its expired concepts (dropExpiredConcepts). */
 function liveDataOf(d: ConsumerParcelLookupResult | undefined, nowMs: number): ConsumerParcelLookupResult | undefined {
-  const page = dropExpiredConcepts(dropExpiredImages(d?.page, nowMs), nowMs);
+  // task-525 (MF-135; plan C7): and its expired From the side pictures (dropExpiredImages over the sides key, the same compare).
+  const page = dropExpiredImages(dropExpiredConcepts(dropExpiredImages(d?.page, nowMs), nowMs), nowMs, 'sides');
   return d === undefined || page === d.page ? d : { ...d, page };
 }

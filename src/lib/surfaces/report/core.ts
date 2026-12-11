@@ -423,7 +423,7 @@ export interface PageTree { page: string; sections: PageSection[] }
 // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]> }
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, ViewImage> }
 // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
 export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
@@ -440,7 +440,8 @@ const FILL_NOTE = 'size.panel.notes';
 // task-519 (MF-122; RR-0667 ASK 2): + projects, the neighbours project cards by option section id (validProjects), never values.
 // task-520 (MF-125, FE-68): + bylaws, the By-laws that apply rows by option section id (validBylaws), never values.
 // task-525 (MF-135; plan C2 (d)): + concepts, the signed concept gallery by option section id (validConcepts), never values.
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts'];
+// task-525 (MF-135; plan C7 (b)): + sides, the signed From the side picture by option section id (validSide), never values.
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides'];
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
 // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
@@ -553,6 +554,20 @@ export const validConcepts = (o: unknown): ConceptView[] | null => {
   const list = (o as unknown[]).flatMap((c) => (validConcept(c) ? [c] : []));
   return list.length ? list : null;
 };
+// task-525 (MF-135; plan C7 (b)): one option's From the side picture as the server signed it (pictures.ts, the main picture's ViewImage form): closed keys,
+// every leaf a non-empty string, the phone frame whole or absent and the desktop frame whole or absent, at least one of them. An invalid entry is DROPPED WHOLE
+// (no picture, no part: fe.41).
+const SIDE_KEYS = ['field', 'label', 'caption', 'expires_at', 'asset_id', 'alt', 'src', 'desktop'];
+const PHONE_KEYS = ['asset_id', 'alt', 'src'];
+export const validSide = (x: unknown): x is ViewImage => {
+  if (!closed(x, SIDE_KEYS) || !['field', 'label', 'caption', 'expires_at'].every((k) => leaf(x[k]))) return false;
+  const phone = PHONE_KEYS.filter((k) => x[k] !== undefined);
+  if (phone.length && (phone.length !== PHONE_KEYS.length || !PHONE_KEYS.every((k) => leaf(x[k])))) return false;
+  if (x.desktop !== undefined && !validPicture(x.desktop, PICTURE_KEYS)) return false;
+  return phone.length > 0 || x.desktop !== undefined;
+};
+/** The page flag of an option's From the side picture, derived by buildPage from the validated entry (the producer sends none). */
+export const sideFlagOf = (option: string): string => `side_${option}`;
 /** The page flag of an option's gallery, derived by buildPage from the validated entry (the producer sends none). */
 export const galleryFlagOf = (option: string): string => `gal_${option}`;
 /** The page texts of the built slide parts (B5 :1094, :1095, :1101); the slide parts fill {i} and {n} here, never on screen (FE-05). */
@@ -625,8 +640,17 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE concepts ${k}: not an option section id`);
     else { const v = validConcepts(o); if (v) concepts.set(k, v); }
   }
+  // task-525 (MF-135; plan C7 (b)): valid From the side pictures by option section id, in the concepts form; side_<o> is buildPage's own flag.
+  const rawSides: unknown = response?.sides;
+  const sides = new Map<string, ViewImage>();
+  if (rawSides !== undefined && (rawSides === null || typeof rawSides !== 'object' || Array.isArray(rawSides))) out.push('RR-PAGE response: sides is not an object');
+  else for (const [k, o] of Object.entries((rawSides ?? {}) as Json)) {
+    if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE sides ${k}: not an option section id`);
+    else if (validSide(o)) sides.set(k, o);
+  }
   const flags: Json = { ...sentFlags };
   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(galleryFlagOf(String(s.id)))) flags[galleryFlagOf(String(s.id))] = concepts.has(String(s.id));
+  for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(sideFlagOf(String(s.id)))) flags[sideFlagOf(String(s.id))] = sides.has(String(s.id));
   for (const [k, v] of Object.entries(flags)) {
     if (!declared.includes(k)) out.push(`RR-PAGE flag ${k}: not a flag of the page table`);
     if (typeof v !== 'boolean') out.push(`RR-PAGE flag ${k}: not a boolean`);
@@ -744,6 +768,14 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         for (const k of Object.values(GALLERY_TEXTS)) if (!leaf(texts[k])) out.push(`RR-CONTENT ${at}: no page text ${k}`);
         const cs = concepts.get(String(s.id));
         return cs ? (p.gallery === true ? galleryParts(cs, texts) : blueprintParts(cs, texts)) : [];
+      }
+      // task-525 (MF-135; plan C7 (b); grounder Sonnet-C7-G525 ruling B 1): the From the side picture part (content-bound, side: true, shown when side_<o>): it is
+      // kept only when response.sides holds a valid picture for its option, or none (fe.41); the clients draw the picture from the view's sides map.
+      if (p.side === true) {
+        if (s.kind !== 'option') out.push(`RR-PAGE ${at}: a side part is only in an option section`);
+        const t = texts[p.content];
+        if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${String(p.content)}: no page text`);
+        return sides.has(String(s.id)) ? { ...base, kind: 'content', content: p.content, text: String(t) } : [];
       }
       if (p.field !== undefined) {
         const f = oneField(fields, p.field, at, out);
@@ -909,8 +941,8 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
     // task-520 (MF-125): a bylaws part is only in an option section, in the task-519 form.
     if (p?.bylaws !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part is only in an option section`);
     if (p?.bylaws !== undefined && p.bylaws !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a bylaws part must have bylaws: true`);
-    // task-525 (MF-135): a gallery or blueprints part is only in an option section, and its marker is exactly true, in the task-519 form.
-    for (const m of ['gallery', 'blueprints']) {
+    // task-525 (MF-135): a gallery or blueprints part (C7: or a side part) is only in an option section, and its marker is exactly true, in the task-519 form.
+    for (const m of ['gallery', 'blueprints', 'side']) {
       if (p?.[m] !== undefined && ts?.kind !== 'option') out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a ${m} part is only in an option section`);
       if (p?.[m] !== undefined && p[m] !== true) out.push(`RR-PAGE ${String(ts?.id)}.${String(p.role)}: a ${m} part must have ${m}: true`);
     }
@@ -945,6 +977,8 @@ export const assertPage = (tree: Json, ctx: ReportCtx): void => {
       // task-525 (MF-135; plan C2 (d)): a gallery or See blueprint part is only a picture-box part of an option section, under its own element id (GAL, GAL.n,
       // BP.n), so none can reach a CoA box, a nearby-project card (B15.n) or any other section.
       if (/^(gal|bp)\./.test(String(p?.role)) && (s?.kind !== 'option' || !/^(GAL|BP)([.][0-9]+)?$/.test(String(p?.brief)))) out.push(`RR-PAGE ${at}: a gallery or See blueprint part is only in an option section's picture box, under brief GAL, GAL.n or BP.n`);
+      // task-525 (MF-135; plan C7; grounder Sonnet-C7-G525 ruling B 2): a From the side part (role view.*) is only in an option section, under brief VIEW-S exactly.
+      if (/^view\./.test(String(p?.role)) && (s?.kind !== 'option' || p?.brief !== 'VIEW-S')) out.push(`RR-PAGE ${at}: a From the side part is only in an option section, under brief VIEW-S`);
     }
   }
   if (out.length) throw new ReportRenderError(out);

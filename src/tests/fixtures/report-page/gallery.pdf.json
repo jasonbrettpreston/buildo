@@ -765,6 +765,32 @@
           "blueprints": []
         }
       ]
+    },
+    "sides": {
+      "o1": {
+        "field": "o1",
+        "label": "Option 1",
+        "caption": "Not from a survey. Illustrative.",
+        "expires_at": "2026-12-11T12:00:00.000Z",
+        "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f01",
+        "alt": "Two-storey pitched-roof house, from the side",
+        "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f01.webp?token=fixture",
+        "desktop": {
+          "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f02",
+          "alt": "Two-storey pitched-roof house, from the side",
+          "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f02.webp?token=fixture",
+          "expires_at": "2026-12-11T12:00:00.000Z"
+        }
+      },
+      "o2": {
+        "field": "o2",
+        "label": "Option 2",
+        "caption": "Not from a survey. Illustrative.",
+        "expires_at": "2026-12-11T12:00:00.000Z",
+        "asset_id": "5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03",
+        "alt": "Three-storey flat-roof house, from the side",
+        "src": "https://storage.example.invalid/object/sign/report-media/report_image/5c0a1e52-0b1d-4b8e-9a51-1f0a2b3c4f03.webp?token=fixture"
+      }
     }
   },
   "rendered_tree": {
@@ -1471,6 +1497,13 @@
           {
             "role": "side.label",
             "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "view.picture",
+            "brief": "VIEW-S",
             "kind": "content",
             "content": "lotview.side.label",
             "text": "From the side"
@@ -3508,6 +3541,13 @@
           {
             "role": "side.label",
             "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "view.picture",
+            "brief": "VIEW-S",
             "kind": "content",
             "content": "lotview.side.label",
             "text": "From the side"
@@ -7465,15 +7505,15 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "45be09697c9b30d9",
+    "response_fixture": "d5aa70d52dab97cf",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
       "scripts/surfaces/_schema/report-presentation.json": "148e539f25884c91",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
       "scripts/surfaces/_schema/report-v2.decl.json": "270eb131e3e40381",
-      "scripts/surfaces/_schema/report-page.json": "f28f4f49984d038c",
-      "scripts/surfaces/_schema/report-page.schema.json": "947afa580f06e165"
+      "scripts/surfaces/_schema/report-page.json": "56ea4437b04a12f5",
+      "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
     }
   }
 }

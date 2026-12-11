@@ -134,7 +134,9 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const shown = React.useMemo(() => {
     const v = view === null || view.images === undefined || broken.size === 0 ? view
       : { ...view, images: Object.fromEntries(Object.entries(view.images).filter(([o]) => !broken.has(o))) };
-    return v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
+    const w = v === null || v.concepts === undefined || brokenSlides.size === 0 ? v : { ...v, concepts: markFailed(v, brokenSlides) };
+    // task-525 (MF-135; plan C7): a From the side picture that failed here (picture_failed with the slide id VIEW-S) is left out; the main picture stays.
+    return w === null || w.sides === undefined || brokenSlides.size === 0 ? w : { ...w, sides: Object.fromEntries(Object.entries(w.sides).filter(([o]) => !brokenSlides.has(`${o}/VIEW-S`))) };
   }, [view, broken, brokenSlides]);
   // C4 ruling 2 (plan C4 (b): a failed last blueprint closes the sheet as closeDetail does): the blueprint state is cleared too, so the first Back is not held.
   React.useEffect(() => {
@@ -211,7 +213,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts) }, page: shown ?? undefined };
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id }]] : [])))) }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}

@@ -36,7 +36,7 @@ const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel
 const IMAGES = readJson('scripts/surfaces/_schema/report-images.json') as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
 const REPORT_PAGE = readJson('scripts/surfaces/_schema/report-page.json') as { sections: Array<{ id: string; kind: string }> };
 const BUILDING_TYPES = readJson('scripts/seeds/bylaw/building-types.json') as { rows: Array<{ id: string }> };
-type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string };
+type PictureKey = { key: string; option: string; house_type: string; form: string | null; words: string; view?: string; side_row?: string; tuner_row?: string; pick?: string | null };
 const PICTURE_KEYS = (IMAGES.picture_keys ?? []) as PictureKey[];
 const SCENARIO = 'o1/detached_house/pitched';
 const SEED = readJson('scripts/seeds/logic_variables.json') as Record<string, { default: number; max?: number }>;
@@ -181,13 +181,26 @@ describe('media contract — request_schema and delete_schema', () => {
       expect(optionIds, p.key).toContain(p.option);
       if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
       if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
-      expect(p.key, p.key).toBe([p.option, p.house_type, p.form].filter((x) => x !== null).join('/'));
+      // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): a From the side key is the main key's parts plus its view (o1/detached_house/pitched/side).
+      expect(p.key, p.key).toBe([p.option, p.house_type, p.form, p.view].filter((x) => x !== null && x !== undefined).join('/'));
       expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
     }
     expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
     expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
     // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
     expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
+  });
+
+  // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b); grounder Sonnet-C7-G525 ruling B): the From the side keys. Old-red: no key had a view before C7.
+  it('the From the side keys: one per main key of Options 1 to 5, view side, the main pick, a side_row of the tuner side and no tuner_row', () => {
+    const side = PICTURE_KEYS.filter((p) => p.view === 'side');
+    const mains = PICTURE_KEYS.filter((p) => p.view === undefined && ['o1', 'o2', 'o3', 'o4', 'o5'].includes(p.option));
+    expect(side.map((p) => p.key)).toEqual(mains.map((p) => `${p.key}/side`));
+    expect(side.map((p) => p.side_row)).toEqual(['1', '2', '3', '3', '4', '4', '5', '5b']);
+    expect(side.map((p) => p.pick)).toEqual(mains.map((p) => p.pick));
+    expect(side.filter((p) => p.tuner_row !== undefined)).toEqual([]);
+    expect(side.every((p, i) => p.words === `${mains[i]!.words} · From the side`)).toBe(true);
+    expect(PICTURE_KEYS.filter((p) => p.view !== undefined && p.view !== 'side')).toEqual([]);
   });
 
   it('task-485 rule sets: none named parses; a partial set is refused naming the missing keys; a band-less concept parses', () => {
@@ -320,7 +333,8 @@ const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
   keys.filter((k) => !help.includes(`${k.key} (${k.words})`)).map((k) => `picture place ${k.key} is not in the help`).concat(help === placeHelpOf(keys) ? [] : ['the help is not the one built from picture_keys']);
 describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
   it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
-    expect(PICTURE_KEYS.length).toBe(18);
+    // task-525 (MF-135 C7, dated 2026-12-11; grounder Sonnet-Admin-G525 ruling B 1): + the eight From the side keys, so the help lists them last; prior pin 18.
+    expect(PICTURE_KEYS.length).toBe(26);
     expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
   });
   it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {

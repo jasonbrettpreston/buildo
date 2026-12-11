@@ -22,11 +22,14 @@ export interface PictureFacts { corner: boolean | null; storeys: number | null; 
 export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
 export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
 interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
-interface PictureKey { key: string; option: string; form?: string; pick: string | null }
+interface PictureKey { key: string; option: string; form?: string | null; pick: string | null; view?: string; side_row?: string }
 
 /** The declared storey sets (report-images.json storey_sets), lowest to highest. */
 export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-const KEYS = cfg.picture_keys as PictureKey[];
+// task-525 (MF-135; plan C7 (b)): a key with view side is a From the side picture place; it is never a main key (mainKeyOf reads only keys with no view).
+const KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === undefined);
+const SIDE_VIEW = 'side';
+const SIDE_KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === SIDE_VIEW);
 
 /** The nearest declared set: below the lowest -> the lowest, above the highest -> the highest, otherwise unchanged; null stays null. */
 export function clampStoreys(n: number | null): number | null {
@@ -65,12 +68,20 @@ export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueO
  * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
  * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
  */
-export function mainKeyOf(option: string, facts: PictureFacts): string | null {
-  const own = KEYS.filter((k) => k.option === option);
+const keyIn = (keys: PictureKey[], option: string, facts: PictureFacts): string | null => {
+  const own = keys.filter((k) => k.option === option);
   const fixed = own.find((k) => k.pick === 'fixed');
   if (fixed) return fixed.key;
   if (own.some((k) => k.pick === 'roof')) return own.find((k) => k.pick === 'roof' && facts.roof !== null && k.form === facts.roof)?.key ?? null;
   return null;
+};
+export function mainKeyOf(option: string, facts: PictureFacts): string | null {
+  return keyIn(KEYS, option, facts);
+}
+/** task-525 (MF-135; plan C7 (b)): the From the side picture place an option reads, by the same picks over the keys with view side only (o3 and o4 none
+ *  until task-132 binds the roof, o5 none until task-135 binds the suite storeys). */
+export function sideKeyOf(option: string, facts: PictureFacts): string | null {
+  return keyIn(SIDE_KEYS, option, facts);
 }
 
 /** The one read: the main and concept rows of the report pictures under the keys the options name, in key, role and position order
@@ -105,8 +116,9 @@ class PicturesDeadline extends Error { constructor() { super('report pictures de
 
 interface Chosen { option: string; phone: { asset_id: string; alt: string } | null; desktop: { asset_id: string; alt: string } | null }
 
-/** What one read gives: the main pictures and the concept galleries, by option section id. */
-export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]> }
+/** What one read gives: the main pictures, the concept galleries and (task-525 C7) the From the side pictures, by option section id. */
+export interface PictureSet { images: Record<string, ViewImage>; concepts: Record<string, ConceptView[]>; sides: Record<string, ViewImage> }
+const NO_PICTURES = (): PictureSet => ({ images: {}, concepts: {}, sides: {} });
 interface ChosenConcepts { byOption: Map<string, ImageRef[]>; blueprints: BlueprintRow[] }
 const NO_CONCEPTS = (): ChosenConcepts => ({ byOption: new Map(), blueprints: [] });
 
@@ -146,10 +158,8 @@ async function chooseConcepts(db: Queryable, rows: MediaRow[], facts: Record<str
   }
 }
 
-async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<PictureSet> {
-  const keys = [...new Set(Object.values(keyOf))];
-  const rows = (await db.query(PICTURES_SQL, [keys, PICTURE_ROLES])).rows as MediaRow[];
-  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
+/** The main (or, task-525 C7, the From the side) picture of each option named in keyOf, phone and desktop chosen separately by the one storeys selector. */
+const chooseFrames = (rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Chosen[] => {
   const chosen: Chosen[] = [];
   for (const [option, key] of Object.entries(keyOf)) {
     const f = facts[option] as PictureFacts;
@@ -161,20 +171,42 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
       if (phone || desktop) chosen.push({ option, phone, desktop });
     } catch (err) {
       if (!(err instanceof ImageSelectError)) throw err;
-      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, sets: sets.length });
+      logError(TAG, new Error(`report_pictures_select ${option}: ${err.message}`), { stage: 'report_pictures_select', option, key, sets: sets.length });
     }
   }
-  const mainPaths = chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
+  return chosen;
+};
+const framePaths = (chosen: Chosen[], pathOf: Map<string, string>): string[] =>
+  chosen.flatMap((c) => [c.phone, c.desktop]).filter((x): x is { asset_id: string; alt: string } => x !== null).map((x) => pathOf.get(x.asset_id) as string);
+
+async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts, keyOf: Record<string, string>, sideOf: Record<string, string>, ttl: number, timeoutMs: number): Promise<PictureSet> {
+  // task-525 (MF-135; plan C7 (b)): the side keys are read in the same statement, after the main keys
+  const keys = [...new Set([...Object.values(keyOf), ...Object.values(sideOf)])];
+  const rows = (await db.query(PICTURES_SQL, [keys, PICTURE_ROLES])).rows as MediaRow[];
+  const pathOf = new Map(rows.map((r) => [r.asset_id, r.path]));
+  const chosen = chooseFrames(rows, facts, keyOf);
+  const chosenSides = chooseFrames(rows, facts, sideOf);
+  const mainPaths = framePaths(chosen, pathOf);
+  const sidePaths = framePaths(chosenSides, pathOf);
   // concepts do not depend on a main picture: an option whose main box is empty still gets its concepts
   const picked = await chooseConcepts(db, rows, facts, keyOf);
   const bpOf = new Map<string, BlueprintRow[]>();
   for (const b of picked.blueprints) bpOf.set(b.concept_asset_id, [...(bpOf.get(b.concept_asset_id) ?? []), b]);
   const conceptPaths = [...picked.byOption.values()].flat().flatMap((c) => [pathOf.get(c.asset_id) as string, ...(bpOf.get(c.asset_id) ?? []).map((b) => b.path)]);
-  const paths = [...mainPaths, ...conceptPaths];
-  if (paths.length === 0) return { images: {}, concepts: {} };
+  const paths = [...mainPaths, ...sidePaths, ...conceptPaths];
+  if (paths.length === 0) return NO_PICTURES();
   const links = await signer(paths, ttl, timeoutMs);
   const linkOf = new Map(paths.map((p, i) => [p, links[i] ?? null]));
   const expires_at = new Date(opts.now() + ttl * 1000).toISOString();
+  const main = framesOf(chosen, pathOf, linkOf, opts, expires_at);
+  const sides = framesOf(chosenSides, pathOf, linkOf, opts, expires_at);
+  const unsigned = main.unsigned + sides.unsigned;
+  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: mainPaths.length + sidePaths.length - unsigned });
+  return { images: main.out, concepts: conceptsOf(picked, bpOf, pathOf, linkOf, expires_at), sides: sides.out };
+}
+
+/** Each chosen option's picture with its signed links: each frame on its own, the option left out only when neither frame signed. */
+const framesOf = (chosen: Chosen[], pathOf: Map<string, string>, linkOf: Map<string, string | null>, opts: PictureOpts, expires_at: string): { out: Record<string, ViewImage>; unsigned: number } => {
   const out: Record<string, ViewImage> = {};
   let unsigned = 0;
   for (const c of chosen) {
@@ -189,7 +221,9 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
     if (c.desktop && deskSrc !== null) image.desktop = { asset_id: c.desktop.asset_id, alt: c.desktop.alt, src: deskSrc, expires_at };
     out[c.option] = image;
   }
-  if (unsigned > 0) logWarn(TAG, 'pictures left out: not signed', { stage: 'report_pictures_sign', unsigned, signed: mainPaths.length - unsigned });
+  return { out, unsigned };
+};
+const conceptsOf = (picked: ChosenConcepts, bpOf: Map<string, BlueprintRow[]>, pathOf: Map<string, string>, linkOf: Map<string, string | null>, expires_at: string): Record<string, ConceptView[]> => {
   const concepts: Record<string, ConceptView[]> = {};
   for (const [option, list] of picked.byOption) {
     const leftConcepts: string[] = [];
@@ -209,8 +243,8 @@ async function readAndSign(db: Queryable, facts: Record<string, PictureFacts>, s
     if (leftConcepts.length > 0 || leftBlueprints.length > 0) logWarn(TAG, 'concepts left out: not signed', { stage: 'report_concepts_sign', option, concepts: leftConcepts, blueprints: leftBlueprints });
     if (views.length > 0) concepts[option] = views;
   }
-  return { images: out, concepts };
-}
+  return concepts;
+};
 
 /**
  * The main pictures of a lot's options: Record<option id, ViewImage>, the desktop framing riding on the phone one, or alone when only a desktop picture
@@ -223,7 +257,8 @@ export async function readOptionPictures(db: Queryable, facts: Record<string, Pi
 
 /**
  * task-525 (MF-135; plan C2 (a)): the main pictures and the concept galleries of a lot's options from the one read, signed in the one batch under the
- * one deadline. The deadline gives no pictures and no concepts; any other failure of the main read gives none either. Never throws.
+ * one deadline. The deadline gives no pictures and no concepts; any other failure of the main read gives none either. Never throws. task-525 C7 (plan C7 (b)):
+ * + sides, each option's From the side picture under its side key (sideKeyOf), read, chosen and signed with the main pictures.
  */
 export async function readOptionPictureSet(db: Queryable, facts: Record<string, PictureFacts>, signer: Signer, opts: PictureOpts): Promise<PictureSet> {
   const keyOf: Record<string, string> = {};
@@ -231,17 +266,22 @@ export async function readOptionPictureSet(db: Queryable, facts: Record<string, 
     const key = mainKeyOf(option, f);
     if (key !== null) keyOf[option] = key;
   }
-  if (Object.keys(keyOf).length === 0) return { images: {}, concepts: {} };
+  const sideOf: Record<string, string> = {};
+  for (const [option, f] of Object.entries(facts)) {
+    const key = sideKeyOf(option, f);
+    if (key !== null) sideOf[option] = key;
+  }
+  if (Object.keys(keyOf).length === 0 && Object.keys(sideOf).length === 0) return NO_PICTURES();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const limits = await readMediaLimits(db as never);
     const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new PicturesDeadline()), limits.storage_timeout_ms); });
-    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
+    return await Promise.race([readAndSign(db, facts, signer, opts, keyOf, sideOf, limits.signed_url_ttl_seconds, limits.storage_timeout_ms), deadline]);
   } catch (err) {
     const stage = err instanceof PicturesDeadline ? 'report_pictures_deadline' : 'report_pictures_read';
     // the error is logged by its name only: a storage error message may carry a link
     logError(TAG, new Error(`${stage}: ${err instanceof Error ? err.name : 'unknown'}`), { stage, options: Object.keys(keyOf).length });
-    return { images: {}, concepts: {} };
+    return NO_PICTURES();
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

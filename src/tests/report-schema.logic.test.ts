@@ -310,9 +310,11 @@ describe('E-GAP the Report gaps by section table', () => {
     // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 By-laws that apply owed entries are closed; prior pin: 114 gaps, 90 with a task over 142 rows.
     // task-525 (MF-135 C2, dated 2026-12-11; plan section 8): the 11 GAL and BP owed entries of o1 to o5 and o8 are closed (the gallery parts) and the five VIEW-S
     // rows move from NO TASK to task-525; prior pin: 112 gaps, 88 with a task, 24 NO TASK over 140 rows.
-    expect(text).toContain('101 gaps, 82 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 129 rows.');
+    // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): the five VIEW-S owed entries of o1 to o5 are closed (the From the side picture parts), so the
+    // sentence moves by 5 more; prior pin: 101 gaps, 82 with a task, 19 NO TASK over 129 rows.
+    expect(text).toContain('96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(129); // task-525 C2: prior pin 140
+    expect(rows).toHaveLength(124); // task-525 C7: prior pin 129
     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
@@ -324,9 +326,9 @@ describe('E-GAP the Report gaps by section table', () => {
     expect(rows.map(taskCell).filter((c) => c === '')).toEqual([]);
     expect(rows.map(taskCell).filter((c) => /\btask-(187|216|502|78|137|289|188)\b/.test(c) || c.includes('data: task-214'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-522'))).toEqual([]);
-    // task-525 (MF-135 C2): no Concept gallery or See blueprint row is left; the only task-525 rows are the five Side picture rows (C7 closes them).
+    // task-525 (MF-135 C2): no Concept gallery or See blueprint row is left. C7 (dated 2026-12-11): no row reads task-525 (AC 7); prior pin: 5 (the Side picture rows).
     expect(rows.filter((r) => r.includes('| Concept gallery |') || r.includes('| See blueprint |'))).toEqual([]);
-    expect(rows.filter((r) => r.includes('task-525')).length).toBe(5);
+    expect(rows.filter((r) => r.includes('task-525')).length).toBe(0);
   });
   it('an untagged waiting part makes render throw a named error', () => {
     const inp = fresh();

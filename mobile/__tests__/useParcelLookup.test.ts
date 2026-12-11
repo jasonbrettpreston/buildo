@@ -420,3 +420,22 @@ describe('task-525 dropExpiredConcepts (the route hook drops an expired concept)
     expect(dropExpiredConcepts(null, now)).toBeNull();
   });
 });
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): the From the side pictures ride the lookup like the main pictures: the page key parses them leniently
+// (phone frame only; a bad entry is dropped, the lookup kept), and an expired one is dropped by the same compare (dropExpiredImages over the sides key).
+describe('task-525 C7 the From the side pictures at the boundary and on expiry', () => {
+  const now = Date.parse('2026-12-11T12:00:00.000Z');
+  const pic = (id: string, expires_at: string) => ({ asset_id: id, alt: id, caption: 'c', src: `https://s.test/${id}.webp`, expires_at });
+  it('an expired side picture is dropped and the others kept; nothing expired returns the same object', () => {
+    const page = { target: 't', layout: { details: 'collapsed' }, sections: [], sides: { o1: pic('a', '2026-12-11T11:59:59.000Z'), o2: pic('b', '2026-12-11T12:10:00.000Z') } };
+    expect(Object.keys((dropExpiredImages(page, now, 'sides') as typeof page).sides)).toEqual(['o2']);
+    const fine = { ...page, sides: { o2: page.sides.o2 } };
+    expect(dropExpiredImages(fine, now, 'sides')).toBe(fine);
+  });
+  it('the page key keeps a phone side picture and drops a desktop-only entry', () => {
+    const view = { target: 'mobile', layout: { details: 'collapsed' }, sections: [], sides: { o1: pic('a', '2026-12-11T12:10:00.000Z'), o2: { caption: 'c', desktop: {} } } };
+    const r = ConsumerParcelLookupResultSchema.safeParse({ ...ConsumerParcelLookupResultSchema.parse(hitResponse), page: view });
+    expect(r.success).toBe(true);
+    expect(Object.keys(((r as { data: { page: { sides?: Record<string, unknown> } } }).data.page.sides) ?? {})).toEqual(['o1']);
+  });
+});

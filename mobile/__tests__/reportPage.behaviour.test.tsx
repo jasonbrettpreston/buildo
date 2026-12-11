@@ -1032,3 +1032,33 @@ describe('task-525 the concept gallery on the phone (MF-135)', () => {
     expect(a.select_slide.mock.calls).toEqual([['o1', 'GAL.2', true]]);
   });
 });
+
+// task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and (d), section 7 (16); RR-1018): the From the side picture on the phone. The side face draws the
+// option's side picture (the phone frame, a contained Image with the memory-disk cache and its asset id as cacheKey) only with the server's view.picture part
+// AND the side picture the host hands it; a failed load leaves the side picture out and never the main picture.
+describe('task-525 C7 the From the side picture on the phone (MF-135)', () => {
+  const g = rj('src/tests/fixtures/report-page/props/page_gallery.mobile.json');
+  const SIDES = (g.response_fixture as Json).sides as Record<string, Json>;
+  const v = (sides: Record<string, Json> | null = SIDES): PageView => ({ ...(g.view as PageView), ...(sides ? { sides } : {}) } as PageView);
+  const host = (view: PageView) => render(<ReportPageHost view={view} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+  it('o1 and o2 draw their side picture inside the side face, sourced with the asset id as the cache key; no sides key draws none', () => {
+    host(v());
+    const img = screen.getByTestId('report-o1-side-image');
+    expect([[img.props.source].flat()[0], img.props.cachePolicy]).toEqual([{ uri: SIDES.o1!.src, cacheKey: SIDES.o1!.asset_id }, 'memory-disk']);
+    expect(img.props.accessibilityLabel).toBe(SIDES.o1!.alt);
+    expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1-side')).getByTestId('report-o1-side-image')).toBeTruthy();
+  });
+  it('no sides key draws no side picture, and the side face is drawn as before', () => {
+    host(v(null));
+    expect([screen.queryByTestId('report-o1-side-image'), screen.queryByTestId('report-o2-side-image')]).toEqual([null, null]);
+    expect(screen.getByTestId('report-o1-side')).toBeTruthy();
+  });
+  it('a failed side picture is left out and the main picture stays', () => {
+    host({ ...v(), images: { o1: { asset_id: 'main-1', alt: 'Option 1 main', caption: 'c', src: 'https://store.test/o1.png' } } });
+    act(() => { fireEvent(screen.getByTestId('report-o1-side-image'), 'error', { nativeEvent: { error: 'load failed' } }); });
+    expect(screen.queryByTestId('report-o1-side-image')).toBeNull();
+    expect(screen.getByTestId('report-o1-image')).toBeTruthy();
+    expect(screen.getByTestId('report-o2-side-image')).toBeTruthy();
+  });
+});

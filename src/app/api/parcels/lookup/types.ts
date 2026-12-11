@@ -204,6 +204,8 @@ export const ReportPageViewSchema = z
     sections: z.array(PageSectionSchema),
     images: z.record(z.string(), PageImageSchema).optional(),
     concepts: z.record(z.string(), z.array(PageConceptSchema)).optional(),
+    // task-525 (MF-135; plan C7 (b)): one option's From the side picture, keyed by option id under sides, in the images form (PageImageSchema).
+    sides: z.record(z.string(), PageImageSchema).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

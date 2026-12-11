@@ -48,7 +48,7 @@ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), lo
 // readOptionPictureSet (prior: readOptionPictures, which stays a thin wrapper returning .images).
 vi.mock('@/lib/report-projection/pictures', async (orig) => {
   const a = await orig<typeof import('@/lib/report-projection/pictures')>();
-  return { ...a, readOptionPictureSet: vi.fn(async () => ({ images: {}, concepts: {} })) };
+  return { ...a, readOptionPictureSet: vi.fn(async () => ({ images: {}, concepts: {}, sides: {} })) }; // task-525 C7: + sides
 });
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
@@ -232,7 +232,7 @@ describe('task-485 the main pictures ride the page', () => {
   const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
   it('with picture facts: one read with those facts, and page.images carries the phone and desktop pictures', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
-    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: { o1: IMG } as never, concepts: {} });
+    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: { o1: IMG }, concepts: {}, sides: {} } as never); // task-525 C7: + sides
     const r = await call();
     expect(r.status).toBe(200);
     expect((r.body.data?.page as Json).images).toEqual({ o1: IMG });
@@ -280,7 +280,7 @@ describe('task-525 the concepts ride the page', () => {
     const response = JSON.parse(JSON.stringify(GOLDEN.response_fixture)) as Json;
     const before = JSON.stringify(response);
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(response), picture_facts: FACTS });
-    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: {}, concepts: CONCEPTS as never });
+    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: {}, concepts: CONCEPTS, sides: {} } as never); // task-525 C7: + sides
     const page = (await call()).body.data?.page as Json;
     expect(page.concepts).toEqual(CONCEPTS);
     expect(page.sections).toEqual(pageViewOf(buildPage({ ...response, concepts: CONCEPTS }, reportCtx), { target: 'mobile' }, reportCtx).sections);
@@ -288,11 +288,27 @@ describe('task-525 the concepts ride the page', () => {
     expect(JSON.stringify(response)).toBe(before);
     expect(Object.keys(response)).not.toContain('concepts');
   });
+  // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): the From the side pictures ride the page the same way: page.sides is the signed record, the page is
+  // built from the copy holding them (the view.picture parts), and the lot response is not mutated.
+  it('with sides: page.sides is the signed record, the page is built with them (view.picture parts), and the lot response is not mutated', async () => {
+    const SIDES = JSON.parse(read('src/tests/fixtures/report-page/gallery.mobile.json')).response_fixture.sides as Json;
+    const response = JSON.parse(JSON.stringify(GOLDEN.response_fixture)) as Json;
+    const before = JSON.stringify(response);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(response), picture_facts: FACTS });
+    vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: {}, concepts: {}, sides: SIDES } as never);
+    const page = (await call()).body.data?.page as Json;
+    expect(page.sides).toEqual(SIDES);
+    expect(Object.keys(page)).not.toContain('concepts');
+    expect(page.sections).toEqual(pageViewOf(buildPage({ ...response, sides: SIDES }, reportCtx), { target: 'mobile' }, reportCtx).sections);
+    expect((page.sections as Json[]).flatMap((x) => x.parts as Json[]).filter((p) => p.role === 'view.picture')).toHaveLength(2);
+    expect(JSON.stringify(response)).toBe(before);
+  });
   it('with no concepts the page is the golden view, byte for byte, and has no concepts key', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     const page = (await call()).body.data?.page as Json;
     expect(page).toEqual(GOLDEN.view);
     expect(Object.keys(page)).not.toContain('concepts');
+    expect(Object.keys(page)).not.toContain('sides'); // task-525 C7
   });
   it('the fast read, a lookup with no page and the web live switch off (no page, no picture facts) read none and send no concepts', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });

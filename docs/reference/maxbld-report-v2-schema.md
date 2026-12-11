@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-101 gaps, 82 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 129 rows.
+96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -63,7 +63,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
 | o1 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
 | o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o1 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | task-525 |
 | o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
@@ -84,7 +83,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
 | o2 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
 | o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o2 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | task-525 |
 | o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
@@ -111,7 +109,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | task-262, task-276 (RR-1007 item 3) |
 | o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
 | o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) | task-132 |
-| o3 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | task-525 |
 | o3 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed | task-132 |
 | o3 | Storeys reads the by-law limit | Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part) | task-132 |
 | o3 | Size sheet fitted rows | Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex | task-132 |
@@ -125,7 +122,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o4 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
 | o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o4 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | task-525 |
 | o4 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the fitted rows are not placed for the house with a suite | task-132 |
 | o4 | By-law specifications | By-law specifications: the heading over the tiles; not in the Option 4 section | task-132 |
 | o4 | See details and its count | See details and its count: the size tile button and the detail count; not in the Option 4 section | task-132 |
@@ -142,7 +138,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o5 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
 | o5 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o5 | Side picture | Side picture: the From the side image per option; RR-1005 rules it a saved image made with the picture tuner; no views card exists yet | task-525 |
 | o5 | House Max Build Size | House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4) | task-135 (data: task-134, RR-1000 item 4) |
 | o5 | Garden suite Max Build Size | Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-135 places it from the task-134 split outputs (RR-1000 item 4) | task-135 (data: task-134, RR-1000 item 4) |
 | o5 | Garden suite Cost to Build | Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored | task-135, task-277 |

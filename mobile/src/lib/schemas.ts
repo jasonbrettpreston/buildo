@@ -438,6 +438,7 @@ export const ReportPageViewSchema = z.object({
   ),
   images: ReportImagesSchema.optional(), // task-485 (MF-130)
   concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
+  sides: ReportImagesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only)
 });
 
 // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts

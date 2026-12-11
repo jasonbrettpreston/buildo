@@ -268,12 +268,21 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
 
 // task-497 (MF-113; RR-0652 (f) the fitted house; RR-0703 item 4 reuse): a face of the option (From above, From the side) is its label and label/value rows in
 // the existing row form inside the lot view's frame classes; a div, not a figure (the MF-38 empty-image lock). Mobile-first: no width of its own (F20).
-const Face = ({ s, view }: { s: PageSection; view: 'above' | 'side' }): ReactElement | null => {
+// task-525 (MF-135; plan C7 (b) and (d); RR-1018; B5:1106 the picture box aspect-ratio 400/206): the From the side face also draws the option's saved side
+// picture, in its two framings as the main picture (Frames' leaf PictureImg: a failed load removes it, fe.54), only when the server built the view.picture
+// part AND sent the option's side picture (no picture, no part: fe.41). No caption chip (B5:1106 draws none); the face's own label names it.
+const Face = ({ s, view, side, now }: { s: PageSection; view: 'above' | 'side'; side?: ViewImage | undefined; now?: number }): ReactElement | null => {
   const label = one(s, `${view}.label`);
-  if (!label) return null;
+  const pic = view === 'side' && side !== undefined && now !== undefined && one(s, 'view.picture') !== undefined ? framesOf(side, now) : [];
+  if (!label && pic.length === 0) return null;
   return (
     <div data-view={view} className="m-0 mx-[2px] grid gap-2 rounded-[14px] border border-report-tile-border bg-report-tile p-3">
       <T p={label} as="div" className="text-[13px]/[18px] font-semibold text-report-muted" />
+      {pic.length ? (
+        <div data-side-picture className={`relative aspect-[400/206] overflow-hidden rounded-[10px] ${STAGE}`}>
+          {pic.map((f) => <PictureImg key={f.frame} frame={f.frame} field={side?.field ?? ''} src={f.src} alt={f.alt} figure={`absolute inset-0 m-0 ${SHOWN[f.frame]}`} img={TILE_IMG} captionClass={CAPTION_CHIP} />)}
+        </div>
+      ) : null}
       <Rows s={s} label={`${view}.row.label`} value={`${view}.row.value`} />
     </div>
   );
@@ -429,7 +438,7 @@ const Blueprints = ({ s, cs, title }: { s: PageSection; cs: ConceptView[]; title
     ))}
   </>
 );
-const Option = ({ s, open, image, now, sheet, heart, concepts }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined }): ReactElement => {
+const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: PageSection; open: boolean; image: ViewImage | undefined; now: number; sheet: boolean; heart?: ReportHeart | undefined; concepts?: ConceptView[] | undefined; side?: ViewImage | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   const num = one(s, 'number');
@@ -454,7 +463,7 @@ const Option = ({ s, open, image, now, sheet, heart, concepts }: { s: PageSectio
         </div>
         <LotView s={s} />
         <Face s={s} view="above" />
-        <Face s={s} view="side" />
+        <Face s={s} view="side" side={side} now={now} />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px] md:gap-x-3 md:gap-y-0">
           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
@@ -619,7 +628,7 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts'] }): ReactElement | null => {
+const Section = ({ s, open, images, now, sheet, footer, heart, concepts, sides }: { s: PageSection; open: boolean; images: PageView['images']; now: number; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined; concepts?: PageView['concepts']; sides?: PageView['sides'] }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
       // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
@@ -643,7 +652,7 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts }: { s: 
       );
     case 'option':
       // task-485 (MF-130): the images record is keyed by option id (the server resolves each option to its picture place before it signs).
-      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} />;
+      return <Option s={s} open={open} image={images?.[s.id]} now={now} sheet={sheet} heart={heart} concepts={concepts?.[s.id]} side={sides?.[s.id]} />;
     case 'lot_size':
       return (
         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card md:p-8">
@@ -765,7 +774,7 @@ export function ReportPage({ view, footer, heart }: { view: PageView; footer: Fo
   const wide = rail ? ' min-[68.75rem]:max-w-[1120px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_320px] min-[68.75rem]:gap-x-16' : '';
   const now = Date.now(); // task-485: the one clock read, for the expiry compare of the picture links
   const cover = view.sections.filter((s) => COVER_KINDS.has(s.kind)); // task-525 C5 part 3: drawn together at the first cover section's place
-  const section = (s: PageSection): ReactElement => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} />;
+  const section = (s: PageSection): ReactElement => <Section key={s.id} s={s} open={open} images={view.images} now={now} sheet={sheet} footer={footer} heart={heart} concepts={view.concepts} sides={view.sides} />;
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className={`mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink md:max-w-[688px]${wide}`}>

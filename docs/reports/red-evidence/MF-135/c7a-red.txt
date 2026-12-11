@@ -1,0 +1,140 @@
+task-525 C6 red for the C7 picture commit (plan section 8 C6; the C1 method's six conditions). Written 2026-12-11T08:56:02Z.
+
+== web (tools/c7a-red.mjs) ==
+HEAD: 6ae9bf0a4b5d9b012ee77a51b6b531b3a44addc6 (C5 part 3 is committed; the C7 picture work is in the working tree, uncommitted)
+68 changed files copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-real.tar (sha256 f6f25c2afabeb9d13af5e4e7eaf9cdd9efa33691417355d16b6fecab1cf0db3e)
+Held at their HEAD text during the attempt (22): docs/reference/maxbld-report-v2-schema.md, docs/reports/generated/127-surface-registry.md, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/useParcelLookup.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/lib/schemas.ts, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/report-page-capture.ts, src/app/api/parcels/lookup/types.ts, src/components/report/ReportPage.tsx, src/lib/parcels/lookup-flow.ts, src/lib/report-projection/pictures.ts, src/lib/surfaces/report/core.ts; no stub was used (the tests import no new export).
+npm run typecheck on the held tree: exit 0
+Staged (git diff --cached --stat):
+ ...print-on-the-report-page-split-from-task-485.md |   4 +-
+ src/tests/fix-tune.logic.test.ts                   |   5 +-
+ src/tests/fixtures/report-page/entered.admin.json  |   4 +-
+ src/tests/fixtures/report-page/entered.mobile.json |   4 +-
+ src/tests/fixtures/report-page/entered.pdf.json    |   4 +-
+ src/tests/fixtures/report-page/entered.web.json    |   4 +-
+ .../fixtures/report-page/entered_used.admin.json   |   4 +-
+ .../fixtures/report-page/entered_used.mobile.json  |   4 +-
+ .../fixtures/report-page/entered_used.pdf.json     |   4 +-
+ .../fixtures/report-page/entered_used.web.json     |   4 +-
+ .../fixtures/report-page/entry_off.admin.json      |   4 +-
+ .../fixtures/report-page/entry_off.mobile.json     |   4 +-
+ src/tests/fixtures/report-page/entry_off.pdf.json  |   4 +-
+ src/tests/fixtures/report-page/entry_off.web.json  |   4 +-
+ src/tests/fixtures/report-page/gallery.admin.json  |  46 ++-
+ src/tests/fixtures/report-page/gallery.mobile.json |  46 ++-
+ src/tests/fixtures/report-page/gallery.pdf.json    |  46 ++-
+ src/tests/fixtures/report-page/gallery.web.json    |  46 ++-
+ .../fixtures/report-page/lot_view_drawn.admin.json |   4 +-
+ .../report-page/lot_view_drawn.mobile.json         |   4 +-
+ .../fixtures/report-page/lot_view_drawn.pdf.json   |   4 +-
+ .../fixtures/report-page/lot_view_drawn.web.json   |   4 +-
+ .../fixtures/report-page/lot_view_edges.admin.json |   4 +-
+ .../report-page/lot_view_edges.mobile.json         |   4 +-
+ .../fixtures/report-page/lot_view_edges.pdf.json   |   4 +-
+ .../fixtures/report-page/lot_view_edges.web.json   |   4 +-
+ .../fixtures/report-page/lot_view_shape.admin.json |   4 +-
+ .../report-page/lot_view_shape.mobile.json         |   4 +-
+ .../fixtures/report-page/lot_view_shape.pdf.json   |   4 +-
+ .../fixtures/report-page/lot_view_shape.web.json   |   4 +-
+ .../report-page/lot_view_unevaluated.admin.json    |   4 +-
+ .../report-page/lot_view_unevaluated.mobile.json   |   4 +-
+ .../report-page/lot_view_unevaluated.pdf.json      |   4 +-
+ .../report-page/lot_view_unevaluated.web.json      |   4 +-
+ .../report-page/props/page_gallery.mobile.json     | 444 +++++++++++----------
+ src/tests/fixtures/report-page/v21.admin.json      |   4 +-
+ src/tests/fixtures/report-page/v21.mobile.json     |   4 +-
+ src/tests/fixtures/report-page/v21.pdf.json        |   4 +-
+ src/tests/fixtures/report-page/v21.web.json        |   4 +-
+ src/tests/media-contract.logic.test.ts             |  17 +-
+ src/tests/parcels-lookup-page.logic.test.ts        |  22 +-
+ src/tests/report-pictures.logic.test.ts            |  48 ++-
+ src/tests/report-schema.logic.test.ts              |  10 +-
+ src/tests/surfaces/report-gallery.logic.test.ts    |  48 ++-
+ src/tests/surfaces/report-page.logic.test.ts       |  23 +-
+ src/tests/surfaces/report-page.ui.test.tsx         |  27 ++
+ 46 files changed, 658 insertions(+), 302 deletions(-)
+
+Attempt started 2026-12-11T08:54:58.246Z; refused, hook exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-red.out
+Real files restored with tar -xf; a second tar of the same list is byte-identical (cmp).
+Result: Test Files 8 failed (8); Tests 46 failed | 409 passed (455). No TS or import error (typecheck exit 0 on the held tree). The failures are assertions on the HEAD code, and, in the existing gallery cases, the HEAD buildPage refusing the gallery fixture's new sides key (RR-PAGE response: unexpected key sides) - the red of the new response key. Failing cases:
+   × media contract — request_schema and delete_schema > the From the side keys: one per main key of Options 1 to 5, view side, the main pick, a side_row of the tuner side and no tuner_row
+   × readOptionPictures: the read, the links and the failures > one SQL over kind report_image and the roles main and concept, the keys the options name, ordered by key, role and position
+   × task-525 readOptionPictureSet: the concept gallery > an expired deadline gives no pictures and no concepts, one log line, and does not throw
+   × task-525 C7 readOptionPictureSet: the From the side pictures > a side key is never a main key: every option and roof reads its main key without /side
+   × task-525 C7 readOptionPictureSet: the From the side pictures > the side picture is chosen at the best-fit storeys, the nearest set: 5 storeys takes the 4-storey side set; the main picture is untouched
+   × task-525 C7 readOptionPictureSet: the From the side pictures > main and side paths are signed in one batch; the side rows never reach the main choice
+   × task-525 C7 readOptionPictureSet: the From the side pictures > no side row gives no side entry; o3 with no roof fact and o5 read no side key
+   × task-525 the concepts ride the page > with sides: page.sides is the signed record, the page is built with them (view.picture parts), and the lot response is not mutated
+   × FE-69 the concepts response key > concepts is a page response key: the gallery response builds with no defect; an unknown key is still refused
+   × FE-69 the gal_<o> flag is buildPage's own > with no concepts key, a sent gal flag true reads false and no gallery part is built
+   × FE-69 the gal_<o> flag is buildPage's own > an entry whose every concept is invalid gives no gallery on that option, and the other option keeps its own
+   × FE-69 the gallery and See blueprint parts > o1 (three concepts, blueprints on the first and third) builds the fixed parts, four slides and BP.2 and BP.4, in order
+   × FE-69 the gallery and See blueprint parts > o2 (one concept) counts 2; o3 (no entry) builds none; without the concepts key no option builds a gallery part
+   × FE-69 the gallery and See blueprint parts > See blueprint is built only where the table holds the blueprints part: o5 never, o1 to o4 and o8 do
+   × FE-69 the gallery and See blueprint parts > the blueprint sheet Back words bp.back (Hide details) are built on o1 to o4 and o8 when the option has concepts, and on no other option
+   × FE-69 the gallery and See blueprint parts > the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states
+   × FE-69 a gallery or See blueprint part only in an option picture box > a See blueprint part under a nearby-project card brief, or a gallery part in a non-option section, is refused
+   × task-525 C7 the From the side picture part > the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only
+   × task-525 C7 the From the side picture part > the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option
+   × task-525 C7 the From the side picture part > with no sides key, a sent side flag true reads false and no side part is built; an invalid entry is dropped whole and the other option keeps its own
+   × task-525 C7 the From the side picture part > a sides key that is not an option section id, or sides that is not an object, is a defect
+   × task-525 C7 the From the side picture part > a From the side part outside an option section, or under another brief, is refused by assertPage
+   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends)
+   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
+   × TG4 task-345: the owed entries by section (43 after task-525 C7) > the owed list holds 43 entries, pinned by section
+   × P2 buildPage: the capture, the throw and Q-G4 a > capture twice writes identical bytes and equals the committed files
+   × task-521 the This lot box and the phone options sheet parts > the widened brief pattern: GAL, GAL.n, BP, BP.n and VIEW-S pass; GA, GALL, GAL.1.2, BP.1.3, VIEW, VIEW-T, VIEWS and VIEW-S.1 fail
+   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+   × task-525 the concept gallery on the web (MF-135) > at 375 px: the track reuses the strip snap row with the B5 slide width and peek, the arrows at 62%, the counter 1 / 4, the inset hidden, 44 px chips
+   × task-525 the concept gallery on the web (MF-135) > at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged
+   × task-525 the concept gallery on the web (MF-135) > a click on Next scrolls slide 2 into view with behavior auto and applies its state
+   × task-525 the concept gallery on the web (MF-135) > the observer marks slide 2 on: the counter reads 2 / 4, the inset shows and See concepts hides
+   × task-525 the concept gallery on the web (MF-135) > with no IntersectionObserver (375 and 768 px alike: the class set is one), Next shows slide 2 and enables Previous; the inset returns to slide 1; Next is disabled on the last
+   × task-525 the concept gallery on the web (MF-135) > See blueprint is a link to #o1/blueprints-2 that opens that sheet; Back (Escape) returns focus to it
+   × task-525 the concept gallery on the web (MF-135) > no gallery without concepts, and no See blueprint inside any nearby-project card
+   × task-525 the concept gallery on the web (MF-135) > a page with no concepts key draws exactly the task-485 markup: the gallery parts alone draw nothing (survive-the-fix lock)
+   × task-525 the concept gallery on the web (MF-135) > slides from 2 on and the blueprints load lazily and decode async; slide 1 does not
+   × task-525 the concept gallery on the web (MF-135) > arrow keys outside a track are not intercepted; inside the track they move it; Escape still closes the dialog path
+   × task-525 the concept gallery on the web (MF-135) > the counter and caption chip text on the white chip meet 4.5:1, and a low-contrast plant fails
+   × task-525 the concept gallery on the web (MF-135) > a failed concept picture removes its slide; a failed last blueprint closes its sheet and takes its See blueprint off
+   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 1: the blueprint sheet takes its Back words from bp.back, so an option with no See details text still has them
+   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: a blueprint is named once (its caption is hidden from assistive tech, the image keeps its alt)
+   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 2: on a row with details inline (no sheet) no See blueprint link is drawn
+   × task-525 the C4 ruling on the web gallery (MF-135) > ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095, .hint .chev :333)
+   × task-525 C7 the From the side picture on the web (MF-135) > o1 draws its side picture in both frames and o2 its phone frame, inside the side face, after its label, with no caption
+   × task-525 C7 the From the side picture on the web (MF-135) > no side picture without the sides key, and none without the view.picture part
+
+== phone (tools/c7a-phone-red.mjs; the phone runner from mobile/, the five phone source files held at HEAD; no stub) ==
+HEAD 6ae9bf0a4b5d9b012ee77a51b6b531b3a44addc6; the new phone code copied to /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-phone-real.tar and the HEAD text put back with git show HEAD:<path>; no stub.
+npx jest __tests__/reportScreens.golden.test.ts --ci from mobile/, started 2026-12-11T08:54:43.268Z: exit 1. Output: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport525/c7a-phone-red.out
+The new phone code copied back with tar -xf; a second tar is byte-identical (cmp).
+Result: Tests:       20 failed, 139 passed, 159 total. The new C7 cases fail by assertion (no side Image, no sides key parsed, the expiry drop ignores sides); the props goldens and the existing gallery cases fail because the HEAD binding refuses the new view.picture part as not placed (no UNSHOWN entry). Failing cases:
+  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
+  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
+  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
+  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
+  ● task-525 C7 the From the side picture on the phone (MF-135) › a failed side picture is left out and the main picture stays
+  ● task-525 C7 the From the side picture on the phone (MF-135) › no sides key draws no side picture, and the side face is drawn as before
+  ● task-525 C7 the From the side picture on the phone (MF-135) › o1 and o2 draw their side picture inside the side face, sourced with the asset id as the cache key; no sides key draws none
+  ● task-525 C7 the From the side pictures at the boundary and on expiry › an expired side picture is dropped and the others kept; nothing expired returns the same object
+  ● task-525 C7 the From the side pictures at the boundary and on expiry › the page key keeps a phone side picture and drops a desktop-only entry
+  ● task-525 the concept gallery on the phone (MF-135) › a failed concept picture removes its slide and never the main picture; a failed last blueprint closes the sheet and takes See blueprint off
+  ● task-525 the concept gallery on the phone (MF-135) › C4 ruling 5: See concepts and See blueprint end with the amber-ink chevron (B5 :1094-1095), hidden from assistive tech
+  ● task-525 the concept gallery on the phone (MF-135) › each chip and arrow is a Button of at least 44 by 44
+  ● task-525 the concept gallery on the phone (MF-135) › each control carries select_slide with its target slide id; Next is disabled on the last slide; an unknown slide id draws slide 1
+  ● task-525 the concept gallery on the phone (MF-135) › every Image carries its asset id as the cache key inside its source, with the memory-disk policy
+  ● task-525 the concept gallery on the phone (MF-135) › See blueprint opens the blueprint sheet with the concept blueprints in order; closeDetail and hardware back clear it and keep the slide
+  ● task-525 the concept gallery on the phone (MF-135) › select_slide moves the slide: Next, Previous, See concepts and the inset each go to their slide; the inset shows off slide 1
+  ● task-525 the concept gallery on the phone (MF-135) › slide 1: the main box, See concepts, Previous disabled, Next on, no inset; the counter 1 / 4 with its live region and spoken name
+  ● task-525 the concept gallery on the phone (MF-135) › slide 3 has no blueprints: no See blueprint there
+  ● task-525 the concept gallery on the phone (MF-135) › the gallery parts with no concepts entry draw no gallery and are left out (fe.41)
+
+== Addendum: first green attempt refused (lane folder c7a-commit.out), 2026-12-11T09:01:09Z ==
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ FAIL  src/tests/media-contract.logic.test.ts > task-485 the admin help words (departure rulings 1 and 2) > the picture place help lists every picture place key with its words, built from picture_keys in list order
+ FAIL  src/tests/surfaces/admin-media.golden.test.ts > T7 (a) the committed goldens equal a fresh build > 56 goldens, byte for byte
+ Test Files  2 failed | 71 passed | 5 skipped (78)
+      Tests  2 failed | 2271 passed | 22 skipped | 1 todo (2296)
+Cause: the side keys moved two off-Files-line outputs (the admin upload help and the admin media goldens). Grounder Sonnet-Admin-G525 ruled the three entries onto the Files line; the help was rebuilt, the 10 admin goldens re-written (buildGoldens) and the help pin re-pinned 18 -> 26 in the same commit.

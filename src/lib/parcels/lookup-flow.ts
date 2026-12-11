@@ -173,11 +173,14 @@ export async function runLookupFlow(input: {
       const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
         ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now })
         : null;
+      // task-525 (MF-135; plan C7 (b)): + sides, the From the side pictures, in the concepts form (in the copy only when not empty; on the page beside images).
       const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
-      const page = pageResponse === null ? null : mobilePageView(concepts === null ? pageResponse : { ...pageResponse, concepts });
+      const sides = set !== null && Object.keys(set.sides).length > 0 ? set.sides : null;
+      const page = pageResponse === null ? null : mobilePageView(concepts === null && sides === null ? pageResponse : { ...pageResponse, ...(concepts !== null ? { concepts } : {}), ...(sides !== null ? { sides } : {}) });
       if (page !== null && set !== null) {
         if (Object.keys(set.images).length > 0) page.images = set.images;
         if (concepts !== null) page.concepts = concepts;
+        if (sides !== null) page.sides = sides;
       }
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;

@@ -197,7 +197,8 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // task-191 (MB-121, TG3, named re-pin): the R+24 tag is retagged to task-138 (report-page.json), so task-191 leaves the owners; was 10 with task-191
 // task-485 (MF-130, dated 2026-12-10; plan section 4 TG3, named re-pin): A4 and B4 are built (frames), so task-485 leaves the owners; was 9 with task-485
 // task-520 (MF-125 C2, dated 2026-12-11): task-520 leaves with its last tags (the o1 and o2 B9.22 owed entries closed; o3 and o4 re-tagged task-132); prior pin: + task-520.
-const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-525'];
+// task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): task-525 leaves with its last tags (the five VIEW-S owed entries placed as parts); prior pin: + task-525.
+const PINNED_OWNERS = ['task-132', 'task-135', 'task-138', 'task-262', 'task-276', 'task-277'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
@@ -263,7 +264,8 @@ describe('TG3b task-535: the 19 NO TASK gap rows and the 12 retire rows', () => 
   });
   it('a 20th NO TASK gap, or a retire row swapped for a gap, breaks the pins', () => {
     const add = clone(table());
-    (add.owed as Json[]).find((o) => o.task === 'task-525')!.task = 'NO TASK (owed: planted)';
+    // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (e)): no task-525 row is left, so the plant is re-pointed to a task-132 owed entry; prior: o.task === 'task-525'.
+    (add.owed as Json[]).find((o) => o.task === 'task-132')!.task = 'NO TASK (owed: planted)';
     expect(noTaskGaps(add)).not.toEqual(PINNED_NO_TASK_GAPS);
     const swap = clone(table());
     waiting(swap).find((p) => String(p.task).includes('(retire:'))!.task = 'task-132';
@@ -281,14 +283,16 @@ describe('TG3b task-535: the 19 NO TASK gap rows and the 12 retire rows', () => 
 // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
 // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
 // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
-describe('TG4 task-345: the owed entries by section (48 after task-525 C2)', () => {
+describe('TG4 task-345: the owed entries by section (43 after task-525 C7)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
-  const PINNED = { o1: 4, o2: 4, o3: 12, o4: 12, o5: 5, o6: 1, o7: 4, o8: 5, footer: 1 };
-  it('the owed list holds 48 entries, pinned by section', () => {
+  // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): the VIEW-S owed entries of o1 to o5 are closed (the From the side picture parts);
+  // prior pin: { o1: 4, o2: 4, o3: 12, o4: 12, o5: 5, o6: 1, o7: 4, o8: 5, footer: 1 }, 48 entries.
+  const PINNED = { o1: 3, o2: 3, o3: 11, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 };
+  it('the owed list holds 43 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(48); // task-525 C2: prior pin 59
+    expect((table().owed as Json[]).length).toBe(43); // task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1534,9 +1538,12 @@ describe('task-521 the This lot box and the phone options sheet parts', () => {
   });
   // task-525 (MF-135; plan C2 (d) and (e); grounder Sonnet-Schema-G525 ruling 1 (a), the task-521 form): the gallery and See blueprint ids. Old-red: before
   // the widening GAL, GAL.1, GAL.12 and BP read false.
-  it('the widened brief pattern: GAL, GAL.n, BP and BP.n pass; GA, GALL, GAL.1.2, BP.1.3 and VIEW-S fail', () => {
+  // task-525 (MF-135 C7, dated 2026-12-11; grounder Sonnet-C7-G525 ruling A, option (i)): VIEW-S moves to the pass side (bare only); VIEW, VIEW-T, VIEWS and
+  // VIEW-S.1 are refusals. Old-red: VIEW-S read false before the C7 widening. Prior case: '... GA, GALL, GAL.1.2, BP.1.3 and VIEW-S fail', VIEW-S false.
+  it('the widened brief pattern: GAL, GAL.n, BP, BP.n and VIEW-S pass; GA, GALL, GAL.1.2, BP.1.3, VIEW, VIEW-T, VIEWS and VIEW-S.1 fail', () => {
     const ok = (b: string): boolean => new RegExp((reportCtx as unknown as { pageSchema: Json }).pageSchema.$defs.brief.pattern).test(b);
-    expect(['GAL', 'GAL.1', 'GAL.12', 'BP', 'BP.1', 'GA', 'GALL', 'GAL.1.2', 'BP.1.3', 'VIEW-S'].map(ok)).toEqual([true, true, true, true, true, false, false, false, false, false]);
+    expect(['GAL', 'GAL.1', 'GAL.12', 'BP', 'BP.1', 'VIEW-S', 'GA', 'GALL', 'GAL.1.2', 'BP.1.3', 'VIEW', 'VIEW-T', 'VIEWS', 'VIEW-S.1'].map(ok))
+      .toEqual([true, true, true, true, true, true, false, false, false, false, false, false, false, false]);
   });
   it('no waiting part or owed entry of the page table reads task-521 (the twin of the task-518 case)', () => {
     expect([...waiting(table()), ...(table().owed as Json[])].filter((x) => String(x.task ?? '').includes('task-521')).map((x) => x.brief)).toEqual([]);

@@ -187,7 +187,12 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   },
   // task-525 (MF-135 C4, dated 2026-12-11; plan section 7 (9) and (11), the lane's reading: the phone gallery cases need a captured gallery view): the v21
   // response with the concepts of the gallery page state (o1 with three concepts, blueprints on two; o2 with one), so buildPage builds the gallery parts.
-  page_gallery: (r) => ({ ...r, concepts: ((readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json).concepts }),
+  // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): and the From the side pictures of the gallery page state (o1 both frames, o2 phone only), so
+  // buildPage builds the view.picture parts; prior form: the concepts only.
+  page_gallery: (r) => {
+    const g = (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'gallery.mobile.json')) as Json).response_fixture as Json;
+    return { ...r, concepts: g.concepts, sides: g.sides };
+  },
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 11.5; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the loading screen states. Each golden carries the
