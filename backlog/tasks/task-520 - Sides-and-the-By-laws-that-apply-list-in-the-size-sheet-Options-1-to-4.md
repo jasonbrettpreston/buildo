@@ -1,10 +1,11 @@
 ---
 id: TASK-520
 title: Sides and the By-laws that apply list in the size sheet (Options 1 to 4)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T02:24:00Z'
+updated_date: '2026-12-11T02:26:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -20,6 +21,19 @@ references:
   - docs/reports/reviews/task-520/seat-integration-1.md
   - docs/reports/reviews/task-520/seat-reality-check-1.md
   - docs/reports/reviews/task-520/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 1009
@@ -394,4 +408,6 @@ regression#8 MED folded there is no 768 px m
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-07 (board record by the orchestrator): PLAN-520-v1 posted. Card F (task-518) measured too big for one card at the planner check (~/Buildo-scratch/lanes-20261207/mcreport518/grounder-planner-check.txt section 2). The operator ruled option A (RR-0871): Sides and the By-laws that apply list are task-520, which runs after its parent task-518; the This-lot box and the phone options sheet are task-521 under his section ruling RR-0864 (the orchestrator's reading, recorded in RR-0871). The grounder ruled the planner's other two questions answered (the protected-file sign-off by RR-0866 and RR-0867 item 1; the counts by draft v3, RR-0794 and RR-0867 item 3) and the retire switch settled by RR-0868 (nothing retired). The three plans were handed back together by the task-518 planner (planner-handback-v2.txt in the same folder). The card title is left as created, so the card file name on the Files line holds. Planning only: launches after task-345 folds (RR-0863), task-518 first.
+
+2026-12-11 taken on the board at lane launch (lane mcreport520, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport520, branch wf2/mcreport520), RR-0240
 <!-- SECTION:NOTES:END -->
