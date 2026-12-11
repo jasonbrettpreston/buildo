@@ -360,9 +360,10 @@ const Strip = ({ s, labelId }: { s: PageSection; labelId: string }): ReactElemen
 const STAGE = 'bg-report-stage bg-[radial-gradient(120%_95%_at_26%_8%,var(--color-report-stage-hi)_0%,var(--color-report-stage-mid)_48%,var(--color-report-stage-lo)_100%)]';
 const GAL_TRACK = 'absolute inset-0 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain rounded-[18px] [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-report-amber-ink';
 const GAL_SLIDE = 'report-gal-slide group relative m-0 h-full w-[calc(100%-40px)] flex-none snap-start overflow-hidden rounded-[18px] last:snap-end';
-const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink shadow-report-card disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
+const GAL_NAV = 'absolute top-[62%] z-[3] -mt-[22px] grid size-11 place-items-center rounded-full border-0 bg-report-card text-report-ink disabled:pointer-events-none disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink md:top-1/2';
+// The gallery controls' shadows (B5 .gnav and .dock --sh-2, .hint --sh-1) come with C5's candidate 5 shadows (plan section 2, C5 (c)), with the report-colours re-pin.
 // See concepts and See blueprint: a 44 px high hit area with the pill drawn 7 px inside it (B5:332), bottom left at touch widths, right for a fine pointer (B5:331, :336).
-const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card before:shadow-report-small pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
+const GAL_HINT = 'absolute bottom-2 left-3 z-[3] inline-flex min-h-11 items-center gap-[2px] border-0 bg-transparent px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline before:absolute before:inset-y-[7px] before:inset-x-0 before:-z-[1] before:rounded-full before:bg-report-card pointer-fine:left-auto pointer-fine:right-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber-ink';
 const GAL_COUNT = 'absolute right-[52px] top-3 z-[3] m-0 rounded-full bg-report-card px-[9px] py-[3px] text-[12px]/[16px] font-semibold text-report-soft tabular-nums';
 const GAL_CAPTION = 'absolute bottom-2 left-3 z-[2] m-0 rounded-full bg-report-card px-[10px] py-[3px] text-[12px]/[16px] font-medium text-report-soft opacity-0 group-data-[current]:opacity-100 pointer-fine:left-auto pointer-fine:right-3';
 const PREV_PATH = 'M10 3L5 8l5 5';
@@ -399,7 +400,7 @@ const Gallery = ({ s, image, now, cs }: { s: PageSection; image: ViewImage | und
           </GallerySlide>
         ))}
       </div>
-      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 shadow-report-card ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
+      <button type="button" data-toggle="gal-dock" aria-controls={track} aria-label={one(s, 'gal.dock')?.text} hidden className={`report-gal-dock absolute left-3 top-3 z-[3] size-[68px] overflow-hidden rounded-[14px] border-0 p-0 ${STAGE} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-report-amber-ink`}>
         <Frames im={image} now={now} tile />
       </button>
       <button type="button" data-toggle="gal-prev" aria-controls={track} aria-label={one(s, 'gal.prev')?.text} disabled className={`${GAL_NAV} left-3`}><NavIcon /></button>

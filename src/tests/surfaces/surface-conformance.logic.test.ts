@@ -68,9 +68,14 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // chip row of native buttons with their label and count, one group per category with its heading row and a list of rows, each row its label and clause
   // spans and its value). Re-measured from station run 3 on a05379050: C-2b 111 -> 113, C-8 239 -> 256; ReportPageToggles and ReportView unchanged; prior pin
   // { ReportPage C-2b 111, C-8 239 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 113, 'C-8': 256 },
+  // task-525 (dated 2026-12-11; MF-135 C4, plan section 7 (14) "re-measured after the renderer commits ... with a dated comment"; RR-1011 item 2, RR-1012 item 2,
+  // the card adds hand-built elements): ReportPage.tsx draws the concept gallery (its box, the track, slide 1, See concepts, See blueprint links, the inset,
+  // Previous and Next with their chevron svg and path, the counter) and the blueprint sheets; ReportPageToggles.tsx gains GallerySlide and BlueprintImg (a
+  // figure, its img and figcaption each). Re-measured from the station run on 374ffb51e: ReportPage C-2b 113 -> 126, C-8 256 -> 277; ReportPageToggles C-2b
+  // 1 -> 7, C-8 4 -> 10; ReportView unchanged; prior pins { ReportPage C-2b 113, C-8 256 }, { ReportPageToggles C-2b 1, C-8 4 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 126, 'C-8': 277 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
-  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 1, 'C-8': 4 },
+  'src/components/report/ReportPageToggles.tsx': { 'C-2b': 7, 'C-8': 10 },
 };
 const roots: string[] = [];
 afterAll(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
