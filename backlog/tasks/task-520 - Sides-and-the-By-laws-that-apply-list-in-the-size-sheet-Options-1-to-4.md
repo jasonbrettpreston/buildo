@@ -1,11 +1,11 @@
 ---
 id: TASK-520
 title: Sides and the By-laws that apply list in the size sheet (Options 1 to 4)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport520'
 created_date: '2026-12-07T17:02:00Z'
-updated_date: '2026-12-11T04:35:00Z'
+updated_date: '2026-12-11T04:47:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -34,6 +34,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-11/mcreport520/REPORT.md
+  - docs/reports/lanes/2026-12-11/mcreport520/GROUNDER.md
+  - docs/reports/lanes/2026-12-11/mcreport520/TRIAGE.md
 priority: high
 type: build
 ordinal: 1009
@@ -112,29 +115,29 @@ Files: backlog/tasks/task-520 - Sides-and-the-By-laws-that-apply-list-in-the-siz
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 On a lot with a stored side_setback_m row, the Option 1 and Option 2 From above faces show Sides by the rule len_ft_m_paren (3.0 ft (0.90 m) for 0.9) on the web page, the admin preview and the phone.
-- [ ] #2 On a lot with no by-law result rows, or when the by-law read throws, Sides shows the dash and neither Option 1 nor Option 2 shows a By-laws that apply list; the page still serves.
-- [ ] #3 A gated lot shows "Not yet evaluated" in each list row, and Sides shows the dash.
-- [ ] #4 Each Option 1 and Option 2 sheet shows "By-laws that apply (N)" with N equal to the rows sent, six chips and five group headings with their counts, All equal to the sum of the five, and one row per by-law with its label, clause and value; on the c5 sample the counts are 29, 16, 7, 1, 2 and 3.
-- [ ] #5 Every list value is a server text: a number in its unit, "No limit", "Does not apply" or "Not yet evaluated"; a number row with no number is not shown.
-- [ ] #6 All is selected when the sheet opens; a tap on a chip shows only its category and marks it selected; the counts do not change; nothing is stored.
+- [x] #2 On a lot with no by-law result rows, or when the by-law read throws, Sides shows the dash and neither Option 1 nor Option 2 shows a By-laws that apply list; the page still serves.
+- [x] #3 A gated lot shows "Not yet evaluated" in each list row, and Sides shows the dash.
+- [x] #4 Each Option 1 and Option 2 sheet shows "By-laws that apply (N)" with N equal to the rows sent, six chips and five group headings with their counts, All equal to the sum of the five, and one row per by-law with its label, clause and value; on the c5 sample the counts are 29, 16, 7, 1, 2 and 3.
+- [x] #5 Every list value is a server text: a number in its unit, "No limit", "Does not apply" or "Not yet evaluated"; a number row with no number is not shown.
+- [x] #6 All is selected when the sheet opens; a tap on a chip shows only its category and marks it selected; the counts do not change; nothing is stored.
 - [ ] #7 Chips are at least 44 px high at every width and sit in one sticky row that scrolls sideways; a row has its clause under its label and its value to the right at every width, on the web and the phone.
-- [ ] #8 binding-sources.json holds eleven kinds; register row FE-68 has its lock and red evidence; the policy-ledger row cites RR-1068.
-- [ ] #9 No task-520 tag remains in the page table; the Option 3 and 4 B9.22 entries read task-132; report-schema --check passes.
+- [x] #8 binding-sources.json holds eleven kinds; register row FE-68 has its lock and red evidence; the policy-ledger row cites RR-1068.
+- [x] #9 No task-520 tag remains in the page table; the Option 3 and 4 B9.22 entries read task-132; report-schema --check passes.
 - [ ] #10 Every named test went red, then green, and the station suite passed.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -446,10 +449,15 @@ DATED NOTE 2026-12-11 (lane mcreport520, session 4; round 1 ruled by the separat
 2026-12-11 session 4: TRIAGE.md outcome lines: out-code-review-p2#5, p3#2, p4#1 and p4#2 fixed:cce73f342.
 
 2026-12-11 sessions 5 and 6: output review round 2 (a non-test file changed in cce73f342). context-r4.md (backlog-brief.mjs); --review-diff task-520 at 98c82e17c: 463,261 characters, nothing exempt; the lens bound 150,000 for this round only (orchestrator decision, ruling RR-0968; lens-input --max 150000, each lens call --max-chars 150000 --ruling RR-0968); lens-input cut 5 parts; the code-review lens once per part with --context context-r4.md and the five --section values. Parts 1 and 2 came back with an empty answer twice (no usage line); each was run again on its unchanged input after a wait (attempt 3, both with a VERDICT); the failed attempts are kept in the lane scratch folder. The round 1 in- and out- files are replaced under the same names. FINDINGS.md: 24 findings by lens grade: HIGH 1, MED 3, LOW 14, NIT 6. Untriaged: the round 2 grounder is owed; no fix before it rules.
+
+2026-12-11 session 8, the close (BUILT, not DONE). Acceptance evidence (grounder Sonnet-Out-G520R2 section (2)): AC2 report-bylaw-results-source.logic.test.ts (no row, gated, no number; a thrown read logged, zero rows; the page still serves) and report-page.logic.test.ts (e); AC3 report-page.logic.test.ts (e) and the lock; AC4 report-page.logic.test.ts (b) on the c5 sample (29, 16, 7, 1, 2, 3) and report-page.ui.test.tsx; AC5 report-page.logic.test.ts (c) and (f), format.logic.test.ts, report-bylaw-value.property.test.ts; AC6 report-page.ui.test.tsx and reportPage.behaviour.test.tsx; AC8 report-binding.logic.test.ts (eleven kinds), register FE-68 with its lock and red evidence, the policy-ledger row (MD:2026-12-10:5712, the RR-1068 text); AC9 report-schema.logic.test.ts and report-page.logic.test.ts (h), STATION PASS 27e38384e. Left open: AC1 (a real lot with stored by-law rows on a stack with migration 329 and the by-law night: owed by the orchestrator), AC7 (a real phone and a real browser: owed), AC10 (the phone red is unproven). Definition of Done ticked: 1, 3 (every commit through the real hooks, none bypassed: each commit's hook output is kept in the lane scratch folder), 4 (STATION PASS 27e38384e), 5, 6 (the queue row is the board's, the ec9f989cb form), 8, 10. Left open: 2 (the phone red unproven, one C2 red a collection failure), 7 (DONE needs the real-stack and real-device proofs), 9 (the card does not name the principles it serves; no evidence to show).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-520 (card B, MF-125), lane mcreport520, BUILT. C0 ced3eeaa9 (prereg and panel); C1 fa0de2c81 (the bylaw_results source FE-68, its contract and view resolver, the by-law read on the admin preview, the customer read and the computed page, Sides on the Option 1 and 2 faces); C2 51312e667 (the By-laws that apply list on Options 1 and 2, web, admin preview and phone); station fixes a3657afc3, a05379050, 7aebec780; round 1 fixes cce73f342; STATION PASS 7aebec780 and 27e38384e; every commit through the real hooks. Open: AC1 and AC4 live data (a real lot on a stack with migration 329 and the by-law night), AC7 real device and browser, AC10 and DoD 2 the phone red (unproven). Report: docs/reports/lanes/2026-12-11/mcreport520/REPORT.md.
+
 Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport520/GROUNDER-round1-as-committed-cce73f342.md (round 1 as ruled, Sonnet-Out-G520R1, outputs at 54ed5c293, fix cce73f342); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261211/mcreport520/TRIAGE-round1-as-committed-cce73f342.md
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/lanes/2026-12-11/mcreport520/GROUNDER.md; triage docs/reports/lanes/2026-12-11/mcreport520/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
