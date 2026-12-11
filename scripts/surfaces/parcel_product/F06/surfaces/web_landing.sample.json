@@ -7601,11 +7601,11 @@
     "response_fixture": "f1672e2a2eea0dcb",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
-      "scripts/surfaces/_schema/binding-sources.json": "34ffde7bb4d3910e",
+      "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
       "scripts/surfaces/_schema/report-presentation.json": "f6b65e07305dd807",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "98498af6fa5f8c10",
-      "scripts/surfaces/_schema/report-page.json": "10dcc697f53fc3c6",
+      "scripts/surfaces/_schema/report-v2.decl.json": "d1a5b0b30030771a",
+      "scripts/surfaces/_schema/report-page.json": "f6adc2006ae10235",
       "scripts/surfaces/_schema/report-page.schema.json": "c26b307892789d77"
     }
   }

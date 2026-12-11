@@ -1,0 +1,36 @@
+{
+  "$comment": "The bylaw_results contract (Spec 135 FE-68; binding-sources.json names this file for the source bylaw_results; its lock is src/tests/surfaces/report-bylaw-results-source.logic.test.ts). MF-125 (task-520; RR-1068, operator, verbatim: \"TASK 520 - yes, ... ensure the most recent addition of the mock report is followed\"). views: the two views of the lot's stored by-law results (migrations/329 creates both today; report-schema.mjs viewDefs reads the newest migration that creates each), class = one row per lot x class x (structure, target), option = one row per lot x listed class x option slot (the roof form for height_m, main_wall_height_m and upper_storey_setback_m). columns: the columns the page read (src/lib/report-projection/read-stored.ts BYLAW_RESULTS_SQL) projects from each view; RS-1 fails a column its view lacks. targets: the members a report field may name as bylaw_results:<member>, each \"<structure>.<target>\" with the view it is read from (each target from exactly one view); RS-1 fails a target that is no pair of its view, and an option-view target with no row for a roof form a page option section names. C1 holds the one target Sides binds (principal.side_setback_m, the side yard the by-law requires, rule len_ft_m_paren); the By-laws that apply list adds its targets, labels, categories and units here in C2.",
+  "version": 1,
+  "views": {
+    "class": "bylaw_resolution_results",
+    "option": "bylaw_resolution_option_results"
+  },
+  "columns": {
+    "class": [
+      "class",
+      "structure",
+      "target",
+      "status",
+      "value_kind",
+      "value",
+      "evidence_ref",
+      "lot_gate"
+    ],
+    "option": [
+      "class",
+      "structure",
+      "target",
+      "option",
+      "status",
+      "value_kind",
+      "value",
+      "evidence_ref",
+      "lot_gate"
+    ]
+  },
+  "targets": {
+    "principal.side_setback_m": {
+      "view": "class"
+    }
+  }
+}

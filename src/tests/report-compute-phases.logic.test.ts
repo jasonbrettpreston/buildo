@@ -77,6 +77,9 @@ const use = (batch: Json[], stored: PendingOption[] = []): void => {
     // query; its time falls inside project_ms, so the seven phase keys do not move. Prior script: without this line.
     const nb = neighboursPoolAnswer(text, params);
     if (nb) return nb;
+    // task-520 (MF-125 C1), dated 2026-12-11: computeLot also reads the lot's stored by-law results (BYLAW_RESULTS_SQL); none stored here. Prior script: without
+    // this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
+    if (/NULL::text AS option/.test(text)) return { rows: [] };
     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-12-04T12:00:00.000Z', input_stamp: null }] };
     // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead) inside read_ms; no entry, so the City area stands.
     // Prior script: without this line.

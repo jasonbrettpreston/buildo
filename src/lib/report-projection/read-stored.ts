@@ -26,7 +26,7 @@ import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, select
 import { VERSION_RULE } from './format';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
 import type { PictureFacts } from './pictures';
-import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+import { BYLAW_CONTRACT, pageBindings, pageOptions, projectStoredPage, RECORD_SHAPE_SHA, type BylawResultRow, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
 /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
@@ -136,6 +136,25 @@ SELECT c.application_number, c.address, c.description, c.decision, to_char(c.dec
 const NEIGHBOURS_TIMEOUT_SETTING = 'parcel_tool_meter_statement_timeout_ms';
 const NEIGHBOURS_TIMEOUT_READ_SQL = 'SELECT variable_value FROM logic_variables WHERE variable_key = $1';
 const NEIGHBOURS_TIMEOUT_SET_SQL = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $1, true)";
+
+/**
+ * task-520 (MF-125, FE-68; RR-1068): the lot's stored by-law results, one static statement over the two views of migrations/329, by parcels.id ($1) and
+ * the classes the page's option sections read ($2). Each target is read from exactly the one view the bylaw_results contract names for it: the class view
+ * for the targets in $3, the option view for the targets in $4 (one row per roof form); so a target in both views never returns twice, and there is one
+ * row per (class, structure, target, option). The projected columns are listed (the contract's columns); no select star. No LIMIT: the rows are bounded
+ * by the members the contract lists. Read at page request, never stored.
+ */
+const BYLAW_RESULTS_SQL = `SELECT r.class, r.structure, r.target, NULL::text AS option, r.status, r.value_kind, r.value::float8 AS value, r.evidence_ref, r.lot_gate
+  FROM bylaw_resolution_results r
+ WHERE r.parcel_id = $1 AND r.class = ANY($2::text[]) AND (r.structure || '.' || r.target) = ANY($3::text[])
+UNION ALL
+SELECT o.class, o.structure, o.target, o.option, o.status, o.value_kind, o.value::float8 AS value, o.evidence_ref, o.lot_gate
+  FROM bylaw_resolution_option_results o
+ WHERE o.parcel_id = $1 AND o.class = ANY($2::text[]) AND (o.structure || '.' || o.target) = ANY($4::text[]) AND o.option IS NOT NULL`;
+/** task-520: the classes the page's option sections read (each once, table order), and the contract targets of each view. */
+const BYLAW_CLASSES: string[] = [...new Set(pageOptions().map((o) => o.building_type))];
+const BYLAW_CLASS_TARGETS: string[] = Object.entries(BYLAW_CONTRACT.targets).filter(([, t]) => t.view === 'class').map(([m]) => m);
+const BYLAW_OPTION_TARGETS: string[] = Object.entries(BYLAW_CONTRACT.targets).filter(([, t]) => t.view === 'option').map(([m]) => m);
 
 /** ST.P1: one stored field of one option inside a record's `fields` (metric numbers and codes only, doc-16 P7). */
 export interface RecordEntry {
@@ -296,12 +315,15 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
   // task-506: the admin preview reads the neighbours on the Queryable it is given, with no statement time limit of its own (it cannot open a
   // transaction on it); the read stays bounded by the box of the largest reach and the decided pre-filter. Only this read is caught.
   const neighbours = await neighboursOrUnavailable(() => queryCoaNeighbours(db, lot), lot.parcel_id);
+  // task-520 (MF-125): the by-law results on the same Queryable, with no time limit of its own (the neighbours form); only this read is caught.
+  const bylaws = await bylawResultsOrNone(() => queryBylawResults(db, lot), lot.parcel_id);
   return projectStoredPage({
     lot,
     stamp,
     rows,
     current,
     neighbours,
+    bylaws,
   });
 }
 
@@ -313,7 +335,7 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
  * A thrown query propagates: the caller decides (it is never read as a miss here).
  */
-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean } = {}): Promise<StoredRecordPage | null> {
+export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean; bylaws?: boolean } = {}): Promise<StoredRecordPage | null> {
   const lot = await readLotFacts(db, parcelId);
   if (lot === null) return null;
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
@@ -322,6 +344,9 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
   // task-506 (RR-0667 DEFAULTS Q7, read at open): only the customer read asks for the neighbours ({ neighbours: true }, report-page.ts); the Tracked
   // Lots list reads none. The read runs on its own client under the statement time limit (readCoaNeighbours); only it is caught.
   const neighbours = opts.neighbours === true ? await neighboursOrUnavailable(() => readCoaNeighbours(lot), lot.parcel_id) : undefined;
+  // task-520 (MF-125): only the customer read asks for the by-law results ({ bylaws: true }, report-page.ts); the Tracked Lots list pays no query. The read
+  // runs on its own client under the neighbours statement time limit (readBylawResults); only it is caught.
+  const bylaws = opts.bylaws === true ? await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id) : undefined;
   const stored = projectStoredPage({
     lot,
     stamp,
@@ -329,6 +354,7 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
     current,
     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
     ...(neighbours !== undefined ? { neighbours } : {}),
+    ...(bylaws !== undefined ? { bylaws } : {}),
   });
   return { ...stored, parcel_pk: lot.id };
 }
@@ -434,5 +460,35 @@ export async function neighboursOrUnavailable(read: () => Promise<CoaNeighboursR
   } catch (err) {
     logError('report-neighbours', err, { parcelId });
     return { status: 'unavailable' };
+  }
+}
+
+/** task-520 (MF-125, FE-68): the lot's stored by-law results on the client it is given, with no time limit of its own (BYLAW_RESULTS_SQL). A thrown query
+ *  propagates. */
+export async function queryBylawResults(db: Queryable, lot: LotFacts): Promise<BylawResultRow[]> {
+  return (await db.query<BylawResultRow>(BYLAW_RESULTS_SQL, [lot.id, BYLAW_CLASSES, BYLAW_CLASS_TARGETS, BYLAW_OPTION_TARGETS])).rows;
+}
+
+/** task-520 (MF-125): the by-law results on their own client, in one transaction, under the neighbours statement time limit (the existing setting
+ *  parcel_tool_meter_statement_timeout_ms, readNeighboursTimeoutMs; no new setting). `inTx` defaults to ownClientTransaction on the shared pool. */
+export async function readBylawResults(lot: LotFacts, inTx: InTransaction = ownClientTransaction): Promise<BylawResultRow[]> {
+  return inTx(async (client) => {
+    const ms = await readNeighboursTimeoutMs(client);
+    await client.query(NEIGHBOURS_TIMEOUT_SET_SQL, [`${ms}ms`]);
+    return queryBylawResults(client, lot);
+  });
+}
+
+/**
+ * task-520 (MF-125; FE-54, "An unhandled state is a FAIL"): the by-law results read, with only its own failure caught. A thrown or timed-out read is logged
+ * (logError, the lot's parcel_id only) and gives zero rows, so the report still serves, the list gives no part and Sides shows the dash. Every other read
+ * of the page still propagates.
+ */
+export async function bylawResultsOrNone(read: () => Promise<BylawResultRow[]>, parcelId: string): Promise<BylawResultRow[]> {
+  try {
+    return await read();
+  } catch (err) {
+    logError('report-bylaws', err, { parcelId });
+    return [];
   }
 }

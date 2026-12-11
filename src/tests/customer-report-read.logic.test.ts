@@ -143,6 +143,9 @@ const script = (lot: Lot, switchOn = true) => async (text: string, params?: unkn
   if (lot.neighbours === 'throws' && /AS centroid_lat/.test(text)) throw new Error('canceling statement due to statement timeout');
   const nb = neighboursPoolAnswer(text, params, lot.neighbours === 'throws' ? NO_NEIGHBOUR_SETTINGS : lot.neighbours);
   if (nb) return nb;
+  // task-520 (MF-125 C1), dated 2026-12-11: the customer read also asks for the lot's stored by-law results (its own client, the same time limit); none stored
+  // here, so Sides shows the dash; prior script: without this line.
+  if (/NULL::text AS option/.test(text)) return { rows: [] };
   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
   if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
   if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
@@ -340,14 +343,18 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
     const calls = poolQuery.mock.calls as Array<[string, unknown[] | undefined]>;
     // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4) (the four record reads). The customer read then reads the
     // neighbours on its own client: BEGIN, the time limit setting, set_config, REACH_SQL (no settings stored: bad, so no NEIGHBOURS_SQL), COMMIT.
-    expect(calls).toHaveLength(9);
+    // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(9). The customer read then reads the lot's stored by-law results on its
+    // own client: BEGIN, the time limit setting, set_config, BYLAW_RESULTS_SQL (by the integer id), COMMIT.
+    expect(calls).toHaveLength(14);
     expect(calls[0]?.[1]).toEqual([REF]);
     expect(calls[1]?.[1]).toEqual([7]);
     expect(calls[2]?.[1]).toEqual([7]);
     expect(calls[3]?.[1]).toEqual([7]);
     expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
-    expect(calls.slice(4).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
+    expect(calls.slice(4, 9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
     expect(calls[7]?.[1]).toEqual([7, expect.any(Array)]);
+    expect(calls.slice(9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/FROM bylaw_resolution_results/), 'COMMIT']);
+    expect(calls[12]?.[1]?.[0]).toBe(7);
     for (const [sql] of calls) expect(sql).not.toContain(REF);
   });
   it('buildPage accepts it and the mobile view parses through the strict view schema', async () => {

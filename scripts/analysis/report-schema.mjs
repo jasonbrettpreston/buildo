@@ -70,6 +70,61 @@ const readNeighboursContract = (root, bindingSources) => {
   return file ? readJson(root, file) : null;
 };
 
+// task-520 (MF-125, FE-68): the bylaw_results contract (binding-sources.json bylaw_results.file); a bylaw_results member must be one of its targets (or the
+// list member), and each target must be a pair of the view the contract names for it (viewDefs below).
+const readBylawResultsContract = (root, bindingSources) => {
+  const file = bindingSources.sources?.bylaw_results?.file;
+  return file ? readJson(root, file) : null;
+};
+
+/** Split a SQL list at its top-level commas (outside parentheses and quoted strings). */
+const splitSqlList = (text) => {
+  const out = [];
+  let depth = 0, quote = false, start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "'") quote = !quote;
+    else if (!quote && ch === '(') depth += 1;
+    else if (!quote && ch === ')') depth -= 1;
+    else if (!quote && depth === 0 && ch === ',') { out.push(text.slice(start, i)); start = i + 1; }
+  }
+  out.push(text.slice(start));
+  return out.map((x) => x.trim()).filter(Boolean);
+};
+
+/**
+ * task-520 (MF-125, FE-68): every view a migration creates (CREATE OR REPLACE VIEW), from the NEWEST migration that creates it (migrations sorted by
+ * name; migrations/329 for the two by-law results views today). Per view: the column names of its select list (the AS alias, else the last name of a
+ * dotted column), the (structure, target) pairs of its VALUES list as "<structure>.<target>", and the "<structure>.<target>.<option>" triples of a
+ * VALUES row that names an option. migrationColumns (maxbld-trace-lib.mjs) reads tables only and is unchanged. Pure text reading; no SQL is run.
+ */
+export function viewDefs(root) {
+  const dir = path.join(root, 'migrations');
+  const out = {};
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql')).sort(cmp)) {
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n').replace(/--[^\n]*/g, '');
+    const re = /CREATE\s+OR\s+REPLACE\s+VIEW\s+([\w.]+)\s+AS\s+SELECT\s+([\s\S]*?)\n\s*FROM\s+([\s\S]*?);/gi;
+    let m;
+    while ((m = re.exec(sql))) {
+      const name = m[1].replace(/^public\./, '');
+      const columns = splitSqlList(m[2]).map((c) => {
+        const as = /\bAS\s+([a-z_][a-z0-9_]*)\s*$/i.exec(c);
+        if (as) return as[1].toLowerCase();
+        const bare = /([a-z_][a-z0-9_]*)\s*$/i.exec(c);
+        return bare ? bare[1].toLowerCase() : c;
+      });
+      const pairs = [];
+      const options = [];
+      for (const t of m[3].matchAll(/\(\d+, '([a-z_]+)', '([a-z0-9_]+)'(?:, (?:'([a-z_]+)'|NULL), (?:\d+|NULL))?\)/g)) {
+        pairs.push(`${t[1]}.${t[2]}`);
+        if (t[3]) options.push(`${t[1]}.${t[2]}.${t[3]}`);
+      }
+      out[name] = { migration: f, columns, pairs: uniqSorted(pairs), options: uniqSorted(options) };
+    }
+  }
+  return out;
+}
+
 // task-345 (MF-120): the page table, read and parsed under one named error (a raw SyntaxError would not name the file).
 export function readPage(root) {
   try { return readJson(root, PAGE_PATH); } catch (err) { throw new ReportSchemaError(`${PAGE_PATH}: cannot read or parse (${err.message})`); }
@@ -94,6 +149,9 @@ export function loadInputs(root) {
     adContract: readAdContract(root, readJson(root, decl.inputs.binding_sources)),
     inputContract: readInputContract(root, readJson(root, decl.inputs.binding_sources)),
     neighboursContract: readNeighboursContract(root, readJson(root, decl.inputs.binding_sources)),
+    // task-520 (MF-125, FE-68): the bylaw_results contract and the views it reads (the newest migration that creates each view).
+    bylawResultsContract: readBylawResultsContract(root, readJson(root, decl.inputs.binding_sources)),
+    view_defs: viewDefs(root),
     catalogue: readJson(root, decl.inputs.catalogue),
     text_rows: readJson(root, TEXT_ROWS_PATH),
     spec78: readText(root, decl.inputs.spec78),
@@ -135,6 +193,25 @@ const leafOf = (p) => p.split('.').pop().replace(/\[\]$/, '');
 const getPath = (obj, dotted) => dotted.split('.').reduce((o, k) => (o && typeof o === 'object' && k in o ? o[k] : undefined), obj);
 
 // ------------------------------------------------------------------ gates
+
+/** task-520 (MF-125, FE-68): every way the bylaw_results contract disagrees with the views it reads (empty = it holds). Pure. */
+export function bylawContractProblems(contract, views, page) {
+  const out = [];
+  const roofs = uniqSorted(((page?.sections) ?? []).filter((s) => s.kind === 'option' && typeof s.scenario === 'string' && s.scenario.includes('/')).map((s) => s.scenario.split('/')[1]));
+  for (const [kind, view] of Object.entries(contract.views ?? {})) {
+    const def = views[view];
+    if (!def) { out.push(`bylaw_results: the ${kind} view ${view} is created by no migration`); continue; }
+    for (const c of contract.columns?.[kind] ?? []) if (!def.columns.includes(c)) out.push(`bylaw_results: column ${c} is not a column of ${view} (${def.migration})`);
+  }
+  for (const [member, t] of Object.entries(contract.targets ?? {})) {
+    const view = contract.views?.[t?.view];
+    const def = view ? views[view] : undefined;
+    if (!def) { out.push(`bylaw_results: target ${member} names the view ${t?.view}, which the contract does not hold`); continue; }
+    if (!def.pairs.includes(member)) out.push(`bylaw_results: target ${member} is not a (structure, target) pair of ${view} (${def.migration})`);
+    if (t.view === 'option') for (const r of roofs) if (!def.options.includes(`${member}.${r}`)) out.push(`bylaw_results: target ${member} has no ${r} row in ${view}`);
+  }
+  return out;
+}
 
 export function evaluate(inputs) {
   const { decl, presentation, rulings, spec78, consumer } = inputs;
@@ -181,6 +258,8 @@ export function evaluate(inputs) {
     if (src.resolver === 'contract_id' && kind === 'ad_slot' && !(inputs.adContract?.slots ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a slot id in the ad contract`);
     if (src.resolver === 'contract_id' && kind === 'user_input' && !(inputs.inputContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the input contract`);
     if (src.resolver === 'contract_id' && kind === 'coa_neighbours' && !(inputs.neighboursContract?.members ?? []).includes(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a member of the coa_neighbours contract`);
+    // task-520 (MF-125, FE-68): a bylaw_results member is a target of the contract ("<structure>.<target>") or its list member.
+    if (src.resolver === 'contract_id' && kind === 'bylaw_results' && !(ref in (inputs.bylawResultsContract?.targets ?? {})) && ref !== inputs.bylawResultsContract?.list_member) bad1.push(`${where}: ${role} ${kind}:${ref} is not a target of the bylaw_results contract`);
     if (src.resolver === 'registry_key' && getPath(presentation, ref) === undefined) bad1.push(`${where}: ${role} ${kind}:${ref} is not in the content registry`);
     if (src.resolver === 'migration_column' && !src.table && !pcols.has(ref)) bad1.push(`${where}: ${role} ${kind}:${ref} is not a parcels migration column`);
     // task-484 (MF-106, FE-64): a migration_column source with its own `table` resolves against that table's migration columns.
@@ -206,6 +285,9 @@ export function evaluate(inputs) {
     if (p.kind !== 'catalogue') bad1.push(`card ${c.code}: source ${c.source} must be a catalogue row`);
     member(`card ${c.code}`, 'source', p.kind, p.ref);
   }
+  // task-520 (MF-125, FE-68): the bylaw_results contract against its views, both ways: each target is a pair of the view the contract names for it (an
+  // option-view target is a pair with every roof form a page option section names), and each column the contract reads is a column of its view.
+  if (bs.bylaw_results && inputs.bylawResultsContract) bad1.push(...bylawContractProblems(inputs.bylawResultsContract, inputs.view_defs ?? {}, inputs.page));
   gate('RS-1', 'every source is <kind>:<member> with kind in the closed binding set (binding-sources.json) and a member that resolves (catalogue row id with its unit, content key, parcels column)', bad1);
 
   // RS-2 parcels paths on the consumer whitelist

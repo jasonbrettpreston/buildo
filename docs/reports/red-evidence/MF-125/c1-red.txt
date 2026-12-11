@@ -1,0 +1,38 @@
+task-520 (MF-125) C1 red proof. Lane mcreport520, session 1.
+Method (the plan section 8 C1 red form, with the stub method of task-485 adapted to data): only the five C1 test files and the card staged; the pre-commit related
+run refuses the commit. During the attempt the C1 code (report-schema.mjs view resolver, read-stored.ts, project.ts, report-page.ts) and the regenerated src SQL ledger
+stayed in the working tree, and every C1 data and generated file (binding-sources.json, report-page.json, the declaration and its seed, the register,
+Spec 136, the rule map, the policy ledger, the system map, the schema reference docs, the landing sample and the report-page and report surface fixtures; 122
+files) was held at its HEAD text (git show HEAD:<path>) after a tar copy of the real files (sha256 ee36256501e6dd665d3af07860cff1da0cdcbadaae8d7f348189e6c057a6d9c7); the new contract file
+bylaw-results-contract.json stayed (project.ts imports it). After the attempt the real files were restored from the tar; a second tar of them is
+byte-identical (cmp). npm run typecheck passed in that state.
+HEAD: ced3eeaa9fbc359b4213283e42824dcc856ca63b
+Attempt started: 2026-12-11T02:38:49Z; refused, hook exit 1.
+Staged:
+ ...-apply-list-in-the-size-sheet-Options-1-to-4.md |   4 +-
+ src/tests/customer-report-read.logic.test.ts       |   3 +
+ src/tests/report-schema.logic.test.ts              |  10 +-
+ src/tests/surfaces/report-binding.logic.test.ts    |   6 +-
+ .../report-bylaw-results-source.logic.test.ts      | 154 +++++++++++++++++++++
+ src/tests/surfaces/report-page.logic.test.ts       |  26 ++--
+ 6 files changed, 187 insertions(+), 16 deletions(-)
+Result line and failing tests (from the hook's related run):
+ Test Files  5 failed (5)
+      Tests  15 failed | 254 passed (269)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > reads the lot by its varchar id, then the stamp, the input stamp and the record by the integer id (parameterised, static text)
+ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+ FAIL  src/tests/surfaces/report-binding.logic.test.ts > FE-18 / Rule 20: the closed binding set (binding-sources.json) > names exactly the eleven sources: catalogue, content, user_input, ad_slot, external_embed, parcels, contract, bylaw_resolution_lots, coa_neighbours, neighbourhoods, bylaw_results (FE-18, FE-21, FE-23, FE-27, FE-32, FE-64, FE-68)
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > is in the closed set: register FE-68, resolver contract_id, the contract file
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 passes on the committed tree and refuses a field member the contract does not hold (RED planted)
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > RS-1 both ways (RED planted): a target that is no pair of its view, a target in the wrong view, a column its view lacks
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > the views are read from the newest migration that creates them (329): every contract column, the side yard pair and the two roof rows
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > Sides on Options 1 and 2 binds principal.side_setback_m with len_ft_m_paren, read by the class detached_house
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > the join by class: 0.9 m of detached_house reads 3.0 ft (0.90 m); a row of another class or of the option view gives the dash (RED wrong class)
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the by-law results read: a failure is caught and gives zero rows on both readers (FE-54) > the admin preview (readStoredPage): a throwing by-law read still serves the page, Sides has no value; with rows Sides is sent
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1) > (b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly three wait, and none names task-495
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) the face table holds: Option 2 binds the fitted fields, Option 1 the pitched fitted fields; each face opens with its own label
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) no Option 1 or Option 2 face value waits; both Sides bind the by-law side yard with no task tag
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (a) RED (planted): Option 2 side Storeys on storeys_max, Option 1 Storeys on storeys_fit, Option 1 Footprint on footprint_fit_m2, Option 1 Width and Option 2 Width on the by-law buildable_width_m are refused
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same
+Tests that stayed green in that state (vacuous on HEAD data, by design): the dash cases of the lock (no row gives no value), bylawResultsOrNone, readBylawResults on its own transaction, the customer read with and without bylaws: true (they test the read code, which was present).
+The customer-report-read T4 call-order pin failed because the read code was present (14 calls, not 9); it is re-pinned in the green commit.

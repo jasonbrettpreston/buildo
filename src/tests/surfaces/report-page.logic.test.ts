@@ -850,11 +850,11 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
   });
   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 fitted row waited with available, naming MF-108, RR-0703 and task-495.
   // task-522 (dated 2026-12-07): the version line is bound (FE-64 second member), so four wait; prior pin: five, the fifth size.panel.ver available.
-  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly four wait, and none names task-495', () => {
+  // task-520 (MF-125 C1, dated 2026-12-11): the face Sides is bound, so three wait; prior pin: four, the first above.row.value B9.16 available.
+  it('(b) T3 the ONE pending set: among the Option 1 face values, size rows and version line exactly three wait, and none names task-495', () => {
     const roles = ['above.row.value', 'side.row.value', 'size.row.value', 'size.panel.ver'];
     const pend = sec(table(), 'o1').filter((p) => roles.includes(p.role) && p.pending !== undefined);
     expect(pend.map((p) => [p.role, p.brief, p.pending])).toEqual([
-      ['above.row.value', 'B9.16', 'available'],
       ['size.row.value', 'B9.12', 'estimated'],
       ['size.row.value', 'B9.13', 'estimated'],
       ['size.row.value', 'B9.16', 'available'],
@@ -863,10 +863,13 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
   });
   // task-522 (dated 2026-12-07): the version line is bound (bylaw_version, rule version_line) and is the last part of the sheet; B9.16 stays pending until
   // task-520. Prior test: B9.16 and the version line both read Not yet available.
-  it('(c) B9.16 reads Not yet available on both options (task-520); the version line is bound', () => {
+  // task-520 (MF-125 C1, dated 2026-12-11; RR-0868): the size-sheet B9.16 row is NO TASK (not a gap: c5 draws Sides on the face and in the list only), not a
+  // task-520 gap; it stays Not yet available. Prior title: (c) B9.16 reads Not yet available on both options (task-520).
+  it('(c) the size-sheet B9.16 row reads Not yet available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
     for (const id of ['o1', 'o2']) {
       const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
       expect(ps.map((p) => p.pending), id).toEqual(['available']);
+      expect(ps.map((p) => String(p.task).startsWith('NO TASK (not a gap')), id).toEqual([true]);
       const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
       expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
     }
@@ -1206,7 +1209,8 @@ const FACE: Array<[view: string, label: string, brief: string, field: string | n
   ['above', 'above.depth', 'B9.17', 'depth_fit_m', 'len_ft_m_paren', 'depth'],
   ['above', 'above.width', 'B17', 'front_rear_wall_width_m', 'len_ft_m_paren', 'width'],
   ['above', 'above.front', 'B9.14', 'front_setback_used_m', 'len_ft_m_paren', 'front'],
-  ['above', 'above.sides', 'B9.16', null, null, null],
+  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): Sides binds the by-law's side yard (bylaw_results:principal.side_setback_m); prior row: B9.16 null, null, null.
+  ['above', 'above.sides', 'B9.16', 'bylaw_side_setback_m', 'len_ft_m_paren', 'sides'],
   ['above', 'above.rear', 'B9.15', 'rear_yard_fit_m', 'len_ft_m_paren', 'rear'],
   ['side', 'row.storeys', 'B9.2', 'storeys_fit', 'int', 'storeys'],
   ['side', 'row.wall_storeys', 'B9.2', 'wall_storeys_fit', 'int', 'wall_storeys'],
@@ -1247,10 +1251,13 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     expect([reportCtx.content.page['lotview.above.label'], reportCtx.content.page['lotview.side.label']]).toEqual(['From above', 'From the side']);
   });
   // task-503 T3 (MF-113), dated 2026-12-06, prior test: every Option 1 face value and both Sides read Not yet available, naming MF-113, task-495 and RR-0703.
-  it('(a) both Sides read Not yet available (RR-0661 A2); no other Option 1 face value waits', () => {
+  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068), prior test: both Sides read Not yet available (RR-0661 A2), the one waiting face value of each option.
+  it('(a) no Option 1 or Option 2 face value waits; both Sides bind the by-law side yard with no task tag', () => {
     for (const id of ['o1', 'o2']) {
       const pend = sec(table(), id).filter((x) => (x.role === 'above.row.value' || x.role === 'side.row.value') && x.pending !== undefined);
-      expect(pend.map((p) => [p.brief, p.pending, String(p.why).includes('RR-0661 A2')]), id).toEqual([['B9.16', 'available', true]]);
+      expect(pend, id).toEqual([]);
+      const sides = sec(table(), id).find((x) => x.role === 'above.row.value' && x.brief === 'B9.16') as Json;
+      expect([sides.field, sides.rule, sides.key, sides.task], id).toEqual(['bylaw_side_setback_m', 'len_ft_m_paren', `${id}.above.sides`, undefined]);
     }
   });
   // task-503 T1 (MF-113), dated 2026-12-06, prior plant: Option 1 Width bound to front_rear_wall_width_m (refused while Option 1 waited); now three plants on Option 1.
@@ -1267,15 +1274,16 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     (sec(c, 'o2').find((p) => p.key === 'o2.above.width') as Json).field = 'buildable_width_m';
     expect(faceProblems(c)).toEqual([expect.stringMatching(/^o2 face row 2:/)]);
   });
-  it('(d) every page golden and page props fixture sends the nine face keys, each equal to its size-sheet twin where the form is the same', () => {
+  // task-520 (MF-125 C1, dated 2026-12-11): o2.above.sides and o1.above.sides join (no size-sheet twin: that row waits); prior pin: nine face keys each.
+  it('(d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same', () => {
     const KEYS = O2_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
-    expect(KEYS).toHaveLength(9);
+    expect(KEYS).toHaveLength(10);
     const TWIN: Record<string, string> = { 'o2.above.depth': 'o2.row.depth', 'o2.above.front': 'o2.row.front', 'o2.above.rear': 'o2.row.rear', 'o2.side.storeys': 'o2.row.storeys',
       'o2.side.wall_storeys': 'o2.row.wall_storeys', 'o2.side.height': 'o2.row.height', 'o2.side.walls': 'o2.row.main_wall' };
     // task-503 T5 (MF-113), dated 2026-12-06: the nine Option 1 face keys (each equal to its twin) and the seven Option 1 size-sheet keys join the set.
     const O1_KEYS = O1_FACE.flatMap((r) => (r[5] === null ? [] : [r[5]]));
     const O1_ROWS = ['o1.row.storeys', 'o1.row.wall_storeys', 'o1.row.height', 'o1.row.footprint', 'o1.row.rear', 'o1.row.depth', 'o1.row.main_wall'];
-    expect(O1_KEYS).toHaveLength(9);
+    expect(O1_KEYS).toHaveLength(10);
     for (const [k, t] of Object.entries(TWIN)) TWIN[k.replace(/^o2\./, 'o1.')] = t.replace(/^o2\./, 'o1.');
     const files = [...fs.readdirSync(GOLD).filter((f) => f.endsWith('.json')).map((f) => path.join(GOLD, f)),
       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];

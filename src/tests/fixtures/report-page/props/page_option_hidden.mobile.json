@@ -25,6 +25,7 @@
       "o1.above.depth": "45.8 ft (13.95 m)",
       "o1.above.width": "19.1 ft (5.81 m)",
       "o1.above.front": "14.3 ft (4.37 m)",
+      "o1.above.sides": "3.0 ft (0.90 m)",
       "o1.above.rear": "50.0 ft (15.25 m)",
       "o1.side.storeys": "2",
       "o1.side.wall_storeys": "1",
@@ -47,6 +48,7 @@
       "o2.above.depth": "55.8 ft (17.00 m)",
       "o2.above.width": "26.9 ft (8.20 m)",
       "o2.above.front": "19.7 ft (6.00 m)",
+      "o2.above.sides": "3.0 ft (0.90 m)",
       "o2.above.rear": "24.6 ft (7.50 m)",
       "o2.side.storeys": "3",
       "o2.side.wall_storeys": "2",
@@ -873,9 +875,11 @@
           {
             "role": "above.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o2.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "3.0 ft (0.90 m)"
           },
           {
             "role": "above.row.label",

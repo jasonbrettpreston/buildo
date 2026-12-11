@@ -62,7 +62,8 @@ export async function readCustomerRecord(parcelRef: string): Promise<StoredRecor
   if (!MAXBLD_WEB_LIVE) return null;
   const settingsSha = await readCurrentSettingsSha(pool);
   // task-506 (MF-110 stage 2; RR-0667 DEFAULTS Q7, read at open): the customer read takes the neighbours answer, bounded and caught inside the read.
-  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true });
+  // task-520 (MF-125, FE-68): and the lot's stored by-law results (Sides and the By-laws that apply list), bounded and caught inside the read the same way.
+  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true, bylaws: true });
 }
 
 /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view

@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "39ee1e16a5245002"
+    "inputs_sha256_16": "b0447dbbc9323f97"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -2021,6 +2021,17 @@
           "source": "content:trust_label",
           "render": "rendered",
           "note": "PRESENTATION: high → \"By-law derived\", disclosed → \"By-law derived, see notes\", low → \"Estimate\", CoA → \"Precedent estimate\""
+        },
+        {
+          "path": "scenarios.cards[].bylaws.bylaw_side_setback_m",
+          "name": "bylaw_side_setback_m",
+          "label": "Sides",
+          "type": "number",
+          "unit": "m",
+          "status": "live",
+          "source": "bylaw_results:principal.side_setback_m",
+          "render": "rendered",
+          "note": "MF-125: the side yard the by-law requires (each side), from the lot stored by-law results of the option class; no row, a gated lot or a row with no number shows the dash"
         }
       ]
     },

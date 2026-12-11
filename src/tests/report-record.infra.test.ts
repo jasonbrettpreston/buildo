@@ -77,6 +77,9 @@ function script(): void {
     // task-506: the neighbours read (no settings stored: Not yet available, nothing thrown or logged); prior script: without this line.
     const nb = neighboursPoolAnswer(text, params);
     if (nb) return nb;
+    // task-520 (MF-125 C1), dated 2026-12-11: the record path also reads the lot's stored by-law results (the customer read, bylaws: true); none stored here, so
+    // nothing is thrown or logged; prior script: without this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
+    if (/NULL::text AS option/.test(text)) return { rows: [] };
     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: world.parcel ? [makeStoredParcelRow({ id: PK, parcel_id: REF })] : [] };
     if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: world.stamp ? [world.stamp] : [] };
     if (/AS read_at/.test(text)) return { rows: [{ read_at: READ_AT, input_stamp: world.inputStamp }] };

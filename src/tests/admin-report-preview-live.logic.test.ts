@@ -580,12 +580,17 @@ describe('L3 and L6: the switch and the id gate read no lot data when they refus
       () => [{ lot_gate: null, table_version: 'v', evaluator_version: 'e' }],
       () => [{ present: false }],
       () => [{ today: '2026-12-04', centroid_lat: 43.7, centroid_lng: -79.4, settings: [] }],
+      () => [],
     ]);
     const out = await storedPageResponse(db, ` ${P0.parcel_id} `, { uid: 'u1' });
     expect(out.outcome).toBe('ok');
     // task-506 (MF-110 stage 2), dated 2026-12-04, prior pin: expect(calls).toHaveLength(4). The preview then reads the neighbours on the same handle
     // (REACH_SQL by the integer id; no settings stored, so no NEIGHBOURS_SQL) and the lineage names why the answer is Not yet available.
-    expect(calls).toHaveLength(5);
+    // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(5). The preview then reads the lot's stored by-law results on the same
+    // handle (BYLAW_RESULTS_SQL by the integer id; none stored here, so Sides shows the dash).
+    expect(calls).toHaveLength(6);
+    expect(calls[5]?.sql).toMatch(/FROM bylaw_resolution_results/);
+    expect(calls[5]?.values?.[0]).toEqual(Number(P0.id));
     expect(calls[4]?.sql).toMatch(/AS centroid_lat/);
     expect(calls[4]?.values?.[0]).toEqual(Number(P0.id));
     if (out.outcome === 'ok') expect(out.lineage.neighbours.status).toBe('bad');

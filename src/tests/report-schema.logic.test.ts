@@ -300,17 +300,19 @@ describe('E-GAP the Report gaps by section table', () => {
   // task-535 (MF-132, dated 2026-12-09; RR-0997, RR-1000 items 3 and 4, RR-1001 items 1 to 6, RR-1005, RR-1007): tags only, 103 tags retagged to open owners or
   // NO TASK with the ruling; prior pin: 117 gaps, 66 with a task, 51 NO TASK, 6 retirements, 23 not a gap over 146 rows. The o1 and o2 Size sheet notes rows moved
   // under RR-1007 item 1 to task-132 (prior: NO TASK (no stored field holds the floor-area limit sentence)). No Task cell names a dead, finished or merged-away card.
-  it('the schema page holds the section, its count line and 146 rows; the face Sides rows read task-520, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
+  // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): the o1 and o2 face Sides parts are bound (bylaw_results), so the two Sides rows leave the table; prior pin:
+  // 116 gaps, 92 with a task over 144 rows, and the face Sides rows read task-520.
+  it('the schema page holds the section, its count line and 142 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
     // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior
     // 118 gaps, 94 with a task over 146 rows.
-    expect(text).toContain('116 gaps, 92 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 144 rows.');
+    expect(text).toContain('114 gaps, 90 with a task, 24 NO TASK, 12 task-132 retirements and 16 not a gap, over 142 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(144);
+    expect(rows).toHaveLength(142);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
-    expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([expect.stringMatching(/\| task-520 \|$/), expect.stringMatching(/\| task-520 \|$/)]);
+    expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
     expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-132 \|$/), expect.stringMatching(/\| task-132 \|$/)]);

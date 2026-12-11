@@ -236,6 +236,10 @@ export type ReportV2Scenarios = {
     buildable_depth_m: number | null;
     /** buildable_width_m — catalogue:buildable_width_m (m) */
     buildable_width_m: number | null;
+    bylaws: {
+      /** Sides — bylaw_results:principal.side_setback_m (m) */
+      bylaw_side_setback_m: number | null;
+    };
     /** Illustration — content:illustrations */
     card_image: Array<Record<string, unknown>> | null;
     coa: {
