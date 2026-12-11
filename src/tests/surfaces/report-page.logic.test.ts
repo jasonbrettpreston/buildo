@@ -237,7 +237,7 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
 // task-535 (MF-132), dated 2026-12-09: the NO TASK gap rows and the retire rows, pinned by section, brief and role. A 25th NO TASK gap, or a swapped
 // retire row, needs a re-pin with its reason (a not-a-gap row is neither).
 // task-525 (MF-135 C2, dated 2026-12-11; plan section 8, the card's 2026-12-09 note, RR-1018): the five VIEW-S rows of o1 to o5 are re-tagged task-525 (C7 builds
-// them), so 24 -> 19; prior pin: + 'o1 VIEW-S owed' to 'o5 VIEW-S owed'. The plant below still finds a task-525 row in C2 and is not re-pointed.
+// them), so 24 -> 19; prior pin: + 'o1 VIEW-S owed' to 'o5 VIEW-S owed'. C7 re-points the plant below to a task-132 owed entry.
 const PINNED_NO_TASK_GAPS = [
   'o1 R+15.C owed', 'o2 R+15.C owed', 'o3 R+15.C owed', 'o4 R+15.C owed',
   'o6 B17 owed', 'o6 B6 size.badge', 'o6 B6 size.value', 'o6 B14 nbr.answer',

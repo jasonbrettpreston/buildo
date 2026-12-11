@@ -901,7 +901,7 @@ describe('task-525 the concept gallery on the web (MF-135)', () => {
   it('at 768 px the arrows sit at md:top-1/2; at 1100 px the Rail is unchanged', () => {
     const { container } = mountGal();
     for (const k of ['gal-prev', 'gal-next']) expect(cls(btn(container, k))).toContain('md:top-1/2');
-    const plain = render(<ReportPage view={view('web')} footer={FOOTER} />).container;
+    const plain = render(<ReportPage view={view('web')} footer={FOOTER} />).container; expect(container.querySelector('aside[data-rail]')).not.toBeNull();
     expect(container.querySelector('aside[data-rail]')?.outerHTML).toBe(plain.querySelector('aside[data-rail]')?.outerHTML);
   });
   it('a click on Next scrolls slide 2 into view with behavior auto and applies its state', () => {

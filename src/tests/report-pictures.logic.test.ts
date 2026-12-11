@@ -468,7 +468,7 @@ describe('task-525 readOptionPictureSet: the concept gallery', () => {
 
 // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b) and section 7 (16); RR-1049, RR-1047 item 2; RR-1018): the From the side pictures. A side picture is a
 // main-role row under its own side key (view side), chosen by the same storeys selector at the nearest declared set, read in the one statement and signed in the
-// one batch; it never becomes the main picture; no side row gives no side entry. The sides member is read through a cast so the file compiles before C7.
+// one batch; it never becomes the main picture; no side row gives no side entry.
 const S1 = `${O1}/side`;
 const sidesOf = (x: unknown): Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> | undefined => (x as { sides?: Record<string, { asset_id?: string; desktop?: { asset_id: string }; src?: string }> }).sides;
 describe('task-525 C7 readOptionPictureSet: the From the side pictures', () => {

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport525'
 created_date: '2026-12-08T02:13:00Z'
-updated_date: '2026-12-11T10:28:00Z'
+updated_date: '2026-12-11T10:40:00Z'
 labels:
   - McFrontend
   - R03
@@ -671,4 +671,6 @@ Dated note 2026-12-11 session 10 (lane mcreport525; station fix after the C7 lab
 2026-12-11 session 11: STATION PASS on 0dc56e41c (~/Buildo-scratch/push-station/pass/0dc56e41c09fa2743161551f79d77f10c2266446.pass). Output review round 1: context-r5.md (backlog-brief.mjs; context-r1 to r4 are the plan-stage files, kept); --review-diff task-525 at 0dc56e41c: 62 files, 728,432 characters, nothing exempt. At the 120,000 bound lens-input refused the register file (135_mcfrontend_decisions_register.md, 71,308 characters of diff; room 55,169); the lens bound 140,000 for this round only (orchestrator decision 2026-12-11 06:05, ruling RR-0710; lens-input --max 140000, each lens call --max-chars 140000 --ruling RR-0710); lens-input cut 11 parts; the code-review lens once per part, bare command, with --context context-r5.md and the five --section values; every part gave a VERDICT on its first run. docs/reports/lanes/2026-12-11/mcreport525/: in-out-code-review-p1..p11, out-code-review-p1..p11, TASK, FINDINGS.md: 60 findings by lens grade: HIGH 1 (p9#1), MED 18, LOW 32, NIT 9. Part 4's answer carries its working drafts before its final list; p4#1 is a draft of p4#2 (same line). Untriaged: grounder owed; no fix before it rules.
 
 2026-12-11 session 11: the grounder prompt tool refused round 1 as committed at 31cadcab0 (out-code-review-p4.txt: finding lines altered or unparsable, strict 7 against loose 15); by its named remedy, the code-review lens was re-run once on the unchanged committed input of part 4 (same file_sha256 and prompt_sha256 as the first run). Part 4 now lists 8 findings (HIGH 1, MED 1, LOW 5, NIT 1); strict and loose readings agree in all eleven parts, each with one VERDICT line. Round 1 now lists 61 findings (HIGH 2: p4#1, p9#1; MED 16, LOW 34, NIT 9); this replaces the round 1 note's 'FINDINGS.md: 60 findings by lens grade: HIGH 1 (p9#1), MED 18, LOW 32, NIT 9'. Grounder owed.
+
+2026-12-11 session 11: round 1 fixes of out-code-review-p10#5, out-code-review-p11#1 and out-code-review-p11#4 (LOW, CONFIRMED by the separate output grounder Sonnet-Out-G525), test files only: the stale cast sentence dropped from the C7 comment of report-pictures.logic.test.ts:471; the stale plant sentence of report-page.logic.test.ts:240 reworded (C7 re-points the plant to a task-132 owed entry, as :267 says); report-page.ui.test.tsx asserts the Rail is drawn before the 1100 px Rail compare (on line 904, so no line is added or removed and no other cited line moves). No non-test file changes, so no round 2 (task-470 form).
 <!-- SECTION:NOTES:END -->
