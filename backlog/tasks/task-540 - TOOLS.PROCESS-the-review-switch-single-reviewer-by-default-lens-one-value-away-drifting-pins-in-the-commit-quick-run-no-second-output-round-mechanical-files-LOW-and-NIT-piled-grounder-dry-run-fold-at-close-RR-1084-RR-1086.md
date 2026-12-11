@@ -5,10 +5,11 @@ title: >-
   away), drifting pins in the commit quick run, no second output round,
   mechanical files, LOW and NIT piled, grounder dry run, fold at close (RR-1084,
   RR-1086)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctools540'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T16:10:00Z'
+updated_date: '2026-12-11T16:15:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-540/seat-integration-1.md
   - docs/reports/reviews/task-540/seat-reality-check-1.md
   - docs/reports/reviews/task-540/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 project: McIncrement
@@ -623,4 +632,6 @@ seat-regression#8 MED folded is read once more at
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-11 (orchestrator, records only; size decision for this card, logged once): the plan review's grounder Sonnet-PlanG-540 ruled (docs/reports/reviews/task-540/GROUNDER-PLAN.md, plan-ux#1) that items C, F and the red-evidence exempt row of D move to a third tooling card under Spec 137 7.1 ("a larger piece is its own card") and the words of RR-0968 ("we do have the option of expanding the size first and then expand to another card - if expansion to a reasonable level fails then add the card as a lat resort"; a precedent asked of task-528, not a ruling for this card); the third card is task-542, registered before this card's plan hash is taken; the operator was told as a notice. Acceptance items 3, 4, 6, 7 and 8 are rewritten to PLAN-540-v2 (the planner's text) and the commit-check fix of RR-1095 (operator, verbatim: "1.") is item 3. The Files line is the planner's corrected line.
+
+2026-12-11 taken on the board at lane launch (lane mctools540, worktree /Users/brettpreston_macmini/Buildo-wt-mctools540, branch wf2/mctools540), RR-0240
 <!-- SECTION:NOTES:END -->
