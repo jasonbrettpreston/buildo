@@ -9,3 +9,4 @@ Outcome lines for the CONFIRMED ids of GROUNDER.md (Sonnet-Out-G538). The last l
 - out-code-review-p2#3 pile:"NIT; a missing task file still fails the test, as a TypeError instead of a named failure; fixing it rewrites cited line 2256"
 - out-code-review-p2#4 pile:"NIT; planHash is exported by the module under test and the typing only affects the failure text; fixing rewrites cited line 2251"
 - out-code-review-p2#5 pile:"NIT; a title wording only, the case body is right; renaming rewrites cited line 424 of hooks-composition"
+- out-code-review-p1#1 fixed:27f4c92eb scripts/hooks/check-lane-close.mjs
