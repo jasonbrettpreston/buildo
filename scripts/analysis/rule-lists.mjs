@@ -379,6 +379,7 @@ export function validateTable(table, root) {
     else if (!tracked.some((t) => matchesAny(globs, t))) bad.push(`row ${row.id}: globs_from ${row.globs_from.key} matches no tracked path`);
   }
   for (const g of table.exempt ?? []) if (!any(g)) bad.push(`exempt glob ${g} matches no tracked path`);
+  if (table.light !== undefined) for (const k of ['allow', 'not', 'records']) for (const g of Array.isArray(table.light?.[k]) ? table.light[k] : []) if (!any(g)) bad.push(`light.${k} glob ${g} matches no tracked path (task-547)`); // task-547: skipped when the table has no light key
   const d = table.no_files_default;
   if (d && !(table.rows ?? []).some((r) => r.id === d.row)) bad.push(`no_files_default: row ${d.row} is not defined`);
   for (const [k, id] of Object.entries(table.increment_docs ?? {})) if (!table.lists?.[id]) bad.push(`increment_docs ${k}: list ${id} is not defined`);
@@ -409,6 +410,129 @@ export function filesEntries(body) {
 }
 /** The raw text of the first `Files:` line (what the launch brief and the lens set read), '' when there is none. */
 export const filesText = (body) => /(?:^|\s)Files:[ \t]*(.*)$/m.exec(String(body))?.[1] ?? '';
+
+// ---- task-547 (TOOLS.LIGHT; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130; Spec 137 7.1): the one light path. One function, lightErrors, judges the changed paths of a card
+// marked "Path: light" at launch (backlog-lane.mjs through the plan gate, dry run included), at each commit that stages code (check-task-files.mjs) and at close (check-lane-close.mjs).
+/** True when the Description section of a card (the first DESCRIPTION BEGIN to END block) holds the line "Path: light"; a card without the section is unmarked. */
+export function isLight(text) {
+  const m = /<!-- SECTION:DESCRIPTION:BEGIN -->([\s\S]*?)<!-- SECTION:DESCRIPTION:END -->/.exec(String(text ?? ''));
+  return Boolean(m) && /^Path:[ \t]*light[ \t]*$/m.test(m[1]);
+}
+/** The `git diff --name-status --no-renames` text as [{status, path}] (status: the first letter of the git status column). */
+export const parseNameStatus = (stdout) => String(stdout ?? '').split('\n').filter((l) => l.includes('\t')).map((l) => { const [s, ...p] = l.split('\t'); return { status: s.trim().charAt(0), path: p.join('\t') }; }).filter((c) => c.path);
+/** The launch view of a Files line: [{status, path}] per entry; `listed(entry)` gives the tracked paths of the entry (git ls-files). A `*` or `?` is 'glob'; a trailing slash or a listing other than exactly [entry] is 'dir'; an empty listing is 'A' (not tracked); otherwise 'M'. */
+export function filesChanges(entries, listed) {
+  return (entries ?? []).map((e0) => {
+    const e = String(e0).replace(/^\.\//, '');
+    if (/[*?]/.test(e)) return { status: 'glob', path: e };
+    if (e.endsWith('/')) return { status: 'dir', path: e };
+    const l = (listed(e) ?? []).filter(Boolean);
+    return { status: l.length === 0 ? 'A' : l.length === 1 && l[0] === e ? 'M' : 'dir', path: e };
+  });
+}
+/** The four report paths of the words guard (RR-1130): page-text.json (the authored input), report-presentation.json and report-v2.decl.json (seed-report-v2.mjs --write), the landing sample (report-page-capture.ts). */
+export const LIGHT_WORDS = { T: 'scripts/surfaces/_schema/report-v2-seed/page-text.json', P: 'scripts/surfaces/_schema/report-presentation.json', D: 'scripts/surfaces/_schema/report-v2.decl.json', S: 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json' };
+const LIGHT_FULL = 'the card goes to the full path (Spec 137 7.1)';
+const WORDS_KEY = /legal|sponsored|not_evaluated|pending/;
+/**
+ * The refusals of a light card's changed paths ([] when it qualifies). `changes`: [{status, path}] (status M, A, D, glob or dir); `light`: the table's light key; `read` ({before(p), after(p)},
+ * text or null): when given and a report words path or a *.content.json changed, wordsOnly runs too (the commit and the close pass it; the launch does not). Fails closed on a missing key.
+ */
+export function lightErrors({ changes, light, read = null }) {
+  if (!light || typeof light !== 'object' || !Array.isArray(light.allow) || !Array.isArray(light.records)) return ['light: the rule-list table has no light.allow or light.records list (scripts/analysis/rule-lists.json): a light card is refused (fail closed)'];
+  const not = Array.isArray(light.not) ? light.not : [];
+  const errors = [];
+  for (const { status, path: p } of changes ?? []) {
+    if (matchesAny(light.records, p)) continue;
+    if (status === 'glob' || status === 'dir') errors.push(`light: the Files entry ${p} is a ${status === 'glob' ? 'glob' : 'directory'}: every entry of a light card is an exact file; ${LIGHT_FULL}`);
+    else if (!matchesAny(light.allow, p)) errors.push(`light: ${p} is off light.allow (scripts/analysis/rule-lists.json); ${LIGHT_FULL}`);
+    else if (matchesAny(not, p)) errors.push(`light: ${p} is on light.not (sign-in, payments, legal text, account deletion or a shared guard); ${LIGHT_FULL}`);
+    else if (status !== 'M') errors.push(`light: ${p} has status ${status === 'A' ? 'A (a new file)' : status}: a light card only modifies existing files; ${LIGHT_FULL}`);
+  }
+  const paths = (changes ?? []).map((c) => c.path);
+  if (read && paths.some((p) => Object.values(LIGHT_WORDS).includes(p) || /\.content\.json$/.test(p))) errors.push(...wordsOnly(read, paths));
+  return errors;
+}
+/**
+ * The words guard of a light card (RR-1130 as the grounder ruled): a words-only edit of an existing report text. `read.before(p)` and `read.after(p)` give the text or null (absent); `paths`
+ * the changed paths (each *.content.json among them is judged). page-text.json: only `texts` may change ($comment ignored), the same key set, each changed value a non-empty string, no
+ * changed key matching legal, sponsored, not_evaluated or pending, the same {token}s; a content.json: no such key added, removed or changed; report-presentation.json equals before outside
+ * `page` and its `page` equals the page-text.json texts; report-v2.decl.json equals before outside provenance.inputs_sha256_16, which moves only with page-text.json; the landing sample
+ * changes only with page-text.json. Digits are not compared (the station digit audit holds them). Unparseable JSON is refused.
+ */
+export function wordsOnly(read, paths = []) {
+  const errors = [];
+  const say = (m) => errors.push(`words: ${m}; ${LIGHT_FULL}`);
+  const get = (p) => { try { return { b: read.before(p) ?? null, a: read.after(p) ?? null }; } catch (e) { say(`${p} cannot be read (${String(e?.message ?? e).split('\n')[0]}) (fail closed)`); return null; } };
+  const parse = (p, text, side) => { if (text === null) return null; try { return JSON.parse(text); } catch { say(`${p} (${side}) is not valid JSON`); return undefined; } };
+  const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const without = (o, k) => { const c = { ...o }; delete c[k]; return c; };
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const tokens = (s) => (String(s).match(/\{[^}]+\}/g) ?? []).sort().join(' ');
+  const { T, P, D, S } = LIGHT_WORDS;
+  const t = get(T); if (!t) return errors;
+  const tChanged = t.b !== t.a;
+  let tAfter = null; // the texts of page-text.json after, when readable
+  {
+    const b = parse(T, t.b, 'before'); const a = parse(T, t.a, 'after');
+    if (b !== undefined && a !== undefined) {
+      if (tChanged && (b === null || a === null)) say(`${T} is ${b === null ? 'added' : 'removed'}: only the words of an existing report text may change`);
+      else if (a !== null && (!obj(a) || !obj(a.texts))) say(`${T} has no texts object`);
+      else if (a !== null) {
+        tAfter = a.texts;
+        if (tChanged) {
+          if (!obj(b) || !obj(b.texts)) say(`${T} (before) has no texts object`);
+          else {
+            if (!same(without(without(b, '$comment'), 'texts'), without(without(a, '$comment'), 'texts'))) say(`${T}: a member other than texts and $comment changed`);
+            const kb = Object.keys(b.texts); const ka = Object.keys(a.texts);
+            const added = ka.filter((k) => !Object.hasOwn(b.texts, k)); const removed = kb.filter((k) => !Object.hasOwn(a.texts, k));
+            if (added.length || removed.length) say(`${T}: the key set of texts changed (${[...added.map((k) => `added ${k}`), ...removed.map((k) => `removed ${k}`)].slice(0, 6).join(', ')}): a new, split or removed report text is full path (RR-1115)`);
+            for (const k of ka.filter((x) => Object.hasOwn(b.texts, x) && b.texts[x] !== a.texts[x])) {
+              const v = a.texts[k];
+              if (typeof v !== 'string' || !/\S/.test(v)) say(`${T}: texts.${k} is not a non-empty string`);
+              else if (WORDS_KEY.test(k)) say(`${T}: texts.${k} changed: a legal, sponsored, not_evaluated or pending text is full path`);
+              else if (tokens(b.texts[k]) !== tokens(v)) say(`${T}: texts.${k} changed its {tokens} (${tokens(b.texts[k]) || 'none'} to ${tokens(v) || 'none'})`);
+            }
+          }
+        }
+      }
+    }
+  }
+  for (const p of [...new Set(paths)].filter((x) => /\.content\.json$/.test(x))) {
+    const c = get(p); if (!c || c.b === c.a) continue;
+    const b = parse(p, c.b, 'before'); const a = parse(p, c.a, 'after');
+    if (b === undefined || a === undefined) continue;
+    const bo = obj(b) ? b : {}; const ao = obj(a) ? a : {};
+    const hit = [...new Set([...Object.keys(bo), ...Object.keys(ao)])].filter((k) => !k.startsWith('$') && WORDS_KEY.test(k) && !same(bo[k], ao[k]));
+    if (hit.length) say(`${p}: the key(s) ${hit.slice(0, 4).join(', ')} added, removed or changed: a legal, sponsored, not_evaluated or pending text is full path`);
+  }
+  const pr = get(P);
+  if (pr && (pr.b !== pr.a || tChanged)) {
+    const b = parse(P, pr.b, 'before'); const a = parse(P, pr.a, 'after');
+    if (b !== undefined && a !== undefined) {
+      if (!obj(b) || !obj(a)) say(`${P} is missing or not an object`);
+      else {
+        if (!same(without(b, 'page'), without(a, 'page'))) say(`${P} changed outside page: only page, the generated copy of page-text.json texts, may change (RR-1129, RR-1115)`);
+        if (tAfter !== null && !same(a.page, tAfter)) say(`${P}: page is not equal to the texts of ${T} (regenerate with seed-report-v2.mjs --write; a presentation edit without page-text.json is refused)`);
+      }
+    }
+  }
+  const de = get(D);
+  if (de && de.b !== de.a) {
+    const b = parse(D, de.b, 'before'); const a = parse(D, de.a, 'after');
+    if (b !== undefined && a !== undefined) {
+      const strip = (o) => (obj(o) && obj(o.provenance) ? { ...o, provenance: without(o.provenance, 'inputs_sha256_16') } : o);
+      if (!obj(b) || !obj(a)) say(`${D} is missing or not an object`);
+      else {
+        if (!same(strip(b), strip(a))) say(`${D} changed beyond provenance.inputs_sha256_16`);
+        if (!tChanged && b.provenance?.inputs_sha256_16 !== a.provenance?.inputs_sha256_16) say(`${D}: provenance.inputs_sha256_16 moved without ${T}`);
+      }
+    }
+  }
+  const sa = get(S);
+  if (sa && sa.b !== sa.a && !tChanged) say(`${S} changed without ${T}`);
+  return errors;
+}
 /**
  * The lens set a task type calls for (Spec 08 section 7 rule 4, 08_agents.md:334; task-358): the compliance lens is separate (once per rule list).
  * Plan and output lenses other than compliance, by task type and by the Files line. Shared by the launch brief and the close check.

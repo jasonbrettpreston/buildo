@@ -1425,3 +1425,91 @@ describe('task-541 P4: the Ids claimed line', () => {
     expect(m.idsClaimed(`${plan}\nIds claimed: MF-2`).error).toMatch(/2 "Ids claimed:" lines/);
   });
 });
+
+// task-547 (TOOLS.LIGHT; RR-1115, RR-1120, RR-1126, RR-1128, RR-1130; Spec 137 7.1): the marker, the one path check and the words guard, in process
+describe('task-547 light', () => {
+  type Change = { status: string; path: string };
+  type RL = {
+    isLight: (t: string) => boolean;
+    parseNameStatus: (s: string) => Change[];
+    filesChanges: (e: string[], listed: (e: string) => string[]) => Change[];
+    lightErrors: (i: { changes: Change[]; light: unknown; read?: { before: (p: string) => string | null; after: (p: string) => string | null } | null }) => string[];
+    wordsOnly: (read: { before: (p: string) => string | null; after: (p: string) => string | null }, paths?: string[]) => string[];
+    readTable: () => { light: unknown };
+    LIGHT_WORDS: { T: string; P: string; D: string; S: string };
+  };
+  const rl = () => import('../../../scripts/analysis/rule-lists.mjs') as unknown as Promise<RL>;
+  const card = (desc: string, rest = '') => `---\nid: TASK-9\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\n${desc}\n<!-- SECTION:DESCRIPTION:END -->\n${rest}`;
+  const show = (rev: string, p: string) => { const r = run('git', ['show', `${rev}:${p}`], { cwd: ROOT }); return r.status === 0 ? r.stdout : null; };
+  const HELP = 'scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json';
+
+  it('A1: isLight reads the marker line in the Description only; task-547 itself, an inline mention and a column-0 marker in the Plan or the Notes are unmarked', async () => {
+    const { isLight } = await rl();
+    expect(isLight(card('What it brings\nPath: light\nFiles: src/a.ts'))).toBe(true);
+    expect(isLight(card('Path:   light  '))).toBe(true);
+    const own = fs.readdirSync(path.join(ROOT, 'backlog/tasks')).find((f) => f.startsWith('task-547 '))!;
+    expect(isLight(fs.readFileSync(path.join(ROOT, 'backlog/tasks', own), 'utf8'))).toBe(false);
+    expect(isLight(card('A card marked "Path: light" skips the plan stage.'))).toBe(false);
+    expect(isLight(card('prose', '\n<!-- SECTION:PLAN:BEGIN -->\nPath: light\n<!-- SECTION:PLAN:END -->\n'))).toBe(false);
+    expect(isLight(card('prose', '\n<!-- SECTION:NOTES:BEGIN -->\nPath: light\n<!-- SECTION:NOTES:END -->\n'))).toBe(false);
+    expect(isLight('---\nid: TASK-9\n---\nPath: light\n')).toBe(false);
+  });
+
+  it('A2: lightErrors refuses a glob, a directory, an A, a path on not and a path off allow; skips records; a missing light key is one fail-closed line; a marked card naming page-text.json passes launch', async () => {
+    const { lightErrors, filesChanges, readTable, LIGHT_WORDS } = await rl();
+    const light = readTable().light;
+    const one = (status: string, p: string) => lightErrors({ changes: [{ status, path: p }], light });
+    expect(one('glob', 'mobile/__tests__/*.test.tsx')[0]).toMatch(/is a glob/);
+    expect(one('dir', 'src/tests/fixtures/report-page/props/')[0]).toMatch(/is a directory/);
+    expect(one('A', 'mobile/src/components/surfaces/NewPart.tsx')[0]).toMatch(/status A/);
+    expect(one('M', 'scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json')[0]).toMatch(/on light\.not/);
+    expect(one('M', 'scripts/surfaces/surface-validate.mjs')[0]).toMatch(/off light\.allow/);
+    expect(one('A', 'docs/reports/panels/MF-999.json')).toEqual([]);
+    expect(one('M', 'mobile/src/constants/reportPage.ts')).toEqual([]);
+    expect(lightErrors({ changes: [{ status: 'M', path: 'mobile/src/constants/reportPage.ts' }], light: { allow: ['x'] } })).toEqual([expect.stringMatching(/fail closed/)]);
+    expect(lightErrors({ changes: [], light: undefined })).toHaveLength(1);
+    const ch = filesChanges([LIGHT_WORDS.T, 'backlog/tasks/task-9 - x.md'], (e) => (e === LIGHT_WORDS.T ? [e] : []));
+    expect(ch).toEqual([{ status: 'M', path: LIGHT_WORDS.T }, { status: 'A', path: 'backlog/tasks/task-9 - x.md' }]);
+    expect(lightErrors({ changes: ch, light })).toEqual([]);
+  });
+
+  it('A3: wordsOnly passes 879ad714b and a $comment-only edit; refuses 96476e9fc (key added), 8d48be5c0 (not_evaluated) and each planted case on the 879ad714b after-state', async () => {
+    const { wordsOnly, LIGHT_WORDS: W } = await rl();
+    const at = (c: string) => (p: string) => show(c, p);
+    const changed = (c: string) => run('git', ['diff', '--name-only', '--no-renames', `${c}^`, c], { cwd: ROOT }).stdout.split('\n').filter(Boolean);
+    const real = (c: string) => wordsOnly({ before: at(`${c}^`), after: at(c) }, changed(c));
+    expect(real('879ad714b')).toEqual([]);
+    expect(real('96476e9fc').join('\n')).toMatch(/key set of texts changed \(added view\.storeys\)/);
+    expect(real('8d48be5c0').join('\n')).toMatch(/texts\.summary\.not_evaluated changed/);
+    const base: Record<string, string> = {};
+    for (const p of [W.T, W.P, W.D, W.S, HELP]) base[p] = show('879ad714b', p)!;
+    const J = (p: string) => JSON.parse(base[p]!) as Record<string, any>;
+    const planted = (over: Record<string, string>) => wordsOnly({ before: (p) => base[p] ?? null, after: (p) => (p in over ? over[p]! : base[p] ?? null) }, Object.keys(over)).join('\n');
+    const texts = (edit: (t: Record<string, unknown>) => void) => { const j = J(W.T); edit(j.texts); return JSON.stringify(j, null, 2) + '\n'; };
+    const withPage = (t: string) => { const p = J(W.P); p.page = JSON.parse(t).texts; return JSON.stringify(p, null, 2) + '\n'; };
+    const words = (edit: (t: Record<string, unknown>) => void) => { const t = texts(edit); return { [W.T]: t, [W.P]: withPage(t) }; };
+    // passes: a words edit with its generated page; a $comment-only edit
+    expect(planted(words((t) => { t['side.walls'] = 'Main walls'; }))).toBe('');
+    { const j = J(W.T); j.$comment = 'edited'; expect(planted({ [W.T]: JSON.stringify(j, null, 2) + '\n' })).toBe(''); }
+    // refused
+    expect(planted(words((t) => { t['nbr.since'] = ' since'; }))).toMatch(/texts\.nbr\.since changed its \{tokens\}/);
+    expect(planted(words((t) => { t['side.walls'] = 1; }))).toMatch(/texts\.side\.walls is not a non-empty string/);
+    expect(planted(words((t) => { t['side.walls'] = ' '; }))).toMatch(/texts\.side\.walls is not a non-empty string/);
+    expect(planted(words((t) => { t['legal.line'] = 'Not advice.'; }))).toMatch(/texts\.legal\.line changed/);
+    expect(planted(words((t) => { delete t['side.walls']; }))).toMatch(/removed side\.walls/);
+    { const h = JSON.parse(base[HELP]!); h['footer.legal'] = 'changed'; expect(planted({ [HELP]: JSON.stringify(h, null, 2) + '\n' })).toMatch(/footer\.legal added, removed or changed/); }
+    { const p = J(W.P); p.status_text.permitted = 'Allowed.'; expect(planted({ [W.P]: JSON.stringify(p, null, 2) + '\n' })).toMatch(/changed outside page/); }
+    { const p = J(W.P); p.page['side.walls'] = 'Walls again'; expect(planted({ [W.P]: JSON.stringify(p, null, 2) + '\n' })).toMatch(/page is not equal to the texts/); }
+    { const d = J(W.D); d.version = 2; expect(planted({ [W.D]: JSON.stringify(d, null, 2) + '\n' })).toMatch(/changed beyond provenance\.inputs_sha256_16/); }
+    { const d = J(W.D); d.provenance.inputs_sha256_16 = '0000000000000000'; expect(planted({ [W.D]: JSON.stringify(d, null, 2) + '\n' })).toMatch(/inputs_sha256_16 moved without/); }
+    expect(planted({ [W.S]: base[W.S]!.replace('{', '{\n ') })).toMatch(/web_landing\.sample\.json changed without/);
+    expect(planted({ [W.T]: '{ not json' })).toMatch(/is not valid JSON/);
+  });
+
+  it('A4: parseNameStatus and filesChanges on fixed strings', async () => {
+    const { parseNameStatus, filesChanges } = await rl();
+    expect(parseNameStatus('M\tsrc/a.ts\nA\tmobile/__tests__/x.test.ts\nD\tsrc/b.ts\n\n')).toEqual([{ status: 'M', path: 'src/a.ts' }, { status: 'A', path: 'mobile/__tests__/x.test.ts' }, { status: 'D', path: 'src/b.ts' }]);
+    const listed = (e: string) => ({ 'src/a.ts': ['src/a.ts'], 'src/dir': ['src/dir/a.ts', 'src/dir/b.ts'] } as Record<string, string[]>)[e] ?? [];
+    expect(filesChanges(['./src/a.ts', 'src/*.ts', 'src/x?.ts', 'src/dir/', 'src/dir', 'src/new.ts'], listed).map((c) => c.status)).toEqual(['M', 'glob', 'glob', 'dir', 'dir', 'A']);
+  });
+});

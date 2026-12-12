@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:10:00Z'
+updated_date: '2026-12-12T16:17:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -394,4 +394,6 @@ regression#5 MED folded the machine does not
 2026-12-12: rewritten as the one light path card under RR-1120, RR-1121, RR-1126, RR-1127 and RR-1128 (the earlier text was the heavy draft he rejected). task-548 is dropped into this card.
 
 2026-12-12 taken on the board at lane launch (lane mctools547, worktree /Users/brettpreston_macmini/Buildo-wt-mctools547, branch wf2/mctools547), RR-0240
+
+2026-12-12 lane mctools547: B0 done at the lane base 7acb88e33, every cite and fixture holds. Commit 1: the light key in scripts/analysis/rule-lists.json and isLight, parseNameStatus, filesChanges, lightErrors, wordsOnly and the validateTable line in rule-lists.mjs, with A1-A4 and T1. Deviation: the planted dropped-token case uses nbr.since (" since {date}"), because page-text.json at 879ad714b has no gal.slide text; wordsOnly takes the changed paths as a second argument (the content.json files it judges).
 <!-- SECTION:NOTES:END -->
