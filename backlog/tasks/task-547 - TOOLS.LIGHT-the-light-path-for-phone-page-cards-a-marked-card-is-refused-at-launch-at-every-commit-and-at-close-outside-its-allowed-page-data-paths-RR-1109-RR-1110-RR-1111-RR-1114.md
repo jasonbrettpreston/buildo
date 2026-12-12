@@ -3,10 +3,11 @@ id: TASK-547
 title: >-
   TOOLS.LIGHT - one light path for phone and web page fixes: no plan review, one
   final output check, refused off an allow list (RR-1109 to RR-1130)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:06:00Z'
+updated_date: '2026-12-12T16:10:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -19,6 +20,14 @@ references:
   - docs/reports/reviews/task-547/seat-integration-1.md
   - docs/reports/reviews/task-547/seat-reality-check-1.md
   - docs/reports/reviews/task-547/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 project: McIncrement
@@ -383,4 +392,6 @@ regression#5 MED folded the machine does not
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-12: rewritten as the one light path card under RR-1120, RR-1121, RR-1126, RR-1127 and RR-1128 (the earlier text was the heavy draft he rejected). task-548 is dropped into this card.
+
+2026-12-12 taken on the board at lane launch (lane mctools547, worktree /Users/brettpreston_macmini/Buildo-wt-mctools547, branch wf2/mctools547), RR-0240
 <!-- SECTION:NOTES:END -->
