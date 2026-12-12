@@ -1116,7 +1116,7 @@ const entriesOf = (taskText) => filesEntries(taskText) ?? [];
 /** task-541 P4: true when `text` names the lane as a whole token (not after a letter, digit, underscore, dot or hyphen; not before one of those but a dot, nor before a dot and a name character); case-sensitive. */
 export function laneNamed(text, lane) {
   if (!lane) return false;
-  const esc = lane.replace(/[.*+?^${}()|[\]\\]/g, '\\export function planGateAt({ board, taskId, lane, table = null }) {');
+  const esc = lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(?<![A-Za-z0-9_.\\-])${esc}(?![A-Za-z0-9_\\-]|\\.[A-Za-z0-9_])`).test(String(text));
 }
 /**

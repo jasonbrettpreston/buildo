@@ -2609,6 +2609,13 @@ describe('task-541 ID1 to ID3: planIdErrors and the gate', () => {
     expect(f({ id: 'task-5410', lane: '', home: '/h', claims: [MF], ownerOf: one('task-541 x') })).toHaveLength(1);
     for (const home of [undefined, '']) expect(f({ ...base, home, claims: [MF], ownerOf: one('lane: mctools541') })).toEqual(['ids: MF-900: HOME is not set, the ids ledger cannot be read']);
   });
+  // task-541 review round 1 (review#1 HIGH): a lane name holding a regex-special character (the lane grammar allows a dot) is matched literally
+  it('ID4: a dotted lane: an owner naming mc.tools541 passes; an owner naming mcxtools541 does not', async () => {
+    const { planIdErrors: f } = await mod();
+    const base = { id: 'task-541', lane: 'mc.tools541', home: '/h' };
+    expect(f({ ...base, claims: [MF], ownerOf: one('lane: mc.tools541 2026-12-11') })).toEqual([]);
+    expect(f({ ...base, claims: [MF], ownerOf: one('lane: mcxtools541 2026-12-11') })).toHaveLength(1);
+  });
   it('ID2: a plan with no Ids claimed line gives the gate the same errors as before; the ledger reader is never called', async () => {
     const a = await planScenario();
     const b = await planScenario({ gateExtra: { home: '', ownerOf: () => { throw new Error('the ledger was read'); } } });

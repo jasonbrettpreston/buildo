@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-12T00:18:00Z'
+updated_date: '2026-12-12T00:22:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -723,4 +723,6 @@ Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's
 2026-12-11 lane mctools541 commit 4: the Spec 137 7.1 dated note (the readers list and the id re-check at the launch gate), with its SP5 check in backlog-brief.logic.test.ts (the deviation noted at commit 2).
 
 2026-12-11 lane mctools541: STATION PASS on d1d45b79a (~/Buildo-scratch/push-station/pass/d1d45b79a55fecb18e59499d857a8238b3f8b934.pass; the first run failed on a full disk, ENOSPC, before the operator's delete of the old temp folders, RR-1124). Output review round 1 inputs in the single form (REVIEW_FORM single at the launch commit): docs/reports/lanes/2026-12-11/mctools541/in-out-single.txt from check-lane-close.mjs --review-diff task-541 and the TASK file; the separate reviewer is launched by the orchestrator.
+
+2026-12-11 lane mctools541 output review round 1 fix: review#1 (HIGH) laneNamed escaped the lane with a corrupted replacement text (scripts/hooks/check-lane-close.mjs:1119); test ID4 (a dotted lane) first, then the one-line fix (the escape \\$&).
 <!-- SECTION:NOTES:END -->
