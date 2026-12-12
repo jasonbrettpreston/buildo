@@ -1,0 +1,8 @@
+task: push-station suite
+RESULT: PASS
+tip: 3801978dcec80689b7b9ab6153d830189b670aec
+sha: 7dc23bca316f70a1157e8e21eec534d88693f686
+branch: wf1/mb-rulings
+worktree: /Users/brettpreston_macmini/Buildo-wt-mctools547
+run: /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/7dc23bca3-20261212-123244
+at: 2026-12-12T17:47:21Z

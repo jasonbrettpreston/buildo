@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T17:11:00Z'
+updated_date: '2026-12-12T17:48:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -416,4 +416,6 @@ GROUNDER.md committed 880875a83. Round 1 fix of review#1 and review#2 (the revie
 Fix commit a5fc04714 (red-6.out: T1b failed, 42 passed; green-6.out: 43 passed). The reviewer ruled review#1 and review#2 not fully closed; second fix by the orchestrator's list: the account, deletion and checkout golden folders, the account page and its generated copy, the subscription and terms tests, the web account and subscribe tests, the paywall pair with its generated copy and goldens, and web_landing.content.json (pending the operator) go on light.not; T1b extended (red first).
 
 Second fix d04f6a362 (red-7.out: T1b failed, 42 passed; green-7.out: 43 passed); light.not at rule-lists.json:268. review#4: a test-only L2 case, the closing copy without the marker line is still judged as light (lightFinal in the scenario helper).
+
+Second fix d04f6a362 (red-7.out: T1b failed, 42 passed; green-7.out: 43 passed); review#4 test 7dc23bca3 (green-8.out: 345 passed). FIX-CHECK.md signed by the reviewer (Fixed review#1 and review#2 at d04f6a362 scripts/analysis/rule-lists.json:268), saved unedited (dry run, then save, 321 bytes). The reviewer ruled no on the two leftover name-scan groups (the admin media delete files and the unauthorized-state goldens stay allowed: not sign-in, payments, legal text or account deletion, generated from allowed sources). web_landing.content.json is on light.not pending the operator: the orchestrator's interim call, not a ruling. Station on 7dc23bca3: run 1 STATION FAIL with every test passed and two test-runner worker RPC timeouts under a host load of about 15 (fail file 7dc23bca316f.fail); run 2 STATION PASS, copied as STATION.pass. --outcomes reads review#4's quote at HEAD (it moved one line in 7dc23bca3, the fixed commit); the close rereads a fixed id's quote at the Reviewed commit.
 <!-- SECTION:NOTES:END -->
