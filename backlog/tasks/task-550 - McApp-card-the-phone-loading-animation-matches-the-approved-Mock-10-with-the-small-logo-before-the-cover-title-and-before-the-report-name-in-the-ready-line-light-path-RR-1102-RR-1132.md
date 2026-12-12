@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone550'
 created_date: '2026-12-12T18:47:00Z'
-updated_date: '2026-12-12T19:11:00Z'
+updated_date: '2026-12-12T19:29:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -108,4 +108,6 @@ Dated note 2026-12-12 session 1 (lane mcphone550; light path, Spec 137 7.1): ope
 Dated note 2026-12-12 session 1 (lane mcphone550): red before code. The phone tests buildAnimation.behaviour (BA16, BA17, BA19-BA21 re-pinned; BA23-BA28 new), buildFrame.logic (F10, F28-F30 re-pinned; F31, F32 new) and reportChecked.behaviour (W1 the ready-line mark; C2 the plain line has none) fail on the HEAD code: 18 failed, 78 passed (red.out, from mobile/, the mcphone549 phone-run form; the pre-commit hook runs no phone test). The root pin report-colours.logic (shadow-report-card 6 -> 7) is proven red by a refused commit with only the tests and this file staged.
 
 Dated note 2026-12-12 session 1 (lane mcphone550): green. The code set in BUILD_STAGE_LAYOUT (reportPage.ts; REPORT_PAGE_LAYOUT not edited), BUILD_STAGE (buildAnimation.ts), buildFrame.ts (coverWOf min(340, stage), coverMeasureOf, listSizeOf, coverPlaceOf with the title-line placing and the title member; the four signatures and the fields fit, y and target kept), BuildAnimation.tsx, ReportBinding.tsx (the animated ready line only) and ReportPageHost.tsx (derived.mark for the loading tree). Phone tests 96 passed (docs/reports/red-evidence/MF-137/red-green.txt). Departures, each for the review: (1) the by-law card class drops the card line's absolute bottom-[18px], because inside the card line's own wrapper (absolute bottom-[18px], no height of its own) it would sit 36 from the stage bottom, not Mock 10's 18 (:135); the wrapper keeps bottom-[18px] and the card sits in it in flow. (2) labelMove (new key, gap-[1px]) carries the text's swap move inside the bubble so the bubble stays while the text swaps (Mock 10 :121 .lab-in > *). (3) loadMark is an empty class: no literal is given for it in the card or the plan; its size, gap and drop come from buildFrame as a style. (4) roomOf takes off the list gap 16 only (the card); Mock 10 also takes off the root's 4 pt top padding (:8683). AC #3 is not proven by a test: no measured slot height exists for the three phones; by the task-510 arithmetic (UNVERIFIED, BA21 slots 695, 727, 560 with rootY 103, 103, 76) the list card bottom (rootY + 4 + stage + 16 + 186) is 730.6 against 695 at 375 x 812, 749 against 727 at 390 x 844 and 703.6 against 560 at 375 x 667, so it would be cut off at 390; reported to the orchestrator (the stage base stays 440 on this card, Q9).
+
+Dated note 2026-12-12 session 1 (lane mcphone550): the station suite on a61079ff5 failed (STATION FAIL, ~/Buildo-scratch/push-station/fail/a61079ff50bda23bf22f557987d003d91ea18f09.fail): report-no-maths (FE-05 widened to binding modules: one finding) and mcfront-proof canary b, from the bubble title's numberOfLines={2} typed in BuildAnimation.tsx (a number literal in a binding module). Fixed before any review: the count is data, BUILD_STAGE.label.titleLines 2 (Mock 10 :125 line-clamp 2), pinned in BA24; phone tests 96 passed.
 <!-- SECTION:NOTES:END -->

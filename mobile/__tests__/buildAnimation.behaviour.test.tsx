@@ -490,6 +490,7 @@ describe('task-550 the loading stage to Mock 10 (BA23-BA28)', () => {
     const label = screen.getByTestId('build-label');
     expect(cls(label)).toBe(L550.label);
     expect(screen.getByTestId('build-label-title').props.numberOfLines).toBe(2);
+    expect(BUILD_STAGE.label.titleLines).toBe(2); // data, not a number in the binding (FE-05, report-no-maths)
     expect(cls(screen.getByTestId('build-label-box'))).toBe(L550.labelText);
   });
 

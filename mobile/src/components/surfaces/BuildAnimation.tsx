@@ -39,6 +39,7 @@ import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
+import { BUILD_STAGE } from '@/constants/buildAnimation';
 import { BUILD_STAGE_LAYOUT as L, REPORT_GLANCE as GLANCE } from '@/constants/reportPage';
 import {
   alertOf, CARD, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, listAt, listSizeOf, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver,
@@ -226,7 +227,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
             <V testID="build-label-box" className={L.labelText}>
               <V className={L.labelMove} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
                 <T className={L.labelOption}>{shown.label}</T>
-                <T testID="build-label-title" className={L.labelTitle} numberOfLines={2}>{shown.title}</T>
+                <T testID="build-label-title" className={L.labelTitle} numberOfLines={BUILD_STAGE.label.titleLines}>{shown.title}</T>
                 {alertNode(drawn?.alert ?? null, texts)}
               </V>
             </V>

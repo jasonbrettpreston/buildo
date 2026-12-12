@@ -228,7 +228,8 @@ export const BUILD_LIST: readonly BuildListRow[] = [
  *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
 export const BUILD_STAGE = {
-  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8 },
+  /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :125 .lab-t -webkit-line-clamp 2): the bubble title shows titleLines lines at most */
+  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 2 },
   city: { sink: 26, fadeTail: 450 },
   model: { appear: 400, fadeFrom: 0.9 },
   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
