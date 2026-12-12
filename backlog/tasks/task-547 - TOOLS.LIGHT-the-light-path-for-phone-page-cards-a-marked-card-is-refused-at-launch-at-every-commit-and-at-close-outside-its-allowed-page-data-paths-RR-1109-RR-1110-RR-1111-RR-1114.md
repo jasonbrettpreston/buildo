@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:23:00Z'
+updated_date: '2026-12-12T16:28:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -398,4 +398,6 @@ regression#5 MED folded the machine does not
 2026-12-12 lane mctools547: B0 done at the lane base 7acb88e33, every cite and fixture holds. Commit 1: the light key in scripts/analysis/rule-lists.json and isLight, parseNameStatus, filesChanges, lightErrors, wordsOnly and the validateTable line in rule-lists.mjs, with A1-A4 and T1. Deviation: the planted dropped-token case uses nbr.since (" since {date}"), because page-text.json at 879ad714b has no gal.slide text; wordsOnly takes the changed paths as a second argument (the content.json files it judges).
 
 Commit 1 076749c7b (red-1.out: 5 failed, 169 passed; green: 514 + 13 passed, hook 3 min 1 s). Commit 2: check-task-files.mjs runs lightErrors on a marked card's staged name-status, with the words guard (HEAD before, the index after), before the Files check; test C1.
+
+Commit 2 bea70e4cc (red-2.out: the C1 refusal case failed, 19 passed; green: 20 passed, hook 39 s). Commit 3: check-lane-close.mjs, the planGateInner early return for a marked card, listed in planGateAt, light read from the board pin, the no-plan-output waiver for a card marked at L, and lightCloseErrors (the light check on the range base against the index, STATION.pass by stationProblem); tests L1 and L2. The early return keeps the ids lines computed before it (none for a card without an Ids claimed line).
 <!-- SECTION:NOTES:END -->
