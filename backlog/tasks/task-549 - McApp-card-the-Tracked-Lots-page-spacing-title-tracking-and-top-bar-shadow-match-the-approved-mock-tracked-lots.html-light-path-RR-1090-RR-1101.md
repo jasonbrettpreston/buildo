@@ -3,11 +3,11 @@ id: TASK-549
 title: >-
   McApp card: the Tracked Lots page spacing, title tracking and top bar shadow
   match the approved mock tracked-lots.html (light path, RR-1090, RR-1101)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone549'
 created_date: '2026-12-12T18:12:00Z'
-updated_date: '2026-12-12T19:01:00Z'
+updated_date: '2026-12-12T19:02:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -25,6 +25,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-12/mcphone549/REPORT.md
+  - docs/reports/lanes/2026-12-12/mcphone549/GROUNDER.md
+  - docs/reports/lanes/2026-12-12/mcphone549/TRIAGE.md
 priority: high
 type: build
 project: McIncrement
@@ -74,25 +77,25 @@ Text: read-only drafter Sonnet-Drafter-Light2, from the grounder's ruling on the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In TRACKED_LOTS_LAYOUT each key listed in the Description carries the px value given; the title carries tracking -0.22 px and the top bar carries the small report shadow. The Tracked Lots golden test pins the new class strings and is red on the old code, then green.
-- [ ] #2 The eight Tracked Lots fixtures and the phone goldens file were rewritten by their writers, and both writers pass with their check flag. No fixture or golden was edited by hand.
-- [ ] #3 The Tracked Lots binding, the contract, the content file and every file off the Files line are unchanged.
-- [ ] #4 The station suite passed on the last work commit; the single-form review file is committed; every hook ran as for any card, including the McFrontend gate (queue row, pre-registration, panel record whose plan text reads Path: light, no plan review (Spec 137 7.1)).
+- [x] #1 In TRACKED_LOTS_LAYOUT each key listed in the Description carries the px value given; the title carries tracking -0.22 px and the top bar carries the small report shadow. The Tracked Lots golden test pins the new class strings and is red on the old code, then green.
+- [x] #2 The eight Tracked Lots fixtures and the phone goldens file were rewritten by their writers, and both writers pass with their check flag. No fixture or golden was edited by hand.
+- [x] #3 The Tracked Lots binding, the contract, the content file and every file off the Files line are unchanged.
+- [x] #4 The station suite passed on the last work commit; the single-form review file is committed; every hook ran as for any card, including the McFrontend gate (queue row, pre-registration, panel record whose plan text reads Path: light, no plan review (Spec 137 7.1)).
 - [ ] #5 The operator has looked at the Tracked Lots page on his phone at normal text size and says it matches the approved mock, or names what still differs. A defect he reports pauses the light path until he rules.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -110,3 +113,11 @@ Output review round 1 (single form): GROUNDER.md (Sonnet-Reviewer-549-Out, Revie
 
 Round 1 outcomes (TRIAGE.md, check-lane-close --outcomes: checked 2 ids): review#1 and review#2 piled, no code change. review#1 is a visible side effect the card did not name, for the operator's look: the Manage key also styles the Dismiss button in the notice, so Dismiss is now 3 px wider (12 px sides, -12 px right instead of 10.5 px). STATION.pass of a20445bed copied into the lane dir (no covered path changed after it).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-549 (MF-136), lane mcphone549, light path. Records commit 89c51428d: prereg-MF-136-1.json (round 275) and the panel record MF-136.json (Path: light, no plan review). Work commit a20445bed: the Tracked Lots page spacing set to the approved mock tracked-lots.html in px (top bar 16 px sides and 8 px gap, Manage -12 px right and 12 px sides, column 24/16/24, boxes radius 12, gap 12, padding 16 16 16 12, list and text gaps 12, nearby 8 px above and 4 px gap, pill margin 4 and left padding 8, Manage rows 12/12/4/8), the title tracking -0.22 px, the meta tracking 0.72 px and the top bar small report shadow; class pins red (3 failed) then green (17 passed); the eight fixtures and the phone goldens rewritten by their writers, both --check passing. Hooks passed on every commit; STATION PASS on a20445bed. Visible side effect the card did not name, for the operator's look (review#1): the Manage key also styles the Dismiss button in the notice, so Dismiss is now 3 px wider. AC#5 stays open: the operator looks at the page on his phone at normal text size. DoD#6 open: the queue row MF-136 is the orchestrator's (RR-0690 decision 4); DoD#7 and DoD#9 open as in the precedent.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-12/mcphone549/GROUNDER.md; triage docs/reports/lanes/2026-12-12/mcphone549/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
