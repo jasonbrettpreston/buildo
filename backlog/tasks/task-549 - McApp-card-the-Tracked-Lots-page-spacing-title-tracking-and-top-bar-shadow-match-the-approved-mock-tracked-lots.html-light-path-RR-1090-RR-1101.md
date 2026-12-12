@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone549'
 created_date: '2026-12-12T18:12:00Z'
-updated_date: '2026-12-12T19:00:00Z'
+updated_date: '2026-12-12T19:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -107,4 +107,6 @@ Dated note 2026-12-12 session 1 (lane mcphone549), work commit: the class pins o
 Station suite on a20445bed: STATION PASS (~/Buildo-scratch/push-station/pass/a20445bed2223499b5b58b25e8ced0ddfab823a4.pass), the second run; the first run on the same commit failed with every test passed (30884) and two web runner worker RPC timeouts (Timeout calling "onTaskUpdate", ~/Buildo-scratch/push-station/fail/a20445bed2223499b5b58b25e8ced0ddfab823a4.fail), rerun with nothing changed. Review inputs committed: in-out-single.txt (22,753 characters) and TASK; the lane stops for the separate reviewer.
 
 Output review round 1 (single form): GROUNDER.md (Sonnet-Reviewer-549-Out, Reviewed a5e89cf5a) saved unedited by save-report (dry run first, then the save; 2675 bytes, byte-identical): 2 CONFIRMED (review#1 LOW, review#2 NIT), 0 dropped, 0 CONFLICT. Committed before any outcome.
+
+Round 1 outcomes (TRIAGE.md, check-lane-close --outcomes: checked 2 ids): review#1 and review#2 piled, no code change. review#1 is a visible side effect the card did not name, for the operator's look: the Manage key also styles the Dismiss button in the notice, so Dismiss is now 3 px wider (12 px sides, -12 px right instead of 10.5 px). STATION.pass of a20445bed copied into the lane dir (no covered path changed after it).
 <!-- SECTION:NOTES:END -->
