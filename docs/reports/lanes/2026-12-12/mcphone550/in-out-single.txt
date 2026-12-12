@@ -1,0 +1,1203 @@
+diff --git a/docs/reports/panels/MF-137.json b/docs/reports/panels/MF-137.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5ac9edc67ea1296515cd44d900019bcbd0f4d51
+--- /dev/null
++++ b/docs/reports/panels/MF-137.json
+@@ -0,0 +1,26 @@
++{
++  "task": "MF-137",
++  "item": "task-550, the phone loading animation: the corner mark, the top bubble, the edges, the by-law card and the check list set to the approved Mock 10 (small-pages-v9/loading.html), the last screen cover laid out as its frame 11, and the small Lot Intelligence logo drawn inline before the cover title and before the report name in the ready line of the animated last screen (RR-1132). Nothing added to the report page.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-12",
++  "head": "prereg 1 (round 276) and this record in the records commit; the red tests, the class values and the frame maths land after it",
++  "cards": [
++    "Operator, verbatim (RR-1090): \"Once approved then ensure the changes adhere to approved macks for each.\"",
++    "Operator, verbatim (RR-1102): \"The animation last screen should look like the small pages MOCK 11 - Loading\"",
++    "Operator, verbatim (RR-1104): \"Not only the option name is not in the top bubble the top bubble doesn't exist.\"",
++    "Operator, verbatim (RR-1132): \"Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo\""
++  ],
++  "plan": "Path: light, no plan review (Spec 137 7.1)",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-12/mcphone550/ before any fix.",
++  "seats": [
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "LIGHT PATH; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "the stage base height 424 of Mock 10 (plan Q9) is not on this card; the jerky zoom (P5) only if reported again on the release build"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-12/mcphone550/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-137/red-green.txt b/docs/reports/red-evidence/MF-137/red-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..3de7d31b44f295eec18b930bfb1946f28e1caf7b
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-137/red-green.txt
+@@ -0,0 +1,63 @@
++task-550 red and green evidence (MF-137; light path, Spec 137 7.1). Written 2026-12-12 by lane mcphone550.
++
++The pre-commit hook runs no phone test (.husky/pre-commit-checks.sh names no mobile runner), so phone red and green are the phone runner from mobile/ on the three named phone tests, the form of task-549 (MF-136 red-green.txt). Tool: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/tools/phone-run.mjs. The root pin (report-colours.logic) is proven red by a refused commit with only the tests and the task file staged (the pre-commit related run).
++
++PHONE RED (the final test text, the six code files at their HEAD text, put back from the lane copy after the run):
++HEAD fc47b844e5a673cf06dfadf091eb12cdf4f7254b
++working tree changes (mobile/src, mobile/__tests__, src/tests):
++M  mobile/__tests__/buildAnimation.behaviour.test.tsx
++MM mobile/__tests__/buildFrame.logic.test.ts
++M  mobile/__tests__/reportChecked.behaviour.test.tsx
++M  src/tests/surfaces/report-colours.logic.test.ts
++
++npx jest __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts __tests__/reportChecked.behaviour.test.tsx --ci from mobile/, started 2026-12-12T19:10:46.186Z: exit 1
++
++
++FAIL __tests__/buildFrame.logic.test.ts
++  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
++  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
++  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F28 the cover pictures: edges, lot outline and trunks at the mock's screen width for the cell's drawn width
++  ● task-499 W the story on the report screen › W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)
++  ● task-510 the loading cover is the page cover (BA16-BA22) › BA16 the loading cover keys are frame 11's literals; six page references kept; the page cover's fifteen keys unchanged (a page edit goes red)
++  ● task-510 the loading cover is the page cover (BA16-BA22) › BA17 the cover reads wordmark, title row (the mark inline before the title, the TM), address, then the eight options; no heading node
++  ● task-510 the loading cover is the page cover (BA16-BA22) › BA19 the scene box keeps its base aspect at the top while the stage grows; the bottom-left mark is in it; the base box stays the frame size
++  ● task-510 the loading cover is the page cover (BA16-BA22) › BA20 Reduce Motion: the stage is the laid-out cover plus 24 with all eight options and their values, the still list under it, both in the still scroll
++  ● task-510 the loading cover is the page cover (BA16-BA22) › BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones
++  ● task-510 the loading cover is the page cover (F29, F30) › F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide
++  ● task-510 the loading cover is the page cover (F29, F30) › F30 the room, the grown stage (never below the base) and the Reduce Motion stage
++  ● task-510 the loading cover is the page cover (F29, F30) › F31 the fit loop: at most four re-measures after the first, then fixed; the title is 18 pt on screen once it settles
++  ● task-510 the loading cover is the page cover (F29, F30) › F32 the list rows take the 14 pt keys above a 380 pt root and the 13 pt twins at 380 or less (Mock 10 :167, :303)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA23 the corner mark: 800 13/16 at -0.39 px in the ink, 14 from the bottom and 16 from the left; BLD 800 in the wordmark amber (Mock 10 :119)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA24 the top bubble: anchored 14 from the top and sides, a white box 300 wide at most; the option line not uppercase; the title two lines (Mock 10 :120-125)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA25 the edges: the root 16 a side and 4 on top; the stage radius 22; the list 16 below the stage; the still card at the scene's width (Mock 10 :46, :52)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA26 the by-law card: a white card at the bottom of the scene, 304 wide at most inside a 16 pt inset, no border; the id column 88 (Mock 10 :135-143)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA27 the list rows: no shrinking text; 14/20 at -0.28 px above a 380 pt root, the 13/20 twins at 380 or less; rows 26 from the left (Mock 10 :167, :303)
++  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA28 the last screen: three left-aligned columns; the title 18 pt on screen with the mark inline at 1 em; the card 340 wide at 390 and at 375
++Tests:       18 failed, 78 passed, 96 total
++
++ROOT RED (refused commit attempt, staged: the four test files and the task file):
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card an
++     → expected 6 to be 7 // Object.is equality
++AssertionError: expected 6 to be 7 // Object.is equality
++ Test Files  1 failed (1)
++      Tests  1 failed | 8 passed (9)
++
++PHONE GREEN (the code set):
++HEAD fc47b844e5a673cf06dfadf091eb12cdf4f7254b
++working tree changes (mobile/src, mobile/__tests__, src/tests):
++M  mobile/__tests__/buildAnimation.behaviour.test.tsx
++MM mobile/__tests__/buildFrame.logic.test.ts
++M  mobile/__tests__/reportChecked.behaviour.test.tsx
++ M mobile/src/components/surfaces/BuildAnimation.tsx
++ M mobile/src/components/surfaces/ReportBinding.tsx
++ M mobile/src/components/surfaces/ReportPageHost.tsx
++ M mobile/src/constants/buildAnimation.ts
++ M mobile/src/constants/reportPage.ts
++ M mobile/src/lib/buildFrame.ts
++M  src/tests/surfaces/report-colours.logic.test.ts
++npx jest __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts __tests__/reportChecked.behaviour.test.tsx --ci from mobile/, started 2026-12-12T19:10:20.723Z: exit 0
++Tests:       96 passed, 96 total
++
++First green run (before the F10 pin was corrected to count the caption's two 0.3 shares, a test-only edit): /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/green1.out, 1 failed (F10), 95 passed. The first red run (the earlier F10 pin): /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/red.out, 18 failed, 78 passed.
+diff --git a/mobile/__tests__/buildAnimation.behaviour.test.tsx b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+index b2299a28e94c92c8c088b72cd81db6e333b7ee39..4d86d1494d0f453434c6f6107feaede9d807b755 100644
+--- a/mobile/__tests__/buildAnimation.behaviour.test.tsx
++++ b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+@@ -17,6 +17,14 @@
+ // the pending class; BA19 the scene box keeps its base box and holds the bottom-left mark while the stage grows; BA20 Reduce Motion: the stage is the
+ // cover plus 24 with every option, in the still scroll; BA21 the stage grows to the measured slot room and the cover is fitted whole at four phones;
+ // BA22 the cover's address is the page's once it is in, the stored match address before, no node when empty (the route parameter never).
++// task-550 (MF-137; light path, Spec 137 7.1; RR-1090, RR-1102, RR-1104, RR-1132; Mock 10 small-pages-v9/loading.html, a reference never copied): the
++// stage set to Mock 10. BA23 the corner mark (:119); BA24 the top bubble (:120-125); BA25 the edges (:46, :52) and the still frame's width from the scene;
++// BA26 the by-law card at the bottom in a white card (:135-143); BA27 the list rows, no shrinking text, 14 or 13 pt by the root width (:167, :303);
++// BA28 the last screen: the grid, the title 18 pt on screen with the inline mark (:91, :350-358, :8769-8772), the card 340 wide. Re-pinned: BA16 (the
++// loading cover keys are the plan's literals, six page references kept, REPORT_PAGE_LAYOUT's fifteen keys pinned at their values so the page cover
++// cannot move; prior: the fifteen keys by identity), BA17 (the head holds the title with the mark inline, each item its picture and a text group;
++// prior: the 54 px mark beside the title, five children per item), BA19, BA20, BA21 (the scene is the root less its 32 pt of padding and the room is
++// less the list window's 16 pt gap; prior: the scene the root's width, the room slot - rootY - 118).
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+@@ -262,10 +270,48 @@ const nodes = (n: PropsNode | unknown): PropsNode[] => {
+ const COVER_KEYS = ['cover', 'coverWordmark', 'coverWordmarkTail', 'coverHead', 'coverMark', 'title', 'titleTm', 'address', 'glanceList', 'glanceItem', 'glanceLabel', 'glanceTitle', 'glanceMax', 'glanceValueRow', 'glanceValue'] as const;
+ 
+ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+-  it('BA16 the fifteen cover keys are the page classes by identity (a 2-across cell, a written copy or the old small mark goes red)', () => {
++  it('BA16 the loading cover keys are frame 11\'s literals; six page references kept; the page cover\'s fifteen keys unchanged (a page edit goes red)', () => {
+     const stage = BUILD_STAGE_LAYOUT as unknown as Record<string, string>;
+     const page = REPORT_PAGE_LAYOUT as unknown as Record<string, string>;
+-    expect(COVER_KEYS.filter((k) => stage[k] !== page[k])).toEqual([]);
++    // task-550: the six page references that still equal frame 11 (identity)
++    for (const k of ['address', 'glanceLabel', 'glanceMax', 'glanceValueRow', 'glanceValue']) expect([k, stage[k]]).toEqual([k, page[k]]);
++    expect(stage.coverPending).toBe(`${page.glanceValue} ${REPORT_PENDING}`);
++    // the loading-only keys (PLAN-545-v1 Part C; Mock 10 :88-111, :350-358)
++    expect({ loadCover: stage.loadCover, loadWordmark: stage.loadWordmark, loadHead: stage.loadHead, loadTitle: stage.loadTitle, loadMark: stage.loadMark,
++      loadAddress: stage.loadAddress, loadGrid: stage.loadGrid, loadItem: stage.loadItem, loadText: stage.loadText, loadOptionTitle: stage.loadOptionTitle }).toEqual({
++      loadCover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[18px] shadow-report-card',
++      loadWordmark: 'px-[4px] text-[16px] leading-[20px] font-extrabold tracking-[-0.48px] text-report-ink',
++      loadHead: 'mt-[4px] px-[4px]',
++      loadTitle: 'font-bold text-report-ink tracking-[-0.27px]',
++      loadMark: '',
++      loadAddress: `${page.address} px-[4px] pb-[8px]`,
++      loadGrid: 'mt-[4px] flex-row flex-wrap justify-start gap-x-[8px] gap-y-[12px]',
++      loadItem: 'w-[31.5%] gap-[4px] pb-[4px]',
++      loadText: 'gap-[1px] px-[2px] pt-[2px]',
++      loadOptionTitle: 'min-h-[32px] text-[12.5px] leading-[16px] font-semibold tracking-[-0.19px] text-report-ink',
++    });
++    // the old cover keys leave the stage table: no 54 px mark, no justify-between grid, no page title or wordmark sizes
++    for (const k of ['cover', 'coverWordmark', 'coverWordmarkTail', 'coverHead', 'coverMark', 'title', 'titleTm', 'glanceList', 'glanceItem', 'glanceTitle']) expect(Object.keys(stage)).not.toContain(k);
++    expect(Object.values(stage).some((v) => /h-\[54px\]/.test(v))).toBe(false);
++    expect(stage.loadGrid).not.toMatch(/justify-between/);
++    // REPORT_PAGE_LAYOUT's fifteen cover keys at their values (the report page's cover is not changed by this card)
++    expect(Object.fromEntries(COVER_KEYS.map((k) => [k, page[k]]))).toEqual({
++      cover: 'gap-[8px] rounded-[24px] bg-report-card px-[14px] pb-[16px] pt-[24px] shadow-report-card',
++      coverWordmark: 'text-[24px] leading-[28px] font-bold text-report-ink',
++      coverWordmarkTail: 'text-report-wordmark',
++      coverHead: 'flex-row items-start gap-[10px]',
++      coverMark: 'mt-[8px] h-[54px] w-[54px]',
++      title: 'flex-1 text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
++      titleTm: 'text-[28px] leading-[34px] font-bold text-report-ink',
++      address: 'text-[17px] leading-[24px] font-medium text-report-muted',
++      glanceList: 'flex-row flex-wrap justify-between gap-y-[12px]',
++      glanceItem: 'w-[31.5%] gap-[2px]',
++      glanceLabel: 'text-[13px] leading-[16px] font-semibold text-report-amber-ink',
++      glanceTitle: 'min-h-[32px] text-[12px] leading-[16px] font-semibold text-report-ink',
++      glanceMax: 'text-[13px] leading-[17px] font-normal text-report-soft',
++      glanceValueRow: 'flex-row flex-wrap items-baseline gap-x-[4px]',
++      glanceValue: 'text-[14px] leading-[18px] font-bold text-report-ink tabular-nums',
++    });
+     expect(stage.cellThumb).toBe('h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky');
+     expect(Object.keys(stage)).not.toContain('cells');
+     expect(Object.keys(stage)).not.toContain('cell');
+@@ -283,17 +329,23 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+     expect((BUILD_STAGE_LAYOUT as unknown as Record<string, string>).coverPending).toBe(cls);
+   });
+ 
+-  it('BA17 the cover reads wordmark, title row (mark then title with the TM), address, then the eight options; no heading node', () => {
++  it('BA17 the cover reads wordmark, title row (the mark inline before the title, the TM), address, then the eight options; no heading node', () => {
+     render(<BuildAnimation {...props({ reduceMotion: true })} />);
+     expect(kids('build-cover')).toEqual(['build-cover-wordmark', 'build-cover-head', 'build-cover-address', 'build-cover-list']);
+-    expect(kids('build-cover-head')).toEqual(['build-cover-mark', 'build-cover-title']);
++    // task-550 re-pin (RR-1132; Mock 10 :356-358): the 54 px mark leaves the head; the mark is the title's first child, inline before its first word
++    expect(kids('build-cover-head')).toEqual(['build-cover-title']);
++    expect(kids('build-cover-title')[0]).toBe('build-cover-mark');
++    expect(within(screen.getByTestId('build-cover-title')).getByTestId('build-cover-mark')).toBeTruthy();
+     expect(within(screen.getByTestId('build-cover-title')).getByText('™')).toBeTruthy();
+     expect(screen.getByTestId('build-cover-wordmark').props.children).toBeTruthy();
+     expect(screen.queryByText(/options$/)).toBeNull();
+     const cells = screen.getAllByTestId('build-cell');
+     expect(cells).toHaveLength(8);
++    // task-550 re-pin (Mock 10 .rc-gi :93, .rc-gt :98): each item is its picture and a text group of label, title, max and value
+     expect(cells.map((c) => React.Children.toArray(c.props.children as React.ReactNode).map((k) => (React.isValidElement(k) ? String((k.props as { testID?: string }).testID ?? '') : '')))[0])
+-      .toEqual(['build-cell-thumb', 'build-cell-label', 'build-cell-title', 'build-cell-max', 'build-cell-value']);
++      .toEqual(['build-cell-thumb', 'build-cell-text']);
++    expect(React.Children.toArray(screen.getAllByTestId('build-cell-text')[0]?.props.children as React.ReactNode).map((k) => (React.isValidElement(k) ? String((k.props as { testID?: string }).testID ?? '') : '')))
++      .toEqual(['build-cell-label', 'build-cell-title', 'build-cell-max', 'build-cell-value']);
+     expect(screen.getAllByTestId('build-cell-title')[0]?.props.numberOfLines).toBe(2);
+   });
+ 
+@@ -312,17 +364,18 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+     const real = frameLib.frameOf;
+     const sizes: { w: number; h: number }[] = [];
+     jest.spyOn(frameLib, 'frameOf').mockImplementation((t, card, size, ...rest) => { if (size) sizes.push(size); return real(t, card, size, ...rest); });
++    // task-550 re-pin: the scene is the root less its 32 pt of padding (343 at 375) and the room is less the list gap (695 - 103 - 16 - 118 = 458)
+     render(<BuildAnimation {...props({ slotH: 695 })} />);
+     layout('build-animation', { y: 103, width: 375, height: 700 });
+-    layout('build-scene', { width: 375, height: 461 });
++    layout('build-scene', { width: 343, height: 421.56 });
+     at(9000);
+     expect(within(screen.getByTestId('build-scene')).getByTestId('build-wordmark')).toBeTruthy();
+     at(STORY_MS);
+     // the scene box: its own base aspect (a style) and anchored at the stage's top (its class; the test renderer does not resolve the class)
+     expect(flat(screen.getByTestId('build-scene')).aspectRatio).toBe(frameLib.STAGE_ASPECT);
+     expect(BUILD_STAGE_LAYOUT.scene.split(' ')).toEqual(expect.arrayContaining(['absolute', 'top-0', 'left-0', 'right-0']));
+-    expect(flat(screen.getByTestId('build-stage')).height).toBe(474);
+-    expect(sizes[sizes.length - 1]).toEqual({ w: 375, h: 461 });
++    expect(flat(screen.getByTestId('build-stage')).height).toBe(458);
++    expect(sizes[sizes.length - 1]).toEqual({ w: 343, h: 421.56 });
+   });
+ 
+   it('BA20 Reduce Motion: the stage is the laid-out cover plus 24 with all eight options and their values, the still list under it, both in the still scroll', () => {
+@@ -335,27 +388,29 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+     expect(within(scroll).getAllByTestId('build-cell')).toHaveLength(8);
+     expect(within(scroll).getAllByText('2,670')).toHaveLength(4);
+     expect(within(scroll).getByTestId('build-still-list')).toBeTruthy();
+-    expect(flat(scroll).maxHeight).toBe(695 - 103 - BUILD_STAGE.endH);
++    expect(flat(scroll).maxHeight).toBe(695 - 103 - BUILD_STAGE.listWin.gap - BUILD_STAGE.endH);
+   });
+ 
+   it('BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones', () => {
+     const real = frameLib.frameOf;
+     let last: frameLib.StageFrame | null = null;
+     jest.spyOn(frameLib, 'frameOf').mockImplementation((...a) => { last = real(...a); return last; });
++    // task-550 re-pin: the scene (the stage width) is the root less 32; the room is slot - rootY - 16 - 118 (prior stages 474, 474, 506, 461, 944 and
++    // fits 0.66, 0.70, 0.71, 0.65, 1 with the scene at the root's width and no list gap)
+     const cases = [
+-      { w: 375, slotH: 695, rootY: 103, coverH: 683, stage: 474, fit: 0.66, end: true },
+-      { w: 375, slotH: 695, rootY: 103, coverH: 649, stage: 474, fit: 0.70, end: true },
+-      { w: 390, slotH: 727, rootY: 103, coverH: 683, stage: 506, fit: 0.71, end: true },
+-      { w: 375, slotH: 560, rootY: 76, coverH: 683, stage: 461, fit: 0.65, end: false },
+-      { w: 768, slotH: 917, rootY: 80, coverH: 683, stage: 944, fit: 1, end: false },
++      { w: 375, slotH: 695, rootY: 103, coverH: 683, stage: 458, fit: 0.64, end: true },
++      { w: 375, slotH: 695, rootY: 103, coverH: 649, stage: 458, fit: 0.67, end: true },
++      { w: 390, slotH: 727, rootY: 103, coverH: 683, stage: 490, fit: 0.69, end: true },
++      { w: 375, slotH: 560, rootY: 76, coverH: 683, stage: 422, fit: 0.59, end: false },
++      { w: 768, slotH: 917, rootY: 80, coverH: 683, stage: 905, fit: 1, end: false },
+     ];
+     for (const c of cases) {
+-      const base = (c.w * 440) / 358;
++      const sw = c.w - 32, base = (sw * 440) / 358;
+       const r = render(<BuildAnimation {...props({ slotH: c.slotH })} />);
+       layout('build-animation', { y: c.rootY, width: c.w, height: 900 });
+-      layout('build-scene', { width: c.w, height: base });
++      layout('build-scene', { width: sw, height: base });
+       at(STORY_MS + 10);
+-      layout('build-cover', { width: Math.min(c.w, 430) - 32, height: c.coverH });
++      layout('build-cover', { width: Math.min(sw, 340), height: c.coverH });
+       at(STORY_MS + 20);
+       const stageH = flat(screen.getByTestId('build-stage')).height as number;
+       const fit = scaleOf(screen.getByTestId('build-cover'));
+@@ -365,8 +420,8 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+       const f = last as frameLib.StageFrame | null;
+       expect(f).not.toBeNull();
+       const tg = f?.cover.target ?? { x: -1, y: -1, scale: 0 };
+-      expect(tg.x > 0 && tg.x < c.w && tg.y > 0 && tg.y < stageH).toBe(true);
+-      expect(f?.cover.thumbScale).toBe(frameLib.coverPlaceOf(c.w, stageH, c.coverH).thumbScale);
++      expect(tg.x > 0 && tg.x < sw && tg.y > 0 && tg.y < stageH).toBe(true);
++      expect(f?.cover.thumbScale).toBe(frameLib.coverPlaceOf(sw, stageH, c.coverH).thumbScale);
+       // the end area (ready line and View report) fits under the stage in the slot at 812 and 844; at 667 and on the tablet base stage it does not
+       // (the known consequence of section F, pinned, not a pass condition)
+       expect([c.w, c.slotH, stageH + BUILD_STAGE.endH <= c.slotH - c.rootY]).toEqual([c.w, c.slotH, c.end]);
+@@ -405,3 +460,112 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
+     expect(screen.getAllByText(pageAddress).length).toBeGreaterThan(0);
+   });
+ });
++
++// task-550 (MF-137; light path, Spec 137 7.1): the stage set to Mock 10 (small-pages-v9/loading.html; PLAN-545-v1 section 1.3 and Part C, loading parts).
++const cls = (el: { props: { className?: unknown } }): string => String(el.props.className ?? '');
++const L550 = BUILD_STAGE_LAYOUT as unknown as Record<string, string>;
++/** The first story time the by-law card is fully in (from the frame, never typed). */
++const bylawIn = (): number => { for (let t = 0; t < STORY_MS; t += 50) if (frameLib.frameOf(t).bylaw.opacity >= 0.99) return t; throw new Error('no by-law card'); };
++
++describe('task-550 the loading stage to Mock 10 (BA23-BA28)', () => {
++  it('BA23 the corner mark: 800 13/16 at -0.39 px in the ink, 14 from the bottom and 16 from the left; BLD 800 in the wordmark amber (Mock 10 :119)', () => {
++    expect(L550.wordmark).toBe('absolute bottom-[14px] left-[16px] text-[13px] leading-[16px] font-extrabold tracking-[-0.39px] text-report-ink');
++    expect(L550.wordmarkTail).toBe('font-extrabold text-report-wordmark');
++    render(<BuildAnimation {...props()} />);
++    at(9000);
++    expect(cls(screen.getByTestId('build-wordmark'))).toBe(L550.wordmark);
++    expect(BUILD_STAGE.cover.wordmark).toBe(0.88);
++  });
++
++  it('BA24 the top bubble: anchored 14 from the top and sides, a white box 300 wide at most; the option line not uppercase; the title two lines (Mock 10 :120-125)', () => {
++    expect(L550.label).toBe('absolute top-[14px] left-[14px] right-[14px] items-start');
++    expect(L550.labelText).toBe('w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small');
++    expect(L550.labelOption).toBe('text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft');
++    expect(L550.labelOption).not.toMatch(/uppercase/);
++    expect(L550.labelTitle).toBe('text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink');
++    expect(L550.alert).toBe('items-start');
++    expect(L550.label).not.toMatch(/bottom-/);
++    render(<BuildAnimation {...props()} />);
++    at(8000);
++    const label = screen.getByTestId('build-label');
++    expect(cls(label)).toBe(L550.label);
++    expect(screen.getByTestId('build-label-title').props.numberOfLines).toBe(2);
++    expect(BUILD_STAGE.label.titleLines).toBe(2); // data, not a number in the binding (FE-05, report-no-maths)
++    expect(cls(screen.getByTestId('build-label-box'))).toBe(L550.labelText);
++  });
++
++  it('BA25 the edges: the root 16 a side and 4 on top; the stage radius 22; the list 16 below the stage; the still card at the scene\'s width (Mock 10 :46, :52)', () => {
++    expect(L550.root).toBe('w-full px-[16px] pt-[4px]');
++    expect(L550.stage).toBe('relative w-full overflow-hidden rounded-[22px] bg-report-stage');
++    expect(L550.listWin).toBe('mt-[16px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px] shadow-report-small');
++    render(<BuildAnimation {...props()} />);
++    at(5000);
++    expect(cls(screen.getByTestId('build-animation'))).toBe(L550.root);
++    screen.unmount();
++    // Reduce Motion: the stage width is the scene's measured width (343 at a 375 root), not the root's
++    const still = jest.spyOn(frameLib, 'stillFrameOf');
++    render(<BuildAnimation {...props({ reduceMotion: true })} />);
++    layout('build-animation', { y: 103, width: 375, height: 900 });
++    layout('build-scene', { width: 343, height: 421.56 });
++    expect(still.mock.calls.some(([w]) => w === 343)).toBe(true);
++    expect(still.mock.calls.some(([w]) => w === 375)).toBe(false);
++    expect(flat(screen.getByTestId('build-cover')).width).toBe(340);
++  });
++
++  it('BA26 the by-law card: a white card at the bottom of the scene, 304 wide at most inside a 16 pt inset, no border; the id column 88 (Mock 10 :135-143)', () => {
++    expect(L550.cardWrap).toBe('absolute left-[16px] right-[16px] bottom-[18px] items-center');
++    expect(L550.card).toMatch(/\bw-full max-w-\[304px\] rounded-\[16px\] bg-report-card px-\[14px\] pt-\[14px\] pb-\[12px\] shadow-report-card\b/);
++    expect(L550.card).not.toMatch(/\bborder\b|top-\[56px\]/);
++    expect(L550.cardId).toBe('w-[88px] text-[13px] leading-[18px] font-medium text-report-soft tabular-nums');
++    expect(L550.cardTitle).toBe('flex-1 text-[13px] leading-[18px] font-medium text-report-soft');
++    render(<BuildAnimation {...props()} />);
++    at(bylawIn());
++    const card = screen.getByTestId('build-bylaw');
++    expect(cls(card)).toBe(L550.card);
++    expect(cls(screen.getByTestId('build-bylaw-wrap'))).toBe(L550.cardWrap);
++    expect(within(screen.getByTestId('build-bylaw-wrap')).getByTestId('build-bylaw')).toBeTruthy();
++  });
++
++  it('BA27 the list rows: no shrinking text; 14/20 at -0.28 px above a 380 pt root, the 13/20 twins at 380 or less; rows 26 from the left (Mock 10 :167, :303)', () => {
++    expect([L550.listText, L550.listTextOn]).toEqual(['flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-ink', 'flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-amber-ink']);
++    expect([L550.listTextNarrow, L550.listTextOnNarrow]).toEqual(['flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-ink', 'flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-amber-ink']);
++    for (const k of ['listRow', 'stillRow']) expect([k, L550[k]]).toEqual([k, expect.stringContaining('pl-[26px]')]);
++    for (const k of ['listRowSub', 'stillRowSub']) expect([k, L550[k]]).toEqual([k, expect.stringContaining('pl-[56px]')]);
++    for (const [w, text, on] of [[390, L550.listText, L550.listTextOn], [375, L550.listTextNarrow, L550.listTextOnNarrow], [360, L550.listTextNarrow, L550.listTextOnNarrow]] as const) {
++      const r = render(<BuildAnimation {...props()} />);
++      layout('build-animation', { y: 103, width: w, height: 900 });
++      at(5000);
++      const texts = screen.getAllByTestId('build-list-text');
++      expect(texts.length).toBeGreaterThan(0);
++      for (const t of texts) {
++        expect(t.props.adjustsFontSizeToFit).toBeUndefined();
++        expect([w, [text, on].includes(cls(t))]).toEqual([w, true]);
++      }
++      r.unmount();
++    }
++  });
++
++  it('BA28 the last screen: three left-aligned columns; the title 18 pt on screen with the mark inline at 1 em; the card 340 wide at 390 and at 375', () => {
++    for (const [w, slotH] of [[390, 727], [375, 695]] as const) {
++      const sw = w - 32;
++      const r = render(<BuildAnimation {...props({ slotH })} />);
++      layout('build-animation', { y: 103, width: w, height: 900 });
++      layout('build-scene', { width: sw, height: (sw * 440) / 358 });
++      at(STORY_MS + 10);
++      layout('build-cover', { width: 340, height: 640 });
++      at(STORY_MS + 20);
++      const cover = screen.getByTestId('build-cover');
++      expect([w, flat(cover).width]).toEqual([w, 340]);
++      expect(cls(cover)).toBe(L550.loadCover);
++      expect(cls(screen.getByTestId('build-cover-list'))).toBe(L550.loadGrid);
++      const fit = scaleOf(cover);
++      const title = screen.getByTestId('build-cover-title');
++      const size = flat(title).fontSize as number;
++      expect([w, Math.abs(size * fit - 18) <= 0.5]).toEqual([w, true]);
++      const mark = flat(screen.getByTestId('build-cover-mark'));
++      expect([mark.width, mark.height]).toEqual([size, size]);
++      expect(mark.marginRight as number).toBeCloseTo(size * 0.3, 1);
++      r.unmount();
++    }
++  });
++});
+diff --git a/mobile/__tests__/buildFrame.logic.test.ts b/mobile/__tests__/buildFrame.logic.test.ts
+index b273dff6d14eeba80b3029514c1c3bcc0811ea71..2da103817229acd0647a8f0979509f5ef7fab21b 100644
+--- a/mobile/__tests__/buildFrame.logic.test.ts
++++ b/mobile/__tests__/buildFrame.logic.test.ts
+@@ -16,14 +16,21 @@
+ // the picture 56 high, the fit's 20); F30 the room, the grown stage (never below its base) and the Reduce Motion stage. Re-pinned for the planned code:
+ // F10 (flipOf's 0.5 leaves; prior pin [0.5, 0.7, 0.5, 0.35, 0.7]), F23 (flipOf takes the target in points, stageGrowOf returns stageH; prior
+ // {share 1, listH 0, listOpacity 0, stageExtra 186}) and F28 (the picture's points per unit in the page glance item, at fit 1 with no cover measured).
++// task-550 (MF-137; light path, Spec 137 7.1; RR-1102, RR-1132; Mock 10 small-pages-v9/loading.html :111, :148, :91, :350-358, :8769-8784, a reference
++// never copied): the loading cover is laid out at the mock's card width min(340, stage) with three equal left-aligned columns (option 8 the middle
++// item of the last row), its title 18 pt on screen by the four-pass fit and its title line on the bubble title's line, never above 4 pt from the stage
++// top; the room takes the list window's 16 pt gap. Re-pinned: F10 (the caption's two 0.3 shares now equal BUILD_STAGE.cover.markGap by chance; prior pin
++// [0.5, 0.7, 0.35, 0.7]), F28 and F29 (cw 340 for the page column, the item 152 high, option 8 in the middle column, the title-line placing; prior: the
++// column min(W, 430) - 32, the item 147, option 8 at the right, the cover centred), F30 (the room less 16). New: F31 the fit loop, F32 the list size key.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+ import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
+ import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
+ import {
+-  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverPlaceOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, roomOf, stageGrowOf,
+-  STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
++  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
++  readyParts, roomOf, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type CoverMeasure, type ListWords,
++  type StoryRow,
+ } from '@/lib/buildFrame';
+ 
+ const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
+@@ -139,8 +146,9 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
+     // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
+     // equal a table value by chance (prior pin [0.5, 0.5, 0.35]). task-510 re-pin: flipOf's stage-centre 0.5 leaves (the target comes in points; prior
+     // pin [0.5, 0.7, 0.5, 0.35, 0.7]).
+-    expect(typedIn(src)).toEqual([0.5, 0.7, 0.35, 0.7]);
+-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.35, 0.7, 3450, 0.97]);
++    // task-550 re-pin: BUILD_STAGE.cover.markGap is 0.3, so the caption's two 0.3 shares now equal a table value by chance (prior pin [0.5, 0.7, 0.35, 0.7])
++    expect(typedIn(src)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3]);
++    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3, 3450, 0.97]);
+   });
+ 
+   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
+@@ -343,7 +351,8 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
+       // task-510 re-pin: the picture sits in the page glance item (31.5 % of the cover's inner width at the page column) in a 56 pt box, drawn whole;
+       // no cover measured, so fit 1 (prior: (size.w - 28) x 0.485 - 14 over ISO_VB's width, the 2-across cell)
+       const C = BUILD_STAGE.cover;
+-      const itemW = (Math.min(size.w, C.column.max) - C.column.pad - C.thumb.pad) * C.thumb.share;
++      // task-550 re-pin: the loading cover's width is min(cw, stage) (Mock 10 --cw 340; prior: the page column min(W, 430) - 32)
++      const itemW = (Math.min(size.w, C.cw) - C.thumb.pad) * C.thumb.share;
+       const ppu = Math.min(itemW / ISO_VB[2], C.thumb.h / ISO_VB[3]);
+       near(f.cover.thumbScale, ppu);
+       const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
+@@ -358,14 +367,19 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
+ // :874-877 and Mock 10 loading-animation-mock-v10.html:8682-8683, :8769-8772, references never copied): the cover is the page's cover tree at the page
+ // column width, fitted whole by one scale and centred; the stage grows to the measured room, never below its base box.
+ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
+-  // the derivation, typed from the page classes here (the code reads them from BUILD_STAGE): column max 430, 16 a side; cover px 14, pb 16; glance
+-  // item 31.5 % of the inner width and 147 high with its 56 pt picture on top; fit (H - 20) / cover, capped at 1
++  // the derivation, typed from the classes here (the code reads them from BUILD_STAGE). task-550 re-pin: the card width min(340, W) (Mock 10 :111);
++  // cover px 14, pb 16; the glance item 31.5 % of the inner width with 8 pt column gaps, left aligned, so option 8 is the middle item of the last row;
++  // the item 152 high (picture 56, gap 4, text group 2 + 16 + 1 + 32 + 1 + 17 + 1 + 18, pb 4) with its 56 pt picture on top; fit (H - 20) / cover,
++  // capped at 1; the scale is about the card's centre, so its drawn top is y + ch (1 - fit) / 2; the title line (cover pt 18, wordmark 20, gap 8, head
++  // mt 4: 50 in the card) meets the bubble title's line (label top 14, bubble pt 12, option line 16, gap 1: 43 in the stage), the drawn top never
++  // above 4 (Mock 10 :8779-8784). Prior: the column min(W, 430) - 32, the item 147, option 8 at the right, y (H - ch) / 2.
+   const derive = (W: number, H: number, ch: number) => {
+-    const cw = Math.min(W, 430) - 32, itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
++    const cw = Math.min(W, 340), itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
+     const ppu = Math.min(itemW / ISO_VB[2], 56 / ISO_VB[3]);
++    const top = Math.max(43 - 50 * fit, 4), y = top - (ch * (1 - fit)) / 2;
+     return {
+-      w: cw, fit, y: (H - ch) / 2, thumbScale: ppu * fit,
+-      target: { x: W / 2 + (cw - 14 - itemW / 2 - cw / 2) * fit, y: H / 2 + (ch - 16 - 147 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
++      w: cw, fit, y, thumbScale: ppu * fit, titlePt: 18 / fit,
++      target: { x: W / 2 + (14 + itemW + 8 + itemW / 2 - cw / 2) * fit, y: y + ch / 2 + (ch - 16 - 152 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
+     };
+   };
+   it('F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide', () => {
+@@ -378,11 +392,22 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
+       expect(got.target.x).toBeCloseTo(want.target.x, 1);
+       expect(got.target.y).toBeCloseTo(want.target.y, 1);
+       expect(got.target.scale).toBeCloseTo(want.target.scale, 3);
++      // task-550: the title is 18 pt on screen (its laid-out size over the fit), and so is the inline mark (1 em); its gap .3 em, its drop .16 em
++      expect(got.title.size).toBeCloseTo(want.titlePt, 1);
++      expect(got.title.size * got.fit).toBeCloseTo(18, 1);
++      expect(got.title.mark).toBe(got.title.size);
++      expect(got.title.gap).toBeCloseTo(got.title.size * 0.3, 1);
++      expect(got.title.drop).toBeCloseTo(got.title.size * 0.16, 1);
++      expect(got.title.line).toBeCloseTo(got.title.size * 1.08, 1);
++      // the drawn card top is never above 4 pt from the stage top
++      expect(got.y + (ch * (1 - got.fit)) / 2).toBeGreaterThanOrEqual(4 - 0.01);
+       // the target is inside the stage and the cover is whole
+       expect(got.target.x > 0 && got.target.x < W && got.target.y > 0 && got.target.y < H).toBe(true);
+       expect(ch * got.fit).toBeLessThanOrEqual(H - 20 + 0.01);
+     }
+     expect(coverPlaceOf(768, 944, 683).fit).toBe(1);
++    // task-550: the card is 340 wide at 390 (stage 358), at 375 (stage 343) and on the tablet; narrower only on a stage under 340
++    expect([coverWOf(358), coverWOf(343), coverWOf(736), coverWOf(320)]).toEqual([340, 340, 340, 320]);
+     // the live model ends on the target: the frame's flip after the fold, at the measured base box, room and cover
+     const size = { w: 375, h: 375 * 440 / 358 };
+     const f = frameOf(STORY_MS, CARD, size, 474, 683);
+@@ -394,8 +419,10 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
+     expect(f.cover.card.y).toBe(p.y);
+   });
+   it('F30 the room, the grown stage (never below the base) and the Reduce Motion stage', () => {
+-    expect(roomOf(695, 103)).toBe(695 - 103 - 118);
+-    expect(roomOf(560, 76)).toBe(366);
++    // task-550 re-pin: the room is less the list window's 16 pt gap under the stage (Mock 10 :8683 pslot - 4 - 16 - END_H; prior 695 - 103 - 118, 366)
++    expect(roomOf(695, 103)).toBe(695 - 103 - 16 - 118);
++    expect(roomOf(560, 76)).toBe(350);
++    expect(BUILD_STAGE.listWin.gap).toBe(16);
+     expect([roomOf(null, 103), roomOf(695, null)]).toEqual([null, null]);
+     expect(BUILD_STAGE.endH).toBe(118);
+     const done = HOLD_AT + BUILD_STAGE.stageGrow.dur;
+@@ -405,8 +432,42 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
+     expect(stillStageHOf(683)).toBe(707);
+     const still = stillFrameOf(375, 683);
+     expect([still.grow.stageH, still.cover.fit, still.cover.card.scale]).toEqual([707, 1, 1]);
++    // task-550: the still card's title line would sit above the bubble line's 4 pt floor, so the card sits 4 pt below the stage top (Mock 10 calm())
++    expect(still.cover.card.y).toBe(4);
++    expect(still.cover.w).toBe(340);
+     expect(still.cover.cells).toHaveLength(NOPT);
+     // before the cover is measured the still stage keeps its base box (share 0: the stage draws its aspect box)
+     expect(stillFrameOf(375, null).grow.share).toBe(0);
+   });
++  it('F31 the fit loop: at most four re-measures after the first, then fixed; the title is 18 pt on screen once it settles', () => {
++    // a cover whose height grows with its title size (a two-line title at 1.08 line height over the rest of the card), in a 474 pt stage
++    const H = 474, rest = 610;
++    const heightAt = (titlePt: number): number => Math.round(rest + 2 * titlePt * 1.08);
++    let m: CoverMeasure | null = null, accepted = 0;
++    for (let i = 0; i < 12; i++) {
++      const p = coverPlaceOf(375, H, m?.h ?? null);
++      const next = coverMeasureOf(m, heightAt(p.title.size));
++      if (next !== m) accepted++;
++      m = next;
++    }
++    expect(accepted).toBeLessThanOrEqual(1 + BUILD_STAGE.cover.fitPasses);
++    expect(m?.n).toBeLessThanOrEqual(BUILD_STAGE.cover.fitPasses);
++    const p = coverPlaceOf(375, H, m?.h ?? null);
++    expect(p.title.size * p.fit).toBeCloseTo(18, 0);
++    // fixed after the fourth re-measure: a new height is not taken
++    const done: CoverMeasure = { h: 700, n: BUILD_STAGE.cover.fitPasses };
++    expect(coverMeasureOf(done, 650)).toBe(done);
++    // the same height is no new measure; the first measure starts the count at 0
++    expect(coverMeasureOf({ h: 700, n: 1 }, 700)).toEqual({ h: 700, n: 1 });
++    expect(coverMeasureOf(null, 700)).toEqual({ h: 700, n: 0 });
++    expect(BUILD_STAGE.cover.fitPasses).toBe(4);
++  });
++  it('F32 the list rows take the 14 pt keys above a 380 pt root and the 13 pt twins at 380 or less (Mock 10 :167, :303)', () => {
++    expect(listSizeOf(390)).toEqual({ text: 'listText', on: 'listTextOn' });
++    expect(listSizeOf(430)).toEqual({ text: 'listText', on: 'listTextOn' });
++    expect(listSizeOf(380)).toEqual({ text: 'listTextNarrow', on: 'listTextOnNarrow' });
++    expect(listSizeOf(375)).toEqual({ text: 'listTextNarrow', on: 'listTextOnNarrow' });
++    expect(listSizeOf(null)).toEqual({ text: 'listText', on: 'listTextOn' });
++    expect(BUILD_STAGE.listWin.narrowAt).toBe(380);
++  });
+ });
+diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
+index d2f658f3f225489f060c830255c000bfc096383f..ac2988636a3f09966b938029577c85c392908cfb 100644
+--- a/mobile/__tests__/reportChecked.behaviour.test.tsx
++++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
+@@ -41,6 +41,7 @@ import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+ import { storyRowsOf } from '@/components/surfaces/ReportBinding';
+ import { marks } from '@/lib/buildScene';
+ import * as frameLib from '@/lib/buildFrame';
++import { BUILD_STAGE_LAYOUT } from '@/constants/reportPage';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+@@ -146,6 +147,8 @@ describe('C2 a report in at 5 s waits for the lines (RR-0176)', () => {
+     await tick(1000);
+     expect(screen.getByText(CHECKED.ready.text)).toBeTruthy();
+     expect(screen.getByText(CHECKED.open.text)).toBeTruthy();
++    // task-550 (RR-1132): the plain ready line of a lot with no story draws no mark
++    expect(screen.queryByTestId('report-ready-mark', { includeHiddenElements: true })).toBeNull();
+     await tick(10000);
+     expect(screen.queryByTestId('report-page')).toBeNull(); // no auto-open
+     expect(screen.queryByText('Skip')).toBeNull();
+@@ -404,6 +407,9 @@ describe('C13 an answered lot reopened from the phone\'s memory', () => {
+ // is the centred screen); a frame throw shows the report screen's error state with no lines (RR-0769 (12)); Reduce Motion draws the still cover and
+ // the still list, View report at min_ms (RR-0771 B, RR-0176); the ready sentence is announced for every story lot (RR-0771 A). C1-C13 keep their
+ // lotForm-null fixture, which plays no story (PS5 re-pinned).
++// task-550 (MF-137; light path, Spec 137 7.1; RR-1132, operator, verbatim: "Goes in both.. for some reason we have the title of the report at the bottom
++// but forgot the logo"): W1 also pins the small Lot Intelligence mark (markXmlOf, hidden from the screen reader) drawn before the report name in the
++// ready line of the animated last screen; the plain ready line of a lot with no story (C2) draws no mark.
+ const STORY_MS = marks().STORY_MS;
+ const DETACHED = { detected: 'detached', basis: 'o4_not_met', unsure: false };
+ const FAST_STORY = answer({ whatWeChecked: CHECKED, lotForm: DETACHED });
+@@ -434,6 +440,15 @@ describe('task-499 W the story on the report screen', () => {
+     await tick(1000);
+     expect(screen.getByTestId('report-open')).toBeTruthy();
+     expect(screen.getByText(NAME)).toBeTruthy(); // the branded name, nested in the ready line
++    // task-550 (RR-1132): the mark before the report name, the first child of the ready line, the loading cover's drawing, hidden from assistive tech
++    const mark = screen.getByTestId('report-ready-mark', { includeHiddenElements: true });
++    expect(mark.props['aria-hidden']).toBe(true);
++    expect(String(mark.props.className)).toBe(BUILD_STAGE_LAYOUT.readyMark);
++    expect(BUILD_STAGE_LAYOUT.readyMark).toBe('h-[16px] w-[16px] mr-[4.8px]');
++    expect(mark.findAll((n) => n.props.xml === frameLib.markXmlOf()).length).toBeGreaterThan(0);
++    const ready = screen.getByText(CHECKED.ready.text);
++    const first = ready.children[0];
++    expect(typeof first === 'object' && first !== null ? first.props.testID : first).toBe('report-ready-mark');
+     expect(screen.getByText(CHECKED.ready.text)).toBeTruthy(); // the whole line reads the server sentence
+     expect(NAME + REST).toBe(CHECKED.ready.text);
+     fireEvent.press(screen.getByTestId('report-open'));
+diff --git a/mobile/src/components/surfaces/BuildAnimation.tsx b/mobile/src/components/surfaces/BuildAnimation.tsx
+index 770d37bb30a98b6781b3ff25aea8b631333172b6..b90df08d64630883115e653d7f349f65717733f8 100644
+--- a/mobile/src/components/surfaces/BuildAnimation.tsx
++++ b/mobile/src/components/surfaces/BuildAnimation.tsx
+@@ -22,6 +22,13 @@
+ // page column width and placed by buildFrame (one scale, centred, never clipped). The scene box (the base aspect, at the top) holds the city, model,
+ // label, by-law card and bottom-left mark and its layout is the frame's size; the stage grows to the room measured from the host's slot (slotH) less
+ // this root's top; Reduce Motion draws the cover plus 24 with the still list in a scroll capped at that room (RR-0771 B). The fold's timing is unchanged.
++// task-550 (MF-137; light path, Spec 137 7.1; RR-1090, RR-1102, RR-1104, RR-1132; Mock 10 small-pages-v9/loading.html, a reference never copied): the
++// stage set to Mock 10: the root holds it 16 from the sides (BUILD_STAGE_LAYOUT.root), the option name and Max Build sit in a white bubble at the top
++// (the text's swap move on an inner view, so the bubble stays), the by-law card at the bottom inside its inset, the list rows at the size listSizeOf
++// picks from the root's width with no shrinking text. The last screen's cover is laid out as frame 11 (the load* keys): the wordmark, the title with
++// the Lot Intelligence mark inline before its first word (the 54 px mark node leaves the loading cover; the title's size and the mark's from
++// buildFrame, re-measured by coverMeasureOf), the address, the eight options three across, left aligned, each its picture and a text group. The
++// Reduce Motion stage width is the scene's measured width (the root now holds 32 pt of padding).
+ import * as React from 'react';
+ import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+@@ -32,10 +39,11 @@ import { Button } from '@/vendor/rnr/components/ui/button';
+ import { Icon } from '@/vendor/rnr/components/ui/icon';
+ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
++import { BUILD_STAGE } from '@/constants/buildAnimation';
+ import { BUILD_STAGE_LAYOUT as L, REPORT_GLANCE as GLANCE } from '@/constants/reportPage';
+ import {
+-  alertOf, CARD, cityXmlOf, coverCellsOf, elapsedAt, frameOf, listAt, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver, thumbXmls, TICK_XML,
+-  wordmarkParts, type AlertView, type ListRow, type ListWords, type StageFrame, type StoryRow,
++  alertOf, CARD, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, listAt, listSizeOf, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver,
++  thumbXmls, TICK_XML, wordmarkParts, type AlertView, type CoverMeasure, type ListRow, type ListWords, type StageFrame, type StoryRow,
+ } from '@/lib/buildFrame';
+ import { sceneAt } from '@/lib/buildScene';
+ 
+@@ -102,15 +110,16 @@ function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.Re
+     </V>
+   );
+ }
+-/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. */
+-function listRowOf(r: ListRow, still: boolean): React.ReactNode {
++/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. task-550: the text at the size the root
++ *  width picks (listSizeOf), never shrunk to fit. */
++function listRowOf(r: ListRow, still: boolean, size: ReturnType<typeof listSizeOf>): React.ReactNode {
+   const icon = r.on ? <V className={r.sub ? L.listIconSub : L.listIcon}><Spin size="small" /></V> : tickOf(r.sub ? L.listIconSub : L.listIcon, 1, r.tick);
+   const cls = still ? (r.sub ? L.stillRowSub : L.stillRow) : r.sub ? L.listRowSub : L.listRow;
+   const style = still ? undefined : { top: r.y, opacity: r.opacity, transform: [{ translateY: r.shift }] };
+   return (
+     <V key={r.key} testID="build-list-row" className={cls} style={style}>
+       {icon}
+-      <T className={r.on ? L.listTextOn : L.listText} numberOfLines={1} adjustsFontSizeToFit>{r.text}</T>
++      <T testID="build-list-text" className={r.on ? L[size.on] : L[size.text]} numberOfLines={1}>{r.text}</T>
+     </V>
+   );
+ }
+@@ -119,7 +128,10 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
+   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
+   // task-510: this root's measured top and width, and the cover's laid-out height (state: a new measure draws a new frame)
+   const [box, setBox] = React.useState<{ y: number; w: number } | null>(null);
+-  const [coverH, setCoverH] = React.useState<number | null>(null);
++  // task-550: the cover's measure and its re-measure count (coverMeasureOf: the fit's passes, then fixed); the scene's measured width (the stage width)
++  const [measure, setMeasure] = React.useState<CoverMeasure | null>(null);
++  const coverH = measure?.h ?? null;
++  const [sceneW, setSceneW] = React.useState<number | null>(null);
+   const [failed, setFailed] = React.useState(false);
+   const rowsRef = React.useRef(rows);
+   const arrivedRef = React.useRef<number | null>(null);
+@@ -134,14 +146,19 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
+   const still = React.useMemo(() => listAt(0, words, true), [words]);
+   const mark = React.useMemo(() => wordmarkParts(texts.wordmark), [texts.wordmark]);
+   // the scene box's layout is the base box: the frame's size, never the grown stage (F4)
+-  const onScene = React.useCallback((e: LayoutChangeEvent) => { sizeRef.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }, []);
++  const onScene = React.useCallback((e: LayoutChangeEvent) => {
++    const { width, height } = e.nativeEvent.layout;
++    sizeRef.current = { w: width, h: height };
++    setSceneW(width);
++  }, []);
+   const onRoot = React.useCallback((e: LayoutChangeEvent) => {
+     const { y, width } = e.nativeEvent.layout;
+     setBox((b) => (b !== null && b.y === y && b.w === width ? b : { y, w: width }));
+   }, []);
+-  const onCover = React.useCallback((e: LayoutChangeEvent) => setCoverH(e.nativeEvent.layout.height), []);
++  const onCover = React.useCallback((e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setMeasure((m) => coverMeasureOf(m, h)); }, []);
+   const room = roomOf(slotH, box?.y ?? null);
+-  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(box?.w ?? null, coverH) : null), [reduceMotion, box?.w, coverH]);
++  const size = listSizeOf(box?.w ?? null);
++  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW, coverH) : null), [reduceMotion, sceneW, coverH]);
+ 
+   React.useEffect(() => {
+     if (reduceMotion || failed) return undefined;
+@@ -185,6 +202,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
+         ) : null}
+         {f ? <T testID="build-wordmark" className={L.wordmark} style={{ opacity: f.wordmark }}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T> : null}
+         {f && f.bylaw.opacity > 0 ? (
++          <V testID="build-bylaw-wrap" className={L.cardWrap}>
+           <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
+             <V className={L.cardHead}><T className={L.cardHeadName}>{CARD.name}</T><T className={L.cardHeadPlace}>{CARD.place}</T></V>
+             <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
+@@ -202,45 +220,55 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
+               </V>
+             </V>
+           </V>
++          </V>
+         ) : null}
+         {label && shown ? (
+           <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
+-            <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
+-              <T className={L.labelOption}>{shown.label}</T>
+-              <T className={L.labelTitle}>{shown.title}</T>
+-              {alertNode(drawn?.alert ?? null, texts)}
++            <V testID="build-label-box" className={L.labelText}>
++              <V className={L.labelMove} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
++                <T className={L.labelOption}>{shown.label}</T>
++                <T testID="build-label-title" className={L.labelTitle} numberOfLines={BUILD_STAGE.label.titleLines}>{shown.title}</T>
++                {alertNode(drawn?.alert ?? null, texts)}
++              </V>
+             </V>
+           </V>
+         ) : null}
+       </V>
+       {f && f.cover.opacity > 0 ? (
+         <V className={L.coverLayer}>
+-          <V testID="build-cover" className={L.cover} onLayout={onCover}
++          <V testID="build-cover" className={L.loadCover} onLayout={onCover}
+             style={{ width: f.cover.w, opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
+-            <T testID="build-cover-wordmark" className={L.coverWordmark} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+-              {mark.lead}<T className={L.coverWordmarkTail}>{mark.tail}</T>
++            <T testID="build-cover-wordmark" className={L.loadWordmark} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
++              {mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T>
+             </T>
+-            <V testID="build-cover-head" className={L.coverHead} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+-              <V testID="build-cover-mark" className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
+-              <T testID="build-cover-title" className={L.title}>{texts.title}<T className={L.titleTm}>{texts.tm}</T></T>
++            <V testID="build-cover-head" className={L.loadHead} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
++              <T testID="build-cover-title" className={L.loadTitle} style={{ fontSize: f.cover.title.size, lineHeight: f.cover.title.line }}>
++                <V testID="build-cover-mark" className={L.loadMark} aria-hidden
++                  style={{ width: f.cover.title.mark, height: f.cover.title.mark, marginRight: f.cover.title.gap, transform: [{ translateY: f.cover.title.drop }] }}>
++                  <X xml={markXmlOf()} width="100%" height="100%" />
++                </V>
++                {texts.title}<T>{texts.tm}</T>
++              </T>
+             </V>
+             {texts.address ? (
+-              <T testID="build-cover-address" className={L.address} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>{texts.address}</T>
++              <T testID="build-cover-address" className={L.loadAddress} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>{texts.address}</T>
+             ) : null}
+-            <V testID="build-cover-list" className={L.glanceList}>
++            <V testID="build-cover-list" className={L.loadGrid}>
+               {options.map((o, i) => {
+                 const m = f.cover.cells[i];
+                 const c = cells[i];
+                 const cap = { opacity: m?.caption ?? 1 };
+                 return (
+-                  <V key={`cell-${o.label}`} testID="build-cell" className={L.glanceItem} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
++                  <V key={`cell-${o.label}`} testID="build-cell" className={L.loadItem} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
+                     <V testID="build-cell-thumb" className={L.cellThumb}><X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" /></V>
+-                    <T testID="build-cell-label" className={L.glanceLabel} style={cap}>{o.label}</T>
+-                    <T testID="build-cell-title" className={L.glanceTitle} style={cap} numberOfLines={GLANCE.titleLines}>{o.title}</T>
+-                    <T testID="build-cell-max" className={L.glanceMax} style={cap}>{texts.coverMax}</T>
+-                    <V testID="build-cell-value" className={L.glanceValueRow} style={cap}>
+-                      {c?.kind === 'value' ? <T className={L.glanceValue}>{c.text}</T> : <T className={L.coverPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>}
+-                      {c?.kind === 'value' && c.unit ? <T className={L.glanceValue}>{c.unit}</T> : null}
++                    <V testID="build-cell-text" className={L.loadText}>
++                      <T testID="build-cell-label" className={L.glanceLabel} style={cap}>{o.label}</T>
++                      <T testID="build-cell-title" className={L.loadOptionTitle} style={cap} numberOfLines={GLANCE.titleLines}>{o.title}</T>
++                      <T testID="build-cell-max" className={L.glanceMax} style={cap}>{texts.coverMax}</T>
++                      <V testID="build-cell-value" className={L.glanceValueRow} style={cap}>
++                        {c?.kind === 'value' ? <T className={L.glanceValue}>{c.text}</T> : <T className={L.coverPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>}
++                        {c?.kind === 'value' && c.unit ? <T className={L.glanceValue}>{c.unit}</T> : null}
++                      </V>
+                     </V>
+                   </V>
+                 );
+@@ -252,18 +280,18 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
+     </V>
+   );
+   return (
+-    <V testID="build-animation" accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
++    <V testID="build-animation" className={L.root} accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
+       {reduceMotion ? (
+         <Scroll testID="build-still-scroll" className={L.stillScroll} style={room !== null ? { maxHeight: room } : undefined}>
+           {stage}
+           <V testID="build-still-list" className={L.stillList} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+-            {still.map((r) => listRowOf(r, true))}
++            {still.map((r) => listRowOf(r, true, size))}
+           </V>
+         </Scroll>
+       ) : stage}
+       {!reduceMotion && f && f.grow.listH > 0 ? (
+         <V testID="build-list" className={L.listWin} style={{ height: f.grow.listH, opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+-          <V className={L.listClip}>{list.map((r) => listRowOf(r, false))}</V>
++          <V className={L.listClip}>{list.map((r) => listRowOf(r, false, size))}</V>
+         </V>
+       ) : null}
+     </V>
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 9f06b3fbd006519dad9d5cd419bca701e9ad0c39..55756d911fde4b4b0550b1cd01753432df7d6977 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -923,7 +923,10 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
+  *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
+ /** task-499 W (MF-114; PLAN-499-v4 section 4 W): with `stage` (a story lot, the host passes the hook's stage signal), the stage draws the drawing and its
+  *  fixed list (BuildAnimation), so this tree draws only the end area: no label and no server lines beside the stage; the ready line is the report name
+- *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts). */
++ *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts).
++ *  task-550 (MF-137; RR-1132, operator, verbatim: "Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo"):
++ *  with `stage`, the small Lot Intelligence mark (data.derived.mark, the loading cover's drawing, hidden from assistive tech) comes first, before the
++ *  report name, at 1 em of the line (BUILD_STAGE_LAYOUT.readyMark); the plain ready line of a lot with no story is unchanged. */
+ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>, stage = false): PropsNode {
+   if (screen === 'miss') return missProps();
+   const lines: PropsNode[] = [];
+@@ -939,7 +942,12 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+   const end: PropsNode[] = screen === 'ready'
+     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
+         node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, stage
+-          ? [node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' }]
++          ? [
++              node('View', { key: 'ready-mark', testID: 'report-ready-mark', className: BUILD_STAGE_LAYOUT.readyMark, 'aria-hidden': true }, [
++                node('SvgXml', { key: 'ready-mark-svg', xml: { derived: 'mark' }, width: '100%', height: '100%' }),
++              ]),
++              node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' },
++            ]
+           : [{ derived: 'checked.ready.text' }]),
+         // submit is the existing optional action (SurfaceRenderer); here it opens the report (View report; RR-0176: no auto-open)
+         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index fe335bda56dd5cd0f948c08eeadd49400fd18ec1..66233b6db2e58276c84ce37c7dcffd852a8d55ea 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -193,7 +193,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
+     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
+   ), [Backdrop]);
+-  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
++  // task-550 (RR-1132): the loading tree gets the mark the page tree has (markXmlOf), for the mark before the report name in the animated ready line
++  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
+   const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
+   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+   if (view === null || trees === null) {
+diff --git a/mobile/src/constants/buildAnimation.ts b/mobile/src/constants/buildAnimation.ts
+index 8476a3366d5228c454c8e0b5d771de699e174ef1..35686b3fd3543944fd2d151b5f2a79f7cdc7e509 100644
+--- a/mobile/src/constants/buildAnimation.ts
++++ b/mobile/src/constants/buildAnimation.ts
+@@ -228,7 +228,8 @@ export const BUILD_LIST: readonly BuildListRow[] = [
+  *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
+  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
+ export const BUILD_STAGE = {
+-  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8 },
++  /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :125 .lab-t -webkit-line-clamp 2): the bubble title shows titleLines lines at most */
++  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 2 },
+   city: { sink: 26, fadeTail: 450 },
+   model: { appear: 400, fadeFrom: 0.9 },
+   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
+@@ -251,7 +252,10 @@ export const BUILD_STAGE = {
+   /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
+      row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
+      section ends; a row sliding under the window's top fades over underFade points */
+-  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8 },
++  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
++    /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :46 .pmain gap 16, :8683 pslot - 4 - 16 - END_H; :167, :303): the window's gap under the
++       stage (BUILD_STAGE_LAYOUT.listWin mt-[16px]), which roomOf takes off the slot; the rows take the 13 pt twins at a root of narrowAt points or less */
++    gap: 16, narrowAt: 380 },
+   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
+   stageGrow: { dur: 600 },
+   /* task-510 (MF-133; PLAN-510-v3b section B; Mock 10 loading-animation-mock-v10.html:8672 END_H = 120, typed there from its end area): the end area
+@@ -264,12 +268,20 @@ export const BUILD_STAGE = {
+        the stage): the picture's place is derived from the page cover's classes (coverPlaceOf): option 8 is the right item of the last row, right
+        points from the cover's right edge (cover px-[14px]), its row's top item points above the cover's bottom padding bottom (cover pb-[16px]); item
+        is the glance item's height (picture 56, label 16, title min-h 32, max 17, value 18 and four 2 pt gaps) */
+-    live: { showFrom: 0.88, caption: 160, right: 14, bottom: 16, item: 147 },
++    /* task-550 (MF-137; Mock 10 :91 three equal columns, gaps 12 and 8, :93 item gap 4 and pb 4, :98 text group gap 1 and pt 2; prior: right 14, item
++       147, option 8 at the right end of a justify-between row): option 8 is the middle item (col, 0-based) of the last row of the left-aligned grid,
++       left points from the cover's left edge (cover px-[14px]) and gapX between columns (loadGrid gap-x-[8px]); item is the loading item's height
++       (picture 56, gap 4, text group pt 2 + label 16 + title min-h 32 + max 17 + value 18 + three 1 pt gaps, pb 4) */
++    live: { showFrom: 0.88, caption: 160, left: 14, col: 1, gapX: 8, bottom: 16, item: 152 },
+     /* task-499 lines: the cover picture's points per unit, for its line widths. task-510 (prior value pad 28, share 0.485, inset 14, the 2-across
+        cell): the page glance item is share of the cover's inner width (cover px-[14px] both sides: pad; REPORT_PAGE_LAYOUT.glanceItem w-[31.5%]) and
+        its picture is h points high (BUILD_STAGE_LAYOUT.cellThumb h-[56px]); the picture is drawn whole in that box */
+     thumb: { pad: 28, share: 0.315, h: 56 },
+-    /* task-510: the page column the cover is laid out at (REPORT_PAGE_LAYOUT.column max-w-[430px] and px-[16px] both sides); the fit keeps fitPad
+-       points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad (Small Pages :813, Mock 10 :8682) */
+-    column: { max: 430, pad: 32 }, fitPad: 20, stillPad: 24 },
++    /* task-510: the fit keeps fitPad points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad
++       (Small Pages :813, Mock 10 :8682). task-550 (MF-137; RR-1102; Mock 10 :111 --cw 340, :350-358, :8769-8784; prior: column { max: 430, pad: 32 },
++       the page column): the loading cover is cw points wide (at most the stage); its title is titlePt on screen (laid out at titlePt / fit, line
++       titleLine of its size) by at most fitPasses re-measures; the Lot Intelligence mark sits inline before the title at markEm of the title size, a gap
++       of markGap and a drop of markDrop (em); the card is moved so its title line (titleIn points into the card: pt 18, wordmark 20, gap 8, head mt 4)
++       meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
++    fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
+ } as const;
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 23665237de07ee6f489c68c32954fea600d5d551..67c4955373f23dd83711c0975617fa4d411f59fd 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -375,17 +375,38 @@ export const REPORT_PAGE_LAYOUT = {
+  *  gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]'; cellThumb 'w-full'; cellOption 'text-[10px] leading-[14px] font-semibold
+  *  uppercase text-report-option-label'; cellTitle and cellMax 'text-[12px] leading-[16px] font-semibold text-report-ink' and '... font-normal
+  *  text-report-muted'; cellFigure '... font-bold text-report-ink tabular-nums'; cellPending '... font-normal text-report-quiet'; stageExtra 'w-full
+- *  bg-report-stage' (the stage now grows by its own height). */
++ *  bg-report-stage' (the stage now grows by its own height).
++ *  task-550 (MF-137; light path, Spec 137 7.1; RR-1090, RR-1102, RR-1104, RR-1132; Mock 10 small-pages-v9/loading.html, a reference never copied;
++ *  values from PLAN-545-v1 section 1.3 and Part C, loading parts): the stage set to Mock 10. root (new) holds the stage 16 from the sides and 4 from the
++ *  top (:46); the stage radius 22 (:52); the corner mark 800 13/16 at -0.39 px, BLD 800 in the wordmark amber (:119); the option name and Max Build in a
++ *  white bubble at the top, left aligned (:120-125; labelMove, new, carries the text's swap move so the bubble itself stays); the by-law card at the
++ *  bottom of the scene in a white card inside a 16 pt inset (cardWrap, new; :135-143); the list rows 14/20 at -0.28 px, or the 13/20 twins at a root
++ *  of 380 or less (listSizeOf), 26 from the left, no shrinking (:167, :303); the list window 16 below the stage with the small shadow (:168). The last
++ *  screen's cover takes loading-only keys (load*, :88-111, :350-358): the page cover's classes with pt 18 by reference, the wordmark 800 16/20, the
++ *  title with the Lot Intelligence mark inline before its first word (its size, line and the mark's size from buildFrame as a style; the 54 px mark
++ *  node leaves the loading cover), three left-aligned columns with gaps of 12 and 8, each item its picture and a text group, the option titles 600
++ *  12.5/16. readyMark (new; RR-1132): the same mark before the report name in the ready line of the animated last screen, at 1 em of the ready line
++ *  (16) with a .3 em gap, the cover title's inline values (Mock 10 draws no mark there). Prior values kept as text: stage 'relative w-full
++ *  overflow-hidden rounded-[16px] bg-report-stage'; wordmark 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink';
++ *  wordmarkTail 'text-report-amber'; label 'absolute bottom-[14px] left-[16px] right-[16px] items-center'; labelText 'items-center gap-[2px]';
++ *  labelOption 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label'; labelTitle 'text-center text-[17px]
++ *  leading-[22px] font-bold text-report-ink'; alert 'items-center'; card 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border
++ *  border-report-line bg-report-card px-[12px] py-[10px]'; cardId '... font-semibold text-report-ink tabular-nums'; cardTitle '... font-normal
++ *  text-report-muted'; listWin 'mt-[12px] ...' with no shadow; listRow and stillRow pl-[30px]; listText and listTextOn with no tracking; the cover keys
++ *  cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, glanceList, glanceItem and glanceTitle were REPORT_PAGE_LAYOUT's by
++ *  reference. */
+ export const BUILD_STAGE_LAYOUT = {
+-  stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
++  root: 'w-full px-[16px] pt-[4px]',
++  stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
+   scene: 'absolute left-0 right-0 top-0',
+-  wordmark: 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink',
+-  wordmarkTail: 'text-report-amber',
+-  label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
+-  labelText: 'items-center gap-[2px]',
+-  labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
+-  labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
+-  alert: 'items-center',
++  wordmark: 'absolute bottom-[14px] left-[16px] text-[13px] leading-[16px] font-extrabold tracking-[-0.39px] text-report-ink',
++  wordmarkTail: 'font-extrabold text-report-wordmark',
++  label: 'absolute top-[14px] left-[14px] right-[14px] items-start',
++  labelText: 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small',
++  labelMove: 'gap-[1px]',
++  labelOption: 'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft',
++  labelTitle: 'text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink',
++  alert: 'items-start',
+   alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
+   alertLine: 'flex-row items-center gap-[6px]',
+   alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
+@@ -394,7 +415,8 @@ export const BUILD_STAGE_LAYOUT = {
+   alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
+   alertTick: 'h-[18px] w-[18px]',
+   alertTickHd: 'h-[20px] w-[20px]',
+-  card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
++  cardWrap: 'absolute left-[16px] right-[16px] bottom-[18px] items-center',
++  card: 'self-center w-full max-w-[304px] rounded-[16px] bg-report-card px-[14px] pt-[14px] pb-[12px] shadow-report-card',
+   cardHead: 'flex-row items-center justify-between',
+   cardHeadName: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+   cardHeadPlace: 'text-[13px] leading-[18px] font-normal text-report-muted',
+@@ -402,22 +424,22 @@ export const BUILD_STAGE_LAYOUT = {
+   cardBar: 'h-[2px] bg-report-amber',
+   cardWindow: 'h-[104px] overflow-hidden',
+   cardRow: 'h-[26px] flex-row items-center gap-[8px]',
+-  cardId: 'text-[13px] leading-[18px] font-semibold text-report-ink tabular-nums',
+-  cardTitle: 'flex-1 text-[13px] leading-[18px] font-normal text-report-muted',
++  cardId: 'w-[88px] text-[13px] leading-[18px] font-medium text-report-soft tabular-nums',
++  cardTitle: 'flex-1 text-[13px] leading-[18px] font-medium text-report-soft',
+   cardTick: 'h-[14px] w-[14px]',
+   coverLayer: 'absolute inset-0 items-center',
+-  cover: REPORT_PAGE_LAYOUT.cover,
+-  coverWordmark: REPORT_PAGE_LAYOUT.coverWordmark,
+-  coverWordmarkTail: REPORT_PAGE_LAYOUT.coverWordmarkTail,
+-  coverHead: REPORT_PAGE_LAYOUT.coverHead,
+-  coverMark: REPORT_PAGE_LAYOUT.coverMark,
+-  title: REPORT_PAGE_LAYOUT.title,
+-  titleTm: REPORT_PAGE_LAYOUT.titleTm,
++  loadCover: REPORT_PAGE_LAYOUT.cover.replace('pt-[24px]', 'pt-[18px]'),
++  loadWordmark: 'px-[4px] text-[16px] leading-[20px] font-extrabold tracking-[-0.48px] text-report-ink',
++  loadHead: 'mt-[4px] px-[4px]',
++  loadTitle: 'font-bold text-report-ink tracking-[-0.27px]',
++  loadMark: '',
+   address: REPORT_PAGE_LAYOUT.address,
+-  glanceList: REPORT_PAGE_LAYOUT.glanceList,
+-  glanceItem: REPORT_PAGE_LAYOUT.glanceItem,
++  loadAddress: `${REPORT_PAGE_LAYOUT.address} px-[4px] pb-[8px]`,
++  loadGrid: 'mt-[4px] flex-row flex-wrap justify-start gap-x-[8px] gap-y-[12px]',
++  loadItem: 'w-[31.5%] gap-[4px] pb-[4px]',
++  loadText: 'gap-[1px] px-[2px] pt-[2px]',
++  loadOptionTitle: 'min-h-[32px] text-[12.5px] leading-[16px] font-semibold tracking-[-0.19px] text-report-ink',
+   glanceLabel: REPORT_PAGE_LAYOUT.glanceLabel,
+-  glanceTitle: REPORT_PAGE_LAYOUT.glanceTitle,
+   glanceMax: REPORT_PAGE_LAYOUT.glanceMax,
+   glanceValueRow: REPORT_PAGE_LAYOUT.glanceValueRow,
+   glanceValue: REPORT_PAGE_LAYOUT.glanceValue,
+@@ -425,15 +447,18 @@ export const BUILD_STAGE_LAYOUT = {
+   cellThumb: 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky',
+   // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
+   stillScroll: 'w-full',
+-  listWin: 'mt-[12px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
++  listWin: 'mt-[16px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px] shadow-report-small',
+   listClip: 'relative h-[168px] overflow-hidden',
+-  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[30px]',
++  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[26px]',
+   listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
+   listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',
+   listIconSub: 'absolute left-[26px] top-[4px] h-[20px] w-[20px] items-center justify-center',
+-  listText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+-  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal text-report-amber-ink',
++  listText: 'flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-ink',
++  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-amber-ink',
++  listTextNarrow: 'flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-ink',
++  listTextOnNarrow: 'flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-amber-ink',
+   stillList: 'mt-[12px] rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
+-  stillRow: 'relative h-[28px] flex-row items-center pl-[30px]',
++  stillRow: 'relative h-[28px] flex-row items-center pl-[26px]',
+   stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
++  readyMark: 'h-[16px] w-[16px] mr-[4.8px]',
+ } as const;
+diff --git a/mobile/src/lib/buildFrame.ts b/mobile/src/lib/buildFrame.ts
+index 3f88b544b67319b4a91dff96675d8d229764eceb..f1988c9328b65557cb7d10c35a476b89652c6de9 100644
+--- a/mobile/src/lib/buildFrame.ts
++++ b/mobile/src/lib/buildFrame.ts
+@@ -20,6 +20,11 @@
+ // column width and fitted to the stage by one scale (coverPlaceOf); the stage grows to the room measured above the ready line and View report
+ // (roomOf, stageGrowOf), never below its base box (the mocks' Math.max(424, ...) floor); the live model flies to option 8's picture at its derived
+ // place and drawn width (flipOf takes the target in points); Reduce Motion draws the cover plus stillPad (stillFrameOf). THUMB_ASPECT is removed.
++// task-550 (MF-137; light path, Spec 137 7.1; RR-1102, RR-1132; Mock 10 small-pages-v9/loading.html :111, :350-358, :8769-8784, a reference never
++// copied): the loading cover is laid out at min(cw, stage width) (coverWOf), its title at titlePt / fit so it is titlePt on screen, the fit settled
++// by at most fitPasses re-measures (coverMeasureOf); coverPlaceOf moves the card so its title line meets the bubble title's line, never above minTop
++// from the stage top, and returns the title's size, line and inline mark (the signature and the fields fit, y and target are kept); option 8 is the
++// middle item of the left-aligned grid; roomOf takes the list window's gap; listSizeOf picks the list rows' 14 pt keys or their 13 pt twins.
+ import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+ import {
+   camAt, cityLayer, ISO_VB, landAt, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, rollerAt, sceneAt, thetaAt, thumbSVG, titleAt, turnStart,
+@@ -218,7 +223,7 @@ export type StageFrame = {
+   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
+   /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). task-510: w the cover's layout width (the page column),
+    *  fit its one scale, target the point and scale option 8's picture is drawn at in the stage; card.y and card.scale carry the placing and the fit. */
+-  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip };
++  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip; title: CoverTitle };
+   grow: Grow;
+ };
+ 
+@@ -228,7 +233,7 @@ const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
+ const LIVE = NOPT - 1;
+ 
+ function coverOf(s: number, calm: boolean, place: CoverPlace): StageFrame['cover'] {
+-  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target };
++  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target, title: place.title };
+   if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })), ...at };
+   const bp = calm ? 1 : eOut(prog(s, T_FOLD + FD.card, FD.cardDur));
+   const hp = calm ? 1 : eOut(prog(s, T_FOLD + FD.head, FD.headDur));
+@@ -265,29 +270,48 @@ export function flipOf(s: number, w: number, h: number, fy: number, target: Flip
+ }
+ /** task-510 (change 1; Mock 10 :8683 pslot.clientHeight - END_H): the room the stage may grow to, in points: the host slot's measured height, less
+  *  the stage root's measured top (the bar above it) and the end area (BUILD_STAGE.endH). Null until both are measured. */
+-export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.endH));
++export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.listWin.gap - ST.endH));
+ /** The stage growing over the list window (task-499 F23, DEMO:807-813): from the hold's end, over stageGrow.dur; the window shrinks as the stage grows.
+  *  task-510 (F1): the stage grows from its base box height to the room, never below the base (the mocks' Math.max floor); no room: it keeps the base. */
+ export function stageGrowOf(s: number, base: number, room: number | null): Grow {
+   const g = eInOut(prog(s, HOLD_AT, ST.stageGrow.dur)), H = ST.listWin.height, top = Math.max(base, room ?? base);
+   return { share: r2(g), listH: r2(H * (1 - g)), listOpacity: r2(1 - g), stageH: r2(lerp(base, top, g)) };
+ }
+-/** task-510: the cover's layout width, the page column's inner width (REPORT_PAGE_LAYOUT.column: max-w-[430px], px-[16px] both sides). */
+-export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.column.max) - ST.cover.column.pad);
++/** task-510: the cover's layout width. task-550: Mock 10's card width cw (--cw 340), never wider than the stage (prior: the page column's inner width). */
++export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.cw));
++/** task-550: the cover's measured height and its re-measure count (n, 0 at the first measure). The fit re-measures the cover at most fitPasses times
++ *  after the first (Mock 10 :8772, the four-pass loop), then the height is fixed; the same height is no new measure. */
++export type CoverMeasure = { h: number; n: number };
++export function coverMeasureOf(prev: CoverMeasure | null, h: number): CoverMeasure {
++  if (prev === null) return { h, n: 0 };
++  if (prev.n >= ST.cover.fitPasses || prev.h === h) return prev;
++  return { h, n: prev.n + 1 };
++}
++/** task-550 (Mock 10 :167, :303): the list rows' text keys of BUILD_STAGE_LAYOUT by the measured root width: the 13 pt twins at narrowAt or less. */
++export function listSizeOf(rootW: number | null): { text: 'listText' | 'listTextNarrow'; on: 'listTextOn' | 'listTextOnNarrow' } {
++  return rootW !== null && rootW <= ST.listWin.narrowAt ? { text: 'listTextNarrow', on: 'listTextOnNarrow' } : { text: 'listText', on: 'listTextOn' };
++}
+ /** task-510 (F2; Small Pages :813, Mock 10 :8682): the Reduce Motion stage height, the laid-out cover plus stillPad. */
+ export const stillStageHOf = (coverH: number): number => r2(coverH + ST.cover.stillPad);
+ /** task-510: where the cover sits in a stage of stageW by stageH points: its layout width w, its one scale fit (whole, never clipped: min(1, (stageH -
+  *  fitPad) / coverH), Small Pages :874), the shift y that centres it (the mocks' translateY(-50%)), the cover pictures' points per unit, and option 8's
+  *  picture as the flip's target (its centre in stage points, its drawn width over the stage width). Before the cover is measured: fit 1, no shift. */
+-export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip };
++/** task-550: the cover title's laid-out size and line, and its inline mark's size, gap and drop, in points (the card's own units, before the fit). */
++export type CoverTitle = { size: number; line: number; mark: number; gap: number; drop: number };
++export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip; title: CoverTitle };
+ export function coverPlaceOf(stageW: number, stageH: number, coverH: number | null): CoverPlace {
+-  const C = ST.cover, T = C.thumb, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
+-  const fit = measured ? Math.min(1, (stageH - C.fitPad) / h) : 1;
++  const C = ST.cover, T = C.thumb, L = C.live, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
++  const fit = f4(measured ? Math.min(1, (stageH - C.fitPad) / h) : 1);
+   const vw = ISO_VB[2] ?? 1, vh = ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
+-  const lx = w - C.live.right - itemW / 2, ly = h - C.live.bottom - C.live.item + T.h / 2;
++  const lx = L.left + L.col * (itemW + L.gapX) + itemW / 2, ly = h - L.bottom - L.item + T.h / 2;
++  // task-550 (Mock 10 :8779-8784): the scale is about the card's centre, so its drawn top is y + h (1 - fit) / 2; the drawn top puts the title line on
++  // the bubble title's line, never above minTop. Before the cover is measured: no shift (the stage draws its first frame before the fold).
++  const top = Math.max(C.titleAt - C.titleIn * fit, C.minTop), y = measured ? top - (h * (1 - fit)) / 2 : 0, cy = measured ? y + h / 2 : stageH / 2;
++  const size = C.titlePt / fit;
+   return {
+-    w, fit: f4(fit), y: measured ? r2((stageH - h) / 2) : 0, thumbScale: r4(ppu * fit),
+-    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(stageH / 2 + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
++    w, fit, y: r2(y), thumbScale: r4(ppu * fit),
++    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(cy + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
++    title: { size: r2(size), line: r2(size * C.titleLine), mark: r2(size * C.markEm), gap: r2(size * C.markGap), drop: r2(size * C.markDrop) },
+   };
+ }
+ /** The ready line in two parts (task-499 F25): the report's name (branded) and the rest of the server's sentence; the whole sentence as the rest when
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-137-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-137-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f69c6133b5c4599560996517e5aaf38f8f775f86
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-137-1.json
+@@ -0,0 +1,96 @@
++{
++ "$comment": "Pre-registration, task MF-137 (task-550, the phone loading animation set to the approved Mock 10, with the small Lot Intelligence logo before the cover title and before the report name in the ready line; lane mcphone550; light path, Spec 137 7.1), prereg 1, round 276 (claimed in ~/Buildo-scratch/ids/round-276 by the orchestrator for this lane, 2026-12-12), committed in the MF-137 records commit before any surface path of task-550 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-137-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes class strings of BUILD_STAGE_LAYOUT (mobile/src/constants/reportPage.ts), the stage drawing constants (mobile/src/constants/buildAnimation.ts), the pure frame (mobile/src/lib/buildFrame.ts), the stage binding (BuildAnimation.tsx) and the ready line of the animated last screen (ReportBinding.tsx, ReportPageHost.tsx); REPORT_PAGE_LAYOUT is not edited and no fixture or golden moves. Every CoA total is copied by script from prereg-MF-135-1.json (round 274, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows FE-05 (no maths in the UI: the fit and the size choice are made in buildFrame.ts) and FE-31 (a MaxBLD page is descriptor + content + standard library components configured by schema). No FE id is taken. A light card has no plan stage: plan_ref names the card Description.",
++ "schema": "coa-round-prereg-v1",
++ "round": 276,
++ "task": "MF-137",
++ "rules": [
++  "FE-05",
++  "FE-31"
++ ],
++ "rulings": [
++  "RR-1090 (MD:5915-5917, \"Once approved then ensure the changes adhere to approved macks for each.\"): the loading animation is set to its approved mock",
++  "RR-1102 (MD:5987-5990, \"The animation last screen should look like the small pages MOCK 11 - Loading\"): the last screen is laid out as Mock 10 frame 11",
++  "RR-1104 (MD:5997-6000, \"Not only the option name is not in the top bubble the top bubble doesn't exist.\"): the top bubble",
++  "RR-1132 (MD:6161-6165, \"Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo\"): the small logo before the cover title and before the report name in the ready line"
++ ],
++ "plan_ref": "backlog task-550 Description (Path: light, no plan review, Spec 137 7.1); values from PLAN-545-v1.md section 1.3 and Part C (loading parts only) and the mock ~/Buildo-scratch/mcfrontend/small-pages-v9/loading.html; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "red then green: mobile/__tests__/buildAnimation.behaviour.test.tsx (the corner mark, the top bubble, the edges, the by-law card, the list rows, the loading cover keys and node order, the inline mark), mobile/__tests__/buildFrame.logic.test.ts (the cover width, the title size and fit passes, the list size key, the room with the list gap), mobile/__tests__/reportChecked.behaviour.test.tsx (the mark before the report name in the animated ready line only), src/tests/surfaces/report-colours.logic.test.ts (the card shadow count)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; no fixture, golden or generated file moves"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/src/tests/surfaces/report-colours.logic.test.ts b/src/tests/surfaces/report-colours.logic.test.ts
+index 62a4fbf5444cb6b023d9fff14ab57d3d691815ab..ee9c090e622353f5ac5b5ccce3c99638b6fbbea6 100644
+--- a/src/tests/surfaces/report-colours.logic.test.ts
++++ b/src/tests/surfaces/report-colours.logic.test.ts
+@@ -112,8 +112,10 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
+     expect(/'report-card':\s*'0 10px 28px -6px rgba\(70,50,20,0?\.10?\)'/.test(tw)).toBe(true); // the --sh-2 middle layer, the nearest single shadow React Native can carry
+     const m = read('mobile/src/constants/reportPage.ts');
+     // task-525 C5 (MF-135, dated 2026-12-11): + the cover (B5 :366), the About this lot box (B5 :213), the gallery arrows and the inset, 2 -> 6; prior pin 2.
+-    expect(m.split('shadow-report-card').length - 1).toBe(6);
+-    for (const k of ['cover', 'facts', 'galNav', 'galDock']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
++    // task-550 (MF-137; Mock 10 small-pages-v9/loading.html :135-136, PLAN-545-v1 W6): + the loading by-law card, 6 -> 7; prior pin 6 (old-red value).
++    // The loading cover takes the page cover's classes by reference (loadCover), so it adds no written copy.
++    expect(m.split('shadow-report-card').length - 1).toBe(7);
++    for (const k of ['cover', 'facts', 'galNav', 'galDock', 'card']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
+     expect(/\n  galHint: '[^'\n]*shadow-report-small/.test(m)).toBe(true);
+   });
+ });
