@@ -413,3 +413,50 @@ describe('task-528 B: the grounder brief names the next numbered file', () => {
     expect(r.stdout).toContain('The last line of GROUNDER-PLAN.md:');
   });
 });
+
+// task-541 (RR-1084 "1-4 yes", RR-1085 "CArd 2 plan stage tools"): the planner brief prints the plan-stage tools; the plan grounder brief names the readers list; each rule line sits once in Spec 137
+describe('task-541 PB1, PB2, SP5: the plan-stage tools in the briefs and in Spec 137', () => {
+  it('PB1 (AC#4): --planner prints every failure case line of the real 7.6, the plan-readers command, the Ids claimed form and the quote command, and writes no file', () => {
+    const { d, plan } = fixture();
+    withSpec(d);
+    const before = listing(d);
+    const r = brief(d, plan, ['--planner']);
+    expect(r.status, r.stderr).toBe(0);
+    const cases = (sectionOf(fs.readFileSync(path.join(ROOT, S137), 'utf8'), '### 7.6 Known traps for planners') ?? '').split('\n').filter((l) => l.startsWith('- failure case: '));
+    expect(cases).toHaveLength(7);
+    for (const c of cases) expect(r.stdout).toContain(c);
+    expect(r.stdout).toContain(`node scripts/analysis/plan-readers.mjs --task ${plan}`);
+    expect(r.stdout).toContain('<path>: not changed, <reason of 30 or more characters>');
+    expect(r.stdout).toContain('"Ids claimed: none" or "Ids claimed: MF-141, FE-70, MB-122, migration 347"');
+    expect(r.stdout).toContain('node scripts/analysis/rule-lists.mjs quote (--ruling RR-NNNN | --mock <file>) --find "<text>"');
+    expect(listing(d)).toEqual(before);
+  });
+  it('PB2: --grounder plan names READERS-PLAN.md when the file is in the evidence folder, before the last Plan line; with no file no line is printed', () => {
+    const { d, plan } = fixture();
+    const dir = path.join(d, 'docs/reports/reviews', plan);
+    fs.mkdirSync(dir, { recursive: true });
+    const none = brief(d, plan, ['--grounder', 'plan']);
+    expect(none.status, none.stderr).toBe(0);
+    expect(none.stdout).not.toContain('READERS-PLAN.md');
+    fs.writeFileSync(path.join(dir, 'READERS-PLAN.md'), 'READERS at HEAD\n');
+    const r = brief(d, plan, ['--grounder', 'plan']);
+    expect(r.status, r.stderr).toBe(0);
+    const lines = r.stdout.split('\n');
+    const at = lines.findIndex((l) => l.includes(`docs/reports/reviews/${plan}/READERS-PLAN.md`));
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(lines.findIndex((l) => /^Plan: task-\d+ sha256:/.test(l)));
+  });
+  it('SP5 (AC#8): each new 7.6 rule fragment occurs exactly once in the real Spec 137', () => {
+    const text = fs.readFileSync(path.join(ROOT, S137), 'utf8');
+    const once = (s: string) => text.split(s).length - 1;
+    for (const frag of ['Dated note 2026-12-11 (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1084', 'every plan also carries a failure-path block, one line per case below', '- failure case: null', '- failure case: link expired, including a cached link that lapses later', '- failure case: request fails', '- failure case: row absent', '- failure case: user not entitled', '- failure case: Reduce Motion', '- failure case: read error', 'and is copied with `node scripts/analysis/rule-lists.mjs quote`', "'Table <name>: REVOKE ALL ON <name> FROM anon, authenticated; ENABLE ROW LEVEL SECURITY'"])
+      expect(once(frag), frag).toBe(1);
+  });
+  it('SP5 (AC#8, the 7.1 sentence): the readers list and the id re-check sentence sits once in the real Spec 137, in 7.1', () => {
+    const text = fs.readFileSync(path.join(ROOT, S137), 'utf8');
+    const lead = 'Dated note 2026-12-11 (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1085';
+    expect(text.split(lead).length - 1).toBe(1);
+    expect(sectionOf(text, '### 7.1 Launch and brief') ?? '').toContain(lead);
+    for (const frag of ['plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder', 'every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims']) expect(text.split(frag).length - 1, frag).toBe(1);
+  });
+});

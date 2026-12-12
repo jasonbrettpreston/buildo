@@ -4,11 +4,11 @@ title: >-
   TOOLS.PLAN - the plan-stage tools: a readers list, a failure-path checklist,
   mock and ruling values by script, ids re-checked at refresh, database steps
   state their grants (RR-1084, RR-1085)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools541'
 created_date: '2026-12-11T15:18:00Z'
-updated_date: '2026-12-11T21:45:00Z'
+updated_date: '2026-12-12T00:49:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-11/mctools541/REPORT.md
+  - docs/reports/lanes/2026-12-11/mctools541/TRIAGE.md
+  - docs/reports/lanes/2026-12-11/mctools541/GROUNDER.md
 priority: high
 type: fix
 project: McIncrement
@@ -103,28 +106,28 @@ Open questions for the planner and what the drafter did not verify (Sonnet-Draft
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The readers list, given a Files line, prints each reader with file:line, grouped as importer, test, snapshot or golden, count or pin, and generated output with its generator. It writes no file outside the evidence folder.
-- [ ] #2 Replay: run on task-485's Files line (docs/reports/reviews/task-485/context-r1.md:59) at commit 6a7d848e8 (the task-485 plan grounder's commit; at 640bc546a, the fold's first parent, line 120 of reportPage.ts is a comment), it lists the five props goldens and the other files of the grounder's file (docs/reports/reviews/task-485/GROUNDER-PLAN.md:19) that a resolved import or a full-path read reaches. The list must show mobile/src/constants/reportPage.ts:120 and its goldens. The replay proves the list's contents only: that Files line already holds reportPage.ts and the five goldens, so it does not show the item 3 refusal would have fired. The test fixture is that range.
-- [ ] #3 plan-prep review refuses a plan whose readers list holds a path that is neither on the Files line nor named "not changed, <reason of 30+ characters>". A red-then-green test exists. A reader is a resolved import, require, spawn or read of the full path, never a stem, a comment or a prose mention. A red-then-green test on a fixture proves the refusal.
-- [ ] #4 plan-prep review refuses a plan without the failure-path block, or one with a missing case line. Tested in both directions. backlog-brief --planner prints the block.
-- [ ] #5 A plan quoting a mock value or ruling text absent from its source file is refused. One quoting a present value passes. The copy tool returns the exact line.
-- [ ] #6 plan-prep refresh and the launch dry run refuse a plan claiming an id whose owner file names neither the plan's lane nor, as its first task id, this card, or a migration number already in migrations/. A test uses a fixture ledger. No ledger file is edited.
-- [ ] #7 A plan adding a table with no grants and RLS statement is refused. One with it passes.
-- [ ] #8 Every new rule line sits once in the spec. The existing tests in src/tests/backlog/ stay green. The real commit hooks pass.
+- [x] #1 The readers list, given a Files line, prints each reader with file:line, grouped as importer, test, snapshot or golden, count or pin, and generated output with its generator. It writes no file outside the evidence folder.
+- [x] #2 Replay: run on task-485's Files line (docs/reports/reviews/task-485/context-r1.md:59) at commit 6a7d848e8 (the task-485 plan grounder's commit; at 640bc546a, the fold's first parent, line 120 of reportPage.ts is a comment), it lists the five props goldens and the other files of the grounder's file (docs/reports/reviews/task-485/GROUNDER-PLAN.md:19) that a resolved import or a full-path read reaches. The list must show mobile/src/constants/reportPage.ts:120 and its goldens. The replay proves the list's contents only: that Files line already holds reportPage.ts and the five goldens, so it does not show the item 3 refusal would have fired. The test fixture is that range.
+- [x] #3 plan-prep review refuses a plan whose readers list holds a path that is neither on the Files line nor named "not changed, <reason of 30+ characters>". A red-then-green test exists. A reader is a resolved import, require, spawn or read of the full path, never a stem, a comment or a prose mention. A red-then-green test on a fixture proves the refusal.
+- [x] #4 plan-prep review refuses a plan without the failure-path block, or one with a missing case line. Tested in both directions. backlog-brief --planner prints the block.
+- [x] #5 A plan quoting a mock value or ruling text absent from its source file is refused. One quoting a present value passes. The copy tool returns the exact line.
+- [x] #6 plan-prep refresh and the launch dry run refuse a plan claiming an id whose owner file names neither the plan's lane nor, as its first task id, this card, or a migration number already in migrations/. A test uses a fixture ledger. No ledger file is edited.
+- [x] #7 A plan adding a table with no grants and RLS statement is refused. One with it passes.
+- [x] #8 Every new rule line sits once in the spec. The existing tests in src/tests/backlog/ stay green. The real commit hooks pass.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -713,4 +716,25 @@ regression#6 MED folded A Ruling line for an
 Dated note 2026-12-11 (orchestrator, records only): PLAN-541-v2 is the planner's fold of plan review round 1 as ruled by the separate grounder Sonnet-Grounder-541-Plan (docs/reports/reviews/task-541/GROUNDER-PLAN.md). By its ruling the Files line gains the fold tool and its test (the scheduled fold starts no refresh child for an ids-only refusal), and acceptance items 2, 3 and 6 take its wording. Its three CONFLICT findings are resolved by RR-1082 (no owner file is edited) and RR-0570 (the readers list).
 
 2026-12-11 taken on the board at lane launch (lane mctools541, worktree /Users/brettpreston_macmini/Buildo-wt-mctools541, branch wf2/mctools541), RR-0240
+
+2026-12-11 lane mctools541 commit 1 (P1): scripts/analysis/plan-readers.mjs and its test (R1 to R7). B0 count: on this card's own Files line at the lane base the list holds 299 distinct reader paths; 289 are unexplained with no not-changed line: 279 goldens under src/tests/fixtures/ and mobile/__tests__/fixtures/ (named by the folder literals of rule-lists-table.logic.test.ts:265 and backlog-fold.logic.test.ts:84), 4 importers (.husky/pre-commit-checks.sh:37, scripts/analysis/backlog-next.mjs:60, scripts/deepseek-review.js:351, scripts/hooks/check-task-files.mjs:16), 5 count or pin tests and 1 generated output (docs/reports/generated/rule-lists-by-kind.md). The check is review-only; this card's plan is not re-reviewed.
+
+2026-12-11 lane mctools541 commit 2: the readers refusal and READERS-PLAN.md in plan-prep review, failurePathsError, quoteErrors and the quote command, databaseErrors, idsClaimed (the line form), the planner and plan grounder brief lines, and the Spec 137 7.6 dated note with its seven case lines. Deviation (recorded before commit 4): the SP5 check of the 7.1 sentence lands with that sentence in commit 4 (a test line beside the spec line), so commit 4 stages the spec and the brief test; SP5 here checks the 7.6 fragments.
+
+2026-12-11 lane mctools541 commit 3 (P4): planIdErrors and laneNamed in check-lane-close.mjs, the ids check in planGateInner (only on a plan with an Ids claimed line that is not none) and the ledger reader in planGateAt (HOME only, one exact name per folder, never written); the scheduled fold starts no refresh child for an ids-only refusal. The review context file docs/reports/reviews/task-541/context-r3.md is committed with this work (the G1 ticket's order). backlog-lane.mjs is unchanged (section 3.4).
+
+2026-12-11 lane mctools541 commit 4: the Spec 137 7.1 dated note (the readers list and the id re-check at the launch gate), with its SP5 check in backlog-brief.logic.test.ts (the deviation noted at commit 2).
+
+2026-12-11 lane mctools541: STATION PASS on d1d45b79a (~/Buildo-scratch/push-station/pass/d1d45b79a55fecb18e59499d857a8238b3f8b934.pass; the first run failed on a full disk, ENOSPC, before the operator's delete of the old temp folders, RR-1124). Output review round 1 inputs in the single form (REVIEW_FORM single at the launch commit): docs/reports/lanes/2026-12-11/mctools541/in-out-single.txt from check-lane-close.mjs --review-diff task-541 and the TASK file; the separate reviewer is launched by the orchestrator.
+
+2026-12-11 lane mctools541 output review round 1 fix: review#1 (HIGH) laneNamed escaped the lane with a corrupted replacement text (scripts/hooks/check-lane-close.mjs:1119); test ID4 (a dotted lane) first, then the one-line fix (the escape \\$&).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-541 (TOOLS.PLAN), lane mctools541. Commit 1 ce8a2a41b (P1): scripts/analysis/plan-readers.mjs, the readers list of a Files line, tests R1 to R7 with the replay of task-485 at 6a7d848e8. Commit 2 63b372af2: plan-prep review refuses an unexplained reader (READERS-PLAN.md written for the seats and grounder), a plan without the failure-path block or the Ids claimed line, a marked quote not in its source (rule-lists.mjs quote copies one), and a new table without its grants and RLS line; the planner and plan grounder brief lines; the Spec 137 7.6 dated note and seven case lines. Commit 3 d36d85d98 (P4): the launch gate re-checks every claimed id against the ids ledger (read only, HOME) and migrations/; the fold starts no refresh child for an ids-only refusal. Commit 4 d1d45b79a: the Spec 137 7.1 dated note. Every commit red first, then green through the real hooks. Output review in the single form: inputs dcb8f6274 (116,949 characters); review#1 (HIGH, the corrupted escape in laneNamed) fixed in 54a86a5a4, test ID4 red first, FIX-CHECK.md signed by the reviewer; review#2 and review#3 (LOW) piled. STATION PASS on da08bc4a4 after the fix.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-11/mctools541/GROUNDER.md; triage docs/reports/lanes/2026-12-11/mctools541/TRIAGE.md
+review#1 HIGH fixed 54a86a5
+<!-- SECTION:FINAL_SUMMARY:END -->

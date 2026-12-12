@@ -54,6 +54,10 @@ if (a.planner !== undefined) {
     'The Files line is written once, in the Description, and names every path the work changes, generated outputs included (scripts/hooks/check-task-files.mjs); the plan refers to it and never repeats it.',
     'Check every trap below. The plan carries the line below and a Known traps block, one line per trap: "n: applies, <where in the plan>" or "n: not applicable, <reason of 30 or more characters>"; plan-prep review refuses a plan without both.',
     kt.text,
+    // task-541 (RR-1085): the plan-stage tools the planner runs; the failure cases, the quote forms and the Table line are printed above from 7.6 itself
+    `Readers of the Files line (plan-prep review refuses a reader that is neither on the Files line nor named in the plan): node scripts/analysis/plan-readers.mjs --task ${taskId}; a reader the work does not change is named "<path>: not changed, <reason of 30 or more characters>" (a folder line "<folder>/: not changed, <reason>" covers tests, goldens and count or pin tests under it)`,
+    'Ids the plan claims, one line (the launch gate re-checks each against the ids ledger and migrations/): "Ids claimed: none" or "Ids claimed: MF-141, FE-70, MB-122, migration 347"',
+    'Copy a mock value or ruling text by script: node scripts/analysis/rule-lists.mjs quote (--ruling RR-NNNN | --mock <file>) --find "<text>"',
     'The line the plan carries:',
     kt.line,
   ].join('\n')}\n`, r)); // round 1 fix p1#2 (the same pattern): the exit waits for the flush
@@ -326,6 +330,7 @@ async function grounderBrief() {
       ...[...clc.PLAN_SEATS.always, ...clc.PLAN_SEATS.conditional].map((n) => `Seat: ${n} ${rel}/seat-${n}-<n>.md sha256:<12 hex>`),
       `Seat report form (one finding per line): ${clc.SEAT_FORM}`,
       `${nextRecord(fs.readdirSync(dir), 'FOLD-CHECK')} (after the fold is checked): ${clc.FOLD_CHECK_FORM}`,
+      ...(fs.existsSync(path.join(dir, 'READERS-PLAN.md')) ? [`The readers list plan-prep review wrote (task-541; every reader the plan changes is on the Files line, the others are named not changed): ${rel}/READERS-PLAN.md`] : []),
       `The last line of ${file}:`,
       `Plan: ${taskId} sha256:${clc.planHash(fs.readFileSync(card.file, 'utf8'))}`);
   }

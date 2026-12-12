@@ -1290,3 +1290,138 @@ describe('task-470 T6: security on sign-in, money and personal data (lensSet, TE
     for (const p of ['src/app/api/test/route.ts', 'src/lib/tests/x.ts', 'src/a.test.ts', 'mobile/maestro/x.yaml']) expect(TEST_ROOT.test(p), p).toBe(false);
   });
 });
+
+// task-541 (RR-1084 "1-4 yes", RR-1085 "CArd 2 plan stage tools"): the plan-stage checks of plan-prep review, as pure functions and the quote CLI
+type KT = { line: string; items: string[]; cases: string[] };
+type RL541 = {
+  knownTraps: (root: string) => KT | null;
+  failurePathsError: (plan: string, kt: KT, id: string) => string | null;
+  quoteErrors: (a: { planField: string; root: string; home: string | undefined }) => string[];
+  databaseErrors: (a: { planField: string; entries: string[]; headHas: (p: string) => boolean }) => string[];
+  idsClaimed: (plan: string) => { lines: number; ids: { kind: string; n: number; id: string; folder: string }[]; error: string | null };
+};
+const rl541 = async () => (await import('../../../scripts/analysis/rule-lists.mjs')) as unknown as RL541;
+const CASES7 = ['null', 'link expired', 'request fails', 'row absent', 'user not entitled', 'Reduce Motion', 'read error'];
+const fpBlock = (o: { drop?: string; dup?: string; short?: string } = {}) => CASES7.filter((c) => c !== o.drop).map((c) => (c === o.short ? `${c}: not applicable, ${'x'.repeat(29)}` : `${c}: not applicable, this plan has no page, link or request at all`)).concat(o.dup ? [`${o.dup}: applies, section 3`] : []).join('\n');
+/** a temp HOME holding a fixture rulings log (two RR sections and one line before any heading) */
+const fixtureHome = () => {
+  const h = tmp('home541');
+  fs.mkdirSync(path.join(h, 'Buildo-scratch/queues-20261113'), { recursive: true });
+  fs.writeFileSync(path.join(h, 'Buildo-scratch/queues-20261113/MORNING-DECISIONS.md'), [
+    'An early ruling line: "old words from before the headings"',
+    '## RR-0900 (2026-12-01)',
+    'Operator, verbatim: "yes to both  with two spaces"',
+    'Ruled: the "inner" quote stays',
+    '## RR-0901 (2026-12-02)',
+    'Operator, verbatim: "a different answer"',
+    '',
+  ].join('\n'));
+  return h;
+};
+
+describe('task-541 P2: the failure-path block', () => {
+  it('FP1: knownTraps on the real Spec 137 gives the 7 failure cases and still 14 traps', async () => {
+    const kt = (await rl541()).knownTraps(ROOT);
+    expect(kt?.cases).toEqual(CASES7);
+    expect(kt?.items).toHaveLength(14);
+  });
+  it('FP2: no block, a missing case, a duplicate and a 29-character reason are each refused; the full block passes; a board with no case refuses', async () => {
+    const m = await rl541();
+    const kt = m.knownTraps(ROOT) as KT;
+    expect(m.failurePathsError(fpBlock(), kt, 'task-9')).toBeNull();
+    expect(m.failurePathsError(fpBlock().toUpperCase().replace(/NOT APPLICABLE/g, 'not applicable'), kt, 'task-9')).toBeNull(); // the case name in any case
+    expect(m.failurePathsError('step 1: do the thing', kt, 'task-9')).toMatch(/has no failure-path block.*null; link expired/);
+    expect(m.failurePathsError(fpBlock({ drop: 'row absent' }), kt, 'task-9')).toMatch(/case "row absent" has no line/);
+    expect(m.failurePathsError(fpBlock({ dup: 'null' }), kt, 'task-9')).toMatch(/case "null" has two lines/);
+    expect(m.failurePathsError(fpBlock({ short: 'read error' }), kt, 'task-9')).toMatch(/case "read error": the reason is 29 characters/);
+    expect(m.failurePathsError(`${fpBlock({ drop: 'null' })}\nnull: applies,`, kt, 'task-9')).toMatch(/case "null": applies names no place/);
+    expect(m.failurePathsError(fpBlock(), { ...kt, cases: [] }, 'task-9')).toMatch(/lists no failure case.*fail closed/);
+  });
+});
+
+describe('task-541 P3: mock and ruling quotes', () => {
+  it('Q1: a Ruling quote present in its section passes; absent, in another section, and an unknown id are refused', async () => {
+    const m = await rl541(); const home = fixtureHome();
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0900 "yes to both  with two spaces"', root: ROOT, home })).toEqual([]);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0900 "yes to both with two spaces"', root: ROOT, home })[0]).toMatch(/not on any line of the RR-0900 section/); // no whitespace is squashed
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0900 "a different answer"', root: ROOT, home })[0]).toMatch(/not on any line of the RR-0900 section/);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0999 "a different answer"', root: ROOT, home })[0]).toMatch(/RR-0999 has no heading: quote it as Mock: ~\/Buildo-scratch/);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-X1 "a different answer"', root: ROOT, home })[0]).toMatch(/not a ruling id/);
+  });
+  it('Q2: a Mock quote present in its file passes (repo-relative and ~/); absent text and an unreadable file are refused; HOME unset refuses a ~/ or Ruling quote', async () => {
+    const m = await rl541(); const home = fixtureHome();
+    fs.writeFileSync(path.join(home, 'mock.html'), '<p>Not yet evaluated</p>\n<b>$1,250,000</b>\n');
+    const root = tmp('mockroot'); fs.writeFileSync(path.join(root, 'm.html'), '<i>Most space</i>\n');
+    expect(m.quoteErrors({ planField: '- Mock: ~/mock.html "$1,250,000"\nMock: m.html "Most space"', root, home })).toEqual([]);
+    expect(m.quoteErrors({ planField: 'Mock: ~/mock.html "$1,350,000"', root, home })[0]).toMatch(/not on any line of ~\/mock\.html/);
+    expect(m.quoteErrors({ planField: 'Mock: ~/gone.html "x"', root, home })[0]).toMatch(/cannot be read/);
+    expect(m.quoteErrors({ planField: 'Mock: ~/mock.html "$1,250,000"', root, home: undefined })[0]).toMatch(/HOME is not set/);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0900 "a"', root, home: '' })[0]).toMatch(/HOME is not set/);
+  });
+  it('Q3: the quote CLI prints <file>:<n>: <line> and the ready plan line, exit 0; nothing found is exit 3 with one stderr line; it writes nothing', () => {
+    const home = fixtureHome();
+    const before = fs.readdirSync(home, { recursive: true }).length;
+    const r = run('node', [path.join(ROOT, CLI), 'quote', '--ruling', 'RR-0900', '--find', 'with two spaces'], { env: { HOME: home } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toBe('~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3: Operator, verbatim: "yes to both  with two spaces"\nRuling: RR-0900 "with two spaces"\n');
+    const n = run('node', [path.join(ROOT, CLI), 'quote', '--ruling', 'RR-0901', '--find', 'with two spaces'], { env: { HOME: home } });
+    expect(n.status).toBe(3);
+    expect(n.stdout).toBe('');
+    expect(n.stderr.trim().split('\n')).toHaveLength(1);
+    expect(fs.readdirSync(home, { recursive: true }).length).toBe(before);
+  });
+  it('Q4: templates in prose, in backticks and in angle brackets pass; the forms at the start of a line with a missing source or an unknown id refuse; a fenced line is not scanned', async () => {
+    const m = await rl541(); const home = fixtureHome();
+    const prose = ['It quotes a mock value as `Mock: <file> "<exact text>"` and ruling text as `Ruling: RR-NNNN "<exact text>"`.', 'Mock: <file> "<exact text>"', 'Ruling: RR-NNNN "<exact text>"', '```', 'Ruling: RR-0999 "inside a fence"', '```'].join('\n');
+    expect(m.quoteErrors({ planField: prose, root: ROOT, home })).toEqual([]);
+    expect(m.quoteErrors({ planField: 'Mock: docs/no-such-mock.html "x"', root: ROOT, home })).toHaveLength(1);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0998 "x"', root: ROOT, home })).toHaveLength(1);
+  });
+  it('Q5: a quote with inner double quotes passes as the log holds it; a pre-heading ruling refuses with the Mock-form text; the Mock form of it passes', async () => {
+    const m = await rl541(); const home = fixtureHome();
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0900 "the "inner" quote stays"', root: ROOT, home })).toEqual([]);
+    expect(m.quoteErrors({ planField: 'Ruling: RR-0480 "old words"', root: ROOT, home })[0]).toContain('RR-0480 has no heading: quote it as Mock: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md "<text>"');
+    expect(m.quoteErrors({ planField: 'Mock: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md "old words from before the headings"', root: ROOT, home })).toEqual([]);
+  });
+});
+
+describe('task-541 P5: the database line', () => {
+  const LINE = 'Table owner_inputs: REVOKE ALL ON owner_inputs FROM anon, authenticated; ENABLE ROW LEVEL SECURITY';
+  const absent = () => false;
+  it('DB1: a new migration with no Table line refuses, with it passes; a CREATE TABLE without its line refuses; the Database line passes; a wrong grants line refuses', async () => {
+    const m = await rl541();
+    const entries = ['migrations/400_owner_inputs.sql', 'src/x.ts'];
+    expect(m.databaseErrors({ planField: 'step 1', entries, headHas: absent })[0]).toMatch(/neither a Table line nor a Database line.*migrations\/400_owner_inputs\.sql/);
+    expect(m.databaseErrors({ planField: `step 1\n${LINE}`, entries, headHas: absent })).toEqual([]);
+    expect(m.databaseErrors({ planField: `- ${LINE.toUpperCase().replace('TABLE OWNER_INPUTS', 'Table owner_inputs')}`, entries, headHas: absent })).toEqual([]); // case-insensitive
+    expect(m.databaseErrors({ planField: 'step 1', entries, headHas: () => true })).toEqual([]); // the migration is already on the board
+    expect(m.databaseErrors({ planField: '```sql\nCREATE TABLE parcel_notes (id int);\n```', entries: ['src/x.ts'], headHas: absent })[0]).toMatch(/the table parcel_notes \(CREATE TABLE in a fenced block\) has no Table line/);
+    expect(m.databaseErrors({ planField: `Database: adds no table, the migration adds one column to an existing table`, entries, headHas: absent })).toEqual([]);
+    expect(m.databaseErrors({ planField: 'Database: adds no table, short', entries, headHas: absent })[0]).toMatch(/reason is 5 characters/);
+    expect(m.databaseErrors({ planField: 'grants: none, no REVOKE', entries, headHas: absent })).toHaveLength(1);
+    expect(m.databaseErrors({ planField: 'Table owner_inputs: REVOKE ALL ON other_table FROM anon, authenticated; ENABLE ROW LEVEL SECURITY', entries, headHas: absent })[0]).toMatch(/has no REVOKE ALL ON owner_inputs/);
+    expect(m.databaseErrors({ planField: 'Table owner_inputs: REVOKE ALL ON owner_inputs FROM anon, authenticated', entries, headHas: absent })[0]).toMatch(/has no ENABLE ROW LEVEL SECURITY/);
+  });
+  it('DB2: a plan whose prose names CREATE TABLE and whose Files line names no new migration passes with no Table line', async () => {
+    const m = await rl541();
+    expect(m.databaseErrors({ planField: 'This plan never runs CREATE TABLE parcel_notes; it reads only.', entries: ['src/x.ts', 'migrations/341_old.sql'], headHas: (p) => p === 'migrations/341_old.sql' })).toEqual([]);
+  });
+});
+
+describe('task-541 P4: the Ids claimed line', () => {
+  it('IC1: none and the four kinds parse; a bad token refuses', async () => {
+    const m = await rl541();
+    expect(m.idsClaimed('Ids claimed: none')).toEqual({ lines: 1, ids: [], error: null });
+    expect(m.idsClaimed('Ids claimed: MF-141, FE-70, MB-122, migration 347').ids).toEqual([
+      { kind: 'MF', n: 141, id: 'MF-141', folder: 'MF-141' }, { kind: 'FE', n: 70, id: 'FE-70', folder: 'FE-70' }, { kind: 'MB', n: 122, id: 'MB-122', folder: 'MB-122' }, { kind: 'mig', n: 347, id: 'migration 347', folder: 'mig-347' }]);
+    expect(m.idsClaimed('Ids claimed: MF-141, D-12').error).toMatch(/token "D-12" cannot be read/);
+    expect(m.idsClaimed('no line here').error).toMatch(/no "Ids claimed:" line/);
+  });
+  it('IC2: one real line with the form quoted in a bullet and in backticks passes (twice, the same); two real lines refuse', async () => {
+    const m = await rl541();
+    const plan = ['- Ids claimed: MF-1 (the form, quoted in a bullet)', '`Ids claimed: none` is the form', '**Ids claimed:** in bold', 'Ids claimed: none'].join('\n');
+    expect(m.idsClaimed(plan).error).toBeNull();
+    expect(m.idsClaimed(plan)).toEqual(m.idsClaimed(plan));
+    expect(m.idsClaimed(`${plan}\nIds claimed: MF-2`).error).toMatch(/2 "Ids claimed:" lines/);
+  });
+});

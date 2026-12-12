@@ -1369,6 +1369,23 @@ describe('task-528 E1: the refresh step after a fold and the board status file',
     const dayFile = dated(b).find((x) => x.includes(`${b.w} mcwait refused`));
     expect(dayFile, 'the status lines go in the dated file too').toBeTruthy();
   }, 180000);
+  // task-541 P4 (RR-1085): a waiting card whose gate refuses only for its claimed ids gets no refresh child (refresh cannot repair an id claim); another refusal still starts one
+  it('FW1: a gate refused only by an ids line starts no child ("refresh: not run: ids only"); a card with another refusal still starts one', async () => {
+    const b = waiting();
+    backlog(b.board, ['task', 'edit', b.w, '--append-plan', 'Ids claimed: MF-900']);
+    const m = await import(path.join(ROOT, 'scripts/hooks/check-lane-close.mjs')) as { planHash: (t: string) => string };
+    const tf = path.join(b.board, 'backlog/tasks', fs.readdirSync(path.join(b.board, 'backlog/tasks')).find((n) => n.startsWith(`${b.w} -`)) as string);
+    const h = m.planHash(fs.readFileSync(tf, 'utf8'));
+    for (const n of ['GROUNDER-PLAN.md', 'FOLD-CHECK.md']) { const p = path.join(b.board, `docs/reports/reviews/${b.w}/${n}`); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/^(\s*Plan:\s*\S+\s+sha256:)[0-9a-f]{12}(\s*)$/gm, `$1${h}$2`)); }
+    G(b.board, 'add', '-A'); G(b.board, 'commit', '-q', '-m', 'the plan claims an id');
+    const t2 = cheap(b, 'Another refusal');
+    const log = path.join(b.base, 'fw1-calls'); fs.mkdirSync(log);
+    const bin = stub(b, `fs.writeFileSync(${JSON.stringify(log)} + '/started-' + task, '');`);
+    const res = await inProc(b, (mm) => mm.refreshWaiting({ board: b.board, refreshBin: bin }));
+    const mine = res.lines.find((x) => x.startsWith(`${b.w} `)) ?? '';
+    expect(mine, res.lines.join('\n')).toMatch(/ refused 1: ids: MF-900: MF-900 is not claimed in the ledger.* refresh: not run: ids only$/);
+    expect(fs.readdirSync(log).sort()).toEqual([`started-${t2}`]);
+  }, 180000);
   it('FQ-E1b: a read error is written as that card\'s line, and the exit is unchanged', () => {
     const b = makeBoard(); const t = cheap(b, 'No lane', 'no lane header here\n');
     const r = next(b);
