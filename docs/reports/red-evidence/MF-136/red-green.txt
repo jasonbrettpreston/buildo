@@ -1,0 +1,26 @@
+task-549 red and green evidence (MF-136; light path, Spec 137 7.1). Written 2026-12-12 by lane mcphone549.
+
+The pre-commit hook runs no phone test (.husky/pre-commit-checks.sh names no mobile runner), so red and green are the phone runner from mobile/ on the one Tracked Lots golden test, the form of task-525 (docs/reports/red-evidence/MF-135/c5b-red.txt, PHONE). Tool: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone549/tools/phone-run.mjs.
+
+RED (the class pins edited, mobile/src/constants/parcelSearch.ts at its HEAD text, no fixture or golden rewritten):
+HEAD 89c51428d523f124ca3e476a36d5afa676a24b0b
+working tree changes (mobile/src, mobile/__tests__, tracked fixtures):
+ M mobile/__tests__/trackedScreens.golden.test.ts
+
+  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (8 px above, 4 px gap), pill margins
+    Expected: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile da
+    Received: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile"
+  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › task-549: the top bar (16 px sides, 8 px gap, the small report shadow), the title tracking, Manage (-12 px right, 12 px sides), the column and the meta line
+    Expected: "min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small"
+    Received: "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › task-549: the Manage rows (12 px gap and padding, 4 px text gap, 8 px nearby gap) and the pill (8 px left)
+    Expected: "w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]"
+    Received: "w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3"
+Tests:       3 failed, 14 passed, 17 total
+
+GREEN (the layout values set; the fixtures and goldens rewritten by tracked-golden-capture.ts --write then emit-mobile-surfaces.mjs --write):
+HEAD 89c51428d523f124ca3e476a36d5afa676a24b0b
+npx jest __tests__/trackedScreens.golden.test.ts --ci from mobile/, started 2026-12-12T18:20:35.965Z: exit 0
+Tests:       17 passed, 17 total
+
+Writer checks after the writes: tracked-golden-capture.ts --check exit 0 (tracked goldens ok (8)); emit-mobile-surfaces.mjs --check exit 0 (surfaces ok (8 surfaces, 55 goldens)). npm run typecheck exit 0.

@@ -1,0 +1,306 @@
+diff --git a/docs/reports/panels/MF-136.json b/docs/reports/panels/MF-136.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c74cc854f34ce4cc1d8d3064f38504fd70ccf2a6
+--- /dev/null
++++ b/docs/reports/panels/MF-136.json
+@@ -0,0 +1,25 @@
++{
++  "task": "MF-136",
++  "item": "task-549, the Tracked Lots phone page: the spacing of the top bar, the title row, the column, the white lot boxes and Manage set to the px values of the approved mock tracked-lots.html; the title letter spacing and the top bar soft shadow added. Nothing added, removed or reworded.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-12",
++  "head": "prereg 1 (round 275) and this record in the records commit; the class pins, the layout values and the regenerated fixtures and goldens land after it",
++  "cards": [
++    "Operator, verbatim (RR-1090): \"Once approved then ensure the changes adhere to approved macks for each.\"",
++    "Operator, verbatim (RR-1101): \"(4) The Track lots - the APPROVED mock differs from the phone\"",
++    "Operator, verbatim (RR-1104): \"1. changed text size to normal\""
++  ],
++  "plan": "Path: light, no plan review (Spec 137 7.1)",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-12/mcphone549/ before any fix.",
++  "seats": [
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "LIGHT PATH; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "the Lookup pill (row P2) waits for an operator-approved size on the mock; the loading screen rows P6 to P12 are other cards"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-12/mcphone549/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-136/red-green.txt b/docs/reports/red-evidence/MF-136/red-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..a839f4a56552176b6eeaa0fe16212a24a46f30fb
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-136/red-green.txt
+@@ -0,0 +1,26 @@
++task-549 red and green evidence (MF-136; light path, Spec 137 7.1). Written 2026-12-12 by lane mcphone549.
++
++The pre-commit hook runs no phone test (.husky/pre-commit-checks.sh names no mobile runner), so red and green are the phone runner from mobile/ on the one Tracked Lots golden test, the form of task-525 (docs/reports/red-evidence/MF-135/c5b-red.txt, PHONE). Tool: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone549/tools/phone-run.mjs.
++
++RED (the class pins edited, mobile/src/constants/parcelSearch.ts at its HEAD text, no fixture or golden rewritten):
++HEAD 89c51428d523f124ca3e476a36d5afa676a24b0b
++working tree changes (mobile/src, mobile/__tests__, tracked fixtures):
++ M mobile/__tests__/trackedScreens.golden.test.ts
++
++  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (8 px above, 4 px gap), pill margins
++    Expected: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile da
++    Received: "h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile"
++  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › task-549: the top bar (16 px sides, 8 px gap, the small report shadow), the title tracking, Manage (-12 px right, 12 px sides), the column and the meta line
++    Expected: "min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small"
++    Received: "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
++  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › task-549: the Manage rows (12 px gap and padding, 4 px text gap, 8 px nearby gap) and the pill (8 px left)
++    Expected: "w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]"
++    Received: "w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3"
++Tests:       3 failed, 14 passed, 17 total
++
++GREEN (the layout values set; the fixtures and goldens rewritten by tracked-golden-capture.ts --write then emit-mobile-surfaces.mjs --write):
++HEAD 89c51428d523f124ca3e476a36d5afa676a24b0b
++npx jest __tests__/trackedScreens.golden.test.ts --ci from mobile/, started 2026-12-12T18:20:35.965Z: exit 0
++Tests:       17 passed, 17 total
++
++Writer checks after the writes: tracked-golden-capture.ts --check exit 0 (tracked goldens ok (8)); emit-mobile-surfaces.mjs --check exit 0 (surfaces ok (8 surfaces, 55 goldens)). npm run typecheck exit 0.
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+index 63974cc722c67d739eb486c8d7cbe94c99eb77a9..a12bf64d985da2853eba760fe2eaabe649f9e8de 100644
+--- a/mobile/__tests__/trackedScreens.golden.test.ts
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -116,7 +116,10 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
+ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
+   const T = 'The Building Possibilities Report™';
+   const O1 = 'Option 1 · Detached House (Pitched Roof)';
+-  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile';
++  // task-549 (dated 2026-12-12; light path; RR-1090, RR-1101): every rem step of the page is the mock's px value (NativeWind's rem is 14 on the phone, so
++  // gap-3 drew 10.5 px, not the mock's 12); tracked-lots.html:42 radius 12, gap 12, padding 16 16 16 12. Prior pin: gap-3 rounded-xl ... pt-4 pb-4 pl-4 pr-3.
++  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile';
++  const PILL = 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-[8px] pr-[10px]';
+   const byKey = (n: PropsNode, key: string): PropsNode | undefined => nodes(n).find((x) => x.props.key === key);
+   const classes = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/);
+   it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
+@@ -145,13 +148,13 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+     expect(chev.props.className).toBe('mt-[23px]');
+     expect(chev.children.filter(isNode).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronRight']]);
+   });
+-  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins', () => {
++  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (8 px above, 4 px gap), pill margins', () => {
+     const t = trackedProps(situation('lots'));
+     const r0 = byTestID(t, 'parcel-tracked-row-0')!;
+     const r1 = byTestID(t, 'parcel-tracked-row-1')!;
+     expect(r0.props.className).toBe(BOX);
+-    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-3 pt-3');
+-    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-3');
++    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-[12px] pt-[12px]');
++    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-[12px]');
+     expect(byKey(r0, 'head')!.props.className).toBe('gap-[2px]');
+     expect(byKey(r0, 'report-line')!.props.className).toBe('flex-row items-center gap-[6px]');
+     expect(byKey(r0, 'report-text')!.props.className).toBe('text-[12px] leading-[16px] font-semibold text-report-muted');
+@@ -161,10 +164,25 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+     expect(byKey(r0, 'lines')!.props.className).toBe('gap-[2px]');
+     for (const k of ['option', 'max-build']) expect([k, byKey(r0, k)!.props.className]).toEqual([k, 'text-[13px] leading-[18px] font-normal text-report-muted']);
+     expect(byKey(r0, 'option-value')!.props.className).toBe('font-semibold text-report-ink');
+-    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');
+-    expect(classes(byKey(r0, 'nearby-pill'))).toContain('self-start');
+-    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-1');
+-    expect(classes(byKey(r1, 'nearby-pill'))).toEqual(expect.arrayContaining(['self-start', 'mt-1']));
++    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-[8px] items-start gap-[4px]');
++    expect(byKey(r0, 'nearby-pill')!.props.className).toBe(`${PILL} self-start`);
++    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-[4px]');
++    expect(byKey(r1, 'nearby-pill')!.props.className).toBe(`${PILL} self-start mt-[4px]`);
++  });
++  it('task-549: the top bar (16 px sides, 8 px gap, the small report shadow), the title tracking, Manage (-12 px right, 12 px sides), the column and the meta line', () => {
++    const t = trackedProps(situation('lots'));
++    expect(byKey(t, 'top')!.props.className).toBe('min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small');
++    expect(byKey(t, 'title')!.props.className).toBe('flex-1 text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink');
++    expect(byTestID(t, 'parcel-tracked-manage')!.props.className).toBe('min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile');
++    expect(byTestID(t, 'parcel-tracked-column')!.props.className).toBe('w-full gap-[24px] px-[16px] pt-[24px]');
++    expect(byTestID(t, 'parcel-tracked-meta')!.props.className).toBe('text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft');
++  });
++  it('task-549: the Manage rows (12 px gap and padding, 4 px text gap, 8 px nearby gap) and the pill (8 px left)', () => {
++    const t = trackedProps(situation('manage_plain'));
++    const r0 = byTestID(t, 'parcel-tracked-row-0')!;
++    expect(r0.props.className).toBe('w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]');
++    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-[4px]');
++    expect(byKey(r0, 'nearby')!.props.className).toBe('flex-row flex-wrap items-center gap-[8px]');
+   });
+   it('edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name', () => {
+     const s = situation('edge_rows');
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index 32f83843cc861ebe7407421af7352930c829cb39..ff96f1d2a16856cdb716959470f7e1b145275b4b 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -80,27 +80,31 @@ export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
+ // tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
+ // read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
+ // PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
++// Dated 2026-12-12 (task-549, light path; RR-1090, RR-1101, RR-1104): NativeWind's rem is 14 on the phone, so every rem step drew at 7/8 of the approved
++// mock (small-pages-v9 tracked-lots.html); the drawn spacing keys now carry the mock's px values, the title its -0.01em tracking and the top bar the mock's
++// sh-1 shadow (shadow-report-small). Keys not drawn by that change keep their classes.
+ export const TRACKED_LOTS_LAYOUT = {
+   screen: 'flex-1 bg-report-page',
+   scroll: 'flex-1',
+   /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
+-  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
+-  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
++  top: 'min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small',
++  /** mock h1 (:97): 22/28 700, letter-spacing -.01em. */
++  title: 'flex-1 text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
+   /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
+-  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  manage: 'min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+   manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
+   /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
+-  column: 'w-full gap-6 px-4 pt-6',
++  column: 'w-full gap-[24px] px-[16px] pt-[24px]',
+   /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
+-  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
++  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft',
+   list: 'w-full border-b border-report-line',
+   /** task-531 C2 (dated 2026-12-09; RR-0974 option C, RR-0973; tracked-lots.html:42-62): the list of white boxes, 12 px between boxes and above the first
+    *  (frame --sp-3); Manage keeps the hairline list above. */
+-  boxList: 'w-full gap-3 pt-3',
++  boxList: 'w-full gap-[12px] pt-[12px]',
+   /** frame .rows > a.rbx: one white box per lot, the whole box a route (radius 12, card tokens, sh-1, padding 16 16 16 12 from the right). */
+-  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile',
++  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile',
+   /** frame .rbx .txt (gap 12), .hd and .ls (gap 2). */
+-  boxText: 'min-w-0 flex-1 gap-3',
++  boxText: 'min-w-0 flex-1 gap-[12px]',
+   head: 'gap-[2px]',
+   lines: 'gap-[2px]',
+   /** frame .oc .rt: the report line, the mark then the title, 6 px apart; 12/16 600 muted; "Report" in amber (RR-0969 to RR-0971). */
+@@ -113,26 +117,26 @@ export const TRACKED_LOTS_LAYOUT = {
+   /** frame .rbx .ls .m: 13/18 muted, the value in 600 ink (.m b). */
+   boxLine: 'text-[13px] leading-[18px] font-normal text-report-muted',
+   boxValue: 'font-semibold text-report-ink',
+-  /** RR-0974 (a): 2 px plus mt-2 is 10 px above the nearby group (frame --sp-2); (b) gap-1, 4 px between the label and the pill (frame --sp-1). */
+-  boxNearby: 'mt-2 items-start gap-1',
++  /** RR-0974 (a): 2 px plus 8 px is 10 px above the nearby group (frame --sp-2); (b) 4 px between the label and the pill (frame --sp-1). Prior: mt-2 gap-1. */
++  boxNearby: 'mt-[8px] items-start gap-[4px]',
+   /** frame .dpill margin kept on the rows after the first, where the label is spoken only. */
+-  boxPillAfter: 'mt-1',
++  boxPillAfter: 'mt-[4px]',
+   selfStart: 'self-start',
+   /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
+-  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+   /** mock .rows > div (Manage): the same row, not a button. */
+-  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
+-  rowText: 'min-w-0 flex-1 gap-1',
++  rowStatic: 'w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]',
++  rowText: 'min-w-0 flex-1 gap-[4px]',
+   /** mock .rows .ad: 18/24 bold. */
+   address: 'text-[18px] leading-[24px] font-bold text-report-ink',
+   /** mock .rows .m: 14/20 muted, the value in 600 ink. */
+   line: 'text-[14px] leading-[20px] font-normal text-report-muted',
+   value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+-  nearby: 'flex-row flex-wrap items-center gap-2',
++  nearby: 'flex-row flex-wrap items-center gap-[8px]',
+   /** mock .vh: the label kept for the screen reader on the rows after the first. */
+   spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
+   /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
+-  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
++  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-[8px] pr-[10px]',
+   pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
+   pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+   /** task-531 C2 (frame .oc .chev, margin-top 23 px): the chevron level with the address. Prior value 'mt-[2px] text-report-soft'; the colour is the Icon's. Retired
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-136-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-136-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c9b72384a05936fb79b19e507caee344644c12d
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-136-1.json
+@@ -0,0 +1,95 @@
++{
++ "$comment": "Pre-registration, task MF-136 (task-549, the Tracked Lots phone page spacing, title tracking and top bar shadow set to the approved mock tracked-lots.html; lane mcphone549; light path, Spec 137 7.1), prereg 1, round 275 (claimed in ~/Buildo-scratch/ids/round-275 by the orchestrator for this lane, 2026-12-12), committed in the MF-136 records commit before any surface path of task-549 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-136-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes class strings of TRACKED_LOTS_LAYOUT (mobile/src/constants/parcelSearch.ts) only, and the Tracked Lots fixtures and phone goldens move as their writers rewrite them. Every CoA total is copied by script from prereg-MF-135-1.json (round 274, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 row FE-31 (a MaxBLD page is descriptor + content + standard library components configured by schema; one props golden per reachable state). No FE id is taken. A light card has no plan stage: plan_ref names the card Description.",
++ "schema": "coa-round-prereg-v1",
++ "round": 275,
++ "task": "MF-136",
++ "increment": "1",
++ "rules": [
++  "FE-31"
++ ],
++ "rulings": [
++  "RR-1090 (MD:5915-5917, \"Once approved then ensure the changes adhere to approved macks for each.\"): the Tracked Lots page is set to its approved mock",
++  "RR-1101 (MD:5982-5985, \"(4) The Track lots - the APPROVED mock differs from the phone\"): the Tracked Lots mock is approved; this card",
++  "RR-1104 (MD:5997, \"1. changed text size to normal\"): the title and Manage sizes are judged at normal text size"
++ ],
++ "plan_ref": "backlog task-549 Description (Path: light, no plan review, Spec 137 7.1); values from PLAN-545-v1.md section 1.5 and Part B and the mock ~/Buildo-scratch/mcfrontend/small-pages-v9/tracked-lots.html; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "red then green: mobile/__tests__/trackedScreens.golden.test.ts (the class pins of the box, the list, the text column, the nearby group, the pill margin, the top bar, the title, Manage, the column, the meta line and the Manage-mode rows)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; the eight src/tests/fixtures/surfaces/mobile_tracked_lots/*.mobile.json and mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json move as their writers (tracked-golden-capture.ts, emit-mobile-surfaces.mjs) rewrite them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
