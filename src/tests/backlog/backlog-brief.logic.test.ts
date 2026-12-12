@@ -460,3 +460,44 @@ describe('task-541 PB1, PB2, SP5: the plan-stage tools in the briefs and in Spec
     for (const frag of ['plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder', 'every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims']) expect(text.split(frag).length - 1, frag).toBe(1);
   });
 });
+
+// task-547 (TOOLS.LIGHT; RR-1118, RR-1126, RR-1127; Spec 137 7.1): the reviewer prompt and the lane brief of a card marked Path: light
+describe('task-547 B1: the light path in the briefs', () => {
+  const RISKS = ['honest-state text or a label on a removed element', 'a removal that strands an action', 'Reduce Motion and still-frame states', "a drawn value against the page's own value", 'a weakened or skipped test', 'a pin raised without an added element', 'a wrong position against the mock', 'a changed unit word or honest-state word', 'a removed node whose content key stays used or whose table part is still sent', 'a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118)'];
+  const LIGHT_FILES = 'mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts';
+  const STEP2 = '  2. This card is marked Path: light (Spec 137 7.1): it has no plan stage and no plan review, whatever a standing rule says. Build from the Description and its Files line, run no --plan, go to red tests, then the single output review. After a report words edit regenerate in the order Spec 137 7.1 gives.';
+  const setup = () => {
+    const { d, plan } = fixture();
+    const light = mk(d, 'Light card the report label', ['--type', 'build', '--ac', AC2, '-d', `A phone page fix.\n\nPath: light\n\nFiles: ${LIGHT_FILES}`]);
+    const gq = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
+    fs.mkdirSync(path.join(d, 'scripts/hooks'), { recursive: true });
+    fs.writeFileSync(path.join(d, 'scripts/hooks/check-lane-close.mjs'), "// the close check at the launch commit\nexport const REVIEW_FORM = 'single';\n");
+    backlog(d, ['task', 'edit', plan, '-a', '@lane-BL-R1']);
+    backlog(d, ['task', 'edit', light, '-a', '@lane-BL-R1']);
+    gq('add', '-A'); gq('commit', '-qm', 'launch'); gq('branch', 'wf2/board');
+    return { d, plan, light };
+  };
+  it('B1: --reviewer on a marked card prints the Files line and the light paragraph with all ten risks; an unmarked card prints neither', () => {
+    const { d, plan, light } = setup();
+    const r = brief(d, light, ['--reviewer']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(`Files: ${LIGHT_FILES}`);
+    expect(r.stdout).toContain("Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card's one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match.");
+    for (const x of RISKS) expect(r.stdout, x).toContain(x);
+    const u = brief(d, plan, ['--reviewer']);
+    expect(u.status, u.stderr).toBe(0);
+    expect(u.stdout).not.toContain('Light path (Path: light');
+    expect(u.stdout).not.toMatch(/^Files: /m);
+  });
+  it('B1: the lane brief of a marked card holds the one Path: light line in place of the two plan lines; an unmarked card keeps both byte for byte', () => {
+    const { d, plan, light } = setup();
+    const r = brief(d, light);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain(`${STEP2}\n`);
+    expect(r.stdout).not.toContain('If the task\'s Implementation Plan field already holds a plan');
+    const u = brief(d, plan);
+    expect(u.status, u.stderr).toBe(0);
+    expect(u.stdout).not.toContain(STEP2);
+    expect(u.stdout).toContain(`  2. If the task's Implementation Plan field already holds a plan (reviewed, ruled and checked before launch), build that plan and do NOT run --plan; only a task with no plan runs: backlog task edit ${plan} --plan "<numbered steps, one per acceptance criterion>"\n  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.\n`);
+  });
+});

@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
-import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps, nextRecord } from './rule-lists.mjs';
+import { codeTypeError, filesText, findingsReport, gitFreeEnv, isLensOutput, isLight, knownTraps, nextRecord } from './rule-lists.mjs';
 
 // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
 const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
@@ -216,8 +216,10 @@ const out = [
   '',
   `Take order:`,
   `  1. backlog task edit ${taskId} -s RUNNING -a ${laneArg}`,
+  // task-547 (Spec 137 7.1): a card marked Path: light gets one line in place of the two plan lines; an unmarked card keeps both byte for byte
+  ...(isLight(t.body) ? ['  2. This card is marked Path: light (Spec 137 7.1): it has no plan stage and no plan review, whatever a standing rule says. Build from the Description and its Files line, run no --plan, go to red tests, then the single output review. After a report words edit regenerate in the order Spec 137 7.1 gives.'] : [
   `  2. If the task's Implementation Plan field already holds a plan (reviewed, ruled and checked before launch), build that plan and do NOT run --plan; only a task with no plan runs: backlog task edit ${taskId} --plan "<numbered steps, one per acceptance criterion>"`,
-  `  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.`,
+  `  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.`]),
   `Review (output only): the output lens set and its commands are in the lens line of this brief; no plan lens is run (plan findings were ruled once, at the plan).`,
   `  Run by the tool-bearing Claude lane with provider claude: scripts/deepseek-review.js is not in exec-policy.json bash_allow, which governs only the DeepSeek execution engine (Spec 08 section 7 rule 10 (b), 08_agents.md:341). Context file ${ctxRel} sha256=${ctxSha}.`,
   `Context pack sections: ${ctxRel} also carries Milestone, Document sections, Decisions naming this task, Prior reviews and lane reports, Dependencies (RR-0235): read it, not only the references above.`,
@@ -234,6 +236,8 @@ process.stdout.write(out);
  * Exit 3 under the lens form, for another task type, or when the launch commit cannot be found.
  */
 async function reviewerBrief() {
+  // task-547: the paragraph of the reviewer of a card marked Path: light (the risk words are acceptance #5 verbatim)
+  const LIGHT_REVIEW = 'Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card\'s one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match. Look for: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page\'s own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118).';
   process.chdir(root); // the close check's git reads run in the working directory, as save-report does (rule-lists.mjs saveReport)
   const clc = await import('../hooks/check-lane-close.mjs');
   const refuse = (m) => { process.stderr.write(`backlog-brief: --reviewer: ${m}\n`); return 3; };
@@ -263,6 +267,8 @@ async function reviewerBrief() {
     `The diff (the whole task range, what the close demands): node scripts/hooks/check-lane-close.mjs --review-diff ${taskId}; the lane saved it as ${rel}/in-out-single.txt before you started. Reviewed: ${hd.status === 0 ? hd.stdout.trim() : 'unknown'}`,
     `The context: ${ctx}. The acceptance criteria:`,
     ...acs,
+    // task-547 (RR-1126, RR-1127, RR-1118; Spec 137 7.1): a card marked Path: light had no plan review, so the reviewer judges the change against the card itself and names this path's risks
+    ...(isLight(t.body) ? [`Files: ${filesText(t.body)}`, LIGHT_REVIEW] : []),
     'Blindness: do not read docs/reports/lanes, docs/reports/reviews, the scratch folder, card notes or commits after Reviewed; the one exception is the lane\'s red-n.out files, evidence for the red-green label (never a review output).',
     'Report only what you verified against the code: each finding with the line that shows it; drop what you could not verify, each with its reason.',
     `Headers (first lines, in order): ${clc.SINGLE_HEADERS.join(' | ')}`,

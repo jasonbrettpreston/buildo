@@ -72,7 +72,8 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
     fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
     fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
     fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
-    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+    if (opts.light) { fs.mkdirSync(path.join(board, 'mobile/src/constants'), { recursive: true }); fs.writeFileSync(path.join(board, 'mobile/src/constants/reportPage.ts'), 'export const A = 1;\n'); } // task-547: the light card's file is tracked on the board
+    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.light ? '\n\nPath: light' : ''}${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
     git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
     if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
     t = { dir: board, task };
@@ -82,7 +83,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
   copyBoard(t.dir, board);
   return { board, task: t.task };
 }
-function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string } = {}): Fx {
+function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string; light?: boolean } = {}): Fx {
   const base = tmp('lane');
   const { board, task } = fixtureBoard(opts);
   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
@@ -2452,4 +2453,18 @@ describe('task-541 PR4: the claimed ids at the launch and at refresh', () => {
     expect(mg.stderr).toContain('ids: migration 950: migration 950 is already on the board: migrations/950_new_table.sql');
     expect(ledger(h)).toEqual(before);
   }, 120000);
+});
+
+// task-547 (TOOLS.LIGHT; RR-1126, RR-1127; Spec 137 7.1): a marked build card launches with no plan evidence; an off-list entry is refused at the plan gate
+describe('task-547 D1: the launch of a card marked Path: light', () => {
+  it('D1: a marked card passes --dry-run with no plan evidence and prints the light gate line; with an off-list entry it exits 3 with "plan gate:"', () => {
+    const f = fixture({ files: 'mobile/src/constants/reportPage.ts', type: 'build', noEvidence: true, light: true });
+    const ok = lane(f, ['--dry-run']);
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.stdout).toContain('plan gate ok: 0 lists, 0 findings, Plan light path, no plan stage');
+    expect(statusOf(f)).toBe('LATER');
+    const bad = fixture({ files: 'mobile/src/constants/reportPage.ts, scripts/analysis/thing.mjs', type: 'build', noEvidence: true, light: true });
+    refused(lane(bad, ['--dry-run']), /refused: plan gate: light: scripts\/analysis\/thing\.mjs is off light\.allow/);
+    expect(statusOf(bad)).toBe('LATER');
+  });
 });
