@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T17:05:00Z'
+updated_date: '2026-12-12T17:09:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -412,4 +412,6 @@ Station suite on 29c845929: STATION PASS (~/Buildo-scratch/push-station/pass/29c
 Output review round 1: the reviewer's first file was refused by the save dry run on form (save-dry-1.out); the reviewer re-issued it (GROUNDER-from-reviewer-2.md), saved as GROUNDER.md unedited: review#1 MED, review#2 MED, review#3 LOW, review#4 LOW, 4 dropped.
 
 GROUNDER.md committed 880875a83. Round 1 fix of review#1 and review#2 (the reviewer's default fold, as the orchestrator directed): light.not gains the two account content files, AccountBinding.tsx and the phone sign-in, sign-up, auth, paywall and account tests and goldens the reviewer names; test T1b (red first). review#3 piled; review#4 a test-only L2 case.
+
+Fix commit a5fc04714 (red-6.out: T1b failed, 42 passed; green-6.out: 43 passed). The reviewer ruled review#1 and review#2 not fully closed; second fix by the orchestrator's list: the account, deletion and checkout golden folders, the account page and its generated copy, the subscription and terms tests, the web account and subscribe tests, the paywall pair with its generated copy and goldens, and web_landing.content.json (pending the operator) go on light.not; T1b extended (red first).
 <!-- SECTION:NOTES:END -->

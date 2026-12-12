@@ -587,11 +587,17 @@ describe('task-547 light: review#1 and review#2, account, sign-in and paywall pa
     const judge = (p: string) => lightErrors({ changes: [{ status: 'M', path: p }], light: light() });
     const refused = ['scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json', 'mobile/src/components/surfaces/AccountBinding.tsx',
       'mobile/__tests__/signIn.behaviour.test.tsx', 'mobile/__tests__/signUp.behaviour.test.tsx', 'mobile/__tests__/authGate.test.ts', 'mobile/__tests__/useAuth.test.ts', 'mobile/__tests__/appleAuth.test.ts', 'mobile/__tests__/paywallStore.test.ts',
-      'mobile/__tests__/accountPage.behaviour.test.tsx', 'mobile/__tests__/accountScreens.golden.test.ts', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json', 'mobile/__tests__/fixtures/account.situations.json'];
+      'mobile/__tests__/accountPage.behaviour.test.tsx', 'mobile/__tests__/accountScreens.golden.test.ts', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json', 'mobile/__tests__/fixtures/account.situations.json',
+      // the second round 1 fix (the reviewer's ruling on a5fc04714): the account, deletion and checkout goldens, the account page and its generated copy, the subscription and terms tests, the web account and subscribe tests, the paywall pair with its copies and goldens, and the landing words (pending the operator)
+      'src/tests/fixtures/surfaces/web_account/degraded.web.json', 'src/tests/fixtures/surfaces/web_account_delete/error.web.json', 'src/tests/fixtures/surfaces/web_checkout_cancel/static.web.json', 'src/tests/fixtures/surfaces/web_checkout_success/hit.web.json',
+      'src/tests/fixtures/surfaces/mobile_parcel_account/degraded.mobile.json', 'mobile/src/generated/surfaces/mobile_parcel_account.json', 'mobile/__tests__/subscriptionGate.test.ts', 'mobile/app/(app)/parcel-tool/account.tsx', 'mobile/__tests__/terms.test.ts',
+      'src/tests/surfaces/web-account.logic.test.ts', 'src/tests/surfaces/web-subscribe.logic.test.ts', 'src/tests/surfaces/web-subscribe.ui.test.tsx', 'scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_wall.content.json', 'mobile/src/components/surfaces/WallBinding.tsx',
+      'mobile/src/generated/surfaces/mobile_parcel_wall.json', 'src/tests/fixtures/surfaces/mobile_parcel_wall/error.mobile.json', 'mobile/__tests__/wallScreens.golden.test.ts', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'mobile/__tests__/fixtures/wall.situations.json',
+      'scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json'];
     for (const p of refused) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([expect.stringMatching(/is on light\.not/)]); }
     const admitted = ['mobile/src/constants/reportPage.ts', 'mobile/src/constants/buildAnimation.ts', 'mobile/src/constants/parcelSearch.ts', 'mobile/src/lib/buildFrame.ts', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx',
       'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/__tests__/trackedScreens.golden.test.ts', 'mobile/__tests__/daylightSearchPages.golden.test.ts', 'mobile/__tests__/buildAnimation.behaviour.test.tsx', 'mobile/__tests__/buildFrame.logic.test.ts',
-      'src/tests/surfaces/report-colours.logic.test.ts', 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json'];
+      'src/tests/surfaces/report-colours.logic.test.ts'];
     for (const p of admitted) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([]); }
   });
 });
