@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:57:00Z'
+updated_date: '2026-12-12T17:04:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -408,4 +408,6 @@ Commit 4 0ee72ed32 (red-4.out: the two B1 cases failed, 209 passed; green: 211 +
 Commit 5 97001972b (red-5.out: S1 failed, 33 passed; green: 34 + 13 passed, hook 43 s). rule-lists.mjs page --check current after every commit. The review context context-r2.md, written by the launch brief, is committed in a records commit before the station.
 
 Station suite on 29c845929: STATION PASS (~/Buildo-scratch/push-station/pass/29c845929f95e8721c934b1b544022bf957e0ced.pass). Review inputs committed: in-out-single.txt (89,263 characters) and TASK; the lane stops for the separate reviewer.
+
+Output review round 1: the reviewer's first file was refused by the save dry run on form (save-dry-1.out); the reviewer re-issued it (GROUNDER-from-reviewer-2.md), saved as GROUNDER.md unedited: review#1 MED, review#2 MED, review#3 LOW, review#4 LOW, 4 dropped.
 <!-- SECTION:NOTES:END -->
