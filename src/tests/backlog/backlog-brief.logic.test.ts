@@ -501,3 +501,16 @@ describe('task-547 B1: the light path in the briefs', () => {
     expect(u.stdout).toContain(`  2. If the task's Implementation Plan field already holds a plan (reviewed, ruled and checked before launch), build that plan and do NOT run --plan; only a task with no plan runs: backlog task edit ${plan} --plan "<numbered steps, one per acceptance criterion>"\n  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.\n`);
   });
 });
+
+// task-547 (AC #8, #9): the one dated note of the light path in Spec 137 7.1
+describe('task-547 S1: the light path note in Spec 137 7.1', () => {
+  it('S1: the note sits once, inside 7.1, dated 2026-12-dd, and names LIGHT-TIMES.txt, launch to fold, the output review time and the last ten page cards', () => {
+    const text = fs.readFileSync(path.join(ROOT, S137), 'utf8');
+    const lead = /Dated note 2026-12-\d{2} \(M-246, prior text kept; task-547, lane mctools547;/g;
+    expect(text.match(lead) ?? []).toHaveLength(1);
+    const sec = sectionOf(text, '### 7.1 Launch and brief') ?? '';
+    const note = sec.split('\n').find((l) => /^Dated note 2026-12-\d{2} \(M-246, prior text kept; task-547, lane mctools547;/.test(l)) ?? '';
+    expect(note).not.toBe('');
+    for (const x of ['Path: light', 'LIGHT-TIMES.txt', 'launch to fold', 'output review time', 'last ten page cards', 'pauses the path until he rules', 'not at this card\'s close', 'wordsOnly', 'STATION.pass']) expect(note, x).toContain(x);
+  });
+});
