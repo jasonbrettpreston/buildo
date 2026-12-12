@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T15:30:00Z'
+updated_date: '2026-12-12T16:05:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -24,7 +24,7 @@ ordinal: 218210
 <!-- SECTION:DESCRIPTION:BEGIN -->
 What it brings (stated plainly)
 - A card marked "Path: light" skips the plan stage: no planner, no plan lens round, no seats, no plan grounder, no plan triage, no fold check, no plan refresh. It keeps one final grounder check on the output (the single review form task-540 built), the commit hooks, the station suite and his look on the phone.
-- It is refused at launch, at every commit and at close unless every changed path is on one allow list. Anything off the list goes to the full path.
+- It is refused at launch, at each code commit and at close unless every changed path is on one allow list and off its not list. Anything off the list goes to the full path.
 - Qualifies, phone and web, the report included: look, wording, animation values and piece rows; removing, moving or reorganizing existing elements in a component; a scene, zoom or rotation added to an existing animation; edits to the existing drawing code; the words of an existing report text in page-text.json, regenerated, behind the words guard (RR-1130).
 - Never on this path: schema, database, API, engine, legal text, a new animation, a new component; a new, split, removed or re-ordered report text or section, options, the lot-view carousel, ad spaces (RR-1115; RR-1130 as the grounder ruled).
 - Time saved is NOT MEASURED. On two large report cards the plan stage was 55% and 69% of elapsed time (the grounder's reading of commit times, waiting included). This card times its first three uses.
@@ -41,6 +41,7 @@ Rulings, verbatim, with ids
 - RR-1121, operator: "Maybe you dont understand the objective we are trying to improve efficiency not creating complex taks that dont work and slow things down even more - that is the opposite of the objective - needs things that work - maintain quality but also actually get tasks done. creating new lists or checks that dont fulfill a purpose or protect quality then are adding to what we are trying to remove.  The key principles must be maintained - ie schema's etc. this is not an exercise in creating bloat or checks that dont do anything"
 - RR-1126, operator: "I think we still need a grounder check on the output or something for a code change - that is cheap isnt it. One path with a final grounder"
 - RR-1127, operator: "one card - thoughts on one grounder for the plan as well.  Over kill?" The grounder ruled no check before the build: the final grounder is given the card's intent, its Files line and the rulings it quotes.
+- Pending the operator (RR-1127 asked, he has not ruled): whether a light card also needs a plan grounder. This card builds the grounder's ruling (none). If he answers yes, the marked-card early return in planGateInner keeps the GROUNDER-PLAN.md check and its seat lines, and nothing else changes.
 - RR-1128, operator: "1. y 2 y 3?  - are we talking about the lane here - what lane would this run?" Ruled yes: the first three light cards are timed and a defect he reports pauses the path; a station pass is required before a light card closes. Item 3 was answered by RR-1129 (not yet) and RR-1130 (report changes in a safe way): row-labels.json stays off; report-presentation.json is admitted only as the generated copy of page-text.json, behind the words guard.
 - RR-1129, operator: "No yet. How does this impact our phone path fixes? Can they use the light path now?"
 - RR-1130, operator: "report chnges need to be apart of the light path in a safe way" Ruled by the grounder (GROUNDER-RR1130-REPORT-WORDS-handback.txt): a words-only edit of an existing report text is light with one guard; structure, order, new or split texts, options, the carousel and ad spaces stay full path (RR-1115).
@@ -48,12 +49,12 @@ Rulings, verbatim, with ids
 - RR-1083, operator: "If we can go 30% faster and sacrifice 5% of output quality (maybe by ehancing testing for FRont-end) that is worth it"
 
 The design, as the grounder ruled it (Sonnet-Grounder, hand-backs GROUNDER-SHORT-ONE-CARD-handback.txt and GROUNDER-SHORT-POINT8-handback.txt in ~/Buildo-scratch/lanes-20261211/lightpath/; the planner re-reads every cite)
-- One marker line on the card, "Path: light". One function in scripts/analysis/rule-lists.mjs, called at launch (dry run included), at every commit (scripts/hooks/check-task-files.mjs) and at close (scripts/hooks/check-lane-close.mjs), on the card's changed paths only. An unmarked card behaves as today.
+- One marker line "Path: light" in the card's Description. One function in scripts/analysis/rule-lists.mjs, called at launch (dry run included), at each commit that stages code (scripts/hooks/check-task-files.mjs; the close judges again a lane's own edit of the marker or the table) and at close (scripts/hooks/check-lane-close.mjs), on the card's changed paths only. An unmarked card behaves as today.
 - Every Files entry is an exact file (no directory, no glob). Every changed path is on the allow list and has status M, never A, except the records a lane writes.
-- The allow list (key light.allow in scripts/analysis/rule-lists.json, checked against the tree): mobile/app/**, mobile/src/components/**, mobile/src/constants/*.ts except contracts.ts (the mirror of docs/specs/_contracts.json), mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts; src/components/report/*.tsx, src/components/surfaces/web/**, src/app/(maxbld)/parcel-tool/** except its server actions (**/actions.ts); scripts/surfaces/**/*.content.json except web_terms.content.json and web_privacy.content.json; scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/mobile-theme.json, scripts/surfaces/_schema/web-theme.json; the generated outputs their writers produce (mobile/src/generated/surfaces/*.json, mobile/global.css, mobile/theme.rnr.generated.js, src/lib/surfaces/web/theme.generated.json, src/tests/fixtures/surfaces/**, src/tests/fixtures/report-page/**, and, only through the words guard, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json); tests under mobile/__tests__/** and src/tests/surfaces/**; the lane's records, any status (light.records: docs/reports/lanes/**, docs/reports/reviews/**, docs/reports/panels/MF-*.json, docs/reports/red-evidence/**, backlog/**, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-*-*.json). Everything else is refused: descriptors, other schema files, src/lib/**, src/app/api/**, migrations/, supabase/, scripts/surfaces/*.mjs and *.ts (the checkers and generators), scripts/analysis/**, scripts/hooks/**, docs/specs/**, mcbylaws/**.
+- The allow list (key light.allow in scripts/analysis/rule-lists.json, checked against the tree): mobile/app/(app)/parcel-tool/**, mobile/src/components/surfaces/**, mobile/src/components/parcel/ParcelShelf.tsx, mobile/src/constants/*.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts; src/components/report/*.tsx, src/components/surfaces/web/**, src/app/(maxbld)/parcel-tool/page.tsx, SearchPageClient.tsx and [parcelId]/**; scripts/surfaces/**/*.content.json; light.not refuses inside those trees (sign-in, payments, legal text, account deletion, shared guards): mobile/src/constants/contracts.ts (the mirror of docs/specs/_contracts.json), mobile/src/constants/authPage.ts, mobile/app/(app)/parcel-tool/delete-account.tsx, the content files web_login, web_p* (plans, privacy), web_t* (terms), web_checkout_* and web_account_delete, the *.infra.test.ts guards in src/tests/surfaces, the *.lint.test.ts and *.coverage.test.ts guards in mobile/__tests__, surface-goldens.ts and the *-fixture.ts helpers in src/tests/surfaces, and the golden folders src/tests/fixtures/surfaces/web_p* and web_t*; scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/mobile-theme.json, scripts/surfaces/_schema/web-theme.json; the generated outputs their writers produce (mobile/src/generated/surfaces/*.json, mobile/global.css, mobile/theme.rnr.generated.js, src/lib/surfaces/web/theme.generated.json, src/tests/fixtures/surfaces/**, src/tests/fixtures/report-page/**, and, only through the words guard, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json); tests under mobile/__tests__/** and src/tests/surfaces/** (less the guards and helpers on light.not); the lane's records, any status (light.records: docs/reports/lanes/**, docs/reports/reviews/**, docs/reports/panels/MF-*.json, docs/reports/red-evidence/**, backlog/**, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-*-*.json). Everything else is refused: descriptors, other schema files, src/lib/**, src/app/api/**, migrations/, supabase/, scripts/surfaces/*.mjs and *.ts (the checkers and generators), scripts/analysis/**, scripts/hooks/**, docs/specs/**, mcbylaws/**.
 - Launch: a marked build card needs no plan evidence (one early return in the plan gate, keyed to the marker and the qualifier).
-- Close: the single-form GROUNDER.md as today, and, new, a STATION.pass whose sha is in the lane range with no covered path changed after it (reuse stationProblem). Phone files get no typecheck or tests at commit, only in the station suite, so this makes RR-1119 true by machine. The close's no-plan-output line (check-lane-close.mjs:907) is waived for a card marked at its launch commit.
-- One guard on report words (wordsOnly, scripts/analysis/rule-lists.mjs; at commit and at close): in page-text.json the key set is unchanged, each changed value is a string, no changed key matches legal, sponsored, not_evaluated or pending, and the digit runs and {token}s of each changed value are the same before and after; report-presentation.json is unchanged outside page and its page equals page-text.json texts; report-v2.decl.json is unchanged apart from provenance.inputs_sha256_16, which moves only with page-text.json; web_landing.sample.json changes only with page-text.json. Words commits touch scripts/surfaces/**, so the McFrontend prereg, queue row and panel record apply.
+- Close: the single-form GROUNDER.md as today, and, new, a STATION.pass whose sha is in the lane range with no covered path changed after it (reuse stationProblem). Phone files get no typecheck or tests at commit, only in the station suite, so the close demands a STATION.pass of the right form and place (the machine does not prove the suite ran; RR-1119). The close's no-plan-output line (check-lane-close.mjs:907) is waived for a card marked at its launch commit.
+- One guard on report words (wordsOnly, scripts/analysis/rule-lists.mjs; at commit and at close): in page-text.json the key set of texts is unchanged ($comment is ignored), each changed value is a non-empty string, no changed key matches legal, sponsored, not_evaluated or pending, and the {token}s of each changed value are the same before and after; the same key rule runs on every changed *.content.json (a key added, removed or changed); report-presentation.json is unchanged outside page and its page equals page-text.json texts; report-v2.decl.json is unchanged apart from provenance.inputs_sha256_16, which moves only with page-text.json; web_landing.sample.json changes only with page-text.json. Words commits touch scripts/surfaces/**, so the McFrontend prereg, queue row and panel record apply.
 - The reviewer's prompt for a marked card (scripts/analysis/backlog-brief.mjs) tells it to judge the change against the card's one-line intent, its Files line and each quoted ruling, and names this path's risks.
 - Kept unchanged: every pre-commit check, chk3, the surface validator, the Files-line check, the station suite, the McFrontend gate (prereg, queue row, panel record). The pin in src/tests/surfaces/surface-conformance.logic.test.ts stays exact both ways.
 - Not on this card: the picture tuner (a re-draw changes no repo file), Spec 08, tasks 540, 541 and 542.
@@ -68,10 +69,10 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/rule-lists.json, script
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A card marked "Path: light" whose Files line holds a directory, a glob, a path off the allow list or a file with status A (records excepted) is refused at launch, the dry run included. A qualifying card passes. Fixtures are real past Files lines with one planted case each; web_terms.content.json and scripts/surfaces/surface-validate.mjs must be refused.
-- [ ] #2 The same function refuses at every commit and at close, on the card's changed paths only. An unmarked card behaves as today.
+- [ ] #2 The same function refuses at each commit that stages a path under src, scripts, mobile or migrations, and at close, on the card's changed paths only (a lane's own edit of the marker or the table is judged again at close against the launch commit and the board). An unmarked card behaves as today.
 - [ ] #3 A marked build card launches with no plan evidence. Its close needs the single-form GROUNDER.md as today and a STATION.pass whose sha is in the lane range with no covered path changed after it.
-- [ ] #4 A light card's report words change that fails wordsOnly is refused at commit and at close: a key added or removed, a non-string value, a changed key matching legal, sponsored, not_evaluated or pending, a changed digit run or {token}, report-presentation.json changed outside page or not equal to page-text.json, a report-v2.decl.json change beyond provenance.inputs_sha256_16, or the decl hash or the landing sample moved without page-text.json. Real fixtures: 879ad714b passes; 96476e9fc (key added), 99be00926, bc0f6a0b3 and cce73f342 (digits) and 8d48be5c0 (not_evaluated) are refused; a planted case for each other refusal.
-- [ ] #5 The reviewer's prompt for a marked card tells it to judge the change against the card's one-line intent, its Files line and each quoted ruling, and to say where it does not match. It names the path's risks: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent.
+- [ ] #4 A light card's report words change that fails wordsOnly is refused at commit and at close: a key added or removed, a value that is not a non-empty string, a changed key matching legal, sponsored, not_evaluated or pending (in page-text.json and in any changed content.json), a changed {token}, report-presentation.json changed outside page or not equal to page-text.json, a report-v2.decl.json change beyond provenance.inputs_sha256_16, or the decl hash or the landing sample moved without page-text.json. Real fixtures: 879ad714b passes (its $comment edit is ignored); 96476e9fc (key added) and 8d48be5c0 (not_evaluated) are refused; a planted case for each other refusal. A changed digit is not refused here; the station digit audit (admin-report-preview-live.logic.test.ts, DIGIT_TEXTS) holds it.
+- [ ] #5 The reviewer's prompt for a marked card tells it to judge the change against the card's one-line intent, its Files line and each quoted ruling, and to say where it does not match. It names the path's risks: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118).
 - [ ] #6 Every pre-commit check, the station suite and the McFrontend gate still run on a light card; a light commit without their records is refused as today.
 - [ ] #7 The key light is read from the board's table at close (the pin object, check-lane-close.mjs:1409), so a lane cannot widen its own list; it is not added to the equality list at :1310.
 - [ ] #8 Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt), and that a defect the operator reports on a light card pauses the path until he rules. The figures are written after each of those folds, not at this card's close.
@@ -95,17 +96,17 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/rule-lists.json, script
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-# PLAN-547-v2: TOOLS.LIGHT. One light path for phone and web page fixes: a card marked "Path: light" has no plan stage, keeps the single-form output review, is refused at launch, at every commit and at close unless every changed path is on one allow list, and may change the words of an existing report text behind one words guard (RR-1109 to RR-1130).
+# PLAN-547-v3: TOOLS.LIGHT. One light path for phone and web page fixes: a card marked "Path: light" has no plan stage, keeps the single-form output review, is refused at launch, at each code commit and at close unless every changed path is on one allow list and off its not list, and may change the words of an existing report text behind one words guard (RR-1109 to RR-1130).
 
-**Board HEAD:** fb477afeaa7c7730a2239d590d64468c7a5ad71e. I re-read every cite below at this head. task-541 is folded (4f172ad9d).
+**Board HEAD:** fb477afeaa7c7730a2239d590d64468c7a5ad71e. Every cite below was re-read at this head. The board head is now d63a5916d; since fb477afea only the card has changed. B0 re-reads every cite at the lane base.
 
-**v2 adds one thing to v1.** It folds RR-1130 as the grounder ruled it (GROUNDER-RR1130-REPORT-WORDS-handback.txt, kind (a), "light with one guard"), corrected against the tree in section 1 point 6. Nothing else of v1 is re-opened.
+**v3** folds plan review round 1 as ruled by grounder Sonnet-Grounder-547-Plan (docs/reports/reviews/task-547/GROUNDER-PLAN.md): every CONFIRMED fold, word for word where the grounder gave words. v2 folded RR-1130 (GROUNDER-RR1130-REPORT-WORDS-handback.txt, kind (a)).
 
-**Card:** type build. Lane mctools547, label LANE-RECORDS, milestone m-3. This card runs on the full path and is not marked: its own text holds "Path: light" only inside quotes.
+**Card:** type build. Lane mctools547, label LANE-RECORDS, milestone m-3. This card runs on the full path and is not marked.
 
-**Review form:** REVIEW_FORM is 'single' (scripts/hooks/check-lane-close.mjs:583). The lane uses in-out-single.txt, one reviewer through `backlog-brief.mjs --reviewer`, and FIX-CHECK.md for a fix made after Reviewed.
+**Review form:** REVIEW_FORM is 'single' (scripts/hooks/check-lane-close.mjs:583). The lane makes in-out-single.txt; one reviewer is launched through `backlog-brief.mjs --reviewer`; a fix after Reviewed needs FIX-CHECK.md.
 
-**Files line:** the card's line, unchanged (trap 10). backlog-fold.mjs does not join it. scripts/analysis/backlog-lane.mjs is expected to stay unchanged; it stays listed, and a listed path that is not staged is allowed.
+**Files line:** the card's line, unchanged (trap 10). backlog-fold.mjs, backlog-next.mjs and their tests are not on it. scripts/analysis/backlog-lane.mjs stays listed and unchanged; a listed path that is not staged is allowed.
 
 Ids claimed: none
 
@@ -118,196 +119,187 @@ Ruling: RR-1119 "we run it right away"
 Ruling: RR-1120 "has to be simple but effective"
 Ruling: RR-1121 "The key principles must be maintained"
 Ruling: RR-1126 "One path with a final grounder"
+Ruling: RR-1127 "thoughts on one grounder for the plan as well"
 Ruling: RR-1128 "1. y 2 y 3?"
+Ruling: RR-1130 "report chnges need to be apart of the light path in a safe way"
 
-RR-1129 ("No yet...") keeps the two label files off the list. RR-1130 ("report chnges need to be apart of the light path in a safe way") is later and governs where the two differ. RR-1115 stands: report structure, order, new or split texts, options, the carousel and ad spaces stay on the full path (grounder kinds (d) to (h)). row-labels.json stays off the list. report-presentation.json is admitted only as the generated copy of page-text.json, behind the guard.
+- RR-1129 keeps row-labels.json off the list. report-presentation.json is admitted only as the generated copy of page-text.json, behind the guard.
+- RR-1115 stands: report structure, order, new or split texts, options, the carousel and ad spaces stay full path.
+- Pending the operator (RR-1127): whether a light card also needs a plan grounder. This card builds the grounder's ruling (none); the card says what a yes changes.
 
 ## 1. What the code does today (settled by reading)
-1. **Launch.** backlog-lane.mjs:95-100 runs planGateAt (check-lane-close.mjs:1144), then planGateErrors (:992), then planGateInner (:996), for every build or fix card, the dry run included.
-   - A build card with no evidence is refused at :1016, :1052, :1086 and :1040-1043, so the light path needs one early return there.
-   - backlog-next.mjs --lanes calls the same gate (:76, :87-90).
-   - The fold's waitingCards (backlog-fold.mjs:809-821) skips a card with no GROUNDER-PLAN.md (:814). So plan-prep refresh never runs for a light card, and backlog-fold.mjs does not change.
-   - planBoundAt (:1640) returns bound false without a GROUNDER-PLAN file (:1656), so the lane guard's N1 rule does not apply.
-2. **Close.** The single form goes through singleClose (:920). Line :907, which sits outside the lens loop, refuses "no plan-stage lens output" when planOnBoard (:1361) is false and there is no plan-*.txt. scenario() hides this, because it always writes plan-code-review.txt (test :195, refusal at :270). The light path waives that line at :1361.
-3. **Allow list.** I checked each entry with git ls-files at this head.
-   - (maxbld) holds only admin/ and parcel-tool/.
-   - Two server actions ('use server', Stripe) and mobile/src/constants/contracts.ts (the mirror of docs/specs/_contracts.json) are excluded.
+1. **Launch.** The launch path is backlog-lane.mjs:95-100, then planGateAt (check-lane-close.mjs:1144), planGateErrors (:992) and planGateInner (:996), for build or fix cards, dry run included.
+   - A build card with no plan evidence is refused at :1016, :1052, :1086 and :1040-1043. One early return is needed.
+   - backlog-next.mjs --lanes calls the same gate (:76).
+   - The fold's waitingCards (backlog-fold.mjs:809-821) skips a card with no GROUNDER-PLAN.md (:814). plan-prep refresh never runs for a light card, and backlog-fold.mjs does not change.
+   - planBoundAt returns bound false (:1656), so the lane guard's N1 rule is inert for a light card.
+2. **Close.** The single form goes through singleClose (:920). Line :907 refuses "no plan-stage lens output" when planOnBoard (:1361) is false and there is no plan-*.txt. scenario() hides this by always writing plan-code-review.txt (test :195; refusal at :270).
+3. **Allow list.** Every glob was run against git ls-files at the head.
+   - Sign-in, payment, legal, account-deletion screens and the shared test guards fall outside the narrowed allow trees or are on light.not.
+   - The two server actions fall outside the narrowed web allow.
    - mobile/global.css and mobile/theme.rnr.generated.js are the outputs of mobile-theme.json (emit-mobile-theme.mjs:27-28).
-   - Glob form is the one the table's `exempt` key already uses: matchesAny in mcbylaws/paths.mjs:77-107.
-   - Status A is detected at launch by git ls-files at the board head, at commit by `git diff --cached --name-status --no-renames`, and at close by `git diff --name-status --no-renames <merge-base> HEAD` plus the staged statuses.
-4. **One code path.** The three callers each build `[{status, path}]` and call `lightErrors` in rule-lists.mjs.
-5. **McFrontend cost.** It applies only when a commit touches the `frontend` list (mcbylaws/protected-paths.json:20-31). A report words change always does, because it is under scripts/surfaces/**.
-   - The cost: the queue row on the board at launch and BUILT after the fold (c40a5dbca, dd972f977); prereg-MF-n-1.json and docs/reports/panels/MF-n.json (recordOk, panel.mjs:30-35) in one records commit (734141ffc); all three on the Files line.
+   - Glob form: matchesAny (mcbylaws/paths.mjs:77-107), as the table's `exempt` key uses.
+   - Status A is found from git ls-files at launch, `git diff --cached --name-status --no-renames` at commit, and `git diff --name-status --no-renames <merge-base> HEAD` plus staged at close.
+4. **One code path.** The three callers each build `[{status, path}]` and call `lightErrors` (rule-lists.mjs).
+5. **McFrontend cost.**
+   - It applies only when a commit touches the `frontend` list (mcbylaws/protected-paths.json:20-31). A report words change always does.
+   - The cost: the queue row on the board at launch and BUILT after the fold; prereg-MF-n-1.json and docs/reports/panels/MF-n.json (recordOk, panel.mjs:30-35) in one records commit; all three on the Files line.
    - The panel record's plan field reads "Path: light, no plan review (Spec 137 7.1)".
-   - Nothing on this card makes this cheaper without turning the gate off, so it is left as is.
-6. **Report words (RR-1130), checked at the head. The grounder's corrections are marked.**
-   - page-text.json `texts` holds 253 keys, all strings. report-presentation.json `page` holds the same 253 keys in the same order with equal values: `page` is read from page-text.json at seed-report-v2.mjs:597.
-   - `seed-report-v2.mjs --write` writes four files (:615-617, :742): report-v2.decl.json, report-v2.rulings.json, report-v2-seed/catalogue-fields.json and report-presentation.json.
-   - A words change moves only presentation `page` and decl `provenance.inputs_sha256_16` (:592). The rulings and catalogue-fields files are rewritten byte for byte, so git shows no change.
-   - Correction: report-v2.rulings.json does not need to be on the list. A no-op write is not a change, and as an off-list path any real change to it is refused.
-   - `seed-report-v2.mjs --check` and `report-schema.mjs --check` both pass at this head (run, writing nothing).
-   - Five past words commits show what a words change rewrites: 879ad714b, cce73f342, bc0f6a0b3, 99be00926, 8d48be5c0. Each changed page-text.json, report-presentation.json, report-v2.decl.json (hash only), scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, and fixtures under src/tests/fixtures/report-page/** and src/tests/fixtures/surfaces/report/**. Some also changed a content.json, its generated slice and the phone goldens, which are already allowed.
-   - Correction: the landing sample (written by report-page-capture.ts:56, :250, and checked by its --check at :238-244) is a generated output the grounder missed.
-   - Correction: none of the five commits touched docs/reference/maxbld-report-v2-*. Those are the report-schema --write outputs, and they stay off the list.
-   - Correction: docs/reports/generated/127-surface-registry.md is generated only from surface-census.json and the database schema (generate-surface-registry.mjs:17-25). A light card cannot change either of those, so that file never needs admitting. v1's record glob docs/reports/** is too wide: it would admit a hand edit of any generated report page. v2 narrows the records glob.
-   - 96476e9fc, the coordinator's suggested passing fixture, is not words-only. It adds the key `view.storeys` and also changes descriptors, report-page.json and src/lib. It becomes the real "key added" refusal case.
-   - 879ad714b is the passing fixture. In its three report files only side.walls, option.o5.title and option.o6.title change their words, and decl changes only its hash. Its other files (Spec 126, content and goldens) are not used.
-   - The other four commits are each refused by one guard rule, so they become real refusal fixtures:
-     - 99be00926: the digit run 10 is removed.
-     - bc0f6a0b3: the digit 6 is added.
-     - cce73f342: the digit 2 is added.
-     - 8d48be5c0: summary.not_evaluated changes.
-     The fe.05 audit (admin-report-preview-live.logic.test.ts:229-231) pins digits for the same reason.
+   - Nothing on this card makes this cheaper.
+6. **Report words (RR-1130).**
+   - page-text.json `texts` holds 253 string keys. report-presentation.json `page` holds the same 253 keys, in order, with equal values; `page` is read at scripts/surfaces/_schema/seed-report-v2.mjs:727.
+   - `seed-report-v2.mjs --write` writes four files (:615-617, :742). The full regeneration order is in Spec 137 7.1. A words change moves only `page` and decl `provenance.inputs_sha256_16`. The rulings and catalogue-fields files are rewritten byte for byte, so a no-op write is no change. seed --check and report-schema --check pass at the head.
+   - Five past words commits (879ad714b, cce73f342, bc0f6a0b3, 99be00926, 8d48be5c0) each changed: page-text.json; report-presentation.json; the decl hash; scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (written by report-page-capture.ts:56, :250); fixtures under src/tests/fixtures/report-page/** and src/tests/fixtures/surfaces/report/**.
+   - None touched docs/reference/maxbld-report-v2-*. 127-surface-registry.md is generated only from surface-census.json and the database schema, so the records glob is narrowed.
+   - 96476e9fc adds the key `view.storeys`: it is the real "key added" refusal case.
+   - 879ad714b is the passing fixture: three words changes and the decl hash.
+   - Of the other four, only 8d48be5c0 (summary.not_evaluated) is a refusal fixture. 99be00926, bc0f6a0b3 and cce73f342 change digits only, which the station digit audit (admin-report-preview-live.logic.test.ts:230) holds.
 
 ## 2. The build
 **A. rule-lists.mjs (new exports beside filesEntries :405)**
-- `isLight(text)`: matches the line `/^Path:[ \t]*light[ \t]*$/m`.
+- `isLight(text)`: matches the line `/^Path:[ \t]*light[ \t]*$/m` inside the Description section only (between the DESCRIPTION BEGIN and END comment markers, one first-match reading as filesEntries gives the Files line). A card without the section is unmarked.
 - `parseNameStatus(stdout)`: returns `[{status, path}]`.
-- `filesChanges(entries, listed)`: for each Files entry, `*` or `?` is 'glob'; a trailing `/` or a listing other than exactly [entry] is 'dir'; an empty listing is 'A'; otherwise 'M'.
+- `filesChanges(entries, listed)`: `*` or `?` gives 'glob'; a trailing `/` or a listing other than exactly [entry] gives 'dir'; an empty listing gives 'A'; otherwise 'M'.
 - `lightErrors({ changes, light, read })`:
-  - No `light.allow` or `light.records` array: one line, fail closed.
+  - No `light.allow` or `light.records` array: one fail-closed line.
   - A path on `records` is skipped.
-  - 'glob' or 'dir' is refused: a light card names exact files.
-  - A path off `allow`, or on `not`, is refused: "the card goes to the full path".
+  - 'glob' or 'dir' is refused.
+  - A path off `allow` or on `not` is refused ("the card goes to the full path").
   - A status other than M is refused.
-  - When any of the four report-words paths below changes, it adds `wordsOnly(read)`.
-- `wordsOnly(read)` (this replaces v1's pageTextErrors). `read.before(p)` and `read.after(p)` return text or null. The four paths are page-text.json (`T`), report-presentation.json (`P`), report-v2.decl.json (`D`) and the landing sample (`S`).
-  - Any JSON that will not parse is refused (fail closed).
-  - `T`: the key set of `texts` must be equal before and after. Any key added or removed is refused; v1 refused only keys matching the regex.
-  - Each changed value must be a string.
+  - When any of the four report-words paths below, or any *.content.json, changes and `read` is supplied, it adds `wordsOnly(read)`. The launch call passes no `read`; the words guard runs at commit and at close.
+- `wordsOnly(read)`, with `read.before(p)` and `read.after(p)` returning text or null. The paths are page-text.json (`T`), report-presentation.json (`P`), report-v2.decl.json (`D`) and the landing sample (`S`). Unparseable JSON is refused.
+  - `T`: only `texts` is compared; `$comment` is ignored and no other top-level member may change (the file holds $comment and texts). The key set of `texts` must be equal before and after.
+  - Each changed value must be a string with a non-space character.
   - A changed key matching `/legal|sponsored|not_evaluated|pending/` is refused.
-  - For each changed value, the sorted digit runs (`/\d+/g`) and the sorted `{token}`s (`/\{[^}]+\}/g`) must be equal before and after.
-  - `P`, if it changed or `T` changed: equal to before with `page` removed, and `page` equal to `T`-after `texts`. This refuses a presentation change made without page-text.json: either its `page` no longer equals `texts`, or something outside `page` moved.
-  - `D`: equal to before once `provenance.inputs_sha256_16` is removed, and that hash may move only when `T` changed.
-  - `S`: admitted only when `T` changed. Its content is held by its writer's --check (report-page-capture.ts:238-244) and the fold's generated set.
-- validateTable (:354): one line refusing an allow, not or records glob that matches no tracked path.
+  - For each changed value, the sorted `{token}`s (`/\{[^}]+\}/g`) must be equal before and after. Digits are not compared: the station digit audit (admin-report-preview-live.logic.test.ts:230) already refuses an added digit and a changed count.
+  - `C`, each changed `*.content.json` (flat key to string files; keys starting with $ ignored): a key whose name matches /legal|sponsored|not_evaluated|pending/ that is added, removed or changed is refused.
+  - `P`, if it or `T` changed: it must equal before with `page` removed, and `page` must equal `T`-after `texts`. A presentation change without page-text.json is refused this way.
+  - `D`: it must equal before once `provenance.inputs_sha256_16` is removed, and that hash may move only when `T` changed.
+  - `S`: admitted only when `T` changed. Its content, the decl hash and the goldens are held by the station suite (src/tests/report-schema.logic.test.ts:270 runs seed-report-v2.mjs --check), not by a commit hook.
+- validateTable (:354): one line, for the light key only and skipped when the table has none (the fixture tables carry none), refusing an allow, not or records glob that matches no tracked path.
 
 **B. rule-lists.json key `light`**
-- allow: mobile/app/**, mobile/src/components/**, mobile/src/constants/*.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, src/components/report/*.tsx, src/components/surfaces/web/**, src/app/(maxbld)/parcel-tool/**, scripts/surfaces/**/*.content.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/_schema/mobile-theme.json, scripts/surfaces/_schema/web-theme.json, mobile/src/generated/surfaces/*.json, mobile/global.css, mobile/theme.rnr.generated.js, src/lib/surfaces/web/theme.generated.json, src/tests/fixtures/surfaces/**, src/tests/fixtures/report-page/**, mobile/__tests__/**, src/tests/surfaces/**.
-- not: scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json, scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json, mobile/src/constants/contracts.ts, src/app/(maxbld)/parcel-tool/**/actions.ts.
+- allow: mobile/app/(app)/parcel-tool/**, mobile/src/components/surfaces/**, mobile/src/components/parcel/ParcelShelf.tsx, mobile/src/constants/*.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, src/components/report/*.tsx, src/components/surfaces/web/**, src/app/(maxbld)/parcel-tool/page.tsx, src/app/(maxbld)/parcel-tool/SearchPageClient.tsx, src/app/(maxbld)/parcel-tool/[parcelId]/**, scripts/surfaces/**/*.content.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/_schema/mobile-theme.json, scripts/surfaces/_schema/web-theme.json, mobile/src/generated/surfaces/*.json, mobile/global.css, mobile/theme.rnr.generated.js, src/lib/surfaces/web/theme.generated.json, src/tests/fixtures/surfaces/**, src/tests/fixtures/report-page/**, mobile/__tests__/**, src/tests/surfaces/**.
+- not: mobile/src/constants/contracts.ts, mobile/src/constants/authPage.ts, mobile/app/(app)/parcel-tool/delete-account.tsx, scripts/surfaces/**/web_login.content.json, scripts/surfaces/**/web_p*.content.json, scripts/surfaces/**/web_t*.content.json, scripts/surfaces/**/web_checkout_*.content.json, scripts/surfaces/**/web_account_delete.content.json, src/tests/surfaces/*.infra.test.ts, mobile/__tests__/*.lint.test.ts, mobile/__tests__/*.coverage.test.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/*-fixture.ts, src/tests/fixtures/surfaces/web_p*/**, src/tests/fixtures/surfaces/web_t*/**.
 - records: docs/reports/lanes/**, docs/reports/reviews/**, docs/reports/panels/MF-*.json, docs/reports/red-evidence/**, backlog/**, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-*-*.json.
+- The allow trees are narrowed where that removes entries, so light.not holds only what a kept glob cannot avoid. records stays, because lane records sit on no allow glob.
 - `$comment`, one sentence: "A words-only edit of an existing report text in page-text.json, regenerated by seed-report-v2.mjs --write and the page capture, is light when wordsOnly passes (RR-1130); row-labels.json and report-presentation.json outside `page` stay off (RR-1129, RR-1115)."
 
 **C. check-task-files.mjs (commit)**
-- Placement: after the code-staged return (:49) and the trailer read (:51-55), and before the `taskFiles.length === 0` return (:57).
-- It reads the card: the staged copy, else the index copy, found with the existing isTask test.
-- If the card `isLight`, it runs `lightErrors` on the staged name-status, with `read` = `HEAD:` before and `:` after, against `readTable()`.
-- The Files check runs unchanged after it.
-- The trailer regex (:51) and the isTask text (:55) stay byte for byte, because mcbylaws-loop-prereg.logic.test.ts:300-304 pins them.
+- Placement: right after the card body is read (:60-64, the staged copy, else the HEAD copy), before the entries and the Files check. The returns at :45-57 stay byte for byte.
+- A commit with a Task trailer must stage its card (check-backlog-task.mjs:41), so there is no index-only branch.
+- A commit staging no path under src, scripts, mobile or migrations returns at :49 before the light check; the close catches the rest.
+- If the body `isLight`, run `lightErrors` on the staged name-status, with `read` = `HEAD:` before and `:` after, against `readTable()`. The Files check runs unchanged after it.
+- The trailer regex (:51) and the isTask text (:55) stay byte for byte (mcbylaws-loop-prereg.logic.test.ts:300-304).
 
 **D. check-lane-close.mjs**
-- planGateInner, after :1012: if `isLight(i.taskText)`, return `{ errors: lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed), light: i.table.light }), lists: r.lists.length, findings: 0, line, light: true }`.
+- planGateInner, after :1012: if `isLight(i.taskText)`, return `{ errors: lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed), light: i.table.light }), lists: 0, findings: 0, line: `Plan: ${id} light path, no plan stage`, light: true }` (no read).
 - planGateAt :1160: add `listed: (e) => g('--literal-pathspecs','ls-files','--',e)` lines.
-- check():
-  - `lightAtL = isLight(baseTask ?? '')`, the card at L.
-  - :1361: planBoard is true when lightAtL. This waives :907.
-  - :1409: the pin gains `light: boardTable.light`. It is not added to :1310: that list is an equality check that would refuse every running lane whose table lacks the key, and backlog-fold.mjs:420 mirrors it.
-- After :1418, the exported pure `lightCloseErrors` runs:
-  - `lightErrors` on the range plus staged name-status, with `judge.light`, `read` = readBase and readRepo.
-  - Then `stationProblem(station, L, (_, x) => gitFacts(L).inRange(x), rounds.between)` (:657). It does not use `rounds.inRange` (:1398), which caches its first R only.
-  - A missing base, L or rounds is refused (fail closed).
+- check(): `lightAtL = isLight(baseTask ?? '')`, the card at L.
+- :1361: pass `light: lightAtL` into closeErrors beside planOnBoard. :907 reads `!i.planOnBoard && !i.light`. :912 stays as it is, so a stray plan-*.txt in a light lane is still read as a lens output.
+- :1409: the pin gains `light: boardTable.light`. It is not added to :1310 (an equality check that would refuse every running lane; backlog-fold.mjs:420 mirrors it).
+- After :1418, the exported pure function `lightCloseErrors`:
+  - runs `lightErrors` on the range plus staged name-status, with `judge.light` and `read` = readBase and readRepo;
+  - then `stationProblem(station, L, (_, x) => gitFacts(L).inRange(x), rounds.between)` (:657); not `rounds.inRange` (:1398), which caches its first R;
+  - a missing base, L or rounds refuses (fail closed).
 
-**E. backlog-brief.mjs (reviewer, :236-280)**
-- For a marked card it prints the Files line and one paragraph:
-- "Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card's one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match. Look for: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent."
-- The risk words are AC5's (trap 13).
+**E. backlog-brief.mjs**
+- Reviewer (:236-280), for a marked card: print the Files line and one paragraph:
+  "Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card's one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match. Look for: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118)."
+  The risk words are AC5's (trap 13). No animation-diff check is added (RR-1121).
+- Lane brief, for a marked card: take-order step 2 and the line after it (:219-220) are replaced by one line:
+  '  2. This card is marked Path: light (Spec 137 7.1): it has no plan stage and no plan review, whatever a standing rule says. Build from the Description and its Files line, run no --plan, go to red tests, then the single output review. After a report words edit regenerate in the order Spec 137 7.1 gives.'
+  An unmarked card keeps both lines byte for byte.
 
-**F. backlog-lane.mjs.** No change expected (see v1). Line :166 is about 2,000 characters long, so editing it would cost about 9,000 characters of diff.
+**F. backlog-lane.mjs.** No change expected. backlog-lane.mjs is not edited; the lane brief line is in backlog-brief.mjs (:219-220).
 
-**G. Spec 137 §7.1.** One new paragraph line after :209. No line above :98 moves (the brief tests pin :84 and :98), and §7.6 and its hash are untouched.
-- Text: "Dated note 2026-12-1N (M-246, prior text kept; task-547, lane mctools547; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130): Light path. A build card whose Description holds the line `Path: light` has no plan stage. The launch gate needs no plan evidence when every Files entry is an exact, already tracked file on `light.allow` of scripts/analysis/rule-lists.json, the lane's records (`light.records`) excepted. The same function (rule-lists.mjs lightErrors) refuses, at every commit (check-task-files.mjs) and at close (check-lane-close.mjs, the board's `light` key), a changed path off the list or not a modification. A words-only edit of an existing report text in page-text.json, regenerated, is light when `wordsOnly` passes (same keys, same digits and {tokens}, no legal, sponsored, not_evaluated or pending key, generated copies equal to their source). The close needs the single-form GROUNDER.md and a STATION.pass of a range commit with no covered path changed after it. Every hook, the station suite and the McFrontend gate run as for any card. The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt. A defect the operator reports on a light card pauses the path until he rules."
-- After the commit, run `page --check`. If it moved, run `page --write` and commit the page with the change (trap 2).
+**G. Spec 137 §7.1.**
+- One new paragraph line after :209. No line above :98 moves, and §7.6 and its hash do not change.
+- The lane writes the date at commit 5. The planner trims words but keeps every named item.
+- Text: "Dated note <date of commit 5, YYYY-MM-DD> (M-246, prior text kept; task-547, lane mctools547; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130): Light path. A build card whose Description holds the line Path: light has no plan stage: its launch needs no plan evidence (no GROUNDER-PLAN.md, seat reports or FOLD-CHECK.md; the seat rule of the Spec 08 note of 2026-11-21 does not apply to it) when every Files entry is an exact, tracked file on light.allow of scripts/analysis/rule-lists.json and off light.not, the lane records (light.records) excepted. The same function (rule-lists.mjs lightErrors) refuses a changed path off the list or not a modification at each commit that stages a path under src, scripts, mobile or migrations (check-task-files.mjs; a lane's own edit of the marker or the table is judged again at close) and at close (check-lane-close.mjs: the marker of the launch commit, the board light key). A words-only edit of an existing report text, in page-text.json or a content.json, is light when wordsOnly passes (same keys, non-empty strings, same {tokens}, no legal, sponsored, not_evaluated or pending key changed, generated copies equal to their source). After such an edit regenerate in this order: seed-report-v2.mjs --write; report-capture.ts; report-page-capture.ts; the phone report golden test with REPORT_PROPS_WRITE=1 (the only writer of props); and, when a content.json changed, tracked-golden-capture.ts and emit-mobile-surfaces.mjs. No commit hook checks the generated copies; the station suite does. The close needs the single-form GROUNDER.md and a STATION.pass of the right form and place (a range commit, no covered path changed after it); the machine does not prove the suite ran. Every hook, the station suite and the McFrontend gate run as for any card. Change light.allow only when no light lane runs. backlog-next prints NO reviewed plan for a marked card: read it as light. The orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt, one row per card id, after each of those folds, not at this card's close; a defect the operator reports on a light card pauses the path until he rules."
+- After the commit, run `page --check`. If it moved, `page --write` and commit it with the change (trap 2).
 
-## 3. Tests first (each red, with output saved as red-n.out, then green)
-**rule-lists.logic.test.ts, describe "task-547 light":**
-- A1 (AC1, AC2): isLight on the marker line; false for task-547's own card and for an inline mention.
-- A2 (AC1): lightErrors refuses glob, dir, A, a path on `not` and a path off `allow`; skips records; one fail-closed line when `light` is missing.
-- A3 (AC4): wordsOnly, reading blobs with `git show <sha>:<path>`.
-  - Passes: 879ad714b^ to 879ad714b.
-  - Refused, real commits: 96476e9fc (key `view.storeys` added); 99be00926 (digit removed); bc0f6a0b3 and cce73f342 (digit added); 8d48be5c0 (summary.not_evaluated).
-  - Refused, each planted on the 879ad714b after-state: a `{n}` dropped from `gal.slide`; `side.walls` set to 1 (not a string); `legal.line` changed; a key removed; presentation `status_text` changed; presentation `page` edited with page-text unchanged; decl `version` changed; the decl hash moved with page-text unchanged; the landing sample changed without page-text; unparseable JSON.
+## 3. Tests first
+Each test file runs as the husky pre-commit line runs one (npx <runner> <file> --run, .husky/pre-commit-checks.sh:40). The red output is saved as red-n.out, and each commit goes through the real hooks.
+
+**rule-lists.logic.test.ts, describe "task-547 light"**
+- A1 (AC1, AC2): isLight is true on the marker line in the Description. It is false for task-547's own card, for an inline mention, and for a column-0 marker line in the Plan section or in the Notes.
+- A2 (AC1): lightErrors refuses glob, dir, A, a path on `not` and a path off `allow`; it skips records; a missing `light` gives one fail-closed line; a marked card naming page-text.json passes launch.
+- A3 (AC4): wordsOnly, with blobs read by `git show <sha>:<path>`.
+  - Passes: 879ad714b^ to 879ad714b (its $comment edit is ignored); a $comment-only edit of page-text.json passes.
+  - Refused, real commits: 96476e9fc (key `view.storeys` added); 8d48be5c0 (summary.not_evaluated). 99be00926, bc0f6a0b3 and cce73f342 are no fixtures (digits are the station audit).
+  - Refused, each planted on the 879ad714b after-state: a `{n}` dropped from `gal.slide`; `side.walls` set to 1; side.walls set to an empty string; `legal.line` changed; a key removed; footer.legal changed in web_help.content.json; presentation `status_text` changed; presentation `page` edited with page-text unchanged; decl `version` changed; the decl hash moved with page-text unchanged; the landing sample changed without page-text; unparseable JSON.
 - A4: parseNameStatus and filesChanges on fixed strings.
 
-**rule-lists-table.logic.test.ts:**
+**rule-lists-table.logic.test.ts**
 - T1 (AC1, AC4), the real table.
-  - Not admitted: web_terms, web_privacy, surface-validate.mjs, contracts.ts, subscribe/actions.ts, src/lib/surfaces/report/core.ts, report-v2.rulings.json, report-v2-seed/row-labels.json, report-page.json.
+  - Not admitted: web_terms, web_privacy, surface-validate.mjs, contracts.ts, subscribe/actions.ts, src/lib/surfaces/report/core.ts, report-v2.rulings.json, row-labels.json, report-page.json, sign-in.tsx, PaywallScreen.tsx, MaxbldAppGate.tsx, login/page.tsx, subscribe/page.tsx, (static)/terms/page.tsx, MaxbldAuthClient.tsx, the onboarding terms.tsx, (app)/_layout.tsx, web_login.content.json, web_plans.content.json, surface-goldens.ts, auth-class-parity.infra.test.ts, the web_terms static.web.json golden.
   - Not a record: docs/reports/generated/127-surface-registry.md.
-  - Admitted: mobile/global.css, buildFrame.ts, parcel-tool/page.tsx, report-presentation.json, report-v2.decl.json, web_landing.sample.json.
-  - validateTable gives [], and refuses a planted dead `not` glob.
+  - Admitted: mobile/global.css, buildFrame.ts, parcel-tool/page.tsx, BuildAnimation.tsx, reportPage.ts, parcelSearch.ts, trackedScreens.golden.test.ts, report-presentation.json, report-v2.decl.json, web_landing.sample.json.
+  - validateTable gives [] and refuses a planted dead `not` glob.
 
-**check-lane-close.logic.test.ts, describe "task-547 light":**
-- L1 (AC1, AC3): planGateErrors with `listed` from real git ls-files and the real table.
-  - task-532's line verbatim is refused (props/ directory). With that entry replaced by props/ready.mobile.json it passes, with an empty folder.
-  - Each of these, added to the passing line, is refused: web_terms; surface-validate.mjs; `mobile/__tests__/*.test.tsx`; an untracked NewPart.tsx.
+**check-lane-close.logic.test.ts, describe "task-547 light"**
+- L1 (AC1, AC3): planGateErrors, with `listed` from real git ls-files and the real table.
+  - task-532's line verbatim is refused (props/ directory). With that entry replaced by props/ready.mobile.json it passes with an empty folder.
+  - Each planted case is refused: web_terms; surface-validate.mjs; `mobile/__tests__/*.test.tsx`; an untracked NewPart.tsx.
   - task-499's line is refused (hooks, lotForm, src/tests/property).
   - The unmarked 532 line is refused for missing plan evidence, as today.
 - L2 (AC3, AC2, AC7): scenario() with a `light` option and a board table whose light allows src/a.ts.
   - Closes with STATION.pass of the lane commit and no plan file.
   - Refused: no STATION.pass; a covered change after it; an added src/b.ts; the lane's own table widened (board pin).
+  - A light lane with a plan-code-review.txt is read, not skipped.
   - The same lane unmarked is refused /no plan-stage lens output/, as today.
 
-**check-task-files.logic.test.ts:**
+**check-task-files.logic.test.ts**
 - C1 (AC2, AC4, AC6): temp repo, the real table, a marked card.
-  - Passes: an M of reportPage.ts; a new prereg (a record); the three report files staged at 879ad714b with 879ad714b^ as base.
+  - Passes: an M of reportPage.ts; a new prereg (a record); the three report files staged at 879ad714b over 879ad714b^.
   - Refused: web_terms; a new NewPart.tsx (A); report-presentation.json staged alone with a `page` edit; a presentation `status_text` edit; 96476e9fc's key addition.
-  - A card marked in the index but not staged is still checked.
   - An unmarked card passes as today.
   - An allowed path outside Files is still refused by the Files check.
 
-**backlog-lane.logic.test.ts:**
-- D1 (AC1, AC3): a marked fixture card passes `--dry-run` with no plan evidence; with an off-list entry it exits 3 "plan gate:".
+**backlog-lane.logic.test.ts**
+- D1 (AC1, AC3): a marked fixture card passes `--dry-run` with no plan evidence and prints 'plan gate ok: 0 lists, 0 findings, Plan light path, no plan stage'. With an off-list entry it exits 3 with "plan gate:".
 
-**backlog-brief.logic.test.ts:**
-- B1 (AC5): `--reviewer` on a marked card prints the Files line and all nine risks; an unmarked card prints neither.
-- S1 (AC9): the dated note appears once, inside `### 7.1 Launch and brief`.
+**backlog-brief.logic.test.ts**
+- B1 (AC5): `--reviewer` on a marked card prints the Files line and all ten risks; an unmarked card prints neither. The lane brief of a marked card holds the one Path: light line; an unmarked card keeps both lines byte for byte.
+- S1 (AC8, AC9): the dated note appears once, inside `### 7.1 Launch and brief`. Its date matches 2026-12-dd. It holds LIGHT-TIMES.txt, launch to fold, output review time and last ten page cards.
 
-AC8 has no test (section 6). AC6 holds by construction: no .husky, mcbylaws gate or station file is on Files, and C1's last case shows the existing check still runs.
+AC8 has no other test (section 6). AC6 holds by construction (no .husky, mcbylaws gate or station file is on Files; C1's last case).
 
-## 4. Commits (each with `Task: task-547`; rules named in words; no M-n, LC-n, R-XX, INV-n or BOOT-1 token; through the real hooks)
+## 4. Commits
+Each commit carries `Task: task-547`, names rules in words, carries no M-n, LC-n, R-XX, INV-n or BOOT-1 token, and goes through the real hooks.
 0. B0, read-only: re-read every cite at the lane base; confirm each fixture path is tracked and each fixture sha resolves.
-1. rule-lists.json `light`, rule-lists.mjs (A), with A1-A4 and T1.
-2. check-task-files.mjs (C), with C1. The hook is live at the next commit, so its test is green first.
+1. rule-lists.json `light` and rule-lists.mjs (A), with A1-A4 and T1.
+2. check-task-files.mjs (C), with C1. The hook is live from the next commit, so its test is green first.
 3. check-lane-close.mjs (D), with L1-L2.
 4. backlog-brief.mjs (E), with B1 and D1.
 5. Spec 137 §7.1 (G), with S1, and the page if it moved.
 
-Then: the station on the last work commit (practice 4), in-out-single.txt, the reviewer, TRIAGE.md, and the records-only close.
-- The closing commit may not stage rule-lists.json, rule-lists.mjs or check-lane-close.mjs (protected paths, :1303).
-- tableLaunchErrors (:1219) passes, because the launch Files line names the table.
-- task-547's own close reads `pin.light` from the board, where it is absent. That is harmless: this card is unmarked.
+Then: the station suite on the last work commit (practice 4), in-out-single.txt, the reviewer, TRIAGE.md, and the records-only close. The closing commit stages none of rule-lists.json, rule-lists.mjs or check-lane-close.mjs (protected paths, :1303). tableLaunchErrors (:1219) passes, because the launch Files line names the table. task-547's own close reads `pin.light` from the board (absent); that is harmless, since this card is unmarked.
 
 ## 5. Size (GUESS)
-About 100,000 characters of review diff, in a range of 85,000 to 115,000.
-- Code: about 41,000 (check-lane-close about 16,000; wordsOnly about 5,000).
-- Tests: about 54,000.
-- Spec: about 5,000.
-
-This is under the two-part ceiling of Spec 137 §7.1 (about 80,000 per part, two parts at most). For comparison, task-541's single-form diff was 116,949.
+About 100,000 characters of review diff (range 85,000 to 115,000): code about 42,000, tests about 53,000, spec about 5,500. This is under the two-part ceiling of Spec 137 §7.1. task-541's single-form diff was 116,949.
 
 ## 6. Timing (AC8), nothing built
-At each of the first three light folds the orchestrator writes one row per card into ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt, from commit times:
+At each of the first three light folds, the orchestrator writes one row per card, starting with the card id and the fold sha (a re-run replaces that row), into ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt, from commit times:
 - launch = L (`git log wf2/board --first-parent --reverse -S@lane-<lane> -- <card>`);
 - fold = the board's "Merge wf2/<lane> ... fold task-N" commit;
 - output review = the commit adding in-out-single.txt to the commit adding GROUNDER.md;
-- each read with `git log -1 --format=%cI`.
+- each time from `git log -1 --format=%cI`.
 
 The ten latest folded page cards get the same three figures once, at the first light fold. A defect he reports pauses light launches until he rules, recorded as a dated note in the rulings log.
 
 ## 7. Not built (carried)
-- The heavy drafts' items: the AST position check, SEC_WORDS on paths, the mock sha check, word rules W1-W3, animation checks 12a-12g, the Elements block, line caps, refusal patterns, the `expect(` count, the skip and only rules, the pin-only-falls rule.
-- task-548, dropped into this card.
-- Report kinds (d) to (h), which go to one full-path card; an order-only guard (ruled against by the grounder, RR-1121).
-- The picture tuner, Spec 08, and tasks 540, 541 and 542.
-- A backlog-next light label (cosmetic: its --lanes line, :76-79, says "NO reviewed plan" for a light card).
+- The heavy drafts' items: AST check, SEC_WORDS on paths, mock sha, W1-W3, 12a-12g, the Elements block, caps, refusal patterns, the `expect(` count, the skip/only and pin-only-falls rules.
+- task-548 (dropped into this card).
+- Report kinds (d) to (h), which go to one full-path card, and an order-only guard.
+- The picture tuner, Spec 08, tasks 540, 541 and 542.
+- A backlog-next light label (cosmetic; the Spec paragraph tells the reader).
 - Any change to backlog-fold.mjs or CLOSE_KEYS.
-- An ordering rule between REPORT_PAGE_LAYOUT and loading cards (an orchestrator rule, not a check on this card).
+- An ordering rule between REPORT_PAGE_LAYOUT and loading cards.
 
 ## 8. Halt rules
-Report and stop if:
-- a fixture path or sha is missing at the lane base;
-- a test outside sections 3 and 7 goes red;
-- the page moves after any commit other than 5;
-- a cite has moved.
+Report and stop if: a fixture path or sha is missing at the lane base; a test outside sections 3 and 7 goes red; the page moves after any commit but 5; a cite has moved.
 
 ## Readers of the Files line (plan-readers.mjs --task task-547 at fb477afea)
 .husky/pre-commit-checks.sh: not changed, it runs rule-lists.mjs page --check only and no wiring line changes on this card
@@ -333,7 +325,7 @@ mobile/__tests__/fixtures/: not changed, the phone goldens are read by tests onl
 5: not applicable, this card adds or removes no page-table key; its guard refuses any key added or removed on a light card
 6: not applicable, the card adds no file at all; every change is to an existing file outside the chk3 component globs
 7: applies, sections 3 and Readers: the pinned check-task-files strings and the Spec 137 :84 and :98 pins are kept; existing scenario tests stay green because the new paths are keyed to the marker
-8: applies, sections 2 C and D: the marker is read from the board head card at launch, the index card at commit and the launch-commit card at close; the list from the launch table, the worktree table and the board table respectively
+8: applies, sections 2 C and D: the marker is read from the board head card at launch, the staged card (else the HEAD card) at commit and the launch-commit card at close; the list from the launch table, the worktree table and the board table respectively
 9: not applicable, no capture runs on this card and no golden member is carried over or written by any writer
 10: applies, header: the Files line stays written once in the Description and the plan refers to it without repeating it
 11: not applicable, this card adds no tool-written record; GROUNDER.md and FIX-CHECK.md keep their existing save-report rules
