@@ -3,16 +3,28 @@ id: TASK-549
 title: >-
   McApp card: the Tracked Lots page spacing, title tracking and top bar shadow
   match the approved mock tracked-lots.html (light path, RR-1090, RR-1101)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcphone549'
 created_date: '2026-12-12T18:12:00Z'
-updated_date: '2026-12-12T18:12:00Z'
+updated_date: '2026-12-12T18:13:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 project: McIncrement
@@ -82,3 +94,9 @@ Text: read-only drafter Sonnet-Drafter-Light2, from the grounder's ruling on the
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12 taken on the board at lane launch (lane mcphone549, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone549, branch wf2/mcphone549), RR-0240
+<!-- SECTION:NOTES:END -->
