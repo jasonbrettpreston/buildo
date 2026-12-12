@@ -4,9 +4,10 @@ title: >-
   TOOLS.SMALL - the small component edit path for phone and web: remove or move
   an existing element, or add a scene, zoom or rotation to an existing
   animation, under machine refusals (RR-1117, RR-1118, RR-1119)
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-12-11T20:41:00Z'
+updated_date: '2026-12-12T15:10:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -160,3 +161,9 @@ Text: drafter Sonnet-Drafter-Lightpath (read-only), after the rulings of grounde
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12: DROPPED under RR-1127 (operator, verbatim: "one card - thoughts on one grounder for the plan as well.  Over kill?"). Its scope (remove, move or reorganize existing elements; a scene, zoom or rotation added to an existing animation; drawing code edits) is in task-547, the one light path card (RR-1120).
+<!-- SECTION:NOTES:END -->
