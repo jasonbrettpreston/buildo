@@ -3,11 +3,11 @@ id: TASK-547
 title: >-
   TOOLS.LIGHT - one light path for phone and web page fixes: no plan review, one
   final output check, refused off an allow list (RR-1109 to RR-1130)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T17:48:00Z'
+updated_date: '2026-12-12T17:49:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-12/mctools547/REPORT.md
+  - docs/reports/lanes/2026-12-12/mctools547/GROUNDER.md
+  - docs/reports/lanes/2026-12-12/mctools547/TRIAGE.md
 priority: high
 type: build
 project: McIncrement
@@ -83,29 +86,29 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/rule-lists.json, script
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A card marked "Path: light" whose Files line holds a directory, a glob, a path off the allow list or a file with status A (records excepted) is refused at launch, the dry run included. A qualifying card passes. Fixtures are real past Files lines with one planted case each; web_terms.content.json and scripts/surfaces/surface-validate.mjs must be refused.
-- [ ] #2 The same function refuses at each commit that stages a path under src, scripts, mobile or migrations, and at close, on the card's changed paths only (a lane's own edit of the marker or the table is judged again at close against the launch commit and the board). An unmarked card behaves as today.
-- [ ] #3 A marked build card launches with no plan evidence. Its close needs the single-form GROUNDER.md as today and a STATION.pass whose sha is in the lane range with no covered path changed after it.
-- [ ] #4 A light card's report words change that fails wordsOnly is refused at commit and at close: a key added or removed, a value that is not a non-empty string, a changed key matching legal, sponsored, not_evaluated or pending (in page-text.json and in any changed content.json), a changed {token}, report-presentation.json changed outside page or not equal to page-text.json, a report-v2.decl.json change beyond provenance.inputs_sha256_16, or the decl hash or the landing sample moved without page-text.json. Real fixtures: 879ad714b passes (its $comment edit is ignored); 96476e9fc (key added) and 8d48be5c0 (not_evaluated) are refused; a planted case for each other refusal. A changed digit is not refused here; the station digit audit (admin-report-preview-live.logic.test.ts, DIGIT_TEXTS) holds it.
-- [ ] #5 The reviewer's prompt for a marked card tells it to judge the change against the card's one-line intent, its Files line and each quoted ruling, and to say where it does not match. It names the path's risks: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118).
-- [ ] #6 Every pre-commit check, the station suite and the McFrontend gate still run on a light card; a light commit without their records is refused as today.
-- [ ] #7 The key light is read from the board's table at close (the pin object, check-lane-close.mjs:1409), so a lane cannot widen its own list; it is not added to the equality list at :1310.
-- [ ] #8 Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt), and that a defect the operator reports on a light card pauses the path until he rules. The figures are written after each of those folds, not at this card's close.
-- [ ] #9 One short paragraph in Spec 137 section 7.1 states the rule. Nothing else is added to the specs.
+- [x] #1 A card marked "Path: light" whose Files line holds a directory, a glob, a path off the allow list or a file with status A (records excepted) is refused at launch, the dry run included. A qualifying card passes. Fixtures are real past Files lines with one planted case each; web_terms.content.json and scripts/surfaces/surface-validate.mjs must be refused.
+- [x] #2 The same function refuses at each commit that stages a path under src, scripts, mobile or migrations, and at close, on the card's changed paths only (a lane's own edit of the marker or the table is judged again at close against the launch commit and the board). An unmarked card behaves as today.
+- [x] #3 A marked build card launches with no plan evidence. Its close needs the single-form GROUNDER.md as today and a STATION.pass whose sha is in the lane range with no covered path changed after it.
+- [x] #4 A light card's report words change that fails wordsOnly is refused at commit and at close: a key added or removed, a value that is not a non-empty string, a changed key matching legal, sponsored, not_evaluated or pending (in page-text.json and in any changed content.json), a changed {token}, report-presentation.json changed outside page or not equal to page-text.json, a report-v2.decl.json change beyond provenance.inputs_sha256_16, or the decl hash or the landing sample moved without page-text.json. Real fixtures: 879ad714b passes (its $comment edit is ignored); 96476e9fc (key added) and 8d48be5c0 (not_evaluated) are refused; a planted case for each other refusal. A changed digit is not refused here; the station digit audit (admin-report-preview-live.logic.test.ts, DIGIT_TEXTS) holds it.
+- [x] #5 The reviewer's prompt for a marked card tells it to judge the change against the card's one-line intent, its Files line and each quoted ruling, and to say where it does not match. It names the path's risks: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page's own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118).
+- [x] #6 Every pre-commit check, the station suite and the McFrontend gate still run on a light card; a light commit without their records is refused as today.
+- [x] #7 The key light is read from the board's table at close (the pin object, check-lane-close.mjs:1409), so a lane cannot widen its own list; it is not added to the equality list at :1310.
+- [x] #8 Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt), and that a defect the operator reports on a light card pauses the path until he rules. The figures are written after each of those folds, not at this card's close.
+- [x] #9 One short paragraph in Spec 137 section 7.1 states the rule. Nothing else is added to the specs.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -419,3 +422,13 @@ Second fix d04f6a362 (red-7.out: T1b failed, 42 passed; green-7.out: 43 passed);
 
 Second fix d04f6a362 (red-7.out: T1b failed, 42 passed; green-7.out: 43 passed); review#4 test 7dc23bca3 (green-8.out: 345 passed). FIX-CHECK.md signed by the reviewer (Fixed review#1 and review#2 at d04f6a362 scripts/analysis/rule-lists.json:268), saved unedited (dry run, then save, 321 bytes). The reviewer ruled no on the two leftover name-scan groups (the admin media delete files and the unauthorized-state goldens stay allowed: not sign-in, payments, legal text or account deletion, generated from allowed sources). web_landing.content.json is on light.not pending the operator: the orchestrator's interim call, not a ruling. Station on 7dc23bca3: run 1 STATION FAIL with every test passed and two test-runner worker RPC timeouts under a host load of about 15 (fail file 7dc23bca316f.fail); run 2 STATION PASS, copied as STATION.pass. --outcomes reads review#4's quote at HEAD (it moved one line in 7dc23bca3, the fixed commit); the close rereads a fixed id's quote at the Reviewed commit.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-547 (TOOLS.LIGHT), lane mctools547. Commit 1 076749c7b: the light key of rule-lists.json (allow, not, records) and isLight, parseNameStatus, filesChanges, lightErrors and wordsOnly in rule-lists.mjs, validateTable refusing a dead light glob; tests A1-A4, T1. Commit 2 bea70e4cc: check-task-files.mjs judges a marked card's staged paths and report words before the Files check; test C1. Commit 3 8fd95e966: the launch gate takes a marked build card with no plan evidence, the close reads the marker at the launch commit and light from the board, waives the plan-output line and asks the light check and a STATION.pass of the right form and place; tests L1, L2. Commit 4 0ee72ed32: the reviewer prompt and the lane brief of a marked card; tests B1, D1. Commit 5 97001972b: the Spec 137 7.1 dated note; test S1. Every commit red first, then green through the real hooks. Output review in the single form: inputs deaf39dd6 (89,263 characters); review#1 and review#2 (MEDIUM, account, sign-in, paywall and landing paths reachable) fixed in a5fc04714 and d04f6a362 (light.not, test T1b red first), FIX-CHECK.md signed by the reviewer; review#4 (LOW, a missing test) added in 7dc23bca3; review#3 (LOW) piled. STATION PASS on 7dc23bca3. web_landing.content.json is on light.not pending the operator.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-12/mctools547/GROUNDER.md; triage docs/reports/lanes/2026-12-12/mctools547/TRIAGE.md
+review#1 MED fixed d04f6a3
+review#2 MED fixed d04f6a3
+<!-- SECTION:FINAL_SUMMARY:END -->
