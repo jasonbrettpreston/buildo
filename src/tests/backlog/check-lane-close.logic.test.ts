@@ -88,6 +88,7 @@ type Opts = {
   // task-483 item 1: reviewDiff returns the run of check-lane-close.mjs --review-diff task-7 (at the close's HEAD) instead of the close; material 'review-diff' makes the lane's material with that command; skip leaves one path out of the hand-made material
   reviewDiff?: boolean; material?: 'review-diff'; skip?: string;
   light?: boolean; // task-547: the card carries the line Path: light in its Description (at the launch commit and in the closing copy)
+  lightFinal?: boolean; // task-547 review#4: the marker of the closing copy alone (default: light)
   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
 };
 type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
@@ -153,7 +154,7 @@ function scenario(o: Opts = {}) {
   if (o.table === 'delete') fs.rmSync(path.join(d, 'scripts/analysis/rule-lists.json'));
   for (const [f, t] of Object.entries(o.staged ?? {})) w(f, t);
   if (o.finalTaskPath && fs.existsSync(path.join(d, TASK))) fs.rmSync(path.join(d, TASK));
-  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone, light: o.light })}notes\n`);
+  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone, light: o.lightFinal ?? o.light })}notes\n`);
   // the lane report: inputs written by the real lens-input, outputs carrying the review tool's header
   const lane: Lane = { TASK: 'task-7\n' };
   // V2.WHOLE (task-410): the material is the REAL diff of the task range (the command the brief gives), so the close check's path and text recompute has something true to compare
@@ -2682,6 +2683,11 @@ describe('task-547 light', () => {
     const r = scenario({ ...L2, files: `src/a.ts, src/long.ts, ${T}`, tableEdit: own, laneWork: { 'src/long.ts': 'export const L = 1;\n', [T]: JSON.stringify(widened) } });
     refused(r, /light path: light: src\/long\.ts is off light\.allow/);
     expect(r.stderr).toContain(`light path: light: ${T} is off light.allow`);
+  });
+  it('L2 (review#4): a lane that drops the marker line from its closing copy is still judged as light (the marker is read at the launch commit): it closes with STATION.pass and no plan file, and is refused without STATION.pass', () => {
+    const r = scenario({ ...L2, lightFinal: false });
+    expect(r.status, r.stderr).toBe(0);
+    refused(scenario({ ...L2, lightFinal: false, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }) }), /light path: no STATION\.pass in the lane folder/);
   });
   it('L2: a light lane\'s plan-code-review.txt is read (its finding needs a verdict); the same lane unmarked is refused for no plan-stage output, as today', () => {
     refused(scenario({ ...L2, mutate: (l, d) => ({ ...withStation(l, d), 'plan-code-review.txt': body(true) }), g: { verdict: (id, k) => (id.startsWith('plan-code-review') ? null : `CONFIRMED src/a.ts:${k} "${quoteAt(k)}"`) } }), /plan-code-review#1/);
