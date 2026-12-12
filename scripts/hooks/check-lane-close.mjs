@@ -52,7 +52,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
-import { idsClaimed, TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+import { isLight, filesChanges, lightErrors, parseNameStatus, idsClaimed, TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
 import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
 
 const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
@@ -666,6 +666,19 @@ function stationProblem(text, R, inRange, between) {
   return null;
 }
 /**
+ * task-547 (TOOLS.LIGHT; RR-1119, RR-1128; Spec 137 7.1), pure: the close refusals of a card marked Path: light at its launch commit L ([] when it qualifies). `changes` the name-status of the
+ * range base against the index, `light` the board table light key (the pin), `read` {before, after} for the words guard, `station` the STATION.pass text of the lane folder, `inRange(_, sha)` sha in
+ * L..HEAD, `between(sha)` the covered paths changed after sha (null on a git failure). A missing L, changes or range reader refuses (fail closed). The machine checks the form and place of
+ * STATION.pass only, not that the suite ran.
+ */
+export function lightCloseErrors({ id, changes, light, read, station, L, inRange, between }) {
+  if (!L || !Array.isArray(changes) || typeof inRange !== 'function' || typeof between !== 'function') return [`${id}: light path: the launch commit, the range base or the changed paths cannot be read, so the light close cannot be judged (fail closed)`];
+  const errors = lightErrors({ changes, light, read }).map((e) => `${id}: light path: ${e}`);
+  const sp = stationProblem(station, L, inRange, between);
+  if (sp) errors.push(`${id}: light path: ${sp} (a light card closes only with a STATION.pass whose sha is in the lane range with no covered path changed after it, Spec 137 7.1; the machine does not prove the suite ran)`);
+  return errors;
+}
+/**
  * task-470 piece 3, pure: may a lens output that does not bind at HEAD stand without round 2? `lensErrorsAt(c)` the lens errors when the range ends at commit c (null: unreadable), `commits` the candidate
  * commits newest first (HEAD left out; at most 30 are tried), `between(a)` the covered fix paths from a to HEAD (null on a git failure), `station` the STATION.pass text, `inRange(R, sha)` sha in R..HEAD.
  * Returns {skip, R, fix, testOnly, why}: R the newest commit the output binds at (null: none, so the refusal is today's), fix the covered paths changed after R.
@@ -904,7 +917,8 @@ export function closeErrors(i) {
       if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : r2.confirmedFixSkip ? `a fix that touches non-test code needs FIX-CHECK.md (an agent that is not the lane confirms each fixed path on its newest commit, saved by save-report) and the station pass file of the fix commit committed as STATION.pass in ${dirNote}, else the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}`}`);
     }
     // task-423 (adjustment 3): plan findings are ruled once, at the plan: with the plan evidence on the board no plan-stage output is required in the lane folder
-    if (!i.planOnBoard && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
+    // task-547 (Spec 137 7.1): a card marked Path: light at its launch commit has no plan stage, so no plan-stage output is asked of it (i.light)
+    if (!i.planOnBoard && !i.light && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
   }
 
   // finding lines: a loose reading must count the same as the strict one
@@ -1010,6 +1024,8 @@ function planGateInner(i) {
   let r;
   try { r = resolveTask({ table: i.table, root: i.root, body: i.taskText, type, letter: i.letter }); } catch (e) { return { errors: [`${id}: cannot read the rule-list table or one of its path maps: ${String(e.message).split('\n')[0]}`], lists: 0, findings: 0, line }; }
   if (r.error) return { errors: [`${id}: ${r.error.replace(/^refused: /, '')}`], lists: 0, findings: 0, line };
+  // task-547 (TOOLS.LIGHT; RR-1126, RR-1127; Spec 137 7.1): a card marked Path: light has no plan stage: no plan evidence is read; its Files line is judged by the one light path check
+  if (isLight(i.taskText)) return { errors: [...errors, ...lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed ?? (() => [])), light: i.table?.light })], lists: 0, findings: 0, line: `Plan: ${id} light path, no plan stage`, light: true };
   const files = i.folder ?? [];
   const textOf = (n) => files.find((f) => f.name === n)?.text;
   const dirNote = `${dir}/`;
@@ -1157,6 +1173,7 @@ export function planGateAt({ board, taskId, lane, table = null }) {
     // task-541 P4: the ids ledger under HOME (process.env.HOME only), read by one exact name per folder, never written; the migrations at the board head
     home: process.env.HOME, migrations: g('ls-tree', '--name-only', 'HEAD', 'migrations/').stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x)),
     ownerOf: (folder) => { const h = process.env.HOME; if (!h) return null; const d = path.join(h, 'Buildo-scratch/ids', folder); let n; try { if (!fs.statSync(d).isDirectory()) return null; n = fs.readdirSync(d); } catch { return null; } if (!n.includes('owner')) return { names: n }; try { return fs.readFileSync(path.join(d, 'owner'), 'utf8'); } catch { return ''; } },
+    listed: (e) => g('--literal-pathspecs', 'ls-files', '--', e).stdout.split('\n').filter(Boolean), // task-547: the tracked paths of a Files entry (the light path check)
     tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
     facts: {
       taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
@@ -1360,6 +1377,7 @@ function check(msgFile) {
     // task-423 (adjustment 3): the plan evidence on the board at the launch commit (the launch gate refused before the take unless it was there)
     const planBoard = L ? planOnBoard(git(['show', `${L}:docs/reports/reviews/${id}/GROUNDER-PLAN.md`]).stdout, id) : false;
     const type = String(boardFm?.type ?? baseFm?.type ?? mv.fm.type ?? '').toLowerCase();
+    const lightAtL = ['build', 'fix'].includes(type) && isLight(baseTask ?? ''); // task-547: the marker of the card at its launch commit L (a lane's own later edit of it is not read)
     if (baseFm && String(baseFm.milestone ?? '') !== String(mv.fm.milestone ?? '')) errors.push(`${id}: the milestone is ${mv.fm.milestone} here but ${baseFm.milestone} at its launch: a lane may not move its task to another milestone (the milestone decides which objectives lists apply)`);
     // H3: the prompt builder and the review tool decide what a recomputed prompt hash proves; they may not differ from the range base unless the task's launch Files line covers them
     if (base && baseTask) for (const p of ['scripts/lib/review-template.js', 'scripts/deepseek-review.js']) if (git(['diff', '--quiet', base, 'HEAD', '--', p]).status === 1 && !coveredBy(filesEntries(baseTask) ?? [], p)) errors.push(`${id}: ${p} differs from the range base but the task's launch Files line does not name it: the recomputed prompt hash would only prove consistency with the lane's own prompt builder`);
@@ -1406,7 +1424,7 @@ function check(msgFile) {
     }
     // F10: the table the task is judged by is the range base's; a task whose own Files line names the table is the one exception: it is judged by its branch table (so its own edit applies) with every field that decides what is reviewed (exempt, base_ref, finished_statuses, protected_paths, every_task, output_off) still the range base's
     const ownsTable = coveredBy(filesEntries(baseTask ?? mv.now), 'scripts/analysis/rule-lists.json');
-    const pin = { exempt: boardTable.exempt, base_ref: boardTable.base_ref, finished_statuses: boardTable.finished_statuses, protected_paths: boardTable.protected_paths };
+    const pin = { exempt: boardTable.exempt, base_ref: boardTable.base_ref, finished_statuses: boardTable.finished_statuses, protected_paths: boardTable.protected_paths, light: boardTable.light }; // task-547: light from the board, so a lane cannot widen its own list (not in the equality list above)
     const judge = !baseTable ? { ...table, ...pin } : ownsTable ? { ...table, ...pin, every_task: baseTable.every_task, output_off: baseTable.output_off } : { ...baseTable, ...pin };
     // fields read from the lane's own copy, each pinned (round 6): the Files line the rule lists resolve from is the UNION of the launch copy and the staged one (narrowing it cannot drop a list), and the assignees the grounder must differ from are the staged, HEAD and board ones together
     const unionFiles = [...new Set([...(filesEntries(baseTask ?? '') ?? []), ...(filesEntries(mv.now) ?? [])])];
@@ -1415,7 +1433,14 @@ function check(msgFile) {
     // task-375 A5: every committed context file of the task (docs/reports/reviews/<id>/context-rN.md), the INDEX first, then HEAD (the order readRepo uses), never the range base
     const ctxDir = `docs/reports/reviews/${id}/`;
     const contexts = [...new Set([...git(['ls-files', '--cached', '--', ctxDir]).stdout.split('\n'), ...git(['ls-tree', '-r', '--name-only', 'HEAD', '--', ctxDir]).stdout.split('\n')].filter((q) => new RegExp(`^${esc(ctxDir)}context-r\\d+\\.md$`).test(q)))].sort().map((q) => ({ name: q, text: readRepo(q) })).filter((x) => x.text !== null);
-    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, reviewForm: (() => { if (!L) return 'lens'; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })(), validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
+    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, light: lightAtL, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, reviewForm: (() => { if (!L) return 'lens'; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })(), validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
+    // task-547 (Spec 137 7.1): a card marked Path: light at L: the one light path check on the range base against the index (the board's light key, the words guard), and STATION.pass of the right form and place
+    if (lightAtL) {
+      const ns = base ? git(['diff', '--cached', '--name-status', '--no-renames', base]) : null;
+      const facts = gitFacts(L);
+      const station = laneFiles.find((f) => f.name === 'STATION.pass' && laneFiles.some((x) => x.dir === f.dir && x.name === 'TASK' && x.text.trim().toLowerCase() === id))?.text;
+      errors.push(...lightCloseErrors({ id, changes: ns && ns.status === 0 ? parseNameStatus(ns.stdout) : null, light: judge.light, read: { before: readBase, after: readRepo }, station, L, inRange: (_, x) => { try { return facts.inRange(x); } catch { return false; } }, between: rounds ? rounds.between : null }));
+    }
   }
   // H10: a branch whose tree lacks a board task file that is a lane build or fix task whose lane directory the branch carries has deleted or renumbered the real task: refused for any close
   const idxNums = new Set(git(['ls-files', '--cached', '--', 'backlog/tasks']).stdout.split('\n').map((p) => /backlog\/tasks\/task-0*(\d+)/i.exec(p)?.[1]).filter(Boolean));

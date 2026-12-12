@@ -548,3 +548,56 @@ describe('task-493 W1: the loop-records comment of the table', () => {
     for (const n of [287, 369]) expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs'), 'utf8').split('\n')[n - 1], String(n)).toMatch(/CI_NO_RUN/);
   });
 });
+
+// task-547 (TOOLS.LIGHT; RR-1115, RR-1129, RR-1130; Spec 137 7.1): the light key of the real table, path by path
+describe('task-547 light: the real table', () => {
+  type LE = (i: { changes: { status: string; path: string }[]; light: unknown }) => string[];
+  const mod = () => import('../../../scripts/analysis/rule-lists.mjs') as unknown as Promise<{ lightErrors: LE; validateTable: (t: unknown, root: string) => string[] }>;
+  const real = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { light: { not: string[] } };
+  const tracked = (p: string) => run('git', ['ls-files', '--error-unmatch', '--', p], { cwd: ROOT }).status === 0;
+  it('T1: sign-in, payments, legal, account, checkers, rulings, row labels and shared guards are refused; the page, drawing, animation, test and generated report files are admitted; validateTable is clean and refuses a dead not glob', async () => {
+    const { lightErrors, validateTable } = await mod();
+    const t = real();
+    const judge = (p: string) => lightErrors({ changes: [{ status: 'M', path: p }], light: t.light });
+    const refused = ['scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json', 'scripts/surfaces/surface-validate.mjs', 'mobile/src/constants/contracts.ts',
+      'src/app/(maxbld)/parcel-tool/subscribe/actions.ts', 'src/lib/surfaces/report/core.ts', 'scripts/surfaces/_schema/report-v2.rulings.json', 'scripts/surfaces/_schema/report-v2-seed/row-labels.json', 'scripts/surfaces/_schema/report-page.json',
+      'mobile/app/(auth)/sign-in.tsx', 'mobile/src/components/paywall/PaywallScreen.tsx', 'mobile/src/components/parcel/MaxbldAppGate.tsx', 'src/app/(maxbld)/parcel-tool/login/page.tsx', 'src/app/(maxbld)/parcel-tool/subscribe/page.tsx',
+      'src/app/(maxbld)/parcel-tool/(static)/terms/page.tsx', 'src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx', 'mobile/app/(onboarding)/terms.tsx', 'mobile/app/(app)/_layout.tsx', 'scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json',
+      'scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json', 'src/tests/surfaces/surface-goldens.ts', 'src/tests/surfaces/auth-class-parity.infra.test.ts', 'src/tests/fixtures/surfaces/web_terms/static.web.json',
+      'docs/reports/generated/127-surface-registry.md'];
+    for (const p of refused) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toHaveLength(1); }
+    const admitted = ['mobile/global.css', 'mobile/src/lib/buildFrame.ts', 'src/app/(maxbld)/parcel-tool/page.tsx', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/constants/reportPage.ts', 'mobile/src/constants/parcelSearch.ts',
+      'mobile/__tests__/trackedScreens.golden.test.ts', 'scripts/surfaces/_schema/report-presentation.json', 'scripts/surfaces/_schema/report-v2.decl.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json'];
+    for (const p of admitted) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([]); }
+    expect(validateTable(t, ROOT)).toEqual([]);
+    const dead = { ...t, light: { ...t.light, not: [...t.light.not, 'mobile/src/constants/zz-no-such-file.ts'] } };
+    expect(validateTable(dead, ROOT)).toEqual(['light.not glob mobile/src/constants/zz-no-such-file.ts matches no tracked path (task-547)']);
+  });
+});
+
+// task-547 output review round 1, review#1 and review#2 (MEDIUM, the reviewer's default fold): the account content files, the account binding and the phone sign-in, auth, paywall and
+// account tests and goldens are on light.not; the files the first light cards need stay admitted
+describe('task-547 light: review#1 and review#2, account, sign-in and paywall paths', () => {
+  type LE = (i: { changes: { status: string; path: string }[]; light: unknown }) => string[];
+  const mod = () => import('../../../scripts/analysis/rule-lists.mjs') as unknown as Promise<{ lightErrors: LE }>;
+  const light = () => (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { light: unknown }).light;
+  const tracked = (p: string) => run('git', ['ls-files', '--error-unmatch', '--', p], { cwd: ROOT }).status === 0;
+  it('T1b: each named account, sign-in, auth and paywall path is refused as on light.not; reportPage.ts, the animation, search, drawing, report and tracked files and their tests stay admitted', async () => {
+    const { lightErrors } = await mod();
+    const judge = (p: string) => lightErrors({ changes: [{ status: 'M', path: p }], light: light() });
+    const refused = ['scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json', 'mobile/src/components/surfaces/AccountBinding.tsx',
+      'mobile/__tests__/signIn.behaviour.test.tsx', 'mobile/__tests__/signUp.behaviour.test.tsx', 'mobile/__tests__/authGate.test.ts', 'mobile/__tests__/useAuth.test.ts', 'mobile/__tests__/appleAuth.test.ts', 'mobile/__tests__/paywallStore.test.ts',
+      'mobile/__tests__/accountPage.behaviour.test.tsx', 'mobile/__tests__/accountScreens.golden.test.ts', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json', 'mobile/__tests__/fixtures/account.situations.json',
+      // the second round 1 fix (the reviewer's ruling on a5fc04714): the account, deletion and checkout goldens, the account page and its generated copy, the subscription and terms tests, the web account and subscribe tests, the paywall pair with its copies and goldens, and the landing words (pending the operator)
+      'src/tests/fixtures/surfaces/web_account/degraded.web.json', 'src/tests/fixtures/surfaces/web_account_delete/error.web.json', 'src/tests/fixtures/surfaces/web_checkout_cancel/static.web.json', 'src/tests/fixtures/surfaces/web_checkout_success/hit.web.json',
+      'src/tests/fixtures/surfaces/mobile_parcel_account/degraded.mobile.json', 'mobile/src/generated/surfaces/mobile_parcel_account.json', 'mobile/__tests__/subscriptionGate.test.ts', 'mobile/app/(app)/parcel-tool/account.tsx', 'mobile/__tests__/terms.test.ts',
+      'src/tests/surfaces/web-account.logic.test.ts', 'src/tests/surfaces/web-subscribe.logic.test.ts', 'src/tests/surfaces/web-subscribe.ui.test.tsx', 'scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_wall.content.json', 'mobile/src/components/surfaces/WallBinding.tsx',
+      'mobile/src/generated/surfaces/mobile_parcel_wall.json', 'src/tests/fixtures/surfaces/mobile_parcel_wall/error.mobile.json', 'mobile/__tests__/wallScreens.golden.test.ts', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'mobile/__tests__/fixtures/wall.situations.json',
+      'scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json'];
+    for (const p of refused) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([expect.stringMatching(/is on light\.not/)]); }
+    const admitted = ['mobile/src/constants/reportPage.ts', 'mobile/src/constants/buildAnimation.ts', 'mobile/src/constants/parcelSearch.ts', 'mobile/src/lib/buildFrame.ts', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx',
+      'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/__tests__/trackedScreens.golden.test.ts', 'mobile/__tests__/daylightSearchPages.golden.test.ts', 'mobile/__tests__/buildAnimation.behaviour.test.tsx', 'mobile/__tests__/buildFrame.logic.test.ts',
+      'src/tests/surfaces/report-colours.logic.test.ts'];
+    for (const p of admitted) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([]); }
+  });
+});

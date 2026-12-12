@@ -1,0 +1,741 @@
+diff --git a/docs/specs/00-architecture/137_mcqueue.md b/docs/specs/00-architecture/137_mcqueue.md
+index fbc0b2ec790b4ad3a28cec02947792a28f58f3f4..dd1ab2d2463aee7a9ef582549c3d089d32b9a8e6 100644
+--- a/docs/specs/00-architecture/137_mcqueue.md
++++ b/docs/specs/00-architecture/137_mcqueue.md
+@@ -208,6 +208,8 @@ Operator, 2026-12-02, verbatim (RR-0699, `~/Buildo-scratch/queues-20261113/MORNI
+ ### 7.1 Launch and brief
+ A card is created with its type; a card that names code files (src, scripts, mobile, migrations) is type build or fix, and the planner brief, plan-prep review and the launch all refuse it otherwise, the planner brief first. Its planner gets `node scripts/analysis/backlog-brief.mjs --task task-N --lane <name> --planner`, which carries the known traps (§7.6). The plan review is made with `node scripts/analysis/rule-lists.mjs plan-prep review|post|commit`; a changed plan whose earlier round is committed and closed is reviewed again with `--new-round`; a plan over the size bound is reviewed with `--max-chars N --ruling RR-NNNN` (ceiling 200000, RR-0716), recorded in FINDINGS-PLAN.md (RR-0710). `node scripts/analysis/backlog-lane.mjs --task task-N --lane <name>` takes the task, makes the worktree, links node_modules from the board checkout, writes the ticket and review context (`scripts/analysis/backlog-brief.mjs`) and prints the brief, the lane's only instruction. Before any write it refuses a task not LATER or WAITS, a code card that is not build or fix, a board dirty outside backlog/ (another card's untracked review files excepted), an existing worktree or branch, a Files line no row of `scripts/analysis/rule-lists.json` matches, and a build or fix task whose checked plan is not on the board (planGateErrors in `scripts/hooks/check-lane-close.mjs`). The Files line is written once, in the Description, and names every path the work changes, generated outputs included (`scripts/hooks/check-task-files.mjs`); queue rows are written by the orchestrator on the board (RR-0690 decision 4). A review range stays within about 80,000 characters of diff per part, two parts at most, no phases; a larger piece is its own card (RR-0688 item 3, RR-0690 decision 5, RR-0691); a size ruling is made once per card (RR-0688 item 1, RR-0702). A gap becomes a line on an existing card; a new card replaces part of a running card or is asked for (RR-0694); OPT(date) follows a passed plan review (RR-0695). Dated note 2026-12-10 (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1059 "yes I am open to a new tooling card", on the grounded tooling plan of RR-1054): before the take the launch also refuses a launch whose brief.mjs refuses the launch's own spec; a refusal that depends on the real ticket still comes after the take. Dated note 2026-12-11 (M-246, prior text kept; task-541, lane mctools541; operator, verbatim, RR-1085 "CArd 2 plan stage tools - let's run it second in the tooling lane"): plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder, and refuses a plan whose listed reader is neither on the Files line nor named `<path>: not changed, <reason of 30 or more characters>`; every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims, and the launch gate (the launch, its dry run and plan-prep refresh) refuses a claimed id with no ledger folder or whose owner file names neither the lane nor, as its first task id, this card, and a migration number already in migrations/.
+ 
++Dated note 2026-12-12 (M-246, prior text kept; task-547, lane mctools547; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130): Light path. A build card whose Description holds the line Path: light has no plan stage: its launch needs no plan evidence (no GROUNDER-PLAN.md, seat reports or FOLD-CHECK.md; the seat rule of the Spec 08 note of 2026-11-21 does not apply to it) when every Files entry is an exact, tracked file on light.allow of scripts/analysis/rule-lists.json and off light.not, the lane records (light.records) excepted. The same function (rule-lists.mjs lightErrors) refuses a changed path off the list or not a modification at each commit that stages a path under src, scripts, mobile or migrations (check-task-files.mjs; a lane's own edit of the marker or the table is judged again at close) and at close (check-lane-close.mjs: the marker of the launch commit, the board light key). A words-only edit of an existing report text, in page-text.json or a content.json, is light when wordsOnly passes (same keys, non-empty strings, same {tokens}, no legal, sponsored, not_evaluated or pending key changed, generated copies equal to their source). After such an edit regenerate in this order: seed-report-v2.mjs --write; report-capture.ts; report-page-capture.ts; the phone report golden test with REPORT_PROPS_WRITE=1 (the only writer of props); and, when a content.json changed, tracked-golden-capture.ts and emit-mobile-surfaces.mjs. No commit hook checks the generated copies; the station suite does. The close needs the single-form GROUNDER.md and a STATION.pass of the right form and place (a range commit, no covered path changed after it); the machine does not prove the suite ran. Every hook, the station suite and the McFrontend gate run as for any card. Change light.allow only when no light lane runs. backlog-next prints NO reviewed plan for a marked card: read it as light. The orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt, one row per card id, after each of those folds, not at this card's close; a defect the operator reports on a light card pauses the path until he rules.
++
+ ### 7.2 What a close contains
+ What Rule 3 as amended and the notes under it in §4 require; `scripts/hooks/check-lane-close.mjs` is the check and its refusal names what is missing. `--review-diff task-N` prints the range the review covers; `--outcomes <lane report dir>` checks the grounder file before the closing session (the lane practices, §4 note 2026-12-02); `--outcomes <plan folder> --task task-N --lane <name>` checks a plan grounder file and its triage outcome form when the triage is written. The station suite passes on the last work commit before the review inputs are made (lane practice 4, §4 note 2026-12-02 dated 2026-12-04). A seat or grounder report is saved with `node scripts/analysis/rule-lists.mjs save-report --task task-N --name <file>`, which checks it with the close check's own functions and writes it once; a later file of the same kind is saved under the next number (GROUNDER-2.md, GROUNDER-PLAN-2.md, FOLD-CHECK-2.md), only when the first exists, and the checks read the highest number (§7.7). The grounder and seat prompt is `node scripts/analysis/backlog-brief.mjs --grounder plan|out --task task-N --lane <name>`, printed from the check's exports; it refuses a lens output whose strict and loose finding counts differ. The review and grounding rules are Spec 08 §5.3, §7 and §11. A change to the check, its table, the review tool or the hooks lands in a commit before the close (`protected_paths` in the table). The close also refuses a lane whose merge with the board head conflicts outside the generated set, or whose card was edited on the board since the branch point (dated 2026-12-08, task-527; RR-0936 item 3). Dated note 2026-12-10 (M-246, prior text kept; task-538, lane mctools538; operator, verbatim, RR-1060 "The new rule that a database rehearsal comes before the output review"): --review-diff refuses a range whose covered paths add or change a migration that no test-stack REHEARSAL.pass under ~/Buildo-scratch/dbjobs names with its sha256. Dated note 2026-12-11 (M-246, prior text kept; task-540, lane mctools540; operator, verbatim, RR-1084 "1-4 yes", RR-1086 "Let's just turn off the reviw output and do the grounder approach but it should be easy to flip it back on."): save-report also saves FIX-CHECK.md (the fix confirmation, Spec 08 §7 note of task-540) and takes `--dry-run`, which runs every check and writes nothing; `backlog-brief.mjs --reviewer` prints the single reviewer's prompt; under the single form (a build or fix task launched when `REVIEW_FORM` is single) the close demands no lens output, and the single GROUNDER.md, in-out-single.txt and FIX-CHECK.md instead.
+ 
+diff --git a/scripts/analysis/backlog-brief.mjs b/scripts/analysis/backlog-brief.mjs
+index e21001433e07a3b7e6f59fae705826ddee22b95f..eaa5e97a251dc15b000429afd4702e41a9f32c92 100644
+--- a/scripts/analysis/backlog-brief.mjs
++++ b/scripts/analysis/backlog-brief.mjs
+@@ -17,7 +17,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { spawnSync } from 'node:child_process';
+ import { args, asList, descriptionOf, die, parseFM, planLabels, readItems, REPO, sha256, today } from './backlog-lib.mjs';
+-import { codeTypeError, findingsReport, gitFreeEnv, isLensOutput, knownTraps, nextRecord } from './rule-lists.mjs';
++import { codeTypeError, filesText, findingsReport, gitFreeEnv, isLensOutput, isLight, knownTraps, nextRecord } from './rule-lists.mjs';
+ 
+ // task-375 A3: the committed context file is passed to the review tool with one --section per CONTEXT_SECTIONS entry
+ const sectionFlags = createRequire(import.meta.url)('../lib/review-template.js').CONTEXT_SECTIONS.map((x) => `--section "${x}"`).join(' ');
+@@ -216,8 +216,10 @@ const out = [
+   '',
+   `Take order:`,
+   `  1. backlog task edit ${taskId} -s RUNNING -a ${laneArg}`,
++  // task-547 (Spec 137 7.1): a card marked Path: light gets one line in place of the two plan lines; an unmarked card keeps both byte for byte
++  ...(isLight(t.body) ? ['  2. This card is marked Path: light (Spec 137 7.1): it has no plan stage and no plan review, whatever a standing rule says. Build from the Description and its Files line, run no --plan, go to red tests, then the single output review. After a report words edit regenerate in the order Spec 137 7.1 gives.'] : [
+   `  2. If the task's Implementation Plan field already holds a plan (reviewed, ruled and checked before launch), build that plan and do NOT run --plan; only a task with no plan runs: backlog task edit ${taskId} --plan "<numbered steps, one per acceptance criterion>"`,
+-  `  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.`,
++  `  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.`]),
+   `Review (output only): the output lens set and its commands are in the lens line of this brief; no plan lens is run (plan findings were ruled once, at the plan).`,
+   `  Run by the tool-bearing Claude lane with provider claude: scripts/deepseek-review.js is not in exec-policy.json bash_allow, which governs only the DeepSeek execution engine (Spec 08 section 7 rule 10 (b), 08_agents.md:341). Context file ${ctxRel} sha256=${ctxSha}.`,
+   `Context pack sections: ${ctxRel} also carries Milestone, Document sections, Decisions naming this task, Prior reviews and lane reports, Dependencies (RR-0235): read it, not only the references above.`,
+@@ -234,6 +236,8 @@ process.stdout.write(out);
+  * Exit 3 under the lens form, for another task type, or when the launch commit cannot be found.
+  */
+ async function reviewerBrief() {
++  // task-547: the paragraph of the reviewer of a card marked Path: light (the risk words are acceptance #5 verbatim)
++  const LIGHT_REVIEW = 'Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card\'s one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match. Look for: honest-state text or a label on a removed element; a removal that strands an action; Reduce Motion and still-frame states; a drawn value against the page\'s own value; a weakened or skipped test; a pin raised without an added element; a wrong position against the mock; a changed unit word or honest-state word; a removed node whose content key stays used or whose table part is still sent; a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118).';
+   process.chdir(root); // the close check's git reads run in the working directory, as save-report does (rule-lists.mjs saveReport)
+   const clc = await import('../hooks/check-lane-close.mjs');
+   const refuse = (m) => { process.stderr.write(`backlog-brief: --reviewer: ${m}\n`); return 3; };
+@@ -263,6 +267,8 @@ async function reviewerBrief() {
+     `The diff (the whole task range, what the close demands): node scripts/hooks/check-lane-close.mjs --review-diff ${taskId}; the lane saved it as ${rel}/in-out-single.txt before you started. Reviewed: ${hd.status === 0 ? hd.stdout.trim() : 'unknown'}`,
+     `The context: ${ctx}. The acceptance criteria:`,
+     ...acs,
++    // task-547 (RR-1126, RR-1127, RR-1118; Spec 137 7.1): a card marked Path: light had no plan review, so the reviewer judges the change against the card itself and names this path's risks
++    ...(isLight(t.body) ? [`Files: ${filesText(t.body)}`, LIGHT_REVIEW] : []),
+     'Blindness: do not read docs/reports/lanes, docs/reports/reviews, the scratch folder, card notes or commits after Reviewed; the one exception is the lane\'s red-n.out files, evidence for the red-green label (never a review output).',
+     'Report only what you verified against the code: each finding with the line that shows it; drop what you could not verify, each with its reason.',
+     `Headers (first lines, in order): ${clc.SINGLE_HEADERS.join(' | ')}`,
+diff --git a/scripts/analysis/rule-lists.json b/scripts/analysis/rule-lists.json
+index 13e9dc9f1a437373c7e7c4108d952392a288f7ce..43e141495d4e97ef3b25839f756d03787a855621 100644
+--- a/scripts/analysis/rule-lists.json
++++ b/scripts/analysis/rule-lists.json
+@@ -262,6 +262,12 @@
+     }
+   ],
+   "exempt": ["docs/reports/lanes/**", "docs/reports/reviews/**", "src/tests/fixtures/surfaces/*/*.mobile.json", "src/tests/fixtures/surfaces/*/*.web.json", "src/tests/fixtures/surfaces/*/*.admin.json", "src/tests/fixtures/surfaces/*/*.pdf.json", "src/tests/fixtures/report-page/*.mobile.json", "src/tests/fixtures/report-page/*.web.json", "src/tests/fixtures/report-page/*.admin.json", "src/tests/fixtures/report-page/*.pdf.json", "src/tests/fixtures/report-page/props/*.mobile.json", "mobile/__tests__/fixtures/surfaces/*.goldens.json", "docs/reports/generated/127-surface-registry.md", "docs/reports/generated/127-surface-review-queue.md", "mobile/package-lock.json", "docs/reports/loop-records/**", "docs/reports/generated/rule-lists-by-kind.md", "mobile/assets/icon.png", "mobile/assets/adaptive-icon.png", "mobile/assets/splash-lockup.png"],
++  "light": {
++    "$comment": "task-547 (RR-1115, RR-1120, RR-1126, RR-1128, RR-1130; Spec 137 7.1): the one light path. A card whose Description holds the line Path: light is refused at launch, at each code commit and at close unless every changed path is on allow, off not and a modification (records excepted, any status). A words-only edit of an existing report text in page-text.json, regenerated by seed-report-v2.mjs --write and the page capture, is light when wordsOnly passes (RR-1130); row-labels.json and report-presentation.json outside `page` stay off (RR-1129, RR-1115).",
++    "allow": ["mobile/app/(app)/parcel-tool/**", "mobile/src/components/surfaces/**", "mobile/src/components/parcel/ParcelShelf.tsx", "mobile/src/constants/*.ts", "mobile/src/lib/buildScene.ts", "mobile/src/lib/buildFrame.ts", "src/components/report/*.tsx", "src/components/surfaces/web/**", "src/app/(maxbld)/parcel-tool/page.tsx", "src/app/(maxbld)/parcel-tool/SearchPageClient.tsx", "src/app/(maxbld)/parcel-tool/[parcelId]/**", "scripts/surfaces/**/*.content.json", "scripts/surfaces/_schema/report-v2-seed/page-text.json", "scripts/surfaces/_schema/report-presentation.json", "scripts/surfaces/_schema/report-v2.decl.json", "scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json", "scripts/surfaces/_schema/mobile-theme.json", "scripts/surfaces/_schema/web-theme.json", "mobile/src/generated/surfaces/*.json", "mobile/global.css", "mobile/theme.rnr.generated.js", "src/lib/surfaces/web/theme.generated.json", "src/tests/fixtures/surfaces/**", "src/tests/fixtures/report-page/**", "mobile/__tests__/**", "src/tests/surfaces/**"],
++    "not": ["mobile/src/constants/contracts.ts", "mobile/src/constants/authPage.ts", "mobile/app/(app)/parcel-tool/delete-account.tsx", "scripts/surfaces/**/web_login.content.json", "scripts/surfaces/**/web_p*.content.json", "scripts/surfaces/**/web_t*.content.json", "scripts/surfaces/**/web_checkout_*.content.json", "scripts/surfaces/**/web_account_delete.content.json", "src/tests/surfaces/*.infra.test.ts", "mobile/__tests__/*.lint.test.ts", "mobile/__tests__/*.coverage.test.ts", "src/tests/surfaces/surface-goldens.ts", "src/tests/surfaces/*-fixture.ts", "src/tests/fixtures/surfaces/web_p*/**", "src/tests/fixtures/surfaces/web_t*/**"],
++    "records": ["docs/reports/lanes/**", "docs/reports/reviews/**", "docs/reports/panels/MF-*.json", "docs/reports/red-evidence/**", "backlog/**", ".cursor/MCFRONTEND-QUEUE.md", "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-*-*.json"]
++  },
+   "no_files_default": { "types": ["record"], "row": "queue-records" },
+   "increment_docs": {
+     "F": "inc-F", "S": "inc-S", "1-2": "inc-1-2", "1": "inc-1", "3": "inc-3", "4": "inc-4", "5": "inc-5", "6": "inc-6",
+diff --git a/scripts/analysis/rule-lists.mjs b/scripts/analysis/rule-lists.mjs
+index 9a4a62999b34cf87c707542d07955723a6423a14..55125bee11bb2c97460f78197176725576ec30af 100644
+--- a/scripts/analysis/rule-lists.mjs
++++ b/scripts/analysis/rule-lists.mjs
+@@ -379,6 +379,7 @@ export function validateTable(table, root) {
+     else if (!tracked.some((t) => matchesAny(globs, t))) bad.push(`row ${row.id}: globs_from ${row.globs_from.key} matches no tracked path`);
+   }
+   for (const g of table.exempt ?? []) if (!any(g)) bad.push(`exempt glob ${g} matches no tracked path`);
++  if (table.light !== undefined) for (const k of ['allow', 'not', 'records']) for (const g of Array.isArray(table.light?.[k]) ? table.light[k] : []) if (!any(g)) bad.push(`light.${k} glob ${g} matches no tracked path (task-547)`); // task-547: skipped when the table has no light key
+   const d = table.no_files_default;
+   if (d && !(table.rows ?? []).some((r) => r.id === d.row)) bad.push(`no_files_default: row ${d.row} is not defined`);
+   for (const [k, id] of Object.entries(table.increment_docs ?? {})) if (!table.lists?.[id]) bad.push(`increment_docs ${k}: list ${id} is not defined`);
+@@ -409,6 +410,129 @@ export function filesEntries(body) {
+ }
+ /** The raw text of the first `Files:` line (what the launch brief and the lens set read), '' when there is none. */
+ export const filesText = (body) => /(?:^|\s)Files:[ \t]*(.*)$/m.exec(String(body))?.[1] ?? '';
++
++// ---- task-547 (TOOLS.LIGHT; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130; Spec 137 7.1): the one light path. One function, lightErrors, judges the changed paths of a card
++// marked "Path: light" at launch (backlog-lane.mjs through the plan gate, dry run included), at each commit that stages code (check-task-files.mjs) and at close (check-lane-close.mjs).
++/** True when the Description section of a card (the first DESCRIPTION BEGIN to END block) holds the line "Path: light"; a card without the section is unmarked. */
++export function isLight(text) {
++  const m = /<!-- SECTION:DESCRIPTION:BEGIN -->([\s\S]*?)<!-- SECTION:DESCRIPTION:END -->/.exec(String(text ?? ''));
++  return Boolean(m) && /^Path:[ \t]*light[ \t]*$/m.test(m[1]);
++}
++/** The `git diff --name-status --no-renames` text as [{status, path}] (status: the first letter of the git status column). */
++export const parseNameStatus = (stdout) => String(stdout ?? '').split('\n').filter((l) => l.includes('\t')).map((l) => { const [s, ...p] = l.split('\t'); return { status: s.trim().charAt(0), path: p.join('\t') }; }).filter((c) => c.path);
++/** The launch view of a Files line: [{status, path}] per entry; `listed(entry)` gives the tracked paths of the entry (git ls-files). A `*` or `?` is 'glob'; a trailing slash or a listing other than exactly [entry] is 'dir'; an empty listing is 'A' (not tracked); otherwise 'M'. */
++export function filesChanges(entries, listed) {
++  return (entries ?? []).map((e0) => {
++    const e = String(e0).replace(/^\.\//, '');
++    if (/[*?]/.test(e)) return { status: 'glob', path: e };
++    if (e.endsWith('/')) return { status: 'dir', path: e };
++    const l = (listed(e) ?? []).filter(Boolean);
++    return { status: l.length === 0 ? 'A' : l.length === 1 && l[0] === e ? 'M' : 'dir', path: e };
++  });
++}
++/** The four report paths of the words guard (RR-1130): page-text.json (the authored input), report-presentation.json and report-v2.decl.json (seed-report-v2.mjs --write), the landing sample (report-page-capture.ts). */
++export const LIGHT_WORDS = { T: 'scripts/surfaces/_schema/report-v2-seed/page-text.json', P: 'scripts/surfaces/_schema/report-presentation.json', D: 'scripts/surfaces/_schema/report-v2.decl.json', S: 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json' };
++const LIGHT_FULL = 'the card goes to the full path (Spec 137 7.1)';
++const WORDS_KEY = /legal|sponsored|not_evaluated|pending/;
++/**
++ * The refusals of a light card's changed paths ([] when it qualifies). `changes`: [{status, path}] (status M, A, D, glob or dir); `light`: the table's light key; `read` ({before(p), after(p)},
++ * text or null): when given and a report words path or a *.content.json changed, wordsOnly runs too (the commit and the close pass it; the launch does not). Fails closed on a missing key.
++ */
++export function lightErrors({ changes, light, read = null }) {
++  if (!light || typeof light !== 'object' || !Array.isArray(light.allow) || !Array.isArray(light.records)) return ['light: the rule-list table has no light.allow or light.records list (scripts/analysis/rule-lists.json): a light card is refused (fail closed)'];
++  const not = Array.isArray(light.not) ? light.not : [];
++  const errors = [];
++  for (const { status, path: p } of changes ?? []) {
++    if (matchesAny(light.records, p)) continue;
++    if (status === 'glob' || status === 'dir') errors.push(`light: the Files entry ${p} is a ${status === 'glob' ? 'glob' : 'directory'}: every entry of a light card is an exact file; ${LIGHT_FULL}`);
++    else if (!matchesAny(light.allow, p)) errors.push(`light: ${p} is off light.allow (scripts/analysis/rule-lists.json); ${LIGHT_FULL}`);
++    else if (matchesAny(not, p)) errors.push(`light: ${p} is on light.not (sign-in, payments, legal text, account deletion or a shared guard); ${LIGHT_FULL}`);
++    else if (status !== 'M') errors.push(`light: ${p} has status ${status === 'A' ? 'A (a new file)' : status}: a light card only modifies existing files; ${LIGHT_FULL}`);
++  }
++  const paths = (changes ?? []).map((c) => c.path);
++  if (read && paths.some((p) => Object.values(LIGHT_WORDS).includes(p) || /\.content\.json$/.test(p))) errors.push(...wordsOnly(read, paths));
++  return errors;
++}
++/**
++ * The words guard of a light card (RR-1130 as the grounder ruled): a words-only edit of an existing report text. `read.before(p)` and `read.after(p)` give the text or null (absent); `paths`
++ * the changed paths (each *.content.json among them is judged). page-text.json: only `texts` may change ($comment ignored), the same key set, each changed value a non-empty string, no
++ * changed key matching legal, sponsored, not_evaluated or pending, the same {token}s; a content.json: no such key added, removed or changed; report-presentation.json equals before outside
++ * `page` and its `page` equals the page-text.json texts; report-v2.decl.json equals before outside provenance.inputs_sha256_16, which moves only with page-text.json; the landing sample
++ * changes only with page-text.json. Digits are not compared (the station digit audit holds them). Unparseable JSON is refused.
++ */
++export function wordsOnly(read, paths = []) {
++  const errors = [];
++  const say = (m) => errors.push(`words: ${m}; ${LIGHT_FULL}`);
++  const get = (p) => { try { return { b: read.before(p) ?? null, a: read.after(p) ?? null }; } catch (e) { say(`${p} cannot be read (${String(e?.message ?? e).split('\n')[0]}) (fail closed)`); return null; } };
++  const parse = (p, text, side) => { if (text === null) return null; try { return JSON.parse(text); } catch { say(`${p} (${side}) is not valid JSON`); return undefined; } };
++  const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
++  const without = (o, k) => { const c = { ...o }; delete c[k]; return c; };
++  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
++  const tokens = (s) => (String(s).match(/\{[^}]+\}/g) ?? []).sort().join(' ');
++  const { T, P, D, S } = LIGHT_WORDS;
++  const t = get(T); if (!t) return errors;
++  const tChanged = t.b !== t.a;
++  let tAfter = null; // the texts of page-text.json after, when readable
++  {
++    const b = parse(T, t.b, 'before'); const a = parse(T, t.a, 'after');
++    if (b !== undefined && a !== undefined) {
++      if (tChanged && (b === null || a === null)) say(`${T} is ${b === null ? 'added' : 'removed'}: only the words of an existing report text may change`);
++      else if (a !== null && (!obj(a) || !obj(a.texts))) say(`${T} has no texts object`);
++      else if (a !== null) {
++        tAfter = a.texts;
++        if (tChanged) {
++          if (!obj(b) || !obj(b.texts)) say(`${T} (before) has no texts object`);
++          else {
++            if (!same(without(without(b, '$comment'), 'texts'), without(without(a, '$comment'), 'texts'))) say(`${T}: a member other than texts and $comment changed`);
++            const kb = Object.keys(b.texts); const ka = Object.keys(a.texts);
++            const added = ka.filter((k) => !Object.hasOwn(b.texts, k)); const removed = kb.filter((k) => !Object.hasOwn(a.texts, k));
++            if (added.length || removed.length) say(`${T}: the key set of texts changed (${[...added.map((k) => `added ${k}`), ...removed.map((k) => `removed ${k}`)].slice(0, 6).join(', ')}): a new, split or removed report text is full path (RR-1115)`);
++            for (const k of ka.filter((x) => Object.hasOwn(b.texts, x) && b.texts[x] !== a.texts[x])) {
++              const v = a.texts[k];
++              if (typeof v !== 'string' || !/\S/.test(v)) say(`${T}: texts.${k} is not a non-empty string`);
++              else if (WORDS_KEY.test(k)) say(`${T}: texts.${k} changed: a legal, sponsored, not_evaluated or pending text is full path`);
++              else if (tokens(b.texts[k]) !== tokens(v)) say(`${T}: texts.${k} changed its {tokens} (${tokens(b.texts[k]) || 'none'} to ${tokens(v) || 'none'})`);
++            }
++          }
++        }
++      }
++    }
++  }
++  for (const p of [...new Set(paths)].filter((x) => /\.content\.json$/.test(x))) {
++    const c = get(p); if (!c || c.b === c.a) continue;
++    const b = parse(p, c.b, 'before'); const a = parse(p, c.a, 'after');
++    if (b === undefined || a === undefined) continue;
++    const bo = obj(b) ? b : {}; const ao = obj(a) ? a : {};
++    const hit = [...new Set([...Object.keys(bo), ...Object.keys(ao)])].filter((k) => !k.startsWith('$') && WORDS_KEY.test(k) && !same(bo[k], ao[k]));
++    if (hit.length) say(`${p}: the key(s) ${hit.slice(0, 4).join(', ')} added, removed or changed: a legal, sponsored, not_evaluated or pending text is full path`);
++  }
++  const pr = get(P);
++  if (pr && (pr.b !== pr.a || tChanged)) {
++    const b = parse(P, pr.b, 'before'); const a = parse(P, pr.a, 'after');
++    if (b !== undefined && a !== undefined) {
++      if (!obj(b) || !obj(a)) say(`${P} is missing or not an object`);
++      else {
++        if (!same(without(b, 'page'), without(a, 'page'))) say(`${P} changed outside page: only page, the generated copy of page-text.json texts, may change (RR-1129, RR-1115)`);
++        if (tAfter !== null && !same(a.page, tAfter)) say(`${P}: page is not equal to the texts of ${T} (regenerate with seed-report-v2.mjs --write; a presentation edit without page-text.json is refused)`);
++      }
++    }
++  }
++  const de = get(D);
++  if (de && de.b !== de.a) {
++    const b = parse(D, de.b, 'before'); const a = parse(D, de.a, 'after');
++    if (b !== undefined && a !== undefined) {
++      const strip = (o) => (obj(o) && obj(o.provenance) ? { ...o, provenance: without(o.provenance, 'inputs_sha256_16') } : o);
++      if (!obj(b) || !obj(a)) say(`${D} is missing or not an object`);
++      else {
++        if (!same(strip(b), strip(a))) say(`${D} changed beyond provenance.inputs_sha256_16`);
++        if (!tChanged && b.provenance?.inputs_sha256_16 !== a.provenance?.inputs_sha256_16) say(`${D}: provenance.inputs_sha256_16 moved without ${T}`);
++      }
++    }
++  }
++  const sa = get(S);
++  if (sa && sa.b !== sa.a && !tChanged) say(`${S} changed without ${T}`);
++  return errors;
++}
+ /**
+  * The lens set a task type calls for (Spec 08 section 7 rule 4, 08_agents.md:334; task-358): the compliance lens is separate (once per rule list).
+  * Plan and output lenses other than compliance, by task type and by the Files line. Shared by the launch brief and the close check.
+diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
+index d2ba9c47de097c70fb54df0bf56329c733eb86d3..63e82facc3f8c7949496bc09e7342f04b38482c4 100644
+--- a/scripts/hooks/check-lane-close.mjs
++++ b/scripts/hooks/check-lane-close.mjs
+@@ -52,7 +52,7 @@ import path from 'node:path';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ import { asList, parseFM, readItems } from '../analysis/backlog-lib.mjs';
+-import { idsClaimed, TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
++import { isLight, filesChanges, lightErrors, parseNameStatus, idsClaimed, TEST_ROOT, coveredBy, DIFF_ARGS, diffPaths, gitFreeEnv, JOINED_ID, joinLists, lensPromptHash, renderLensInput, verifyResolved, filesEntries, filesText, findingsIn, isLensOutput, latestRecord, lensSet, listBlocks, latestRefresh, parseRefresh, proveMove, quoteSha, groundCommitOf, looseFindingCount, milestoneLetter, outputLists, parseLensInput, readTable, resolveTask, ruledLine, seatOf } from '../analysis/rule-lists.mjs';
+ import { matchesAny } from '../analysis/mcbylaws/paths.mjs'; import { foldProof } from '../analysis/backlog-fold.mjs'; // task-527 section 3: a second statement on this line, so no line below moves
+ 
+ const { CONTEXT_SECTIONS, PLAN_SECTIONS, extractSections } = createRequire(import.meta.url)('../lib/review-template.js');
+@@ -665,6 +665,19 @@ function stationProblem(text, R, inRange, between) {
+   if (after.length) return `${after.length} covered path(s) changed after the STATION.pass sha ${sm[1].slice(0, 9)} (${after.slice(0, 4).join(', ')}): the station did not pass on the code at HEAD`;
+   return null;
+ }
++/**
++ * task-547 (TOOLS.LIGHT; RR-1119, RR-1128; Spec 137 7.1), pure: the close refusals of a card marked Path: light at its launch commit L ([] when it qualifies). `changes` the name-status of the
++ * range base against the index, `light` the board table light key (the pin), `read` {before, after} for the words guard, `station` the STATION.pass text of the lane folder, `inRange(_, sha)` sha in
++ * L..HEAD, `between(sha)` the covered paths changed after sha (null on a git failure). A missing L, changes or range reader refuses (fail closed). The machine checks the form and place of
++ * STATION.pass only, not that the suite ran.
++ */
++export function lightCloseErrors({ id, changes, light, read, station, L, inRange, between }) {
++  if (!L || !Array.isArray(changes) || typeof inRange !== 'function' || typeof between !== 'function') return [`${id}: light path: the launch commit, the range base or the changed paths cannot be read, so the light close cannot be judged (fail closed)`];
++  const errors = lightErrors({ changes, light, read }).map((e) => `${id}: light path: ${e}`);
++  const sp = stationProblem(station, L, inRange, between);
++  if (sp) errors.push(`${id}: light path: ${sp} (a light card closes only with a STATION.pass whose sha is in the lane range with no covered path changed after it, Spec 137 7.1; the machine does not prove the suite ran)`);
++  return errors;
++}
+ /**
+  * task-470 piece 3, pure: may a lens output that does not bind at HEAD stand without round 2? `lensErrorsAt(c)` the lens errors when the range ends at commit c (null: unreadable), `commits` the candidate
+  * commits newest first (HEAD left out; at most 30 are tried), `between(a)` the covered fix paths from a to HEAD (null on a git failure), `station` the STATION.pass text, `inRange(R, sha)` sha in R..HEAD.
+@@ -904,7 +917,8 @@ export function closeErrors(i) {
+       if (rs.R) errors.push(`${id}: out-${lens}: the round-1 output binds at ${rs.R.slice(0, 9)} (the commit it reviewed); ${rs.fix.length} covered path(s) changed after it (${rs.fix.slice(0, 6).join(', ')}${rs.fix.length > 6 ? ', ...' : ''}): ${rs.testOnly ? `every one is a test, so round 2 is skipped once the station pass file of the fix commit (~/Buildo-scratch/push-station/pass/<sha>.pass) is committed as STATION.pass in ${dirNote} after the fix commit (${rs.why})` : r2.confirmedFixSkip ? `a fix that touches non-test code needs FIX-CHECK.md (an agent that is not the lane confirms each fixed path on its newest commit, saved by save-report) and the station pass file of the fix commit committed as STATION.pass in ${dirNote}, else the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}` : `a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-509)${rs.why ? ` (${rs.why})` : ''}`}`);
+     }
+     // task-423 (adjustment 3): plan findings are ruled once, at the plan: with the plan evidence on the board no plan-stage output is required in the lane folder
+-    if (!i.planOnBoard && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
++    // task-547 (Spec 137 7.1): a card marked Path: light at its launch commit has no plan stage, so no plan-stage output is asked of it (i.light)
++    if (!i.planOnBoard && !i.light && !files.some((f) => /^plan-.+\.txt$/.test(f.name))) errors.push(`${id}: no plan-stage lens output (plan-<lens>.txt) in ${dirNote}: the plan is reviewed before the build (Spec 08 section 7); ${layout}`);
+   }
+ 
+   // finding lines: a loose reading must count the same as the strict one
+@@ -1010,6 +1024,8 @@ function planGateInner(i) {
+   let r;
+   try { r = resolveTask({ table: i.table, root: i.root, body: i.taskText, type, letter: i.letter }); } catch (e) { return { errors: [`${id}: cannot read the rule-list table or one of its path maps: ${String(e.message).split('\n')[0]}`], lists: 0, findings: 0, line }; }
+   if (r.error) return { errors: [`${id}: ${r.error.replace(/^refused: /, '')}`], lists: 0, findings: 0, line };
++  // task-547 (TOOLS.LIGHT; RR-1126, RR-1127; Spec 137 7.1): a card marked Path: light has no plan stage: no plan evidence is read; its Files line is judged by the one light path check
++  if (isLight(i.taskText)) return { errors: [...errors, ...lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed ?? (() => [])), light: i.table?.light })], lists: 0, findings: 0, line: `Plan: ${id} light path, no plan stage`, light: true };
+   const files = i.folder ?? [];
+   const textOf = (n) => files.find((f) => f.name === n)?.text;
+   const dirNote = `${dir}/`;
+@@ -1157,6 +1173,7 @@ export function planGateAt({ board, taskId, lane, table = null }) {
+     // task-541 P4: the ids ledger under HOME (process.env.HOME only), read by one exact name per folder, never written; the migrations at the board head
+     home: process.env.HOME, migrations: g('ls-tree', '--name-only', 'HEAD', 'migrations/').stdout.split('\n').filter(Boolean).map((x) => path.posix.basename(x)),
+     ownerOf: (folder) => { const h = process.env.HOME; if (!h) return null; const d = path.join(h, 'Buildo-scratch/ids', folder); let n; try { if (!fs.statSync(d).isDirectory()) return null; n = fs.readdirSync(d); } catch { return null; } if (!n.includes('owner')) return { names: n }; try { return fs.readFileSync(path.join(d, 'owner'), 'utf8'); } catch { return ''; } },
++    listed: (e) => g('--literal-pathspecs', 'ls-files', '--', e).stdout.split('\n').filter(Boolean), // task-547: the tracked paths of a Files entry (the light path check)
+     tracked: (e) => g('ls-files', '--', e).stdout.trim() !== '', // the Files entry names at least one tracked path (a file, directory or glob)
+     facts: {
+       taskOf: (tid) => { const n = /\d+/.exec(tid)?.[0]; const f = headTasks.find((x) => new RegExp(`^backlog/tasks/task-0*${n}( -.*)?\\.md$`, 'i').test(x)); if (!f) return { exists: false, status: '', text: '' }; const x = showHead(f) ?? ''; return { exists: true, status: String(parseFM(x).fm.status ?? ''), text: x }; },
+@@ -1360,6 +1377,7 @@ function check(msgFile) {
+     // task-423 (adjustment 3): the plan evidence on the board at the launch commit (the launch gate refused before the take unless it was there)
+     const planBoard = L ? planOnBoard(git(['show', `${L}:docs/reports/reviews/${id}/GROUNDER-PLAN.md`]).stdout, id) : false;
+     const type = String(boardFm?.type ?? baseFm?.type ?? mv.fm.type ?? '').toLowerCase();
++    const lightAtL = ['build', 'fix'].includes(type) && isLight(baseTask ?? ''); // task-547: the marker of the card at its launch commit L (a lane's own later edit of it is not read)
+     if (baseFm && String(baseFm.milestone ?? '') !== String(mv.fm.milestone ?? '')) errors.push(`${id}: the milestone is ${mv.fm.milestone} here but ${baseFm.milestone} at its launch: a lane may not move its task to another milestone (the milestone decides which objectives lists apply)`);
+     // H3: the prompt builder and the review tool decide what a recomputed prompt hash proves; they may not differ from the range base unless the task's launch Files line covers them
+     if (base && baseTask) for (const p of ['scripts/lib/review-template.js', 'scripts/deepseek-review.js']) if (git(['diff', '--quiet', base, 'HEAD', '--', p]).status === 1 && !coveredBy(filesEntries(baseTask) ?? [], p)) errors.push(`${id}: ${p} differs from the range base but the task's launch Files line does not name it: the recomputed prompt hash would only prove consistency with the lane's own prompt builder`);
+@@ -1406,7 +1424,7 @@ function check(msgFile) {
+     }
+     // F10: the table the task is judged by is the range base's; a task whose own Files line names the table is the one exception: it is judged by its branch table (so its own edit applies) with every field that decides what is reviewed (exempt, base_ref, finished_statuses, protected_paths, every_task, output_off) still the range base's
+     const ownsTable = coveredBy(filesEntries(baseTask ?? mv.now), 'scripts/analysis/rule-lists.json');
+-    const pin = { exempt: boardTable.exempt, base_ref: boardTable.base_ref, finished_statuses: boardTable.finished_statuses, protected_paths: boardTable.protected_paths };
++    const pin = { exempt: boardTable.exempt, base_ref: boardTable.base_ref, finished_statuses: boardTable.finished_statuses, protected_paths: boardTable.protected_paths, light: boardTable.light }; // task-547: light from the board, so a lane cannot widen its own list (not in the equality list above)
+     const judge = !baseTable ? { ...table, ...pin } : ownsTable ? { ...table, ...pin, every_task: baseTable.every_task, output_off: baseTable.output_off } : { ...baseTable, ...pin };
+     // fields read from the lane's own copy, each pinned (round 6): the Files line the rule lists resolve from is the UNION of the launch copy and the staged one (narrowing it cannot drop a list), and the assignees the grounder must differ from are the staged, HEAD and board ones together
+     const unionFiles = [...new Set([...(filesEntries(baseTask ?? '') ?? []), ...(filesEntries(mv.now) ?? [])])];
+@@ -1415,7 +1433,14 @@ function check(msgFile) {
+     // task-375 A5: every committed context file of the task (docs/reports/reviews/<id>/context-rN.md), the INDEX first, then HEAD (the order readRepo uses), never the range base
+     const ctxDir = `docs/reports/reviews/${id}/`;
+     const contexts = [...new Set([...git(['ls-files', '--cached', '--', ctxDir]).stdout.split('\n'), ...git(['ls-tree', '-r', '--name-only', 'HEAD', '--', ctxDir]).stdout.split('\n')].filter((q) => new RegExp(`^${esc(ctxDir)}context-r\\d+\\.md$`).test(q)))].sort().map((q) => ({ name: q, text: readRepo(q) })).filter((x) => x.text !== null);
+-    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, reviewForm: (() => { if (!L) return 'lens'; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })(), validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
++    errors.push(...closeErrors({ id, contexts, planOnBoard: planBoard, light: lightAtL, taskText: resolveText, fm: mv.fm, assignees: allAssignees, headAssignees: asList(mv.headFm.assignee).map(String), type, table: judge, root: top, letter: milestoneLetter(top, baseFm?.milestone ?? mv.fm.milestone), laneFiles, changed, expectedPaths, optionalPaths, rangeEmpty, diffOf, rounds, round2: ROUND2, readRepo, readBase, facts: gitFacts(L), headTaskText: mv.headText, reviewForm: (() => { if (!L) return 'lens'; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return reviewFormAt(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })(), validationRequired: (() => { if (!L) return true; const P = 'scripts/hooks/check-lane-close.mjs'; const ls = git(['ls-tree', L, '--', P]); return validationRequiredFor(ls, ls.status === 0 && ls.stdout.trim() ? git(['show', `${L}:${P}`]) : null); })() }));
++    // task-547 (Spec 137 7.1): a card marked Path: light at L: the one light path check on the range base against the index (the board's light key, the words guard), and STATION.pass of the right form and place
++    if (lightAtL) {
++      const ns = base ? git(['diff', '--cached', '--name-status', '--no-renames', base]) : null;
++      const facts = gitFacts(L);
++      const station = laneFiles.find((f) => f.name === 'STATION.pass' && laneFiles.some((x) => x.dir === f.dir && x.name === 'TASK' && x.text.trim().toLowerCase() === id))?.text;
++      errors.push(...lightCloseErrors({ id, changes: ns && ns.status === 0 ? parseNameStatus(ns.stdout) : null, light: judge.light, read: { before: readBase, after: readRepo }, station, L, inRange: (_, x) => { try { return facts.inRange(x); } catch { return false; } }, between: rounds ? rounds.between : null }));
++    }
+   }
+   // H10: a branch whose tree lacks a board task file that is a lane build or fix task whose lane directory the branch carries has deleted or renumbered the real task: refused for any close
+   const idxNums = new Set(git(['ls-files', '--cached', '--', 'backlog/tasks']).stdout.split('\n').map((p) => /backlog\/tasks\/task-0*(\d+)/i.exec(p)?.[1]).filter(Boolean));
+diff --git a/scripts/hooks/check-task-files.mjs b/scripts/hooks/check-task-files.mjs
+index e3e23f9bb7e51ab9ee045983da7f43b09ce7c568..305b63c318c6cb5cd106fdd4e1399e946fd8eb57 100644
+--- a/scripts/hooks/check-task-files.mjs
++++ b/scripts/hooks/check-task-files.mjs
+@@ -13,7 +13,7 @@
+ import { spawnSync } from 'node:child_process';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { filesEntries } from '../analysis/rule-lists.mjs';
++import { filesEntries, isLight, lightErrors, parseNameStatus, readTable } from '../analysis/rule-lists.mjs';
+ 
+ const git = (a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8' });
+ 
+@@ -60,6 +60,18 @@ function check(msgFile) {
+   for (const f of taskFiles) { body = git(['show', `:${f}`]); if (body.status === 0) break; }
+   if (body.status !== 0) for (const f of taskFiles) { body = git(['show', `HEAD:${f}`]); if (body.status === 0) break; }
+   if (body.status !== 0) return 0;
++  // task-547 (TOOLS.LIGHT; RR-1115, RR-1126, RR-1130; Spec 137 7.1): a card whose Description holds the line Path: light is judged by the one light path check (rule-lists.mjs lightErrors,
++  // also called at the launch and the close) on the staged name-status, the words guard reading HEAD before and the index after; the Files check below runs unchanged after it
++  if (isLight(body.stdout)) {
++    let light;
++    try { light = readTable().light; } catch (e) { process.stderr.write(`check-task-files: ${id} (Path: light): scripts/analysis/rule-lists.json cannot be read (${String(e?.message ?? e).split('\n')[0]}): refused (fail closed)\n`); return 1; }
++    const ns = git(['diff', '--cached', '--name-status', '--no-renames']);
++    if (ns.status !== 0) { process.stderr.write(`check-task-files: ${id} (Path: light): git diff --cached --name-status failed: refused (fail closed)\n`); return 1; }
++    const blob = (ref) => { const r = git(['show', ref]); return r.status === 0 ? r.stdout : null; };
++    const le = lightErrors({ changes: parseNameStatus(ns.stdout), light, read: { before: (p) => blob(`HEAD:${p}`), after: (p) => blob(`:${p}`) } });
++    for (const e of le) process.stderr.write(`check-task-files: ${id} (Path: light): ${e}\n`);
++    if (le.length) return 1;
++  }
+ 
+   const entries = filesEntries(body.stdout) ?? []; // ONE reading of the Files line (scripts/analysis/rule-lists.mjs), shared with the launch: a line start or inline after prose
+   if (entries.length === 0) {
+diff --git a/src/tests/backlog/backlog-brief.logic.test.ts b/src/tests/backlog/backlog-brief.logic.test.ts
+index 514bb6ca9bde7290cc391dbb8043bcae31916d1b..a0d9106dd01de3f1b2ea92793a858ac0a2883e8d 100644
+--- a/src/tests/backlog/backlog-brief.logic.test.ts
++++ b/src/tests/backlog/backlog-brief.logic.test.ts
+@@ -460,3 +460,57 @@ describe('task-541 PB1, PB2, SP5: the plan-stage tools in the briefs and in Spec
+     for (const frag of ['plan-prep review runs `node scripts/analysis/plan-readers.mjs` on the Files line at the board head, writes READERS-PLAN.md into the plan evidence folder', 'every plan carries `Ids claimed: none` or the MF, FE and MB ids and migration numbers it claims']) expect(text.split(frag).length - 1, frag).toBe(1);
+   });
+ });
++
++// task-547 (TOOLS.LIGHT; RR-1118, RR-1126, RR-1127; Spec 137 7.1): the reviewer prompt and the lane brief of a card marked Path: light
++describe('task-547 B1: the light path in the briefs', () => {
++  const RISKS = ['honest-state text or a label on a removed element', 'a removal that strands an action', 'Reduce Motion and still-frame states', "a drawn value against the page's own value", 'a weakened or skipped test', 'a pin raised without an added element', 'a wrong position against the mock', 'a changed unit word or honest-state word', 'a removed node whose content key stays used or whose table part is still sent', 'a new animation, as against a scene, zoom or rotation added to an existing one (RR-1118)'];
++  const LIGHT_FILES = 'mobile/src/constants/reportPage.ts, mobile/__tests__/reportScreens.golden.test.ts';
++  const STEP2 = '  2. This card is marked Path: light (Spec 137 7.1): it has no plan stage and no plan review, whatever a standing rule says. Build from the Description and its Files line, run no --plan, go to red tests, then the single output review. After a report words edit regenerate in the order Spec 137 7.1 gives.';
++  const setup = () => {
++    const { d, plan } = fixture();
++    const light = mk(d, 'Light card the report label', ['--type', 'build', '--ac', AC2, '-d', `A phone page fix.\n\nPath: light\n\nFiles: ${LIGHT_FILES}`]);
++    const gq = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
++    fs.mkdirSync(path.join(d, 'scripts/hooks'), { recursive: true });
++    fs.writeFileSync(path.join(d, 'scripts/hooks/check-lane-close.mjs'), "// the close check at the launch commit\nexport const REVIEW_FORM = 'single';\n");
++    backlog(d, ['task', 'edit', plan, '-a', '@lane-BL-R1']);
++    backlog(d, ['task', 'edit', light, '-a', '@lane-BL-R1']);
++    gq('add', '-A'); gq('commit', '-qm', 'launch'); gq('branch', 'wf2/board');
++    return { d, plan, light };
++  };
++  it('B1: --reviewer on a marked card prints the Files line and the light paragraph with all ten risks; an unmarked card prints neither', () => {
++    const { d, plan, light } = setup();
++    const r = brief(d, light, ['--reviewer']);
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stdout).toContain(`Files: ${LIGHT_FILES}`);
++    expect(r.stdout).toContain("Light path (Path: light; RR-1126, RR-1127): no plan was reviewed. Judge the change against the card's one-line intent (its title), its Files line and each ruling the card quotes in its Description, and say where it does not match.");
++    for (const x of RISKS) expect(r.stdout, x).toContain(x);
++    const u = brief(d, plan, ['--reviewer']);
++    expect(u.status, u.stderr).toBe(0);
++    expect(u.stdout).not.toContain('Light path (Path: light');
++    expect(u.stdout).not.toMatch(/^Files: /m);
++  });
++  it('B1: the lane brief of a marked card holds the one Path: light line in place of the two plan lines; an unmarked card keeps both byte for byte', () => {
++    const { d, plan, light } = setup();
++    const r = brief(d, light);
++    expect(r.status, r.stderr).toBe(0);
++    expect(r.stdout).toContain(`${STEP2}\n`);
++    expect(r.stdout).not.toContain('If the task\'s Implementation Plan field already holds a plan');
++    const u = brief(d, plan);
++    expect(u.status, u.stderr).toBe(0);
++    expect(u.stdout).not.toContain(STEP2);
++    expect(u.stdout).toContain(`  2. If the task's Implementation Plan field already holds a plan (reviewed, ruled and checked before launch), build that plan and do NOT run --plan; only a task with no plan runs: backlog task edit ${plan} --plan "<numbered steps, one per acceptance criterion>"\n  The plan is the task text at launch, checked before launch (plan evidence folder, grounder file and seat reports on the board; the launch gate refuses otherwise): do not re-plan, do not edit the Description, Acceptance or Plan, record deviations in Implementation Notes; plan findings were ruled once, at the plan: the lane runs no plan lens and its GROUNDER.md rules the output findings only.\n`);
++  });
++});
++
++// task-547 (AC #8, #9): the one dated note of the light path in Spec 137 7.1
++describe('task-547 S1: the light path note in Spec 137 7.1', () => {
++  it('S1: the note sits once, inside 7.1, dated 2026-12-dd, and names LIGHT-TIMES.txt, launch to fold, the output review time and the last ten page cards', () => {
++    const text = fs.readFileSync(path.join(ROOT, S137), 'utf8');
++    const lead = /Dated note 2026-12-\d{2} \(M-246, prior text kept; task-547, lane mctools547;/g;
++    expect(text.match(lead) ?? []).toHaveLength(1);
++    const sec = sectionOf(text, '### 7.1 Launch and brief') ?? '';
++    const note = sec.split('\n').find((l) => /^Dated note 2026-12-\d{2} \(M-246, prior text kept; task-547, lane mctools547;/.test(l)) ?? '';
++    expect(note).not.toBe('');
++    for (const x of ['Path: light', 'LIGHT-TIMES.txt', 'launch to fold', 'output review time', 'last ten page cards', 'pauses the path until he rules', 'not at this card\'s close', 'wordsOnly', 'STATION.pass']) expect(note, x).toContain(x);
++  });
++});
+diff --git a/src/tests/backlog/backlog-lane.logic.test.ts b/src/tests/backlog/backlog-lane.logic.test.ts
+index c21b6a8787d04d4b16ab2ec553ad79eafccaffff..62df8cc067f925159124247478178dc9cfc2186e 100644
+--- a/src/tests/backlog/backlog-lane.logic.test.ts
++++ b/src/tests/backlog/backlog-lane.logic.test.ts
+@@ -72,7 +72,8 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
+     fs.copyFileSync(path.join(__dirname, '../../../mcbylaws/protected-paths.json'), path.join(board, 'mcbylaws/protected-paths.json'));
+     fs.mkdirSync(path.join(board, 'mobile'), { recursive: true });
+     fs.writeFileSync(path.join(board, 'mobile/.keep'), '');
+-    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
++    if (opts.light) { fs.mkdirSync(path.join(board, 'mobile/src/constants'), { recursive: true }); fs.writeFileSync(path.join(board, 'mobile/src/constants/reportPage.ts'), 'export const A = 1;\n'); } // task-547: the light card's file is tracked on the board
++    const task = mk(board, opts.title ?? 'Launch me', ['-d', `Launch description text.${opts.light ? '\n\nPath: light' : ''}${opts.files === null ? '' : `\n\nFiles: ${opts.files ?? 'scripts/analysis/thing.mjs'}`}`, ...(type ? ['--type', type] : []), '--ac', AC, '--ref', 'docs/a.md', '--doc', 'docs/b.md', ...(opts.noMilestone ? [] : ['-m', 'm-0']), ...(opts.status ? ['-s', opts.status] : [])]);
+     git(board, 'add', '-A'); git(board, 'commit', '-q', '-m', 'fixture');
+     if (['build', 'fix'].includes(type) && !opts.noMilestone && !opts.noEvidence) plantEvidence(board, task);
+     t = { dir: board, task };
+@@ -82,7 +83,7 @@ function fixtureBoard(opts: Parameters<typeof fixture>[0] = {}): { board: string
+   copyBoard(t.dir, board);
+   return { board, task: t.task };
+ }
+-function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string } = {}): Fx {
++function fixture(opts: { status?: string; hook?: boolean; files?: string | null; type?: string; letter?: string; noMilestone?: boolean; noEvidence?: boolean; title?: string; light?: boolean } = {}): Fx {
+   const base = tmp('lane');
+   const { board, task } = fixtureBoard(opts);
+   if (opts.hook) { const h = path.join(board, '.git/hooks/pre-commit'); fs.writeFileSync(h, '#!/bin/sh\nexit 1\n'); fs.chmodSync(h, 0o755); }
+@@ -2453,3 +2454,17 @@ describe('task-541 PR4: the claimed ids at the launch and at refresh', () => {
+     expect(ledger(h)).toEqual(before);
+   }, 120000);
+ });
++
++// task-547 (TOOLS.LIGHT; RR-1126, RR-1127; Spec 137 7.1): a marked build card launches with no plan evidence; an off-list entry is refused at the plan gate
++describe('task-547 D1: the launch of a card marked Path: light', () => {
++  it('D1: a marked card passes --dry-run with no plan evidence and prints the light gate line; with an off-list entry it exits 3 with "plan gate:"', () => {
++    const f = fixture({ files: 'mobile/src/constants/reportPage.ts', type: 'build', noEvidence: true, light: true });
++    const ok = lane(f, ['--dry-run']);
++    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
++    expect(ok.stdout).toContain('plan gate ok: 0 lists, 0 findings, Plan light path, no plan stage');
++    expect(statusOf(f)).toBe('LATER');
++    const bad = fixture({ files: 'mobile/src/constants/reportPage.ts, scripts/analysis/thing.mjs', type: 'build', noEvidence: true, light: true });
++    refused(lane(bad, ['--dry-run']), /refused: plan gate: light: scripts\/analysis\/thing\.mjs is off light\.allow/);
++    expect(statusOf(bad)).toBe('LATER');
++  });
++});
+diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
+index 5d3bc2f7f222e4007d3dadef5d160f690781f73d..c530bf094d1dd64db45c6b9351dddbbba6728788 100644
+--- a/src/tests/backlog/check-lane-close.logic.test.ts
++++ b/src/tests/backlog/check-lane-close.logic.test.ts
+@@ -15,8 +15,8 @@ import { ROOT, backlog, makeProject, mk, run, script, tmp } from './helpers';
+ const TASK = 'backlog/tasks/task-7 - Lane work.md';
+ const OTHER = 'backlog/tasks/task-8 - Other work.md';
+ const LD = 'docs/reports/lanes/2026-11-20/BL-COMPLY2';
+-const taskText = (o: { milestone?: string | undefined; id?: string; status: string; type?: string | undefined; files?: string | null | undefined; assignees?: string[] | undefined }) =>
+-  `---\nid: ${o.id ?? 'TASK-7'}\ntitle: Lane work\nstatus: ${o.status}\n${o.assignees && o.assignees.length === 0 ? 'assignee: []' : `assignee:\n${(o.assignees ?? ['@lane-BL-COMPLY2']).map((a) => `  - '${a}'`).join('\n')}`}\nmilestone: ${o.milestone ?? 'm-0'}\ntype: ${o.type ?? 'build'}\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${o.files === null ? '' : `Files: ${o.files ?? 'src/a.ts'}\n`}<!-- SECTION:DESCRIPTION:END -->\n`;
++const taskText = (o: { milestone?: string | undefined; id?: string; status: string; type?: string | undefined; files?: string | null | undefined; assignees?: string[] | undefined; light?: boolean | undefined }) =>
++  `---\nid: ${o.id ?? 'TASK-7'}\ntitle: Lane work\nstatus: ${o.status}\n${o.assignees && o.assignees.length === 0 ? 'assignee: []' : `assignee:\n${(o.assignees ?? ['@lane-BL-COMPLY2']).map((a) => `  - '${a}'`).join('\n')}`}\nmilestone: ${o.milestone ?? 'm-0'}\ntype: ${o.type ?? 'build'}\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${o.light ? 'Path: light\n' : ''}${o.files === null ? '' : `Files: ${o.files ?? 'src/a.ts'}\n`}<!-- SECTION:DESCRIPTION:END -->\n`;
+ const TABLE = {
+   contract_version: 1, base_ref: 'wf2/board', finished_statuses: ['BUILT', 'DONE', 'MERGED'], protected_paths: ['scripts/hooks/check-lane-close.mjs', 'scripts/analysis/rule-lists.*', 'scripts/analysis/backlog-lib.mjs', '.husky/*'],
+   lists: { first: { file: 'docs/a.md', whole: true, generated_by: 'hand-written' }, 'inc-F': { file: 'docs/inc.md', whole: true, generated_by: 'hand-written' }, ev: { file: 'docs/ev.md', whole: true, generated_by: 'hand-written' }, msf: { file: 'docs/ms.md', whole: true, generated_by: 'hand-written' } },
+@@ -87,6 +87,7 @@ type Opts = {
+   fix?: Record<string, string | null>; fixTask?: boolean; station?: string | ((s: { fix: string; R: string }) => string); stationLater?: boolean; remake?: boolean; crFinding?: boolean; recordsDelete?: string; afterStage?: (d: string) => void;
+   // task-483 item 1: reviewDiff returns the run of check-lane-close.mjs --review-diff task-7 (at the close's HEAD) instead of the close; material 'review-diff' makes the lane's material with that command; skip leaves one path out of the hand-made material
+   reviewDiff?: boolean; material?: 'review-diff'; skip?: string;
++  light?: boolean; // task-547: the card carries the line Path: light in its Description (at the launch commit and in the closing copy)
+   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
+ };
+ type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
+@@ -127,7 +128,7 @@ function scenario(o: Opts = {}) {
+   if (o.eng) w(ENG_PATH, ENG_TEXT);
+   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
+   w('backlog/milestones/m-0 - inc.md', '---\nid: m-0\ntitle: "Increment 1·A Foundations [F]"\n---\n');
+-  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
++  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees, light: o.light })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
+   if (!o.noDecision) w('backlog/decisions/decision-1 - RR-0001-test-ruling.md', '---\nid: decision-1\ntitle: RR-0001 test ruling\n---\n');
+   if (o.otherTask) w(OTHER, `${taskText({ id: 'TASK-8', status: o.otherStatus ?? 'RUNNING', type: o.otherType, assignees: o.otherAssignees })}${o.otherExtra ?? ''}`);
+   for (const [p, x] of LENS_TEMPLATES) if (!(o.noEngBase && p.endsWith('lens-engineering.md'))) w(p, x);
+@@ -152,7 +153,7 @@ function scenario(o: Opts = {}) {
+   if (o.table === 'delete') fs.rmSync(path.join(d, 'scripts/analysis/rule-lists.json'));
+   for (const [f, t] of Object.entries(o.staged ?? {})) w(f, t);
+   if (o.finalTaskPath && fs.existsSync(path.join(d, TASK))) fs.rmSync(path.join(d, TASK));
+-  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone })}notes\n`);
++  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone, light: o.light })}notes\n`);
+   // the lane report: inputs written by the real lens-input, outputs carrying the review tool's header
+   const lane: Lane = { TASK: 'task-7\n' };
+   // V2.WHOLE (task-410): the material is the REAL diff of the task range (the command the brief gives), so the close check's path and text recompute has something true to compare
+@@ -2630,3 +2631,60 @@ describe('task-541 ID1 to ID3: planIdErrors and the gate', () => {
+     expect(r.errors).toContain('ids: MF-900: MF-900 is not claimed in the ledger (no folder ~/Buildo-scratch/ids/MF-900/)');
+   });
+ });
++
++// ---- task-547 (TOOLS.LIGHT; RR-1119, RR-1126, RR-1127, RR-1128; Spec 137 7.1): the launch gate and the close of a card marked Path: light ----
++describe('task-547 light', () => {
++  type GateR = { errors: string[]; lists: number; findings: number; line: string; light?: boolean };
++  const L532 = 'Files: backlog/tasks/task-532 - McApp-card-the-phone-report-shell-is-drawn-as-the-approved-mock-draws-it-cover-card-top-bar-option-card-frame-tiles-questions-sheets-footer-RR-0984.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json, docs/reports/panels/MF-131.json, docs/reports/red-evidence/MF-131/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/report-page/props/, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-2.json';
++  const L499 = 'Files: backlog/tasks/task-499 - McApp-card-the-loading-animation-playing-in-the-app-the-story-the-wiring-and-the-cover-changed-to-answer-the-mock-review-second-half-of-task-492.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-114-1.json, docs/reports/panels/MF-114.json, mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, src/tests/property/buildFrame.property.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/lib/lotForm.ts, mobile/__tests__/lotForm.test.ts';
++  const PROPS = 'src/tests/fixtures/report-page/props/ready.mobile.json';
++  const lightCard = (files: string, marked = true) => `---\nid: TASK-532\ntitle: x\nstatus: LATER\nmilestone: m-3\ntype: build\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${marked ? 'Path: light\n' : ''}${files}\n<!-- SECTION:DESCRIPTION:END -->\n`;
++  const listed = (e: string) => run('git', ['--literal-pathspecs', 'ls-files', '--', e], { cwd: ROOT }).stdout.split('\n').filter(Boolean);
++  async function realGate(text: string): Promise<GateR> {
++    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as { planGateErrors: (i: unknown) => GateR };
++    const table = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as unknown;
++    return m.planGateErrors({ id: 'task-532', taskText: text, type: 'build', table, root: ROOT, letter: '1', laneName: 'L', assignees: [], folder: [], readRepo: () => null, tracked: (e: string) => listed(e).length > 0, listed, facts: { taskOf: () => ({ exists: false, status: '', text: '' }), decisionExists: () => false } });
++  }
++  it('L1: the launch gate on real Files lines: task-532 refused for props/, passing with props/ready.mobile.json and an empty evidence folder; each planted case and task-499 refused; the unmarked 532 line refused for its plan evidence, as today', async () => {
++    const dirR = await realGate(lightCard(L532));
++    expect(dirR.errors).toEqual([expect.stringMatching(/src\/tests\/fixtures\/report-page\/props\/ is a directory/)]);
++    const fixed = L532.replace('src/tests/fixtures/report-page/props/', PROPS);
++    const ok = await realGate(lightCard(fixed));
++    expect(ok.errors).toEqual([]);
++    expect(ok).toMatchObject({ lists: 0, findings: 0, line: 'Plan: task-532 light path, no plan stage', light: true });
++    for (const [extra, re] of [['scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json', /web_terms\.content\.json is on light\.not/], ['scripts/surfaces/surface-validate.mjs', /surface-validate\.mjs is off light\.allow/], ['mobile/__tests__/*.test.tsx', /is a glob/], ['mobile/src/components/surfaces/NewPart.tsx', /NewPart\.tsx has status A/]] as [string, RegExp][]) {
++      const r = await realGate(lightCard(`${fixed}, ${extra}`));
++      expect(r.errors.join('\n'), extra).toMatch(re);
++      expect(r.errors).toHaveLength(1);
++    }
++    const r499 = (await realGate(lightCard(L499))).errors.join('\n');
++    for (const p of ['src/tests/property/buildFrame.property.test.ts', 'mobile/src/hooks/useParcelLookup.ts', 'mobile/src/lib/lotForm.ts']) expect(r499).toContain(`${p} is off light.allow`);
++    const un = await realGate(lightCard(fixed, false));
++    expect(un.errors.join('\n')).toMatch(/no plan evidence folder docs\/reports\/reviews\/task-532\//);
++  });
++
++  const LIGHT_T = (allow: string[]) => (t: Record<string, unknown>) => { t.light = { allow, not: [], records: ['docs/reports/lanes/**', 'docs/reports/reviews/**', 'backlog/**'] }; };
++  const pass = (s: string) => `RESULT: PASS\nsha: ${s}\n`;
++  const headOf = (d: string) => run('git', ['rev-parse', 'HEAD'], { cwd: d }).stdout.trim();
++  const withStation = (l: Lane, d: string): Lane => ({ ...l, 'STATION.pass': pass(headOf(d)), 'plan-code-review.txt': null });
++  const L2: Opts = { light: true, tableEdit: LIGHT_T(['src/a.ts']), mutate: withStation };
++  it('L2: a light lane closes with STATION.pass of the lane commit and no plan file', () => {
++    const r = scenario(L2);
++    expect(r.status, r.stderr).toBe(0);
++  });
++  it('L2: refused with no STATION.pass, a covered change after it, an added file, and the lane\'s own widened table (the board pin)', () => {
++    refused(scenario({ ...L2, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }) }), /light path: no STATION\.pass in the lane folder/);
++    refused(scenario({ ...L2, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }), fix: { 'src/a.ts': `${AFILE}// fixed\n` }, station: ({ R }) => pass(R) }), /light path: 1 covered path\(s\) changed after the STATION\.pass sha/);
++    refused(scenario({ ...L2, files: 'src/a.ts, src/b.ts', tableEdit: LIGHT_T(['src/a.ts', 'src/b.ts']), laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/b.ts': 'export const b = 1;\n' } }), /light path: light: src\/b\.ts has status A/);
++    const T = 'scripts/analysis/rule-lists.json';
++    const own = (t: Record<string, unknown>) => { LIGHT_T(['src/a.ts'])(t); (t.rows as unknown[]).push({ id: 'tbl', globs: [T], lists: ['first'], why: 'the table' }); };
++    const widened = JSON.parse(JSON.stringify(TABLE)) as Record<string, unknown>; own(widened); (widened.light as { allow: string[] }).allow.push('src/long.ts', T);
++    const r = scenario({ ...L2, files: `src/a.ts, src/long.ts, ${T}`, tableEdit: own, laneWork: { 'src/long.ts': 'export const L = 1;\n', [T]: JSON.stringify(widened) } });
++    refused(r, /light path: light: src\/long\.ts is off light\.allow/);
++    expect(r.stderr).toContain(`light path: light: ${T} is off light.allow`);
++  });
++  it('L2: a light lane\'s plan-code-review.txt is read (its finding needs a verdict); the same lane unmarked is refused for no plan-stage output, as today', () => {
++    refused(scenario({ ...L2, mutate: (l, d) => ({ ...withStation(l, d), 'plan-code-review.txt': body(true) }), g: { verdict: (id, k) => (id.startsWith('plan-code-review') ? null : `CONFIRMED src/a.ts:${k} "${quoteAt(k)}"`) } }), /plan-code-review#1/);
++    refused(scenario({ ...L2, light: false }), /no plan-stage lens output/);
++  });
++});
+diff --git a/src/tests/backlog/check-task-files.logic.test.ts b/src/tests/backlog/check-task-files.logic.test.ts
+index e3bdb86f39fbc388c91ab47516d8339e2f75cbb0..bfcddc75ae6936d211b4993efc206ebe62ac41f6 100644
+--- a/src/tests/backlog/check-task-files.logic.test.ts
++++ b/src/tests/backlog/check-task-files.logic.test.ts
+@@ -177,3 +177,61 @@ describe('CHK.1 check-task-files (task-3)', () => {
+     expect(chk).toBe(g3 + 1);
+   });
+ });
++
++// task-547 (TOOLS.LIGHT; RR-1115, RR-1126, RR-1130; Spec 137 7.1): a card marked "Path: light" is judged at each code commit by the one check (rule-lists.mjs lightErrors) against the
++// real table, the staged name-status and the words guard (HEAD before, the index after); the Files check still runs after it
++describe('task-547 light: check-task-files on a marked card', () => {
++  const T = 'scripts/surfaces/_schema/report-v2-seed/page-text.json';
++  const P = 'scripts/surfaces/_schema/report-presentation.json';
++  const D = 'scripts/surfaces/_schema/report-v2.decl.json';
++  const RP = 'mobile/src/constants/reportPage.ts';
++  const TERMS = 'scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json';
++  const PRE = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-999-1.json';
++  const NEW = 'mobile/src/components/surfaces/NewPart.tsx';
++  const show = (rev: string, p: string) => { const r = run('git', ['show', `${rev}:${p}`], { cwd: ROOT }); if (r.status !== 0) throw new Error(`git show ${rev}:${p}`); return r.stdout; };
++  const FILES = [RP, TERMS, PRE, NEW, T, P, D].join(', ');
++  const lightCard = (marked: boolean, files = FILES) => `---\nid: TASK-1\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nA phone page fix.\n${marked ? 'Path: light\n' : ''}\nFiles: ${files}\n<!-- SECTION:DESCRIPTION:END -->\n`;
++  /** A temp repo whose base holds the card, reportPage.ts, parcelSearch.ts, web_terms and the three report files at `rev`; then `files` and the edited card are staged. */
++  function lit(rev: string, files: Record<string, string>, o: { marked?: boolean; decl?: string } = {}) {
++    const d = tmp('chk1-light');
++    const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
++    g('init', '-q', '.');
++    const base: Record<string, string> = { [TASK]: lightCard(o.marked ?? true, o.decl), [RP]: 'export const A = 1;\n', 'mobile/src/constants/parcelSearch.ts': 'export const S = 0;\n', [TERMS]: '{ "web_terms.title": "Terms" }\n', [T]: show(rev, T), [P]: show(rev, P), [D]: show(rev, D) };
++    stage(d, g, base); g('commit', '-qm', 'base');
++    stage(d, g, { [TASK]: `${lightCard(o.marked ?? true, o.decl)}edited\n`, ...files });
++    return check(d);
++  }
++  const A0 = '879ad714b^';
++  it('C1: passes an M of reportPage.ts, a new pre-registration (a record) and the three report files of 879ad714b over 879ad714b^', () => {
++    const a = lit(A0, { [RP]: 'export const A = 2;\n', [PRE]: '{}\n' });
++    expect(a.status, a.stderr).toBe(0);
++    const b = lit(A0, { [T]: show('879ad714b', T), [P]: show('879ad714b', P), [D]: show('879ad714b', D) });
++    expect(b.status, b.stderr).toBe(0);
++  });
++  it('C1: refuses web_terms, a new file, a presentation page edit staged alone, a presentation status_text edit and the key added by 96476e9fc', () => {
++    const terms = lit(A0, { [TERMS]: '{ "web_terms.title": "Our terms" }\n' });
++    expect(terms.status).toBe(1);
++    expect(terms.stderr).toMatch(/web_terms\.content\.json is on light\.not/);
++    const added = lit(A0, { [NEW]: 'export const N = 1;\n' });
++    expect(added.status).toBe(1);
++    expect(added.stderr).toMatch(/NewPart\.tsx has status A/);
++    const pj = JSON.parse(show(A0, P)) as { page: Record<string, string>; status_text: Record<string, string> };
++    const page = lit(A0, { [P]: JSON.stringify({ ...pj, page: { ...pj.page, 'side.walls': 'Edited' } }, null, 2) + '\n' });
++    expect(page.status).toBe(1);
++    expect(page.stderr).toMatch(/page is not equal to the texts/);
++    const st = lit(A0, { [P]: JSON.stringify({ ...pj, status_text: { ...pj.status_text, permitted: 'Allowed.' } }, null, 2) + '\n' });
++    expect(st.status).toBe(1);
++    expect(st.stderr).toMatch(/changed outside page/);
++    const key = lit('96476e9fc^', { [T]: show('96476e9fc', T) });
++    expect(key.status).toBe(1);
++    expect(key.stderr).toMatch(/added view\.storeys/);
++  });
++  it('C1: an unmarked card passes as today; an allowed path outside the Files line of a marked card is still refused by the Files check', () => {
++    const un = lit(A0, { [TERMS]: '{ "web_terms.title": "Our terms" }\n', [NEW]: 'export const N = 1;\n' }, { marked: false });
++    expect(un.status, un.stderr).toBe(0);
++    const out = lit(A0, { [RP]: 'export const A = 2;\n', 'mobile/src/constants/parcelSearch.ts': 'export const S = 1;\n' }, { decl: RP });
++    expect(out.status).toBe(1);
++    expect(out.stderr).toMatch(/parcelSearch\.ts is outside the Files: line/);
++    expect(out.stderr).not.toMatch(/Path: light/);
++  });
++});
+diff --git a/src/tests/backlog/rule-lists-table.logic.test.ts b/src/tests/backlog/rule-lists-table.logic.test.ts
+index 41e75d52cd2c8568ef745fecc824e4f3c51845b4..57bb6b619c2ff56abd51aa3a32ec0904091bb211 100644
+--- a/src/tests/backlog/rule-lists-table.logic.test.ts
++++ b/src/tests/backlog/rule-lists-table.logic.test.ts
+@@ -548,3 +548,29 @@ describe('task-493 W1: the loop-records comment of the table', () => {
+     for (const n of [287, 369]) expect(fs.readFileSync(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-gate-eval.mjs'), 'utf8').split('\n')[n - 1], String(n)).toMatch(/CI_NO_RUN/);
+   });
+ });
++
++// task-547 (TOOLS.LIGHT; RR-1115, RR-1129, RR-1130; Spec 137 7.1): the light key of the real table, path by path
++describe('task-547 light: the real table', () => {
++  type LE = (i: { changes: { status: string; path: string }[]; light: unknown }) => string[];
++  const mod = () => import('../../../scripts/analysis/rule-lists.mjs') as unknown as Promise<{ lightErrors: LE; validateTable: (t: unknown, root: string) => string[] }>;
++  const real = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { light: { not: string[] } };
++  const tracked = (p: string) => run('git', ['ls-files', '--error-unmatch', '--', p], { cwd: ROOT }).status === 0;
++  it('T1: sign-in, payments, legal, account, checkers, rulings, row labels and shared guards are refused; the page, drawing, animation, test and generated report files are admitted; validateTable is clean and refuses a dead not glob', async () => {
++    const { lightErrors, validateTable } = await mod();
++    const t = real();
++    const judge = (p: string) => lightErrors({ changes: [{ status: 'M', path: p }], light: t.light });
++    const refused = ['scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json', 'scripts/surfaces/surface-validate.mjs', 'mobile/src/constants/contracts.ts',
++      'src/app/(maxbld)/parcel-tool/subscribe/actions.ts', 'src/lib/surfaces/report/core.ts', 'scripts/surfaces/_schema/report-v2.rulings.json', 'scripts/surfaces/_schema/report-v2-seed/row-labels.json', 'scripts/surfaces/_schema/report-page.json',
++      'mobile/app/(auth)/sign-in.tsx', 'mobile/src/components/paywall/PaywallScreen.tsx', 'mobile/src/components/parcel/MaxbldAppGate.tsx', 'src/app/(maxbld)/parcel-tool/login/page.tsx', 'src/app/(maxbld)/parcel-tool/subscribe/page.tsx',
++      'src/app/(maxbld)/parcel-tool/(static)/terms/page.tsx', 'src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx', 'mobile/app/(onboarding)/terms.tsx', 'mobile/app/(app)/_layout.tsx', 'scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json',
++      'scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json', 'src/tests/surfaces/surface-goldens.ts', 'src/tests/surfaces/auth-class-parity.infra.test.ts', 'src/tests/fixtures/surfaces/web_terms/static.web.json',
++      'docs/reports/generated/127-surface-registry.md'];
++    for (const p of refused) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toHaveLength(1); }
++    const admitted = ['mobile/global.css', 'mobile/src/lib/buildFrame.ts', 'src/app/(maxbld)/parcel-tool/page.tsx', 'mobile/src/components/surfaces/BuildAnimation.tsx', 'mobile/src/constants/reportPage.ts', 'mobile/src/constants/parcelSearch.ts',
++      'mobile/__tests__/trackedScreens.golden.test.ts', 'scripts/surfaces/_schema/report-presentation.json', 'scripts/surfaces/_schema/report-v2.decl.json', 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json'];
++    for (const p of admitted) { expect(tracked(p), `${p} is tracked`).toBe(true); expect(judge(p), p).toEqual([]); }
++    expect(validateTable(t, ROOT)).toEqual([]);
++    const dead = { ...t, light: { ...t.light, not: [...t.light.not, 'mobile/src/constants/zz-no-such-file.ts'] } };
++    expect(validateTable(dead, ROOT)).toEqual(['light.not glob mobile/src/constants/zz-no-such-file.ts matches no tracked path (task-547)']);
++  });
++});
+diff --git a/src/tests/backlog/rule-lists.logic.test.ts b/src/tests/backlog/rule-lists.logic.test.ts
+index f2558054ce4e90fb05bab1c78e04255e72183ac2..11e2d426ab6655a29ec78d464659e4c61d35ca56 100644
+--- a/src/tests/backlog/rule-lists.logic.test.ts
++++ b/src/tests/backlog/rule-lists.logic.test.ts
+@@ -1425,3 +1425,91 @@ describe('task-541 P4: the Ids claimed line', () => {
+     expect(m.idsClaimed(`${plan}\nIds claimed: MF-2`).error).toMatch(/2 "Ids claimed:" lines/);
+   });
+ });
++
++// task-547 (TOOLS.LIGHT; RR-1115, RR-1120, RR-1126, RR-1128, RR-1130; Spec 137 7.1): the marker, the one path check and the words guard, in process
++describe('task-547 light', () => {
++  type Change = { status: string; path: string };
++  type RL = {
++    isLight: (t: string) => boolean;
++    parseNameStatus: (s: string) => Change[];
++    filesChanges: (e: string[], listed: (e: string) => string[]) => Change[];
++    lightErrors: (i: { changes: Change[]; light: unknown; read?: { before: (p: string) => string | null; after: (p: string) => string | null } | null }) => string[];
++    wordsOnly: (read: { before: (p: string) => string | null; after: (p: string) => string | null }, paths?: string[]) => string[];
++    readTable: () => { light: unknown };
++    LIGHT_WORDS: { T: string; P: string; D: string; S: string };
++  };
++  const rl = () => import('../../../scripts/analysis/rule-lists.mjs') as unknown as Promise<RL>;
++  const card = (desc: string, rest = '') => `---\nid: TASK-9\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\n${desc}\n<!-- SECTION:DESCRIPTION:END -->\n${rest}`;
++  const show = (rev: string, p: string) => { const r = run('git', ['show', `${rev}:${p}`], { cwd: ROOT }); return r.status === 0 ? r.stdout : null; };
++  const HELP = 'scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json';
++
++  it('A1: isLight reads the marker line in the Description only; task-547 itself, an inline mention and a column-0 marker in the Plan or the Notes are unmarked', async () => {
++    const { isLight } = await rl();
++    expect(isLight(card('What it brings\nPath: light\nFiles: src/a.ts'))).toBe(true);
++    expect(isLight(card('Path:   light  '))).toBe(true);
++    const own = fs.readdirSync(path.join(ROOT, 'backlog/tasks')).find((f) => f.startsWith('task-547 '))!;
++    expect(isLight(fs.readFileSync(path.join(ROOT, 'backlog/tasks', own), 'utf8'))).toBe(false);
++    expect(isLight(card('A card marked "Path: light" skips the plan stage.'))).toBe(false);
++    expect(isLight(card('prose', '\n<!-- SECTION:PLAN:BEGIN -->\nPath: light\n<!-- SECTION:PLAN:END -->\n'))).toBe(false);
++    expect(isLight(card('prose', '\n<!-- SECTION:NOTES:BEGIN -->\nPath: light\n<!-- SECTION:NOTES:END -->\n'))).toBe(false);
++    expect(isLight('---\nid: TASK-9\n---\nPath: light\n')).toBe(false);
++  });
++
++  it('A2: lightErrors refuses a glob, a directory, an A, a path on not and a path off allow; skips records; a missing light key is one fail-closed line; a marked card naming page-text.json passes launch', async () => {
++    const { lightErrors, filesChanges, readTable, LIGHT_WORDS } = await rl();
++    const light = readTable().light;
++    const one = (status: string, p: string) => lightErrors({ changes: [{ status, path: p }], light });
++    expect(one('glob', 'mobile/__tests__/*.test.tsx')[0]).toMatch(/is a glob/);
++    expect(one('dir', 'src/tests/fixtures/report-page/props/')[0]).toMatch(/is a directory/);
++    expect(one('A', 'mobile/src/components/surfaces/NewPart.tsx')[0]).toMatch(/status A/);
++    expect(one('M', 'scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json')[0]).toMatch(/on light\.not/);
++    expect(one('M', 'scripts/surfaces/surface-validate.mjs')[0]).toMatch(/off light\.allow/);
++    expect(one('A', 'docs/reports/panels/MF-999.json')).toEqual([]);
++    expect(one('M', 'mobile/src/constants/reportPage.ts')).toEqual([]);
++    expect(lightErrors({ changes: [{ status: 'M', path: 'mobile/src/constants/reportPage.ts' }], light: { allow: ['x'] } })).toEqual([expect.stringMatching(/fail closed/)]);
++    expect(lightErrors({ changes: [], light: undefined })).toHaveLength(1);
++    const ch = filesChanges([LIGHT_WORDS.T, 'backlog/tasks/task-9 - x.md'], (e) => (e === LIGHT_WORDS.T ? [e] : []));
++    expect(ch).toEqual([{ status: 'M', path: LIGHT_WORDS.T }, { status: 'A', path: 'backlog/tasks/task-9 - x.md' }]);
++    expect(lightErrors({ changes: ch, light })).toEqual([]);
++  });
++
++  it('A3: wordsOnly passes 879ad714b and a $comment-only edit; refuses 96476e9fc (key added), 8d48be5c0 (not_evaluated) and each planted case on the 879ad714b after-state', async () => {
++    const { wordsOnly, LIGHT_WORDS: W } = await rl();
++    const at = (c: string) => (p: string) => show(c, p);
++    const changed = (c: string) => run('git', ['diff', '--name-only', '--no-renames', `${c}^`, c], { cwd: ROOT }).stdout.split('\n').filter(Boolean);
++    const real = (c: string) => wordsOnly({ before: at(`${c}^`), after: at(c) }, changed(c));
++    expect(real('879ad714b')).toEqual([]);
++    expect(real('96476e9fc').join('\n')).toMatch(/key set of texts changed \(added view\.storeys\)/);
++    expect(real('8d48be5c0').join('\n')).toMatch(/texts\.summary\.not_evaluated changed/);
++    const base: Record<string, string> = {};
++    for (const p of [W.T, W.P, W.D, W.S, HELP]) base[p] = show('879ad714b', p)!;
++    const J = (p: string) => JSON.parse(base[p]!) as Record<string, any>;
++    const planted = (over: Record<string, string>) => wordsOnly({ before: (p) => base[p] ?? null, after: (p) => (p in over ? over[p]! : base[p] ?? null) }, Object.keys(over)).join('\n');
++    const texts = (edit: (t: Record<string, unknown>) => void) => { const j = J(W.T); edit(j.texts); return JSON.stringify(j, null, 2) + '\n'; };
++    const withPage = (t: string) => { const p = J(W.P); p.page = JSON.parse(t).texts; return JSON.stringify(p, null, 2) + '\n'; };
++    const words = (edit: (t: Record<string, unknown>) => void) => { const t = texts(edit); return { [W.T]: t, [W.P]: withPage(t) }; };
++    // passes: a words edit with its generated page; a $comment-only edit
++    expect(planted(words((t) => { t['side.walls'] = 'Main walls'; }))).toBe('');
++    { const j = J(W.T); j.$comment = 'edited'; expect(planted({ [W.T]: JSON.stringify(j, null, 2) + '\n' })).toBe(''); }
++    // refused
++    expect(planted(words((t) => { t['nbr.since'] = ' since'; }))).toMatch(/texts\.nbr\.since changed its \{tokens\}/);
++    expect(planted(words((t) => { t['side.walls'] = 1; }))).toMatch(/texts\.side\.walls is not a non-empty string/);
++    expect(planted(words((t) => { t['side.walls'] = ' '; }))).toMatch(/texts\.side\.walls is not a non-empty string/);
++    expect(planted(words((t) => { t['legal.line'] = 'Not advice.'; }))).toMatch(/texts\.legal\.line changed/);
++    expect(planted(words((t) => { delete t['side.walls']; }))).toMatch(/removed side\.walls/);
++    { const h = JSON.parse(base[HELP]!); h['footer.legal'] = 'changed'; expect(planted({ [HELP]: JSON.stringify(h, null, 2) + '\n' })).toMatch(/footer\.legal added, removed or changed/); }
++    { const p = J(W.P); p.status_text.permitted = 'Allowed.'; expect(planted({ [W.P]: JSON.stringify(p, null, 2) + '\n' })).toMatch(/changed outside page/); }
++    { const p = J(W.P); p.page['side.walls'] = 'Walls again'; expect(planted({ [W.P]: JSON.stringify(p, null, 2) + '\n' })).toMatch(/page is not equal to the texts/); }
++    { const d = J(W.D); d.version = 2; expect(planted({ [W.D]: JSON.stringify(d, null, 2) + '\n' })).toMatch(/changed beyond provenance\.inputs_sha256_16/); }
++    { const d = J(W.D); d.provenance.inputs_sha256_16 = '0000000000000000'; expect(planted({ [W.D]: JSON.stringify(d, null, 2) + '\n' })).toMatch(/inputs_sha256_16 moved without/); }
++    expect(planted({ [W.S]: base[W.S]!.replace('{', '{\n ') })).toMatch(/web_landing\.sample\.json changed without/);
++    expect(planted({ [W.T]: '{ not json' })).toMatch(/is not valid JSON/);
++  });
++
++  it('A4: parseNameStatus and filesChanges on fixed strings', async () => {
++    const { parseNameStatus, filesChanges } = await rl();
++    expect(parseNameStatus('M\tsrc/a.ts\nA\tmobile/__tests__/x.test.ts\nD\tsrc/b.ts\n\n')).toEqual([{ status: 'M', path: 'src/a.ts' }, { status: 'A', path: 'mobile/__tests__/x.test.ts' }, { status: 'D', path: 'src/b.ts' }]);
++    const listed = (e: string) => ({ 'src/a.ts': ['src/a.ts'], 'src/dir': ['src/dir/a.ts', 'src/dir/b.ts'] } as Record<string, string[]>)[e] ?? [];
++    expect(filesChanges(['./src/a.ts', 'src/*.ts', 'src/x?.ts', 'src/dir/', 'src/dir', 'src/new.ts'], listed).map((c) => c.status)).toEqual(['M', 'glob', 'glob', 'dir', 'dir', 'A']);
++  });
++});

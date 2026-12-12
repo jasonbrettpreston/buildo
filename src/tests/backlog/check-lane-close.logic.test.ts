@@ -15,8 +15,8 @@ import { ROOT, backlog, makeProject, mk, run, script, tmp } from './helpers';
 const TASK = 'backlog/tasks/task-7 - Lane work.md';
 const OTHER = 'backlog/tasks/task-8 - Other work.md';
 const LD = 'docs/reports/lanes/2026-11-20/BL-COMPLY2';
-const taskText = (o: { milestone?: string | undefined; id?: string; status: string; type?: string | undefined; files?: string | null | undefined; assignees?: string[] | undefined }) =>
-  `---\nid: ${o.id ?? 'TASK-7'}\ntitle: Lane work\nstatus: ${o.status}\n${o.assignees && o.assignees.length === 0 ? 'assignee: []' : `assignee:\n${(o.assignees ?? ['@lane-BL-COMPLY2']).map((a) => `  - '${a}'`).join('\n')}`}\nmilestone: ${o.milestone ?? 'm-0'}\ntype: ${o.type ?? 'build'}\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${o.files === null ? '' : `Files: ${o.files ?? 'src/a.ts'}\n`}<!-- SECTION:DESCRIPTION:END -->\n`;
+const taskText = (o: { milestone?: string | undefined; id?: string; status: string; type?: string | undefined; files?: string | null | undefined; assignees?: string[] | undefined; light?: boolean | undefined }) =>
+  `---\nid: ${o.id ?? 'TASK-7'}\ntitle: Lane work\nstatus: ${o.status}\n${o.assignees && o.assignees.length === 0 ? 'assignee: []' : `assignee:\n${(o.assignees ?? ['@lane-BL-COMPLY2']).map((a) => `  - '${a}'`).join('\n')}`}\nmilestone: ${o.milestone ?? 'm-0'}\ntype: ${o.type ?? 'build'}\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${o.light ? 'Path: light\n' : ''}${o.files === null ? '' : `Files: ${o.files ?? 'src/a.ts'}\n`}<!-- SECTION:DESCRIPTION:END -->\n`;
 const TABLE = {
   contract_version: 1, base_ref: 'wf2/board', finished_statuses: ['BUILT', 'DONE', 'MERGED'], protected_paths: ['scripts/hooks/check-lane-close.mjs', 'scripts/analysis/rule-lists.*', 'scripts/analysis/backlog-lib.mjs', '.husky/*'],
   lists: { first: { file: 'docs/a.md', whole: true, generated_by: 'hand-written' }, 'inc-F': { file: 'docs/inc.md', whole: true, generated_by: 'hand-written' }, ev: { file: 'docs/ev.md', whole: true, generated_by: 'hand-written' }, msf: { file: 'docs/ms.md', whole: true, generated_by: 'hand-written' } },
@@ -87,6 +87,8 @@ type Opts = {
   fix?: Record<string, string | null>; fixTask?: boolean; station?: string | ((s: { fix: string; R: string }) => string); stationLater?: boolean; remake?: boolean; crFinding?: boolean; recordsDelete?: string; afterStage?: (d: string) => void;
   // task-483 item 1: reviewDiff returns the run of check-lane-close.mjs --review-diff task-7 (at the close's HEAD) instead of the close; material 'review-diff' makes the lane's material with that command; skip leaves one path out of the hand-made material
   reviewDiff?: boolean; material?: 'review-diff'; skip?: string;
+  light?: boolean; // task-547: the card carries the line Path: light in its Description (at the launch commit and in the closing copy)
+  lightFinal?: boolean; // task-547 review#4: the marker of the closing copy alone (default: light)
   joined?: boolean | 'other'; planBoard?: string; ctx?: string | false; hashCtx?: string; refs?: false | string[]; mutate?: (l: Lane, d: string) => Lane; after?: (l: Lane) => Lane; g?: G; noTaskFile?: boolean; taskFileText?: string; lensFinding?: boolean;
 };
 type TriageCtx = { ids: { id: string; word: string; sev: string }[]; sha: string; path: string; base: string; d: string };
@@ -127,7 +129,7 @@ function scenario(o: Opts = {}) {
   if (o.eng) w(ENG_PATH, ENG_TEXT);
   w('src/a.ts', AFILE); w('src/long.ts', Array.from({ length: 40 }, (_, i) => `export const L${i} = ${i};`).join('\n') + '\n');
   w('backlog/milestones/m-0 - inc.md', '---\nid: m-0\ntitle: "Increment 1·A Foundations [F]"\n---\n');
-  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
+  w(TASK, `${taskText({ status: o.before ?? 'RUNNING', type: o.beforeType ?? o.type, files: o.files, assignees: o.beforeAssignees ?? o.assignees, light: o.light })}${o.priorRound || o.priorLine ? `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${o.priorLine ?? 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y'}\n<!-- SECTION:FINAL_SUMMARY:END -->\n` : ''}`);
   if (!o.noDecision) w('backlog/decisions/decision-1 - RR-0001-test-ruling.md', '---\nid: decision-1\ntitle: RR-0001 test ruling\n---\n');
   if (o.otherTask) w(OTHER, `${taskText({ id: 'TASK-8', status: o.otherStatus ?? 'RUNNING', type: o.otherType, assignees: o.otherAssignees })}${o.otherExtra ?? ''}`);
   for (const [p, x] of LENS_TEMPLATES) if (!(o.noEngBase && p.endsWith('lens-engineering.md'))) w(p, x);
@@ -152,7 +154,7 @@ function scenario(o: Opts = {}) {
   if (o.table === 'delete') fs.rmSync(path.join(d, 'scripts/analysis/rule-lists.json'));
   for (const [f, t] of Object.entries(o.staged ?? {})) w(f, t);
   if (o.finalTaskPath && fs.existsSync(path.join(d, TASK))) fs.rmSync(path.join(d, TASK));
-  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone })}notes\n`);
+  if (!o.noTaskFile) w(o.finalTaskPath ?? TASK, o.taskFileText ?? `${taskText({ status: o.status ?? 'BUILT', type: o.type, files: o.finalFiles ?? o.files, assignees: o.assignees, milestone: o.finalMilestone, light: o.lightFinal ?? o.light })}notes\n`);
   // the lane report: inputs written by the real lens-input, outputs carrying the review tool's header
   const lane: Lane = { TASK: 'task-7\n' };
   // V2.WHOLE (task-410): the material is the REAL diff of the task range (the command the brief gives), so the close check's path and text recompute has something true to compare
@@ -2628,5 +2630,67 @@ describe('task-541 ID1 to ID3: planIdErrors and the gate', () => {
     const r = await planScenario({ noGrounder: true, planExtra: 'Ids claimed: MF-900\n', gateExtra: { home: '/h', ownerOf: () => null, migrations: [] } });
     gate(r, /GROUNDER-PLAN\.md is missing/);
     expect(r.errors).toContain('ids: MF-900: MF-900 is not claimed in the ledger (no folder ~/Buildo-scratch/ids/MF-900/)');
+  });
+});
+
+// ---- task-547 (TOOLS.LIGHT; RR-1119, RR-1126, RR-1127, RR-1128; Spec 137 7.1): the launch gate and the close of a card marked Path: light ----
+describe('task-547 light', () => {
+  type GateR = { errors: string[]; lists: number; findings: number; line: string; light?: boolean };
+  const L532 = 'Files: backlog/tasks/task-532 - McApp-card-the-phone-report-shell-is-drawn-as-the-approved-mock-draws-it-cover-card-top-bar-option-card-frame-tiles-questions-sheets-footer-RR-0984.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-1.json, docs/reports/panels/MF-131.json, docs/reports/red-evidence/MF-131/, .cursor/MCFRONTEND-QUEUE.md, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/report-page/props/, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-131-2.json';
+  const L499 = 'Files: backlog/tasks/task-499 - McApp-card-the-loading-animation-playing-in-the-app-the-story-the-wiring-and-the-cover-changed-to-answer-the-mock-review-second-half-of-task-492.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-114-1.json, docs/reports/panels/MF-114.json, mobile/src/constants/buildAnimation.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, src/tests/property/buildFrame.property.test.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/lib/lotForm.ts, mobile/__tests__/lotForm.test.ts';
+  const PROPS = 'src/tests/fixtures/report-page/props/ready.mobile.json';
+  const lightCard = (files: string, marked = true) => `---\nid: TASK-532\ntitle: x\nstatus: LATER\nmilestone: m-3\ntype: build\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nprose\n${marked ? 'Path: light\n' : ''}${files}\n<!-- SECTION:DESCRIPTION:END -->\n`;
+  const listed = (e: string) => run('git', ['--literal-pathspecs', 'ls-files', '--', e], { cwd: ROOT }).stdout.split('\n').filter(Boolean);
+  async function realGate(text: string): Promise<GateR> {
+    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as { planGateErrors: (i: unknown) => GateR };
+    const table = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as unknown;
+    return m.planGateErrors({ id: 'task-532', taskText: text, type: 'build', table, root: ROOT, letter: '1', laneName: 'L', assignees: [], folder: [], readRepo: () => null, tracked: (e: string) => listed(e).length > 0, listed, facts: { taskOf: () => ({ exists: false, status: '', text: '' }), decisionExists: () => false } });
+  }
+  it('L1: the launch gate on real Files lines: task-532 refused for props/, passing with props/ready.mobile.json and an empty evidence folder; each planted case and task-499 refused; the unmarked 532 line refused for its plan evidence, as today', async () => {
+    const dirR = await realGate(lightCard(L532));
+    expect(dirR.errors).toEqual([expect.stringMatching(/src\/tests\/fixtures\/report-page\/props\/ is a directory/)]);
+    const fixed = L532.replace('src/tests/fixtures/report-page/props/', PROPS);
+    const ok = await realGate(lightCard(fixed));
+    expect(ok.errors).toEqual([]);
+    expect(ok).toMatchObject({ lists: 0, findings: 0, line: 'Plan: task-532 light path, no plan stage', light: true });
+    for (const [extra, re] of [['scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json', /web_terms\.content\.json is on light\.not/], ['scripts/surfaces/surface-validate.mjs', /surface-validate\.mjs is off light\.allow/], ['mobile/__tests__/*.test.tsx', /is a glob/], ['mobile/src/components/surfaces/NewPart.tsx', /NewPart\.tsx has status A/]] as [string, RegExp][]) {
+      const r = await realGate(lightCard(`${fixed}, ${extra}`));
+      expect(r.errors.join('\n'), extra).toMatch(re);
+      expect(r.errors).toHaveLength(1);
+    }
+    const r499 = (await realGate(lightCard(L499))).errors.join('\n');
+    for (const p of ['src/tests/property/buildFrame.property.test.ts', 'mobile/src/hooks/useParcelLookup.ts', 'mobile/src/lib/lotForm.ts']) expect(r499).toContain(`${p} is off light.allow`);
+    const un = await realGate(lightCard(fixed, false));
+    expect(un.errors.join('\n')).toMatch(/no plan evidence folder docs\/reports\/reviews\/task-532\//);
+  });
+
+  const LIGHT_T = (allow: string[]) => (t: Record<string, unknown>) => { t.light = { allow, not: [], records: ['docs/reports/lanes/**', 'docs/reports/reviews/**', 'backlog/**'] }; };
+  const pass = (s: string) => `RESULT: PASS\nsha: ${s}\n`;
+  const headOf = (d: string) => run('git', ['rev-parse', 'HEAD'], { cwd: d }).stdout.trim();
+  const withStation = (l: Lane, d: string): Lane => ({ ...l, 'STATION.pass': pass(headOf(d)), 'plan-code-review.txt': null });
+  const L2: Opts = { light: true, tableEdit: LIGHT_T(['src/a.ts']), mutate: withStation };
+  it('L2: a light lane closes with STATION.pass of the lane commit and no plan file', () => {
+    const r = scenario(L2);
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('L2: refused with no STATION.pass, a covered change after it, an added file, and the lane\'s own widened table (the board pin)', () => {
+    refused(scenario({ ...L2, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }) }), /light path: no STATION\.pass in the lane folder/);
+    refused(scenario({ ...L2, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }), fix: { 'src/a.ts': `${AFILE}// fixed\n` }, station: ({ R }) => pass(R) }), /light path: 1 covered path\(s\) changed after the STATION\.pass sha/);
+    refused(scenario({ ...L2, files: 'src/a.ts, src/b.ts', tableEdit: LIGHT_T(['src/a.ts', 'src/b.ts']), laneWork: { 'src/a.ts': `${AFILE}// lane work\n`, 'src/b.ts': 'export const b = 1;\n' } }), /light path: light: src\/b\.ts has status A/);
+    const T = 'scripts/analysis/rule-lists.json';
+    const own = (t: Record<string, unknown>) => { LIGHT_T(['src/a.ts'])(t); (t.rows as unknown[]).push({ id: 'tbl', globs: [T], lists: ['first'], why: 'the table' }); };
+    const widened = JSON.parse(JSON.stringify(TABLE)) as Record<string, unknown>; own(widened); (widened.light as { allow: string[] }).allow.push('src/long.ts', T);
+    const r = scenario({ ...L2, files: `src/a.ts, src/long.ts, ${T}`, tableEdit: own, laneWork: { 'src/long.ts': 'export const L = 1;\n', [T]: JSON.stringify(widened) } });
+    refused(r, /light path: light: src\/long\.ts is off light\.allow/);
+    expect(r.stderr).toContain(`light path: light: ${T} is off light.allow`);
+  });
+  it('L2 (review#4): a lane that drops the marker line from its closing copy is still judged as light (the marker is read at the launch commit): it closes with STATION.pass and no plan file, and is refused without STATION.pass', () => {
+    const r = scenario({ ...L2, lightFinal: false });
+    expect(r.status, r.stderr).toBe(0);
+    refused(scenario({ ...L2, lightFinal: false, mutate: (l) => ({ ...l, 'plan-code-review.txt': null }) }), /light path: no STATION\.pass in the lane folder/);
+  });
+  it('L2: a light lane\'s plan-code-review.txt is read (its finding needs a verdict); the same lane unmarked is refused for no plan-stage output, as today', () => {
+    refused(scenario({ ...L2, mutate: (l, d) => ({ ...withStation(l, d), 'plan-code-review.txt': body(true) }), g: { verdict: (id, k) => (id.startsWith('plan-code-review') ? null : `CONFIRMED src/a.ts:${k} "${quoteAt(k)}"`) } }), /plan-code-review#1/);
+    refused(scenario({ ...L2, light: false }), /no plan-stage lens output/);
   });
 });

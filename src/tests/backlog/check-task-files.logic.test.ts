@@ -177,3 +177,61 @@ describe('CHK.1 check-task-files (task-3)', () => {
     expect(chk).toBe(g3 + 1);
   });
 });
+
+// task-547 (TOOLS.LIGHT; RR-1115, RR-1126, RR-1130; Spec 137 7.1): a card marked "Path: light" is judged at each code commit by the one check (rule-lists.mjs lightErrors) against the
+// real table, the staged name-status and the words guard (HEAD before, the index after); the Files check still runs after it
+describe('task-547 light: check-task-files on a marked card', () => {
+  const T = 'scripts/surfaces/_schema/report-v2-seed/page-text.json';
+  const P = 'scripts/surfaces/_schema/report-presentation.json';
+  const D = 'scripts/surfaces/_schema/report-v2.decl.json';
+  const RP = 'mobile/src/constants/reportPage.ts';
+  const TERMS = 'scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json';
+  const PRE = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MF-999-1.json';
+  const NEW = 'mobile/src/components/surfaces/NewPart.tsx';
+  const show = (rev: string, p: string) => { const r = run('git', ['show', `${rev}:${p}`], { cwd: ROOT }); if (r.status !== 0) throw new Error(`git show ${rev}:${p}`); return r.stdout; };
+  const FILES = [RP, TERMS, PRE, NEW, T, P, D].join(', ');
+  const lightCard = (marked: boolean, files = FILES) => `---\nid: TASK-1\n---\n\n## Description\n\n<!-- SECTION:DESCRIPTION:BEGIN -->\nA phone page fix.\n${marked ? 'Path: light\n' : ''}\nFiles: ${files}\n<!-- SECTION:DESCRIPTION:END -->\n`;
+  /** A temp repo whose base holds the card, reportPage.ts, parcelSearch.ts, web_terms and the three report files at `rev`; then `files` and the edited card are staged. */
+  function lit(rev: string, files: Record<string, string>, o: { marked?: boolean; decl?: string } = {}) {
+    const d = tmp('chk1-light');
+    const g = (...a: string[]) => run('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: d });
+    g('init', '-q', '.');
+    const base: Record<string, string> = { [TASK]: lightCard(o.marked ?? true, o.decl), [RP]: 'export const A = 1;\n', 'mobile/src/constants/parcelSearch.ts': 'export const S = 0;\n', [TERMS]: '{ "web_terms.title": "Terms" }\n', [T]: show(rev, T), [P]: show(rev, P), [D]: show(rev, D) };
+    stage(d, g, base); g('commit', '-qm', 'base');
+    stage(d, g, { [TASK]: `${lightCard(o.marked ?? true, o.decl)}edited\n`, ...files });
+    return check(d);
+  }
+  const A0 = '879ad714b^';
+  it('C1: passes an M of reportPage.ts, a new pre-registration (a record) and the three report files of 879ad714b over 879ad714b^', () => {
+    const a = lit(A0, { [RP]: 'export const A = 2;\n', [PRE]: '{}\n' });
+    expect(a.status, a.stderr).toBe(0);
+    const b = lit(A0, { [T]: show('879ad714b', T), [P]: show('879ad714b', P), [D]: show('879ad714b', D) });
+    expect(b.status, b.stderr).toBe(0);
+  });
+  it('C1: refuses web_terms, a new file, a presentation page edit staged alone, a presentation status_text edit and the key added by 96476e9fc', () => {
+    const terms = lit(A0, { [TERMS]: '{ "web_terms.title": "Our terms" }\n' });
+    expect(terms.status).toBe(1);
+    expect(terms.stderr).toMatch(/web_terms\.content\.json is on light\.not/);
+    const added = lit(A0, { [NEW]: 'export const N = 1;\n' });
+    expect(added.status).toBe(1);
+    expect(added.stderr).toMatch(/NewPart\.tsx has status A/);
+    const pj = JSON.parse(show(A0, P)) as { page: Record<string, string>; status_text: Record<string, string> };
+    const page = lit(A0, { [P]: JSON.stringify({ ...pj, page: { ...pj.page, 'side.walls': 'Edited' } }, null, 2) + '\n' });
+    expect(page.status).toBe(1);
+    expect(page.stderr).toMatch(/page is not equal to the texts/);
+    const st = lit(A0, { [P]: JSON.stringify({ ...pj, status_text: { ...pj.status_text, permitted: 'Allowed.' } }, null, 2) + '\n' });
+    expect(st.status).toBe(1);
+    expect(st.stderr).toMatch(/changed outside page/);
+    const key = lit('96476e9fc^', { [T]: show('96476e9fc', T) });
+    expect(key.status).toBe(1);
+    expect(key.stderr).toMatch(/added view\.storeys/);
+  });
+  it('C1: an unmarked card passes as today; an allowed path outside the Files line of a marked card is still refused by the Files check', () => {
+    const un = lit(A0, { [TERMS]: '{ "web_terms.title": "Our terms" }\n', [NEW]: 'export const N = 1;\n' }, { marked: false });
+    expect(un.status, un.stderr).toBe(0);
+    const out = lit(A0, { [RP]: 'export const A = 2;\n', 'mobile/src/constants/parcelSearch.ts': 'export const S = 1;\n' }, { decl: RP });
+    expect(out.status).toBe(1);
+    expect(out.stderr).toMatch(/parcelSearch\.ts is outside the Files: line/);
+    expect(out.stderr).not.toMatch(/Path: light/);
+  });
+});
