@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-12T15:31:32.008Z file_sha256=429c0a744035b11088302e0b639f46389703bf8dfaa60599b55eacaecf153dcd prompt_sha256=ede4fa9e8afe9cf74407b17f970157b22901c8f8dc2a64bb57c273523d70d7e7
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1118 "adding a new animation would be the full path." — plan section 2B "allow: mobile/app/**, mobile/src/components/**, ... mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts" and 2E's risk list — a new animation written inside an allowed file is an M on the allow list and passes lightErrors, and the reviewer paragraph (AC5's nine risks) never names it, so no clause-enforcing checkpoint refuses it — add "a new animation" to the reviewer paragraph's risk list and to the Spec 137 full-path sentence.
+
+BUG severity=HIGH — RR-1130 "structure, order, new or split texts, options, the carousel and ad spaces stay full path" — plan section 2B "scripts/surfaces/**/*.content.json" with 2A "When any of the four report-words paths below changes, it adds wordsOnly(read)" — wordsOnly inspects only page-text.json, presentation `page`, the decl hash and the landing sample, so a content.json or report .tsx edit that adds a report section or option is admitted and unchecked — put the report page content files on `not` or extend the guard to the section key set.
+
+BUG severity=MED — AC8 "Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards" — plan section 2G "The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt." — the spec sentence omits commit times, launch to fold, the output review time and the ten page cards, which exist only as section 6 orchestrator practice — write both figures and the ten page cards into that sentence.
+
+DEFER severity=MED — plan-protocol section 2 "D. Build pass | Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — plan section 3 "each red, with output saved as red-n.out, then green" — no exact command is named for any of the six test files or the six commits, so the build pass cannot be replayed — name the command per test file and per commit.
+
+DEFER severity=LOW — AC9 "One short paragraph in Spec 137 section 7.1 states the rule." — plan section 2G "Dated note 2026-12-1N (M-246, prior text kept; task-547, lane mctools547" — the paragraph carries a placeholder date and packs the allow list, the guard, the station pass and the timing into one long paragraph, so it cannot be committed as written — resolve the date and keep it to the one rule paragraph.
+
+DEFER severity=LOW — RR-1120 "why a new list - the last thing we need is more issues closing - has to be simple but effective" — plan section 2B "not: scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json, scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json" — the plan adds three hand-kept lists (allow, not, records) where the pasted design names only light.allow and light.records — narrow the allow globs so the third key is unnecessary, or record in the spec why it is needed.
+
+MET — RR-1130 words guard — plan section 2A "wordsOnly(read)" — the key set, string values, legal/sponsored/not_evaluated/pending exclusion, digit and {token} equality, presentation outside `page`, the decl hash and the landing sample match the pasted design text exactly.
+MET — RR-1126/RR-1127 one final grounder, no check before the build — plan section 4 "the single-form GROUNDER.md as today" with 2E's intent, Files line and quoted rulings — the close keeps one output grounder and adds no plan-stage check.
+MET — RR-1128 station pass required before a light close — plan section 2D "stationProblem(station, L, (_, x) => gitFacts(L).inRange(x), rounds.between)" — the pass sha must be in the lane range with no covered change after it.
+MET — RR-1129 row-labels off — plan section 0 "row-labels.json stays off the list." — the file is on neither allow nor records.
+MET — design "Every Files entry is an exact file (no directory, no glob)" — plan section 2A "'glob' or 'dir' is refused: a light card names exact files." — entries are classified and refused.
+MET — design "The close's no-plan-output line (check-lane-close.mjs:907) is waived for a card marked at its launch commit." — plan section 2D "lightAtL = isLight(baseTask ?? '')" — the waiver keys to the card at L, not the worktree.
+MET — plan-protocol dated note 2026-11-20 item 3 "the board is the plan" — plan header "Board HEAD: fb477afeaa7c7730a2239d590d64468c7a5ad71e." — the plan is read against the board head, not sequence.json.
+MET — plan-protocol section 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan section 5 "(GUESS) About 100,000 characters of review diff, in a range of 85,000 to 115,000." — the estimate is labelled GUESS.
+
+REJECT — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce" — the plan is accused of replacing the lens set with one reviewer — section 7's not-built list changes no lens set and both the launch script and the close check are kept as today.
+REJECT — RR-1115 "Yes the schema needs to full path" — the plan is accused of admitting schema by allowing scripts/surfaces/_schema/page-text.json and report-presentation.json — page-text.json is the report text registry and the presentation/decl files are admitted only behind wordsOnly, per the pasted grounder ruling; descriptors and other schema files are refused (T1).
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 5
+Rules met: none
+
+---
+⏱  85196ms (85.2s)
+📊 Tokens — total: 38480, input: 17684, output: 20796, reasoning: 19380

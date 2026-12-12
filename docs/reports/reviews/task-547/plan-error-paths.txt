@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-12T15:31:32.009Z file_sha256=6eef22e0442a24052c8c540e458f2c52de72403c4a8dc694d44c3bc3617ded21 prompt_sha256=bc6134a0eb77708a0cb2009bc9ce0ce6e805c5a3b32ffa93c0a4a04edb208b20
+🔍 Lens review of docs/reports/reviews/task-547/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan Known traps 8 "the marker is read from the board head card at launch, the index card at commit and the launch-commit card at close; the list from the launch table, the worktree table and the board table respectively." — At commit both inputs are lane-controlled (the staged/index card, the worktree rule-lists.json read by readTable), so a card staged with the marker line removed, or an unstaged widening of light.allow, lets an off-list path commit with zero refusal, leaving the close as the only refusal after the path is committed and station-passed — Read the marker and the light key from HEAD or the launch commit at commit, and refuse when the worktree light key differs from HEAD's.
+
+DEFER severity=MED — plan §2 C "Placement: after the code-staged return (:49) and the trailer read (:51-55), and before the `taskFiles.length === 0` return (:57)." — Any commit that trips the :49 code-staged return never reaches lightErrors, so an off-list non-code path staged alone (docs/specs/**, a schema or checker file) is not refused at that commit, cannot see the :49 condition so the grounder should confirm — Move the light check ahead of :49, or repeat it on the staged list before that return.
+
+DEFER severity=MED — plan §2 B records "records: docs/reports/lanes/**, docs/reports/reviews/**, docs/reports/panels/MF-*.json, docs/reports/red-evidence/**, backlog/**, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-*-*.json." — backlog/** is skipped at any status at launch, commit and close, so a light card can add or rewrite any file under backlog/ with no allow-list and no words check, the same widening the planner narrowed docs/reports/** to prevent — Narrow backlog/** to backlog/tasks/** plus the queue rows, and allow only M there except a new lane card.
+
+DEFER severity=MED — plan §2 A "`D`: equal to before once `provenance.inputs_sha256_16` is removed, and that hash may move only when `T` changed." — The decl hash and the landing sample are admitted on the mere fact that page-text.json changed, not on matching it, and their only guards are seed-report-v2.mjs --check and report-page-capture.ts --check, which the plan runs by hand (section 1 point 6) and does not place in check-task-files.mjs, so a stale or hand-edited hash or sample passes the light gate, cannot see whether either --check is in the pre-commit set — Run both --check inside the light commit path, or compare the decl hash and the sample to the regenerated text inside wordsOnly.
+
+DEFER severity=MED — plan §2 A "Each changed value must be a string." — An empty or whitespace-only string satisfies the string rule, no digits and no tokens to compare, so a light commit can blank a report text and nothing but the optional reviewer catches it — Refuse a changed key whose after-value is empty or whitespace only.
+
+DEFER severity=MED — plan §6 "A defect he reports pauses light launches until he rules, recorded as a dated note in the rulings log." — The pause lives in a rulings-log note that no gate reads, since the launch gate is one early return keyed to the marker and the qualifier, so after a reported defect a new lane launches light normally — Add a light.paused flag in the table, read by the same launch gate, set when the operator reports a defect.
+
+DEFER severity=LOW — plan §6 "At each of the first three light folds the orchestrator writes one row per card into ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt, from commit times" — The row has no key (no card id, lane or fold sha), so a re-run or retried fold appends a second row and the first-three count double-counts — Key each row by card id and fold commit and replace an existing row rather than append.
+
+REJECT — plan §2 A "No `light.allow` or `light.records` array: one line, fail closed." — A missing or renamed light key looks like it could silently admit or block every light commit — It refuses instead of admitting, so a broken or older table cannot widen the path, and an unmarked card never enters this branch.
+
+VERDICT: FAIL on error-path safety
+Paths walked: launch dry run (backlog-lane.mjs), commit (check-task-files.mjs), close range check (check-lane-close.mjs lightCloseErrors plus stationProblem), wordsOnly on page-text.json, report-presentation.json, report-v2.decl.json, web_landing.sample.json, records write, LIGHT-TIMES row write   Unguarded: 3
+
+---
+⏱  79117ms (79.1s)
+📊 Tokens — total: 50946, input: 33268, output: 17678, reasoning: 16609

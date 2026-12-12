@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-12T15:31:32.007Z file_sha256=aa6be8c689e4c04aed2a547f12a89f738fef0674d7296ec76c79b34d25ebbc21 prompt_sha256=7d410d3fdb7ace7747ce6946d5957349d4f3b9c4410ced40efb21e6c22f8ab17
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC8 "Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt)" — plan 2 G "The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt." — the mandated Spec 137 7.1 text omits the commit-time source, the launch-to-fold and output-review figures, the last ten page cards and the write-after-each-fold timing, so AC8 is unmet in the deliverable text — fix: put all of those into the 7.1 paragraph and into test S1.
+BUG severity=HIGH — Spec 08 7 dated note 2026-11-21 "the tool-having seats (Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head) run on the PLAN only ... and the launch gate ... requires their Seat lines in GROUNDER-PLAN.md" — plan 2 D "planGateInner, after :1012: if `isLight(i.taskText)`, return `{ errors: lightErrors(...), ..., light: true }`" — the early return drops every plan seat and the GROUNDER-PLAN.md seat lines for a marked card, and no pasted operator ruling names that removal (RR-1127 is a question answered by the grounder, and the card says "Nothing here is an operator ruling except the quoted lines") — fix: obtain an explicit operator ruling that removes the plan seats, or keep the seat lines.
+BUG severity=MED — RR-1118 "adding a new animation would be the full path" — plan 2 B allow "mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts" and plan 2 E risk list "a weakened or skipped test; a pin raised without an added element" — a new animation added inside either allowed file is a status M edit, passes lightErrors, and the reviewer paragraph names no new-animation risk, so RR-1118's exclusion is enforced by neither machine nor reviewer — fix: add a new-animation line to the 2 E paragraph.
+BUG severity=MED — RR-1129 "No yet. How does this impact our phone path fixes? Can they use the light path now?" — plan 2 D "if `isLight(i.taskText)`, return `{ errors: lightErrors(...) }`" — the marker is honoured for any card type, so a fix card marked "Path: light" would skip plan evidence, which RR-1129 refuses for now — fix: require card type build in the early return and the close waiver.
+BUG severity=MED — Spec 08 11.2 dated note 2026-11-23 "The scope of :486 (every claim in the fold) and the launch gate (check-lane-close.mjs:692-712) are unchanged." — plan 2 D "planGateInner, after :1012: if `isLight(i.taskText)`, return ... `light: true`" — the plan never names waiving the launch gate's FOLD-CHECK.md requirement, so a marked card with no plan fold may still be refused at launch — fix: name the waiver beside the early return and cover it in D1.
+DEFER severity=LOW — AC6 "Every pre-commit check, the station suite and the McFrontend gate still run on a light card; a light commit without their records is refused as today" — plan 3 "AC6 holds by construction: no .husky, mcbylaws gate or station file is on Files, and C1's last case shows the existing check still runs." — no test exercises a light commit that lacks a hook or gate record, so AC6's refusal half is assertion only — fix: add one fixture case for a light commit missing a record.
+DEFER severity=LOW — RR-1121 "creating new lists or checks that dont fulfill a purpose or protect quality then are adding to what we are trying to remove" — plan 2 A "validateTable (:354): one line refusing an allow, not or records glob that matches no tracked path" — a table-wide refusal no card line names, and any allow glob that matches nothing at a given head makes every lane's launch fail — fix: drop it, or scope it to the light key.
+
+MET — AC1 — plan 3 L1 — real past Files lines refused for dir, glob, off-allow and status A, with web_terms and surface-validate.mjs refused and a passing card.
+MET — AC2 — plan 2 C and 2 D — the same lightErrors runs at commit and at close, keyed to the marker only.
+MET — AC3 — plan 2 D — early return plus stationProblem (:657) and the single-form GROUNDER.md.
+MET — AC4 — plan 3 A3 and T1 — every refusal form plus the real fixtures 879ad714b, 96476e9fc, 99be00926, bc0f6a0b3, cce73f342, 8d48be5c0.
+MET — AC5 — plan 2 E and 3 B1 — the nine risks verbatim plus intent, Files line and quoted rulings.
+MET — AC7 — plan 2 D — light read from the board pin at :1409 and not added to :1310.
+MET — AC9 — plan 2 G and Files line — one paragraph in Spec 137 7.1, no other spec file.
+MET — Spec 08 7 dated note 2026-12-11 (B) "a fix after the reviewed commit stands with a STATION.pass of the fix and a FIX-CHECK.md" — plan header — "FIX-CHECK.md for a fix made after Reviewed".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 7
+Rules met: none
+
+---
+⏱  156947ms (156.9s)
+📊 Tokens — total: 71034, input: 29363, output: 41671, reasoning: 40355

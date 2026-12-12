@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-12T15:31:32.008Z file_sha256=034e1d44cc98122c2e1450bbad5d717cb1821c507e1e88d9d8e0776b5d0539cb prompt_sha256=ae1aebe58eb7d2e81d76c01705124d8a9d2873daba892957240913c417289a3f
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=MED — RR-1118 "adding a new animation would be the full path" — PLAN-547-v2 §2B "mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts" — lightErrors refuses only a non-M status and an off-list path, so a new animation added inside either allow-listed drawing file (status M) is never refused, and §2E's reviewer risks omit it — add an animation-diff check or add "a new animation" to the reviewer's risk list
+BUG severity=MED — AC8 "Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards" — docs/specs/00-architecture/137_mcqueue.md PLAN-547-v2 §2G "The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt." — the planned spec paragraph drops from-commit-times, launch-to-fold, output-review time and the last ten page cards that AC8 requires the spec to name — extend the §2G paragraph to name all four
+DEFER severity=LOW — Design "a new, split, removed or re-ordered report text or section, options, the lot-view carousel, ad spaces" — PLAN-547-v2 §1.6 "only side.walls, option.o5.title and option.o6.title change their words" — the passing fixture 879ad714b edits option title words while the design says options stay full path, and wordsOnly has no option.* refusal — clarify whether AC4 overrides for option titles or add an option.* refusal to wordsOnly
+DEFER severity=LOW — AC6 "a light commit without their records is refused as today" — PLAN-547-v2 §3 "AC6 holds by construction: no .husky, mcbylaws gate or station file is on Files, and C1's last case shows the existing check still runs" — C1's last case exercises the Files check, not the McFrontend gate, so no fixture shows a light commit missing its prereg, queue row and panel record is refused — add one fixture proving the McFrontend gate still rejects a light commit without its records
+MET — AC1 — PLAN-547-v2 §2A "lightErrors refuses glob, dir, A, a path on `not` and a path off `allow`" — the launch check refuses all four cases and records are skipped
+MET — AC4 — PLAN-547-v2 §2A wordsOnly "the key set of `texts` must be equal before and after" — the guard implements the key, string, legal/sponsored/not_evaluated/pending, digit/token, presentation and decl rules
+MET — RR-1115 — PLAN-547-v2 §2B "row-labels.json and report-presentation.json outside `page` stay off" — schema and off-list files stay full path
+MET — AC7 — PLAN-547-v2 §2D "the pin gains `light: boardTable.light`. It is not added to :1310" — the list comes from the board table, not the lane
+MET — AC3 — PLAN-547-v2 §2D "stationProblem(station, L, (_, x) => gitFacts(L).inRange(x), rounds.between)" — the close requires a station pass whose sha is in the lane range
+MET — AC9 — PLAN-547-v2 §2G "One new paragraph line after :209" — a single paragraph is added and nothing else to the specs
+MET — RR-1119 — PLAN-547-v2 §1 "Phone files get no typecheck or tests at commit, only in the station suite, so this makes RR-1119 true by machine" — drawing code is on the allow list and run in the station suite
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 2
+Rules met: none
+
+---
+⏱  89843ms (89.8s)
+📊 Tokens — total: 39433, input: 15918, output: 23515, reasoning: 22641

@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-12T15:31:32.004Z file_sha256=104f7f238ed462b16387ccbd68c6c0d7ceaf9473192dc6915907126360cbbc49 prompt_sha256=bd5ba0d3a05752538648a20c5bbc7eb0796fb90043e8883054bc5729b4b23e77
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC8 "Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt)" — plan G "The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt." — the paragraph to be committed omits the commit-time source, the two measurement points (launch to fold, output review) and the last ten page cards, so AC8's required spec text is not delivered by the only file that carries it — replace that sentence with one that names, from commit times, launch to fold and output review, the first three light cards beside the last ten page cards, and keeps the figures after each fold.
+
+DEFER severity=MED — design "One guard on report words (wordsOnly, scripts/analysis/rule-lists.mjs; at commit and at close)" with AC1 "A qualifying card passes" — plan D "return { errors: lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed), light: i.table.light }), lists: r.lists.length, findings: 0, line, light: true }" — the launch call passes no read, while plan A fires wordsOnly(read) whenever page-text.json or one of its three copies is on the Files line, so a marked report-words card is refused or throws at launch, the dry run included, and the RR-1130 leg never reaches its first commit — pass a read (HEAD: before, worktree after) at launch, or make lightErrors run wordsOnly only when read is supplied.
+
+DEFER severity=MED — RR-1118 "adding a new animation would be the full path" — plan B "allow: mobile/app/**, mobile/src/components/**, ..., mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts" — buildScene.ts and buildFrame.ts are admitted wholesale and none of the three call sites distinguishes a new animation from a scene, zoom or rotation added to an existing one, so the machine gate admits a brand-new animation and only the reviewer's reading of the quoted ruling can catch it — add a new animation or a new scene to the Look for list of the backlog-brief.mjs paragraph (plan E) after AC5's nine risks.
+
+DEFER severity=NIT — AC9 "One short paragraph in Spec 137 section 7.1 states the rule" — plan G "Dated note 2026-12-1N (M-246, prior text kept; task-547, lane mctools547; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130)" — the paragraph that commit 5 writes into the spec carries an unexpanded date placeholder, 2026-12-1N, so the delivered text is not final — fix the date before commit 5.
+
+MET — AC4 — plan section 2 A wordsOnly with A3 fixtures — key set equality, string values, the four reserved names, digit runs and {token}s, presentation outside page and its equality to page-text, the decl beyond provenance.inputs_sha256_16, and hash or landing sample moved without page-text are each implemented, with 879ad714b passing and the five real refusal commits named.
+
+MET — AC5 — plan section 2 E — the paragraph names the card's one-line intent (its title), its Files line, each quoted ruling, "say where it does not match", and AC5's nine risks verbatim, with B1 testing all nine.
+
+MET — AC7 — plan section 2 D "the pin gains light: boardTable.light. It is not added to :1310" — the board table is the only source at close and L2 refuses a lane that widens its own table.
+
+MET — AC3 — plan section 2 D — stationProblem over the lane range with rounds.between, GROUNDER.md kept as today, and :907 waived only when the card is marked at L.
+
+MET — AC6 — plan section 2 C — the light check sits after the code-staged return and before the Files check, so the Files check runs unchanged and no pre-commit check, station suite or McFrontend gate is skipped or reordered.
+
+MET — RR-1129 — plan section 2 B not list with T1 — row-labels.json and report-v2.rulings.json stay off the allow list, and web_terms.content.json and web_privacy.content.json are refused.
+
+REJECT — RR-1121 — the plan is accused of bloat through a not list, a records list and a dead-glob line in validateTable — the pasted design text itself names those excluded files and says the list is "checked against the tree", so this is the ruled minimum, not a new check.
+
+REJECT — RR-1056 — the plan is accused of changing how the code runs to pass a test — no report, page or pipeline runtime file is changed; only the gate, two hooks, the brief, one JSON key, one spec paragraph and their tests.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 39   Unmet: 3
+Rules met: none
+
+---
+⏱  95236ms (95.2s)
+📊 Tokens — total: 43702, input: 19668, output: 24034, reasoning: 22877

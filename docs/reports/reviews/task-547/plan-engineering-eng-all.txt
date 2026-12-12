@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-12T15:31:32.008Z file_sha256=543ec6e2fadb956c4939d47a1d3999f5646422ad2104a4d987d767a343bb4a15 prompt_sha256=51178c8501ec38c46e56da7ba86b97f0103f54e5789dcfd2399ad5de6a6d4ed2
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "Pre-Review Self-Checklist (always applies, every WF): Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests." — plan §3 "Tests first (each red, with output saved as red-n.out, then green)" — no plan step produces the mandatory 5-10 item PASS/FAIL self-checklist before any green run, and no WF3 sibling-bug list appears anywhere in sections 3, 4 or 8 — add a per-commit step before each red/green pair: write the 5-10 item checklist from Spec 137 §7.1 and AC1-AC9 with PASS/FAIL against the actual diff, plus 3-5 sibling-bug cases (an A-status record vs a real addition, a glob matching nothing, a reworded content.json slice, a stale decl hash, a presentation `page` edit with page-text unchanged), and record it in the commit body
+
+DEFER severity=MED — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — plan §2 B "scripts/surfaces/**/*.content.json, scripts/surfaces/_schema/report-v2-seed/page-text.json" — the light path authorizes phone/web (frontend) cards to modify `scripts/` paths, and the plan records no exception to this standard, which the standards doc itself does for other supersessions via a dated note — add a dated note to §10.2 in `docs/specs/00_engineering_standards.md` naming the `scripts/surfaces` content and page-text.json as data the frontend may edit behind wordsOnly, or drop those two entries from `light.allow`; AC9's "Nothing else is added to the specs" does not bar a standards-doc note
+
+DEFER severity=LOW — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — plan §2 A "the sorted digit runs (`/\d+/g`) and the sorted `{token}`s (`/\{[^}]+\}/g`) must be equal before and after" — the new pure `wordsOnly` multiset invariant is only example-tested (six real fixtures plus planted cases), no property test is planned — add `src/tests/property/words-only.property.test.ts` asserting any rewording that preserves the digit and {token} multisets passes and any digit-run change is refused
+
+MET — 5.3 Red-Green Test Cycle — plan §3 "Tests first (each red, with output saved as red-n.out, then green)" — order is red then green, per commit, in order
+
+MET — 5.2 Test File Pattern — plan §3 "rule-lists.logic.test.ts, describe \"task-547 light\"" — the new pure guards are proved in the logic layer, no misplaced layer
+
+MET — 2.3 Assumption Documentation — plan Failure paths "null: applies ... a missing light key, a missing texts or page object, or no Files line is a refusal" — nested reads are guarded and fail closed, no `!`
+
+MET — 8.2 TypeScript Target Gotchas — plan §2 A "matches the line `/^Path:[ \t]*light[ \t]*$/m`" — no regex `s` flag, `[ \t]` used, ES2017 safe
+
+MET — 11 Cross-Layer Contracts Check — plan §2 B "mobile/src/constants/*.ts except contracts.ts (the mirror of docs/specs/_contracts.json)" — the contracts mirror is excluded from the light allow list, so a light card cannot drift it
+
+MET — 5.5 Test-Layer Map, generated doc parity — plan §4 trap 2 "rule-lists-by-kind.md with its writer rule-lists.mjs page --write, checked after each commit" — the generated artefact is regenerated and diffed rather than hand-edited
+
+REJECT — 9.4 Pipeline SDK Mandate "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK" — the new and edited code in `scripts/analysis/rule-lists.mjs` and `scripts/hooks/*.mjs` uses no `pipeline.run` or `withTransaction` — the rule's text scopes to `scripts/*.js` DB pipeline scripts; these are `.mjs` analysis and hook modules under subdirectories that write no DB rows
+
+REJECT — 3.2 Migration Rollback Safety "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" — the plan ships no migration — the plan declares "adds no table ... no migration", so the §3.2 condition never fires
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 26   Unmet: 2
+
+---
+⏱  47502ms (47.5s)
+📊 Tokens — total: 38542, input: 27255, output: 11287, reasoning: 10198

@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-12T15:31:32.004Z file_sha256=ec8672fcc6df8240a3a9d959ee55f0a2e37039a2376172f3fe84480038f8ab74 prompt_sha256=b7dd2ffc8e47beb901c501c77fe35b6b69c27f4a808ac6e50a639ccb53d1179a
+🔍 Lens review of docs/reports/reviews/task-547/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC8 "Spec 137 7.1 names where the orchestrator records, from commit times, the elapsed time launch to fold and the output review time of the first three light cards beside the last ten page cards (~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt), and that a defect the operator reports on a light card pauses the path until he rules." — PLAN-547-v2 §2 G "The orchestrator records the first three light cards' elapsed times in ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt." — the drafted spec paragraph omits the output review time, the last ten page cards baseline and the write-after-each-fold timing, so the AC8 spec text is not met — extend the G paragraph to name both figures, the ten page cards baseline, and that the figures are written after each fold, not at this card's close
+
+BUG severity=HIGH — AC1 "A qualifying card passes." and design "One guard on report words (wordsOnly, scripts/analysis/rule-lists.mjs; at commit and at close)" — PLAN-547-v2 §2 A "When any of the four report-words paths below changes, it adds `wordsOnly(read)`." with §2 D "lightErrors({ changes: filesChanges(entriesOf(i.taskText), i.listed), light: i.table.light })" — the launch call passes no read, so a qualifying light card whose Files line names page-text.json invokes wordsOnly with no read and cannot pass launch — pass a same-blob read at launch or skip wordsOnly when read is absent, as the design places the words guard at commit and close only
+
+DEFER severity=MED — grounder ruling "structure, order, new or split texts, options, the carousel and ad spaces stay full path (RR-1115)" and Description "a new, split, removed or re-ordered report text or section" — PLAN-547-v2 §2 A "the key set of texts must be equal before and after" — key-set equality is order-insensitive, so a re-ordered report text passes wordsOnly, contrary to the pasted ruling that order stays full path — compare the ordered key list of texts and presentation page and refuse any reorder
+
+DEFER severity=MED — RR-1118 "adding a new animation would be the full path." — PLAN-547-v2 §2 B allow "mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts" and §2 E risk list without a new-animation item — a new animation added inside an allowed existing file is an M on the allow list and neither lightErrors nor a named reviewer risk refuses it — add "a new animation" to the reviewer's named risks and a content refusal in the animation files
+
+DEFER severity=MED — RR-1115 "the lot-view carousel, ad spaces (RR-1115; RR-1130 as the grounder ruled)" and Description "Never on this path: schema, database, API, engine, legal text, a new animation, a new component; a new, split, removed or re-ordered report text or section, options, the lot-view carousel, ad spaces" — PLAN-547-v2 §2 B allow "mobile/src/components/**" and "scripts/surfaces/**/*.content.json" with `not` only "web_terms.content.json, web_privacy.content.json" — no exclusion row or T1 case covers the lot-view carousel or ad spaces, so the Never clause is unverified — add `not` rows naming those paths, or cite where they fall outside the allowed globs, plus a T1 refusal case
+
+DEFER severity=LOW — pasted note convention "Dated note 2026-11-20 (M-246, prior text kept" — PLAN-547-v2 §2 G "Dated note 2026-12-1N (M-246, prior text kept; task-547, lane mctools547; RR-1115, RR-1120, RR-1121, RR-1126, RR-1128, RR-1130):" — the paragraph carries a literal placeholder day "1N" into Spec 137 §7.1 — write the actual commit date
+
+MET — AC7 — PLAN-547-v2 §2 D ":1409: the pin gains light: boardTable.light. It is not added to :1310" — light is read from the board pin and the equality list is untouched
+MET — AC3 — PLAN-547-v2 §2 D "stationProblem(station, L, (_, x) => gitFacts(L).inRange(x), rounds.between) (:657)" — the close requires a STATION.pass of a range commit with no covered path changed after it
+MET — AC6 — PLAN-547-v2 §2 "Kept unchanged: every pre-commit check, chk3, the surface validator, the Files-line check, the station suite, the McFrontend gate (prereg, queue row, panel record)." — the hooks and gates still run on a light card
+MET — AC9 — PLAN-547-v2 §2 G "One new paragraph line after :209. No line above :98 moves (the brief tests pin :84 and :98), and §7.6 and its hash are untouched." — one paragraph in Spec 137 §7.1 and nothing else in the specs
+MET — AC4 — PLAN-547-v2 §3 A3 "Passes: 879ad714b^ to 879ad714b." and "Refused, real commits: 96476e9fc (key `view.storeys` added); 99be00926 (digit removed); bc0f6a0b3 and cce73f342 (digit added); 8d48be5c0 (summary.not_evaluated)." — the real fixtures match AC4
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 40   Unmet: 6
+Rules met: none
+
+---
+⏱  201387ms (201.4s)
+📊 Tokens — total: 75173, input: 19778, output: 55395, reasoning: 54093
