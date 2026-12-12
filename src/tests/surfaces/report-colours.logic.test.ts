@@ -112,8 +112,10 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     expect(/'report-card':\s*'0 10px 28px -6px rgba\(70,50,20,0?\.10?\)'/.test(tw)).toBe(true); // the --sh-2 middle layer, the nearest single shadow React Native can carry
     const m = read('mobile/src/constants/reportPage.ts');
     // task-525 C5 (MF-135, dated 2026-12-11): + the cover (B5 :366), the About this lot box (B5 :213), the gallery arrows and the inset, 2 -> 6; prior pin 2.
-    expect(m.split('shadow-report-card').length - 1).toBe(6);
-    for (const k of ['cover', 'facts', 'galNav', 'galDock']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
+    // task-550 (MF-137; Mock 10 small-pages-v9/loading.html :135-136, PLAN-545-v1 W6): + the loading by-law card, 6 -> 7; prior pin 6 (old-red value).
+    // The loading cover takes the page cover's classes by reference (loadCover), so it adds no written copy.
+    expect(m.split('shadow-report-card').length - 1).toBe(7);
+    for (const k of ['cover', 'facts', 'galNav', 'galDock', 'card']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
     expect(/\n  galHint: '[^'\n]*shadow-report-small/.test(m)).toBe(true);
   });
 });

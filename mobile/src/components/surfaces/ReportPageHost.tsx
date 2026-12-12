@@ -193,7 +193,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => (
     <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={1} style={[p.style, { backgroundColor: H.scrim }]} />
   ), [Backdrop]);
-  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content) } };
+  // task-550 (RR-1132): the loading tree gets the mark the page tree has (markXmlOf), for the mark before the report name in the animated ready line
+  const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
   const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
   const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null || trees === null) {

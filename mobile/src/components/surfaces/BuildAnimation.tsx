@@ -22,6 +22,13 @@
 // page column width and placed by buildFrame (one scale, centred, never clipped). The scene box (the base aspect, at the top) holds the city, model,
 // label, by-law card and bottom-left mark and its layout is the frame's size; the stage grows to the room measured from the host's slot (slotH) less
 // this root's top; Reduce Motion draws the cover plus 24 with the still list in a scroll capped at that room (RR-0771 B). The fold's timing is unchanged.
+// task-550 (MF-137; light path, Spec 137 7.1; RR-1090, RR-1102, RR-1104, RR-1132; Mock 10 small-pages-v9/loading.html, a reference never copied): the
+// stage set to Mock 10: the root holds it 16 from the sides (BUILD_STAGE_LAYOUT.root), the option name and Max Build sit in a white bubble at the top
+// (the text's swap move on an inner view, so the bubble stays), the by-law card at the bottom inside its inset, the list rows at the size listSizeOf
+// picks from the root's width with no shrinking text. The last screen's cover is laid out as frame 11 (the load* keys): the wordmark, the title with
+// the Lot Intelligence mark inline before its first word (the 54 px mark node leaves the loading cover; the title's size and the mark's from
+// buildFrame, re-measured by coverMeasureOf), the address, the eight options three across, left aligned, each its picture and a text group. The
+// Reduce Motion stage width is the scene's measured width (the root now holds 32 pt of padding).
 import * as React from 'react';
 import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,8 +41,8 @@ import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE_LAYOUT as L, REPORT_GLANCE as GLANCE } from '@/constants/reportPage';
 import {
-  alertOf, CARD, cityXmlOf, coverCellsOf, elapsedAt, frameOf, listAt, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver, thumbXmls, TICK_XML,
-  wordmarkParts, type AlertView, type ListRow, type ListWords, type StageFrame, type StoryRow,
+  alertOf, CARD, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, listAt, listSizeOf, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver,
+  thumbXmls, TICK_XML, wordmarkParts, type AlertView, type CoverMeasure, type ListRow, type ListWords, type StageFrame, type StoryRow,
 } from '@/lib/buildFrame';
 import { sceneAt } from '@/lib/buildScene';
 
@@ -102,15 +109,16 @@ function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.Re
     </V>
   );
 }
-/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. */
-function listRowOf(r: ListRow, still: boolean): React.ReactNode {
+/** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. task-550: the text at the size the root
+ *  width picks (listSizeOf), never shrunk to fit. */
+function listRowOf(r: ListRow, still: boolean, size: ReturnType<typeof listSizeOf>): React.ReactNode {
   const icon = r.on ? <V className={r.sub ? L.listIconSub : L.listIcon}><Spin size="small" /></V> : tickOf(r.sub ? L.listIconSub : L.listIcon, 1, r.tick);
   const cls = still ? (r.sub ? L.stillRowSub : L.stillRow) : r.sub ? L.listRowSub : L.listRow;
   const style = still ? undefined : { top: r.y, opacity: r.opacity, transform: [{ translateY: r.shift }] };
   return (
     <V key={r.key} testID="build-list-row" className={cls} style={style}>
       {icon}
-      <T className={r.on ? L.listTextOn : L.listText} numberOfLines={1} adjustsFontSizeToFit>{r.text}</T>
+      <T testID="build-list-text" className={r.on ? L[size.on] : L[size.text]} numberOfLines={1}>{r.text}</T>
     </V>
   );
 }
@@ -119,7 +127,10 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
   // task-510: this root's measured top and width, and the cover's laid-out height (state: a new measure draws a new frame)
   const [box, setBox] = React.useState<{ y: number; w: number } | null>(null);
-  const [coverH, setCoverH] = React.useState<number | null>(null);
+  // task-550: the cover's measure and its re-measure count (coverMeasureOf: the fit's passes, then fixed); the scene's measured width (the stage width)
+  const [measure, setMeasure] = React.useState<CoverMeasure | null>(null);
+  const coverH = measure?.h ?? null;
+  const [sceneW, setSceneW] = React.useState<number | null>(null);
   const [failed, setFailed] = React.useState(false);
   const rowsRef = React.useRef(rows);
   const arrivedRef = React.useRef<number | null>(null);
@@ -134,14 +145,19 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const still = React.useMemo(() => listAt(0, words, true), [words]);
   const mark = React.useMemo(() => wordmarkParts(texts.wordmark), [texts.wordmark]);
   // the scene box's layout is the base box: the frame's size, never the grown stage (F4)
-  const onScene = React.useCallback((e: LayoutChangeEvent) => { sizeRef.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }, []);
+  const onScene = React.useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    sizeRef.current = { w: width, h: height };
+    setSceneW(width);
+  }, []);
   const onRoot = React.useCallback((e: LayoutChangeEvent) => {
     const { y, width } = e.nativeEvent.layout;
     setBox((b) => (b !== null && b.y === y && b.w === width ? b : { y, w: width }));
   }, []);
-  const onCover = React.useCallback((e: LayoutChangeEvent) => setCoverH(e.nativeEvent.layout.height), []);
+  const onCover = React.useCallback((e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setMeasure((m) => coverMeasureOf(m, h)); }, []);
   const room = roomOf(slotH, box?.y ?? null);
-  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(box?.w ?? null, coverH) : null), [reduceMotion, box?.w, coverH]);
+  const size = listSizeOf(box?.w ?? null);
+  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW, coverH) : null), [reduceMotion, sceneW, coverH]);
 
   React.useEffect(() => {
     if (reduceMotion || failed) return undefined;
@@ -185,6 +201,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         ) : null}
         {f ? <T testID="build-wordmark" className={L.wordmark} style={{ opacity: f.wordmark }}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T> : null}
         {f && f.bylaw.opacity > 0 ? (
+          <V testID="build-bylaw-wrap" className={L.cardWrap}>
           <V testID="build-bylaw" className={L.card} style={{ opacity: f.bylaw.opacity, transform: [{ translateY: f.bylaw.y }, { scale: f.bylaw.scale }] }}>
             <V className={L.cardHead}><T className={L.cardHeadName}>{CARD.name}</T><T className={L.cardHeadPlace}>{CARD.place}</T></V>
             <V className={L.cardTrack}><V className={L.cardBar} style={{ width: f.bylaw.barWidth }} /></V>
@@ -202,45 +219,55 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
               </V>
             </V>
           </V>
+          </V>
         ) : null}
         {label && shown ? (
           <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
-            <V className={L.labelText} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
-              <T className={L.labelOption}>{shown.label}</T>
-              <T className={L.labelTitle}>{shown.title}</T>
-              {alertNode(drawn?.alert ?? null, texts)}
+            <V testID="build-label-box" className={L.labelText}>
+              <V className={L.labelMove} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
+                <T className={L.labelOption}>{shown.label}</T>
+                <T testID="build-label-title" className={L.labelTitle} numberOfLines={2}>{shown.title}</T>
+                {alertNode(drawn?.alert ?? null, texts)}
+              </V>
             </V>
           </V>
         ) : null}
       </V>
       {f && f.cover.opacity > 0 ? (
         <V className={L.coverLayer}>
-          <V testID="build-cover" className={L.cover} onLayout={onCover}
+          <V testID="build-cover" className={L.loadCover} onLayout={onCover}
             style={{ width: f.cover.w, opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
-            <T testID="build-cover-wordmark" className={L.coverWordmark} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
-              {mark.lead}<T className={L.coverWordmarkTail}>{mark.tail}</T>
+            <T testID="build-cover-wordmark" className={L.loadWordmark} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+              {mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T>
             </T>
-            <V testID="build-cover-head" className={L.coverHead} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
-              <V testID="build-cover-mark" className={L.coverMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
-              <T testID="build-cover-title" className={L.title}>{texts.title}<T className={L.titleTm}>{texts.tm}</T></T>
+            <V testID="build-cover-head" className={L.loadHead} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
+              <T testID="build-cover-title" className={L.loadTitle} style={{ fontSize: f.cover.title.size, lineHeight: f.cover.title.line }}>
+                <V testID="build-cover-mark" className={L.loadMark} aria-hidden
+                  style={{ width: f.cover.title.mark, height: f.cover.title.mark, marginRight: f.cover.title.gap, transform: [{ translateY: f.cover.title.drop }] }}>
+                  <X xml={markXmlOf()} width="100%" height="100%" />
+                </V>
+                {texts.title}<T>{texts.tm}</T>
+              </T>
             </V>
             {texts.address ? (
-              <T testID="build-cover-address" className={L.address} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>{texts.address}</T>
+              <T testID="build-cover-address" className={L.loadAddress} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>{texts.address}</T>
             ) : null}
-            <V testID="build-cover-list" className={L.glanceList}>
+            <V testID="build-cover-list" className={L.loadGrid}>
               {options.map((o, i) => {
                 const m = f.cover.cells[i];
                 const c = cells[i];
                 const cap = { opacity: m?.caption ?? 1 };
                 return (
-                  <V key={`cell-${o.label}`} testID="build-cell" className={L.glanceItem} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
+                  <V key={`cell-${o.label}`} testID="build-cell" className={L.loadItem} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
                     <V testID="build-cell-thumb" className={L.cellThumb}><X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" /></V>
-                    <T testID="build-cell-label" className={L.glanceLabel} style={cap}>{o.label}</T>
-                    <T testID="build-cell-title" className={L.glanceTitle} style={cap} numberOfLines={GLANCE.titleLines}>{o.title}</T>
-                    <T testID="build-cell-max" className={L.glanceMax} style={cap}>{texts.coverMax}</T>
-                    <V testID="build-cell-value" className={L.glanceValueRow} style={cap}>
-                      {c?.kind === 'value' ? <T className={L.glanceValue}>{c.text}</T> : <T className={L.coverPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>}
-                      {c?.kind === 'value' && c.unit ? <T className={L.glanceValue}>{c.unit}</T> : null}
+                    <V testID="build-cell-text" className={L.loadText}>
+                      <T testID="build-cell-label" className={L.glanceLabel} style={cap}>{o.label}</T>
+                      <T testID="build-cell-title" className={L.loadOptionTitle} style={cap} numberOfLines={GLANCE.titleLines}>{o.title}</T>
+                      <T testID="build-cell-max" className={L.glanceMax} style={cap}>{texts.coverMax}</T>
+                      <V testID="build-cell-value" className={L.glanceValueRow} style={cap}>
+                        {c?.kind === 'value' ? <T className={L.glanceValue}>{c.text}</T> : <T className={L.coverPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>}
+                        {c?.kind === 'value' && c.unit ? <T className={L.glanceValue}>{c.unit}</T> : null}
+                      </V>
                     </V>
                   </V>
                 );
@@ -252,18 +279,18 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     </V>
   );
   return (
-    <V testID="build-animation" accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
+    <V testID="build-animation" className={L.root} accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
       {reduceMotion ? (
         <Scroll testID="build-still-scroll" className={L.stillScroll} style={room !== null ? { maxHeight: room } : undefined}>
           {stage}
           <V testID="build-still-list" className={L.stillList} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {still.map((r) => listRowOf(r, true))}
+            {still.map((r) => listRowOf(r, true, size))}
           </V>
         </Scroll>
       ) : stage}
       {!reduceMotion && f && f.grow.listH > 0 ? (
         <V testID="build-list" className={L.listWin} style={{ height: f.grow.listH, opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <V className={L.listClip}>{list.map((r) => listRowOf(r, false))}</V>
+          <V className={L.listClip}>{list.map((r) => listRowOf(r, false, size))}</V>
         </V>
       ) : null}
     </V>

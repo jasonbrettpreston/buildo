@@ -41,6 +41,7 @@ import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { storyRowsOf } from '@/components/surfaces/ReportBinding';
 import { marks } from '@/lib/buildScene';
 import * as frameLib from '@/lib/buildFrame';
+import { BUILD_STAGE_LAYOUT } from '@/constants/reportPage';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
@@ -146,6 +147,8 @@ describe('C2 a report in at 5 s waits for the lines (RR-0176)', () => {
     await tick(1000);
     expect(screen.getByText(CHECKED.ready.text)).toBeTruthy();
     expect(screen.getByText(CHECKED.open.text)).toBeTruthy();
+    // task-550 (RR-1132): the plain ready line of a lot with no story draws no mark
+    expect(screen.queryByTestId('report-ready-mark', { includeHiddenElements: true })).toBeNull();
     await tick(10000);
     expect(screen.queryByTestId('report-page')).toBeNull(); // no auto-open
     expect(screen.queryByText('Skip')).toBeNull();
@@ -404,6 +407,9 @@ describe('C13 an answered lot reopened from the phone\'s memory', () => {
 // is the centred screen); a frame throw shows the report screen's error state with no lines (RR-0769 (12)); Reduce Motion draws the still cover and
 // the still list, View report at min_ms (RR-0771 B, RR-0176); the ready sentence is announced for every story lot (RR-0771 A). C1-C13 keep their
 // lotForm-null fixture, which plays no story (PS5 re-pinned).
+// task-550 (MF-137; light path, Spec 137 7.1; RR-1132, operator, verbatim: "Goes in both.. for some reason we have the title of the report at the bottom
+// but forgot the logo"): W1 also pins the small Lot Intelligence mark (markXmlOf, hidden from the screen reader) drawn before the report name in the
+// ready line of the animated last screen; the plain ready line of a lot with no story (C2) draws no mark.
 const STORY_MS = marks().STORY_MS;
 const DETACHED = { detected: 'detached', basis: 'o4_not_met', unsure: false };
 const FAST_STORY = answer({ whatWeChecked: CHECKED, lotForm: DETACHED });
@@ -434,6 +440,15 @@ describe('task-499 W the story on the report screen', () => {
     await tick(1000);
     expect(screen.getByTestId('report-open')).toBeTruthy();
     expect(screen.getByText(NAME)).toBeTruthy(); // the branded name, nested in the ready line
+    // task-550 (RR-1132): the mark before the report name, the first child of the ready line, the loading cover's drawing, hidden from assistive tech
+    const mark = screen.getByTestId('report-ready-mark', { includeHiddenElements: true });
+    expect(mark.props['aria-hidden']).toBe(true);
+    expect(String(mark.props.className)).toBe(BUILD_STAGE_LAYOUT.readyMark);
+    expect(BUILD_STAGE_LAYOUT.readyMark).toBe('h-[16px] w-[16px] mr-[4.8px]');
+    expect(mark.findAll((n) => n.props.xml === frameLib.markXmlOf()).length).toBeGreaterThan(0);
+    const ready = screen.getByText(CHECKED.ready.text);
+    const first = ready.children[0];
+    expect(typeof first === 'object' && first !== null ? first.props.testID : first).toBe('report-ready-mark');
     expect(screen.getByText(CHECKED.ready.text)).toBeTruthy(); // the whole line reads the server sentence
     expect(NAME + REST).toBe(CHECKED.ready.text);
     fireEvent.press(screen.getByTestId('report-open'));

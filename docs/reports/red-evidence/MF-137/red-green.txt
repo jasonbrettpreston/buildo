@@ -1,0 +1,63 @@
+task-550 red and green evidence (MF-137; light path, Spec 137 7.1). Written 2026-12-12 by lane mcphone550.
+
+The pre-commit hook runs no phone test (.husky/pre-commit-checks.sh names no mobile runner), so phone red and green are the phone runner from mobile/ on the three named phone tests, the form of task-549 (MF-136 red-green.txt). Tool: /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/tools/phone-run.mjs. The root pin (report-colours.logic) is proven red by a refused commit with only the tests and the task file staged (the pre-commit related run).
+
+PHONE RED (the final test text, the six code files at their HEAD text, put back from the lane copy after the run):
+HEAD fc47b844e5a673cf06dfadf091eb12cdf4f7254b
+working tree changes (mobile/src, mobile/__tests__, src/tests):
+M  mobile/__tests__/buildAnimation.behaviour.test.tsx
+MM mobile/__tests__/buildFrame.logic.test.ts
+M  mobile/__tests__/reportChecked.behaviour.test.tsx
+M  src/tests/surfaces/report-colours.logic.test.ts
+
+npx jest __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts __tests__/reportChecked.behaviour.test.tsx --ci from mobile/, started 2026-12-12T19:10:46.186Z: exit 1
+
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F28 the cover pictures: edges, lot outline and trunks at the mock's screen width for the cell's drawn width
+  ● task-499 W the story on the report screen › W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA16 the loading cover keys are frame 11's literals; six page references kept; the page cover's fifteen keys unchanged (a page edit goes red)
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA17 the cover reads wordmark, title row (the mark inline before the title, the TM), address, then the eight options; no heading node
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA19 the scene box keeps its base aspect at the top while the stage grows; the bottom-left mark is in it; the base box stays the frame size
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA20 Reduce Motion: the stage is the laid-out cover plus 24 with all eight options and their values, the still list under it, both in the still scroll
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones
+  ● task-510 the loading cover is the page cover (F29, F30) › F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide
+  ● task-510 the loading cover is the page cover (F29, F30) › F30 the room, the grown stage (never below the base) and the Reduce Motion stage
+  ● task-510 the loading cover is the page cover (F29, F30) › F31 the fit loop: at most four re-measures after the first, then fixed; the title is 18 pt on screen once it settles
+  ● task-510 the loading cover is the page cover (F29, F30) › F32 the list rows take the 14 pt keys above a 380 pt root and the 13 pt twins at 380 or less (Mock 10 :167, :303)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA23 the corner mark: 800 13/16 at -0.39 px in the ink, 14 from the bottom and 16 from the left; BLD 800 in the wordmark amber (Mock 10 :119)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA24 the top bubble: anchored 14 from the top and sides, a white box 300 wide at most; the option line not uppercase; the title two lines (Mock 10 :120-125)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA25 the edges: the root 16 a side and 4 on top; the stage radius 22; the list 16 below the stage; the still card at the scene's width (Mock 10 :46, :52)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA26 the by-law card: a white card at the bottom of the scene, 304 wide at most inside a 16 pt inset, no border; the id column 88 (Mock 10 :135-143)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA27 the list rows: no shrinking text; 14/20 at -0.28 px above a 380 pt root, the 13/20 twins at 380 or less; rows 26 from the left (Mock 10 :167, :303)
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA28 the last screen: three left-aligned columns; the title 18 pt on screen with the mark inline at 1 em; the card 340 wide at 390 and at 375
+Tests:       18 failed, 78 passed, 96 total
+
+ROOT RED (refused commit attempt, staged: the four test files and the task file):
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × MF-83 1b the Daylight B report colours (D-1 a, "the same result") > the card shadow is one named key equal to the mock --sh-2, used where candidate 5 draws --sh-2 (task-525 C5; the option card an
+     → expected 6 to be 7 // Object.is equality
+AssertionError: expected 6 to be 7 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+
+PHONE GREEN (the code set):
+HEAD fc47b844e5a673cf06dfadf091eb12cdf4f7254b
+working tree changes (mobile/src, mobile/__tests__, src/tests):
+M  mobile/__tests__/buildAnimation.behaviour.test.tsx
+MM mobile/__tests__/buildFrame.logic.test.ts
+M  mobile/__tests__/reportChecked.behaviour.test.tsx
+ M mobile/src/components/surfaces/BuildAnimation.tsx
+ M mobile/src/components/surfaces/ReportBinding.tsx
+ M mobile/src/components/surfaces/ReportPageHost.tsx
+ M mobile/src/constants/buildAnimation.ts
+ M mobile/src/constants/reportPage.ts
+ M mobile/src/lib/buildFrame.ts
+M  src/tests/surfaces/report-colours.logic.test.ts
+npx jest __tests__/buildAnimation.behaviour.test.tsx __tests__/buildFrame.logic.test.ts __tests__/reportChecked.behaviour.test.tsx --ci from mobile/, started 2026-12-12T19:10:20.723Z: exit 0
+Tests:       96 passed, 96 total
+
+First green run (before the F10 pin was corrected to count the caption's two 0.3 shares, a test-only edit): /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/green1.out, 1 failed (F10), 95 passed. The first red run (the earlier F10 pin): /Users/brettpreston_macmini/Buildo-scratch/lanes-20261212/mcphone550/red.out, 18 failed, 78 passed.
