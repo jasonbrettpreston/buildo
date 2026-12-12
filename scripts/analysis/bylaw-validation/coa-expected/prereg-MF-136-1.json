@@ -1,0 +1,95 @@
+{
+ "$comment": "Pre-registration, task MF-136 (task-549, the Tracked Lots phone page spacing, title tracking and top bar shadow set to the approved mock tracked-lots.html; lane mcphone549; light path, Spec 137 7.1), prereg 1, round 275 (claimed in ~/Buildo-scratch/ids/round-275 by the orchestrator for this lane, 2026-12-12), committed in the MF-136 records commit before any surface path of task-549 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-136-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes class strings of TRACKED_LOTS_LAYOUT (mobile/src/constants/parcelSearch.ts) only, and the Tracked Lots fixtures and phone goldens move as their writers rewrite them. Every CoA total is copied by script from prereg-MF-135-1.json (round 274, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 row FE-31 (a MaxBLD page is descriptor + content + standard library components configured by schema; one props golden per reachable state). No FE id is taken. A light card has no plan stage: plan_ref names the card Description.",
+ "schema": "coa-round-prereg-v1",
+ "round": 275,
+ "task": "MF-136",
+ "increment": "1",
+ "rules": [
+  "FE-31"
+ ],
+ "rulings": [
+  "RR-1090 (MD:5915-5917, \"Once approved then ensure the changes adhere to approved macks for each.\"): the Tracked Lots page is set to its approved mock",
+  "RR-1101 (MD:5982-5985, \"(4) The Track lots - the APPROVED mock differs from the phone\"): the Tracked Lots mock is approved; this card",
+  "RR-1104 (MD:5997, \"1. changed text size to normal\"): the title and Manage sizes are judged at normal text size"
+ ],
+ "plan_ref": "backlog task-549 Description (Path: light, no plan review, Spec 137 7.1); values from PLAN-545-v1.md section 1.5 and Part B and the mock ~/Buildo-scratch/mcfrontend/small-pages-v9/tracked-lots.html; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "red then green: mobile/__tests__/trackedScreens.golden.test.ts (the class pins of the box, the list, the text column, the nearby group, the pill margin, the top bar, the title, Manage, the column, the meta line and the Manage-mode rows)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; the eight src/tests/fixtures/surfaces/mobile_tracked_lots/*.mobile.json and mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json move as their writers (tracked-golden-capture.ts, emit-mobile-surfaces.mjs) rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
