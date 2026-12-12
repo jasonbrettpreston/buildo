@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:05:00Z'
+updated_date: '2026-12-12T16:06:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
 dependencies:
   - TASK-541
   - TASK-540
+references:
+  - docs/reports/reviews/task-547/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-547/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-547/seat-integration-1.md
+  - docs/reports/reviews/task-547/seat-reality-check-1.md
+  - docs/reports/reviews/task-547/seat-regression-1.md
 priority: high
 type: build
 project: McIncrement
@@ -343,6 +349,34 @@ Reduce Motion: applies, section 2 E: the reviewer paragraph names Reduce Motion 
 read error: applies, sections 2 A, C and D: a failed git read, unparseable report JSON or a missing base fails closed
 
 Database: adds no table, the card changes hooks, a JSON key, a brief and one spec paragraph, with no migration
+
+Plan review round 1: 49 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-547/GROUNDER-PLAN.md; triage docs/reports/reviews/task-547/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded one row per card id,
+plan-compliance-agents-s5-1to3#2 HIGH folded the words guard runs
+plan-compliance-agents-s5-1to3#4 MED folded a new animation, as
+plan-compliance-agents-s7-s11#1 HIGH folded launch to fold and t
+plan-compliance-agents-s7-s11#2 MED folded Pending the operator
+plan-compliance-agents-s7-s11#3 MED folded as against a scene,
+plan-compliance-inc-1#1 HIGH folded beside the last ten
+plan-compliance-inc-1#2 HIGH folded lists: 0, findings:
+plan-compliance-inc-1#3 MED folded zoom or rotation add
+plan-compliance-ms-1#1 MED folded No animation-diff ch
+plan-compliance-ms-1#2 MED folded starting with the ca
+plan-compliance-plan-protocol#1 MED folded The risk words are A
+plan-compliance-plan-protocol#3 MED folded The ten latest folde
+plan-error-paths#1 MED folded is judged again at c
+integration#1 HIGH folded mobile/src/component
+integration#3 MED folded This card is marked
+integration#7 MED folded The full regeneratio
+reality-check#1 HIGH folded flat key to string f
+reality-check#2 HIGH folded mobile/src/constants
+reality-check#3 HIGH folded src/app/(maxbld)/par
+reality-check#4 MED folded src/tests/surfaces/s
+reality-check#5 MED folded Digits are not compa
+reality-check#6 MED folded is ignored and no ot
+regression#1 MED folded inside the Descripti
+regression#2 MED folded Build from the Descr
+regression#5 MED folded the machine does not
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
