@@ -20,14 +20,14 @@
         "component": "View",
         "props": {
           "key": "top",
-          "className": "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+          "className": "min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small"
         },
         "children": [
           {
             "component": "Text",
             "props": {
               "key": "title",
-              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink",
               "role": "header"
             },
             "children": [
@@ -42,7 +42,7 @@
               "key": "manage",
               "testID": "parcel-tracked-manage",
               "variant": "ghost",
-              "className": "min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+              "className": "min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
               "accessibilityRole": "button",
               "accessibilityLabel": {
                 "content": "tracked.done"
@@ -84,7 +84,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-tracked-column",
-              "className": "w-full gap-6 px-4 pt-6",
+              "className": "w-full gap-[24px] px-[16px] pt-[24px]",
               "style": {
                 "maxWidth": 448
               }
@@ -95,7 +95,7 @@
                 "props": {
                   "key": "meta",
                   "testID": "parcel-tracked-meta",
-                  "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft"
                 },
                 "children": [
                   {
@@ -147,7 +147,7 @@
                       "key": "dismiss",
                       "testID": "parcel-tracked-dismiss",
                       "variant": "ghost",
-                      "className": "min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                      "className": "min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
                       "accessibilityRole": "button",
                       "accessibilityLabel": {
                         "content": "tracked.dismiss"
@@ -190,14 +190,14 @@
                     "props": {
                       "key": "row-P-17",
                       "testID": "parcel-tracked-row-0",
-                      "className": "w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3"
+                      "className": "w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]"
                     },
                     "children": [
                       {
                         "component": "View",
                         "props": {
                           "key": "text",
-                          "className": "min-w-0 flex-1 gap-1"
+                          "className": "min-w-0 flex-1 gap-[4px]"
                         },
                         "children": [
                           {
@@ -272,7 +272,7 @@
                             "component": "View",
                             "props": {
                               "key": "nearby",
-                              "className": "flex-row flex-wrap items-center gap-2"
+                              "className": "flex-row flex-wrap items-center gap-[8px]"
                             },
                             "children": [
                               {
@@ -291,7 +291,7 @@
                                 "component": "View",
                                 "props": {
                                   "key": "nearby-pill",
-                                  "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]"
+                                  "className": "flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-[8px] pr-[10px]"
                                 },
                                 "children": [
                                   {
@@ -391,14 +391,14 @@
                     "props": {
                       "key": "row-P-9",
                       "testID": "parcel-tracked-row-1",
-                      "className": "w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3"
+                      "className": "w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]"
                     },
                     "children": [
                       {
                         "component": "View",
                         "props": {
                           "key": "text",
-                          "className": "min-w-0 flex-1 gap-1"
+                          "className": "min-w-0 flex-1 gap-[4px]"
                         },
                         "children": [
                           {
@@ -473,7 +473,7 @@
                             "component": "View",
                             "props": {
                               "key": "nearby",
-                              "className": "flex-row flex-wrap items-center gap-2"
+                              "className": "flex-row flex-wrap items-center gap-[8px]"
                             },
                             "children": [
                               {

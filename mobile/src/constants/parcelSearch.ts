@@ -80,27 +80,31 @@ export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
 // tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
 // read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
 // PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
+// Dated 2026-12-12 (task-549, light path; RR-1090, RR-1101, RR-1104): NativeWind's rem is 14 on the phone, so every rem step drew at 7/8 of the approved
+// mock (small-pages-v9 tracked-lots.html); the drawn spacing keys now carry the mock's px values, the title its -0.01em tracking and the top bar the mock's
+// sh-1 shadow (shadow-report-small). Keys not drawn by that change keep their classes.
 export const TRACKED_LOTS_LAYOUT = {
   screen: 'flex-1 bg-report-page',
   scroll: 'flex-1',
   /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
-  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
-  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
+  top: 'min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small',
+  /** mock h1 (:97): 22/28 700, letter-spacing -.01em. */
+  title: 'flex-1 text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
   /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
-  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+  manage: 'min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
   manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
   /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
-  column: 'w-full gap-6 px-4 pt-6',
+  column: 'w-full gap-[24px] px-[16px] pt-[24px]',
   /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
-  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
+  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft',
   list: 'w-full border-b border-report-line',
   /** task-531 C2 (dated 2026-12-09; RR-0974 option C, RR-0973; tracked-lots.html:42-62): the list of white boxes, 12 px between boxes and above the first
    *  (frame --sp-3); Manage keeps the hairline list above. */
-  boxList: 'w-full gap-3 pt-3',
+  boxList: 'w-full gap-[12px] pt-[12px]',
   /** frame .rows > a.rbx: one white box per lot, the whole box a route (radius 12, card tokens, sh-1, padding 16 16 16 12 from the right). */
-  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile',
+  box: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile',
   /** frame .rbx .txt (gap 12), .hd and .ls (gap 2). */
-  boxText: 'min-w-0 flex-1 gap-3',
+  boxText: 'min-w-0 flex-1 gap-[12px]',
   head: 'gap-[2px]',
   lines: 'gap-[2px]',
   /** frame .oc .rt: the report line, the mark then the title, 6 px apart; 12/16 600 muted; "Report" in amber (RR-0969 to RR-0971). */
@@ -113,26 +117,26 @@ export const TRACKED_LOTS_LAYOUT = {
   /** frame .rbx .ls .m: 13/18 muted, the value in 600 ink (.m b). */
   boxLine: 'text-[13px] leading-[18px] font-normal text-report-muted',
   boxValue: 'font-semibold text-report-ink',
-  /** RR-0974 (a): 2 px plus mt-2 is 10 px above the nearby group (frame --sp-2); (b) gap-1, 4 px between the label and the pill (frame --sp-1). */
-  boxNearby: 'mt-2 items-start gap-1',
+  /** RR-0974 (a): 2 px plus 8 px is 10 px above the nearby group (frame --sp-2); (b) 4 px between the label and the pill (frame --sp-1). Prior: mt-2 gap-1. */
+  boxNearby: 'mt-[8px] items-start gap-[4px]',
   /** frame .dpill margin kept on the rows after the first, where the label is spoken only. */
-  boxPillAfter: 'mt-1',
+  boxPillAfter: 'mt-[4px]',
   selfStart: 'self-start',
   /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
-  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-none border-t border-report-line px-0 py-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
   /** mock .rows > div (Manage): the same row, not a button. */
-  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
-  rowText: 'min-w-0 flex-1 gap-1',
+  rowStatic: 'w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]',
+  rowText: 'min-w-0 flex-1 gap-[4px]',
   /** mock .rows .ad: 18/24 bold. */
   address: 'text-[18px] leading-[24px] font-bold text-report-ink',
   /** mock .rows .m: 14/20 muted, the value in 600 ink. */
   line: 'text-[14px] leading-[20px] font-normal text-report-muted',
   value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
-  nearby: 'flex-row flex-wrap items-center gap-2',
+  nearby: 'flex-row flex-wrap items-center gap-[8px]',
   /** mock .vh: the label kept for the screen reader on the rows after the first. */
   spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
   /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
-  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
+  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-[8px] pr-[10px]',
   pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
   pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
   /** task-531 C2 (frame .oc .chev, margin-top 23 px): the chevron level with the address. Prior value 'mt-[2px] text-report-soft'; the colour is the Icon's. Retired

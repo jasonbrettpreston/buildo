@@ -116,7 +116,10 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
 describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
   const T = 'The Building Possibilities Report™';
   const O1 = 'Option 1 · Detached House (Pitched Roof)';
-  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-xl border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-4 pb-4 pl-4 pr-3 active:bg-report-tile dark:active:bg-report-tile';
+  // task-549 (dated 2026-12-12; light path; RR-1090, RR-1101): every rem step of the page is the mock's px value (NativeWind's rem is 14 on the phone, so
+  // gap-3 drew 10.5 px, not the mock's 12); tracked-lots.html:42 radius 12, gap 12, padding 16 16 16 12. Prior pin: gap-3 rounded-xl ... pt-4 pb-4 pl-4 pr-3.
+  const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile';
+  const PILL = 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-[8px] pr-[10px]';
   const byKey = (n: PropsNode, key: string): PropsNode | undefined => nodes(n).find((x) => x.props.key === key);
   const classes = (n: PropsNode | undefined): string[] => String(n?.props.className ?? '').split(/\s+/);
   it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
@@ -145,13 +148,13 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     expect(chev.props.className).toBe('mt-[23px]');
     expect(chev.children.filter(isNode).map((n) => [n.component, n.props.icon])).toEqual([['Icon', 'ChevronRight']]);
   });
-  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (mt-2, gap-1), pill margins', () => {
+  it('the class pins of section 2: box, list, text column, head, report line, address, lines, nearby (8 px above, 4 px gap), pill margins', () => {
     const t = trackedProps(situation('lots'));
     const r0 = byTestID(t, 'parcel-tracked-row-0')!;
     const r1 = byTestID(t, 'parcel-tracked-row-1')!;
     expect(r0.props.className).toBe(BOX);
-    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-3 pt-3');
-    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-3');
+    expect(byTestID(t, 'parcel-tracked-rows')!.props.className).toBe('w-full gap-[12px] pt-[12px]');
+    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-[12px]');
     expect(byKey(r0, 'head')!.props.className).toBe('gap-[2px]');
     expect(byKey(r0, 'report-line')!.props.className).toBe('flex-row items-center gap-[6px]');
     expect(byKey(r0, 'report-text')!.props.className).toBe('text-[12px] leading-[16px] font-semibold text-report-muted');
@@ -161,10 +164,25 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     expect(byKey(r0, 'lines')!.props.className).toBe('gap-[2px]');
     for (const k of ['option', 'max-build']) expect([k, byKey(r0, k)!.props.className]).toEqual([k, 'text-[13px] leading-[18px] font-normal text-report-muted']);
     expect(byKey(r0, 'option-value')!.props.className).toBe('font-semibold text-report-ink');
-    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-2 items-start gap-1');
-    expect(classes(byKey(r0, 'nearby-pill'))).toContain('self-start');
-    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-1');
-    expect(classes(byKey(r1, 'nearby-pill'))).toEqual(expect.arrayContaining(['self-start', 'mt-1']));
+    expect(byKey(r0, 'nearby')!.props.className).toBe('mt-[8px] items-start gap-[4px]');
+    expect(byKey(r0, 'nearby-pill')!.props.className).toBe(`${PILL} self-start`);
+    expect(classes(byKey(r0, 'nearby-pill'))).not.toContain('mt-[4px]');
+    expect(byKey(r1, 'nearby-pill')!.props.className).toBe(`${PILL} self-start mt-[4px]`);
+  });
+  it('task-549: the top bar (16 px sides, 8 px gap, the small report shadow), the title tracking, Manage (-12 px right, 12 px sides), the column and the meta line', () => {
+    const t = trackedProps(situation('lots'));
+    expect(byKey(t, 'top')!.props.className).toBe('min-h-[56px] w-full flex-row items-center gap-[8px] border-b border-report-line bg-report-page px-[16px] shadow-report-small');
+    expect(byKey(t, 'title')!.props.className).toBe('flex-1 text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink');
+    expect(byTestID(t, 'parcel-tracked-manage')!.props.className).toBe('min-h-[44px] -mr-[12px] px-[12px] bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile');
+    expect(byTestID(t, 'parcel-tracked-column')!.props.className).toBe('w-full gap-[24px] px-[16px] pt-[24px]');
+    expect(byTestID(t, 'parcel-tracked-meta')!.props.className).toBe('text-[12px] leading-[16px] font-semibold uppercase tracking-[0.72px] text-report-soft');
+  });
+  it('task-549: the Manage rows (12 px gap and padding, 4 px text gap, 8 px nearby gap) and the pill (8 px left)', () => {
+    const t = trackedProps(situation('manage_plain'));
+    const r0 = byTestID(t, 'parcel-tracked-row-0')!;
+    expect(r0.props.className).toBe('w-full flex-row items-center justify-between gap-[12px] border-t border-report-line py-[12px]');
+    expect(byKey(r0, 'text')!.props.className).toBe('min-w-0 flex-1 gap-[4px]');
+    expect(byKey(r0, 'nearby')!.props.className).toBe('flex-row flex-wrap items-center gap-[8px]');
   });
   it('edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name', () => {
     const s = situation('edge_rows');

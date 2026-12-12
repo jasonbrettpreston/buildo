@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone549'
 created_date: '2026-12-12T18:12:00Z'
-updated_date: '2026-12-12T18:17:00Z'
+updated_date: '2026-12-12T18:21:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -101,4 +101,6 @@ Text: read-only drafter Sonnet-Drafter-Light2, from the grounder's ruling on the
 2026-12-12 taken on the board at lane launch (lane mcphone549, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone549, branch wf2/mcphone549), RR-0240
 
 Dated note 2026-12-12 session 1 (lane mcphone549; light path, Spec 137 7.1): operator rulings recorded verbatim. RR-1090 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5915-5917): "Once approved then ensure the changes adhere to approved macks for each." RR-1101 (MORNING-DECISIONS.md:5982-5985): "(4) The Track lots - the APPROVED mock differs from the phone". RR-1104 (MORNING-DECISIONS.md:5997): "1. changed text size to normal". Records commit: prereg-MF-136-1.json (round 275, claimed in ~/Buildo-scratch/ids/round-275) and docs/reports/panels/MF-136.json (plan field: Path: light, no plan review (Spec 137 7.1)), written once by the lane tool from prereg-MF-135-1.json (round 274, the newest prereg on this tip), alone with the card before any surface path moves. rules[] holds FE-31, RULED at this commit. The mock values of the Description were checked against tracked-lots.html lines 42-62, 87, 97, 107, 114, 118, 162, 218 and agree.
+
+Dated note 2026-12-12 session 1 (lane mcphone549), work commit: the class pins of mobile/__tests__/trackedScreens.golden.test.ts edited by hand first (the box, list, text column, nearby group and pill pins re-pinned; two new pins for the top bar, title, Manage, column and meta line, and for the Manage rows), red on the HEAD layout (3 failed, 14 passed), then TRACKED_LOTS_LAYOUT set to the Description values (top, title, manage, column, meta, boxList, box, boxText, boxNearby, boxPillAfter, pill, row, rowStatic, rowText, nearby), green (17 passed); the eight fixtures and the phone goldens rewritten by tracked-golden-capture.ts --write then emit-mobile-surfaces.mjs --write, both --check exit 0. Evidence docs/reports/red-evidence/MF-136/red-green.txt. Keys left as they are (not in the Description list; rem steps the change does not draw): remove (gap-1 px-3), notice (gap-3 rounded-xl py-1 pl-4 pr-1), emptyHead (gap-2), primary (rounded-xl) and the keys after primaryText. The key row is converted as the Description says, but TrackedBinding.tsx reads no L.row (it draws rowStatic and box), so no pin reaches it.
 <!-- SECTION:NOTES:END -->
