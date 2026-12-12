@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { filesEntries } from '../analysis/rule-lists.mjs';
+import { filesEntries, isLight, lightErrors, parseNameStatus, readTable } from '../analysis/rule-lists.mjs';
 
 const git = (a) => spawnSync('git', ['-c', 'core.quotepath=false', ...a], { encoding: 'utf8' });
 
@@ -60,6 +60,18 @@ function check(msgFile) {
   for (const f of taskFiles) { body = git(['show', `:${f}`]); if (body.status === 0) break; }
   if (body.status !== 0) for (const f of taskFiles) { body = git(['show', `HEAD:${f}`]); if (body.status === 0) break; }
   if (body.status !== 0) return 0;
+  // task-547 (TOOLS.LIGHT; RR-1115, RR-1126, RR-1130; Spec 137 7.1): a card whose Description holds the line Path: light is judged by the one light path check (rule-lists.mjs lightErrors,
+  // also called at the launch and the close) on the staged name-status, the words guard reading HEAD before and the index after; the Files check below runs unchanged after it
+  if (isLight(body.stdout)) {
+    let light;
+    try { light = readTable().light; } catch (e) { process.stderr.write(`check-task-files: ${id} (Path: light): scripts/analysis/rule-lists.json cannot be read (${String(e?.message ?? e).split('\n')[0]}): refused (fail closed)\n`); return 1; }
+    const ns = git(['diff', '--cached', '--name-status', '--no-renames']);
+    if (ns.status !== 0) { process.stderr.write(`check-task-files: ${id} (Path: light): git diff --cached --name-status failed: refused (fail closed)\n`); return 1; }
+    const blob = (ref) => { const r = git(['show', ref]); return r.status === 0 ? r.stdout : null; };
+    const le = lightErrors({ changes: parseNameStatus(ns.stdout), light, read: { before: (p) => blob(`HEAD:${p}`), after: (p) => blob(`:${p}`) } });
+    for (const e of le) process.stderr.write(`check-task-files: ${id} (Path: light): ${e}\n`);
+    if (le.length) return 1;
+  }
 
   const entries = filesEntries(body.stdout) ?? []; // ONE reading of the Files line (scripts/analysis/rule-lists.mjs), shared with the launch: a line start or inline after prose
   if (entries.length === 0) {

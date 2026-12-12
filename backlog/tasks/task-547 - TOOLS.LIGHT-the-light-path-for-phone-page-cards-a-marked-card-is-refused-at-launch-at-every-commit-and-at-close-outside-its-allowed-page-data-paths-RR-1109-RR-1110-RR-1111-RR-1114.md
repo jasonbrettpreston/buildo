@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:17:00Z'
+updated_date: '2026-12-12T16:23:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -396,4 +396,6 @@ regression#5 MED folded the machine does not
 2026-12-12 taken on the board at lane launch (lane mctools547, worktree /Users/brettpreston_macmini/Buildo-wt-mctools547, branch wf2/mctools547), RR-0240
 
 2026-12-12 lane mctools547: B0 done at the lane base 7acb88e33, every cite and fixture holds. Commit 1: the light key in scripts/analysis/rule-lists.json and isLight, parseNameStatus, filesChanges, lightErrors, wordsOnly and the validateTable line in rule-lists.mjs, with A1-A4 and T1. Deviation: the planted dropped-token case uses nbr.since (" since {date}"), because page-text.json at 879ad714b has no gal.slide text; wordsOnly takes the changed paths as a second argument (the content.json files it judges).
+
+Commit 1 076749c7b (red-1.out: 5 failed, 169 passed; green: 514 + 13 passed, hook 3 min 1 s). Commit 2: check-task-files.mjs runs lightErrors on a marked card's staged name-status, with the words guard (HEAD before, the index after), before the Files check; test C1.
 <!-- SECTION:NOTES:END -->
