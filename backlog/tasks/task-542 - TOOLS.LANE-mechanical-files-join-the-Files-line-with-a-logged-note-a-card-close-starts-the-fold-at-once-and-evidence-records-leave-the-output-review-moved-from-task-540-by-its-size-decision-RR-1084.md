@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:09:00Z'
+updated_date: '2026-12-12T18:42:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -83,3 +84,9 @@ Text: planner Opus-Plan-540 (read-only), from its PLAN-540-v2 hand-back (~/Build
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12, item to join this card (RR-1133, operator, verbatim: "allow"): a light card may change the landing page words. Take scripts/surfaces/**/web_landing.content.json off light.not in scripts/analysis/rule-lists.json and move it in test T1b of rule-lists-table.logic.test.ts from the refused list back to the admitted list. The file also holds the sign-in label (nav.sign_in) and the plan price text (plans.price): the plan grounder rules whether the words guard needs those keys or whether the final reviewer carries them. Other items for this card from the task-541 and task-547 runs: tests leave temp folders in the system temp folder (the disk filled, RR-1124); the save tool refuses a review file once a fix removes the quoted line; the single reviewer cannot read plan records; the readers list prints one line per fixture file; the outcomes option of the close check reads every quote at HEAD in the single form while the close reads a fixed id at the Reviewed commit; the reviewer prompt does not tell the reviewer that its name must not contain the lane name or that the Dropped section holds only path:line lines.
+<!-- SECTION:NOTES:END -->
