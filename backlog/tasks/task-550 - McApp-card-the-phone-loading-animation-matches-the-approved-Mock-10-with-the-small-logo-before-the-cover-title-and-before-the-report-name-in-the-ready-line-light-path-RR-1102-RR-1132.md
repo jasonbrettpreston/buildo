@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone550'
 created_date: '2026-12-12T18:47:00Z'
-updated_date: '2026-12-12T19:45:00Z'
+updated_date: '2026-12-12T19:51:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -112,4 +112,6 @@ Dated note 2026-12-12 session 1 (lane mcphone550): green. The code set in BUILD_
 Dated note 2026-12-12 session 1 (lane mcphone550): the station suite on a61079ff5 failed (STATION FAIL, ~/Buildo-scratch/push-station/fail/a61079ff50bda23bf22f557987d003d91ea18f09.fail): report-no-maths (FE-05 widened to binding modules: one finding) and mcfront-proof canary b, from the bubble title's numberOfLines={2} typed in BuildAnimation.tsx (a number literal in a binding module). Fixed before any review: the count is data, BUILD_STAGE.label.titleLines 2 (Mock 10 :125 line-clamp 2), pinned in BA24; phone tests 96 passed.
 
 Dated note 2026-12-12 session 1 (lane mcphone550): STATION PASS on acb16a716 (~/Buildo-scratch/push-station/pass/acb16a716c93a0a02a8b726492c6ff52f7803b90.pass). Output review round 1 inputs: the single-form review diff (check-lane-close.mjs --review-diff task-550 at acb16a716, 98,412 characters) saved once as docs/reports/lanes/2026-12-12/mcphone550/in-out-single.txt beside the TASK file; the orchestrator launches the one separate reviewer.
+
+Dated note 2026-12-12 session 1 (lane mcphone550): output review round 1 grounder file (Sonnet-Reviewer-550-Out) saved unedited by save-report (dry run, then the save; 6395 bytes, byte-identical, sha256 2efd5ac1ae3a) as docs/reports/lanes/2026-12-12/mcphone550/GROUNDER.md: 5 CONFIRMED (review#1 HIGH, review#2 LOW, review#3 LOW, review#4 LOW, review#5 NIT), 5 dropped. review#1 (acceptance item 3) and review#2 wait for the operator; no outcome, fix or TRIAGE.md yet.
 <!-- SECTION:NOTES:END -->
