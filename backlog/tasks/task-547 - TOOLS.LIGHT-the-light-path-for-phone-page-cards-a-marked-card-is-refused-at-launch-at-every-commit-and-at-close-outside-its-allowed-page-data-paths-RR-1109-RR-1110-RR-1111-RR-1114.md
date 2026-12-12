@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctools547'
 created_date: '2026-12-11T20:00:00Z'
-updated_date: '2026-12-12T16:40:00Z'
+updated_date: '2026-12-12T16:42:00Z'
 labels:
   - LANE-RECORDS
 milestone: m-3
@@ -404,4 +404,6 @@ Commit 2 bea70e4cc (red-2.out: the C1 refusal case failed, 19 passed; green: 20 
 Commit 3 8fd95e966 (red-3.out: L1 and two L2 cases failed at assertions, 341 passed; green: 518 + 13 passed, hook 3 min 8 s). Commit 4: backlog-brief.mjs, the reviewer paragraph and Files line for a marked card, the one Path: light take-order line in the lane brief; tests B1 and D1 (D1 proves the launch dry run end to end on the gate of commit 3).
 
 Commit 4 0ee72ed32 (red-4.out: the two B1 cases failed, 209 passed; green: 211 + 13 passed, hook 2 min 20 s). Commit 5: the Spec 137 7.1 dated note and S1.
+
+Commit 5 97001972b (red-5.out: S1 failed, 33 passed; green: 34 + 13 passed, hook 43 s). rule-lists.mjs page --check current after every commit. The review context context-r2.md, written by the launch brief, is committed in a records commit before the station.
 <!-- SECTION:NOTES:END -->
