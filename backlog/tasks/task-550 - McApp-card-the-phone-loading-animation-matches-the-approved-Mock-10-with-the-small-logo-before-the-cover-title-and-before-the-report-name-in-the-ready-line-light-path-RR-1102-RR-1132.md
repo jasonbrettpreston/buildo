@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone550'
 created_date: '2026-12-12T18:47:00Z'
-updated_date: '2026-12-12T18:50:00Z'
+updated_date: '2026-12-12T18:56:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -102,4 +102,6 @@ Files: backlog/tasks/task-550 - McApp-card-the-phone-loading-animation-matches-t
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-12 taken on the board at lane launch (lane mcphone550, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone550, branch wf2/mcphone550), RR-0240
+
+Dated note 2026-12-12 session 1 (lane mcphone550; light path, Spec 137 7.1): operator rulings recorded verbatim. RR-1090 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5915-5917): "Once approved then ensure the changes adhere to approved macks for each." RR-1102 (MORNING-DECISIONS.md:5989): "The animation last screen should look like the small pages MOCK 11 - Loading". RR-1104 (MORNING-DECISIONS.md:5999): "Not only the option name is not in the top bubble the top bubble doesn't exist." RR-1132 (MORNING-DECISIONS.md:6163): "Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo". Records commit: prereg-MF-137-1.json (round 276, claimed in ~/Buildo-scratch/ids/round-276) and docs/reports/panels/MF-137.json (plan field: Path: light, no plan review (Spec 137 7.1)), written once by a lane script from prereg-MF-135-1.json (round 274, the newest prereg on this tip; the MF-136 records of lane mcphone549 are not on this tip), alone with the card before any surface path moves. rules[] holds FE-05 and FE-31, RULED at this commit.
 <!-- SECTION:NOTES:END -->

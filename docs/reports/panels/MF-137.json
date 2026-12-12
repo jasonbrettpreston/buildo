@@ -1,0 +1,26 @@
+{
+  "task": "MF-137",
+  "item": "task-550, the phone loading animation: the corner mark, the top bubble, the edges, the by-law card and the check list set to the approved Mock 10 (small-pages-v9/loading.html), the last screen cover laid out as its frame 11, and the small Lot Intelligence logo drawn inline before the cover title and before the report name in the ready line of the animated last screen (RR-1132). Nothing added to the report page.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-12",
+  "head": "prereg 1 (round 276) and this record in the records commit; the red tests, the class values and the frame maths land after it",
+  "cards": [
+    "Operator, verbatim (RR-1090): \"Once approved then ensure the changes adhere to approved macks for each.\"",
+    "Operator, verbatim (RR-1102): \"The animation last screen should look like the small pages MOCK 11 - Loading\"",
+    "Operator, verbatim (RR-1104): \"Not only the option name is not in the top bubble the top bubble doesn't exist.\"",
+    "Operator, verbatim (RR-1132): \"Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo\""
+  ],
+  "plan": "Path: light, no plan review (Spec 137 7.1)",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-12/mcphone550/ before any fix.",
+  "seats": [
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "LIGHT PATH; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "the stage base height 424 of Mock 10 (plan Q9) is not on this card; the jerky zoom (P5) only if reported again on the release build"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-12/mcphone550/",
+  "notes": []
+}
