@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone550'
 created_date: '2026-12-12T18:47:00Z'
-updated_date: '2026-12-12T19:51:00Z'
+updated_date: '2026-12-13T15:53:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -114,4 +114,8 @@ Dated note 2026-12-12 session 1 (lane mcphone550): the station suite on a61079ff
 Dated note 2026-12-12 session 1 (lane mcphone550): STATION PASS on acb16a716 (~/Buildo-scratch/push-station/pass/acb16a716c93a0a02a8b726492c6ff52f7803b90.pass). Output review round 1 inputs: the single-form review diff (check-lane-close.mjs --review-diff task-550 at acb16a716, 98,412 characters) saved once as docs/reports/lanes/2026-12-12/mcphone550/in-out-single.txt beside the TASK file; the orchestrator launches the one separate reviewer.
 
 Dated note 2026-12-12 session 1 (lane mcphone550): output review round 1 grounder file (Sonnet-Reviewer-550-Out) saved unedited by save-report (dry run, then the save; 6395 bytes, byte-identical, sha256 2efd5ac1ae3a) as docs/reports/lanes/2026-12-12/mcphone550/GROUNDER.md: 5 CONFIRMED (review#1 HIGH, review#2 LOW, review#3 LOW, review#4 LOW, review#5 NIT), 5 dropped. review#1 (acceptance item 3) and review#2 wait for the operator; no outcome, fix or TRIAGE.md yet.
+
+Dated note 2026-12-13 (M-246, prior text kept; RR-1135 · task-550 · Backlog; operator, verbatim: "1")
+
+Round 1 outcomes (TRIAGE.md, check-lane-close --outcomes: checked 5 ids, single form): review#1 (HIGH, acceptance item 3) ruling:RR-1135 (decision-370): lands as built, item 3 closes as not met, a fit card follows if the operator's phone look shows the checklist still cut off; review#2, review#3, review#4 (LOW) and review#5 (NIT) piled; no code or test change after the review round. STATION.pass of acb16a716 copied into the lane dir (no covered path changed after it).
 <!-- SECTION:NOTES:END -->
