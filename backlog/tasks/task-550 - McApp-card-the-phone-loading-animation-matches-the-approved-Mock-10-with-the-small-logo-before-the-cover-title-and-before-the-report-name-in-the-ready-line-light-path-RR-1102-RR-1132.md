@@ -4,11 +4,11 @@ title: >-
   McApp card: the phone loading animation matches the approved Mock 10, with the
   small logo before the cover title and before the report name in the ready line
   (light path, RR-1102, RR-1132)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone550'
 created_date: '2026-12-12T18:47:00Z'
-updated_date: '2026-12-13T15:53:00Z'
+updated_date: '2026-12-13T15:54:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-12/mcphone550/REPORT.md
+  - docs/reports/lanes/2026-12-12/mcphone550/GROUNDER.md
+  - docs/reports/lanes/2026-12-12/mcphone550/TRIAGE.md
 priority: high
 type: build
 project: McIncrement
@@ -76,26 +79,26 @@ Files: backlog/tasks/task-550 - McApp-card-the-phone-loading-animation-matches-t
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In the loading animation each value in the Description is drawn: the corner mark classes and colour, the top bubble (position, box, option line, two-line title), the edges (root padding, stage radius, list gap), the by-law card (position, width, shadow), the checklist (no shrinking text, the two sizes by width, left padding) and the last-screen cover (width, title size, three-across grid). The phone tests pin them and are red on the old code, then green.
-- [ ] #2 The small Lot Intelligence logo is drawn inline before the cover title and before the report name in the ready line of the animated last screen, and in no other place; the report page, the plain ready line and the shared page layout table are unchanged (a pinned test fails if they change).
+- [x] #1 In the loading animation each value in the Description is drawn: the corner mark classes and colour, the top bubble (position, box, option line, two-line title), the edges (root padding, stage radius, list gap), the by-law card (position, width, shadow), the checklist (no shrinking text, the two sizes by width, left padding) and the last-screen cover (width, title size, three-across grid). The phone tests pin them and are red on the old code, then green.
+- [x] #2 The small Lot Intelligence logo is drawn inline before the cover title and before the report name in the ready line of the animated last screen, and in no other place; the report page, the plain ready line and the shared page layout table are unchanged (a pinned test fails if they change).
 - [ ] #3 The list card is fully visible above the ready line at 375 x 667, 390 x 844 and 430 x 932, and the cover width is 340 (343 stage at 375) and fits whole; if it fails at 390 the lane stops and reports (the stage base is not changed on this card).
-- [ ] #4 Every file off the Files line is unchanged, including the property test for the stage maths; no generated file, fixture or golden moved, and no content key, text, asset, component or table part was added.
-- [ ] #5 The station suite passed on the last work commit; the single-form review file is committed; every hook ran as for any card, including the McFrontend gate (queue row, pre-registration, panel record whose plan text reads Path: light, no plan review (Spec 137 7.1)).
+- [x] #4 Every file off the Files line is unchanged, including the property test for the stage maths; no generated file, fixture or golden moved, and no content key, text, asset, component or table part was added.
+- [x] #5 The station suite passed on the last work commit; the single-form review file is committed; every hook ran as for any card, including the McFrontend gate (queue row, pre-registration, panel record whose plan text reads Path: light, no plan review (Spec 137 7.1)).
 - [ ] #6 The operator has looked at the last loading screen on his phone and says it matches Mock 10 with the logo in both places, or names what still differs. A defect he reports pauses the light path until he rules.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -118,4 +121,15 @@ Dated note 2026-12-12 session 1 (lane mcphone550): output review round 1 grounde
 Dated note 2026-12-13 (M-246, prior text kept; RR-1135 · task-550 · Backlog; operator, verbatim: "1")
 
 Round 1 outcomes (TRIAGE.md, check-lane-close --outcomes: checked 5 ids, single form): review#1 (HIGH, acceptance item 3) ruling:RR-1135 (decision-370): lands as built, item 3 closes as not met, a fit card follows if the operator's phone look shows the checklist still cut off; review#2, review#3, review#4 (LOW) and review#5 (NIT) piled; no code or test change after the review round. STATION.pass of acb16a716 copied into the lane dir (no covered path changed after it).
+
+Close 2026-12-13 (lane mcphone550): acceptance item 3 (the list card fully visible above the ready line at 375 x 667, 390 x 844 and 430 x 932) is NOT MET, closed so by the operator's ruling RR-1135 (decision-370; operator, verbatim: "1", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6178): the card lands as built with no fix on it; follow-up: if the operator's look on his phone shows the checklist still cut off, the fit becomes its own card (the 4 pt root padding of review#2 and the BA21 pin of review#4 go with it). Acceptance item 6 (the operator's phone look) stays open. DoD #6 (the queue row is the orchestrator's), #7 and #9 stay open.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-550 (MF-137), lane mcphone550, light path. Records commit fc47b844e: prereg-MF-137-1.json (round 276) and the panel record MF-137.json (Path: light, no plan review). Work commit a61079ff5: the phone loading stage set to Mock 10 (the corner mark, the white top bubble, the 16 pt edges and 22 pt corners, the by-law card at the bottom, the list rows 14 or 13 pt with no shrinking, the last-screen cover 340 wide with the title 18 pt on screen, three left-aligned columns, and the small Lot Intelligence mark before the cover title and before the report name in the animated ready line); phone tests red 18 failed then green 96 passed, the root shadow pin red by a refused commit then green. Fix commit acb16a716 (the bubble title line count moved to data after the station failed on report-no-maths); STATION PASS on acb16a716. Output review single form: GROUNDER.md (Sonnet-Reviewer-550-Out) in 54dd0c657, 5 confirmed, 5 dropped; outcomes in eae4ac586. Acceptance item 3 is not met, closed so by RR-1135 (decision-370); a fit card follows if the operator's phone look shows the checklist still cut off. Acceptance item 6 (his look) open.
+
+Review round 1: 0 fixed, 0 task, 1 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-12-12/mcphone550/GROUNDER.md; triage docs/reports/lanes/2026-12-12/mcphone550/TRIAGE.md
+review#1 HIGH ruling RR-1135
+<!-- SECTION:FINAL_SUMMARY:END -->
