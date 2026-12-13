@@ -20,6 +20,11 @@
 // column width and fitted to the stage by one scale (coverPlaceOf); the stage grows to the room measured above the ready line and View report
 // (roomOf, stageGrowOf), never below its base box (the mocks' Math.max(424, ...) floor); the live model flies to option 8's picture at its derived
 // place and drawn width (flipOf takes the target in points); Reduce Motion draws the cover plus stillPad (stillFrameOf). THUMB_ASPECT is removed.
+// task-550 (MF-137; light path, Spec 137 7.1; RR-1102, RR-1132; Mock 10 small-pages-v9/loading.html :111, :350-358, :8769-8784, a reference never
+// copied): the loading cover is laid out at min(cw, stage width) (coverWOf), its title at titlePt / fit so it is titlePt on screen, the fit settled
+// by at most fitPasses re-measures (coverMeasureOf); coverPlaceOf moves the card so its title line meets the bubble title's line, never above minTop
+// from the stage top, and returns the title's size, line and inline mark (the signature and the fields fit, y and target are kept); option 8 is the
+// middle item of the left-aligned grid; roomOf takes the list window's gap; listSizeOf picks the list rows' 14 pt keys or their 13 pt twins.
 import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
 import {
   camAt, cityLayer, ISO_VB, landAt, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, rollerAt, sceneAt, thetaAt, thumbSVG, titleAt, turnStart,
@@ -218,7 +223,7 @@ export type StageFrame = {
   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
   /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). task-510: w the cover's layout width (the page column),
    *  fit its one scale, target the point and scale option 8's picture is drawn at in the stage; card.y and card.scale carry the placing and the fit. */
-  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip };
+  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip; title: CoverTitle };
   grow: Grow;
 };
 
@@ -228,7 +233,7 @@ const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
 const LIVE = NOPT - 1;
 
 function coverOf(s: number, calm: boolean, place: CoverPlace): StageFrame['cover'] {
-  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target };
+  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target, title: place.title };
   if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })), ...at };
   const bp = calm ? 1 : eOut(prog(s, T_FOLD + FD.card, FD.cardDur));
   const hp = calm ? 1 : eOut(prog(s, T_FOLD + FD.head, FD.headDur));
@@ -265,29 +270,48 @@ export function flipOf(s: number, w: number, h: number, fy: number, target: Flip
 }
 /** task-510 (change 1; Mock 10 :8683 pslot.clientHeight - END_H): the room the stage may grow to, in points: the host slot's measured height, less
  *  the stage root's measured top (the bar above it) and the end area (BUILD_STAGE.endH). Null until both are measured. */
-export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.endH));
+export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.listWin.gap - ST.endH));
 /** The stage growing over the list window (task-499 F23, DEMO:807-813): from the hold's end, over stageGrow.dur; the window shrinks as the stage grows.
  *  task-510 (F1): the stage grows from its base box height to the room, never below the base (the mocks' Math.max floor); no room: it keeps the base. */
 export function stageGrowOf(s: number, base: number, room: number | null): Grow {
   const g = eInOut(prog(s, HOLD_AT, ST.stageGrow.dur)), H = ST.listWin.height, top = Math.max(base, room ?? base);
   return { share: r2(g), listH: r2(H * (1 - g)), listOpacity: r2(1 - g), stageH: r2(lerp(base, top, g)) };
 }
-/** task-510: the cover's layout width, the page column's inner width (REPORT_PAGE_LAYOUT.column: max-w-[430px], px-[16px] both sides). */
-export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.column.max) - ST.cover.column.pad);
+/** task-510: the cover's layout width. task-550: Mock 10's card width cw (--cw 340), never wider than the stage (prior: the page column's inner width). */
+export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.cw));
+/** task-550: the cover's measured height and its re-measure count (n, 0 at the first measure). The fit re-measures the cover at most fitPasses times
+ *  after the first (Mock 10 :8772, the four-pass loop), then the height is fixed; the same height is no new measure. */
+export type CoverMeasure = { h: number; n: number };
+export function coverMeasureOf(prev: CoverMeasure | null, h: number): CoverMeasure {
+  if (prev === null) return { h, n: 0 };
+  if (prev.n >= ST.cover.fitPasses || prev.h === h) return prev;
+  return { h, n: prev.n + 1 };
+}
+/** task-550 (Mock 10 :167, :303): the list rows' text keys of BUILD_STAGE_LAYOUT by the measured root width: the 13 pt twins at narrowAt or less. */
+export function listSizeOf(rootW: number | null): { text: 'listText' | 'listTextNarrow'; on: 'listTextOn' | 'listTextOnNarrow' } {
+  return rootW !== null && rootW <= ST.listWin.narrowAt ? { text: 'listTextNarrow', on: 'listTextOnNarrow' } : { text: 'listText', on: 'listTextOn' };
+}
 /** task-510 (F2; Small Pages :813, Mock 10 :8682): the Reduce Motion stage height, the laid-out cover plus stillPad. */
 export const stillStageHOf = (coverH: number): number => r2(coverH + ST.cover.stillPad);
 /** task-510: where the cover sits in a stage of stageW by stageH points: its layout width w, its one scale fit (whole, never clipped: min(1, (stageH -
  *  fitPad) / coverH), Small Pages :874), the shift y that centres it (the mocks' translateY(-50%)), the cover pictures' points per unit, and option 8's
  *  picture as the flip's target (its centre in stage points, its drawn width over the stage width). Before the cover is measured: fit 1, no shift. */
-export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip };
+/** task-550: the cover title's laid-out size and line, and its inline mark's size, gap and drop, in points (the card's own units, before the fit). */
+export type CoverTitle = { size: number; line: number; mark: number; gap: number; drop: number };
+export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip; title: CoverTitle };
 export function coverPlaceOf(stageW: number, stageH: number, coverH: number | null): CoverPlace {
-  const C = ST.cover, T = C.thumb, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
-  const fit = measured ? Math.min(1, (stageH - C.fitPad) / h) : 1;
+  const C = ST.cover, T = C.thumb, L = C.live, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
+  const fit = f4(measured ? Math.min(1, (stageH - C.fitPad) / h) : 1);
   const vw = ISO_VB[2] ?? 1, vh = ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
-  const lx = w - C.live.right - itemW / 2, ly = h - C.live.bottom - C.live.item + T.h / 2;
+  const lx = L.left + L.col * (itemW + L.gapX) + itemW / 2, ly = h - L.bottom - L.item + T.h / 2;
+  // task-550 (Mock 10 :8779-8784): the scale is about the card's centre, so its drawn top is y + h (1 - fit) / 2; the drawn top puts the title line on
+  // the bubble title's line, never above minTop. Before the cover is measured: no shift (the stage draws its first frame before the fold).
+  const top = Math.max(C.titleAt - C.titleIn * fit, C.minTop), y = measured ? top - (h * (1 - fit)) / 2 : 0, cy = measured ? y + h / 2 : stageH / 2;
+  const size = C.titlePt / fit;
   return {
-    w, fit: f4(fit), y: measured ? r2((stageH - h) / 2) : 0, thumbScale: r4(ppu * fit),
-    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(stageH / 2 + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
+    w, fit, y: r2(y), thumbScale: r4(ppu * fit),
+    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(cy + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
+    title: { size: r2(size), line: r2(size * C.titleLine), mark: r2(size * C.markEm), gap: r2(size * C.markGap), drop: r2(size * C.markDrop) },
   };
 }
 /** The ready line in two parts (task-499 F25): the report's name (branded) and the rest of the server's sentence; the whole sentence as the rest when

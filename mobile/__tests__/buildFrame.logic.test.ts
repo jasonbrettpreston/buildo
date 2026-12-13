@@ -16,14 +16,21 @@
 // the picture 56 high, the fit's 20); F30 the room, the grown stage (never below its base) and the Reduce Motion stage. Re-pinned for the planned code:
 // F10 (flipOf's 0.5 leaves; prior pin [0.5, 0.7, 0.5, 0.35, 0.7]), F23 (flipOf takes the target in points, stageGrowOf returns stageH; prior
 // {share 1, listH 0, listOpacity 0, stageExtra 186}) and F28 (the picture's points per unit in the page glance item, at fit 1 with no cover measured).
+// task-550 (MF-137; light path, Spec 137 7.1; RR-1102, RR-1132; Mock 10 small-pages-v9/loading.html :111, :148, :91, :350-358, :8769-8784, a reference
+// never copied): the loading cover is laid out at the mock's card width min(340, stage) with three equal left-aligned columns (option 8 the middle
+// item of the last row), its title 18 pt on screen by the four-pass fit and its title line on the bubble title's line, never above 4 pt from the stage
+// top; the room takes the list window's 16 pt gap. Re-pinned: F10 (the caption's two 0.3 shares now equal BUILD_STAGE.cover.markGap by chance; prior pin
+// [0.5, 0.7, 0.35, 0.7]), F28 and F29 (cw 340 for the page column, the item 152 high, option 8 in the middle column, the title-line placing; prior: the
+// column min(W, 430) - 32, the item 147, option 8 at the right, the cover centred), F30 (the room less 16). New: F31 the fit loop, F32 the list size key.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
 import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
-  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverPlaceOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, markXmlOf, readyParts, roomOf, stageGrowOf,
-  STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type ListWords, type StoryRow,
+  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
+  readyParts, roomOf, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type CoverMeasure, type ListWords,
+  type StoryRow,
 } from '@/lib/buildFrame';
 
 const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
@@ -139,8 +146,9 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
     // equal a table value by chance (prior pin [0.5, 0.5, 0.35]). task-510 re-pin: flipOf's stage-centre 0.5 leaves (the target comes in points; prior
     // pin [0.5, 0.7, 0.5, 0.35, 0.7]).
-    expect(typedIn(src)).toEqual([0.5, 0.7, 0.35, 0.7]);
-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.35, 0.7, 3450, 0.97]);
+    // task-550 re-pin: BUILD_STAGE.cover.markGap is 0.3, so the caption's two 0.3 shares now equal a table value by chance (prior pin [0.5, 0.7, 0.35, 0.7])
+    expect(typedIn(src)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3]);
+    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3, 3450, 0.97]);
   });
 
   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
@@ -343,7 +351,8 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
       // task-510 re-pin: the picture sits in the page glance item (31.5 % of the cover's inner width at the page column) in a 56 pt box, drawn whole;
       // no cover measured, so fit 1 (prior: (size.w - 28) x 0.485 - 14 over ISO_VB's width, the 2-across cell)
       const C = BUILD_STAGE.cover;
-      const itemW = (Math.min(size.w, C.column.max) - C.column.pad - C.thumb.pad) * C.thumb.share;
+      // task-550 re-pin: the loading cover's width is min(cw, stage) (Mock 10 --cw 340; prior: the page column min(W, 430) - 32)
+      const itemW = (Math.min(size.w, C.cw) - C.thumb.pad) * C.thumb.share;
       const ppu = Math.min(itemW / ISO_VB[2], C.thumb.h / ISO_VB[3]);
       near(f.cover.thumbScale, ppu);
       const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
@@ -358,14 +367,19 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
 // :874-877 and Mock 10 loading-animation-mock-v10.html:8682-8683, :8769-8772, references never copied): the cover is the page's cover tree at the page
 // column width, fitted whole by one scale and centred; the stage grows to the measured room, never below its base box.
 describe('task-510 the loading cover is the page cover (F29, F30)', () => {
-  // the derivation, typed from the page classes here (the code reads them from BUILD_STAGE): column max 430, 16 a side; cover px 14, pb 16; glance
-  // item 31.5 % of the inner width and 147 high with its 56 pt picture on top; fit (H - 20) / cover, capped at 1
+  // the derivation, typed from the classes here (the code reads them from BUILD_STAGE). task-550 re-pin: the card width min(340, W) (Mock 10 :111);
+  // cover px 14, pb 16; the glance item 31.5 % of the inner width with 8 pt column gaps, left aligned, so option 8 is the middle item of the last row;
+  // the item 152 high (picture 56, gap 4, text group 2 + 16 + 1 + 32 + 1 + 17 + 1 + 18, pb 4) with its 56 pt picture on top; fit (H - 20) / cover,
+  // capped at 1; the scale is about the card's centre, so its drawn top is y + ch (1 - fit) / 2; the title line (cover pt 18, wordmark 20, gap 8, head
+  // mt 4: 50 in the card) meets the bubble title's line (label top 14, bubble pt 12, option line 16, gap 1: 43 in the stage), the drawn top never
+  // above 4 (Mock 10 :8779-8784). Prior: the column min(W, 430) - 32, the item 147, option 8 at the right, y (H - ch) / 2.
   const derive = (W: number, H: number, ch: number) => {
-    const cw = Math.min(W, 430) - 32, itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
+    const cw = Math.min(W, 340), itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
     const ppu = Math.min(itemW / ISO_VB[2], 56 / ISO_VB[3]);
+    const top = Math.max(43 - 50 * fit, 4), y = top - (ch * (1 - fit)) / 2;
     return {
-      w: cw, fit, y: (H - ch) / 2, thumbScale: ppu * fit,
-      target: { x: W / 2 + (cw - 14 - itemW / 2 - cw / 2) * fit, y: H / 2 + (ch - 16 - 147 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
+      w: cw, fit, y, thumbScale: ppu * fit, titlePt: 18 / fit,
+      target: { x: W / 2 + (14 + itemW + 8 + itemW / 2 - cw / 2) * fit, y: y + ch / 2 + (ch - 16 - 152 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
     };
   };
   it('F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide', () => {
@@ -378,11 +392,22 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
       expect(got.target.x).toBeCloseTo(want.target.x, 1);
       expect(got.target.y).toBeCloseTo(want.target.y, 1);
       expect(got.target.scale).toBeCloseTo(want.target.scale, 3);
+      // task-550: the title is 18 pt on screen (its laid-out size over the fit), and so is the inline mark (1 em); its gap .3 em, its drop .16 em
+      expect(got.title.size).toBeCloseTo(want.titlePt, 1);
+      expect(got.title.size * got.fit).toBeCloseTo(18, 1);
+      expect(got.title.mark).toBe(got.title.size);
+      expect(got.title.gap).toBeCloseTo(got.title.size * 0.3, 1);
+      expect(got.title.drop).toBeCloseTo(got.title.size * 0.16, 1);
+      expect(got.title.line).toBeCloseTo(got.title.size * 1.08, 1);
+      // the drawn card top is never above 4 pt from the stage top
+      expect(got.y + (ch * (1 - got.fit)) / 2).toBeGreaterThanOrEqual(4 - 0.01);
       // the target is inside the stage and the cover is whole
       expect(got.target.x > 0 && got.target.x < W && got.target.y > 0 && got.target.y < H).toBe(true);
       expect(ch * got.fit).toBeLessThanOrEqual(H - 20 + 0.01);
     }
     expect(coverPlaceOf(768, 944, 683).fit).toBe(1);
+    // task-550: the card is 340 wide at 390 (stage 358), at 375 (stage 343) and on the tablet; narrower only on a stage under 340
+    expect([coverWOf(358), coverWOf(343), coverWOf(736), coverWOf(320)]).toEqual([340, 340, 340, 320]);
     // the live model ends on the target: the frame's flip after the fold, at the measured base box, room and cover
     const size = { w: 375, h: 375 * 440 / 358 };
     const f = frameOf(STORY_MS, CARD, size, 474, 683);
@@ -394,8 +419,10 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
     expect(f.cover.card.y).toBe(p.y);
   });
   it('F30 the room, the grown stage (never below the base) and the Reduce Motion stage', () => {
-    expect(roomOf(695, 103)).toBe(695 - 103 - 118);
-    expect(roomOf(560, 76)).toBe(366);
+    // task-550 re-pin: the room is less the list window's 16 pt gap under the stage (Mock 10 :8683 pslot - 4 - 16 - END_H; prior 695 - 103 - 118, 366)
+    expect(roomOf(695, 103)).toBe(695 - 103 - 16 - 118);
+    expect(roomOf(560, 76)).toBe(350);
+    expect(BUILD_STAGE.listWin.gap).toBe(16);
     expect([roomOf(null, 103), roomOf(695, null)]).toEqual([null, null]);
     expect(BUILD_STAGE.endH).toBe(118);
     const done = HOLD_AT + BUILD_STAGE.stageGrow.dur;
@@ -405,8 +432,42 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
     expect(stillStageHOf(683)).toBe(707);
     const still = stillFrameOf(375, 683);
     expect([still.grow.stageH, still.cover.fit, still.cover.card.scale]).toEqual([707, 1, 1]);
+    // task-550: the still card's title line would sit above the bubble line's 4 pt floor, so the card sits 4 pt below the stage top (Mock 10 calm())
+    expect(still.cover.card.y).toBe(4);
+    expect(still.cover.w).toBe(340);
     expect(still.cover.cells).toHaveLength(NOPT);
     // before the cover is measured the still stage keeps its base box (share 0: the stage draws its aspect box)
     expect(stillFrameOf(375, null).grow.share).toBe(0);
+  });
+  it('F31 the fit loop: at most four re-measures after the first, then fixed; the title is 18 pt on screen once it settles', () => {
+    // a cover whose height grows with its title size (a two-line title at 1.08 line height over the rest of the card), in a 474 pt stage
+    const H = 474, rest = 610;
+    const heightAt = (titlePt: number): number => Math.round(rest + 2 * titlePt * 1.08);
+    let m: CoverMeasure | null = null, accepted = 0;
+    for (let i = 0; i < 12; i++) {
+      const p = coverPlaceOf(375, H, m?.h ?? null);
+      const next = coverMeasureOf(m, heightAt(p.title.size));
+      if (next !== m) accepted++;
+      m = next;
+    }
+    expect(accepted).toBeLessThanOrEqual(1 + BUILD_STAGE.cover.fitPasses);
+    expect(m?.n).toBeLessThanOrEqual(BUILD_STAGE.cover.fitPasses);
+    const p = coverPlaceOf(375, H, m?.h ?? null);
+    expect(p.title.size * p.fit).toBeCloseTo(18, 0);
+    // fixed after the fourth re-measure: a new height is not taken
+    const done: CoverMeasure = { h: 700, n: BUILD_STAGE.cover.fitPasses };
+    expect(coverMeasureOf(done, 650)).toBe(done);
+    // the same height is no new measure; the first measure starts the count at 0
+    expect(coverMeasureOf({ h: 700, n: 1 }, 700)).toEqual({ h: 700, n: 1 });
+    expect(coverMeasureOf(null, 700)).toEqual({ h: 700, n: 0 });
+    expect(BUILD_STAGE.cover.fitPasses).toBe(4);
+  });
+  it('F32 the list rows take the 14 pt keys above a 380 pt root and the 13 pt twins at 380 or less (Mock 10 :167, :303)', () => {
+    expect(listSizeOf(390)).toEqual({ text: 'listText', on: 'listTextOn' });
+    expect(listSizeOf(430)).toEqual({ text: 'listText', on: 'listTextOn' });
+    expect(listSizeOf(380)).toEqual({ text: 'listTextNarrow', on: 'listTextOnNarrow' });
+    expect(listSizeOf(375)).toEqual({ text: 'listTextNarrow', on: 'listTextOnNarrow' });
+    expect(listSizeOf(null)).toEqual({ text: 'listText', on: 'listTextOn' });
+    expect(BUILD_STAGE.listWin.narrowAt).toBe(380);
   });
 });

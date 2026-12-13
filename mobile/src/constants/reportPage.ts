@@ -375,17 +375,38 @@ export const REPORT_PAGE_LAYOUT = {
  *  gap-[2px] rounded-[10px] border border-report-line bg-report-tile p-[6px]'; cellThumb 'w-full'; cellOption 'text-[10px] leading-[14px] font-semibold
  *  uppercase text-report-option-label'; cellTitle and cellMax 'text-[12px] leading-[16px] font-semibold text-report-ink' and '... font-normal
  *  text-report-muted'; cellFigure '... font-bold text-report-ink tabular-nums'; cellPending '... font-normal text-report-quiet'; stageExtra 'w-full
- *  bg-report-stage' (the stage now grows by its own height). */
+ *  bg-report-stage' (the stage now grows by its own height).
+ *  task-550 (MF-137; light path, Spec 137 7.1; RR-1090, RR-1102, RR-1104, RR-1132; Mock 10 small-pages-v9/loading.html, a reference never copied;
+ *  values from PLAN-545-v1 section 1.3 and Part C, loading parts): the stage set to Mock 10. root (new) holds the stage 16 from the sides and 4 from the
+ *  top (:46); the stage radius 22 (:52); the corner mark 800 13/16 at -0.39 px, BLD 800 in the wordmark amber (:119); the option name and Max Build in a
+ *  white bubble at the top, left aligned (:120-125; labelMove, new, carries the text's swap move so the bubble itself stays); the by-law card at the
+ *  bottom of the scene in a white card inside a 16 pt inset (cardWrap, new; :135-143); the list rows 14/20 at -0.28 px, or the 13/20 twins at a root
+ *  of 380 or less (listSizeOf), 26 from the left, no shrinking (:167, :303); the list window 16 below the stage with the small shadow (:168). The last
+ *  screen's cover takes loading-only keys (load*, :88-111, :350-358): the page cover's classes with pt 18 by reference, the wordmark 800 16/20, the
+ *  title with the Lot Intelligence mark inline before its first word (its size, line and the mark's size from buildFrame as a style; the 54 px mark
+ *  node leaves the loading cover), three left-aligned columns with gaps of 12 and 8, each item its picture and a text group, the option titles 600
+ *  12.5/16. readyMark (new; RR-1132): the same mark before the report name in the ready line of the animated last screen, at 1 em of the ready line
+ *  (16) with a .3 em gap, the cover title's inline values (Mock 10 draws no mark there). Prior values kept as text: stage 'relative w-full
+ *  overflow-hidden rounded-[16px] bg-report-stage'; wordmark 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink';
+ *  wordmarkTail 'text-report-amber'; label 'absolute bottom-[14px] left-[16px] right-[16px] items-center'; labelText 'items-center gap-[2px]';
+ *  labelOption 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label'; labelTitle 'text-center text-[17px]
+ *  leading-[22px] font-bold text-report-ink'; alert 'items-center'; card 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border
+ *  border-report-line bg-report-card px-[12px] py-[10px]'; cardId '... font-semibold text-report-ink tabular-nums'; cardTitle '... font-normal
+ *  text-report-muted'; listWin 'mt-[12px] ...' with no shadow; listRow and stillRow pl-[30px]; listText and listTextOn with no tracking; the cover keys
+ *  cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, glanceList, glanceItem and glanceTitle were REPORT_PAGE_LAYOUT's by
+ *  reference. */
 export const BUILD_STAGE_LAYOUT = {
-  stage: 'relative w-full overflow-hidden rounded-[16px] bg-report-stage',
+  root: 'w-full px-[16px] pt-[4px]',
+  stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
   scene: 'absolute left-0 right-0 top-0',
-  wordmark: 'absolute bottom-[12px] left-[16px] text-[13px] leading-[18px] font-bold text-report-ink',
-  wordmarkTail: 'text-report-amber',
-  label: 'absolute bottom-[14px] left-[16px] right-[16px] items-center',
-  labelText: 'items-center gap-[2px]',
-  labelOption: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-option-label',
-  labelTitle: 'text-center text-[17px] leading-[22px] font-bold text-report-ink',
-  alert: 'items-center',
+  wordmark: 'absolute bottom-[14px] left-[16px] text-[13px] leading-[16px] font-extrabold tracking-[-0.39px] text-report-ink',
+  wordmarkTail: 'font-extrabold text-report-wordmark',
+  label: 'absolute top-[14px] left-[14px] right-[14px] items-start',
+  labelText: 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small',
+  labelMove: 'gap-[1px]',
+  labelOption: 'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft',
+  labelTitle: 'text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink',
+  alert: 'items-start',
   alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   alertLine: 'flex-row items-center gap-[6px]',
   alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
@@ -394,7 +415,8 @@ export const BUILD_STAGE_LAYOUT = {
   alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
   alertTick: 'h-[18px] w-[18px]',
   alertTickHd: 'h-[20px] w-[20px]',
-  card: 'absolute left-[24px] right-[24px] top-[56px] gap-[6px] rounded-[12px] border border-report-line bg-report-card px-[12px] py-[10px]',
+  cardWrap: 'absolute left-[16px] right-[16px] bottom-[18px] items-center',
+  card: 'self-center w-full max-w-[304px] rounded-[16px] bg-report-card px-[14px] pt-[14px] pb-[12px] shadow-report-card',
   cardHead: 'flex-row items-center justify-between',
   cardHeadName: 'text-[13px] leading-[18px] font-semibold text-report-ink',
   cardHeadPlace: 'text-[13px] leading-[18px] font-normal text-report-muted',
@@ -402,22 +424,22 @@ export const BUILD_STAGE_LAYOUT = {
   cardBar: 'h-[2px] bg-report-amber',
   cardWindow: 'h-[104px] overflow-hidden',
   cardRow: 'h-[26px] flex-row items-center gap-[8px]',
-  cardId: 'text-[13px] leading-[18px] font-semibold text-report-ink tabular-nums',
-  cardTitle: 'flex-1 text-[13px] leading-[18px] font-normal text-report-muted',
+  cardId: 'w-[88px] text-[13px] leading-[18px] font-medium text-report-soft tabular-nums',
+  cardTitle: 'flex-1 text-[13px] leading-[18px] font-medium text-report-soft',
   cardTick: 'h-[14px] w-[14px]',
   coverLayer: 'absolute inset-0 items-center',
-  cover: REPORT_PAGE_LAYOUT.cover,
-  coverWordmark: REPORT_PAGE_LAYOUT.coverWordmark,
-  coverWordmarkTail: REPORT_PAGE_LAYOUT.coverWordmarkTail,
-  coverHead: REPORT_PAGE_LAYOUT.coverHead,
-  coverMark: REPORT_PAGE_LAYOUT.coverMark,
-  title: REPORT_PAGE_LAYOUT.title,
-  titleTm: REPORT_PAGE_LAYOUT.titleTm,
+  loadCover: REPORT_PAGE_LAYOUT.cover.replace('pt-[24px]', 'pt-[18px]'),
+  loadWordmark: 'px-[4px] text-[16px] leading-[20px] font-extrabold tracking-[-0.48px] text-report-ink',
+  loadHead: 'mt-[4px] px-[4px]',
+  loadTitle: 'font-bold text-report-ink tracking-[-0.27px]',
+  loadMark: '',
   address: REPORT_PAGE_LAYOUT.address,
-  glanceList: REPORT_PAGE_LAYOUT.glanceList,
-  glanceItem: REPORT_PAGE_LAYOUT.glanceItem,
+  loadAddress: `${REPORT_PAGE_LAYOUT.address} px-[4px] pb-[8px]`,
+  loadGrid: 'mt-[4px] flex-row flex-wrap justify-start gap-x-[8px] gap-y-[12px]',
+  loadItem: 'w-[31.5%] gap-[4px] pb-[4px]',
+  loadText: 'gap-[1px] px-[2px] pt-[2px]',
+  loadOptionTitle: 'min-h-[32px] text-[12.5px] leading-[16px] font-semibold tracking-[-0.19px] text-report-ink',
   glanceLabel: REPORT_PAGE_LAYOUT.glanceLabel,
-  glanceTitle: REPORT_PAGE_LAYOUT.glanceTitle,
   glanceMax: REPORT_PAGE_LAYOUT.glanceMax,
   glanceValueRow: REPORT_PAGE_LAYOUT.glanceValueRow,
   glanceValue: REPORT_PAGE_LAYOUT.glanceValue,
@@ -425,15 +447,18 @@ export const BUILD_STAGE_LAYOUT = {
   cellThumb: 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky',
   // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
   stillScroll: 'w-full',
-  listWin: 'mt-[12px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
+  listWin: 'mt-[16px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px] shadow-report-small',
   listClip: 'relative h-[168px] overflow-hidden',
-  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[30px]',
+  listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[26px]',
   listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
   listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',
   listIconSub: 'absolute left-[26px] top-[4px] h-[20px] w-[20px] items-center justify-center',
-  listText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
-  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal text-report-amber-ink',
+  listText: 'flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-ink',
+  listTextOn: 'flex-1 text-[14px] leading-[20px] font-normal tracking-[-0.28px] text-report-amber-ink',
+  listTextNarrow: 'flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-ink',
+  listTextOnNarrow: 'flex-1 text-[13px] leading-[20px] font-normal tracking-[-0.26px] text-report-amber-ink',
   stillList: 'mt-[12px] rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px]',
-  stillRow: 'relative h-[28px] flex-row items-center pl-[30px]',
+  stillRow: 'relative h-[28px] flex-row items-center pl-[26px]',
   stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
+  readyMark: 'h-[16px] w-[16px] mr-[4.8px]',
 } as const;

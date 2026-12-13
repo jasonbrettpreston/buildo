@@ -923,7 +923,10 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
  *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
 /** task-499 W (MF-114; PLAN-499-v4 section 4 W): with `stage` (a story lot, the host passes the hook's stage signal), the stage draws the drawing and its
  *  fixed list (BuildAnimation), so this tree draws only the end area: no label and no server lines beside the stage; the ready line is the report name
- *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts). */
+ *  (content build.report_name, branded) and then the rest of the server's sentence (data.derived.story.ready.rest, split by the host with readyParts).
+ *  task-550 (MF-137; RR-1132, operator, verbatim: "Goes in both.. for some reason we have the title of the report at the bottom but forgot the logo"):
+ *  with `stage`, the small Lot Intelligence mark (data.derived.mark, the loading cover's drawing, hidden from assistive tech) comes first, before the
+ *  report name, at 1 em of the line (BUILD_STAGE_LAYOUT.readyMark); the plain ready line of a lot with no story is unchanged. */
 export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>, stage = false): PropsNode {
   if (screen === 'miss') return missProps();
   const lines: PropsNode[] = [];
@@ -939,7 +942,12 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
   const end: PropsNode[] = screen === 'ready'
     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
         node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, stage
-          ? [node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' }]
+          ? [
+              node('View', { key: 'ready-mark', testID: 'report-ready-mark', className: BUILD_STAGE_LAYOUT.readyMark, 'aria-hidden': true }, [
+                node('SvgXml', { key: 'ready-mark-svg', xml: { derived: 'mark' }, width: '100%', height: '100%' }),
+              ]),
+              node('Text', { key: 'ready-name', className: L.checkReadyName }, [{ content: 'build.report_name' }]), { derived: 'story.ready.rest' },
+            ]
           : [{ derived: 'checked.ready.text' }]),
         // submit is the existing optional action (SurfaceRenderer); here it opens the report (View report; RR-0176: no auto-open)
         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [

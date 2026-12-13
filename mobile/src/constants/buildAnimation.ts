@@ -228,7 +228,8 @@ export const BUILD_LIST: readonly BuildListRow[] = [
  *  mock draws them; ~/Buildo-scratch/lanes-20261203/mock-animation, a reference, never copied). Lengths are ms; shifts are points; the rest are
  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
 export const BUILD_STAGE = {
-  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8 },
+  /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :125 .lab-t -webkit-line-clamp 2): the bubble title shows titleLines lines at most */
+  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 2 },
   city: { sink: 26, fadeTail: 450 },
   model: { appear: 400, fadeFrom: 0.9 },
   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
@@ -251,7 +252,10 @@ export const BUILD_STAGE = {
   /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
      row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
      section ends; a row sliding under the window's top fades over underFade points */
-  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8 },
+  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
+    /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :46 .pmain gap 16, :8683 pslot - 4 - 16 - END_H; :167, :303): the window's gap under the
+       stage (BUILD_STAGE_LAYOUT.listWin mt-[16px]), which roomOf takes off the slot; the rows take the 13 pt twins at a root of narrowAt points or less */
+    gap: 16, narrowAt: 380 },
   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
   stageGrow: { dur: 600 },
   /* task-510 (MF-133; PLAN-510-v3b section B; Mock 10 loading-animation-mock-v10.html:8672 END_H = 120, typed there from its end area): the end area
@@ -264,12 +268,20 @@ export const BUILD_STAGE = {
        the stage): the picture's place is derived from the page cover's classes (coverPlaceOf): option 8 is the right item of the last row, right
        points from the cover's right edge (cover px-[14px]), its row's top item points above the cover's bottom padding bottom (cover pb-[16px]); item
        is the glance item's height (picture 56, label 16, title min-h 32, max 17, value 18 and four 2 pt gaps) */
-    live: { showFrom: 0.88, caption: 160, right: 14, bottom: 16, item: 147 },
+    /* task-550 (MF-137; Mock 10 :91 three equal columns, gaps 12 and 8, :93 item gap 4 and pb 4, :98 text group gap 1 and pt 2; prior: right 14, item
+       147, option 8 at the right end of a justify-between row): option 8 is the middle item (col, 0-based) of the last row of the left-aligned grid,
+       left points from the cover's left edge (cover px-[14px]) and gapX between columns (loadGrid gap-x-[8px]); item is the loading item's height
+       (picture 56, gap 4, text group pt 2 + label 16 + title min-h 32 + max 17 + value 18 + three 1 pt gaps, pb 4) */
+    live: { showFrom: 0.88, caption: 160, left: 14, col: 1, gapX: 8, bottom: 16, item: 152 },
     /* task-499 lines: the cover picture's points per unit, for its line widths. task-510 (prior value pad 28, share 0.485, inset 14, the 2-across
        cell): the page glance item is share of the cover's inner width (cover px-[14px] both sides: pad; REPORT_PAGE_LAYOUT.glanceItem w-[31.5%]) and
        its picture is h points high (BUILD_STAGE_LAYOUT.cellThumb h-[56px]); the picture is drawn whole in that box */
     thumb: { pad: 28, share: 0.315, h: 56 },
-    /* task-510: the page column the cover is laid out at (REPORT_PAGE_LAYOUT.column max-w-[430px] and px-[16px] both sides); the fit keeps fitPad
-       points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad (Small Pages :813, Mock 10 :8682) */
-    column: { max: 430, pad: 32 }, fitPad: 20, stillPad: 24 },
+    /* task-510: the fit keeps fitPad points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad
+       (Small Pages :813, Mock 10 :8682). task-550 (MF-137; RR-1102; Mock 10 :111 --cw 340, :350-358, :8769-8784; prior: column { max: 430, pad: 32 },
+       the page column): the loading cover is cw points wide (at most the stage); its title is titlePt on screen (laid out at titlePt / fit, line
+       titleLine of its size) by at most fitPasses re-measures; the Lot Intelligence mark sits inline before the title at markEm of the title size, a gap
+       of markGap and a drop of markDrop (em); the card is moved so its title line (titleIn points into the card: pt 18, wordmark 20, gap 8, head mt 4)
+       meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
+    fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
 } as const;
