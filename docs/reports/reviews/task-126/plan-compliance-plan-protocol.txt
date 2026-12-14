@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.696Z file_sha256=7e13ce9b78d0ac50fd54a744747e7dbed8824bc5c69247cfa09af2642485ca2d prompt_sha256=34fec22a652bc41421496632b554a6feecb20124afc5a18fe97017cd313b6517
+🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan section 7 "C0: the prereg, the panel record and a card dated note quoting RR-1086, RR-1088 and RR-1091 verbatim. Committed alone." — no step runs the Spec 08 section 7 lens set and no step runs the separate grounder, so AC #5 "one grounder re-executes every claim in the fold" has no step and no hand-back file — add a lens-set panel step and a grounder step that re-executes the plan's cites, name their output files and commit them.
+
+BUG severity=HIGH — card "WHAT THE OPERATOR MUST PROVIDE" "blueprint name form to be ruled." — plan section 3 "Blueprint name (proposed minimum, decision D3): blueprint__<the concept file's name without its 'concept__' prefix and extension>__b<place 1-5>.<ext>" — D3 is an unruled file-name form that I1 will pin in tests and the import will write, while the card assigns the form to the operator, not the planner — put D3 to the operator and record the ruling before C5/C6, or leave blueprints out of the import until ruled.
+
+BUG severity=MED — AC #7 "is committed with the work (R-KM)." — plan section 7 "C0: the prereg, the panel record and a card dated note ... Committed alone." — the panel record is committed at C0 before any of the work exists, not with the work — keep C0 to the prereg only (AC #1) and stage docs/reports/panels/MF-136.json in C9 or the first commit holding the work.
+
+BUG severity=MED — AC #16 "Side picture files can be produced from the tuner as role main with the /side key, or the card states the by-hand route; the manifest names the key." — plan section 4 "The operator must export them once (section 12 of this hand-back)." and section 12 "UNVERIFIED (also in hand-back section 7)" with nothing under it — the tool route needs an operator browser export whose steps and format are absent (section 12 is an empty heading) and the by-hand alternative AC #16 allows is not stated, so neither arm of AC #16 is fully met — write the export steps and the exact file/format the operator pastes, or state the by-hand route and the manifest key.
+
+BUG severity=MED — card item 2 "the import must reuse the route's own validator (contract request schema, route.ts:136), data-URL decode (:140-146), size check (:147) and buildRule (:152, src/lib/media/rule.ts)." — plan section 3 "then decodeDataUrl (:140), which checks the strict decode and the magic bytes" while the plan itself says "a Next route file may export only its handlers" and the write.ts move covers only "route.ts:176-251" and ":155-166" — no importable home for the route's decode is planned, so the reuse the card requires is asserted but not built — move decodeDataUrl into write.ts with checkPlace and test it once for both callers.
+
+DEFER severity=MED — AC #3 "The brief file opens with a front-matter block" — plan header "The Files line is in the Description. This plan refers to it and does not repeat it (trap 10)." — no write_scope front-matter is declared anywhere and a Files list is not a write_scope block; the brief itself is not in the material (cannot see) — declare write_scope in the brief front-matter or in C0, or name the artifact that carries it.
+
+DEFER severity=MED — RR-1067 item 3 "Export copies under 3 MB to load now, and settle served sizes on task-525?" with operator "yes,yes,yes" — plan section 3 "It is registered only if the operator asks for files over 2,000,000." — the ask RR-1067 item 3 is already on record and covers copies up to 3 MB, so leaving the settings card conditional means 2.0 to 3.0 MB exports cannot load as ruled — register the settings card in O6 now with RR-1067 item 3 as its source, or state that exports are capped at 2,000,000 with the quote.
+
+MET — AC #9 — plan section 6 P4 "result.current.data.page.images.o1 is defined (AC #9)" — a red-first failing test then the fix, with the report read sent.
+MET — AC #10 — plan section 1 "running, linesDone, storyLatchOf and storyDoneOf are not edited." — fast read first, lines play as before, C12 stored arm kept.
+MET — AC #11 — plan section 1 "lookup-flow.ts:165 and :173, and src/tests/parcels-lookup-page.logic.test.ts:249-255 is untouched." — server skip preserved.
+MET — AC #12 — plan section 3 "It writes nothing anywhere (AC #12)." — dry run lists rows and calls no db, storage or transaction fake.
+MET — AC #13 — plan section 3 "Refused by name before any write (AC #13)" — unparsable name, key, band, storeys, oversize and duplicate place all refused.
+MET — AC #17 — plan section 3 "The orchestrator runs the dry run, the read-only checks (O1 to O3) and the test-stack write after the fold (RR-0709)" — test stack first, dev only on the typed GO.
+MET — RR-0477 — plan section 3 "The dev load is its own database card (RR-0477)" — the database step is split to its own card.
+MET — RR-1088 — plan section 4 "How a main still is made today" plus the side mode on report-pictures.ts — side pictures come out of the same tuner artifact.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 40   Unmet: 7
+Rules met: none
+
+---
+⏱  128213ms (128.2s)
+📊 Tokens — total: 56047, input: 24206, output: 31841, reasoning: 30441

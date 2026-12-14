@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-11T15:40:28.688Z file_sha256=1e11f649e7e9642f688630755aef27d92d4ef95bb7907c998e03b0015412062f prompt_sha256=625a246c17cd0e28c8246eac5b06aa2e780c4b07153bd4aaf1b794b6cf81f83a
+🔍 Lens review of docs/reports/reviews/task-126/context-r2.md (model: deepseek-reasoner)
+
+Surfaces touched: admin, auth, entitlements (report meter and lookup rate-limit bucket).
+
+DEFER severity=MED — PLAN-126-v2 §1 "Meter: the second read of a lot the fast read already counted is `already_counted`." — a client that reopens a stored lot in a loop now fires one full report read per open, and no test in §6 pins that the second read is exempt from the meter or that its bucket cost equals today's computed-lot case, so a wrong assumption meters or rate-limits the account twice — add a phone case that asserts the second read's meter response and that one open costs the same bucket slots as a computed lot today.
+
+DEFER severity=LOW — PLAN-126-v2 §3 "storeMediaAsset({ db transaction runner, storage, adminUid, row, reason })" — the extracted writer takes the acting admin id as a plain argument and authorises nothing itself, so any later server caller that fills adminUid from the request body can forge audit admin_uid and uploaded_by on a media row — read the uid from the session inside write.ts, or add a test that no HTTP body field can reach adminUid.
+
+DEFER severity=LOW — PLAN-126-v2 §3 "Style goes into the alt words, never into a selector (RR-0877)." — the style token is taken from the file name as free text and is not in the refusal list "an option, house type, form, band or storeys outside report-images.json", so anyone who can drop a file into the operator's folder writes arbitrary unvalidated text into the customer-visible alt with no length cap — validate the style token against report-images.json and cap its length.
+
+DEFER severity=LOW — PLAN-126-v2 §3 "The file's sha256 must equal the manifest's, else the row is refused." — only manifest rows (main, side) are content-pinned; concept and blueprint rows are accepted on a parsed name alone, so a substituted file with a valid name loads with no hash recorded anywhere — write each file's sha256 into the run record and, where the row allows, into the row.
+
+REJECT — PLAN-126-v2 §3 "route.ts keeps auth, the 411 and 413 checks, parsing, telemetry, breadcrumbs and every response code and message." — moving the INSERT into write.ts looks like the admin gate could be left behind in the old file — the gate stays in route.ts and admin-media.security is pinned green with no edit.
+
+REJECT — PLAN-126-v2 §3 "A read pass then runs the route's two pre-checks for every row (the duplicate place, and the concept check for blueprints) before the first write." — the read pass looks like a TOCTOU a second writer could beat — the duplicate key refusal (route.ts:158-163) and storeMediaAsset's position_taken failure stop the second write.
+
+REJECT — PLAN-126-v2 §1 "Persisted cache: ['parcel-lookup'] persists (persistFilter.ts:30 keeps parcel-checking only out)." — the full page carrying short-lived signed picture URLs is now written to device persistence on the first open, which looks like a link outliving the session — the page with images and expires_at is already persisted today on every lot whose full read lands, so no new class of stored URL is created.
+
+VERDICT: PASS on exploitability
+Surfaces touched: admin, auth, entitlements
+
+---
+⏱  81444ms (81.4s)
+📊 Tokens — total: 55543, input: 45351, output: 10192, reasoning: 9458

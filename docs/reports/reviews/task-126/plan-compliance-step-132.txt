@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.691Z file_sha256=2e39a56715151e506a819307189b5033396979cea4c7c5a14c3069edcd9a9b81 prompt_sha256=d58666514ae2100a67d959c2a47b53b73ca85aeff3db899e15f9f85405432721
+🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1067 item 3 "Export copies under 3 MB to load now, and settle served sizes on task-525", operator verbatim "yes,yes,yes" — PLAN-126-v2 §3 "Files of 2,000,000 to 3,000,000 bytes are refused with the limit printed." — the ruled workflow is copies under 3 MB loaded now, and the plan refuses every file over 2,000,000 and parks the raise on a settings card the operator did not ask for — either raise media_upload_max_bytes to its seed max 3,000,000 on the test stack in this run, or put the 2,000,000 floor back to him as a ruling before C5.
+BUG severity=HIGH — Description "NO file-name form or manifest exists for blueprints or side pictures: planner question, do not invent." — PLAN-126-v2 §3 "Blueprint name (proposed minimum, decision D3): blueprint__<the concept file's name without its concept__ prefix and extension>__b<place 1-5>.<ext>" and §4 "in the existing file-name form plus __side" — the plan invents both the blueprint name form and the side PNG suffix the card says not to invent — take both forms to the operator as one ruling before C5 and C7, or hold blueprint and side loads until ruled.
+DEFER severity=MED — card item 1 "Either skip the setQueryData write at :164 or make fastDone true at :194 once the fast read settles." — PLAN-126-v2 §1 "(b) :298 gets the same { updatedAt: 0 } on the report-entry write." — a third mechanism is added on the semi-answered entry, so that arm now sends a second lookup that the card and RR-0485 item 5 never name — carry it only with a dated note or an operator word covering the semi arm.
+DEFER severity=MED — AC #8 "No McFrontend work starts without its row in" — PLAN-126-v2 §3 "No FE row is added (section 3)." while §2 changes "The help line admin_media_upload.help.storeys :35" and C4 removes errors.maximum — admin surface content and its error keys change with no FE queue row — add the queue row before C4 or show the content edit is outside McFrontend.
+DEFER severity=MED — x-rulings.1 "a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5" — PLAN-126-v2 §1 "This is a layout jump, accepted as the minimum (decision D1)." — the planner accepts a visible layout jump as a ruling with no adjudicator, no register row and no lock — send D1 to the operator as one decision and record its row, or reserve the side box height as §11 already scopes out.
+DEFER severity=MED — core.8 "Runner and gate numbers are pinned step_* / gate_* / tooling_* variables." — PLAN-126-v2 §4 "The still is rasterised at the tuner's own side size of 1600 × 824 (stillFile :1947)." — the new side mode runs on unregistered render numbers, exempted by prose only — register the size as a pinned tooling_ variable (min = max) or cite the clause that exempts it.
+DEFER severity=LOW — AC #7 "OUTPUT panel record committed with the work" — PLAN-126-v2 §7 "C9: records, station, close." — no commit names the OUTPUT panel record, though C0 names the plan panel record — name the OUTPUT panel file and its commit in section 7.
+REJECT — core.1 — the two tools ship no descriptor, compute module or thin shell — the import and the tuner side mode run outside the manifest and the chains, so core.1's three-file form is not owed and the plan's not-applicable call stands.
+MET — AC #12 — PLAN-126-v2 §3 — "It writes nothing anywhere (AC #12)", the dry run lists each row and I1 proves no db, storage or transaction fake is called.
+MET — AC #14 — PLAN-126-v2 §6 I1 — "the row the import passes to storeMediaAsset equals the INSERT values POST writes", one writer in write.ts, both callers compared by INSERT params.
+MET — AC #15 — PLAN-126-v2 §2 — the contract becomes "enum [2, 3, 4]" and S1/S2 prove the route and the import refuse 1, 5 and 9 through one schema.
+MET — AC #11 — PLAN-126-v2 §1 — "src/tests/parcels-lookup-page.logic.test.ts:249-255 is untouched", the server skip stays.
+MET — RR-0709 — PLAN-126-v2 §8 — "the test-stack write after the fold" with the dev load only on "the operator's typed GO".
+MET — RR-0477 — PLAN-126-v2 §3 — "The dev load is its own database card", the database step is kept off this card.
+MET — AC #6 — PLAN-126-v2 §7 — "C1 red" precedes "C2 green", the same red then green form holds for C3/C4, C5/C6 and C7/C8.
+MET — RR-1067 item 4 — PLAN-126-v2 §11 — "A reference-only store (RR-1067 item 4, not ruled)", nothing unruled is built.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 29   Unmet: 3
+Rules met: core.9, core.18
+
+---
+⏱  99835ms (99.8s)
+📊 Tokens — total: 60681, input: 36312, output: 24369, reasoning: 23125

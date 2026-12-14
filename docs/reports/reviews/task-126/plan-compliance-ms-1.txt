@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.685Z file_sha256=7172b604d34cbdc2e39f0327a852dba9d83269ee8486f5d3b7d2992b19386bbe prompt_sha256=5cc904fabd460ba3d1b115a9aa0ded784f17f3e38919f2bab288d12e66216066
+🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Description "NO file-name form or manifest exists for blueprints or side pictures: planner question, do not invent" — plan section 3 "Blueprint name (proposed minimum, decision D3): blueprint__" — the plan fixes the blueprint file-name form that the card says is "to be ruled" by the operator, so his Drive files may not match and would be refused — hold the blueprint name form as an open operator question (own card under RR-0477) and make the import accept only a ruled form
+BUG severity=HIGH — RR-1067 item 3 "Export copies under 3 MB to load now" — plan section 3 "It is registered only if the operator asks for files over 2,000,000." — the operator already ruled under-3MB copies load now, yet the plan refuses 2,000,000 to 3,000,000 byte files and does not register the limit-raise card — register the settings card now (task-539 form) or get his word to cap at 2,000,000
+BUG severity=HIGH — Description "the import must reuse the route's own validator (contract request schema, route.ts:136), data-URL decode (:140-146), size check (:147)" — plan section 3 "route.ts keeps auth, the 411 and 413 checks, parsing, telemetry, breadcrumbs and every response code and message." — no step moves decodeDataUrl or the byte-size check out of route.ts, and the plan's eng-all section 8 keeps route exports to handlers, so the import cannot reuse them and would copy them — move decodeDataUrl and the size check into src/lib/media/write.ts or a shared module and have route.ts call them
+BUG severity=MED — AC #3 "The brief file opens with a front-matter block" — plan C0 "the prereg, the panel record and a card dated note" — no step names a brief or declares write_scope, the word does not appear in the plan — add a step that writes the brief front-matter with write_scope (the Files line) and commits it
+DEFER severity=LOW — AC #5 "one grounder re-executes every claim in the fold" — plan section 8 "Steps outside the lane (the orchestrator; no lane touches a database)" — the O1 to O6 list names no grounder step for this fold, only trap 11 mentions "grounder files" — add the grounder step before C9 so every claim is re-executed
+MET — AC #9 — plan section 6 (P1, P4) — the stored fast page with no images is pinned red, then the report read fires and data.page.images is filled
+MET — AC #10 — plan section 1 — the fast read stays first, a cached or seeded lot still skips, and running and linesDone are not edited
+MET — AC #11 — plan section 1 — lookup-flow.ts:165 and :173 and parcels-lookup-page.logic.test.ts:249-255 are untouched
+MET — AC #13 — plan section 3 — names that do not parse, out-of-list keys or bands, storeys outside 2 to 4, oversize files and duplicate places are refused before any write
+MET — AC #14 — plan section 6 (I1) — the import's row and POST's INSERT row are compared through the shared validator and buildRule in write.ts
+MET — AC #15 — plan section 2 and S1/S2 — storeys 1, 5 and 9 are refused in the route and the import
+MET — AC #16 — plan section 4 — the side tool writes four role main uploads with scenario_key "<key>" (already /side) and the manifest names the key
+MET — AC #17 — plan sections 8 and 11 — the test-stack write is O4 and the dev load is its own card on the typed GO (O6)
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 5
+Rules met: none
+
+---
+⏱  192928ms (192.9s)
+📊 Tokens — total: 72455, input: 22440, output: 50015, reasoning: 49142

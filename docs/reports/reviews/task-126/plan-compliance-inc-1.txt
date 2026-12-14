@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.691Z file_sha256=1f59e3a7ffa86d567a3e1495101c5817b57f0b65d64e04c81a255d4788b658f0 prompt_sha256=c1702f2cc51471044410403fb2606d7c1136b02e983a45f7676d8ff073020d26
+🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card size clause "Size: items 1 to 4 likely about 40,000 to 70,000 characters of hand-written diff ... borderline against the 80,000 bound (spec 137:208 section 7.1). If it runs over, I would split off the side rendering (item 3), not the phone fix." — plan §9 "| Total | 112,000-164,000 |" and "Otherwise the bound is raised per RR-0968 by the orchestrator." — clause unmet: the plan's own estimate is above the pasted 80,000 bound, keeps all four items on one card, and leans on RR-0968 which is not pasted; no step lands the card inside the bound — split item 3 (side rendering) to its own card at plan time, or cut scope so the measured card is inside 80,000 and drop the RR-0968 escape.
+
+BUG severity=HIGH — item 2 "NO file-name form or manifest exists for blueprints or side pictures: planner question, do not invent." and "blueprint name form to be ruled." — plan §3 "Blueprint name (proposed minimum, decision D3): blueprint__<the concept file's name without its "concept__" prefix and extension>__b<place 1-5>.<ext>" — clause unmet: the plan fixes a blueprint file-name convention the operator has not ruled, and §12 (UNVERIFIED / planner questions) is empty — carry the blueprint name form to the operator as an open question and remove D3 from the build steps until ruled.
+
+BUG severity=HIGH — AC #3 "`write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)" — plan §0 "The Files line is in the Description. This plan refers to it and does not repeat it (trap 10)." — clause unmet: a Files line is not a write_scope and no front-matter block with write_scope appears anywhere in the plan — add the brief front-matter with write_scope naming mobile/src/hooks, mobile/__tests__, src/lib/media, src/app/api/admin/media, scripts/surfaces, scripts/steps/_schema, the admin content/goldens and the two spec docs.
+
+DEFER severity=MED — AC #16 "the manifest names the key" — plan §4 "The manifest gains `side: { path, sha256 }` beside `set`." — the side manifest entry carries path and sha256 only, the /side scenario_key is derived inside sideRowToUploads and never written to the manifest — add scenario_key (the /side key) to the side manifest entry so the manifest names the key as the clause requires.
+
+DEFER severity=MED — item 2 "It reads a folder and writes one media_assets row plus one stored object per file." and item 3 "stored as role main, kind report_image, scenario_key = the main key plus /side ..., with corner, storeys, frame" — plan §4 "Each made still gives four uploads: corner true and false × frame phone and desktop." — one side file yields four rows and four uploaded objects, which contradicts one row plus one object per file and item 3's single row carrying corner, storeys and frame — state the deviation explicitly and get it ruled, or write one row per file and let the selector pick it.
+
+DEFER severity=MED — "RR-1081 item 4 (MD:5800): "re-save the four interior-lot tuner sets"; not answered." and "The four interior-lot sets re-saved in the tuner (RR-1081 item 4, which of the four is NOT VERIFIED)." — plan O5 "O5: the side render run ... once he has exported (section 12 of this hand-back)" and §11 "Not built here" — no plan step, operator-provides item or Not-built entry covers the four re-saves — add them to the operator's list and to an O step, or list them in §11.
+
+DEFER severity=LOW — item 2 "the import must reuse the route's own validator (contract request schema, route.ts:136), data-URL decode (:140-146), size check (:147)" — plan §3 "in a dry run from the seed default 2,000,000 (logic_variables.json:10379), and the dry run prints which source it used." — the dry run tests bytes against a different limit than the write, so a dry run can pass or refuse a file the write treats the other way — read media_upload_max_bytes in the dry run when a database is reachable, or keep the printed source line as the accepted divergence.
+
+DEFER severity=LOW — AC #1 "Pre-register the expected moves, committed alone" — plan §7 "C0: the prereg, the panel record and a card dated note quoting RR-1086, RR-1088 and RR-1091 verbatim. Committed alone." — the prereg commit carries three artifacts, not one, and the plan never says rules[] and the expected moves are in the prereg — split C0 so the prereg with rules[] and expected moves lands alone, then the card note and panel record.
+
+MET — AC #11 — plan §1 "The server skip stays: lookup-flow.ts:165 and :173, and src/tests/parcels-lookup-page.logic.test.ts:249-255 is untouched."
+MET — AC #15 — plan §2 "Decision: refuse, by declaring it in the one contract." with S1, S2 and I1 covering 1, 5 and 9.
+MET — AC #12 — plan §3 "Dry run output: one line per file with the row it would write ... It writes nothing anywhere (AC #12)."
+MET — AC #14 — plan §6 "AC #14: for one file, the row the import passes to storeMediaAsset equals the INSERT values POST writes for the same body."
+MET — AC #17 — plan §8 "the dry run, the read-only checks (O1 to O3) and the test-stack write after the fold (RR-0709)" plus the dev load on its own card on the operator's typed GO.
+MET — RR-1067 item 4 — plan §11 "A reference-only store (RR-1067 item 4, not ruled)."
+MET — RR-0477 — plan §3 "The dev load is its own database card (RR-0477)" and §8 O6 registers it.
+MET — RR-1088 item 2 — plan §4 "a new mode `--side <side results file>` beside the existing `--set`" keeps the tuner artifact.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 43   Unmet: 7
+Rules met: none
+
+---
+⏱  61861ms (61.9s)
+📊 Tokens — total: 41732, input: 26190, output: 15542, reasoning: 14053

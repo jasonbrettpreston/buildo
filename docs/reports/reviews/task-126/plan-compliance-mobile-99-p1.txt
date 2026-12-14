@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.701Z file_sha256=91391047948cb666ad62f43de7ff2576cfe3f31cd15e662a8f2e902ea4adf337 prompt_sha256=4598a06a740e396a873b11a260f31f0e7e53bf9bf6b2714f61380ca02d647180
+🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — card size note "borderline against the 80,000 bound (spec 137:208 section 7.1). If it runs over, I would split off the side rendering (item 3), not the phone fix." — PLAN-126-v2 §9 "Total | 112,000-164,000" — the plan's own estimate is far past the 80,000 bound and it does not take the card's split (item 3 off); its stop rule only splits above 160,000 — adopt the card's split of item 3 at 80,000, or get the RR-0968 bound raise, before lock
+DEFER severity=LOW — card item 1 "The animation must not change." — PLAN-126-v2 §6 P1 "After mount and tick(0): report-page is present; the checks label is absent" — the plan pins the check lines only at tick(0), not after the report read lands at tick(500), so a story replay on data arrival is not proven absent — add a P1 assertion that the checks label and story stage stay absent at tick(500) and every later tick
+DEFER severity=LOW — card item 1 "Either skip the setQueryData write at :164 or make fastDone true at :194" — PLAN-126-v2 §1 "(b) :298 gets the same `{ updatedAt: 0 }` on the report-entry write" — the semi-arm change at :298 is outside the lines the card names — record it as covered by the widened fix (RR-1091) in the C0 card note
+DEFER severity=LOW — AC #3 "The brief file opens with a front-matter block" — PLAN-126-v2 §7 "C0: the prereg, the panel record and a card dated note" — C0 names the prereg, panel record and card note but not the brief's write_scope front-matter — add the write_scope front-matter to C0
+MET — §4 B1 — PLAN-126-v2 §1 — "No new query key, effect, invalidateQueries call or store is added", parcel-lookup key unchanged
+MET — §6.5 — PLAN-126-v2 §1/§6 — "isFetching not read by the gate" and "At every tick report-page is present: no loading or lifecycle screen between"
+REJECT — §2.1 — the fast page is persisted to MMKV — the parcel-lookup payload is public cadastral data already persisted today, §2.1 restricts PII and credentials only
+REJECT — §6.3 — the unconditional setQueryData write — §6.3 governs Zustand store setters, not a TanStack cache write
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 0
+Rules met: none
+
+---
+⏱  205160ms (205.2s)
+📊 Tokens — total: 71972, input: 43188, output: 28784, reasoning: 28164
