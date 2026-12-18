@@ -251,6 +251,11 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o7.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 7 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 8 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
+  // Dated note 2026-12-18 (task-132, MF-119 C1b; RR-1181, RR-1107, RR-1192 item 1): the list gains the three Option 3 titles (plain, flat, pitched), kind
+  // ruled_name, 2 digit runs each (the 2 and the 4 of the unit range); still no exception entry.
+  { key: 'option.o3.title', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot" },
+  { key: 'option.o3.title_flat', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot; with the roof word of the flat arm (RR-1170 (1a))" },
+  { key: 'option.o3.title_pitched', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot; with the roof word of the pitched arm (RR-1170 (1a))" },
 ];
 /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
 const digitAudit = (texts: Record<string, string>, list: DigitText[]): { problems: string[]; scanned: number } => {
@@ -284,8 +289,8 @@ describe('B2: no number reaches the page through a content text, except the list
   });
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
-  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max
+  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the four ruled names, none of kind exception, each with a why (the list only shrinks)', () => {
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -321,6 +326,8 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
 describe('G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value', () => {
   let compared = 0;
   const o1Sent: Record<string, number> = {}; // task-503 T7: how many of the 25 send each bound Option 1 key
+  const o3Sent: Record<string, number> = {}; // task-132 C-3: how many of the 25 send each bound Option 3 key
+  let c3Population = 0; // task-132 C-3: the cases where the population check compared two headlines
   for (const k of KEY) {
     it(`case ${k.case}`, () => {
       const { response, lineage } = projectStoredPage({ lot: lotOf(k), stamp: STAMP, rows: storedRowsOf(k), current: CURRENT_SEED_SHAS });
@@ -370,10 +377,29 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
           expectKey('o3.size.value', hp.gfa.s === 'number' ? fmt('area_sqft', hp.gfa.v) : undefined);
           expectKey('o3.row.max', hp.gfa.s === 'number' ? fmt('area_sqft_m2_paren', hp.gfa.v) : undefined);
         }
-        if (hp.storeys) expectKey('o3.row.storeys', hp.storeys.s === 'number' ? fmt('int', hp.storeys.v) : undefined);
+        // task-132 (MF-119 C1b, dated 2026-12-18; RR-0663): o3.row.storeys no longer reads the by-law maximum the key states (storeys_max); it is the flat arm
+        // of the fitted storeys pair, compared below with the step's own rows (C-3), so its expectKey call is retired on purpose. Prior line:
+        // if (hp.storeys) expectKey('o3.row.storeys', hp.storeys.s === 'number' ? fmt('int', hp.storeys.v) : undefined);
         if (hp.units) expectKey('o3.row.units', hp.units.s === 'number' ? fmt('int', hp.units.v) : undefined);
       } else {
         expect([...response.hidden, ...response.not_evaluated]).toContain('o3');
+      }
+      // C-3 (task-132, MF-119 C1b; joined task-210): the houseplex card is bound, served and populated. Every bound Option 3 face and sheet key equals its stored
+      // detached_houseplex row of the step's own compute, formatted by its rule, or is absent when the row is not computed or Option 3 is not shown; the
+      // population check: the houseplex headline is at least the detached house's when both are permitted and computed (no INV token; INV-5 stays not assessed).
+      const o3Shown = lineage.options.o3?.shown_as === 'shown';
+      for (const b of pageBindings().filter((x) => x.section === 'o3' && x.source.kind === 'catalogue' && /^o3\.(row|above|side)\./.test(x.key) && !['o3.row.max', 'o3.row.units', 'o3.row.unit_size'].includes(x.key))) {
+        const r = rows.find((x) => x.building_type === 'detached_houseplex' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
+        const n = o3Shown && r && r.status === 'computed' ? Number(r.value) : null;
+        const f = n === null ? null : formatPageRuleLen(b.rule, n);
+        expectKey(b.key, f === null ? undefined : f.value);
+        if (typeof v[b.key] === 'string') o3Sent[b.key] = (o3Sent[b.key] ?? 0) + 1;
+      }
+      const g = (bt: string): number | null => { const r = rows.find((x) => x.building_type === bt && x.field_id === 'gfa_max_m2'); return r && r.status === 'computed' ? Number(r.value) : null; };
+      const permittedOf = (bt: string): boolean => rows.some((x) => x.building_type === bt && x.field_id === 'permitted' && x.status === 'permitted');
+      if (permittedOf('detached_houseplex') && permittedOf('detached_house') && g('detached_houseplex') !== null && g('detached_house') !== null) {
+        expect(g('detached_houseplex')!, `${k.case} C-3 population`).toBeGreaterThanOrEqual(g('detached_house')!);
+        c3Population += 1;
       }
       // the lot size from the parcels row
       const lot = Number(lotOf(k).columns.lot_size_sqm);
@@ -388,6 +414,12 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
   });
   // task-503 T7 (MF-113; plan-error-paths#4, regression#5): each of the seven Option 1 size-sheet keys is sent on at least one of the 25 (the step's own rows),
   // so the G25f comparison of the pitched binding is not vacuous.
+  // task-132 C-3 (MF-119 C1b; plan-error-paths#2 pile, the non-empty guard): the comparison is not vacuous: some Option 3 key is sent on at least one case
+  // and the population check ran on at least one case.
+  it('task-132 C-3: Option 3 keys are sent on at least one case and the population check compared at least one case', () => {
+    expect(Object.keys(o3Sent).length).toBeGreaterThan(0);
+    expect(c3Population).toBeGreaterThan(0);
+  });
   it('task-503: every Option 1 size-sheet key bound to a pitched fitted row is sent on at least one case', () => {
     for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(o1Sent[`o1.row.${key}`] ?? 0, key).toBeGreaterThan(0);
   });

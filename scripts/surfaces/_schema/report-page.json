@@ -114,14 +114,14 @@
     {
       "brief": "D2",
       "section": "o3",
-      "task": "task-132",
-      "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20)"
+      "task": "NO TASK (owed: slot key not declared, open item 17)",
+      "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132."
     },
     {
       "brief": "B9",
       "section": "o1",
-      "task": "task-132",
-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+      "task": "task-553",
+      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
     },
     {
       "brief": "R+15.C",
@@ -132,14 +132,20 @@
     {
       "brief": "B13",
       "section": "o1",
-      "task": "task-132",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
+      "task": "task-553",
+      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
+    },
+    {
+      "brief": "B10.5",
+      "section": "o1",
+      "task": "NO TASK (not a gap: RR-0997 and RR-1016 remove the cost Confidence row on Options 1 to 3)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 \"task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3\"); its brief id stays placed through this entry, as B9.6 and B9.7 are."
     },
     {
       "brief": "B9",
       "section": "o2",
-      "task": "task-132",
-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound"
+      "task": "task-553",
+      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
     },
     {
       "brief": "R+15.C",
@@ -150,56 +156,14 @@
     {
       "brief": "B13",
       "section": "o2",
-      "task": "task-132",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
-    },
-    {
-      "brief": "B17",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed"
-    },
-    {
-      "brief": "B9.2",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part)"
-    },
-    {
-      "brief": "B9.11",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex"
-    },
-    {
-      "brief": "B9.21",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet"
-    },
-    {
-      "brief": "B9.14.1",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker"
-    },
-    {
-      "brief": "R+15",
-      "section": "o3",
-      "task": "task-132",
-      "why": "Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet"
-    },
-    {
-      "brief": "B9.22",
-      "section": "o3",
-      "task": "task-132",
-      "why": "By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page"
+      "task": "task-553",
+      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
     },
     {
       "brief": "ROOF",
       "section": "o3",
-      "task": "task-132, task-277",
-      "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793"
+      "task": "task-277",
+      "why": "Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277."
     },
     {
       "brief": "R+15.C",
@@ -210,8 +174,38 @@
     {
       "brief": "B13",
       "section": "o3",
-      "task": "task-132",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19"
+      "task": "task-553",
+      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132."
+    },
+    {
+      "brief": "B9.6",
+      "section": "o3",
+      "task": "NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Basement row (draft v4 candidate 5 draws no such row)."
+    },
+    {
+      "brief": "B9.7",
+      "section": "o3",
+      "task": "NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Bedrooms row (houseplex_bedrooms; draft v4 candidate 5 draws no such row)."
+    },
+    {
+      "brief": "B9.8",
+      "section": "o3",
+      "task": "NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Roof row (RR-0697 item 10 a, GAP-Q5 option a)."
+    },
+    {
+      "brief": "B9.9",
+      "section": "o3",
+      "task": "NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; Units with a flat roof (units_flat, payload_only; RR-0697 item 10 a)."
+    },
+    {
+      "brief": "B9.10",
+      "section": "o3",
+      "task": "NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only)",
+      "why": "task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; Units with a pitched roof (units_pitched_a and units_pitched_b, payload_only; RR-0697 item 10 a)."
     },
     {
       "brief": "B17",
@@ -1723,8 +1717,8 @@
           "role": "bigger.how.steps",
           "brief": "B13",
           "pending": "estimated",
-          "task": "task-132",
-          "why": "open item 19 (How? steps; lawyer check owed)"
+          "task": "task-553 (RR-1192 item 3)",
+          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
         },
         {
           "role": "nbr.q",
@@ -2624,8 +2618,8 @@
           "role": "bigger.how.steps",
           "brief": "B13",
           "pending": "estimated",
-          "task": "task-132",
-          "why": "open item 19 (How? steps; lawyer check owed)"
+          "task": "task-553 (RR-1192 item 3)",
+          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
         },
         {
           "role": "nbr.q",
@@ -2703,7 +2697,20 @@
         {
           "role": "title",
           "brief": "B2",
-          "content": "option.o3.title"
+          "content": "option.o3.title",
+          "when": "title_plain_o3"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o3.title_pitched",
+          "when": "title_pitched_o3"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o3.title_flat",
+          "when": "title_flat_o3"
         },
         {
           "role": "tag",
@@ -2762,13 +2769,6 @@
           "when": "gal_o3"
         },
         {
-          "role": "view.picture",
-          "brief": "VIEW-S",
-          "content": "lotview.side.label",
-          "side": true,
-          "when": "side_o3"
-        },
-        {
           "role": "lotview.above",
           "brief": "B17",
           "content": "lotview.above.label",
@@ -2816,6 +2816,337 @@
           ]
         },
         {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "field": "footprint_fit_m2",
+          "rule": "area_sqft_m2_dot",
+          "key": "o3.above.footprint",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "field": "footprint_fit_pitched_m2",
+          "rule": "area_sqft_m2_dot",
+          "key": "o3.above.footprint_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.depth"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "field": "depth_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.depth",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "field": "depth_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.depth_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "field": "front_rear_wall_width_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.width"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.14",
+          "content": "above.front"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.14",
+          "field": "front_setback_used_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.front"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.16",
+          "content": "above.sides"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.16",
+          "field": "bylaw_side_setback_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.sides"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "field": "rear_yard_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.rear",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "field": "rear_yard_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.above.rear_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o3"
+        },
+        {
+          "role": "view.label.storeys",
+          "brief": "VIEW-S",
+          "field": "storeys_fit",
+          "rule": "int",
+          "key": "o3.view.storeys",
+          "label": "storeys",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "view.label.storeys",
+          "brief": "VIEW-S",
+          "field": "storeys_fit_pitched",
+          "rule": "int",
+          "key": "o3.view.storeys_pitched",
+          "label": "storeys",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "view.word.storeys",
+          "brief": "VIEW-S",
+          "content": "view.storeys",
+          "label": "storeys",
+          "when": "side_o3"
+        },
+        {
+          "role": "view.label.height",
+          "brief": "VIEW-S",
+          "field": "height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.view.height",
+          "label": "height",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "view.label.height",
+          "brief": "VIEW-S",
+          "field": "height_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.view.height_pitched",
+          "label": "height",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "view.word.height",
+          "brief": "VIEW-S",
+          "content": "row.height",
+          "label": "height",
+          "when": "side_o3"
+        },
+        {
+          "role": "view.label.wall",
+          "brief": "VIEW-S",
+          "field": "main_wall_height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.view.wall",
+          "label": "wall",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "view.label.wall",
+          "brief": "VIEW-S",
+          "field": "main_wall_height_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.view.wall_pitched",
+          "label": "wall",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "view.word.wall",
+          "brief": "VIEW-S",
+          "content": "side.walls",
+          "label": "wall",
+          "when": "side_o3"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "storeys_fit",
+          "rule": "int",
+          "key": "o3.side.storeys",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "storeys_fit_pitched",
+          "rule": "int",
+          "key": "o3.side.storeys_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.wall_storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "wall_storeys_fit",
+          "rule": "int",
+          "key": "o3.side.wall_storeys",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "wall_storeys_fit_pitched",
+          "rule": "int",
+          "key": "o3.side.wall_storeys_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "field": "height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.side.height",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "field": "height_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.side.height_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "field": "main_wall_height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.side.walls",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "field": "main_wall_height_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.side.walls_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
           "role": "spec_label",
           "brief": "B5",
           "content": "spec.label"
@@ -2861,16 +3192,8 @@
         {
           "role": "size.count",
           "brief": "B6",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour)"
-        },
-        {
-          "role": "cost.badge",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "task-132 (retire: RR-0997, one cost form)",
-          "why": "MB-86 area_confidence not on origin; open item 1"
+          "content": "tile.size.count",
+          "fill": "details"
         },
         {
           "role": "cost.label",
@@ -2880,9 +3203,7 @@
         {
           "role": "cost.sub",
           "brief": "B7",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "open item 19 (\"(estimate)\", W9)"
+          "content": "tile.cost.sub"
         },
         {
           "role": "cost.value",
@@ -2890,13 +3211,6 @@
           "pending": "available",
           "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
-        },
-        {
-          "role": "cost.rate",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "task-132 (retire: RR-0997, one cost form)",
-          "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
           "role": "cost.button",
@@ -2918,9 +3232,7 @@
         {
           "role": "unit.sub",
           "brief": "B8",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "unit_avg_label: content key owed; binds unit_count, not units_max (brief v4 review HIGH b)"
+          "content": "tile.unit.sub"
         },
         {
           "role": "unit.value",
@@ -2956,21 +3268,83 @@
         {
           "role": "size.panel.notes_h",
           "brief": "B9",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "notes_h: disclosure_count no report field declared (brief: undeclared)"
+          "content": "panel.notes_h",
+          "fill": "notes"
         },
         {
           "role": "size.panel.notes",
           "brief": "B9",
           "field": "permitted",
           "rule": "reason_text",
-          "key": "o3.panel.reason"
+          "key": "o3.panel.reason",
+          "when": "reason_o3"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
+          "content": "panel.note.front_estimated",
+          "when": "sheet_o3"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
+          "content": "panel.note.simple_box",
+          "when": "sheet_o3"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
+          "content": "panel.note.storeys",
+          "when": "sheet_o3"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
+          "field": "exception_number",
+          "rule": "exception_note",
+          "key": "o3.panel.exception",
+          "when": "exception_o3"
         },
         {
           "role": "size.panel.all",
           "brief": "B9",
           "content": "panel.all_numbers"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "R+15",
+          "content": "lot.heritage"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "R+15",
+          "field": "is_heritage_designated",
+          "rule": "yes_no",
+          "key": "o3.row.heritage"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "R+15",
+          "content": "lot.ravine"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "R+15",
+          "field": "is_in_ravine_protection_area",
+          "rule": "yes_no",
+          "key": "o3.row.ravine"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "R+15",
+          "content": "lot.corner"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "R+15",
+          "field": "is_corner_lot",
+          "rule": "yes_no",
+          "key": "o3.row.corner"
         },
         {
           "role": "size.row.label",
@@ -3020,39 +3394,61 @@
         },
         {
           "role": "size.row.label",
-          "brief": "B9.6",
-          "content": "row.basement"
-        },
-        {
-          "role": "size.row.value",
-          "brief": "B9.6",
-          "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
-          "why": "basement rule: content key owed"
-        },
-        {
-          "role": "size.row.label",
-          "brief": "B9.7",
-          "content": "row.bedrooms"
-        },
-        {
-          "role": "size.row.value",
-          "brief": "B9.7",
-          "field": "houseplex_bedrooms",
-          "rule": "int",
-          "key": "o3.row.bedrooms"
-        },
-        {
-          "role": "size.row.label",
           "brief": "B9.2",
           "content": "row.storeys"
         },
         {
           "role": "size.row.value",
           "brief": "B9.2",
-          "field": "storeys_max",
+          "field": "storeys_fit",
           "rule": "int",
-          "key": "o3.row.storeys"
+          "key": "o3.row.storeys",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "field": "storeys_fit_pitched",
+          "rule": "int",
+          "key": "o3.row.storeys_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.2",
+          "content": "row.wall_storeys"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "field": "wall_storeys_fit",
+          "rule": "int",
+          "key": "o3.row.wall_storeys",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "field": "wall_storeys_fit_pitched",
+          "rule": "int",
+          "key": "o3.row.wall_storeys_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
         },
         {
           "role": "size.row.label",
@@ -3062,52 +3458,129 @@
         {
           "role": "size.row.value",
           "brief": "B9.3",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "len1 owed server rule; open item 3"
-        },
-        {
-          "role": "size.row.label",
-          "brief": "B9.8",
-          "content": "row.roof"
+          "field": "height_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.height",
+          "when": "roof_flat_o3"
         },
         {
           "role": "size.row.value",
-          "brief": "B9.8",
-          "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
-          "why": "no field; open item 6"
-        },
-        {
-          "role": "size.row.label",
-          "brief": "B9.9",
-          "content": "row.units_flat"
+          "brief": "B9.3",
+          "field": "height_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.height_pitched",
+          "when": "roof_pitched_o3"
         },
         {
           "role": "size.row.value",
-          "brief": "B9.9",
-          "field": "units_flat",
-          "rule": "int",
-          "key": "o3.row.units_flat"
+          "brief": "B9.3",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
         },
         {
           "role": "size.row.label",
-          "brief": "B9.10",
-          "content": "row.units_pitched"
+          "brief": "B9.11",
+          "content": "row.footprint"
         },
         {
           "role": "size.row.value",
-          "brief": "B9.10",
-          "pending": "estimated",
-          "task": "task-132 (retire: v3 draws no such row)",
-          "why": "units_pitched FE-05 FLAG; open item 6"
+          "brief": "B9.11",
+          "field": "footprint_fit_m2",
+          "rule": "area_sqft_m2_paren",
+          "key": "o3.row.footprint",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.11",
+          "field": "footprint_fit_pitched_m2",
+          "rule": "area_sqft_m2_paren",
+          "key": "o3.row.footprint_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.21",
+          "content": "row.buildable_width"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.21",
+          "field": "front_rear_wall_width_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.buildable_width"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.17",
+          "content": "row.depth"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.17",
+          "field": "depth_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.depth",
+          "when": "roof_flat_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.17",
+          "field": "depth_fit_pitched_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.depth_pitched",
+          "when": "roof_pitched_o3"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "when": "roof_none_o3",
+          "task": "NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a))",
+          "why": "task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.14",
+          "content": "row.front_yard"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.14",
+          "field": "front_setback_used_m",
+          "rule": "len_ft_m_paren",
+          "key": "o3.row.front"
+        },
+        {
+          "role": "size.row.sub",
+          "brief": "B9.14.1",
+          "content": "row.estimated",
+          "when": "yard_o3"
+        },
+        {
+          "role": "bylaws",
+          "brief": "B9.22",
+          "field": "bylaw_list",
+          "rule": "bylaws_list",
+          "key": "o3.bylaws",
+          "bylaws": true
         },
         {
           "role": "size.panel.ver",
           "brief": "B9",
-          "pending": "estimated",
-          "task": "task-132",
-          "why": "ver_line: owed content key + server date rule; open item 23"
+          "field": "bylaw_version",
+          "rule": "version_line",
+          "key": "o3.size.ver"
         },
         {
           "role": "size.panel.hide",
@@ -3169,18 +3642,6 @@
         },
         {
           "role": "cost.row.label",
-          "brief": "B10.5",
-          "content": "row.cost_conf"
-        },
-        {
-          "role": "cost.row.value",
-          "brief": "B10.5",
-          "pending": "estimated",
-          "task": "task-132 (retire: RR-0997, one cost form)",
-          "why": "MB-86 not on origin; open item 1"
-        },
-        {
-          "role": "cost.row.label",
           "brief": "B10.6",
           "content": "row.cost_excl"
         },
@@ -3226,6 +3687,18 @@
           "pending": "estimated",
           "task": "task-262, task-276 (RR-1007 item 3)",
           "why": "CoA fields: no report field declared (brief: undeclared); open item 15"
+        },
+        {
+          "role": "bigger.how",
+          "brief": "B13",
+          "content": "btn.how"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "pending": "estimated",
+          "task": "task-553 (RR-1192 item 3, RR-1195)",
+          "why": "the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed)"
         },
         {
           "role": "nbr.q",

@@ -14,6 +14,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HEADLINE_PAIRING, projectStoredPage, roofArmOf, roofFlags, ROOF_OPTIONS, type StoredRow } from '@/lib/report-projection/project';
 import { makeLotStamp, makeStoredScenarioRow } from './factories';
+import { buildPage } from '@/lib/surfaces/report/core';
+import { reportCtx } from '@/lib/surfaces/report/data';
+import type { BylawResultRow } from '@/lib/report-projection/project';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const ROOT = path.resolve(__dirname, '../..');
@@ -173,5 +176,99 @@ describe('Digest of the sections this card does not change (MF-119, task-132 C1a
     const p = ((green.sections as Json[]).find((s) => s.id === 'o2')!.parts as Json[]).find((x) => x.task !== undefined)!;
     p.task = 'task-999 (planted)';
     expect(digest(green)).toBe(PINNED);
+  });
+});
+
+// ---- C1b (dated 2026-12-18): the Option 3 body reads the shown arm (R2 to R4) and the picture storeys of the shown arm (R7).
+
+const LOT = { id: 7, parcel_id: 'P-173273', address: '1 Test St', zoning: 'RD', columns: { lot_size_sqm: 400, frontage_m: 10, depth_m: 33.57, is_corner_lot: false } };
+const CUR = { catalogue_sha: 'cat', switchboard_sha: 'sw' };
+const TEXTS = (readJson('scripts/surfaces/_schema/report-presentation.json').page ?? {}) as Record<string, string>;
+const sideRow = (cls: string): BylawResultRow => ({ class: cls, structure: 'principal', target: 'side_setback_m', option: null, status: 'applies', value_kind: 'number', value: 0.9, evidence_ref: '10.10.40.70(3)', lot_gate: null } as BylawResultRow);
+const fit = (bt: string, vals: Record<string, number>): StoredRow[] => Object.entries(vals).map(([field_id, v]) => makeStoredScenarioRow({ building_type: bt, field_id, status: 'computed', value: String(v) }));
+// A0175 (fitted-pitched.json, the detached_houseplex row; base rows from the same lot: width 5.81, front 4.37)
+const A0175_PITCHED = { storeys_fit_pitched: 4, wall_storeys_fit_pitched: 3, footprint_fit_pitched_m2: 98.77, depth_fit_pitched_m: 17, height_fit_pitched_m: 11, rear_yard_fit_pitched_m: 12.2, main_wall_height_fit_pitched_m: 8.5 };
+const A0175_BASE = { front_rear_wall_width_m: 5.81, front_setback_used_m: 4.37 };
+const rowsOf = (word: string | null, sets: Record<string, number>, bt = HP): StoredRow[] => [permitted(bt), headline(bt, word === null ? null : [`headline:${word}`]), ...fit(bt, { ...A0175_BASE, ...sets })];
+const valuesOf = (rows: StoredRow[], bylaws?: BylawResultRow[]): Record<string, string> => projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CUR, ...(bylaws ? { bylaws } : {}) } as never).response.values;
+const o3Texts = (rows: StoredRow[]): Json[] => {
+  const { response } = projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CUR } as never);
+  const page = buildPage(response as unknown as Json, reportCtx);
+  return ((page.sections as Json[]).find((s) => s.id === 'o3')?.parts ?? []) as Json[];
+};
+// The shown-arm keys of each paired row (pitched arm), and the strings A0175 shows (len_ft_m_paren and the two area forms).
+const R2_PITCHED: Record<string, string> = {
+  'o3.side.storeys_pitched': '4', 'o3.side.wall_storeys_pitched': '3', 'o3.side.height_pitched': '36.1 ft (11.00 m)', 'o3.above.depth_pitched': '55.8 ft (17.00 m)',
+  'o3.above.rear_pitched': '40.0 ft (12.20 m)', 'o3.side.walls_pitched': '27.9 ft (8.50 m)', 'o3.above.footprint_pitched': '1,063 sq ft · 99 m²', 'o3.row.footprint_pitched': '1,063 sq ft (99 m²)',
+};
+const mismatches = (v: Record<string, string>, want: Record<string, string>): string[] => Object.keys(want).filter((k) => v[k] !== want[k]).sort();
+
+describe('R2 Option 3 on the pitched arm, A0175 pitched_a (MF-119, task-132; RR-0663, RR-0706)', () => {
+  it('every face and sheet figure of the pitched set, and the pitched title', () => {
+    const v = valuesOf(rowsOf('gfa_pitched_a_m2', A0175_PITCHED));
+    expect(mismatches(v, R2_PITCHED)).toEqual([]);
+    expect(v['o3.above.width']).toBe('19.1 ft (5.81 m)');
+    expect(v['o3.above.front']).toBe('14.3 ft (4.37 m)');
+    const titles = o3Texts(rowsOf('gfa_pitched_a_m2', A0175_PITCHED)).filter((p) => p.role === 'title').map((p) => p.text);
+    expect(titles).toEqual(['Houseplex · 2–4 Units · Pitched Roof']);
+  });
+  it('the flat-copy plant (the pitched rows hold the flat set) goes red only on Height, Rear, Main wall height and wall storeys', () => {
+    // planted flat set of A0175: the same storeys, footprint and depth; height 10.56, rear 11.0, main wall 7.748, wall storeys 2 (labelled planted values)
+    const flatCopy = { storeys_fit_pitched: 4, wall_storeys_fit_pitched: 2, footprint_fit_pitched_m2: 98.77, depth_fit_pitched_m: 17, height_fit_pitched_m: 10.56, rear_yard_fit_pitched_m: 11, main_wall_height_fit_pitched_m: 7.748 };
+    expect(mismatches(valuesOf(rowsOf('gfa_pitched_a_m2', flatCopy)), R2_PITCHED)).toEqual(['o3.above.rear_pitched', 'o3.side.height_pitched', 'o3.side.wall_storeys_pitched', 'o3.side.walls_pitched']);
+  });
+  it('a planted lot whose sets differ: reading the flat set in place of the pitched one makes Storeys, Footprint and Depth red', () => {
+    const planted = { ...A0175_PITCHED, storeys_fit: 3, wall_storeys_fit: 3, footprint_fit_m2: 120, depth_fit_m: 15, height_fit_m: 11, rear_yard_fit_m: 12.2, main_wall_height_fit_m: 8.5 };
+    const flat = valuesOf(rowsOf('gfa_flat_m2', planted));
+    const asPitched = Object.fromEntries(Object.entries(flat).filter(([k]) => k.startsWith('o3.') && !k.endsWith('_pitched')).map(([k, x]) => [`${k}_pitched`, x])); // the flat keys read as if they were the pitched ones
+    expect(mismatches(asPitched, R2_PITCHED)).toEqual(['o3.above.depth_pitched', 'o3.above.footprint_pitched', 'o3.row.footprint_pitched', 'o3.side.storeys_pitched']);
+    expect(mismatches(valuesOf(rowsOf('gfa_pitched_a_m2', planted)), R2_PITCHED)).toEqual([]);
+  });
+});
+
+describe('R3 Option 3 on the flat arm, A0067 flat (MF-119, task-132)', () => {
+  // A0067 (fitted-alone.json, detached_houseplex): storeys 2, footprint 139.5, depth 10.3872, height 5.536; rear 9.0, wall storeys 2 and main wall 6.5 are planted values.
+  const A0067 = { storeys_fit: 2, footprint_fit_m2: 139.5, depth_fit_m: 10.3872, height_fit_m: 5.536, rear_yard_fit_m: 9, wall_storeys_fit: 2, main_wall_height_fit_m: 6.5 };
+  it('the flat figures on the flat keys, nothing on the pitched keys, and the flat title', () => {
+    const rows = rowsOf('gfa_flat_m2', A0067);
+    const v = valuesOf(rows);
+    expect([v['o3.side.storeys'], v['o3.row.footprint'], v['o3.above.depth'], v['o3.side.height']]).toEqual(['2', '1,502 sq ft (140 m²)', '34.1 ft (10.39 m)', '18.2 ft (5.54 m)']);
+    expect([v['o3.above.rear'], v['o3.side.wall_storeys'], v['o3.side.walls']]).toEqual(['29.5 ft (9.00 m)', '2', '21.3 ft (6.50 m)']);
+    expect(o3Texts(rows).filter((p) => p.role === 'title').map((p) => p.text)).toEqual(['Houseplex · 2–4 Units · Flat Roof']);
+  });
+});
+
+describe('R4 Option 3 with no fitted set (pitched B and no word; MF-119, task-132; RR-0741 (a))', () => {
+  for (const [name, word, title] of [['A0166 pitched_b (planted word)', 'gfa_pitched_b_m2', 'Houseplex · 2–4 Units · Pitched Roof'], ['A0553 no word (planted)', null, 'Houseplex · 2–4 Units']] as Array<[string, string | null, string]>) {
+    it(`${name}: every paired part shows the pending available text read by key; Width, Front and Sides show figures; one title`, () => {
+      const rows = rowsOf(word, A0175_PITCHED);
+      const { response } = projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CUR, bylaws: [sideRow(HP)] } as never);
+      const parts = ((buildPage(response as unknown as Json, reportCtx).sections as Json[]).find((s) => s.id === 'o3')?.parts ?? []) as Json[];
+      const paired = parts.filter((p) => ['above.row.value', 'side.row.value', 'size.row.value'].includes(String(p.role)) && ['B9.11', 'B9.17', 'B9.15', 'B9.2', 'B9.3', 'B9.18'].includes(String(p.brief)));
+      expect(paired.length).toBe(12);
+      for (const p of paired) expect(p.text, `${String(p.role)} ${String(p.brief)}`).toBe(TEXTS['pending.available']);
+      expect([response.values['o3.above.width'], response.values['o3.above.front'], response.values['o3.above.sides']]).toEqual(['19.1 ft (5.81 m)', '14.3 ft (4.37 m)', '3.0 ft (0.90 m)']);
+      expect(parts.filter((p) => p.role === 'title').map((p) => p.text)).toEqual([title]);
+    });
+  }
+  it('every page golden builds one copy of each paired row', () => {
+    const dir = path.join(ROOT, 'src/tests/fixtures/report-page');
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+      const g = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json;
+      const o3 = ((g.rendered_tree?.sections ?? []) as Json[]).find((s) => s.id === 'o3');
+      if (!o3) continue;
+      const rows = (o3.parts as Json[]).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.11');
+      expect(rows.length, f).toBe(1);
+    }
+  });
+});
+
+describe('R7 the picture storeys of the shown arm (MF-119, task-132 C1b)', () => {
+  const facts = (word: string | null, sets: Record<string, number>) => projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows: rowsOf(word, sets), current: CUR } as never).picture_facts.o3;
+  it('pitched A reads storeys_fit_pitched, flat reads storeys_fit, pitched B and no word read null', () => {
+    expect(facts('gfa_pitched_a_m2', { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBe(4);
+    expect(facts('gfa_flat_m2', { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBe(3);
+    expect(facts('gfa_pitched_b_m2', { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBeNull();
+    expect(facts(null, { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBeNull();
   });
 });

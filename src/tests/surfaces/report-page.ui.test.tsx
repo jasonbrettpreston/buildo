@@ -56,7 +56,8 @@ describe('the v21 page, four layout rows', () => {
       const sheet = L[target].details_view === 'sheet' && !open;
       for (const p of panels) expect(p.hidden).toBe(sheet ? false : !open); // a sheet panel is not hidden: its dialog is closed until its address is opened
       expect(container.querySelectorAll('button[data-toggle="panel"]').length > 0).toBe(!open && !sheet);
-      expect(container.querySelectorAll('dialog[data-detail]').length).toBe(sheet ? 8 : 0); // size and cost for each of three options, How? for the two options that have it
+      // task-132 (MF-119 C1b, dated 2026-12-18): Option 3 gains How? (bigger.how, c5:1251-1252), so 8 -> 9; prior: How? for the two options that have it.
+      expect(container.querySelectorAll('dialog[data-detail]').length).toBe(sheet ? 9 : 0); // size and cost for each of three options, How? for the three
     });
   }
   it('details_view inline: See details opens one panel per option at a time, Hide details closes it (the in-place path is unchanged)', () => {
@@ -137,7 +138,8 @@ describe('MF-83 (FE-43) See details as a sheet with its own address', () => {
     for (const t of ['web', 'mobile']) {
       const { container, unmount } = mount(t);
       const hrefs = [...container.querySelectorAll('a[data-detail="open"]')].map((a) => a.getAttribute('href'));
-      expect(hrefs, t).toEqual(['#o1/size', '#o1/cost', '#o1/how', '#o2/size', '#o2/cost', '#o2/how', '#o3/size', '#o3/cost']);
+      // task-132 (MF-119 C1b, dated 2026-12-18): + '#o3/how' (Option 3 gains How?); prior pin without it.
+      expect(hrefs, t).toEqual(['#o1/size', '#o1/cost', '#o1/how', '#o2/size', '#o2/cost', '#o2/how', '#o3/size', '#o3/cost', '#o3/how']);
       expect(container.querySelector('button[data-toggle="panel"], button[data-toggle="how"]'), t).toBeNull();
       for (const d of container.querySelectorAll('dialog[data-detail]')) expect(isOpen(d as HTMLDialogElement)).toBe(false);
       unmount();
@@ -476,12 +478,15 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
   }
   // round 1 fix (2026-12-08, output grounder deviation 11; prior title: RED (planted): with the pending skip removed, ...): it plants nothing, so it is
   // stated as a survive-the-fix lock (green both ways, Spec 08 11.3).
-  it('LOCK (green both): the pending Option 3 chip is a pending part and is not drawn', () => {
-    const { container } = mount('web');
+  // task-132 (MF-119 C1b, dated 2026-12-18): the Option 3 chip is the content part tile.size.count (fill details), as on Options 1 and 2, no longer a pending
+  // part; prior lock: 'the pending Option 3 chip is a pending part and is not drawn' (chip.kind pending; no drawn chip).
+  it('LOCK (green both): the Option 3 chip is the content chip of Options 1 and 2, never a pending part', () => {
     const o3 = (view('web').sections as Json[]).find((x) => x.id === 'o3') as Json;
+    const o2 = (view('web').sections as Json[]).find((x) => x.id === 'o2') as Json;
     const chip = (o3.parts as Json[]).find((p) => p.role === 'size.count') as Json;
-    expect(chip.kind).toBe('pending');
-    expect(container.querySelector('#o3-size-open [data-part="size.count"], [data-section] a[href="#o3/size"] [data-part="size.count"]')).toBeNull();
+    const twin = (o2.parts as Json[]).find((p) => p.role === 'size.count') as Json;
+    expect([chip.kind, chip.content]).toEqual([twin.kind, twin.content]);
+    expect(chip.kind).not.toBe('pending');
   });
   it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
     const { container } = mount('web');

@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "ed5dcd362e0a8b2a"
+    "inputs_sha256_16": "a0cd8ce437cd4d20"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -806,7 +806,7 @@
           "type": "number",
           "status": "planned",
           "source": "catalogue:units_flat",
-          "render": "rendered"
+          "render": "payload_only"
         },
         {
           "path": "scenarios.cards[].units_pitched_a",
@@ -815,7 +815,7 @@
           "type": "number",
           "status": "planned",
           "source": "catalogue:units_pitched_a",
-          "render": "rendered"
+          "render": "payload_only"
         },
         {
           "path": "scenarios.cards[].units_pitched_b",
@@ -824,7 +824,7 @@
           "type": "number",
           "status": "planned",
           "source": "catalogue:units_pitched_b",
-          "render": "rendered"
+          "render": "payload_only"
         },
         {
           "path": "scenarios.cards[].unit_count",

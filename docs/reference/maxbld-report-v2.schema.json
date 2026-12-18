@@ -2159,7 +2159,7 @@
                 "description": "units_flat",
                 "x-source": "catalogue:units_flat",
                 "x-status": "planned",
-                "x-render": "rendered",
+                "x-render": "payload_only",
                 "type": [
                   "number",
                   "null"
@@ -2179,7 +2179,7 @@
                 "description": "units_pitched_a",
                 "x-source": "catalogue:units_pitched_a",
                 "x-status": "planned",
-                "x-render": "rendered",
+                "x-render": "payload_only",
                 "type": [
                   "number",
                   "null"
@@ -2189,7 +2189,7 @@
                 "description": "units_pitched_b",
                 "x-source": "catalogue:units_pitched_b",
                 "x-status": "planned",
-                "x-render": "rendered",
+                "x-render": "payload_only",
                 "type": [
                   "number",
                   "null"

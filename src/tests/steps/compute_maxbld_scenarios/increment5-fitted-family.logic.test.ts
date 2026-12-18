@@ -131,7 +131,8 @@ const allFields = (x: unknown, acc: string[] = []): string[] => {
   else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x as Json)) { if (k === 'field' && typeof v === 'string') acc.push(v); else allFields(v, acc); }
   return acc;
 };
-const UNITS_FLAT_ALLOW = { section: 'o3', key: 'o3.row.units_flat' }; // B9.9, RR-0697 10 a, report-page.json:1819; the section AND the key (grounder out-code-review-p2#1)
+// task-132 (MF-119 C1b, dated 2026-12-18; RR-0697 10 a): the units_flat allow-list entry is gone: C1b removes o3.row.units_flat (B9.9 held out, payload_only), so
+// units_flat is red on every best-of section. Prior form: const UNITS_FLAT_ALLOW = { section: 'o3', key: 'o3.row.units_flat' } (B9.9; the section AND the key).
 
 /** The report-line locks R1 to R4 (an empty list: every line reads its own option and roof). */
 function lineViolations(page: Json, cat: Json, bt: Json): string[] {
@@ -142,6 +143,12 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
   const inputsRows = new Set<string>(fam.pitched?.inputs_rows ?? []); // MB-116: the pitched per-run inputs are never shown
   const familyIds = new Set<string>([...fam.rows, ...(fam.outside ?? []), ...pitchedIds(fam).filter((id) => !inputsRows.has(id))]);
   const rowsById = new Map((cat.rows as Json[]).map((r) => [r.id, r]));
+  // task-132 (R2b narrowed): the base row of each pitched member and back, the page's own flags, and the arms bound per section.
+  const base2pitched = (fam.pitched?.members ?? {}) as Record<string, string>;
+  const pitched2base: Record<string, string> = Object.fromEntries(Object.entries(base2pitched).map(([b, p]) => [p, b]));
+  const pageFlags = (page.flags ?? []) as string[];
+  const armFlat: string[] = [];
+  const armPitched: string[] = [];
   // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures), nor a pitched input (MB-116)
   for (const f of allFields(page)) if (copyIds.has(f) || totals.has(f) || inputsRows.has(f)) out.push(`R1: a part binds ${f}`);
   const o = bt.split.outputs as Json;
@@ -155,8 +162,20 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
         // bound part judged. The neighbours answer (rule neighbours_answer, the coa_neighbours source, never a stored engine row) is not a split output and is left to its own lock.
         if (p.rule !== NEIGHBOURS_RULE && !allowNoScenario.has(f)) out.push(`R4: ${s.id} binds ${f}, not a split output`);
       } else if (!scenario.includes('/')) {
-        // R2b: a best-of section (o3, o4) binds no family row, no copy and no units_flat (one named allow-list entry)
-        if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(s.id === UNITS_FLAT_ALLOW.section && p.key === UNITS_FLAT_ALLOW.key))) out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
+        // R2b: a best-of section (o3, o4) binds no copy and no units_flat; a family row only in the roof arm the catalogue pairing key drives.
+        // task-132 (MF-119 C1b, dated 2026-12-18; RR-0746 "the pairing stays a check in the tests on task-495; it is stored later, when the houseplex pages are
+        // built", RR-0799, RR-0804; orchestrator decision 2026-12-18 "task-132 Files line, two lock tests", grounder ruling section B): narrowed, not removed.
+        // A base family row is allowed only when the part's when is roof_flat_<section>, a pitched member only when it is roof_pitched_<section>; every other
+        // family row (the outside rows) is red; each when names a page flag; both arms are bound together per section (checked below the loop).
+        // Prior form: if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(allow-list o3.row.units_flat))) out.push('R2b: ... under a best-of headline').
+        if (copyIds.has(f) || f === 'units_flat') out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
+        else if (familyIds.has(f)) {
+          const isBase = Object.prototype.hasOwnProperty.call(base2pitched, f);
+          const isPitched = Object.prototype.hasOwnProperty.call(pitched2base, f);
+          const want = isBase ? `roof_flat_${s.id}` : isPitched ? `roof_pitched_${s.id}` : null;
+          if (want === null || p.when !== want || !pageFlags.includes(want)) out.push(`R2b: ${s.id} binds ${f} without the roof arm the pairing key drives`);
+          else (isBase ? armFlat : armPitched).push(`${s.id}:${isBase ? f : pitched2base[f]}`);
+        }
       } else if (familyIds.has(f) || copyIds.has(f)) {
         // R2: a roof-tagged section binds a family row only of its own design option
         const opt = scenario.split('/')[1];
@@ -165,6 +184,12 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
         if (tag !== opt) out.push(`R2: ${s.id} (${opt}) binds ${f} of ${String(tag)}`);
       }
     }
+  }
+  // R2b (task-132): both arms together: each base row bound on the flat arm of a section has its pitched member on the pitched arm of the same section, and back.
+  for (const x of new Set([...armFlat, ...armPitched])) {
+    const [sid, b] = x.split(':') as [string, string];
+    if (!armFlat.includes(x)) out.push(`R2b: ${sid} binds ${base2pitched[b]} on the pitched arm with no ${b} on the flat arm`);
+    if (!armPitched.includes(x)) out.push(`R2b: ${sid} binds ${b} on the flat arm with no ${base2pitched[b]} on the pitched arm`);
   }
   // R3: every at_choice entry names a copy row or a path's total row, with that row's unit
   for (const a of o.at_choice as Json[]) {
@@ -225,10 +250,21 @@ describe('R: the report-line locks (RR-0708, RR-0716 item 7)', () => {
     const bt = BT();
     expect(lineViolations(planted('o2', 'addon_total_gfa_b_m2'), cat, bt)).toContain('R1: a part binds addon_total_gfa_b_m2');
     expect(lineViolations(planted('o1', 'storeys_fit'), cat, bt)).toContain('R2: o1 (pitched) binds storeys_fit of flat_or_shallow_roof');
-    expect(lineViolations(planted('o3', 'storeys_fit'), cat, bt)).toContain('R2b: o3 binds storeys_fit under a best-of headline');
+    // task-132 (MF-119 C1b, dated 2026-12-18): a flat row on o3 with no when is red (the planted red of the narrowed R2b); prior message 'R2b: o3 binds storeys_fit under a best-of headline'.
+    expect(lineViolations(planted('o3', 'storeys_fit'), cat, bt)).toContain('R2b: o3 binds storeys_fit without the roof arm the pairing key drives');
     expect(lineViolations(planted('o4', 'units_flat'), cat, bt)).toContain('R2b: o4 binds units_flat under a best-of headline');
-    // MB-115 round 1 fix (grounder out-code-review-p2#1, fold F2): the allow-list is the section AND the key; a units_flat part in o4 that carries the o3 key still goes red
-    expect(lineViolations(planted('o4', 'units_flat', 'o3.row.units_flat'), cat, bt)).toContain('R2b: o4 binds units_flat under a best-of headline');
+    // task-132 C1b: no allow-list is left, so a units_flat part on o3 with the old key is red too (prior: the o4 copy of the o3 key went red, the o3 key itself was allowed)
+    expect(lineViolations(planted('o3', 'units_flat', 'o3.row.units_flat'), cat, bt)).toContain('R2b: o3 binds units_flat under a best-of headline');
+    expect(lineViolations(planted('o3', 'addon_storeys_fit'), cat, bt)).toContain('R1: a part binds addon_storeys_fit');
+    // task-132 C1b: a flat row with the pitched flag, an outside row, and a flat arm with no pitched pair are red
+    const wrongArm = PAGE();
+    ((wrongArm.sections as Json[]).find((x) => x.id === 'o3')!.parts as Json[]).push({ role: 'size.row.value', brief: 'B9.2', field: 'storeys_fit', key: 'o3.row.planted', when: 'roof_pitched_o3' });
+    expect(lineViolations(wrongArm, cat, bt)).toContain('R2b: o3 binds storeys_fit without the roof arm the pairing key drives');
+    expect(lineViolations(planted('o3', 'upper_storey_depth_fit_m'), cat, bt)).toContain('R2b: o3 binds upper_storey_depth_fit_m without the roof arm the pairing key drives');
+    const lone = PAGE();
+    const o3 = (lone.sections as Json[]).find((x) => x.id === 'o3') as Json;
+    o3.parts = (o3.parts as Json[]).filter((p) => p.field !== 'height_fit_pitched_m');
+    expect(lineViolations(lone, cat, bt)).toContain('R2b: o3 binds height_fit_m on the flat arm with no height_fit_pitched_m on the pitched arm');
     expect(lineViolations(planted('o5', 'storeys_fit'), cat, bt)).toContain('R4: o5 binds storeys_fit, not a split output');
     expect(lineViolations(planted('o5', 'addon_footprint_fit_m2'), cat, bt)).toContain('R4: o5 binds addon_footprint_fit_m2, not a split output');
     expect(lineViolations(planted('o5', 'main_footprint_fit_with_suite_sqm'), cat, bt)).toEqual([]);
@@ -282,7 +318,7 @@ describe('F4: the pitched block (MB-116, RR-0708 rulings 1 to 3)', () => {
     expect(lineViolations(planted('o1', 'attic_plate_m2'), cat, bt)).toContain('R1: a part binds attic_plate_m2');
     expect(lineViolations(planted('o1', 'storeys_fit_pitched'), cat, bt)).toEqual([]);
     expect(lineViolations(planted('o2', 'storeys_fit_pitched'), cat, bt)).toContain('R2: o2 (flat_or_shallow_roof) binds storeys_fit_pitched of pitched');
-    expect(lineViolations(planted('o3', 'storeys_fit_pitched'), cat, bt)).toContain('R2b: o3 binds storeys_fit_pitched under a best-of headline');
+    expect(lineViolations(planted('o3', 'storeys_fit_pitched'), cat, bt)).toContain('R2b: o3 binds storeys_fit_pitched without the roof arm the pairing key drives'); // task-132 C1b: prior message '... under a best-of headline'
   });
 });
 

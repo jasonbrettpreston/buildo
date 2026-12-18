@@ -444,6 +444,24 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
     const noNote = Object.fromEntries(Object.entries(ill.common as Record<string, string>).filter(([k]) => k !== 'cost.panel.note'));
     expect(() => applyIllustrative(raw(), { ...ill, common: noNote })).toThrow(/left pending: .*o1\.cost\.panel\.note/);
     expect(() => applyIllustrative(raw(), ill)).not.toThrow();
+    // task-132 (MF-119 C1b, dated 2026-12-18; round 1 regression#2): the stale-fill plant covers the common block too: the removed Basement fill put back
+    // throws the unused-key error naming it (report-page-capture.ts, "illustrative keys name no part").
+    expect(() => applyIllustrative(raw(), { ...ill, common: { ...ill.common, 'size.row.value#B9.6': 'Yes' } })).toThrow(/illustrative keys name no part: .*common\.size\.row\.value#B9\.6/);
+  });
+  // task-132 (MF-119 C1a and C1b, dated 2026-12-18; RR-0997, RR-1016, RR-0777 c): Options 1 to 3 carry one cost form (no cost badge or rate); Option 3 draws its
+  // From above and From the side figures on the pitched arm, its landing name kept, the unit tile's sub line (incl. basement); Option 8, cloned from Option 3,
+  // carries its own six-unit figures.
+  it('task-132: Options 1 to 3 draw no cost badge or rate; Options 3 and 8 draw the new faces with their own fills', () => {
+    const opts = sampleView().sections.filter((x) => x.kind === 'option');
+    const parts = (id: string) => opts.find((x) => x.id === id)?.parts ?? [];
+    for (const id of ['o1', 'o2', 'o3']) expect(parts(id).filter((p) => p.role === 'cost.badge' || p.role === 'cost.rate').map((p) => p.role), id).toEqual([]);
+    const text = (id: string, role: string): string[] => parts(id).filter((p) => p.role === role).map((p) => p.text);
+    expect(text('o3', 'title')).toEqual(['Houseplex (4 Units)']);
+    expect(text('o3', 'unit.sub')).toEqual(['(incl. basement)']);
+    expect(text('o3', 'above.row.value').slice(0, 2)).toEqual(['1,379 sq ft · 128 m²', '55.8 ft (17.00 m)']);
+    expect(text('o8', 'above.row.value').slice(0, 2)).toEqual(['1,355 sq ft · 126 m²', '55.8 ft (17.00 m)']);
+    expect(text('o3', 'side.row.value')).toEqual(['3', '3', '32.8 ft (10.00 m)', '24.6 ft (7.50 m)']);
+    expect(text('o8', 'side.row.value')).toEqual(['4', '4', '39.4 ft (12.00 m)', '31.2 ft (9.50 m)']);
   });
 });
 

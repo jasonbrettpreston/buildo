@@ -80,9 +80,11 @@ describe('S1 the field-table check on the committed shell', () => {
   // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's title is the ruled name; Option 3 stays "Houseplex".
   // Dated 2026-12-18 (task-551, MF-138; light path; RR-1181 "I like the Mock wording for the examples above", RR-1189): Option 8 reads the mock wording
   // "Houseplex · 6 Units"; Option 3 stays "Houseplex" (its name goes to task-132). Prior pin: "Houseplex (6 Units)".
-  it('the titles of Options 3 and 8 read "Houseplex" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181)', () => {
+  // Dated 2026-12-18 (task-132, MF-119 C1b; RR-1181, RR-1107 "Option3 Houseplex (2-4 Units)", RR-1192 item 1): Option 3's plain title (its first title part,
+  // the one shown with no roof word) reads the mock wording "Houseplex · 2–4 Units" from the frozen v19 labels file. Prior pin: "Houseplex".
+  it('the titles of Options 3 and 8 read "Houseplex · 2–4 Units" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181, RR-1107)', () => {
     const title = (id: string): string | undefined => TEXTS()[(T().sections as Json[]).find((s) => s.id === id)!.parts.find((p: Json) => p.role === 'title').content];
-    expect([title('o3'), title('o8')]).toEqual(['Houseplex', 'Houseplex · 6 Units']);
+    expect([title('o3'), title('o8')]).toEqual(['Houseplex · 2–4 Units', 'Houseplex · 6 Units']);
   });
   it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
     const tree = buildPage(RESPONSE(), reportCtx);

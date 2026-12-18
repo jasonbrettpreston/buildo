@@ -302,7 +302,7 @@ describe('E-GAP the Report gaps by section table', () => {
   // under RR-1007 item 1 to task-132 (prior: NO TASK (no stored field holds the floor-area limit sentence)). No Task cell names a dead, finished or merged-away card.
   // task-520 (MF-125 C1, dated 2026-12-11; RR-1068): the o1 and o2 face Sides parts are bound (bylaw_results), so the two Sides rows leave the table; prior pin:
   // 116 gaps, 92 with a task over 144 rows, and the face Sides rows read task-520.
-  it('the schema page holds the section, its count line and 140 rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
+  it('the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card', () => {
     const text = page();
     expect(text).toContain('## Report gaps by section');
     // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 E-GAP, re-pinned once from the regenerated table): A4 and B4 leave owed (frames): prior
@@ -312,16 +312,22 @@ describe('E-GAP the Report gaps by section table', () => {
     // rows move from NO TASK to task-525; prior pin: 112 gaps, 88 with a task, 24 NO TASK over 140 rows.
     // task-525 (MF-135 C7, dated 2026-12-11; plan section 8 C7): the five VIEW-S owed entries of o1 to o5 are closed (the From the side picture parts), so the
     // sentence moves by 5 more; prior pin: 101 gaps, 82 with a task, 19 NO TASK over 129 rows.
-    expect(text).toContain('96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.');
+    // task-132 (MF-119, dated 2026-12-18; orchestrator decision 2026-12-18 "task-132 Files line, one more count pin"): C1a removed the six o1 and o2 cost
+    // retire rows (RR-0997, RR-1016) and this pin was not moved there (the table read "96 gaps, 77 with a task, 19 NO TASK, 6 task-132 retirements and 16 not
+    // a gap, over 118 rows." at C1a, b372fd220, red on this test until C1b). C1b: the o3 body is built (its gap rows close, B9.6 to B9.10 and B10.5 go to owed,
+    // the o1, o2 and o3 Building bigger rows move to task-553, the six o3 retire rows go, the twelve roof_none parts are not a gap). Prior pin: '96 gaps, 77 with
+    // a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.', 124 rows.
+    expect(text).toContain('87 gaps, 64 with a task, 23 NO TASK, 0 task-132 retirements and 29 not a gap, over 116 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(124); // task-525 C7: prior pin 129
+    expect(rows).toHaveLength(116); // task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
     expect(rows.filter((r) => /^\| o[12] \| Sides \|/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
-    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-132 \|$/), expect.stringMatching(/\| task-132 \|$/)]);
+    // task-132 (MF-119 C1b, dated 2026-12-18; RR-1192 item 3): the o1 and o2 Size sheet notes rows move to the later card task-553; prior: both read task-132.
+    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-553 \|$/), expect.stringMatching(/\| task-553 \|$/)]);
     const taskCell = (r: string): string => /\| ([^|]*) \|$/.exec(r)?.[1] ?? '';
     expect(rows.map(taskCell).filter((c) => c === '')).toEqual([]);
     expect(rows.map(taskCell).filter((c) => /\btask-(187|216|502|78|137|289|188)\b/.test(c) || c.includes('data: task-214'))).toEqual([]);

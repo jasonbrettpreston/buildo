@@ -63,9 +63,6 @@
       "o3.row.max": "4,435 sq ft (412 m²)",
       "o3.row.units": "6",
       "o3.row.unit_size": "739 sq ft (69 m²)",
-      "o3.row.bedrooms": "12",
-      "o3.row.storeys": "3",
-      "o3.row.units_flat": "6",
       "lot.size": "3,057 sq ft · 284 m²",
       "lot.neighbourhood.value": "Annex (95)",
       "lot.through.value": "No",
@@ -88,7 +85,24 @@
       "o2.row.ravine": "No",
       "o2.row.corner": "No",
       "o2.row.buildable_width": "26.9 ft (8.20 m)",
-      "o2.size.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+      "o2.size.ver": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1",
+      "o3.above.footprint_pitched": "1,478 sq ft · 137 m²",
+      "o3.above.depth_pitched": "55.8 ft (17.00 m)",
+      "o3.above.width": "26.9 ft (8.20 m)",
+      "o3.above.front": "19.7 ft (6.00 m)",
+      "o3.above.sides": "3.0 ft (0.90 m)",
+      "o3.above.rear_pitched": "40.0 ft (12.20 m)",
+      "o3.side.storeys_pitched": "3",
+      "o3.side.wall_storeys_pitched": "2",
+      "o3.side.height_pitched": "32.8 ft (10.00 m)",
+      "o3.side.walls_pitched": "24.6 ft (7.50 m)",
+      "o3.row.storeys_pitched": "3",
+      "o3.row.wall_storeys_pitched": "2",
+      "o3.row.height_pitched": "32.8 ft (10.00 m)",
+      "o3.row.footprint_pitched": "1,478 sq ft (137 m²)",
+      "o3.row.buildable_width": "26.9 ft (8.20 m)",
+      "o3.row.depth_pitched": "55.8 ft (17.00 m)",
+      "o3.row.front": "19.7 ft (6.00 m)"
     },
     "flags": {
       "lot_size_entry_open": false,
@@ -654,7 +668,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "title",
-            "text": "Houseplex"
+            "text": "Houseplex · 2–4 Units · Pitched Roof"
           },
           {
             "role": "item.max",
@@ -4174,8 +4188,182 @@
             "role": "title",
             "brief": "B2",
             "kind": "content",
-            "content": "option.o3.title",
-            "text": "Houseplex"
+            "content": "option.o3.title_pitched",
+            "text": "Houseplex · 2–4 Units · Pitched Roof"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o3.above.footprint_pitched",
+            "rule": "area_sqft_m2_dot",
+            "text": "1,478 sq ft · 137 m²"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.depth",
+            "text": "Depth"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o3.above.depth_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o3.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "26.9 ft (8.20 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "above.front",
+            "text": "Front"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.14",
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o3.above.front",
+            "rule": "len_ft_m_paren",
+            "text": "19.7 ft (6.00 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "above.sides",
+            "text": "Sides"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.16",
+            "kind": "value",
+            "field": "bylaw_side_setback_m",
+            "key": "o3.above.sides",
+            "rule": "len_ft_m_paren",
+            "text": "3.0 ft (0.90 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "rear_yard_fit_pitched_m",
+            "key": "o3.above.rear_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "40.0 ft (12.20 m)"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "storeys_fit_pitched",
+            "key": "o3.side.storeys_pitched",
+            "rule": "int",
+            "text": "3"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o3.side.wall_storeys_pitched",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "height_fit_pitched_m",
+            "key": "o3.side.height_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "32.8 ft (10.00 m)"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "main_wall_height_fit_pitched_m",
+            "key": "o3.side.walls_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "24.6 ft (7.50 m)"
           },
           {
             "role": "spec_label",
@@ -4237,16 +4425,9 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.size.count",
+            "text": "14"
           },
           {
             "role": "cost.label",
@@ -4258,9 +4439,9 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.cost.sub",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
@@ -4268,13 +4449,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -4297,14 +4471,14 @@
             "brief": "B8",
             "kind": "content",
             "content": "tile.unit.label",
-            "text": "Size per Unit"
+            "text": "Av. size per unit"
           },
           {
             "role": "unit.sub",
             "brief": "B8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "tile.unit.sub",
+            "text": "(incl. basement)"
           },
           {
             "role": "unit.value",
@@ -4348,27 +4522,59 @@
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
           },
           {
-            "role": "size.panel.notes_h",
-            "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "size.panel.notes",
-            "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o3.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
-          },
-          {
             "role": "size.panel.all",
             "brief": "B9",
             "kind": "content",
             "content": "panel.all_numbers",
             "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.heritage",
+            "text": "Heritage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_heritage_designated",
+            "key": "o3.row.heritage",
+            "rule": "yes_no",
+            "text": "—"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.ravine",
+            "text": "Ravine protection area"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_in_ravine_protection_area",
+            "key": "o3.row.ravine",
+            "rule": "yes_no",
+            "text": "—"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "R+15",
+            "kind": "content",
+            "content": "lot.corner",
+            "text": "Corner lot"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "R+15",
+            "kind": "value",
+            "field": "is_corner_lot",
+            "key": "o3.row.corner",
+            "rule": "yes_no",
+            "text": "—"
           },
           {
             "role": "size.row.label",
@@ -4407,7 +4613,7 @@
             "brief": "B9.5",
             "kind": "content",
             "content": "row.unit_size",
-            "text": "Size per unit (average)"
+            "text": "Av. size per unit (incl. basement)"
           },
           {
             "role": "size.row.value",
@@ -4434,36 +4640,6 @@
           },
           {
             "role": "size.row.label",
-            "brief": "B9.6",
-            "kind": "content",
-            "content": "row.basement",
-            "text": "Basement"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.7",
-            "kind": "content",
-            "content": "row.bedrooms",
-            "text": "Bedrooms"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.7",
-            "kind": "value",
-            "field": "houseplex_bedrooms",
-            "key": "o3.row.bedrooms",
-            "rule": "int",
-            "text": "12"
-          },
-          {
-            "role": "size.row.label",
             "brief": "B9.2",
             "kind": "content",
             "content": "row.storeys",
@@ -4473,10 +4649,26 @@
             "role": "size.row.value",
             "brief": "B9.2",
             "kind": "value",
-            "field": "storeys_max",
-            "key": "o3.row.storeys",
+            "field": "storeys_fit_pitched",
+            "key": "o3.row.storeys_pitched",
             "rule": "int",
             "text": "3"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.wall_storeys",
+            "text": "Storeys below the main walls"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "wall_storeys_fit_pitched",
+            "key": "o3.row.wall_storeys_pitched",
+            "rule": "int",
+            "text": "2"
           },
           {
             "role": "size.row.label",
@@ -4488,60 +4680,84 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.8",
-            "kind": "content",
-            "content": "row.roof",
-            "text": "Roof"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.9",
-            "kind": "content",
-            "content": "row.units_flat",
-            "text": "Units with a flat roof"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.9",
             "kind": "value",
-            "field": "units_flat",
-            "key": "o3.row.units_flat",
-            "rule": "int",
-            "text": "6"
+            "field": "height_fit_pitched_m",
+            "key": "o3.row.height_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "32.8 ft (10.00 m)"
           },
           {
             "role": "size.row.label",
-            "brief": "B9.10",
+            "brief": "B9.11",
             "kind": "content",
-            "content": "row.units_pitched",
-            "text": "Units with a pitched roof"
+            "content": "row.footprint",
+            "text": "Footprint"
           },
           {
             "role": "size.row.value",
-            "brief": "B9.10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "footprint_fit_pitched_m2",
+            "key": "o3.row.footprint_pitched",
+            "rule": "area_sqft_m2_paren",
+            "text": "1,478 sq ft (137 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "row.buildable_width",
+            "text": "Buildable width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "value",
+            "field": "front_rear_wall_width_m",
+            "key": "o3.row.buildable_width",
+            "rule": "len_ft_m_paren",
+            "text": "26.9 ft (8.20 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "row.depth",
+            "text": "Building depth"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "depth_fit_pitched_m",
+            "key": "o3.row.depth_pitched",
+            "rule": "len_ft_m_paren",
+            "text": "55.8 ft (17.00 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "row.front_yard",
+            "text": "Front yard"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.14",
+            "kind": "value",
+            "field": "front_setback_used_m",
+            "key": "o3.row.front",
+            "rule": "len_ft_m_paren",
+            "text": "19.7 ft (6.00 m)"
           },
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "bylaw_version",
+            "key": "o3.size.ver",
+            "rule": "version_line",
+            "text": "—"
           },
           {
             "role": "size.panel.hide",
@@ -4615,20 +4831,6 @@
           },
           {
             "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
             "brief": "B10.6",
             "kind": "content",
             "content": "row.cost_excl",
@@ -4679,6 +4881,20 @@
           {
             "role": "bigger.answer",
             "brief": "B12",
+            "kind": "pending",
+            "pending": "estimated",
+            "text": "not yet estimated"
+          },
+          {
+            "role": "bigger.how",
+            "brief": "B13",
+            "kind": "content",
+            "content": "btn.how",
+            "text": "How?"
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
@@ -5526,14 +5742,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "8f2230d8a396f3c1",
+    "response_fixture": "e6b27ec0f1ab97c4",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "1b1a798d15661799",
+      "scripts/surfaces/_schema/report-presentation.json": "0f0f2177f18e47f0",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "ed26ad92f523d0be",
-      "scripts/surfaces/_schema/report-page.json": "483c631cdf8c99f1",
+      "scripts/surfaces/_schema/report-v2.decl.json": "2bbaa0d794e02a5e",
+      "scripts/surfaces/_schema/report-page.json": "77fdebb6e355aa32",
       "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
     }
   }
