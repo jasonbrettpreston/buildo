@@ -1384,7 +1384,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
 // task-503 C2 (MF-113; RR-0777 a "task 503 a) yes"; RR-0772 "yes Question: shall Option 6 become"; RR-0732, RR-0654, RR-0655; RR-0794 "obviously the current one",
 // RR-0797 the approved draft v3 side label, B-current.html:1105, :1176): the Option 5 and Option 6 report names and the From the side label of the walls row.
 describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height', () => {
-  const NAMES = { 'option.o5.title': 'Garden Suite + Detached House', 'option.o6.title': 'Laneway Suite + Detached House' };
+  // Dated 2026-12-18 (task-551, MF-138; RR-1181): the ruled names move to the mock wording. Prior pin: "Garden Suite + Detached House" and "Laneway Suite + Detached House".
+  const NAMES = { 'option.o5.title': 'Garden Suite + House', 'option.o6.title': 'Laneway Suite + House' };
   /** Every way the page texts differ from the ruled names and side label (empty = they hold). */
   const nameProblems = (page: Record<string, string>): string[] => [
     ...Object.entries(NAMES).filter(([k, want]) => page[k] !== want).map(([k]) => `${k}: ${JSON.stringify(page[k])}`),
@@ -1402,6 +1403,31 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
       const ps = ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
       expect(ps.filter((p) => p.role === 'side.row.label' && p.brief === 'B9.18').map((p) => p.content), id).toEqual(['side.walls']);
     }
+  });
+});
+
+// task-551 (MF-138; light path, Spec 137 7.1; RR-1181 "I like the Mock wording for the examples above", RR-0950 and RR-1136 item 13 for Option 7, RR-1188,
+// RR-1189), dated 2026-12-18: the operator's chosen wording for seven option names and the lot heading, read from report-presentation.json `page` (the
+// seed's output, which every target renders). Option 3, the tile labels, the not-yet words and the View report button are not on this card.
+describe('task-551 the chosen wording: seven option names and the lot heading', () => {
+  const PRESENTATION = path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json');
+  const WANT: Record<string, string> = {
+    'option.o1.title': 'Detached House · Pitched Roof',
+    'option.o2.title': 'Detached House · Flat Roof',
+    'option.o4.title': 'House + Secondary Suite',
+    'option.o5.title': 'Garden Suite + House',
+    'option.o6.title': 'Laneway Suite + House',
+    'option.o7.title': 'Addition Back',
+    'option.o8.title': 'Houseplex · 6 Units',
+    'lot.h': 'Lot details',
+  };
+  const page = (): Record<string, string> => (JSON.parse(fs.readFileSync(PRESENTATION, 'utf8')) as Json).page as Record<string, string>;
+  it('each of the eight page keys reads its chosen text in report-presentation.json page', () => {
+    const p = page();
+    expect(Object.fromEntries(Object.keys(WANT).map((k) => [k, p[k]]))).toEqual(WANT);
+  });
+  it('Option 3 keeps "Houseplex" (not on this card)', () => {
+    expect(page()['option.o3.title']).toBe('Houseplex');
   });
 });
 

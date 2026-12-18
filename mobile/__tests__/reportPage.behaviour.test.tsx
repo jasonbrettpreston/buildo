@@ -766,7 +766,7 @@ describe('task-532 the phone report shell (MF-131)', () => {
   it('the option title part shows in the detail bar and in the option card (the picker shows a part twice)', () => {
     host();
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
-    const title = 'Detached House (Pitched Roof)';
+    const title = 'Detached House · Pitched Roof';
     expect(within(screen.getByTestId('report-detail-bar')).getByText(title)).toBeTruthy();
     expect(within(screen.getByTestId('report-o1')).getByText(title)).toBeTruthy();
   });

@@ -61,14 +61,14 @@ describe('the Tracked Lots tab (T6)', () => {
     render(<Tracked />);
     const row = within(screen.getByTestId('parcel-tracked-row-0'));
     expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
-    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
+    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
     const read = (want: string[]): void => expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
     read(order);
     // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
-    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House (Pitched Roof)' : t)))).toThrow();
+    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House · Pitched Roof' : t)))).toThrow();
     expect(row.queryByText('View report')).toBeNull();
     expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
-    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House (Pitched Roof)')).toBeTruthy();
+    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House · Pitched Roof')).toBeTruthy();
     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
     expect(hidden.length).toBeGreaterThan(0);
   });

@@ -554,7 +554,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "title",
-            "text": "Detached House (Pitched Roof)"
+            "text": "Detached House · Pitched Roof"
           },
           {
             "role": "item.max",
@@ -594,7 +594,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "title",
-            "text": "Detached House (Flat Roof)"
+            "text": "Detached House · Flat Roof"
           },
           {
             "role": "item.max",
@@ -674,7 +674,7 @@
             "kind": "ref",
             "option": "o4",
             "ref": "title",
-            "text": "House with a Secondary Suite"
+            "text": "House + Secondary Suite"
           },
           {
             "role": "item.max",
@@ -714,7 +714,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached House"
+            "text": "Garden Suite + House"
           },
           {
             "role": "item.max",
@@ -746,7 +746,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite + Detached House"
+            "text": "Laneway Suite + House"
           },
           {
             "role": "item.max",
@@ -778,7 +778,7 @@
             "kind": "ref",
             "option": "o7",
             "ref": "title",
-            "text": "Renovation (Expand Envelope)"
+            "text": "Addition Back"
           },
           {
             "role": "item.max",
@@ -810,7 +810,7 @@
             "kind": "ref",
             "option": "o8",
             "ref": "title",
-            "text": "Houseplex (6 Units)"
+            "text": "Houseplex · 6 Units"
           },
           {
             "role": "item.max",
@@ -938,7 +938,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o1.title",
-            "text": "Detached House (Pitched Roof)"
+            "text": "Detached House · Pitched Roof"
           },
           {
             "role": "above.label",
@@ -2586,7 +2586,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o2.title",
-            "text": "Detached House (Flat Roof)"
+            "text": "Detached House · Flat Roof"
           },
           {
             "role": "above.label",
@@ -4759,7 +4759,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o4.title",
-            "text": "House with a Secondary Suite"
+            "text": "House + Secondary Suite"
           },
           {
             "role": "size.badge",
@@ -4878,7 +4878,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached House"
+            "text": "Garden Suite + House"
           },
           {
             "role": "size.badge",
@@ -4975,7 +4975,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite + Detached House"
+            "text": "Laneway Suite + House"
           },
           {
             "role": "size.badge",
@@ -5072,7 +5072,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o7.title",
-            "text": "Renovation (Expand Envelope)"
+            "text": "Addition Back"
           },
           {
             "role": "size.badge",
@@ -5169,7 +5169,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o8.title",
-            "text": "Houseplex (6 Units)"
+            "text": "Houseplex · 6 Units"
           },
           {
             "role": "size.badge",
@@ -5252,7 +5252,7 @@
             "brief": "F1",
             "kind": "content",
             "content": "lot.h",
-            "text": "About this lot"
+            "text": "Lot details"
           },
           {
             "role": "row.label",
@@ -5566,9 +5566,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "95712bc541d2e5a5",
+      "scripts/surfaces/_schema/report-presentation.json": "1b1a798d15661799",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "387f130b56e3a65a",
+      "scripts/surfaces/_schema/report-v2.decl.json": "ed26ad92f523d0be",
       "scripts/surfaces/_schema/report-page.json": "f7ea07b70959777f",
       "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
     }

@@ -802,7 +802,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "title",
-            "text": "Detached House (Pitched Roof)"
+            "text": "Detached House · Pitched Roof"
           },
           {
             "role": "item.max",
@@ -842,7 +842,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "title",
-            "text": "Detached House (Flat Roof)"
+            "text": "Detached House · Flat Roof"
           },
           {
             "role": "item.value",
@@ -906,7 +906,7 @@
             "kind": "ref",
             "option": "o4",
             "ref": "title",
-            "text": "House with a Secondary Suite"
+            "text": "House + Secondary Suite"
           },
           {
             "role": "item.max",
@@ -946,7 +946,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "title",
-            "text": "Garden Suite + Detached House"
+            "text": "Garden Suite + House"
           },
           {
             "role": "item.max",
@@ -978,7 +978,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "title",
-            "text": "Laneway Suite + Detached House"
+            "text": "Laneway Suite + House"
           },
           {
             "role": "item.max",
@@ -1010,7 +1010,7 @@
             "kind": "ref",
             "option": "o7",
             "ref": "title",
-            "text": "Renovation (Expand Envelope)"
+            "text": "Addition Back"
           },
           {
             "role": "item.max",
@@ -1042,7 +1042,7 @@
             "kind": "ref",
             "option": "o8",
             "ref": "title",
-            "text": "Houseplex (6 Units)"
+            "text": "Houseplex · 6 Units"
           },
           {
             "role": "item.max",
@@ -1170,7 +1170,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o1.title",
-            "text": "Detached House (Pitched Roof)"
+            "text": "Detached House · Pitched Roof"
           },
           {
             "role": "above.label",
@@ -3130,7 +3130,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o2.title",
-            "text": "Detached House (Flat Roof)"
+            "text": "Detached House · Flat Roof"
           },
           {
             "role": "above.label",
@@ -5939,7 +5939,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o4.title",
-            "text": "House with a Secondary Suite"
+            "text": "House + Secondary Suite"
           },
           {
             "role": "size.badge",
@@ -6379,7 +6379,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o5.title",
-            "text": "Garden Suite + Detached House"
+            "text": "Garden Suite + House"
           },
           {
             "role": "size.badge",
@@ -6478,7 +6478,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o6.title",
-            "text": "Laneway Suite + Detached House"
+            "text": "Laneway Suite + House"
           },
           {
             "role": "size.badge",
@@ -6575,7 +6575,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o7.title",
-            "text": "Renovation (Expand Envelope)"
+            "text": "Addition Back"
           },
           {
             "role": "size.badge",
@@ -6674,7 +6674,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o8.title",
-            "text": "Houseplex (6 Units)"
+            "text": "Houseplex · 6 Units"
           },
           {
             "role": "size.badge",
@@ -6757,7 +6757,7 @@
             "brief": "F1",
             "kind": "content",
             "content": "lot.h",
-            "text": "About this lot"
+            "text": "Lot details"
           },
           {
             "role": "row.label",

@@ -1,0 +1,27 @@
+{
+  "task": "MF-138",
+  "item": "task-551, the operator's chosen wording: the option names of Options 1, 2, 4, 5, 6, 7 and 8 on the report (phone, web, admin, PDF), in the loading animation and on Tracked Lots rows, and the lot section heading Lot details. Display texts only; no key added, split or removed; no layout or code file.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-18",
+  "head": "prereg 1 (round 277) and this record in the records commit; the red tests, the texts and the regenerated files land after it",
+  "cards": [
+    "Operator, verbatim (RR-1181): \"I like the Mock wording for the examples above... let's build the generator now becayse V18 isn't going to change many of the labels.. ensure you are using the schema.  outside the buttons - all teh databse fields should be the same. We didnt add new functionality\"",
+    "Operator, verbatim (RR-0950): \"Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back\"",
+    "Operator, verbatim (RR-1136 item 13): \"(13) We need the new option names for the renovations (1) Addition Back (2) Addition Back/Up (3) Expand Envelope (full) (4) Full Gut Job (5) Basement Reno (With Underpinning)\"",
+    "Operator, verbatim (RR-1188): \"Let's run New Card A and Task 132 - ensure they are updated with the report if that is revelent. Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"",
+    "Operator, verbatim (RR-1189): \"Darft A card should follow the light path and 132 the updated process.  What do yo mean by the generators home? We need this for tha doption\""
+  ],
+  "plan": "Path: light, no plan review (Spec 137 7.1)",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-18/mcphone551/ before any fix.",
+  "seats": [
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "LIGHT PATH; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "Option 3 and its loader and Tracked Lots names go to task-132; the size and cost tile labels, the three not-yet words and the View report button go to a card the operator names"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-18/mcphone551/",
+  "notes": []
+}
