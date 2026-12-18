@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.659Z file_sha256=d2cab264322e38ecf9458f2d488dab9397d5da39215757cb82db912d15446d31 prompt_sha256=967621a962959a00941878dc167f964bc4b9e9f498f8b5df82be07a1ec55287f
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-1185 "tablets a centred phone column" — PLAN-552-v1 section 7 "The RR-1185 tablet rule (a centred phone column for every screen) is not built at this head and this card adds and tests nothing for it; the checked screen's width on a tablet is as today." — the ruling is undelivered and the plan names no card or owner to carry it (the colour ruling has one) — name the card or owner for the tablet centred column in section 9 beside the colour
+DEFER severity=LOW — RR-1185 "(3) View Interactive buttons - Need the brand colour" — PLAN-552-v1 section 9 "The adoption plan's loader and closing cards hold it; none exists at this head. The orchestrator places it." — the ruling is handed to cards that do not exist, so it has no existing card to land on even though RR-1018 requires "find an existing card and add" — name an existing card (task-132 or task-135) or record the new card id before launch
+DEFER severity=MED — acceptance 8 "every file off the Files line" — PLAN-552-v1 section 5 "Close: one closing commit after the last inputs, records only (task file status BUILT, round lines, lane report, GROUNDER.md, TRIAGE.md if owed, STATION.pass, REPORT.md, references)." — the closing commit writes lane report, GROUNDER.md, TRIAGE.md, STATION.pass, REPORT.md and references, none named on the Files line, so confirm they are exempt from acceptance 8 before the close or the gate may refuse it — confirm the record paths are exempt (or name them on the Files line) before the closing commit
+DEFER severity=NIT — acceptance 9 "prereg, panel record with the plan" — PLAN-552-v1 section 5 "expected_tests naming the eight test files of section 4" — section 4 edits seven test files (report-page.logic.test.ts, report-page.ui.test.tsx, report-shell-fields.logic.test.ts, report-checked.logic.test.ts, reportPage.behaviour.test.tsx, trackedPage.behaviour.test.tsx, trackedScreens.golden.test.ts) and reportScreens.golden.test.ts appears only in section 6, so the eighth is unnamed — name the eight files explicitly in C0
+REJECT — RR-1185 — that the plan does not build the tablet centred phone column here — acceptance 4 scopes it out "The tablet's centred phone column of RR-1185 is not built at this head (no tablet code under mobile/src); this card adds and tests nothing for it"
+REJECT — RR-1185 (3), RR-1191 (4) — that the plan leaves the View interactive report button in report-amber — the card scopes the colour out "The View interactive report button colour ... is not on this card", so the only residual risk is the missing home, raised as DEFER
+REJECT — RR-1189 — that task-552 must take the light path — "Darft A card should follow the light path and 132 the updated process" names the Draft A card and task-132, and the card's "Why regular, not light" clause governs this card
+MET — plan-protocol dated note 2026-11-20 item 4 — PLAN-552-v1 section 9 — "the grounder's corrections (shape pins red first, four vacuous negative pins repaired, FE-41 and FE-42 named in N3, size, order unruled, launch go owed)" shows the separate grounder ran and acceptance 9 keeps the regular card review
+MET — RR-1182 — PLAN-552-v1 section 1 — the plan quotes "sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631" and takes the five frozen keys from it, with summary.not_evaluated recorded as absent and sourced to RR-1018
+MET — RR-1178 — PLAN-552-v1 section 4.5 — ":209 RULED open old 'View report'; new 'View interactive report'" matches the chosen button text
+MET — RR-1181 — PLAN-552-v1 sections 2 and 4.1 — the six texts are "Max build size", "Total build cost", "Not yet evaluated" three times and "View interactive report", with no key added, removed or split
+MET — RR-1018 — PLAN-552-v1 section 2 — summary.not_evaluated becomes "Not yet evaluated" on RR-1018 (task-532 plan item 10) and RR-1192 item 1, and is named as not in the frozen file
+MET — RR-0762 — PLAN-552-v1 section 4.2 — ":1369 old text toEqual(['Not yet available']) on o4 to o8; new text toEqual(['Not yet evaluated']) plus the pending member toEqual(['available']) on o4 to o8", so the case is kept and only the words move
+MET — RR-1185 — PLAN-552-v1 section 4.6 — "render a View of width W holding ReportPageHost with view page_v21" at 360 and 375, pins whole Text nodes with no numberOfLines, no maxFontSizeMultiplier, no allowFontScaling false and no clipping class
+MET — acceptance 5 — PLAN-552-v1 section 3 — "the Current reading stays last and unchanged" and Spec 136 moves only "Spec 136 :50 (+4 to +5) and :149 (+6 to +7)"
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 25   Unmet: 0
+Rules met: none
+
+---
+⏱  138228ms (138.2s)
+📊 Tokens — total: 71006, input: 29588, output: 41418, reasoning: 40151

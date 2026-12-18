@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-18T20:43:51.663Z file_sha256=cbbf44e937e10e18b0749cd0eb14d43130d0c2323bdde77b250fd426c8ac24c6 prompt_sha256=09189b7318006ea39fbc289b80a1a801ad0c3f74e3f3d23e8a5bed26f9581eb7
+🔍 Lens review of docs/reports/reviews/task-552/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — Plan section 7 "The wrap of 'Total build cost' at 360 and 375 px: estimated from system font widths, not drawn; acceptance 10 is the device look." with Acceptance #4 "This is a static pin, because the test runner does not lay out." — the operator's chosen cost tile label is planned to wrap to two lines on the smallest approved phone (RR-1185 "smallest phone 360 x 667") and the web tile wraps at 375 ("the label wraps inside it at 375"), yet the only confirmation is a static class pin plus a device look that may close open ("If he has not by the close, this item stays open at BUILT, as task-532's item 7 did.") — name the two-line cost tile at 360 and 375 as a specific item in the operator's look, or get a wrap ruling before lock.
+
+DEFER severity=LOW — Acceptance criteria #2 "the pending text set becomes ['Not yet evaluated', 'not yet classified']" — on the same phone page the person now reads two phrasings, one capitalised ("Not yet evaluated") and one not ("not yet classified"), for the same waiting state — pending.classified is listed under "Words outside the six" with no home card, so record where it goes so it is not left as the only lowercase waiting word beside the new ones.
+
+DEFER severity=LOW — Acceptance criteria #3 "trackedPage.behaviour.test.tsx :69 and :89: queryByText also refuses 'View interactive report'." — the person opens the report from a Tracked Lots row whose control keeps "View report" while the loading and ready button now says "View interactive report", two names for one action in the same journey — the card states "Tracked Lots: no change." (RR-0538 kept "View report"), so show both words together in the acceptance 10 look for the operator's confirmation.
+
+REJECT — Acceptance criteria #1 "pending.available, pending.estimated, summary.not_evaluated ... to the six new texts" — all three waiting keys and the summary reading the identical "Not yet evaluated" looks like one state's word leaked into the others — matches design: the card title says "the three Not yet evaluated texts" and RR-1192 item 1 names 'the three "Not yet evaluated" texts'.
+
+REJECT — Description "summary.not_evaluated is not. The generator lists it as UNSURE with ruling 'none' (labels/label-decisions.json:151-158)." — the summary word moves although the frozen generator file does not hold it — RR-1018 "'but yes to all'" accepted task-532 item 10 "change the report word in a later page-table card", so the approved text stands; worth confirming in the acceptance 10 look.
+
+REJECT — RR-1185 "(3) View Interactive buttons - Need the brand colour" vs section 7 "The colour is unchanged (report-amber; RR-1185 (3) and RR-1191 (4) are not this card's)." — the person sees the new longer wording still on the amber button — the colour is explicitly not on this card and is placed by the orchestrator, so the wording change misleads nobody.
+
+VERDICT: PASS on the person's experience
+States checked: phone report (tiles, waiting parts on Options 1 to 8, cost and size sheets, summary), loading screen (loading_checked, loading_checked_gated), checked/ready button, miss, error and holding props, web report and admin preview, PDF, web loading link, landing sample, Tracked Lots, back and repeat visit (no change)   Dead ends found: 0
+
+---
+⏱  36526ms (36.5s)
+📊 Tokens — total: 53738, input: 44303, output: 9435, reasoning: 8645

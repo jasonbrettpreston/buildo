@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.661Z file_sha256=d01235afe0b4ace648b793e686a08d8687f9dfccc0843cd45095d3834f0583fb prompt_sha256=9532fce4c014a4152109154689bcb66b39ac752e2b625f6d493fd7863ff845a8
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+MET — RR-1181 "I like the Mock wording for the examples above... ensure you are using the schema. outside the buttons - all teh databse fields should be the same. We didnt add new functionality" — PLAN-552-v1 section 2 "tile.size.label 'Max build size' ... tile.cost.label 'Total build cost' ... pending.available 'Not yet evaluated' ... pending.estimated 'Not yet evaluated' ... summary.not_evaluated 'Not yet evaluated' ... checked.open 'View interactive report'" — the six chosen words are applied byte for byte, with no key, token or code change.
+MET — RR-1192 item 1 "A second small card for the six wordings the light path refused" — PLAN-552-v1 section 2 "No key is added, removed or split; the three pending keys stay three keys" — all six wordings are carried by this one card and no structural change is added.
+MET — RR-1185 "smallest phone 360 x 667" "large text follows the phone's setting with no cap on the main figures" — PLAN-552-v1 section 4.6 "no numberOfLines, no maxFontSizeMultiplier and no allowFontScaling false" — the 360 and 375 fit pins and the no-cap pin are present, and the tablet column is explicitly left out at this head per acceptance #4.
+MET — acceptance #5 "Spec 135 carries the notes of items 8 and 9 and Spec 126 the two notes of item 10" — PLAN-552-v1 section 3 "N3, Spec 135 FE-06 ... N4, Spec 135 FE-39 ... N5, Spec 126 11a.7 ... N6, Spec 126 11b.7" — the four dated notes and the Spec 136 count-only regeneration are planned.
+REJECT — RR-1189 "Darft A card should follow the light path" — the change is on a regular path — this is not a real issue because task-551 is the light-path Draft A card and RR-1192 item 1 created the second card for the six keys the light path refused.
+REJECT — RR-1185 "tablets a centred phone column" — the plan says this is not built at this head — acceptance #4 states this card adds and tests nothing for the tablet column, and the card uses RR-1185 only for the 360 and 375 widths and the no-cap text rule.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 0
+Rules met: none
+
+---
+⏱  59783ms (59.8s)
+📊 Tokens — total: 71043, input: 53531, output: 17512, reasoning: 16954

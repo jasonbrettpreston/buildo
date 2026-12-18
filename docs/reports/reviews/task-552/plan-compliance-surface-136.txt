@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.660Z file_sha256=b7ccf630ad81c1796cae814904b7967b8f19627bc59970acec2a94020d041e06 prompt_sha256=5abf99dc5463f668ddffbbd9c8a15b35d43bc4400fbb949d9d6211fdfdfbc122
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+MET — fe.06 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:28 (plan §3 N3) — the note records the pending texts `available`, `estimated` and `summary.not_evaluated` as "Not yet evaluated" while keeping the keys: "the keys and the cases they cover are unchanged".
+MET — fe.18 — scripts/surfaces/_schema/report-v2-seed/page-text.json:6,8,139,143,172 (plan §2) — the changed labels and pending copy are content fields in page-text.json, no field binding or source added.
+MET — fe.31 — scripts/surfaces/_schema/report-v2-seed/checked-text.json:52 (plan §2) — the new button string `open` "View interactive report" comes from content, no displayed string is hard-coded in a component.
+MET — fe.34 — src/tests/surfaces/report-page.logic.test.ts:393,532,887,943,1349,1358 (plan §4.2) — the page tree still uses the declared pending keys, only text values move, no value is substituted for a pending part.
+MET — fe.39 — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:61 (plan §3 N4) — the FE-39 note settles open item (c) to "Not yet evaluated" and supersedes "Not yet available", prior text kept; an empty field still shows "Not yet evaluated", never 0.
+MET — fe.41 — scripts/surfaces/_schema/report-v2-seed/page-text.json:143 (plan §2) — `summary.not_evaluated` remains the not-evaluated text; hidden option, list and count behavior unchanged.
+MET — fe.53 — docs/specs/02-web-admin/126_maxbld_surface_standard.md:889,1243 (plan §3 N5/N6) — later operator rulings RR-1178, RR-1181, RR-1192 and RR-1018 are quoted in dated notes and the later ruling governs.
+MET — fe.56 — src/tests/surfaces/report-page.logic.test.ts (plan §4.1 and §5 C1/C2) — the new key-to-text table and edited pins are run red on the old texts with c1-red.txt saved, then green at C2.
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 8   Unmet: 0
+Rules met: fe.06, fe.18, fe.31, fe.34, fe.39, fe.41, fe.53, fe.56
+
+---
+⏱  69842ms (69.8s)
+📊 Tokens — total: 58014, input: 38396, output: 19618, reasoning: 19034

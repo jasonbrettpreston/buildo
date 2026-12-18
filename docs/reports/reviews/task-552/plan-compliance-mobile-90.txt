@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.664Z file_sha256=2f08556e020a08056eb22656013f447cbb2b0dc66bfc9aed352aaa81cbd52436 prompt_sha256=248a2ed375fd33a6eb3069ee078c4f5418601e2cb9ef4efdf9853552f22491e2
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — RR-1191 — "(4) Interactive View - should be the same colour as all the other buttons in the small  pages and the add details button colour" — plan "Not in scope: The View interactive report button colour (mobile/src/constants/reportPage.ts:109 still draws report-amber): RR-1185 (3) is restated by RR-1191 (4). The adoption plan's loader and closing cards hold it; none exists at this head. The orchestrator places it." — the pasted colour ruling on the same button this card renames is satisfied by no card at this head — name the placement card id in the plan or record it as an owed row so the ruling cannot be lost.
+DEFER severity=LOW — card size clause — "This is over the default of about 80,000 per part, two parts at most (Spec 137:209)" — plan "Size it needs: an operator ruling of 200,000 characters in up to three parts." — the plan asks for three parts where the pasted card caps at two and the size ruling is still owed — keep the ruling as the launch gate and state the two-part fallback (drop N1 and N2, about 145,000) as the default if no ruling arrives.
+DEFER severity=LOW — Acceptance #1 — "It also pins that page.pending_texts still holds the three keys estimated, classified and available" — plan 4.1 "A second case pins Object.keys(table().pending_texts).sort() toEqual ["available", "classified", "estimated"]" — the pin names table().pending_texts without naming report-presentation.json, while 4.2 defines table() as the report-page parts table (:1011), so the lock may attach to the wrong object — write the new pin against report-presentation.json page.pending_texts explicitly.
+REJECT — RR-1189 — "Darft A card should follow the light path and 132 the updated process." — the plan runs Card A on the regular path — RR-1190 "that's fine. Let's do it." and the card's own "Why regular, not light: WORDS_KEY (rule-lists.mjs:436, :493) refuses pending and not_evaluated keys; checked-text.json is off light.allow" record the operator's approval of the regular path.
+MET — Spec 90 §9 — "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — plan 7 "the :109 button with min-h-[48px] h-auto" — 48 px min height is kept and the new fit test pins no clipping class.
+MET — Acceptance #1 — plan 4.1 — the six new texts are pinned in one toEqual on report-presentation.json and the red output goes to docs/reports/red-evidence/MF-139/.
+MET — Acceptance #2 — plan 4.2 to 4.6 — every named pin (:393, :532, :887, :943, :1349, :1358, :1366-1369, ui :104, shell :69 and :92, checked :79, :209, :392, :454, phone :449, :452, :455) is edited with old and new values and its title re-worded.
+MET — Acceptance #3 — plan 4.3, 4.6, 4.7, 4.8 — the four green-both-ways negative pins (:416, :428, ui :343, trackedPage :69 and :89, trackedScreens :207) are re-pointed at the new texts.
+MET — Acceptance #4 — plan 4.6 — the 360 and 375 px renders pin whole Text nodes with no numberOfLines, no maxFontSizeMultiplier, no allowFontScaling false, and no size-clipping class on label, tile or button.
+MET — Acceptance #5 — plan N3, N4, N5, N6 — Spec 135 FE-06 and FE-39 notes (FE-39 before the unchanged Current reading), Spec 126 notes in 11a.7 and 11b.7, Spec 136 counts fe.06 +4 to +5 and fe.39 +6 to +7.
+MET — Acceptance #6 and #7 — plan 6 — regeneration in the card's order with each --check, props test run twice, the 24 md gap rows only, and the 16 landing-sample tile-label lines with illustrative option names kept.
+MET — Spec 90 §2 dated note MF-103 (2026-11-30) — "The `dark:` twins in class strings stay, inert" — plan "No key, token, flag, layout, colour or code file changes" — the Daylight-only rule is untouched because no class, style or theme value moves.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 0
+Rules met: none
+
+---
+⏱  73121ms (73.1s)
+📊 Tokens — total: 52374, input: 31885, output: 20489, reasoning: 19424

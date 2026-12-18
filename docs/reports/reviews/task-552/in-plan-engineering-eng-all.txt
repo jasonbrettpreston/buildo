@@ -1,0 +1,871 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:ebac547a3345f7a7575c2b1a2cf4316314c2091a9bf7c7b1d988408090e6932a part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Why: the light path refused six of the wordings the operator chose (task-551 "Not in scope"). He agreed one new regular-path card carries them. Rulings, verbatim (log ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md):
+- RR-1181 (:6408): "I like the Mock wording for the examples above... let's build the generator now becayse V18 isn't going to change many of the labels.. ensure you are using the schema.  outside the buttons - all teh databse fields should be the same. We didnt add new functionality"
+- RR-1192 (:6463): "1 yes 2 yes 3 yes". It answers the questions at :6462. Item 1 reads: "1. A second small card for the six wordings the light path refused ("Max build size", "Total build cost", the three "Not yet evaluated" texts, "View interactive report")? Recommended: yes, which keeps task-132 smaller." Item 3 moves the Options 1 and 2 wording rows off task-132 to a later card. The question names no keys. The three "Not yet evaluated" texts are pending.available, pending.estimated and summary.not_evaluated (task-551 "Not in scope").
+- RR-1018 (:5411), for summary.not_evaluated only: "When you say not in this card you ned to find an existing card and add - but yes to all - im unclear what a badge card is and where it is on the mock report.  please explain". The table he accepted held task-532 plan section H item 10 (task-532 card :384): "The empty-size word: the report says "Not yet estimated" while B5 and the tracked list say "Not yet evaluated". Default (until the operator answers): change the report word in a later page-table card." The log holds only his "yes to all"; the item text is the card's.
+- RR-1178 (:6393), for the button text: "I like the view the interactive report button text."
+- RR-1185 (:6428), two pieces. "(3) View Interactive buttons - Need the brand colour" (the colour is not on this card). Also "yes to all [pasted: question 3, the five responsive decisions table: smallest phone 360 x 667 and shorter scrolls; portrait lock; tablets a centred phone column; touch targets 48 with a 48 hit area and tap alternative on the panel handle; large text follows the phone's setting with no cap on the main figures]" (the widths and the text rule the fit check uses).
+- RR-1191 (:6458), one piece: "(4) Interactive View - should be the same colour as all the other buttons in the small  pages and the add details button colour" (colour; not on this card).
+- RR-1188 (:6443): "Let's run New Card A and Task 132 - ensure they are updated with the report if that is revelent. Ensure you follow protocol McLane and avoid all teh issues you have had closing."
+- RR-1189 (:6448): "Darft A card should follow the light path and 132 the updated process.  What do yo mean by the generators home? We need this for tha doption"
+- RR-1190 (:6453): "that's fine. Let's do it. Hopefully TASK 132 will be much faster than previous tasks"
+- RR-1182 (:6413), the review function: the reviewed input is the frozen generator output ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631; 20 keys).
+
+Five of the six keys are in the frozen file: tile.size.label, tile.cost.label, pending.available, pending.estimated and checked.open. summary.not_evaluated is not. The generator lists it as UNSURE with ruling "none" (labels/label-decisions.json:151-158). Its new text rests on RR-1018 (task-532 item 10) and RR-1192 item 1.
+
+Why regular, not light: WORDS_KEY (rule-lists.mjs:436, :493) refuses pending and not_evaluated keys; checked-text.json is off light.allow; the tile labels move docs/reference/maxbld-report-v2-schema.md; Spec 135 records are owed.
+
+Superseded in words by these later rulings (the cases they name are kept):
+- RR-0661 A2 (:3376) "Not yet available".
+- RR-0762 D2 (:3968) "Not yet available" on Options 4 to 8, in its words only.
+- The MF-83 sign-off "Not yet estimated" (page-text.json $comment, note 2026-11-14).
+- Q-G4 a "not yet estimated" (page-text.json $comment).
+- The FE-39 cost form label "Cost to Build" (note 2026-12-09, RR-0964).
+- MF-62 "View report" (checked-text.json $comment, operator 2026-11-11; Spec 126 :881).
+
+What the operator will see change:
+- Phone report:
+  - The size tile reads "Max build size" (was "Max Build Size").
+  - The cost tile reads "Total build cost" then "(estimate)" (was "Cost to Build").
+  - Every waiting part now reads "Not yet evaluated". It used to read "not yet estimated" (49 parts, Options 1 to 3) or "Not yet available" (32 parts). The 49 parts are:
+    - the cost badge, rate line, sub line, cost sheet rows, notes and version line;
+    - the size sheet rows and Option 3's count, sub and sheet heading lines;
+    - "Can you build bigger?" on Options 1 to 3;
+    - the "How?" steps on Options 1 and 2;
+    - the Add lot size sheet's error line.
+  - The 32 parts are:
+    - every cost tile value;
+    - the size badge and value of Options 5 to 8;
+    - "Can you build bigger?" on Options 4 to 8;
+    - the neighbours answer on all eight options;
+    - the B9.16 row on Options 1 and 2;
+    - Backs onto a laneway.
+  - A not-evaluated option in the summary reads "Not yet evaluated" (was "Not yet estimated").
+  - After the loading story, the button reads "View interactive report" (was "View report").
+- Web report, admin preview and PDF: the same page words. The web loading view's link reads "View interactive report". The PDF has no loading button.
+- Loading animation: its own words already read "Not yet evaluated". Only the button under it changes.
+- Tracked Lots: no change.
+- Landing sample: the eight sample tiles read "Max build size" and "Total build cost". It has no waiting words, and its loading link is not drawn (globals.css:216).
+
+What today (file:line, current text):
+- scripts/surfaces/_schema/report-v2-seed/page-text.json: :6 tile.size.label "Max Build Size"; :8 tile.cost.label "Cost to Build"; :139 pending.estimated "not yet estimated"; :143 summary.not_evaluated "Not yet estimated"; :172 pending.available "Not yet available"; :2 the $comment (10,650 characters, 18 dated notes).
+- scripts/surfaces/_schema/report-v2-seed/checked-text.json: :52 open "View report"; :2 the $comment (2,805 characters).
+- scripts/surfaces/_schema/report-presentation.json (generated): :142 states.checked.open, :286, :288, :419, :423, :452.
+- Page-table use (report-page.json, counted): pending estimated on 49 parts (o1 to o3); pending available on 32 parts (cost.value o1 to o8, nbr.answer o1 to o8, bigger.answer o4 to o8, size.badge and size.value o5 to o8, size.row.value B9.16 o1 and o2, lot row F8). summary.not_evaluated is the "ne" of the eight summary items (:649 to :859).
+- Readers of checked.open: mobile/src/components/surfaces/ReportBinding.tsx:953-954 (derived checked.open.text), src/components/report/ReportView.tsx:89, and the content check src/lib/surfaces/report/core.ts:213. No code change.
+- docs/reference/maxbld-report-v2-schema.md (generated by scripts/analysis/report-schema.mjs; the gap table prints the label text, :636 and :646):
+  - 9 rows with "Max Build Size": :89, :136, :137, :145, :146, :151, :152, :160, :161.
+  - 15 rows with "Cost to Build": :49-51, :69-71, :90-93, :122, :138, :147, :153, :162.
+  - :141, :142 and :143 ("House Max Build Size", "Garden suite Max Build Size", "Garden suite Cost to Build") come from report-page.json owed texts (:266, :272, :278) and do not move.
+- scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json: "Max Build Size" at :1556, :3352, :5067, :6007, :6990, :7655, :8320, :8841; "Cost to Build" at :1601, :3403, :5111, :6052, :7035, :7700, :8365, :8885.
+- Goldens: the 72 report goldens move by fingerprint (FP_FILES, report-checks.mjs:22-28); loading_checked and loading_checked_gated also hold "View report" (:220 and :214). The 36 page goldens hold the tile labels and waiting words. 11 props goldens move. The six page_* props goldens hold the texts in `view`. The five checked props goldens (checking, error_lines, holding, miss_lines, ready) hold "View report" at :106 of their `checked` member, which report-page-capture.ts :227-231 rewrites. The three lifecycle props goldens (loading, miss, error) hold no text.
+- Spec 135: FE-06 (:28), note 2026-12-01: "the closed status words gain one pending text, `available` ("Not yet available", RR-0661 A2), shown for a value whose stored field does not exist yet ... "Not yet evaluated" stays for a number with no row on a not-evaluated option."
+- Spec 135: FE-39 (:61), 2026-12-01 note, 2026-12-09 cost-form note, open item (c) and the Current reading.
+  - The 2026-12-01 note says a value with no stored field "shows "Not yet available" ... not "Not yet evaluated"".
+  - The 2026-12-09 cost-form note holds the label "Cost to Build", then "(estimate)"; the suite boxes "House: Cost to Build" and "Garden suite: Cost to Build" (Option 6: "Laneway Suite: Cost to Build", RR-0938); and its own line "SUPERSEDED, prior text kept: the sentence "A value with no stored field shows Not yet available ..." of the 2026-12-09 reading that follows this note; that reading stays as written until a later card restates it."
+  - Open item (c) reads: "(c) which pending words each option shows: "Not yet evaluated" (EI-D4, Option 1 of the mock) against "Not yet available" (Option 7 of the mock, and RR-0762 D2 for the neighbours answer on Options 4 to 8)."
+  - The last note is the Current reading, dated 2026-12-09.
+- Spec 135 FE-41 (:63, note 2026-12-01) and FE-42 (:64, note 2026-12-09, item 5) hold "Not yet available" as history, beside "Not yet evaluated" for a not-evaluated option.
+- Spec 136 (generated): :148 prints the FE-39 reading. :50 and :149 print "+4 dated notes" and "+6 dated notes".
+- Spec 126: :881 (11a.7, note 2026-11-11, MF-62) says the object carries `open` ("View report"). :1243 (11b.7 item 19): "an answer that reads Not yet available ... gives no strip".
+- generate-surface-handbook.mjs: :88-90 throws "a dated note follows the Current reading; restate it". :92 is the strict parse of the last note. The comment is :66-72. handbook-rule-map.logic.test.ts B-T11 (:238-252) pins 12 rows with a reading and counts notes.
+
+What the change is (each new text exactly as the frozen file holds it, checked byte for byte; all ASCII, no trailing space):
+1. tile.size.label: "Max build size".
+2. tile.cost.label: "Total build cost".
+3. pending.available: "Not yet evaluated".
+4. pending.estimated: "Not yet evaluated".
+5. summary.not_evaluated: "Not yet evaluated" (RR-1018, RR-1192; not in the frozen file).
+6. checked-text.json open: "View interactive report".
+7. One dated note appended to the $comment of page-text.json and one to that of checked-text.json. Each names RR-1181, RR-1192 and MF-139, and keeps each prior text. The page-text note adds RR-1018 for summary.not_evaluated. The checked-text note adds RR-1178 for open. No key is added, removed or split. The three pending keys stay three keys. No {token} changes. No code file changes.
+8. Spec 135 FE-06: one dated note (prior text kept) at the end of its Status cell. It says:
+   - the pending texts available and estimated, and summary.not_evaluated, all read "Not yet evaluated" (priors "Not yet available", "not yet estimated", "Not yet estimated");
+   - the keys and the cases they cover are unchanged, so the words no longer tell the cases apart;
+   - the same old words stand as history in the FE-41 note of 2026-12-01 and the FE-42 note of 2026-12-09 (5), kept as written.
+9. Spec 135 FE-39: one dated note inserted before the 2026-12-09 Current reading, in the form of the 2026-12-09 cost-form note. It says:
+   - the cost form label reads "Total build cost" (prior "Cost to Build");
+   - open item (c) is settled: the two words are now one, "Not yet evaluated" (RR-1181);
+   - the 2026-12-01 note and the Current reading sentence on "Not yet available" are superseded, prior text kept; the reading stays last, as written, until a later card restates it;
+   - the suite-box words ("House: Cost to Build" and the like) are not changed by this card; task-135 owns them.
+10. Spec 126: one dated note in 11a.7 after :889 (`open` reads "View interactive report", prior "View report"). One dated note in 11b.7 after item 19 (:1243): the empty case's answer reads "Not yet evaluated"; the rule is unchanged.
+11. Regenerate in this order (Spec 137:211):
+    - node scripts/surfaces/_schema/seed-report-v2.mjs --write (presentation, decl)
+    - node scripts/analysis/report-schema.mjs --write (only the 24 gap rows of the docs/reference md)
+    - npx tsx scripts/surfaces/report-capture.ts
+    - npx tsx scripts/surfaces/report-page-capture.ts (the 36 page goldens, the views of the six page props goldens, the checked member of the five checked props goldens, web_landing.sample.json)
+    - the phone report golden test with REPORT_PROPS_WRITE=1 (mobile/__tests__/reportScreens.golden.test.ts:31-37)
+    - node scripts/surfaces/generate-surface-handbook.mjs --write (Spec 136)
+    - Then each writer with --check, plus tracked-golden-capture.ts --check and emit-mobile-surfaces.mjs --check. These must pass with no write, because no content.json changes.
+12. Tests are edited first and made red where they can be: see the Acceptance criteria.
+
+Not in scope (each with where it goes):
+- Option 3's name (option.o3.title, build.option.houseplex_4.title, tracked.option_name_o3): task-132 (RR-1192 item 1).
+- The Options 1 and 2 wording rows (the floor-area note, the "Building bigger" title, the "How?" steps): a later card (RR-1192 item 3); none exists at this head.
+- The View interactive report button colour (mobile/src/constants/reportPage.ts:109 still draws report-amber): RR-1185 (3) is restated by RR-1191 (4). The adoption plan's loader and closing cards hold it; none exists at this head. The orchestrator places it.
+- The suite-box cost labels (FE-39), and the owed texts in report-page.json :266, :272, :278 with their md rows :141-143: task-135, which builds the suite boxes.
+- Words outside the six:
+  - pending.classified "not yet classified";
+  - bylaw.value.not_evaluated, build.not_evaluated and tracked.not_evaluated (already "Not yet evaluated");
+  - tile.cost.sub; tile.unit.label; row.max_build_size; the loader's "Max Build:" texts;
+  - scripts/seeds/bylaw/building-types.json:195 (label "Max Build Size" of another field).
+- No structural change: no page-table key, layout, colour or code file. The prose in report-page.json "why" texts and in seed-report-v2.mjs:501 (decl :2067, md field notes) that says "Not yet available" is owner prose, kept.
+- History left as written: the Spec notes (126:1088, :1190; 117:292, :315; 100:138, :142, :157, :196, :198; 99:579; 135 FE-41 and FE-42) and the code comments that name the old words (ReportView.tsx:61-62, globals.css:154-155, :216, core.ts:14, mobile/src/lib/buildFrame.ts:60, maxbld-landing.ts:18).
+- Old texts in files off the list that stay green:
+  - report-failure.logic.test.ts:34 and useParcelLookup.test.ts:143 (own objects);
+  - buildFrame.logic.test.ts:117-118 (own strings);
+  - reportPage.behaviour.test.tsx:462 (the size-sheet row "Max build size");
+  - report-generator-fields.logic.test.ts and handbook-rule-map.logic.test.ts (drift checks);
+  - tests/e2e/scenarios.json:899 (prose).
+
+Size: about 167,000 characters of review diff (goldens and props exempt). Estimated by simulating each file's diff with the repo's DIFF_ARGS (the same method reproduced task-551's 65,701 exactly):
+- Spec 135: about 62,000 (FE-39 is one 12,471-character line and FE-06 one 2,470-character line; both are rewritten whole, with long neighbouring rows as context).
+- page-text.json: about 25,000 (the $comment line is rewritten whole).
+- docs/reference md: about 18,000.
+- tests: about 22,000.
+- records (prereg, panel, red evidence): about 14,000.
+- checked-text.json: about 7,000.
+- Spec 126: about 7,000.
+- landing sample: about 4,500.
+- Spec 136: about 4,400.
+- presentation and decl: about 3,500.
+This is over the default of about 80,000 per part, two parts at most (Spec 137:209). A size ruling is asked of the operator before launch, and plan-prep runs with --max-chars N --ruling RR-NNNN.
+
+Ids: MF-139 (next free, .cursor/MCFRONTEND-QUEUE.md:5; no ledger folder yet; the orchestrator claims it by mkdir before plan-prep). The plan carries the line "Ids claimed: MF-139". One queue row (the orchestrator's board commit at launch). One pre-registration (prereg-MF-139-1.json) and one panel record (the lane's records commit). No FE id, no MB id, no migration.
+
+Files: backlog/tasks/task-552 - McApp-card-the-report-the-loading-screen-and-the-landing-sample-show-the-operators-chosen-wording-for-the-two-tile-labels-the-three-Not-yet-evaluated-texts-and-View-interactive-report-regular-path-RR-1181-RR-1192-RR-1018.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-139-1.json, docs/reports/panels/MF-139.json, docs/reports/red-evidence/MF-139/, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2-seed/checked-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/report-checked.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/trackedPage.behaviour.test.tsx, mobile/__tests__/trackedScreens.golden.test.ts, src/tests/fixtures/surfaces/report/, src/tests/fixtures/report-page/
+
+
+## Acceptance criteria
+- #1 A key-to-text table is added to src/tests/surfaces/report-page.logic.test.ts. It pins five keys of report-presentation.json `page` (tile.size.label, tile.cost.label, pending.available, pending.estimated, summary.not_evaluated) and states.checked.open to the six new texts. It also pins that page.pending_texts still holds the three keys estimated, classified and available. It is red on the old texts first, with the output saved under docs/reports/red-evidence/MF-139/. Then it is green.
+- #2 These pins are edited first, are red on the old texts, and go green. The edited pins are: report-page.logic.test.ts :393 (the pending text set becomes ["Not yet evaluated", "not yet classified"]; today three texts), :532 ("Not yet estimated"), :887, :1349 and :1358 ("Not yet available"), :943 (["Cost to Build", "(estimate)"] becomes ["Total build cost", "(estimate)"]). report-page.logic.test.ts :1366-1369: Options 1 to 8 now all read "Not yet evaluated" on Can you build bigger?. The difference stays pinned by each part's `pending` member: estimated on o1 to o3, available on o4 to o8. report-page.logic.test.ts titles that state old words (:879, :938, :1366) are re-worded in the same edit. report-page.ui.test.tsx :104 (the list of allowed pending texts becomes ["Not yet evaluated", "not yet classified"]). report-shell-fields.logic.test.ts :69 and :92 ("Not yet available"; titles :65, :68, :87, :95, :100 re-worded). report-checked.logic.test.ts :79, :209 (the RULED text the FE-35 lock compares), :392 and :454 ("View report"). mobile/__tests__/reportPage.behaviour.test.tsx :449 comment, :452 title and :455 ("Cost to Build").
+- #3 These pins are green before and after, so there is no red step. They are re-pointed so the lock keeps its force, because the old text no longer exists anywhere: reportPage.behaviour.test.tsx :416 and :428: the two negative pins point at "Not yet evaluated". report-page.ui.test.tsx :343: the pattern /^(Not yet available|—|-)?$/ becomes /^(Not yet evaluated|—|-)?$/. trackedPage.behaviour.test.tsx :69 and :89: queryByText also refuses 'View interactive report'. trackedScreens.golden.test.ts :207: the pattern also refuses "View interactive report".
+- #4 Fit, at 360 px and 375 px (RR-1185; Spec 137 trap 12). Only two strings grow: the cost tile label, from 13 to 16 characters (mobile/src/constants/reportPage.ts:226, tileLabel, 14 px); the button text, from 11 to 23 characters (:110 openText, 16 px, on the :109 button with min-h-[48px] h-auto). The waiting words keep 17 characters. "Max build size" keeps 14. The plan states the layout at 360, 375 and the tablet. The tablet's centred phone column of RR-1185 is not built at this head (no tablet code under mobile/src); this card adds and tests nothing for it. A phone test renders the report and the checked screen in a View of width 360 and of width 375 (precedent reportPage.behaviour.test.tsx :430 and reportChecked.behaviour.test.tsx :79). It pins that the two texts are whole Text nodes with no numberOfLines, no maxFontSizeMultiplier and no allowFontScaling false (RR-1185: no cap on large text). The same test pins that the label Text, the tile and the button carry no class that fixes or clips a size (h-[, max-h-, w-[, truncate, overflow-hidden, line-clamp, whitespace-nowrap), as report-page.ui.test.tsx :360 does. This is a static pin, because the test runner does not lay out. The device look at 360 and 375 stays in item 10.
+- #5 Spec 135 carries the notes of items 8 and 9 and Spec 126 the two notes of item 10. The FE-39 note is before the Current reading, which stays last and unchanged. Spec 136 is regenerated, and only the counts of fe.06 (+4 to +5) and fe.39 (+6 to +7) change. surface-rule-map.json, handbook-rule-map.logic.test.ts and the FE-41 and FE-42 rows are unchanged.
+- #6 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, generate-surface-handbook, tracked-golden-capture and emit-mobile-surfaces. The props golden test passes without REPORT_PROPS_WRITE. docs/reference/maxbld-report-v2-schema.md changes only in the 24 gap rows (9 size, 15 cost). The other three docs/reference report files are byte-identical.
+- #7 web_landing.sample.json changes only in its 16 tile-label lines and its input hashes. Every illustrative option name is byte for byte as before.
+- #8 Unchanged: the F02 and F17 content files and mobile/src/generated/surfaces/*; the tracked goldens and their copy, report-page.json, report-v2.rulings.json, catalogue-fields.json, surface-rule-map.json; every option title, pending.classified and bylaw.value.not_evaluated; every file off the Files line.
+- #9 The station suite passes on the last work commit. The McFrontend gate runs: queue row MF-139, prereg, panel record with the plan. The plan review and the output review run as for any regular card, within the size ruling of the operator.
+- #10 The operator looks at the phone report, the loading screen and the web report and confirms the wording, or names what differs. If he has not by the close, this item stays open at BUILT, as task-532's item 7 did.
+
+
+## Implementation Plan
+PLAN-552-v1
+task-552 (MF-139, lane mcphone552), regular path. The report, the loading screen and the landing sample show the operator's chosen wording: the size and cost tile labels, the three Not yet evaluated texts (pending.available, pending.estimated, summary.not_evaluated) and View interactive report (checked.open). Two seed files change by words only, each with one dated $comment note; every generated file moves in the same commit as the texts; Spec 135 (FE-06, FE-39), Spec 126 (two notes) and the regenerated Spec 136 carry the records. No key, token, flag, layout, colour or code file changes.
+
+Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
+
+0. Head, lanes, ids, order
+- Head: 0e00e9d3c (wf2/board). The card was registered at 8c81a3ff5; 8c81a3ff5..0e00e9d3c changes only the task-132 card and docs/reports/reviews/task-132/TRIAGE-PLAN.md. Every cite below was re-read at 0e00e9d3c.
+- Trap 4: no live lane changes a file this plan cites. Of the worktree branches ahead of the board, wf2/mcdb496 (1 commit) and the old wf1 branches touch no Files path; task-132's lane (mcreport132) has claimed round-278 and has no worktree yet. Re-checked at launch.
+- Ids: MF-139 is claimed for lane mcphone552 (~/Buildo-scratch/ids/MF-139/owner). The prereg round is the next free one, claimed by the orchestrator by mkdir before C0 (round-277 is MF-138's, round-278 is task-132's).
+- The queue row MF-139 is the orchestrator's: written on the board at launch and set to BUILT on the board after the fold, in the MF-138 form (03a7c4f17, 5d9c6230a). The lane does not edit .cursor/MCFRONTEND-QUEUE.md.
+- Owed before launch, not this plan's to give: the operator's size ruling (section 8) and his launch go (RR-1134 stands; RR-1188 lifted it for Card A and task-132 only).
+- Order against task-132: no ruling orders them; they never run side by side. The plan is true in either order except the lines O1 to O8. If task-132 folds first, the plan is refreshed at its fold head before launch (plan-prep refresh, Spec 137 7.7) and each O line is re-read or re-measured there; if this card folds first, they stand as written.
+  - O1. Section 0's head line and trap 4's line.
+  - O2. Every line cite into the shared files: page-text.json (:2, :6, :8, :139, :143, :172), report-presentation.json (:142, :286, :288, :419, :423, :452), the md rows of section 6, the landing sample lines, Spec 126 (:881, :889, :1243) and the section 4 cites into report-page.logic.test.ts, report-page.ui.test.tsx and report-shell-fields.logic.test.ts. task-132 adds keys, parts, notes and tests in these files, so the numbers can move; the six texts do not.
+  - O3. The counts: 49 parts on pending estimated and 32 on pending available (task-132 removes the o1 and o2 cost badge and rate parts and adds o3 and o4 parts), and the md gap rows that print a tile label (24 today: 9 size, 15 cost). Acceptance 6 is checked against the count at the launch head.
+  - O4. The size figures of section 8 (the page-text, md and shared test diffs start from task-132's text); they move by a few thousand characters at most.
+  - O5. The pin grep of section 4 (trap 7), re-run at the launch head. task-132's plan says no task-132 test types any of the six texts; a new hit is re-pinned with a dated comment.
+  - O6. The landing sample's tile-label line count (16 today), if task-132 adds sample tiles that use tile.size.label or tile.cost.label.
+  - O7. The newest prereg on the launch tip, from which C0 copies the CoA totals (prereg-MF-138-1.json today; prereg-MF-119-1.json if task-132 folds first).
+  - O8. The Spec 126 insertion points (after the last note of 11a.7, after item 19 of 11b.7), if task-132's Spec 126 note lands in either block.
+- Not order-dependent: the six old and new texts, the notes' wording and every test's new assertion.
+
+1. Rules quoted first (DoD 1)
+- RR-1181 (MORNING-DECISIONS.md:6408): the mock's wording wins for the examples of his table, which listed "Total build cost", "Max build size", "Not yet evaluated" and "View interactive report".
+- RR-1192 item 1 (:6461-6463): one regular-path card for the six wordings the light path refused (task-551 "Not in scope" maps the three Not yet evaluated texts to pending.available, pending.estimated, summary.not_evaluated).
+- RR-1018 (:5411) with task-532 plan section H item 10 (task-532 card :384): the summary word; the log holds his "yes to all", the item text is the card's.
+- RR-1178 (:6393): the button text. RR-1185 (:6428): smallest phone 360 x 667; large text with no cap on the main figures.
+- Frozen input (RR-1182): labels-app-changes.json, sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631: tile.cost.label :2002, tile.size.label :3999, pending.available :5735, pending.estimated :13231, checked.open :23512. summary.not_evaluated is UNSURE with ruling "none" (labels/label-decisions.json:151-158).
+- Spec 137 7.1 (137_mcqueue.md:209): the Files line once; about 80,000 characters per part, two parts at most; one size ruling per card. :211: the regeneration order.
+- Spec 135 notes are M-246 dated notes, prior text kept. The handbook generator refuses a dated note after a Current reading (generate-surface-handbook.mjs:88-90) and counts each "Dated note <date>" of a Status cell (:43, :146).
+
+2. The texts (C2), each byte for byte as the frozen file holds it; all ASCII, no trailing space
+- page-text.json :6 tile.size.label "Max Build Size" becomes "Max build size".
+- :8 tile.cost.label "Cost to Build" becomes "Total build cost".
+- :172 pending.available "Not yet available" becomes "Not yet evaluated".
+- :139 pending.estimated "not yet estimated" becomes "Not yet evaluated".
+- :143 summary.not_evaluated "Not yet estimated" becomes "Not yet evaluated" (RR-1018, RR-1192 item 1; not in the frozen file).
+- checked-text.json :52 open "View report" becomes "View interactive report".
+- No key is added, removed or split; the three pending keys stay three keys (report-page.json pending_texts unchanged); no {token} changes; report-page.json, report-v2.rulings.json and catalogue-fields.json do not change.
+- page-text.json :2: note N1 appended to the end of the $comment, after one space. checked-text.json :2: note N2 appended the same way. Both are JSON strings, so each inner double quote is written escaped.
+
+3. The dated notes, exact text. Each is dated the day the lane writes it; written today it reads 2026-12-18, and only the date changes on a later day.
+N1, page-text.json $comment:
+Dated note 2026-12-18 (task-552, MF-139; regular path; prior text kept): the operator's chosen wording, the phone report mock's (RR-1181 "I like the Mock wording for the examples above"; RR-1192 item 1 "1 yes 2 yes 3 yes"), from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a). tile.size.label "Max build size" (prior "Max Build Size"); tile.cost.label "Total build cost" (prior "Cost to Build"); pending.available "Not yet evaluated" (prior "Not yet available", RR-0661 A2); pending.estimated "Not yet evaluated" (prior "not yet estimated", Q-G4 a). summary.not_evaluated "Not yet evaluated" (prior "Not yet estimated", the MF-83 sign-off of 2026-11-14) rests on RR-1018 ("but yes to all", task-532 plan item 10) and RR-1192 item 1; it is not in the frozen file. The three pending keys stay three keys and still tell the cases apart; the words no longer do. No key, token or code changes. checked.open is the note of checked-text.json.
+N2, checked-text.json $comment:
+Dated note 2026-12-18 (task-552, MF-139; regular path; prior text kept): `open` reads "View interactive report" (prior "View report", the MF-62 follow-up of 2026-11-11 above, kept as written), the operator's chosen button text (RR-1178 "I like the view the interactive report button text."; RR-1181 "I like the Mock wording for the examples above"; RR-1192 item 1 "1 yes 2 yes 3 yes"), from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a). Only the words change; the reduce-motion and screen-reader path is as above, and the claims lock compares the new text. The button colour (RR-1185 (3), RR-1191 (4)) is not this card's.
+N3, Spec 135 FE-06 (:28), appended at the end of the Status cell after one space, before the closing bar:
+Dated note 2026-12-18 (M-246, prior text kept; FE-06 · McFrontend queue · lane mcphone552, task-552 (MF-139); RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"; RR-1018, operator, verbatim: "but yes to all" (task-532 plan item 10)): the pending texts `available` and `estimated`, and `summary.not_evaluated`, all read "Not yet evaluated" (prior "Not yet available", "not yet estimated" and "Not yet estimated"). The keys and the cases they cover are unchanged, so the words no longer tell the cases apart. The same old words stand as history in the FE-41 note of 2026-12-01 and the FE-42 note of 2026-12-09 (item 5), kept as written.
+N4, Spec 135 FE-39 (:61), inserted as <br> plus the note directly before "<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0384", so it follows the 2026-12-09 cost-form note, in that note's form, and the Current reading stays last and unchanged:
+Dated note 2026-12-18 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcphone552, task-552 (MF-139); RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the cost form label reads "Total build cost", then "(estimate)" (prior "Cost to Build", the 2026-12-09 cost-form note above). Open item (c) of that note is settled: every option shows one pending word, "Not yet evaluated" (RR-1181); the pending keys still tell the cases apart (FE-06, the note of this date). SUPERSEDED, prior text kept: the words of the 2026-12-01 note above that a value with no stored field shows "Not yet available", not "Not yet evaluated"; and the sentence of the 2026-12-09 reading that follows this note on "Not yet available", already superseded by the cost-form note above. That reading stays last and as written until a later card restates it. The suite-box words ("House: Cost to Build", "Garden suite: Cost to Build", "Laneway Suite: Cost to Build") are not changed by this note; task-135, which builds the suite boxes, owns them.
+N5, Spec 126 11a.7, inserted after :889 (the last note of 11a.7) as one blank line and the note, before the 11a.8 heading (:891):
+> Dated note 2026-12-18 (M-246, prior text kept; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1178, operator, verbatim: "I like the view the interactive report button text."; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the `checked` object carries `open` "View interactive report" (prior "View report", the MF-62 follow-up note of 2026-11-11 above, kept as written). Only the words change: the reduce-motion and screen-reader path, the web link at the ready time and the timing stand as that note says. The button colour (RR-1185 (3), RR-1191 (4)) is not this note's.
+N6, Spec 126 11b.7, inserted after item 19 (:1243) as a ">" line and the note, before the section 12 heading (:1245):
+> Dated note 2026-12-18 (M-246, prior text kept, item 19 unchanged; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the pending answer of item 19's empty case now reads "Not yet evaluated" (prior "Not yet available"; the pending text `available`, the Spec 135 FE-06 note of this date). The rule is unchanged: that answer gives no strip, no Most recent and no Swipe.
+Form of N3 and N4, checked against the parsers: one "Dated note <date>" each, so Spec 136 moves fe.06 from +4 to +5 and fe.39 from +6 to +7; no " | " (cite-parse.mjs:61 splits cells on it); no "OWED:" and no "OWED ->" (statusOf, cite-parse.mjs:77-90); no backticked .test path (locksOf); no "Current reading:"; N4 does not match the reading frame (generate-surface-handbook.mjs:75-76). surface-rule-map.json holds no counts and does not move. FE-41 and FE-42 are not edited.
+
+4. Tests: each pin old and new (trap 7). Edited first, red where they can be; the phone ones commit red at C1, the web ones are proven red at C1 and commit at C2.
+4.1 New key-to-text table (acceptance 1), appended at the end of src/tests/surfaces/report-page.logic.test.ts after the last describe (after :1687, so no earlier cite moves), in the task-551 form of :1412-1432: describe "task-552 the chosen wording: two tile labels, three Not yet evaluated texts and View interactive report (MF-139)".
+- It reads report-presentation.json and pins page["tile.size.label"] "Max build size", page["tile.cost.label"] "Total build cost", page["pending.available"] "Not yet evaluated", page["pending.estimated"] "Not yet evaluated", page["summary.not_evaluated"] "Not yet evaluated" and states.checked.open "View interactive report" as one toEqual of six.
+- A second case pins Object.keys(table().pending_texts).sort() toEqual ["available", "classified", "estimated"] (green both ways: the keys stay three).
+- A comment names RR-1181, RR-1192 item 1, RR-1018 (summary only) and RR-1178 (open). Red on the old texts, green after.
+4.2 report-page.logic.test.ts edits (C2; red, then green):
+- :393 old toEqual(['Not yet available', 'not yet classified', 'not yet estimated']); new toEqual(['Not yet evaluated', 'not yet classified']), with a comment "task-552 (MF-139): available and estimated both read Not yet evaluated; prior pin: the three texts".
+- :532 old toEqual(['Not yet estimated']); new toEqual(['Not yet evaluated']).
+- :879 title old "(c) the size-sheet B9.16 row reads Not yet available on both options, ..."; new "(c) the size-sheet B9.16 row reads the pending text available (Not yet evaluated) on both options, ..." (the rest kept).
+- :887 old toBe('Not yet available'); new toBe('Not yet evaluated').
+- :938 title old "the o1 and o2 tiles read Cost to Build and (estimate)"; new "the o1 and o2 tiles read Total build cost and (estimate)".
+- :943 old toEqual(['Cost to Build', '(estimate)']); new toEqual(['Total build cost', '(estimate)']).
+- :1349 old toBe('Not yet available'); new toBe('Not yet evaluated').
+- :1358 old toEqual(['Not yet available']); new toEqual(['Not yet evaluated']).
+- :1366 title old "Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3"; new "Can you build bigger? reads Not yet evaluated on all eight options; the pending key stays estimated on Options 1 to 3 and available on Options 4 to 8 (RR-0762 D2, RR-1181)".
+- :1368 old text toEqual(['not yet estimated']) on o1 to o3; new text toEqual(['Not yet evaluated']) plus, from the table, the bigger.answer part's pending member toEqual(['estimated']) on o1 to o3.
+- :1369 old text toEqual(['Not yet available']) on o4 to o8; new text toEqual(['Not yet evaluated']) plus the pending member toEqual(['available']) on o4 to o8. The table is read as at :1011 (the sections of table(), parts by role), since the T8 describe has no sec helper.
+- Found by grep at this head and re-worded in the same edit (the card names :879, :938, :1366): the titles at :1360 ("so Not yet available shows" becomes "so the pending text available shows") and :1371 ("every Not yet available part" becomes "every pending available part"). Assertions there are unchanged.
+4.3 src/tests/surfaces/report-page.ui.test.tsx (C2):
+- :104 old for each pending element toContain of ['not yet estimated', 'not yet classified', 'Not yet available']; new ['Not yet evaluated', 'not yet classified']. Red, then green.
+- :343 old not.toMatch(/^(Not yet available|—|-)?$/); new not.toMatch(/^(Not yet evaluated|—|-)?$/). Green both ways; re-pointed so the lock keeps its force.
+- :362 title "(or Not yet available)" becomes "(or the pending text)", found by grep; the body reads the part text and is unchanged.
+4.4 src/tests/surfaces/report-shell-fields.logic.test.ts (C2; red, then green):
+- :69 old toBe('Not yet available'); new toBe('Not yet evaluated').
+- :92 old toEqual(['Not yet available']); new toEqual(['Not yet evaluated']).
+- Titles: :65 'or "Not yet available" with its owner task' becomes 'or a pending text with its owner task'; :68 'reads "Not yet available" (RR-0661 A2)' becomes 'reads "Not yet evaluated" (RR-1181; prior "Not yet available", RR-0661 A2)'; :87 'Options 5 to 8 read "Not yet available"' becomes 'Options 5 to 8 read "Not yet evaluated"'; :95 'every cost tile reads "Not yet available"' becomes 'every cost tile reads the pending text available'; :100 'the laneway row reads "Not yet available"' becomes 'the laneway row reads the pending text available'.
+- Kept: :176 plants the key estimated on o5 cost.value and checks the key, not the text, so it stays green and unchanged; the header comments :2, :6, :10 are history.
+4.5 src/tests/surfaces/report-checked.logic.test.ts (C2; red, then green):
+- :79 old toEqual({ text: 'View report' }); new toEqual({ text: 'View interactive report' }).
+- :209 RULED open old 'View report'; new 'View interactive report', with a comment "task-552 (MF-139; RR-1178, RR-1181, RR-1192 item 1); prior ruled text 'View report' (MF-62)". The FE-35 claims lock (:226) compares it; the new text passes every banned family (:179-191) and holds no digit.
+- :392 old toBe('View report'); new toBe('View interactive report').
+- :454 old toBe('View report'); new toBe('View interactive report').
+- Kept: the titles and comments that name the button by its old name (:21, :441, :519, :537) name the control, not a pinned text.
+4.6 mobile/__tests__/reportPage.behaviour.test.tsx (C1):
+- :449 comment old 'the tiles read "Cost to Build" and "(estimate)"'; new 'the tiles read "Total build cost" and "(estimate)" (task-552, MF-139; prior "Cost to Build")'.
+- :452 title old 'the tiles read Cost to Build and (estimate)'; new 'the tiles read Total build cost and (estimate)'.
+- :455 old indexOf('Cost to Build') and toEqual(['Cost to Build', '(estimate)']); new indexOf('Total build cost') and toEqual(['Total build cost', '(estimate)']). Red, then green.
+- :416 old not.toBe('Not yet available'); new not.toBe('Not yet evaluated'). :428 old not.toContain('Not yet available'); new not.toContain('Not yet evaluated'). Green both ways; re-pointed.
+- New fit test (acceptance 4), a describe after :445: "task-552 fit at 360 and 375 px: Total build cost and View interactive report". For each width W of 360 and 375:
+  - render a View of width W holding ReportPageHost with view page_v21 (as :431 does); within report-o1-cost-tile the node getByText('Total build cost') is one whole Text node (its children are the one string) whose props hold no numberOfLines, no maxFontSizeMultiplier and no allowFontScaling false; its className and the tile's className match none of /(^|\s)(h-\[|max-h-|w-\[|truncate|overflow-hidden|line-clamp|whitespace-nowrap)/;
+  - render a View of width W holding ReportPageHost with view null, lifecycle loading, screen ready and checked from src/tests/fixtures/report-page/props/ready.mobile.json (as reportChecked.behaviour.test.tsx:52 reads it); within report-open the node getByText('View interactive report') passes the same pins, and the button's className matches none of the same classes (min-h-[48px] and h-auto are allowed: the pattern needs a space or start before h-[).
+  - Red at C1 (the page_v21 view and the ready golden still hold the old texts), green after C2. A static pin: the phone test runner does not lay out; the device look at 360 and 375 is acceptance 10.
+4.7 mobile/__tests__/trackedPage.behaviour.test.tsx (C1; green both ways): :69 old expect(row.queryByText('View report')).toBeNull(); new adds expect(row.queryByText('View interactive report')).toBeNull(). :89 old expect(screen.queryByText('View report')).toBeNull(); new adds the same line for 'View interactive report'.
+4.8 mobile/__tests__/trackedScreens.golden.test.ts (C1; green both ways): :207 old /Max CoA build|Largest option|View report/; new /Max CoA build|Largest option|View report|View interactive report/. :204 title gains "or View interactive report".
+4.9 Hits of the old texts that stay, each green after the change (grep of src/tests, mobile/__tests__, scripts/tests and tests at this head): report-failure.logic.test.ts:34 and useParcelLookup.test.ts:143 (own objects); buildFrame.logic.test.ts:117-118 (own strings); reportPage.behaviour.test.tsx:462 (the size-sheet row, inside report-o1-size-panel); report-generator-fields.logic.test.ts and handbook-rule-map.logic.test.ts (drift checks); tests/e2e/scenarios.json:899 (prose); and comments or titles only in reportChecked.behaviour.test.tsx (:139, :161-163, :405-408, :429, :459, :467, :543, :557), reportScreen.mount.behaviour.test.tsx:352, reportScreens.golden.test.ts:166-167, buildAnimation.behaviour.test.tsx:200 and :425, web-landing.logic.test.ts:582, web-landing.ui.test.tsx (:11, :118, :236, :241), admin-report-preview-live.logic.test.ts:591, customer-report-compute.logic.test.ts:92, customer-report-read.logic.test.ts:94, coa-neighbours.db.test.ts:163, factories.ts:1004, report-compute-owner-input.logic.test.ts:107 and report-record.infra.test.ts:77. Code reads the texts only through content (core.ts:213 compares checked.open with content; core.ts:956 and :1000 test pending parts by set membership; ReportBinding.tsx:954 draws derived checked.open.text; ReportView.tsx:89), so no code moves. Any other red is a STOP with a dated note.
+4.10 Count pins: none moves. The page golden count (36, report-page.logic.test.ts:388), the 72 report goldens and the 11 props goldens keep their numbers; the pending text set goes from three to two once, at C2 (:393).
+
+5. Commits, in order. Messages name task-552 and MF-139 and carry Task: task-552, McFrontend-Task: MF-139 and Operator-Ruling lines; they name the register rows in words, with no FE-n token (FE-39 is OWED, and cite-parse.mjs:31 reads every FE-n of a message) and no M-n, LC-n, R-XX, INV-n or BOOT-1 token (cite-parse.mjs:11), so "M-246" is never written in a message.
+- C0 records: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-139-1.json and docs/reports/panels/MF-139.json, alone with the card (its dated note by the backlog CLI) and the G1 context file, before any surface path moves (the McFrontend judgement reads the newest prereg at the parent of each frontend commit). The prereg: rules FE-06, FE-07, FE-18 and FE-35 (all RULED); no by-law moves; every CoA total copied by script from the newest prereg on the tip (O7); expected_tests naming the eight test files of section 4; expected_other_moves naming the generated files of section 6; plan_ref PLAN-552-v1. The panel record carries the plan.
+- C1 tests red: the three phone test files of 4.6 to 4.8 and docs/reports/red-evidence/MF-139/c1-red.txt. Before it: the web edits of 4.1 to 4.5 are made and run on the HEAD texts with the web test runner over the four files (the allowed npx run form; never the full suite), and the phone files are run from mobile/ with npx jest __tests__/reportPage.behaviour.test.tsx __tests__/trackedPage.behaviour.test.tsx __tests__/trackedScreens.golden.test.ts --ci. Both outputs go into c1-red.txt with the failing test names (expected: the new table, :393, :532, :887, :943, :1349, :1358, the :1366 case, ui :104, shell :69 and :92, checked :79, the claims case reading :209, :392 and :454; phone :452 and the four fit cases), and the green-both-ways pins listed as passing. The web edits stay unstaged until C2 (no web test is committed red: the pre-commit related run would refuse it).
+- C2 texts: the web test edits, page-text.json and checked-text.json with N1 and N2, and every regenerated file of section 6 in that order, in ONE commit, with docs/reports/red-evidence/MF-139/c2-green.txt (the same two runs, green). Then measure the size (section 8) and run the station after this large commit.
+- C3 records in the specs: Spec 135 (N3, N4), Spec 126 (N5, N6) and Spec 136 regenerated by node scripts/surfaces/generate-surface-handbook.mjs --write, then --check, in ONE commit (the pre-commit runs the handbook --check, so the register and the handbook land together).
+- Then: the station suite on C3 with the worktree clean, its pass committed; the review inputs from C3 (single form) within the size ruling; each round's files saved once with save-report, a second file under the next number; after a round only tests change, and a code or text fix is a new work commit followed by the station again.
+- Close: one closing commit after the last inputs, records only (task file status BUILT, round lines, lane report, GROUNDER.md, TRIAGE.md if owed, STATION.pass, REPORT.md, references). Acceptance 10 stays open at BUILT if the operator has not looked by then. The card is not edited on the board while the lane runs.
+
+6. Regeneration (C2), in the card's order (Spec 137:211), each followed by its --check:
+- node scripts/surfaces/_schema/seed-report-v2.mjs --write: report-presentation.json (the six lines :142, :286, :288, :419, :423, :452) and report-v2.decl.json (inputs_sha256_16 only, as task-551 moved it); report-v2.rulings.json and catalogue-fields.json unchanged.
+- node scripts/analysis/report-schema.mjs --write: docs/reference/maxbld-report-v2-schema.md, the 24 gap rows only (:49-51, :69-71, :89-93, :122, :136-138, :145-147, :151-153, :160-162); :141-143 stay (owed texts of report-page.json :266, :272, :278). The other report files of docs/reference stay byte-identical.
+- npx tsx scripts/surfaces/report-capture.ts: the 72 report goldens (fingerprint; loading_checked and loading_checked_gated also carry the open text).
+- npx tsx scripts/surfaces/report-page-capture.ts: the 36 page goldens, the view of the six page props goldens, the checked member of the five checked props goldens (report-page-capture.ts:227-231), and web_landing.sample.json (its 16 tile-label lines and its input hashes; every illustrative option name kept).
+- the phone report golden test with REPORT_PROPS_WRITE=1 (mobile/__tests__/reportScreens.golden.test.ts:31-37): the props member of the six page props goldens; then the same test without it, which must pass.
+- trap 9: the props member of the five checked props goldens is carried over unchanged (report-page-capture.ts:231) and holds no text, only the reference derived checked.open.text (ReportBinding.tsx:954), so it needs no writer; the three lifecycle props goldens (loading, miss, error) hold no text and do not move.
+- No write, check only: npx tsx scripts/surfaces/tracked-golden-capture.ts --check and node scripts/surfaces/emit-mobile-surfaces.mjs --check (no content.json changes; emit reads only states.lifecycle of the presentation, emit-mobile-surfaces.mjs:123).
+- Then npm --prefix mobile run test:ci, and the web runner over the four web test files and the page and report golden tests.
+- C3: node scripts/surfaces/generate-surface-handbook.mjs --write and --check: Spec 136 :50 (+4 to +5) and :149 (+6 to +7) only; :148 (the FE-39 reading) unchanged.
+
+7. Layout (trap 12). Only two strings grow; "Max build size" keeps 14 characters and the waiting words keep 17.
+- Phone report, the cost tile label (16 characters, was 13; tileLabel 14 px, mobile/src/constants/reportPage.ts:226). The tile row is flex-row flex-wrap gap 8 inside the column (px 16, max 430, :66), the option card (p 8, :174) and its body (px 12, :180); each tile is flex-1 with padding 16 left and 12 right (:223). Text width per tile: about 112 px at 360, about 120 px at 375, about 147 px at the 430 column cap. Estimated with system font widths, "Total build cost" wraps to two lines at 360 and 375 and fits one line at the cap; "Cost to Build" fitted one. The label has no numberOfLines, so it wraps and is never cut; the tiles of a row stretch to the same height, so the size tile grows with it by one 20 px line.
+- Phone checked screen, the button (23 characters, was 11; openText 16 px, :110, on the :109 button with min-h-[48px] h-auto). The end area has padding 20 (:104): 320 px wide at 360, 335 at 375. The text is about 200 px: one line at both widths. Large text follows the phone's setting with no cap (RR-1185); at large sizes the text wraps and the button grows (h-auto). The colour is unchanged (report-amber; RR-1185 (3) and RR-1191 (4) are not this card's).
+- Tablet: the report column is capped at 430 px and centred (:66), as today; the cost label fits one line there. The RR-1185 tablet rule (a centred phone column for every screen) is not built at this head and this card adds and tests nothing for it; the checked screen's width on a tablet is as today.
+- Web report, admin preview and PDF: the tile is a centred grid (src/components/report/ReportPage.tsx:138); the label wraps inside it at 375 and sits on one line at the wider widths. The web loading link (ReportView.tsx:89, flex min-h-12 px-4) holds the new words on one line at 375. The PDF has no loading link.
+- Landing sample: the eight sample tiles read the new labels and wrap as the web tile does; its loading link is not drawn (globals.css:219).
+
+8. Size (trap 1 has no count; this is the review diff). The grounder measured about 167,000. My figures, by file, simulated with the repo's DIFF_ARGS (rule-lists.mjs:40) on the texts and notes of sections 2 and 3, goldens and props exempt (rule-lists.json exempt):
+- Spec 135: 59,900 (simulated; FE-39 is one 12,471-character line and FE-06 one of 2,470, each rewritten whole with long rows as context).
+- page-text.json: 24,300 (simulated; the 10,657-character $comment line rewritten whole).
+- docs/reference md: 17,700 (simulated, the 24 rows).
+- tests: about 30,000 (estimated from the edits of section 4; the largest is report-page.logic.test.ts at about 14,000).
+- records: about 16,700 (estimated from the MF-138 sizes: prereg 5,768, panel 2,453, red evidence 4,818, plus a green file).
+- checked-text.json: 6,700 (simulated). Spec 126: 5,400 (simulated). Landing sample: 4,300 simulated plus about 600 for its input hashes. Spec 136: 4,300 (simulated). Presentation: 2,200 (simulated). Decl: about 600.
+- Total about 173,000 (range about 160,000 to 185,000).
+- Parts (the tool cuts at file boundaries, in path order): P1 the md, the panel, the red evidence and Spec 126, about 33,000; P2 Spec 135, Spec 136 and the phone tests, about 73,000; P3 the prereg, checked-text, page-text, presentation, decl, landing sample and the web tests, about 67,000. Each part stays under 80,000; the largest single file is 59,900.
+- Size it needs: an operator ruling of 200,000 characters in up to three parts. plan-prep review runs with --max-chars N --ruling RR-NNNN only if its prompt needs it.
+- Measured stop: after C2, measure the review diff with node scripts/hooks/check-lane-close.mjs --review-diff task-552 and add 69,600 (the simulated C3: Spec 135, 126 and 136). If that passes the ruled size, STOP before C3; the orchestrator asks. After C3, measure again; past the ruled size, STOP before the review inputs.
+- If the operator rules less: the only lever is to drop N1 and N2 (about 28,000 less, about 145,000 in two parts), which loses the seed files' own history; not recommended.
+
+9. Carried, moved and not built
+- Carried: task-551 "Not in scope" (the six wordings); task-532 plan section H item 10 (RR-1018, the summary word); task-132 hands all six to this card (task-132 :158, :297); the grounder's corrections (shape pins red first, four vacuous negative pins repaired, FE-41 and FE-42 named in N3, size, order unruled, launch go owed).
+- Not carried: RR-1023 (its verbatim holds no wording; the grounder removed it).
+- Not built here, each with its home: Option 3's name (task-132); the Options 1 and 2 wording rows (a later card, RR-1192 item 3); the View interactive report button colour (RR-1185 (3) restated by RR-1191 (4); the adoption plan's loader and closing cards, none at this head; the orchestrator places it); the suite-box cost labels and the owed texts of report-page.json :266, :272, :278 with their md rows :141-143 (task-135); pending.classified, bylaw.value.not_evaluated, build.not_evaluated, tracked.not_evaluated, tile.cost.sub, tile.unit.label, row.max_build_size and the loader's "Max Build:" texts; scripts/seeds/bylaw/building-types.json:195.
+- History left as written: the Spec notes of the card's list and the code comments that name the old words (also BuildAnimation.tsx:10, ReportPageHost.tsx:18 and :174, parcelSearch.ts:143, report-compute.ts:157, project.ts:109 and :562, read-stored.ts:454, useParcelLookup.ts:180, TrackedBinding.tsx:23); the F02 and F17 descriptor and census prose; the owner prose of seed-report-v2.mjs:501 (decl :2067).
+
+Known traps block:
+1: not applicable, no test count is moved by two commits: the golden counts (36 page, 72 report, 11 props) stay, and the one set-size pin (:393) moves once, at C2 (section 4.10).
+2: applies, section 6 and the Files line: presentation and decl by seed-report-v2, the md by report-schema, the report goldens by report-capture, the page goldens, props views, checked members and landing sample by report-page-capture, the props member by the props writer, Spec 136 by generate-surface-handbook.
+3: applies, section 5: messages name task-552 and MF-139, carry no FE-n, M-n, LC-n, R-XX, INV-n or BOOT-1 token, and name the register rows in words.
+4: applies, section 0: head 0e00e9d3c, every cite re-read there; no live lane changes a cited file; O1 to O8 name what is re-read if task-132 folds first.
+5: not applicable, no page-table key is added or removed: the three pending keys stay, report-page.json does not change and only text values move.
+6: not applicable, the only new files are the prereg, the panel record and the red evidence, none under a chk3 component glob.
+7: applies, section 4: every pin found by grep is re-pinned with old and new assertion, the four vacuous negative pins are re-pointed, and the green hits are named in 4.9; any other red is a STOP.
+8: not applicable, the card adds and changes no flag; every pending part keeps its when flag and key, and only the words it shows change.
+9: applies, section 6: the props writer (REPORT_PROPS_WRITE=1) for the page props member; the checked props member is carried over and holds only a derived reference.
+10: applies, the Files line is written once, in the Description; this plan refers to it.
+11: applies, section 5: round lines and grounder files are written once with save-report, a second file under the next number, the task file once at close.
+12: applies, section 7.
+13: applies, sections 2, 3 and 7: "Not yet evaluated" is the no-value copy for all three pending cases, sourced to RR-1181, the frozen file (:5735, :13231) and RR-1018 for the summary; a null figure keeps the dash.
+14: applies, section 9: task-551's refused six, task-532 item 10 and the grounder's corrections are carried; RR-1023 is named as not carried; the rest is listed not built with its home.
+
+Failure-path block:
+null: applies, sections 2 and 4.2: a null figure keeps the built dash and a pending part never shows a value (report-page.logic.test.ts:391-396); only the pending words change.
+link expired: not applicable, the card changes words only and touches no signed link, picture or expiry; a cached link that lapses later is the same untouched case.
+request fails: not applicable, the card adds no request; a failed report read keeps its own error screen and words, which this card does not change.
+row absent: applies, sections 2 and 4: a value with no stored row or field shows the pending text (every cost tile, the Options 5 to 8 summary and size, the unread neighbours answer), now "Not yet evaluated", pinned at :887, :1349, :1358 and shell :69, :92.
+user not entitled: not applicable, the entitlement gate runs before any page or loading screen is built, and the card adds no route or gate.
+Reduce Motion: applies, sections 3 (N2, N5) and 7: under Reduce Motion or a screen reader every fact, the ready line and the button show at once (Spec 126 :881); the button now reads "View interactive report"; timing and path unchanged.
+read error: applies, sections 2 and 4.2: a failed neighbours read shows the pending available text (report-compute.ts:157), which now reads "Not yet evaluated"; the read and its logging are unchanged.
+
+Ruling: RR-1181 "I like the Mock wording for the examples above"
+Ruling: RR-1181 "outside the buttons - all teh databse fields should be the same. We didnt add new functionality"
+Ruling: RR-1192 "1 yes 2 yes 3 yes"
+Ruling: RR-1192 "A second small card for the six wordings the light path refused"
+Ruling: RR-1018 "When you say not in this card you ned to find an existing card and add - but yes to all"
+Ruling: RR-1178 "I like the view the interactive report button text."
+Ruling: RR-1185 "(3) View Interactive buttons - Need the brand colour"
+Ruling: RR-1185 "smallest phone 360 x 667"
+Ruling: RR-1185 "large text follows the phone's setting with no cap on the main figures"
+Ruling: RR-1191 "(4) Interactive View - should be the same colour as all the other buttons in the small  pages and the add details button colour"
+Ruling: RR-1182 "You need a review function involved here"
+Ruling: RR-1188 "Ensure you follow protocol McLane and avoid all teh issues you have had closing."
+Ruling: RR-0661 "A1 yes A2 yes"
+Ruling: RR-0762 "D2 yes (Not yet available on Options 4 to 8)"
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json ""mock_text": "Total build cost""
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json ""mock_text": "Max build size""
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json ""mock_text": "Not yet evaluated""
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json ""mock_text": "View interactive report""
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json "his example 8 ('Not yet evaluated' over 'Not yet available' / 'not yet estimated')"
+Mock: ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/label-decisions.json "UNSURE: may belong to decided example 8"
+
+Database: adds no table, the work changes two seed text files, generated copies, goldens, tests and spec notes, with no migration and no stored row.
+Ids claimed: MF-139
+
+Readers of the Files line that the work does not change:
+- scripts/analysis/gates/rule-map.mjs: not changed, it names the Spec 136 path for the shared handbook write and check shell; this card runs the generator and edits neither script.
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it checks queue rows and Spec 135 FE rows by form; the notes keep each row's six cells and add no row.
+- scripts/analysis/report-schema.mjs: not changed, the writer is run with --write and --check at C2; its code is not edited by this card.
+- scripts/surfaces/emit-mobile-surfaces.mjs: not changed, it reads only states.lifecycle of the presentation, which this card does not touch; its --check passes with no write.
+- scripts/surfaces/generate-surface-handbook.mjs: not changed, the handbook writer is run with --write and --check at C3; the two notes meet its parse rules.
+- scripts/surfaces/report-page-capture.ts: not changed, the writer of the page goldens, props views, checked members and landing sample is run, not edited.
+- scripts/violations/generate-surface-registry.mjs: not changed, it prints the Spec 126 path as text in its SPEC LINK lines and reads none of the notes.
+- src/app/admin/report-preview/goldens.ts: not changed, it imports the report and page goldens by path; their content moves by the capture writers and the path list is unchanged.
+- src/components/report/ReportView.tsx: not changed, it renders the open link text from content, so the new words reach it with no code change.
+- src/components/surfaces/web/StaticBinding.tsx: not changed, it reads only the citywide line keys of states.checked, which this card does not touch.
+- src/lib/parcels/lot-size-entry.ts: not changed, it reads the sheet texts of the presentation page by key; this card rewords no sheet text.
+- src/lib/placements/contract.ts: not changed, it reads only the ad placements of the presentation; this card adds no ad section or placement.
+- src/lib/placements/preview.ts: not changed, it imports two report goldens for the ad preview; their content moves by the capture writer and its code is unchanged.
+- src/lib/report-projection/project.ts: not changed, it reads the status texts, hidden states and the neighbours and footer page texts, none of the six texts.
+- src/lib/surfaces/maxbld-landing.ts: not changed, it serves the landing sample by path; the sample's two tile labels move by the capture writer.
+- src/lib/surfaces/report/data.ts: not changed, it loads the declaration and presentation by path; their content changes are pinned by the page tests on the Files line.
+- mobile/__tests__/: not changed, except the three phone tests the Files line names and reportScreens.golden.test.ts run as the props writer; the other phone tests and fixtures read content, goldens and props by path or key and type none of the six texts.
+- src/tests/surfaces/: not changed, except the four tests the Files line names; the other tests under it read the table, texts, goldens, register or handbook by path or key, type none of the six texts, and any red is a STOP under trap 7.
+- src/tests/backlog/: not changed, the board-tool tests name these paths as fixture strings for path and table rules; no path is added, moved or removed.
+- src/tests/db/: not changed, live-database tests run under test:db, and the card adds no query, table or stored row.
+- src/tests/mctest/: not changed, the test-catalogue sweep reads the page props golden by path and form, both unchanged.
+- src/tests/fixtures/surfaces/: not changed, except its report/ folder which the Files line names; the other surfaces' goldens hold none of the six texts and are not rewritten.
+- src/tests/fixtures/layer3/: not changed, the engine fixtures are fixed inputs of other tests and hold no report text.
+- src/tests/fixtures/cost/: not changed, the cost fixtures are fixed inputs of the cost tests and hold no report text.
+- src/tests/fixtures/mcbylaws-gate/: not changed, the gate fixtures are fixed inputs of the gate tests and hold no report text.
+- src/tests/admin-placements-seed.logic.test.ts: not changed, it reads only the ad placements of the presentation, which this card does not touch.
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, it drives the live preview by key and pins the status sentence Not yet evaluated, which this card does not change.
+- src/tests/hooks-composition.infra.test.ts: not changed, it pins which tests the hooks run for named paths; this card adds no hook or pin-test row.
+- src/tests/mcbylaws-frontend.logic.test.ts: not changed, it checks McFrontend queue rows and Spec 135 rows by form; the notes keep the row form and the queue row is the orchestrator's.
+- src/tests/mcbylaws-gate.logic.test.ts: not changed, it reads the register through the gate parser; the notes add no row, lock path or OWED marker.
+- src/tests/mcbylaws-id-ledger.logic.test.ts: not changed, it checks queue ids against the ledger; MF-139 is claimed there and its row is the orchestrator's.
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, it reads the cost fields of the declaration, and this card adds or moves no field.
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, it compares the route with the page_v21 props and gallery goldens, which the writers regenerate at C2.
+- src/tests/placements-preview.logic.test.ts: not changed, it compares the ad preview keys with the ad_slot_present golden, which the capture regenerates.
+- src/tests/report-lot-size-rule.logic.test.ts: not changed, it reads the lot-size sheet texts and status text of the presentation, none of the six texts.
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, it checks the expires_at floor of the page goldens; the capture keeps the far-future value.
+- src/tests/report-schema.logic.test.ts: not changed, it runs the seed and schema writers with --check, which pass after the C2 regenerations.
+- src/tests/spec-notes-1b.logic.test.ts: not changed, it pins earlier dated notes of Spec 126, Spec 135 and the queue by their markers; this card adds notes and edits none.
+
+UNVERIFIED (in plan)
+- The size figures: the spec, seed, md, sample and handbook diffs are simulated with the notes as written here; tests (about 30,000) and records (about 16,700) are estimates; the measured stop of section 8 settles it.
+- The wrap of "Total build cost" at 360 and 375 px: estimated from system font widths, not drawn; acceptance 10 is the device look.
+- That generate-surface-handbook --check passes with N4 before the reading, and moves only the two counts: read from the code (:43, :75-90, :146) and the B-T11 lock (handbook-rule-map.logic.test.ts:238-252), not run.
+- That seed --write leaves report-v2.rulings.json and catalogue-fields.json unchanged and moves only the six presentation lines and the decl hash; that report-schema --write changes exactly the 24 rows; that report-page-capture moves exactly the 11 props goldens' view or checked members: read from the writers and grep, not run.
+- The exact host props for the ready screen in the fit test (screen, checked; ReportPageHost.tsx:116): read, not run.
+- The red-step failure list of C1: predicted from the pins, not run.
+- That no running lane changes these files at launch: checked at 0e00e9d3c only.
+

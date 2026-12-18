@@ -1,0 +1,12 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-18T20:43:51.663Z file_sha256=cbbf44e937e10e18b0749cd0eb14d43130d0c2323bdde77b250fd426c8ac24c6 prompt_sha256=18f3cab9e1a4cdc910fb7824f425e2cd72700377dedf193bb452e0479c3f0055
+🔍 Lens review of docs/reports/reviews/task-552/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=LOW — page-text.json:2 "note N1 appended to the end of the $comment, after one space." — If C2 is retried after a partial edit, the append has no marker check and can write the dated note twice; the seed $comment has no count pin, so the duplicate ships as history noise — Gate the append on absence of the note's task-552/MF-139 marker, or assert exactly one occurrence before seed-report-v2 --write.
+REJECT — report-compute.ts:157 "a failed neighbours read shows the pending available text (report-compute.ts:157), which now reads \"Not yet evaluated\"" — A read failure now displays the same words as a legitimate not-evaluated option, so the customer sees no distinct error cue — The read is logged and the fallback is still a non-value pending state (fail closed); the prior text was also a pending fallback, so no wrong number or silent crash.
+VERDICT: PASS on error-path safety
+Paths walked: null/empty row-absent, read error, request fail, link expired, entitlement, Reduce Motion, regeneration retry, double-submit, note-append idempotency   Unguarded: 1
+
+---
+⏱  57218ms (57.2s)
+📊 Tokens — total: 58693, input: 44304, output: 14389, reasoning: 14130

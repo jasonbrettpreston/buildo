@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.664Z file_sha256=6b8e299f47a3279c9e7840ac1b594725a69f3c530a70501d88a5a27ceb55867e prompt_sha256=6fe297dd959460644275ac7a8476efb4dab1aebebbc65224063ec8ce58bc53b0
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG/DEFER findings:
+
+DEFER severity=MED — acceptance #8 "every file off the Files line" — plan C0 "alone with the card (its dated note by the backlog CLI) and the G1 context file" — the plan commits a "G1 context file" that no pasted Files-line path names, so acceptance 8 cannot be shown met at plan-lock — name the G1 context file path on the Files line, or show it lies inside docs/reports/red-evidence/MF-139/.
+DEFER severity=MED — acceptance #8 "every file off the Files line" — plan close "records only (task file status BUILT, round lines, lane report, GROUNDER.md, TRIAGE.md if owed, STATION.pass, REPORT.md, references)" — GROUNDER.md, TRIAGE.md, STATION.pass, REPORT.md and references sit on no pasted Files-line path, so the close commit would move files the Files line does not declare — add their directory to the Files line or state the listed records path that holds them.
+DEFER severity=MED — RR-1192 item 3 "Item 3 moves the Options 1 and 2 wording rows off task-132 to a later card." — plan Not in scope "a later card (RR-1192 item 3); none exists at this head" — the later card the ruling names has no card and no owner at this head, so item 3 can be dropped once task-132 is cut — record the owed card for the orchestrator in the close records (a listed path), or create it inside a listed path.
+DEFER severity=LOW — RR-1182 "the reviewed input is the frozen generator output ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631; 20 keys)" — plan "summary.not_evaluated is UNSURE with ruling "none" (labels/label-decisions.json:151-158)" — one of the six texts is outside the frozen reviewed input and so has no frozen byte-check — cite RR-1018 and RR-1192 item 1 beside that key in the review input, or state in the close that the sixth key rests on the card ruling only.
+
+MET — operator ruling RR-1181 "I like the Mock wording for the examples above" — plan 2 "page-text.json :6 tile.size.label "Max Build Size" becomes "Max build size"" — the six new texts are the mock's words and the plan keeps every key, token and code file unchanged.
+MET — operator ruling RR-1192 item 1 "A second small card for the six wordings the light path refused" — plan 4.1 "pins page["tile.size.label"] "Max build size", page["tile.cost.label"] "Total build cost", page["pending.available"] "Not yet evaluated"" — one regular-path card carries all six wordings, and the pending keys stay three.
+MET — operator ruling RR-1178 "I like the view the interactive report button text." — plan 2 "checked-text.json :52 open "View report" becomes "View interactive report"." — the button text is carried and the readers (ReportBinding.tsx:954, ReportView.tsx:89, core.ts:213) stay content-driven.
+MET — operator ruling RR-1185 "large text follows the phone's setting with no cap on the main figures" — plan 4.6 "no numberOfLines, no maxFontSizeMultiplier and no allowFontScaling false" — the fit test pins 360 and 375 and the no-cap rule on both grown strings.
+MET — acceptance #5 "The FE-39 note is before the Current reading, which stays last and unchanged." — plan 3 N4 "inserted as <br> plus the note directly before "<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0384"" — the new note precedes the Current reading and leaves it last.
+MET — acceptance #2 "These pins are edited first, are red on the old texts, and go green." — plan C1 "Both outputs go into c1-red.txt with the failing test names" — red evidence is saved before C2 makes the same pins green.
+MET — rule "One plan only" — plan header "PLAN-552-v1" — a single plan carries the change; nothing else is planned.
+MET — rule "keep it simple; no scope creep" — plan header "No key, token, flag, layout, colour or code file changes." — the change edits only the words the pasted rulings name.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 39   Unmet: 0
+Rules met: none
+
+---
+⏱  82836ms (82.8s)
+📊 Tokens — total: 52132, input: 27822, output: 24310, reasoning: 23223

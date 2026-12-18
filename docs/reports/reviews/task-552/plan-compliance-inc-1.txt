@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T20:43:51.662Z file_sha256=b972d6625d2ae3d48c0420254d8eeda11c256c9af8df2cc2200e854a557f004d prompt_sha256=0f22bc856ee26be89eaaecc8c9dd3938d4121324dbce0173fa674dc99dcc35db
+🔍 Lens review of docs/reports/reviews/task-552/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+MED-severity finding on the size/part-count clause; all six wordings, notes, test pins, regeneration order and acceptance items 1-10 map to plan steps. One conflict: the plan's primary size request exceeds the pasted "two parts at most" default without flagging it.
+
+```
+DEFER severity=MED — task size clause "This is over the default of about 80,000 per part, two parts at most (Spec 137:209)." — PLAN-552-v1 section 8 "Size it needs: an operator ruling of 200,000 characters in up to three parts." and "P1 ... P2 ... P3" — the plan's primary ask is a three-part split, which exceeds the pasted two-part default, and it never states that the two-part cap is the thing being lifted for the operator — either present the plan's own two-part fallback (drop N1/N2, "about 145,000 in two parts") as the ask, or state in the ruling request that three parts exceeds "two parts at most" and must be explicitly authorized.
+MET — Acceptance #1 — PLAN-552-v1 section 4.1 — key-to-text table pins five page keys plus states.checked.open and the three pending_texts keys, red first with output saved to red-evidence c1-red.txt
+MET — Acceptance #2 (:1366-1369) — PLAN-552-v1 section 4.2 — options 1 to 8 now read "Not yet evaluated" with the estimated/available split kept by each part's `pending` member
+MET — Acceptance #3 — PLAN-552-v1 sections 4.3, 4.6, 4.7, 4.8 — all green-both-ways pins re-pointed (ui :343, behaviour :416/:428, tracked :69/:89, golden :207)
+MET — Acceptance #4 — PLAN-552-v1 section 4.6 — 360 and 375 View tests pin whole Text nodes with no numberOfLines/maxFontSizeMultiplier/allowFontScaling false and no size-clipping class, tablet column explicitly not built
+MET — Acceptance #5 — PLAN-552-v1 section 3 N4 — FE-39 note placed before the 2026-12-09 Current reading, reading left last and unchanged; Spec 136 moves only fe.06 +4 to +5 and fe.39 +6 to +7
+MET — RR-1018 summary.not_evaluated — PLAN-552-v1 section 2 and N1 — "Not yet evaluated" with RR-1018 and RR-1192 cited, key not in frozen file noted
+MET — RR-1178 checked.open — PLAN-552-v1 section 2 and N2 — "View interactive report" citing RR-1178, RR-1181, RR-1192 item 1
+MET — RR-1181 "We didnt add new functionality" — PLAN-552-v1 Files line — no key, token, flag, layout, colour or code file changes
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 0
+Rules met: none
+```
+
+---
+⏱  56940ms (56.9s)
+📊 Tokens — total: 48395, input: 31572, output: 16823, reasoning: 16141
