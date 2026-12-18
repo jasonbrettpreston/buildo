@@ -248,7 +248,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // o1.5.size.value, o1.13.cost.value (the same parts).
     // task-485 page table (dated 2026-12-10; MF-130): the number part sits after the label, so each o1 part index from the title on moves up by 1; prior pins
     // o1.27.size.value, o1.35.cost.value (the same parts).
-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.36.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+    // task-132 (MF-119 C1a, dated 2026-12-18; RR-0997, RR-1016): the o1 cost badge before the cost value is removed, so the cost value index moves down by 1;
+    // prior pin o1.36.cost.value (the same part).
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {

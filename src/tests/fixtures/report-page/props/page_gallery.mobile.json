@@ -128,7 +128,27 @@
       "reason_o2": false,
       "exception_o1": true,
       "exception_o2": true,
-      "width_o2": true
+      "width_o2": true,
+      "roof_flat_o3": false,
+      "roof_none_o3": false,
+      "title_flat_o3": false,
+      "title_plain_o3": false,
+      "roof_pitched_o3": true,
+      "title_pitched_o3": true,
+      "roof_flat_o4": false,
+      "roof_none_o4": false,
+      "title_flat_o4": false,
+      "title_plain_o4": false,
+      "roof_pitched_o4": true,
+      "title_pitched_o4": true,
+      "yard_o3": false,
+      "yard_o4": false,
+      "sheet_o3": false,
+      "sheet_o4": false,
+      "reason_o3": false,
+      "reason_o4": false,
+      "exception_o3": false,
+      "exception_o4": false
     },
     "projects": {
       "o1": {
@@ -1739,13 +1759,6 @@
             "text": "21"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -1765,13 +1778,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -2988,20 +2994,6 @@
           },
           {
             "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
             "brief": "B10.6",
             "kind": "content",
             "content": "row.cost_excl",
@@ -3815,13 +3807,6 @@
             "text": "22"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -3841,13 +3826,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -5065,20 +5043,6 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
@@ -9069,24 +9033,12 @@
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-cost-badge",
-                                "className": "absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.59.cost.badge"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
                                 "key": "o1-cost-label",
                                 "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                               },
                               "children": [
                                 {
-                                  "part": "o1.60.cost.label"
+                                  "part": "o1.59.cost.label"
                                 }
                               ]
                             },
@@ -9098,7 +9050,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.61.cost.sub"
+                                  "part": "o1.60.cost.sub"
                                 }
                               ]
                             },
@@ -9117,21 +9069,9 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.62.cost.value"
+                                      "part": "o1.61.cost.value"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-cost-rate",
-                                "className": "text-[12px] leading-[16px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.63.cost.rate"
                                 }
                               ]
                             },
@@ -9160,7 +9100,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.64.cost.button"
+                                      "part": "o1.62.cost.button"
                                     }
                                   ]
                                 }
@@ -9185,7 +9125,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.227.var_label"
+                              "part": "o1.223.var_label"
                             }
                           ]
                         },
@@ -9206,7 +9146,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.228.bigger.q"
+                                  "part": "o1.224.bigger.q"
                                 }
                               ]
                             },
@@ -9225,7 +9165,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.229.bigger.answer"
+                                      "part": "o1.225.bigger.answer"
                                     }
                                   ]
                                 },
@@ -9253,7 +9193,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.230.bigger.how"
+                                          "part": "o1.226.bigger.how"
                                         }
                                       ]
                                     }
@@ -9280,7 +9220,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.232.nbr.q"
+                                  "part": "o1.228.nbr.q"
                                 }
                               ]
                             },
@@ -9292,7 +9232,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.233.nbr.answer"
+                                  "part": "o1.229.nbr.answer"
                                 }
                               ]
                             },
@@ -9311,7 +9251,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.234.nbr.recent"
+                                      "part": "o1.230.nbr.recent"
                                     }
                                   ]
                                 },
@@ -9332,7 +9272,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.235.nbr.swipe"
+                                          "part": "o1.231.nbr.swipe"
                                         }
                                       ]
                                     },
@@ -9385,7 +9325,7 @@
                                 "horizontal": true,
                                 "showsHorizontalScrollIndicator": false,
                                 "accessibilityLabel": {
-                                  "part": "o1.237.nbr.region"
+                                  "part": "o1.233.nbr.region"
                                 },
                                 "className": "mx-[-2px]"
                               },
@@ -9413,7 +9353,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.238.nbr.card.address"
+                                              "part": "o1.234.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -9432,7 +9372,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.239.nbr.card.decision"
+                                                  "part": "o1.235.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -9444,7 +9384,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.240.nbr.card.date"
+                                                  "part": "o1.236.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -9459,65 +9399,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.241.nbr.card.desc"
+                                              "part": "o1.237.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.1-line-242",
+                                            "key": "o1-B15.1-line-238",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-label-242",
+                                                "key": "o1-B15.1-label-238",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.242.nbr.card.row.label"
+                                                  "part": "o1.238.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-from-242",
+                                                "key": "o1-B15.1-from-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.243.nbr.card.row.from"
+                                                  "part": "o1.239.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-arrow-242",
+                                                "key": "o1-B15.1-arrow-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.245.nbr.card.row.arrow_sr"
+                                                  "part": "o1.241.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.244.nbr.card.row.arrow"
+                                                  "part": "o1.240.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.1-to-242",
+                                                "key": "o1-B15.1-to-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.246.nbr.card.row.to"
+                                                  "part": "o1.242.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -9541,7 +9481,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.247.nbr.card.address"
+                                              "part": "o1.243.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -9560,7 +9500,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.248.nbr.card.decision"
+                                                  "part": "o1.244.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -9572,7 +9512,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.249.nbr.card.date"
+                                                  "part": "o1.245.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -9587,65 +9527,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.250.nbr.card.desc"
+                                              "part": "o1.246.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.2-line-251",
+                                            "key": "o1-B15.2-line-247",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-label-251",
+                                                "key": "o1-B15.2-label-247",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.251.nbr.card.row.label"
+                                                  "part": "o1.247.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-from-251",
+                                                "key": "o1-B15.2-from-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.252.nbr.card.row.from"
+                                                  "part": "o1.248.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-arrow-251",
+                                                "key": "o1-B15.2-arrow-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.254.nbr.card.row.arrow_sr"
+                                                  "part": "o1.250.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.253.nbr.card.row.arrow"
+                                                  "part": "o1.249.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.2-to-251",
+                                                "key": "o1-B15.2-to-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.255.nbr.card.row.to"
+                                                  "part": "o1.251.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -9669,7 +9609,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.256.nbr.card.address"
+                                              "part": "o1.252.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -9688,7 +9628,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.257.nbr.card.decision"
+                                                  "part": "o1.253.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -9700,7 +9640,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.258.nbr.card.date"
+                                                  "part": "o1.254.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -9715,65 +9655,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.259.nbr.card.desc"
+                                              "part": "o1.255.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.3-line-260",
+                                            "key": "o1-B15.3-line-256",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-label-260",
+                                                "key": "o1-B15.3-label-256",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.260.nbr.card.row.label"
+                                                  "part": "o1.256.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-from-260",
+                                                "key": "o1-B15.3-from-256",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.261.nbr.card.row.from"
+                                                  "part": "o1.257.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-arrow-260",
+                                                "key": "o1-B15.3-arrow-256",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.263.nbr.card.row.arrow_sr"
+                                                  "part": "o1.259.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.262.nbr.card.row.arrow"
+                                                  "part": "o1.258.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.3-to-260",
+                                                "key": "o1-B15.3-to-256",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.264.nbr.card.row.to"
+                                                  "part": "o1.260.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -9794,7 +9734,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.265.nbr.card.area_label"
+                                                  "part": "o1.261.nbr.card.area_label"
                                                 }
                                               ]
                                             },
@@ -9806,7 +9746,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.266.nbr.card.area"
+                                                  "part": "o1.262.nbr.card.area"
                                                 }
                                               ]
                                             }
@@ -9830,7 +9770,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.267.nbr.card.address"
+                                              "part": "o1.263.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -9849,7 +9789,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.268.nbr.card.decision"
+                                                  "part": "o1.264.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -9861,7 +9801,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.269.nbr.card.date"
+                                                  "part": "o1.265.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -9876,65 +9816,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o1.270.nbr.card.desc"
+                                              "part": "o1.266.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o1-B15.4-line-271",
+                                            "key": "o1-B15.4-line-267",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-label-271",
+                                                "key": "o1-B15.4-label-267",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.271.nbr.card.row.label"
+                                                  "part": "o1.267.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-from-271",
+                                                "key": "o1-B15.4-from-267",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.272.nbr.card.row.from"
+                                                  "part": "o1.268.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-arrow-271",
+                                                "key": "o1-B15.4-arrow-267",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o1.274.nbr.card.row.arrow_sr"
+                                                  "part": "o1.270.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.273.nbr.card.row.arrow"
+                                                  "part": "o1.269.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o1-B15.4-to-271",
+                                                "key": "o1-B15.4-to-267",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o1.275.nbr.card.row.to"
+                                                  "part": "o1.271.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -10624,24 +10564,12 @@
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-cost-badge",
-                                "className": "absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.49.cost.badge"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
                                 "key": "o2-cost-label",
                                 "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                               },
                               "children": [
                                 {
-                                  "part": "o2.50.cost.label"
+                                  "part": "o2.49.cost.label"
                                 }
                               ]
                             },
@@ -10653,7 +10581,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.51.cost.sub"
+                                  "part": "o2.50.cost.sub"
                                 }
                               ]
                             },
@@ -10672,21 +10600,9 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.52.cost.value"
+                                      "part": "o2.51.cost.value"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o2-cost-rate",
-                                "className": "text-[12px] leading-[16px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.53.cost.rate"
                                 }
                               ]
                             },
@@ -10715,7 +10631,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.54.cost.button"
+                                      "part": "o2.52.cost.button"
                                     }
                                   ]
                                 }
@@ -10740,7 +10656,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.218.var_label"
+                              "part": "o2.214.var_label"
                             }
                           ]
                         },
@@ -10761,7 +10677,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.219.bigger.q"
+                                  "part": "o2.215.bigger.q"
                                 }
                               ]
                             },
@@ -10780,7 +10696,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.220.bigger.answer"
+                                      "part": "o2.216.bigger.answer"
                                     }
                                   ]
                                 },
@@ -10808,7 +10724,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.221.bigger.how"
+                                          "part": "o2.217.bigger.how"
                                         }
                                       ]
                                     }
@@ -10835,7 +10751,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.223.nbr.q"
+                                  "part": "o2.219.nbr.q"
                                 }
                               ]
                             },
@@ -10847,7 +10763,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.224.nbr.answer"
+                                  "part": "o2.220.nbr.answer"
                                 }
                               ]
                             },
@@ -10866,7 +10782,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.225.nbr.recent"
+                                      "part": "o2.221.nbr.recent"
                                     }
                                   ]
                                 },
@@ -10887,7 +10803,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.226.nbr.swipe"
+                                          "part": "o2.222.nbr.swipe"
                                         }
                                       ]
                                     },
@@ -10940,7 +10856,7 @@
                                 "horizontal": true,
                                 "showsHorizontalScrollIndicator": false,
                                 "accessibilityLabel": {
-                                  "part": "o2.228.nbr.region"
+                                  "part": "o2.224.nbr.region"
                                 },
                                 "className": "mx-[-2px]"
                               },
@@ -10968,7 +10884,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.229.nbr.card.address"
+                                              "part": "o2.225.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -10987,7 +10903,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.230.nbr.card.decision"
+                                                  "part": "o2.226.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -10999,7 +10915,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.231.nbr.card.date"
+                                                  "part": "o2.227.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -11014,65 +10930,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.232.nbr.card.desc"
+                                              "part": "o2.228.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.1-line-233",
+                                            "key": "o2-B15.1-line-229",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-label-233",
+                                                "key": "o2-B15.1-label-229",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.233.nbr.card.row.label"
+                                                  "part": "o2.229.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-from-233",
+                                                "key": "o2-B15.1-from-229",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.234.nbr.card.row.from"
+                                                  "part": "o2.230.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-arrow-233",
+                                                "key": "o2-B15.1-arrow-229",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.236.nbr.card.row.arrow_sr"
+                                                  "part": "o2.232.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.235.nbr.card.row.arrow"
+                                                  "part": "o2.231.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.1-to-233",
+                                                "key": "o2-B15.1-to-229",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.237.nbr.card.row.to"
+                                                  "part": "o2.233.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -11096,7 +11012,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.238.nbr.card.address"
+                                              "part": "o2.234.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -11115,7 +11031,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.239.nbr.card.decision"
+                                                  "part": "o2.235.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -11127,7 +11043,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.240.nbr.card.date"
+                                                  "part": "o2.236.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -11142,65 +11058,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.241.nbr.card.desc"
+                                              "part": "o2.237.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.2-line-242",
+                                            "key": "o2-B15.2-line-238",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-label-242",
+                                                "key": "o2-B15.2-label-238",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.242.nbr.card.row.label"
+                                                  "part": "o2.238.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-from-242",
+                                                "key": "o2-B15.2-from-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.243.nbr.card.row.from"
+                                                  "part": "o2.239.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-arrow-242",
+                                                "key": "o2-B15.2-arrow-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.245.nbr.card.row.arrow_sr"
+                                                  "part": "o2.241.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.244.nbr.card.row.arrow"
+                                                  "part": "o2.240.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.2-to-242",
+                                                "key": "o2-B15.2-to-238",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.246.nbr.card.row.to"
+                                                  "part": "o2.242.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -11224,7 +11140,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.247.nbr.card.address"
+                                              "part": "o2.243.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -11243,7 +11159,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.248.nbr.card.decision"
+                                                  "part": "o2.244.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -11255,7 +11171,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.249.nbr.card.date"
+                                                  "part": "o2.245.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -11270,65 +11186,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.250.nbr.card.desc"
+                                              "part": "o2.246.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.3-line-251",
+                                            "key": "o2-B15.3-line-247",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-label-251",
+                                                "key": "o2-B15.3-label-247",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.251.nbr.card.row.label"
+                                                  "part": "o2.247.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-from-251",
+                                                "key": "o2-B15.3-from-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.252.nbr.card.row.from"
+                                                  "part": "o2.248.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-arrow-251",
+                                                "key": "o2-B15.3-arrow-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.254.nbr.card.row.arrow_sr"
+                                                  "part": "o2.250.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.253.nbr.card.row.arrow"
+                                                  "part": "o2.249.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.3-to-251",
+                                                "key": "o2-B15.3-to-247",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.255.nbr.card.row.to"
+                                                  "part": "o2.251.nbr.card.row.to"
                                                 }
                                               ]
                                             }
@@ -11349,7 +11265,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.256.nbr.card.area_label"
+                                                  "part": "o2.252.nbr.card.area_label"
                                                 }
                                               ]
                                             },
@@ -11361,7 +11277,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.257.nbr.card.area"
+                                                  "part": "o2.253.nbr.card.area"
                                                 }
                                               ]
                                             }
@@ -11385,7 +11301,7 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.258.nbr.card.address"
+                                              "part": "o2.254.nbr.card.address"
                                             }
                                           ]
                                         },
@@ -11404,7 +11320,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.259.nbr.card.decision"
+                                                  "part": "o2.255.nbr.card.decision"
                                                 }
                                               ]
                                             },
@@ -11416,7 +11332,7 @@
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.260.nbr.card.date"
+                                                  "part": "o2.256.nbr.card.date"
                                                 }
                                               ]
                                             }
@@ -11431,65 +11347,65 @@
                                           },
                                           "children": [
                                             {
-                                              "part": "o2.261.nbr.card.desc"
+                                              "part": "o2.257.nbr.card.desc"
                                             }
                                           ]
                                         },
                                         {
                                           "component": "View",
                                           "props": {
-                                            "key": "o2-B15.4-line-262",
+                                            "key": "o2-B15.4-line-258",
                                             "className": "flex-row flex-wrap gap-x-[4px]"
                                           },
                                           "children": [
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-label-262",
+                                                "key": "o2-B15.4-label-258",
                                                 "className": "text-[13px] leading-[18px] font-semibold text-report-ink"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.262.nbr.card.row.label"
+                                                  "part": "o2.258.nbr.card.row.label"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-from-262",
+                                                "key": "o2-B15.4-from-258",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.263.nbr.card.row.from"
+                                                  "part": "o2.259.nbr.card.row.from"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-arrow-262",
+                                                "key": "o2-B15.4-arrow-258",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-muted",
                                                 "accessibilityLabel": {
-                                                  "part": "o2.265.nbr.card.row.arrow_sr"
+                                                  "part": "o2.261.nbr.card.row.arrow_sr"
                                                 }
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.264.nbr.card.row.arrow"
+                                                  "part": "o2.260.nbr.card.row.arrow"
                                                 }
                                               ]
                                             },
                                             {
                                               "component": "Text",
                                               "props": {
-                                                "key": "o2-B15.4-to-262",
+                                                "key": "o2-B15.4-to-258",
                                                 "className": "text-[13px] leading-[18px] font-normal text-report-ink tabular-nums"
                                               },
                                               "children": [
                                                 {
-                                                  "part": "o2.266.nbr.card.row.to"
+                                                  "part": "o2.262.nbr.card.row.to"
                                                 }
                                               ]
                                             }

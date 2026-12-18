@@ -122,7 +122,27 @@
       "reason_o2": false,
       "exception_o1": true,
       "exception_o2": true,
-      "width_o2": true
+      "width_o2": true,
+      "roof_flat_o3": false,
+      "roof_none_o3": false,
+      "title_flat_o3": false,
+      "title_plain_o3": false,
+      "roof_pitched_o3": true,
+      "title_pitched_o3": true,
+      "roof_flat_o4": false,
+      "roof_none_o4": false,
+      "title_flat_o4": false,
+      "title_plain_o4": false,
+      "roof_pitched_o4": true,
+      "title_pitched_o4": true,
+      "yard_o3": false,
+      "yard_o4": false,
+      "sheet_o3": false,
+      "sheet_o4": false,
+      "reason_o3": false,
+      "reason_o4": false,
+      "exception_o3": false,
+      "exception_o4": false
     }
   },
   "view": {
@@ -836,13 +856,6 @@
             "text": "21"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -862,13 +875,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -1289,20 +1295,6 @@
           },
           {
             "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
             "brief": "B10.6",
             "kind": "content",
             "content": "row.cost_excl",
@@ -1681,13 +1673,6 @@
             "text": "22"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -1707,13 +1692,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -2135,20 +2113,6 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
@@ -5167,24 +5131,12 @@
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o1-cost-badge",
-                                "className": "absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.33.cost.badge"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
                                 "key": "o1-cost-label",
                                 "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                               },
                               "children": [
                                 {
-                                  "part": "o1.34.cost.label"
+                                  "part": "o1.33.cost.label"
                                 }
                               ]
                             },
@@ -5196,7 +5148,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.35.cost.sub"
+                                  "part": "o1.34.cost.sub"
                                 }
                               ]
                             },
@@ -5215,21 +5167,9 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.36.cost.value"
+                                      "part": "o1.35.cost.value"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o1-cost-rate",
-                                "className": "text-[12px] leading-[16px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o1.37.cost.rate"
                                 }
                               ]
                             },
@@ -5258,7 +5198,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.38.cost.button"
+                                      "part": "o1.36.cost.button"
                                     }
                                   ]
                                 }
@@ -5283,7 +5223,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.100.var_label"
+                              "part": "o1.96.var_label"
                             }
                           ]
                         },
@@ -5304,7 +5244,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.101.bigger.q"
+                                  "part": "o1.97.bigger.q"
                                 }
                               ]
                             },
@@ -5323,7 +5263,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.102.bigger.answer"
+                                      "part": "o1.98.bigger.answer"
                                     }
                                   ]
                                 },
@@ -5351,7 +5291,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.103.bigger.how"
+                                          "part": "o1.99.bigger.how"
                                         }
                                       ]
                                     }
@@ -5378,7 +5318,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.105.nbr.q"
+                                  "part": "o1.101.nbr.q"
                                 }
                               ]
                             },
@@ -5390,7 +5330,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.106.nbr.answer"
+                                  "part": "o1.102.nbr.answer"
                                 }
                               ]
                             }
@@ -6072,24 +6012,12 @@
                             {
                               "component": "Text",
                               "props": {
-                                "key": "o2-cost-badge",
-                                "className": "absolute -top-[12px] left-[12px] overflow-hidden rounded-full border border-report-button-border bg-report-card px-[10px] py-[2px] text-[13px] leading-[18px] font-semibold text-report-muted text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.33.cost.badge"
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
                                 "key": "o2-cost-label",
                                 "className": "text-[14px] leading-[20px] font-semibold text-report-ink"
                               },
                               "children": [
                                 {
-                                  "part": "o2.34.cost.label"
+                                  "part": "o2.33.cost.label"
                                 }
                               ]
                             },
@@ -6101,7 +6029,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.35.cost.sub"
+                                  "part": "o2.34.cost.sub"
                                 }
                               ]
                             },
@@ -6120,21 +6048,9 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.36.cost.value"
+                                      "part": "o2.35.cost.value"
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "component": "Text",
-                              "props": {
-                                "key": "o2-cost-rate",
-                                "className": "text-[12px] leading-[16px] font-normal text-report-quiet text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
-                              },
-                              "children": [
-                                {
-                                  "part": "o2.37.cost.rate"
                                 }
                               ]
                             },
@@ -6163,7 +6079,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.38.cost.button"
+                                      "part": "o2.36.cost.button"
                                     }
                                   ]
                                 }
@@ -6188,7 +6104,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.101.var_label"
+                              "part": "o2.97.var_label"
                             }
                           ]
                         },
@@ -6209,7 +6125,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.102.bigger.q"
+                                  "part": "o2.98.bigger.q"
                                 }
                               ]
                             },
@@ -6228,7 +6144,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.103.bigger.answer"
+                                      "part": "o2.99.bigger.answer"
                                     }
                                   ]
                                 },
@@ -6256,7 +6172,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.104.bigger.how"
+                                          "part": "o2.100.bigger.how"
                                         }
                                       ]
                                     }
@@ -6283,7 +6199,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.106.nbr.q"
+                                  "part": "o2.102.nbr.q"
                                 }
                               ]
                             },
@@ -6295,7 +6211,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.107.nbr.answer"
+                                  "part": "o2.103.nbr.answer"
                                 }
                               ]
                             }

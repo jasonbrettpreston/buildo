@@ -116,7 +116,27 @@
       "reason_o2": false,
       "exception_o1": false,
       "exception_o2": false,
-      "width_o2": true
+      "width_o2": true,
+      "roof_flat_o3": false,
+      "roof_none_o3": false,
+      "title_flat_o3": false,
+      "title_plain_o3": false,
+      "roof_pitched_o3": true,
+      "title_pitched_o3": true,
+      "roof_flat_o4": false,
+      "roof_none_o4": false,
+      "title_flat_o4": false,
+      "title_plain_o4": false,
+      "roof_pitched_o4": true,
+      "title_pitched_o4": true,
+      "yard_o3": false,
+      "yard_o4": false,
+      "sheet_o3": false,
+      "sheet_o4": false,
+      "reason_o3": false,
+      "reason_o4": false,
+      "exception_o3": false,
+      "exception_o4": false
     },
     "bylaws": {
       "o1": [
@@ -1177,13 +1197,6 @@
             "text": "20"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -1203,13 +1216,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -2417,20 +2423,6 @@
           },
           {
             "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
             "brief": "B10.6",
             "kind": "content",
             "content": "row.cost_excl",
@@ -2780,13 +2772,6 @@
             "text": "21"
           },
           {
-            "role": "cost.badge",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
@@ -2806,13 +2791,6 @@
             "kind": "pending",
             "pending": "available",
             "text": "Not yet available"
-          },
-          {
-            "role": "cost.rate",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
           },
           {
             "role": "cost.button",
@@ -4021,20 +3999,6 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "cost.row.label",
-            "brief": "B10.5",
-            "kind": "content",
-            "content": "row.cost_conf",
-            "text": "Confidence"
-          },
-          {
-            "role": "cost.row.value",
-            "brief": "B10.5",
             "kind": "pending",
             "pending": "estimated",
             "text": "not yet estimated"
@@ -5515,14 +5479,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "8d6242de31f36032",
+    "response_fixture": "93a14c8ffba2a3bf",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
       "scripts/surfaces/_schema/report-presentation.json": "1b1a798d15661799",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
       "scripts/surfaces/_schema/report-v2.decl.json": "ed26ad92f523d0be",
-      "scripts/surfaces/_schema/report-page.json": "f7ea07b70959777f",
+      "scripts/surfaces/_schema/report-page.json": "483c631cdf8c99f1",
       "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
     }
   }

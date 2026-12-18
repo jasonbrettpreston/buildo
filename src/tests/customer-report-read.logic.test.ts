@@ -166,6 +166,9 @@ const use = (lot: Lot): void => { poolQuery.mockImplementation(script(lot)); };
 // task-519 (MF-122 C1; dated 2026-12-08): + the four strip flags nbr_cards_o1 to nbr_cards_o4, false when no answer is written (no strip); prior pin: the
 // twelve read/unread flags only, Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[nbr_read_o, false], [nbr_unread_o, true]])).
 const NBR_UNREAD: Record<string, boolean> = { ...Object.fromEntries(['o1', 'o2', 'o3', 'o4', 'o5', 'o7'].flatMap((o) => [[`nbr_read_${o}`, false], [`nbr_unread_${o}`, true]])), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false };
+// task-132 (MF-119 C1a, dated 2026-12-18): the twelve roof and title flags of Options 3 and 4 (both not evaluated in these rows, so no word: roof_none and
+// title_plain) and the eight size-sheet flags of Options 3 and 4 (neither shown; no Front yard value). Prior pins without them.
+const ROOF_PLAIN = { roof_flat_o3: false, roof_pitched_o3: false, roof_none_o3: true, title_flat_o3: false, title_pitched_o3: false, title_plain_o3: true, roof_flat_o4: false, roof_pitched_o4: false, roof_none_o4: true, title_flat_o4: false, title_pitched_o4: false, title_plain_o4: true };
 const EXPECTED_CURRENT = {
   page: 'v21',
   values: {
@@ -208,7 +211,7 @@ const EXPECTED_CURRENT = {
   },
   hidden: [],
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
-  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -224,7 +227,7 @@ const EXPECTED_GATED = {
   },
   hidden: [],
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
-  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: false, exception_o3: false, exception_o4: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */

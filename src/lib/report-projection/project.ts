@@ -33,6 +33,10 @@ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 // task-491 (MF-108; RR-0705, RR-0706): feet per metre for the length rule len_ft_m_paren, the pinned parcels_m_to_ft read once in geometry.ts (one reader, fe.44).
 import { M_TO_FT } from '@/lib/parcels/geometry';
 import seed from '../../../scripts/seeds/logic_variables.json';
+// task-132 (MF-119; RR-0746, RR-0799 ladder step 3, RR-0804): the roof pairing of Options 3 and 4 is by-law catalogue data (fitted_family.headline_pairing),
+// read here as seed-shas.ts reads the catalogue; the building types give the types the houseplex unit floor applies to.
+import catalogue from '../../../scripts/seeds/bylaw/layer3-catalogue.json';
+import buildingTypes from '../../../scripts/seeds/bylaw/building-types.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
 import { canonicalSha } from './settings-sha';
@@ -153,6 +157,55 @@ export const YARD_OPTIONS: readonly string[] = flagOptions('yard_');
  *  closed flag list, in its order; WIDTH_OPTIONS the options with the narrowest note (width_<o>: Option 2 only, draft v3 B-current.html:1845). */
 export const SHEET_OPTIONS: readonly string[] = flagOptions('sheet_');
 export const WIDTH_OPTIONS: readonly string[] = flagOptions('width_');
+/** task-132 (MF-119; RR-0627, RR-0746, RR-0799, RR-0804): the options whose roof the stored gfa_max_m2 headline word names: the flags roof_flat_<o> of the
+ *  page table's closed flag list, in its order (Options 3 and 4). */
+export const ROOF_OPTIONS: readonly string[] = flagOptions('roof_flat_');
+/** task-132: the catalogue pairing key (scripts/seeds/bylaw/layer3-catalogue.json fitted_family.headline_pairing): per bare best_of candidate id, the roof
+ *  form it names and the fitted set that goes with it (base = the flat set, pitched = the pitched set, null = none, with its refuse reason). */
+export interface HeadlinePairing { row: string; building_type: string[]; candidates: Record<string, { roof_form: string; fitted: 'base' | 'pitched' | null; reason?: string }> }
+const FAMILY = (catalogue as unknown as { fitted_family?: { base?: { design_option?: { roof_form?: string } }; pitched?: { design_option?: { roof_form?: string } }; headline_pairing?: HeadlinePairing } }).fitted_family;
+export const HEADLINE_PAIRING: HeadlinePairing | undefined = FAMILY?.headline_pairing;
+/** task-132: the roof forms of the two fitted sets, as the family declares them (the flat set and the pitched set); a title reads one of these or none. */
+const FLAT_ROOF_FORM: string | undefined = FAMILY?.base?.design_option?.roof_form;
+const PITCHED_ROOF_FORM: string | undefined = FAMILY?.pitched?.design_option?.roof_form;
+/** The prefix of the headline word the evaluator writes on the best_of row (scripts/analysis/bylaw/evaluate-l3.mjs: headline:<bare candidate id>). */
+const HEADLINE_PREFIX = 'headline:';
+export type RoofArm = { fit: 'flat' | 'pitched' | 'none'; title: 'flat' | 'pitched' | 'plain'; roof: string | null };
+const ROOF_NONE: RoofArm = Object.freeze({ fit: 'none', title: 'plain', roof: null }) as RoofArm;
+/**
+ * task-132 (pure, total): the roof arms of one building type from its stored rows: the one headline word on the pairing row (gfa_max_m2) of a computed row,
+ * looked up in the pairing key. fit is the fitted set the figures read (flat, pitched, or none: pitched B, RR-0741 (a)); title is the roof word of the title
+ * and roof the roof form (the picture choice and the by-law list read it). No key, a type the key does not name, no row, a row not computed, null flags, no
+ * word, two words or an unknown word gives none and plain (fail closed, never a guess).
+ */
+export function roofArmOf(rows: readonly StoredRow[], buildingType: string, pairing: unknown): RoofArm {
+  const p = pairing as Partial<HeadlinePairing> | null | undefined;
+  if (!p || typeof p !== 'object' || typeof p.row !== 'string' || !p.candidates || typeof p.candidates !== 'object' || !Array.isArray(p.building_type) || !p.building_type.includes(buildingType)) return ROOF_NONE;
+  const r = rows.find((x) => x.building_type === buildingType && x.field_id === p.row);
+  if (!r || r.status !== COMPUTED || !Array.isArray(r.flags)) return ROOF_NONE;
+  const words = r.flags.filter((w) => typeof w === 'string' && w.startsWith(HEADLINE_PREFIX));
+  if (words.length !== 1) return ROOF_NONE;
+  const c = (p.candidates as HeadlinePairing['candidates'])[(words[0] as string).slice(HEADLINE_PREFIX.length)];
+  if (!c || typeof c.roof_form !== 'string') return ROOF_NONE;
+  const title = c.roof_form === FLAT_ROOF_FORM ? 'flat' : c.roof_form === PITCHED_ROOF_FORM ? 'pitched' : null;
+  if (title === null) return ROOF_NONE;
+  const fit = c.fitted === 'base' ? 'flat' : c.fitted === 'pitched' ? 'pitched' : 'none';
+  return { fit, title, roof: c.roof_form };
+}
+/**
+ * task-132 (pure, total): the twelve roof and title flags of the roof options, set at read time and never stored: roof_flat / roof_pitched / roof_none and
+ * title_flat / title_pitched / title_plain per option, exactly one true per arm. An option not in shown reads none and plain.
+ */
+export function roofFlags(rows: readonly StoredRow[], pairing: unknown, shown: ReadonlySet<string>): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const o of ROOF_OPTIONS) {
+    const bt = OPTIONS.find((x) => x.id === o)?.building_type;
+    const a = bt !== undefined && shown.has(o) ? roofArmOf(rows, bt, pairing) : ROOF_NONE;
+    for (const fit of ['flat', 'pitched', 'none'] as const) out[`roof_${fit}_${o}`] = a.fit === fit;
+    for (const title of ['flat', 'pitched', 'plain'] as const) out[`title_${title}_${o}`] = a.title === title;
+  }
+  return out;
+}
 
 const declFields = (): Json[] => {
   const out: Json[] = [];
@@ -255,6 +308,10 @@ export function pageOptionIds(): string[] {
 /** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
 const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
 const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
+/** task-132 (MF-119; RR-0758, task-508): the types the houseplex unit floor applies to (more units than the pinned houseplex_min_units, the bt_units test of
+ *  the gfa_max_m2 floor): a hidden state on their stored headline row hides the option whole (Option 3), as a hidden permitted row does. */
+const HOUSEPLEX_MIN_UNITS: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'houseplex_min_units');
+const FLOOR_TYPES: ReadonlySet<string> = new Set(((buildingTypes as unknown as { rows: Array<{ id: string; units: number }> }).rows).filter((r) => r.units > HOUSEPLEX_MIN_UNITS).map((r) => r.id));
 const PERMITTED = 'permitted';
 const COMPUTED = 'computed';
 const PERMITTED_FIELD = 'permitted';
@@ -545,6 +602,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     let shownAs: 'shown' | 'hidden' | 'not_evaluated' = 'not_evaluated';
     if (!gated && status !== null && HIDDEN_STATES.includes(status)) shownAs = 'hidden';
     else if (!gated && status === PERMITTED) shownAs = 'shown';
+    // task-132 (MF-119): a below-floor houseplex stores its headline row in a hidden state (no word); the option is hidden whole by the same path.
+    const headlineStatus = HEADLINE_PAIRING && FLOOR_TYPES.has(o.building_type) ? rowOf(o.building_type, HEADLINE_PAIRING.row)?.status ?? null : null;
+    if (shownAs === 'shown' && headlineStatus !== null && HIDDEN_STATES.includes(headlineStatus)) shownAs = 'hidden';
     if (implausible && shownAs === 'shown') shownAs = 'not_evaluated'; // task-74: gated, then hidden (stays hidden, default i), then the lot-size rule
     if (shownAs === 'hidden') hidden.push(o.id);
     if (shownAs === 'not_evaluated') notEvaluated.push(o.id);
@@ -553,6 +613,13 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason };
   }
 
+  // task-132 (MF-119): the roof arm of each roof option, read once from the stored headline word (none and plain when the option is not shown).
+  const roofArms: Record<string, RoofArm> = Object.fromEntries(ROOF_OPTIONS.map((id) => {
+    const bt = OPTIONS.find((x) => x.id === id)?.building_type;
+    return [id, bt !== undefined && shownPermitted.has(id) ? roofArmOf(stored, bt, HEADLINE_PAIRING) : ROOF_NONE];
+  }));
+  /** The roof form a binding reads: the title arm's roof for a roof option (null when plain), else the binding's own scenario roof. */
+  const roofFor = (section: string, own: string | null): string | null => (ROOF_OPTIONS.includes(section) ? roofArms[section]?.roof ?? null : own);
   const values: Record<string, string> = {};
   const answers = neighbourAnswers(input.neighbours);
   for (const b of BINDINGS) {
@@ -571,7 +638,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       // option-view target, its roof form): an applies row with a number, formatted by the part's length rule. No row, a gated lot, a row that does not
       // apply or carries no number, or an option not shown sends no value: the page shows the dash, as Rear and Front show it.
       if (b.building_type === null || !shownPermitted.has(b.section)) continue;
-      const r = bylawRowOf(input.bylaws, b.building_type, b.source.member, b.roof ?? null);
+      const r = bylawRowOf(input.bylaws, b.building_type, b.source.member, roofFor(b.section, b.roof ?? null));
       if (!r || r.lot_gate || r.status !== 'applies' || r.value_kind !== 'number') continue;
       const n = num(r.value);
       const f = n === null ? null : formatPageRule(b.rule, n, SQFT_PER_M2, M_TO_FT);
@@ -669,6 +736,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     flags[`exception_${o}`] = flags[`sheet_${o}`] === true && sent(o, EXCEPTION_NOTE_RULE);
   }
   for (const o of WIDTH_OPTIONS) flags[`width_${o}`] = typeof values[`${o}.row.buildable_width`] === 'string' && values[`${o}.row.buildable_width`] !== '';
+  // task-132 (MF-119; RR-0627, RR-0741 (a), RR-1170 (1a)): the roof and title flags of Options 3 and 4, read at response time from the stored headline word.
+  Object.assign(flags, roofFlags(stored, HEADLINE_PAIRING, shownPermitted));
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -709,7 +778,13 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
   // task-520 (MF-125, FE-68; fe.41): the By-laws that apply rows of each list option, sent only when 1 or more valid rows are built; never stored.
   const lists: Record<string, BylawRow[]> = {};
-  for (const o of BYLAW_OPTIONS) { const rs = bylawRowsOf(input.bylaws, o.cls, o.roof, lot); if (rs.length) lists[o.id] = rs; }
+  // task-132 (MF-119): a roof option's list reads the title arm's roof form; a plain title sends no list (fe.41).
+  for (const o of BYLAW_OPTIONS) {
+    const roof = roofFor(o.id, o.roof);
+    if (ROOF_OPTIONS.includes(o.id) && roof === null) continue;
+    const rs = bylawRowsOf(input.bylaws, o.cls, roof, lot);
+    if (rs.length) lists[o.id] = rs;
+  }
   if (Object.keys(lists).length) response.bylaws = lists;
   // task-485 (MF-130; RR-1044, RR-1045, RR-1049, RR-0632): the facts each option's main picture is chosen by. The storeys are the raw stored value of the
   // field the option's own <option>.side.storeys part binds, through the page's own gates (the option shown, the row computed), so the picture and the
@@ -720,5 +795,13 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const r = rowOf(b.building_type, b.source.field_id);
     return r && r.status === COMPUTED ? r.value : null;
   };
-  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOf, ALL_OPTION_IDS) };
+  // task-132 (MF-119): a roof option's storeys are those of the shown arm (<o>.side.storeys on the flat arm, <o>.side.storeys_pitched on the pitched arm,
+  // null on roof_none) and its roof form the title arm's; every other option keeps its own storeys part and a null roof.
+  const storeysOfArm = (key: string): unknown => {
+    const o = key.split('.')[0] as string;
+    if (!ROOF_OPTIONS.includes(o)) return storeysOf(key);
+    const fit = roofArms[o]?.fit ?? 'none';
+    return fit === 'flat' ? storeysOf(key) : fit === 'pitched' ? storeysOf(`${key}_pitched`) : null;
+  };
+  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null)) };
 }

@@ -246,19 +246,19 @@ const PINNED_NO_TASK_GAPS = [
   'footer G2 owed',
   'lot F8 row.value',
 ].sort();
+// task-132 (MF-119 C1a, dated 2026-12-18; RR-0997, RR-1016): the o1 and o2 cost badge, cost rate and B10.5 cost row value are removed, so 12 -> 6;
+// prior pin: + 'o1 B7 cost.badge', 'o1 B7 cost.rate', 'o1 B10.5 cost.row.value', 'o2 B7 cost.badge', 'o2 B7 cost.rate', 'o2 B10.5 cost.row.value'.
 const PINNED_RETIRE = [
-  'o1 B7 cost.badge', 'o1 B7 cost.rate', 'o1 B10.5 cost.row.value',
-  'o2 B7 cost.badge', 'o2 B7 cost.rate', 'o2 B10.5 cost.row.value',
   'o3 B7 cost.badge', 'o3 B7 cost.rate', 'o3 B10.5 cost.row.value',
   'o3 B9.6 size.row.value', 'o3 B9.8 size.row.value', 'o3 B9.10 size.row.value',
 ].sort();
 const noTaskGaps = (t: Json): string[] => tagRows(t).filter((r) => r.task.startsWith('NO TASK') && !r.task.startsWith('NO TASK (not a gap:') && !r.task.includes('(retire:')).map((r) => r.where).sort();
 const retireRows = (t: Json): string[] => tagRows(t).filter((r) => r.task.includes('(retire:')).map((r) => r.where).sort();
 
-describe('TG3b task-535: the 19 NO TASK gap rows and the 12 retire rows', () => {
-  it('the NO TASK gaps are exactly the pinned 19 and the retire rows exactly the pinned 12', () => {
+describe('TG3b task-535: the 19 NO TASK gap rows and the 6 retire rows', () => {
+  it('the NO TASK gaps are exactly the pinned 19 and the retire rows exactly the pinned 6', () => {
     expect(PINNED_NO_TASK_GAPS).toHaveLength(19); // task-525 C2: prior pin 24
-    expect(PINNED_RETIRE).toHaveLength(12);
+    expect(PINNED_RETIRE).toHaveLength(6); // task-132 C1a: prior pin 12
     expect(noTaskGaps(table())).toEqual(PINNED_NO_TASK_GAPS);
     expect(retireRows(table())).toEqual(PINNED_RETIRE);
   });

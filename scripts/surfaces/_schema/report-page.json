@@ -53,7 +53,27 @@
     "side_o2",
     "side_o3",
     "side_o4",
-    "side_o5"
+    "side_o5",
+    "roof_flat_o3",
+    "roof_pitched_o3",
+    "roof_none_o3",
+    "title_flat_o3",
+    "title_pitched_o3",
+    "title_plain_o3",
+    "roof_flat_o4",
+    "roof_pitched_o4",
+    "roof_none_o4",
+    "title_flat_o4",
+    "title_pitched_o4",
+    "title_plain_o4",
+    "yard_o3",
+    "yard_o4",
+    "sheet_o3",
+    "sheet_o4",
+    "reason_o3",
+    "reason_o4",
+    "exception_o3",
+    "exception_o4"
   ],
   "drawing": {
     "frame": 1000,
@@ -1287,13 +1307,6 @@
           "fill": "details"
         },
         {
-          "role": "cost.badge",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
-          "why": "MB-86 area_confidence not on origin"
-        },
-        {
           "role": "cost.label",
           "brief": "B7",
           "content": "tile.cost.label"
@@ -1309,13 +1322,6 @@
           "pending": "available",
           "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
-        },
-        {
-          "role": "cost.rate",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
-          "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
           "role": "cost.button",
@@ -1658,18 +1664,6 @@
           "brief": "B10.4",
           "pending": "estimated",
           "task": "task-277",
-          "why": "MB-86 scenario cost line not on origin"
-        },
-        {
-          "role": "cost.row.label",
-          "brief": "B10.5",
-          "content": "row.cost_conf"
-        },
-        {
-          "role": "cost.row.value",
-          "brief": "B10.5",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 scenario cost line not on origin"
         },
         {
@@ -2208,13 +2202,6 @@
           "fill": "details"
         },
         {
-          "role": "cost.badge",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
-          "why": "MB-86 area_confidence not on origin"
-        },
-        {
           "role": "cost.label",
           "brief": "B7",
           "content": "tile.cost.label"
@@ -2230,13 +2217,6 @@
           "pending": "available",
           "task": "task-277",
           "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
-        },
-        {
-          "role": "cost.rate",
-          "brief": "B7",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
-          "why": "MB-86 per_sqm; rate_sqft_unit FE-05 FLAG"
         },
         {
           "role": "cost.button",
@@ -2585,18 +2565,6 @@
           "brief": "B10.4",
           "pending": "estimated",
           "task": "task-277",
-          "why": "MB-86 scenario cost line not on origin"
-        },
-        {
-          "role": "cost.row.label",
-          "brief": "B10.5",
-          "content": "row.cost_conf"
-        },
-        {
-          "role": "cost.row.value",
-          "brief": "B10.5",
-          "pending": "estimated",
-          "task": "NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands)",
           "why": "MB-86 scenario cost line not on origin"
         },
         {

@@ -42,13 +42,11 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.
+96 gaps, 77 with a task, 19 NO TASK, 6 task-132 retirements and 16 not a gap, over 118 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
-| o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
-| o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
@@ -56,7 +54,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Area priced | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Area based on | MB-86 scenario cost line not on origin | task-277 |
-| o1 | Confidence | MB-86 scenario cost line not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
 | o1 | Cost to build details | open item 24 | task-277 |
 | o1 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
@@ -66,9 +63,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
 | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
-| o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
-| o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
@@ -76,7 +71,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Area priced | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Area based on | MB-86 scenario cost line not on origin | task-277 |
-| o2 | Confidence | MB-86 scenario cost line not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
 | o2 | Cost to build details | open item 24 | task-277 |
 | o2 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
