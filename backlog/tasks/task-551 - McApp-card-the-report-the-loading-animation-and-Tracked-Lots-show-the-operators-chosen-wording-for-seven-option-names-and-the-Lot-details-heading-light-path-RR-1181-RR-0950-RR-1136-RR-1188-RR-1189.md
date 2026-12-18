@@ -4,11 +4,11 @@ title: >-
   McApp card: the report, the loading animation and Tracked Lots show the
   operator's chosen wording for seven option names and the Lot details heading
   (light path, RR-1181, RR-0950, RR-1136, RR-1188, RR-1189)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcphone551'
 created_date: '2026-12-18T15:47:00Z'
-updated_date: '2026-12-18T16:32:00Z'
+updated_date: '2026-12-18T16:42:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-18/mcphone551/REPORT.md
+  - docs/reports/lanes/2026-12-18/mcphone551/GROUNDER.md
+  - docs/reports/lanes/2026-12-18/mcphone551/TRIAGE.md
 priority: high
 type: build
 ordinal: 222210
@@ -99,30 +102,30 @@ Files: backlog/tasks/task-551 - McApp-card-the-report-the-loading-animation-and-
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A key-to-text table added to src/tests/surfaces/report-page.logic.test.ts pins the eight page keys of items 1-8 (the seven option titles and lot.h) to their new texts, read from report-presentation.json `page`. It is red on the old texts first; the output is saved under docs/reports/red-evidence/MF-138/. Then it is green.
-- [ ] #2 BC5 (src/tests/surfaces/build-animation-content.logic.test.ts:64-68) passes unchanged. Each build.option title equals its page title, including renovation equal to o7 and houseplex_4 still equal to o3 "Houseplex".
-- [ ] #3 These pins move to the new texts and are green: mobile/__tests__/trackedScreens.golden.test.ts :118, :128, :194, :196, :197, :213, :253 (o3 stays "Houseplex ({n} Units)"); trackedPage.behaviour.test.tsx :64, :68, :71; trackedScreen.mount.behaviour.test.tsx :39; trackedLotRowLegacyHide.behaviour.test.tsx :46; reportPage.behaviour.test.tsx :769 (the o1 title only); report-page.logic.test.ts :1387 (the N1/N4 names), keeping a planted old name refused at :1397; report-shell-fields.logic.test.ts :80-83 (o3 "Houseplex", o8 "Houseplex · 6 Units")
-- [ ] #4 The digit audit (admin-report-preview-live.logic.test.ts B2) passes with that file unchanged.
-- [ ] #5 Every regeneration writer's --check passes: seed-report-v2, scripts/analysis/report-schema.mjs (with no --write), report-capture, report-page-capture, tracked-golden-capture and emit-mobile-surfaces. The props golden test passes without REPORT_PROPS_WRITE.
-- [ ] #6 web_landing.sample.json keeps every illustrative option title byte for byte. Only its lot heading and fingerprint change.
-- [ ] #7 rule-lists.mjs lightErrors with read (the commit and the close) returns no refusal for the range. No file off the Files line changes. In particular, report-v2.rulings.json, report-v2-seed/catalogue-fields.json, checked-text.json, docs/reference/**, the digit lock test, buildAnimation.behaviour.test.tsx, web-landing.logic.test.ts, web-landing.ui.test.tsx, report-pictures-render.logic.test.ts and every Spec are unchanged. No key is added or removed in page-text.json or either content file.
-- [ ] #8 Option 3, the tile labels, the pending and not_evaluated texts, and the View report button read as before.
-- [ ] #9 The station suite passes on the last work commit. The single-form GROUNDER.md and STATION.pass are committed. Every hook and the McFrontend gate run (queue row MF-138, prereg, panel record with Path: light). The elapsed and review times go to ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt.
+- [x] #1 A key-to-text table added to src/tests/surfaces/report-page.logic.test.ts pins the eight page keys of items 1-8 (the seven option titles and lot.h) to their new texts, read from report-presentation.json `page`. It is red on the old texts first; the output is saved under docs/reports/red-evidence/MF-138/. Then it is green.
+- [x] #2 BC5 (src/tests/surfaces/build-animation-content.logic.test.ts:64-68) passes unchanged. Each build.option title equals its page title, including renovation equal to o7 and houseplex_4 still equal to o3 "Houseplex".
+- [x] #3 These pins move to the new texts and are green: mobile/__tests__/trackedScreens.golden.test.ts :118, :128, :194, :196, :197, :213, :253 (o3 stays "Houseplex ({n} Units)"); trackedPage.behaviour.test.tsx :64, :68, :71; trackedScreen.mount.behaviour.test.tsx :39; trackedLotRowLegacyHide.behaviour.test.tsx :46; reportPage.behaviour.test.tsx :769 (the o1 title only); report-page.logic.test.ts :1387 (the N1/N4 names), keeping a planted old name refused at :1397; report-shell-fields.logic.test.ts :80-83 (o3 "Houseplex", o8 "Houseplex · 6 Units")
+- [x] #4 The digit audit (admin-report-preview-live.logic.test.ts B2) passes with that file unchanged.
+- [x] #5 Every regeneration writer's --check passes: seed-report-v2, scripts/analysis/report-schema.mjs (with no --write), report-capture, report-page-capture, tracked-golden-capture and emit-mobile-surfaces. The props golden test passes without REPORT_PROPS_WRITE.
+- [x] #6 web_landing.sample.json keeps every illustrative option title byte for byte. Only its lot heading and fingerprint change.
+- [x] #7 rule-lists.mjs lightErrors with read (the commit and the close) returns no refusal for the range. No file off the Files line changes. In particular, report-v2.rulings.json, report-v2-seed/catalogue-fields.json, checked-text.json, docs/reference/**, the digit lock test, buildAnimation.behaviour.test.tsx, web-landing.logic.test.ts, web-landing.ui.test.tsx, report-pictures-render.logic.test.ts and every Spec are unchanged. No key is added or removed in page-text.json or either content file.
+- [x] #8 Option 3, the tile labels, the pending and not_evaluated texts, and the View report button read as before.
+- [x] #9 The station suite passes on the last work commit. The single-form GROUNDER.md and STATION.pass are committed. Every hook and the McFrontend gate run (queue row MF-138, prereg, panel record with Path: light). The elapsed and review times go to ~/Buildo-scratch/lanes-20261211/lightpath/LIGHT-TIMES.txt.
 - [ ] #10 The operator looks at the phone report, the loader and Tracked Lots on his phone and confirms the wording, or names what differs. If not given by the close, this item stays open at BUILT, as task-550's item 6 did (commit 287860ee6). A defect he reports pauses the light path until he rules.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -138,3 +141,11 @@ Dated note 2026-12-18 session 1 (lane mcphone551): the texts and the regenerated
 
 Dated note 2026-12-18 session 1 (lane mcphone551): STATION PASS on 667c98479 (~/Buildo-scratch/push-station/pass/667c9847997a009be62a04ed1e85a45a35f12c07.pass; the first run on the same commit failed on two runner worker timeouts with 0 failed tests and was run again unchanged). Output review round 1 inputs: the single-form review diff (check-lane-close.mjs --review-diff task-551 at 667c98479, 65701 characters) saved once as docs/reports/lanes/2026-12-18/mcphone551/in-out-single.txt beside the TASK file; the orchestrator launches the one separate reviewer.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-551 (MF-138), lane mcphone551, light path. Records commit ff7e848da: prereg-MF-138-1.json (round 277) and the panel record MF-138.json (Path: light, no plan review). Work commit 667c98479: Options 1, 2, 4, 5, 6, 7 and 8 read "Detached House · Pitched Roof", "Detached House · Flat Roof", "House + Secondary Suite", "Garden Suite + House", "Laneway Suite + House", "Addition Back" and "Houseplex · 6 Units", and the lot heading "Lot details", on the report, in the loading animation and on Tracked Lots; every file regenerated in the Spec 137:211 order; every writer --check and report-schema --check (no --write) pass. Root tests red by a refused commit (3 failed), then green in the work commit's hooks (172 passed); phone pins red by a static read, green in the station. STATION PASS on 667c98479. Review inputs 6c0df7427; GROUNDER.md (Sonnet-Reviewer-551-Out): 2 confirmed (1 LOW, 1 NIT), both piled; no code or test change after the review. AC #10 (the operator's look on his phone) stays open.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-12-18/mcphone551/GROUNDER.md; triage docs/reports/lanes/2026-12-18/mcphone551/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
