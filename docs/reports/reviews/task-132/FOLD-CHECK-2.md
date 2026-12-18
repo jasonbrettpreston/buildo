@@ -1,0 +1,17 @@
+# Fold check: task-132 plan review, round 2
+Checked by: Quartz-Rule-G132R2
+Lane: mcreport132
+
+Re-checked on the card as it stands on disk (board HEAD 7bf3a139a, card and review folder uncommitted), after the planner's corrections C1 to C5. Each item was re-executed, not read from the planner's hand-back.
+
+1. Ordered folds. MASTER A, MASTER B and MASTER C, and every MED and cheap LOW fold listed in the ruling, are in the plan in substance. The three departures are ruled: the o1/o2 re-tag sentence naming the later card opened at O1 is accepted; the R5 line is accepted (904 sq ft and 84 m² for A0175, 1,910 sq ft and 177 m² for A0182, A0553 never the planted pitched lot); the "C3 in detail" line is now accepted. Its claims were verified again against the code: footerNode.ts:57 takes role legal and REPORT_FOOTER_LAYOUT has legal; the footer role sources is the G2 date part so sources.text is distinct; kinds.footer and kinds.title are the vocabularies extended; G1 and G2 are in BRIEF_IDS; page.title is read as a page-text key by BC5 (build-animation-content.logic.test.ts:68) and report-checked.logic.test.ts:374 and so stays; the phone titleAccent constant 'text-[28px] leading-[34px] font-bold text-report-amber-ink' carries the size, weight and colour that T4 (reportScreens.golden.test.ts:102-105) requires, on the size and leading of L.title and titleTm (reportPage.ts :124 and :134); mobile/src/constants/reportPage.ts is on the Files line (43 entries); the cover golden re-pin and the report-colours re-measure are named. C1 (the C2 bullet no longer re-tags G2), C3 (point A built, point B the default), C4 (TG4 re-pinned at C3, footer 1 to 0) and C5 (D2 and the grounder's four items recorded as ruled) are placed as worded.
+2. Hidden Option 3. The fold is complete with the optional clause taken ("a hidden o3 has no summary item and is not counted (core.ts :873); the landing response_fixture keeps o3 shown"). No further sentence is required.
+3. Triage. outcomeErrors in plan mode over GROUNDER-PLAN-2.md and TRIAGE-PLAN.md: 71 ids, 0 open errors (only the tool's expected empty-summary block message). 49 folded quotes are in the task text; the 22 piles are LOW or NIT and their reasons are true.
+4. Earlier round. All 42 folded quotes of TRIAGE-PLAN-r1.md are in the task text (0 missing).
+5. Plan-stage checks on the card as it stands: known traps null, failure paths null, marked quotes 0, database line 0, Ids MF-119 with no error, readers 0 unexplained with the current Files line (BuildAnimation.tsx and SearchBinding.tsx are named not changed).
+6. Size note, unchanged: about 202,000 for the two whole-card lens prompts matters only if a round is re-run, which 08_agents.md:365 (two plan rounds at most) does not allow; the bound is checked at review only (rule-lists.mjs:277), not by the gate. Not a block.
+
+RR-1195 (MORNING-DECISIONS.md, the last entry; the Options 3 and 4 Building bigger title and How? steps move to the same later card as Options 1 and 2) was read. The phrase "pending the operator's answer" in the plan's point B text is stale in words and right in behaviour: the built default is what he ruled, and no check reads the phrase. It does not block this PASS and stands as written; RR-1195 is recorded by the orchestrator on the later card when it is opened (before the C1b re-tags, as the plan's O1 step and RR-1195's own reading say) and in the launch record. Do not append a note to the task-132 card for it: that would move the plan hash again.
+
+Verdict: PASS
+Plan: task-132 sha256:0dd4d6fb0757

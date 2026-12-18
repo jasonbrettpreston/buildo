@@ -1,25 +1,29 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-04T23:23:30.737Z file_sha256=7dccd372ac09237cf5568eaa868ef1a4efa16b52ac652a34c68565e713c03669 prompt_sha256=5fb62ce16f445cd80022d1a94db87de34be924fc0927f2da00ac4c278d3b366e
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-18T19:25:14.806Z file_sha256=81562c3f7232fe042e0edb056570af4da937c367d9e74bb2b1123398f309eaf0 prompt_sha256=26a6b8ae98abde074b9396aef01ba1bb828452be3f474858a515c8e6f81901fa
 🔍 Lens review of docs/reports/reviews/task-132/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — RR-0802 "Let's do this  recommend "up to 4 Units". ..." and RR-0801 "The name for Houseplex (4 Units) should be Houseplex (up to 4 Units) or (2 to 4 Units) ..." — plan §2.5 "the landing keeps "Houseplex (4 Units)" (RR-0777 c)" — cannot see the scope limitation the plan asserts; the pasted RR-0801/0802 text carries no report-only wording while the plan keeps "(4 Units)" on a landing sample it edits and "Houseplex ({n} Units)" on Tracked Lots — cite RR-0777 c verbatim or add the rename to those surfaces (or a named line per RR-0694)
-DEFER severity=LOW — RR-0730 "… yes to all …" (Q3: figures not yet stored show the dash) — plan §3 "The dash on unstored o3 and o4 fitted rows and on the suite tile is the built null rule extended to these options, not RR-0730 Q3 itself" — the dash on o3/o4 is an extension the pasted Q3 does not name (it named Option 2 figures) — record it as the existing null-value default, or get a ruling naming o3/o4
-DEFER severity=LOW — AC #3 "The brief file opens with a front-matter block" — plan §12 "no new brief file is written" — cannot see a brief front-matter declaring write_scope; the plan defers it to an O1 record only — confirm the existing brief's front-matter carries write_scope
-REJECT — RR-0746 — accused of moving the pairing check off the task-495 tests — not a real issue: the plan keeps the check and only re-points the ROOF_PAIRING constant to fitted_family.headline_pairing under task-130, which is a line on an existing card per RR-0694
-REJECT — RR-0762 / "Not yet evaluated" — accused of inventing a pending kind not named by a ruling — not an issue: RR-0794 approves draft v3 as the design and the card states Option 3's bigger.answer reads "Not yet evaluated" as draft v3 draws it (B-current.html:1251)
-MET — RR-0794 — plan Design block — o3/o4 built from B-current.html:1210-1262 and :1271-1320, draft v3 is the source
-MET — RR-0793 — plan Not-in-scope — inner "Other roof form" block held out with owed lines on task-277 and task-485
-MET — RR-0697 — plan §2.2 — B9.8 to B9.10 moved to owed; units_flat, units_pitched_a, units_pitched_b marked payload_only
-MET — RR-0762 D2 — plan o4 bigger.answer — Option 4 bigger.answer reads Not yet available
-MET — RR-0656 item 2 — plan tiles/cost panel — Cost to Build reads Not yet available on both options
-MET — RR-0706 — plan §2.2 len_ft_m_paren — lengths feet first with metres in brackets ("36.1 ft (11.00 m)")
-MET — RR-0632 — plan From the side / Layout — one total storeys count on the face and the suite box as a standard box in the two-column grid
-MET — MD:641 design-fit — plan C-3/C-4 — every designed number on o3/o4 bound, served, populated per arm
+BUG severity=HIGH — RR-0803 size stop, pasted binding note 12 and round 2 note 1 — "The size stop is 250,000 characters, up to four parts at the commit lines (RR-0803, MD:4225)." / "If that projection passes 250,000, STOP before review and the orchestrator asks the operator" — PLAN-132-v7B §8 "Size (RR-1192 item 2: 320,000 characters, up to four parts)" and "about 237k to 328k (middle about 282k). The low and middle estimates fit 320,000" — clause unmet: the 320,000 stop rests on RR-1192 item 2, which is not pasted in the context, and the plan's own middle estimate (282k) passes the pasted 250,000 stop without the STOP-before-review step — quote RR-1192 item 2 verbatim in the plan or restore the 250,000 stop and the STOP before review
+BUG severity=HIGH — RR-1018 dated note 2026-12-09 and operator verbatim — "this card also brings, in the page table and its goldens: the legal line above About this lot ...; the footer repeating the mock's legal sentence ...; \"Report\" in the title in amber" and "When you say not in this card you ned to find an existing card and add" — PLAN §9 "RR-1018 items 2, 5 and 6 have no owed entry today and none is added. They are recorded in the Description and the Spec 126 note." and "That is the orchestrator's recommended default, not a ruling" — clause unmet: items the pasted note assigns to this card are built nowhere and no owed entry is added to an existing card, against the operator's words — build items 2, 5 and 6 here, or add a named owed entry on an existing card
+BUG severity=HIGH — RR-1023 dated note 2026-12-09 — "this card's Option 3 line for Can you build bigger? widens to Options 1, 2 and 3: the answer reads Not yet evaluated on all three" and "The plan must be re-grounded with this line." — PLAN §2.4 o3 "bigger.answer stays pending estimated" and §0 "RR-1018 item 10 and the RR-1023 note are off task-132 in both orders (RR-1192 item 1)" — clause unmet: the pasted line puts the Not yet evaluated answer on Options 1, 2 and 3 here, the plan leaves Option 3 on pending estimated and defers the note citing an unpasted ruling — quote RR-1192 item 1 verbatim if it moves this line, or build the reading on Options 1, 2 and 3
+DEFER severity=MED — RR-0762 D2 and round 1 pasted binding note 6 — "o4 takes the o2 frame without nbr.pointer or an ad section, and keeps bigger.answer Not yet available (RR-0762 D2). Assert the absent parts" — PLAN §2.4 o4 "bigger.how, and bigger.how.steps tagged in the later-card form." (bigger.answer absent) and §4 o4 tests — the o4 part list and its tests never name bigger.answer bound to pending.available and never assert nbr.pointer absent, in a section rewritten from 30 to about 160 parts — name bigger.answer (pending.available) on o4 in §2.4 and add the assertion at C2
+DEFER severity=MED — round 1 pasted binding note 7 — "B9.8 to B9.10, Basement, Bedrooms and the unit-size basis row come off o3 on RR-0794 (B-current.html:1877)." — PLAN §2.4 "B9.5 row.unit_size, with the basis row kept unchanged (RR-1185)" — the pasted note takes the unit-size basis row off o3 while the plan keeps it on the strength of RR-1185, which is not pasted in the context — quote RR-1185 verbatim or take the basis row off o3
+DEFER severity=MED — round 2 pasted binding note 2 — "Cite web_landing.sample.json by key name, never by line: card :515, :516 and :932" — PLAN §2.7 "the o3 title fill stays \"Houseplex (4 Units)\" (:124, :1142, :5047)" — the landing sample is cited by three line numbers in breach of the pasted note — replace those line cites with the fill key names
+DEFER severity=MED — round 2 pasted binding note 5 — "BRIEF_IDS gains B9.21 and B9.14.1, and B9.6 and B9.7 stay in the list and go through owed, or the :50 lock is red" — PLAN §4 "BRIEF_IDS (:46): B9.6 and B9.7 stay in BRIEF_IDS and are now placed through owed (the :67 lock)." — the plan states the B9.6 and B9.7 half only and never adds B9.21 and B9.14.1 to BRIEF_IDS though both rows are built here — state BRIEF_IDS gains B9.21 and B9.14.1 at C1b in §4 and the C1b test change
+DEFER severity=MED — round 2 pasted binding note 9 — "o3 is 124 parts and o4 is 129 parts ... a different count at C1b or C2 is a plan error to fix by dated note, not silently." — PLAN §2.4 "o3 (C1b), from 93 parts to about 156" and "o4 (C2), from 30 parts to about 160" with §11 "The o3 and o4 part totals (about 156 and 160)." as UNVERIFIED — planned totals differ from the pasted note and are left unverified rather than fixed by dated note — reconcile the itemised counts and record the difference by dated note
 
-VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 25   Unmet: 0
+MET — Spec 98 §4 dated note 2026-11-10 — PLAN §4 "mobile/__tests__/reportScreens.golden.test.ts: the panel list (:357) gains o4-cost-panel and o4-size-panel at C2" — a render and host-props pin, which the pasted note says is not a snapshot
+MET — Spec 98 §4 location — PLAN §4 "mobile/__tests__/reportScreens.golden.test.ts" — the phone test change stays under mobile/__tests__/
+MET — Spec 98 §3.1 clearState — plan adds no Maestro YAML file, so no flow lacks its clearState line
+MET — Spec 98 §4.1 §8.5 — plan adds no mobile/src/store file and no new create<*Store>(, so storeReset.coverage.test.ts is unaffected
+MET — Spec 98 §5 dated note 2026-11-24 (task-462) — PLAN §6 step 9 "npm --prefix mobile run test:ci" — the phone suite runs each commit; mobile-typecheck runs in the pre-push hook
+MET — acceptance criterion #1 — PLAN §5 "C0: prereg-MF-119-1.json (rules R0 to R7, expected moves and the pins above ...), keyed to MF-119, committed alone with the task file and its panel record" — pre-registration precedes the work
+MET — acceptance criterion #3 — PLAN §5 "the brief's write_scope equals the Files line" — write_scope is declared
+MET — acceptance criterion #8 — PLAN §0 "MF-119 is the queue row at .cursor/MCFRONTEND-QUEUE.md:492" — queue row exists before launch
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 44   Unmet: 8
 Rules met: none
 
 ---
-⏱  92039ms (92.0s)
-📊 Tokens — total: 55371, input: 32123, output: 23248, reasoning: 22443
+⏱  94565ms (94.6s)
+📊 Tokens — total: 61245, input: 33368, output: 27877, reasoning: 26109
