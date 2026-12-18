@@ -115,7 +115,7 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
 
 describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
   const T = 'The Building Possibilities Report™';
-  const O1 = 'Option 1 · Detached House (Pitched Roof)';
+  const O1 = 'Option 1 · Detached House · Pitched Roof';
   // task-549 (dated 2026-12-12; light path; RR-1090, RR-1101): every rem step of the page is the mock's px value (NativeWind's rem is 14 on the phone, so
   // gap-3 drew 10.5 px, not the mock's 12); tracked-lots.html:42 radius 12, gap 12, padding 16 16 16 12. Prior pin: gap-3 rounded-xl ... pt-4 pb-4 pl-4 pr-3.
   const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile';
@@ -125,7 +125,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
   it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
     const s = situation('lots');
     const t = trackedProps(s);
-    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
     expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026']);
     expect(rowLines(t, 2, s)).toEqual([T, '9 Oakhollow Crescent', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
@@ -191,10 +191,10 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', 'Not checked for this lot']);
     expect(rowLines(t, 2, s)).toEqual([T, 'Address not published', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
     expect(rowLines(t, 3, s)).toEqual([T, '21 Brindle Court', O1, 'Max build Not yet evaluated', 'None on record']);
-    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House (Flat Roof)', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
+    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House · Flat Roof', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
     expect(rowLines(t, 5, s)).toEqual([T, '23 Brindle Court', 'Your favourite: Houseplex (4 Units)', 'Max build 3,229 sq ft · 300 m²', 'None on record']);
-    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House with a Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
-    const names = ['Garden Suite + Detached House', 'Laneway Suite + Detached House', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
+    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House + Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
+    const names = ['Garden Suite + House', 'Laneway Suite + House', 'Addition Back', 'Houseplex · 6 Units'];
     names.forEach((n, k) => expect(rowLines(t, 7 + k, s)).toEqual([T, `${25 + k} Brindle Court`, `Your favourite: ${n}`, 'Max build Not yet evaluated', 'None on record']));
   });
   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
@@ -210,7 +210,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
   it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {
     const p = situation('manage_plain');
     const tp = trackedProps(p);
-    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
+    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
     expect(rowLines(tp, 1, p)).toEqual(['17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026', 'Remove']);
     expect(byKey(byTestID(tp, 'parcel-tracked-row-0')!, 'address')!.props.className).toBe('text-[18px] leading-[24px] font-bold text-report-ink');
     expect(byTestID(tp, 'parcel-tracked-rows')!.props.className).toBe('w-full border-b border-report-line');
@@ -250,7 +250,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     }
   });
   it('the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone', () => {
-    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
+    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House · Pitched Roof', 'Detached House · Flat Roof', 'Houseplex ({n} Units)']);
     expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
     expect([C['tracked.report_lead'], C['tracked.report_word']]).toEqual(['The Building Possibilities ', 'Report™']);
     expect([C['tracked.not_evaluated'], C['tracked.address_not_published']]).toEqual(['Not yet evaluated', 'Address not published']);

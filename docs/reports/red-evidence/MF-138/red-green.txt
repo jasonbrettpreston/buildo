@@ -1,0 +1,70 @@
+task-551 red and green evidence (MF-138; light path, Spec 137 7.1). Written 2026-12-18 by lane mcphone551.
+
+ROOT RED: a refused commit attempt at HEAD ff7e848da with only the seven edited tests and the task file staged (the pre-commit related run; exit 1). The three failures are the three moved pins:
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × S1 the field-table check on the committed shell > the titles of Options 3 and 8 read "Houseplex" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181) 4ms
+   × task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height > N1 and N4: option.o5.title, option.o6.title and side.walls read the ruled texts 4ms
+   × task-551 the chosen wording: seven option names and the lot heading > each of the eight page keys reads its chosen text in report-presentation.json page 1ms
+ Test Files  2 failed (2)
+      Tests  3 failed | 169 passed (172)
+
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-551 the chosen wording: seven option names and the lot heading > each of the eight page keys reads its chosen text in report-presentation.json page
+AssertionError: expected { …(8) } to deeply equal { …(8) }
+
+- Expected
++ Received
+
+  Object {
+-   "lot.h": "Lot details",
+-   "option.o1.title": "Detached House · Pitched Roof",
+-   "option.o2.title": "Detached House · Flat Roof",
+-   "option.o4.title": "House + Secondary Suite",
+-   "option.o5.title": "Garden Suite + House",
+-   "option.o6.title": "Laneway Suite + House",
+-   "option.o7.title": "Addition Back",
+-   "option.o8.title": "Houseplex · 6 Units",
++   "lot.h": "About this lot",
++   "option.o1.title": "Detached House (Pitched Roof)",
++   "option.o2.title": "Detached House (Flat Roof)",
++   "option.o4.title": "House with a Secondary Suite",
++   "option.o5.title": "Garden Suite + Detached House",
++   "option.o6.title": "Laneway Suite + Detached House",
++   "option.o7.title": "Renovation (Expand Envelope)",
++   "option.o8.title": "Houseplex (6 Units)",
+
+PHONE RED (static, no test run): the pre-commit hook runs no phone test and this lane runs no test file outside the hooks and the station (brief note 6), so each moved phone pin is read against the HEAD content it binds to (tools/phone-red-static.mjs in the lane dir):
+DIFFER F17 tracked.option_name_o1: content "Detached House (Pitched Roof)" | pin "Detached House · Pitched Roof"
+DIFFER F17 tracked.option_name_o2: content "Detached House (Flat Roof)" | pin "Detached House · Flat Roof"
+DIFFER F17 tracked.option_name_o4: content "House with a Secondary Suite" | pin "House + Secondary Suite"
+DIFFER F17 tracked.option_name_o5: content "Garden Suite + Detached House" | pin "Garden Suite + House"
+DIFFER F17 tracked.option_name_o6: content "Laneway Suite + Detached House" | pin "Laneway Suite + House"
+DIFFER F17 tracked.option_name_o7: content "Renovation (Expand Envelope)" | pin "Addition Back"
+DIFFER F17 tracked.option_name_o8: content "Houseplex (6 Units)" | pin "Houseplex · 6 Units"
+HOLDS  F17 tracked.option_name_o3: content "Houseplex ({n} Units)" | pin "Houseplex ({n} Units)"
+DIFFER presentation option.o1.title (reportPage.behaviour :769 reads the props golden built from it): "Detached House (Pitched Roof)" | pin "Detached House · Pitched Roof"
+pins that do not hold: 8
+
+WRITERS (Spec 137:211 order, each exit 0): seed-report-v2 --write; report-capture; report-page-capture; the props writer REPORT_PROPS_WRITE=1 on mobile/__tests__/reportScreens.golden.test.ts (38 passed, the six page_* props goldens written); tracked-golden-capture --write (wrote 8 goldens); emit-mobile-surfaces --write (three files moved).
+
+CHECKS (each exit 0, report-schema with no --write; docs/reference unchanged):
+== node scripts/surfaces/_schema/seed-report-v2.mjs --check
+seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
+   exit 0
+== npx tsx scripts/surfaces/report-capture.ts --check
+report-capture checked 72 goldens; 0 stale
+   exit 0
+== npx tsx scripts/surfaces/report-page-capture.ts --check
+page goldens current (50 and the landing sample)
+   exit 0
+== node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check
+tracked goldens ok (8)
+   exit 0
+== node scripts/surfaces/emit-mobile-surfaces.mjs --check
+surfaces ok (8 surfaces, 55 goldens)
+   exit 0
+== node scripts/analysis/report-schema.mjs --check
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS
+   exit 0
+
+ROOT GREEN: the landed work commit's pre-commit related run (its hook tail is green.out in the lane report). PHONE GREEN: the station suite's mobile-tests step on the last work commit (STATION.pass in the lane report).

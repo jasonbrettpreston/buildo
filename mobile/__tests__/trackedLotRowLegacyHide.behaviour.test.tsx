@@ -43,7 +43,7 @@ describe('EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and read
   it('a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row', () => {
     show([sized, empty]);
     expect(screen.getByText('Max build 2,670 sq ft · 248 m²')).toBeTruthy();
-    expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
+    expect(screen.getAllByText('Option 1 · Detached House · Pitched Roof').length).toBe(2);
     expect(screen.getAllByText('Max build Not yet evaluated').length).toBe(1);
     expect(screen.queryByText(/Max CoA build|Largest option/)).toBeNull();
     expect(screen.queryByText(/Your favourite|—|Max build 0|^\d[\d,]*$/)).toBeNull();

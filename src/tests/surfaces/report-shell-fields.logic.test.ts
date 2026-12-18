@@ -78,9 +78,11 @@ describe('S1 the field-table check on the committed shell', () => {
     });
   });
   // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's title is the ruled name; Option 3 stays "Houseplex".
-  it('the titles of Options 3 and 8 read "Houseplex" and "Houseplex (6 Units)" (RR-0674, RR-0676)', () => {
+  // Dated 2026-12-18 (task-551, MF-138; light path; RR-1181 "I like the Mock wording for the examples above", RR-1189): Option 8 reads the mock wording
+  // "Houseplex · 6 Units"; Option 3 stays "Houseplex" (its name goes to task-132). Prior pin: "Houseplex (6 Units)".
+  it('the titles of Options 3 and 8 read "Houseplex" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181)', () => {
     const title = (id: string): string | undefined => TEXTS()[(T().sections as Json[]).find((s) => s.id === id)!.parts.find((p: Json) => p.role === 'title').content];
-    expect([title('o3'), title('o8')]).toEqual(['Houseplex', 'Houseplex (6 Units)']);
+    expect([title('o3'), title('o8')]).toEqual(['Houseplex', 'Houseplex · 6 Units']);
   });
   it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
     const tree = buildPage(RESPONSE(), reportCtx);

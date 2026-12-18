@@ -36,7 +36,7 @@ const { ApiError } = require('@/lib/errors') as { ApiError: new (status: number,
 const fixture = require('./fixtures/tracked.situations.json') as { inputs: Record<string, { list: { lots: unknown[]; count: number; jurisdiction: string | null } | null }> };
 const LOTS = fixture.inputs.lots!.list!;
 const EMPTY = { lots: [], count: 0, jurisdiction: null };
-const ROW0 = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
+const ROW0 = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
 const PATH = '/api/parcels/tracked';
 
 const mount = () => {
