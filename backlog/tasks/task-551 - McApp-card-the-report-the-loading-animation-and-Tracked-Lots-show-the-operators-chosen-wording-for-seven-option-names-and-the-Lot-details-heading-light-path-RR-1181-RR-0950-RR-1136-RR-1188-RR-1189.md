@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone551'
 created_date: '2026-12-18T15:47:00Z'
-updated_date: '2026-12-18T15:49:00Z'
+updated_date: '2026-12-18T15:53:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -129,4 +129,6 @@ Files: backlog/tasks/task-551 - McApp-card-the-report-the-loading-animation-and-
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18 taken on the board at lane launch (lane mcphone551, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone551, branch wf2/mcphone551), RR-0240
+
+Dated note 2026-12-18 session 1 (lane mcphone551; light path, Spec 137 7.1): operator rulings recorded verbatim. RR-1181 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6408): "I like the Mock wording for the examples above... let's build the generator now becayse V18 isn't going to change many of the labels.. ensure you are using the schema.  outside the buttons - all teh databse fields should be the same. We didnt add new functionality" RR-0950 (MORNING-DECISIONS.md:4996): "Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back" RR-1136 item 13 (MORNING-DECISIONS.md:6183), for the Option 7 name only: "(13) We need the new option names for the renovations (1) Addition Back (2) Addition Back/Up (3) Expand Envelope (full) (4) Full Gut Job (5) Basement Reno (With Underpinning)" RR-1188 (MORNING-DECISIONS.md:6443): "Let's run New Card A and Task 132 - ensure they are updated with the report if that is revelent. Ensure you follow protocol McLane and avoid all teh issues you have had closing." RR-1189 (MORNING-DECISIONS.md:6448): "Darft A card should follow the light path and 132 the updated process.  What do yo mean by the generators home? We need this for tha doption" Records commit: prereg-MF-138-1.json (round 277, claimed in ~/Buildo-scratch/ids/round-277) and docs/reports/panels/MF-138.json (plan field: Path: light, no plan review (Spec 137 7.1)), written once by a lane script from prereg-MF-137-1.json (round 276, the newest prereg on this tip), alone with the card before any surface path moves. rules[] holds FE-07, FE-18 and FE-31, RULED at this commit.
 <!-- SECTION:NOTES:END -->
