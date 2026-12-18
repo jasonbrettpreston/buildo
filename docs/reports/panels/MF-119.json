@@ -1,0 +1,30 @@
+{
+  "task": "MF-119",
+  "item": "task-132 (joined task-133, task-210, task-211): Options 3 and 4 on the report page, the houseplex and the house with a secondary suite, built to the approved report mock draft v4 candidate 5 (RR-1070): roof-matched fitted figures read from the stored headline word through the catalogue pairing key, the roof word in the title, the Option 3 name, From above and From the side, the size sheet, the Suite Size box, the Options 1 to 3 cost-form removals and the measured checks C-3 and C-4.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-18",
+  "head": "prereg-MF-119-1 (round 278) and this record in commit 0 (records only); the red tests, the page table, the code and the regenerated files land in C1a, C1b, C2 and C3",
+  "cards": [
+    "Operator, verbatim (RR-1070): \"1 yes - only teh most recent approved.\"",
+    "Operator, verbatim (RR-1188): \"Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"",
+    "Operator, verbatim (RR-1189): \"Darft A card should follow the light path and 132 the updated process.\"",
+    "Operator, verbatim (RR-1192): \"1 yes 2 yes 3 yes\""
+  ],
+  "plan": "The task-132 Implementation Plan (PLAN-132-v7B), reviewed by the repo review tool on docs/reports/reviews/task-132/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-132/GROUNDER-PLAN-3.md, FOLD-CHECK-2.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-18/mcreport132/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN-3.md, FOLD-CHECK-2.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "the Options 1 to 4 wording rows (B13, How? steps, note 1) go to the later card of RR-1192 item 3 and RR-1195",
+    "the six wordings go to task-552 (RR-1192 item 1)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-18/mcreport132/",
+  "notes": []
+}
