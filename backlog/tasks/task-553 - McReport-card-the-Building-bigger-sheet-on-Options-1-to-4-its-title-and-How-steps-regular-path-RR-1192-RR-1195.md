@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-18T20:58:00Z'
+updated_date: '2026-12-18T21:32:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -65,6 +65,7 @@ Files: backlog/tasks/task-553 - McReport-card-the-Building-bigger-sheet-on-Optio
 - [ ] #8 Unchanged: the Can you build bigger? answer parts and their tags (task-262, task-276), btn.how, every option title, the six texts of task-552, the cost-form removals of task-132, and every file off the Files line.
 - [ ] #9 The station suite passes on the last work commit. The McFrontend gate runs: queue row MF-140, prereg, panel record. The plan review and the output review run as for any regular card.
 - [ ] #10 The operator looks at the How? sheet on the phone and web report and confirms the wording, or names what differs. If he has not by the close, this item stays open at BUILT, as task-551's item 10 and task-552's item did. The lawyer check (task-15) is separate and does not hold this card.
+- [ ] #11 Options 1 and 2 show 'The drawings on the card show the house that best fits this lot, not the most the rules allow.' as the first fixed size-sheet note, under the same flag (sheet_o1, sheet_o2); the two note-1 entries are removed and the pins re-pinned; the sentence's key and text are pinned.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -80,3 +81,9 @@ Files: backlog/tasks/task-553 - McReport-card-the-Building-bigger-sheet-on-Optio
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy - the best fit? See mock and everything we have been working on."): yes, the Options 1 and 2 size sheets show the best-fit sentence. The acceptance item added today is in the words the card's grounder gave for a yes. The Description's paragraph "What it does not build" and acceptance item 2 are read under this ruling: the sentence IS built, the two note-1 owed entries are removed and not rewritten as NO TASK. The floor-area sentence is still built nowhere (RR-1185).
+<!-- SECTION:NOTES:END -->
