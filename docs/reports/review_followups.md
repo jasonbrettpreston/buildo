@@ -3,7 +3,31 @@ _Generated following the Pipeline Clean-up Mandate. Trimmed 2026-05-05 — full 
 
 ---
 
+## Weekly triage 2026-12-18 (Spec 05 §6) — DRAFT, pending human review
+
+**Scope reality:** ~1,363 table rows across 197 headed sections (~207 open HIGH/CRITICAL by text match; ~149 already marked CLOSED/RESOLVED). No row or section carried `last_reviewed`/`triage_after` before today, and the newest section is dated 2026-10-12 (>9 weeks), so **every section is a zombie** by the 4-week rule. Item-level adjudication of 1,363 rows was not feasible in one automated run; dispositions below are per-section policy plus verified item-level calls. Every section heading now carries `last_reviewed: 2026-12-18 · triage_after: 2027-01-15`.
+
+**Verified against current code (2026-12-18):**
+- Spec 126 §A — all 11 listed `/api/admin/**` routes now call `verifyAdminAuth`; `permits/[id]` and `builders/[id]` project via `PARCEL_PUBLIC_COLS` / `ENTITY_*_PUBLIC_COLS`; `stats` no longer calls `reapStaleRunningRows()` inline. **Proposed KILL (resolved)** for those HIGH rows. UNVERIFIED: audit-log rows on the 7 admin mutations (grep found no `admin_audit_log` reference in `control-panel/configs` or `rules` route files) — **PROMOTE as a narrow WF3** (admin-mutation audit rows + a lock asserting every mutating admin export guards and audits).
+- `execution-budget-disposition` (EP-PASS3 HIGH): `manifest.json` still has only 2 `step_timeout_minutes` entries — still open, **PROMOTE as WF2** (each ceiling needs a measured duration).
+
+**Proposed actions by section family (one action per section unless listed above):**
+| Family | Action | Reason |
+|---|---|---|
+| Rows already marked CLOSED/RESOLVED/~~HIGH~~ (149) | KILL (remove at human review) | Done; history stays in git |
+| 2026-09/10 engine-fence, SUB-ENG-1, H3 compute-purity residue | DEFER → 2027-01-15 | Dispositions already say "own WF / measure first"; re-triage once engine v1.1 scope is chosen |
+| Open HIGH rows (~207) | PROMOTE shortlist to human: EP-PASS3 step_timeout, admin-audit rows, `staleness.fingerprint_inputs` no-executor (line ~4135), FLEET-2 overlay slivers (line ~4266), mobile sign-up recovery email | High severity + not shown fixed; others need per-row verification next session |
+| Test-lock gaps (`agent-roster`, T3/T6 in Spec 08 Part A, ~line 4076) | CONVERT → test (Spec 05 §2) | Deterministic reproducers; belong in `*.infra.test.ts`, not a queue |
+| Pre-Spec-99 mobile, Maestro-First, 05-2026 era sections | KILL-candidate unless symptom observed | Oldest (>7 months); header says "pull only on observed symptoms" |
+| LOW/NIT polish rows | DEFER → 2027-01-15 | Cost > benefit now |
+
+**Recommendation:** run a dedicated multi-session pass to add per-row `last_reviewed` and prune closed rows; this file is too large to triage as a single document.
+
+---
+
 ## 2026-09-27 — engine-fence panel residue (wf2/engine-fence)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: the WF2 engine-fence output panel (DeepSeek security lens on `scripts/deepseek-exec.js` + `scripts/lib/exec-tools.js`, grounded by Claude; Integration seat). Fixed on the branch: F1–F5, F4b, the prototype-key crash, sibling fence-module self-protection, G1–G4. Filed here by orchestrator ruling:
 
@@ -21,6 +45,8 @@ Source: the WF2 engine-fence output panel (DeepSeek security lens on `scripts/de
 
 ## 2026-09-24 — engine + golden residue
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: DeepSeek execution-engine runs across today's INGESTOR-prerequisite batch (0p/0q/0r/0s) and the parcels ③ cutover golden capture — residue noticed while finishing prerequisite 0s (`coerceKey` receives geojson), not fixed here (library/tooling/data-hygiene items, out of 0s's `write_scope`).
 
 | Severity | Item | Disposition |
@@ -34,6 +60,8 @@ Source: DeepSeek execution-engine runs across today's INGESTOR-prerequisite batc
 
 ## 2026-09-22 — SUB-ENG-1 pilot (Phase 4) — v1 boundary + 2 LOW
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `docs/reports/2026-09-22-sub-eng-1-pilot-record.md` §6 (exit-criteria verdicts), landed with Spec 08 §A STATUS PLANNED→live (commit 14, non-golden task class).
 
 | Severity | Item | Disposition |
@@ -46,6 +74,8 @@ Source: `docs/reports/2026-09-22-sub-eng-1-pilot-record.md` §6 (exit-criteria v
 
 ## 2026-09-22 — SUB-ENG-1 Step 9 panel
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: the Step 9 output-panel fold on `ce096013` (A3 Code Reviewer, A5 Integration + Idempotency Lens, DeepSeek lenses), landed as SUB-ENG-1 commits 12b/12c. Everything CONFIRMED was fixed in 12b/12c; the two items below were explicitly DEFERRED by the fold ledger, not adjudicated here.
 
 | Severity | Item | Disposition |
@@ -56,6 +86,8 @@ Source: the Step 9 output-panel fold on `ce096013` (A3 Code Reviewer, A5 Integra
 ---
 
 ## WF3 EP-PHASE-DEADLINE / EP-PASS3-BACKLOG — deferrals from the 2026-09-15 `enrich_parcels` incident
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf3_enrich_parcels_pass3_backlog_active_task.md`, implemented 2026-09-15. Everything below was measured during that WF3 and deliberately NOT fixed in it — each is either a different subject, a different step's risk, or needs a measurement this WF3 could not take.
 
@@ -75,11 +107,15 @@ Source: `.cursor/wf3_enrich_parcels_pass3_backlog_active_task.md`, implemented 2
 
 ## Spec 126 surface research (2026-09-15)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: the six-shard research pass over all 137 surfaces, contracts and jobs (`scripts/surfaces/_schema/census/*.json`, rendered at `docs/reports/generated/127-surface-registry.md`). Every row below was **measured while researching a descriptor field**, not sought out — which is the argument for the registry: these had all been green for months.
 
 Filed, not fixed, per the discoverer≠adjudicator rule (Spec 124 §4.2). **A different party adjudicates each.**
 
 ### A. Proposed **security WF3 — admin per-route guard + public `SELECT *` projection** (one finding, many sites)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 The auth and disclosure defects share one root cause and one fix shape: **a route's guard and its projection are nobody's declared property**, so both drift silently. Grouping them is deliberate — fixing them as one WF3 lets one reviewer hold the whole trust boundary at once.
 
@@ -96,6 +132,8 @@ The auth and disclosure defects share one root cause and one fix shape: **a rout
 
 ### B. Dead code and unreachable behaviour
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Site | Item |
 |----------|------|------|
 | **HIGH** | `src/features/leads/api/useLeadView.ts:77` · `src/app/api/leads/view/route.ts` · `mobile/src/components/paywall/PaywallScreen.tsx:153` | **The dead meter, re-confirmed by the research pass.** `useLeadView` has no caller outside its own test; the route's atomic CTE therefore never runs; `user_profiles.lead_views_count` is **structurally 0**; and the paywall's `leadViewsCount > 0` branch is unreachable in production, so every trial user sees the zero-state copy. 44 test cases pass over a meter nothing invokes. Already ruled: Spec 128 **R-08** retires it in favour of `usage_events`. **Needs a WF3 to execute the retirement**, including the paywall copy. |
@@ -103,6 +141,8 @@ The auth and disclosure defects share one root cause and one fix shape: **a rout
 | **MED** | `mobile/scripts/check-spec99-matrix.mjs` | **A checker wired to nothing** — no match in `.husky/`, `.github/`, or either `package.json`; `spec99.mandates.lint.test.ts:335-346` only asserts the file *exists*. Already scheduled as Spec 126 §12 **P0b**; re-confirmed here. |
 
 ### C. Schema and contract truthfulness
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Site | Item |
 |----------|------|------|
@@ -112,6 +152,8 @@ The auth and disclosure defects share one root cause and one fix shape: **a rout
 
 ### D. Ownership and accessibility
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Site | Item |
 |----------|------|------|
 | **MED** | `src/components/admin/LeadDetailInspector.tsx` (727L) · `lead-inspector/CoaClassificationPanel.tsx` (586L) · `lead-inspector/LifecycleTimelinePanel.tsx` (316L) | **Shared between two surfaces, therefore owned by neither.** Spec 128 **R-13** requires every component file to appear in exactly one surface's `owns.components[]`; a file rendered by both `admin_flight_center` and `admin_lead_feed_inspector` has no legal owner under that rule. Either it is promoted to its own surface, or one surface owns it and the other references it. 1,629 lines are currently unowned for this reason. |
@@ -120,6 +162,8 @@ The auth and disclosure defects share one root cause and one fix shape: **a rout
 
 ### E. Method note
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Three further defects surfaced by the pass are already filed above under *"Spec 126 WF1"* (the vacuous G0 lock, the stale migration-number reservation, the disagreeing orphan sweeps) and are not duplicated here.
 
 **Total: 16 defect rows across 5 groups**, of which 6 are proposed as one security WF3 (group A).
@@ -127,6 +171,8 @@ Three further defects surfaced by the pass are already filed above under *"Spec 
 ---
 
 ## Spec 126 WF1 (surface standard authoring) — findings filed, not fixed (2026-09-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF1 "Specs 126/127/128, the MaxBLD Surface Standard" (`.cursor/wf1_spec126_128_active_task.md`), grounder fold. These are defects in **another programme's** artifacts, found while authoring; filed rather than fixed, per the discoverer≠adjudicator rule (Spec 124 §4.2).
 
@@ -139,6 +185,8 @@ Source: WF1 "Specs 126/127/128, the MaxBLD Surface Standard" (`.cursor/wf1_spec1
 ---
 
 ## WF1 cross-step ledger (Spec 122 §6, LDG-4) — commits 5-6 findings (2026-09-03)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf1_cross_step_ledger_active_task.md` commit 5 — the descriptor↔ledger cross-check, `src/tests/step-conformance.infra.test.ts`'s new `LDG-4` describe block, verified live against the real 8 `converted.json` entries and both the local and cloud DB — plus commit 6's plan-named deferrals (Spec 122 §6.1/§6.3, `chain.logic.test.ts`), verified live the same session.
 
@@ -155,6 +203,8 @@ Source: `.cursor/wf1_cross_step_ledger_active_task.md` commit 5 — the descript
 
 ## Pilot 8 (`refresh_snapshot`) Finding 7 — admin dual-path re-implementation (2026-09-03)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md` §0.6 Finding 7, filed per the pilot's own Ask 3 (`.cursor/active_task.md:150`). Out of Backend/Pipeline Operating Boundary — Cross-Domain, not actioned by pilot 8.
 
 | Severity | Source | Item | Disposition |
@@ -164,6 +214,8 @@ Source: `docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md` §0.6 Fi
 ---
 
 ## `step:validate` scorecard remediation — pilots 1-4 (2026-08-29)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `npm run step:validate -- --step=<slug>` run against all four converted-step assessment reports (`assert_schema`, `load_ravines`, `link_massing`, `link_wsib`) to close their outstanding hard stops (Spec 123 §6 G6/G8/G9) and other red gates. Items here are genuine gaps found and left open (Class C), not fixed silently — see each pilot's own report/`defect-ledger.md` for what WAS fixed.
 
@@ -178,6 +230,8 @@ Source: `npm run step:validate -- --step=<slug>` run against all four converted-
 
 ## `chain_sources` WARN classification — two check-calibration defects (2026-08-25)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: cloud `chain_sources` run 3463 (started 2026-08-24T21:22Z, `completed_with_warnings`) WARN classification sweep across all 8 WARN-verdict steps. Six traced to known/persistent data tails (footprint-coverage, geocode/link-rate backlogs, centreline feed tail, etc. — no action); two are newly-identified defects in the CHECKS themselves, filed here.
 
 | Severity | Source | Item | Disposition |
@@ -189,6 +243,8 @@ Source: cloud `chain_sources` run 3463 (started 2026-08-24T21:22Z, `completed_wi
 
 ## Spec 122 §S2-min — `pipeline.step()` output-review DEFER (2026-08-24)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: S2-min review panel (`scripts/lib/step/`). One item, and it BLOCKS a specific future decision rather than the current slice.
 
 | Severity | Source | Item | Disposition |
@@ -198,6 +254,8 @@ Source: S2-min review panel (`scripts/lib/step/`). One item, and it BLOCKS a spe
 ---
 
 ## Spec 122 §P0 — silent pre-cutover DB defaults: residuals after the resolver landed (2026-08-23)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 P0 (`scripts/lib/resolve-db.js` + 37 conversions). Closed this session: the 24-file census plus 13 more the census grep could not see. Items below were deliberately NOT converted, each with a stated fence.
 
@@ -213,6 +271,8 @@ Source: WF3 P0 (`scripts/lib/resolve-db.js` + 37 conversions). Closed this sessi
 | LOW | P0 conversion (restore tooling) | **`restore-db.js` pg_dump SOURCE + `supabase-load-gates.js#resolveSourcePool` take only HALF the contract** — fail-loud on a missing target, but NO migration floor, because a restore SOURCE may legitimately sit below it. Both now require an explicit `PG_HOST`/`PG_PORT`/`PG_DATABASE` triple (`envVars: []`, so `DATABASE_URL` — the restore TARGET — can never capture the source). | No action. Documented in-code as a Chesterton's fence at both sites. Revisit only if the restore SOURCE is ever re-pointed. |
 
 ## Spec 122 §P0 — the re-baseline: first true defect inventory against 54322 (2026-08-23)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field-dump.js` against the now-authoritative `127.0.0.1:54322/postgres` (242 migrations tracked, max 245). Result: **17/42 checks tripped, 1 FAIL-GATED, 30,288 HIGH/MED violations (+15,080 INFO), 7/8 distribution fields with outliers** — matching the P0 table's "authoritative" column exactly. Reviewed each violation for genuine-bug vs not-yet-re-run before filing.
 
@@ -230,6 +290,8 @@ Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field
 
 ## Spec 89 Parcel Cost Model Tool — WF1 build DEFERs (2026-07-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Disposition |
 |----------|--------|------|-------------|
 | MED | Code Reviewer I2 (plan review) + implementation reality | **Playwright E2E deferred:** Spec 34 §3.2 declares an E2E flow per major admin route, but the repo has ZERO e2e specs and NO playwright.config — the harness itself doesn't exist (playwright is a devDep only). Bootstrapping config+CI+first spec is its own task. The tool's flow is covered mechanically by the 12 jsdom .ui tests. | DEFER — a dedicated "bootstrap Playwright e2e harness" WF; seed it with parcel-cost-tool + control-panel specs. |
@@ -239,6 +301,8 @@ Source: WF3 P0 last checkbox — re-ran `parcel-sanity-audit.js` + `parcel-field
 ---
 
 ## Parcel-sanity-audit residuals — WF3 heritage storeys + lot-size audit refinement (2026-07-02)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: parcel-sanity-audit triage. Shipped this session: lot_size audit Option A (gate `lot_size_out_of_range` on `max_buildable_footprint_sqm IS NOT NULL` + INFO visibility count `lot_implausible_correctly_excluded`); WF3 heritage storeys (retire massing `estimated_stories` → `stories_calc`). Items below deferred.
 
@@ -253,6 +317,8 @@ Source: parcel-sanity-audit triage. Shipped this session: lot_size audit Option 
 ---
 
 ## WF3 cost-menu coherence + zoning FSI mis-sourcing (Spec 88 Fix A + Spec 65 Fix B) — plan-review DEFERs (2026-07-01)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 2-round 3-reviewer plan panel (Integration + Regression Guardian + Code Reviewer, both converged). Fixes shipped: `bylaw_max_fsi` precedence `'min'→'dominant'` + B2 residential `fsi_max>10` source guard; cost `new_build` line → `COALESCE(opt_aor_gfa, max_buildable_gfa)`. Items below are accepted-limitation DEFERs.
 
@@ -270,6 +336,8 @@ Source: 2-round 3-reviewer plan panel (Integration + Regression Guardian + Code 
 ---
 
 ## Spec 65 Phase 3 (garage + rear-suite accessory fit + CoA permission) — WF6 output-altitude review DEFERs (2026-06-23)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 6-reviewer output review. Integration + Regression Guardian **PASS** (no undefended fences — heritage-freeze byte-stable via `FILTER(is_primary)`, garden-suite externalization byte-stable, #431-FU guards preserved, MAX_BUILD_COLS 17→25 / bool-cols unchanged). 2 findings folded into the commit: (a) `parcels_abuts_laneway_true_count` added to the `centreline_enrich` records_meta sub-object [Code Reviewer]; (b) `rear_suite_permission_as_of_right` count added to assert-global-coverage pa+ca [Observability]. Items below are DEFERs / refutations.
 
@@ -290,6 +358,8 @@ Source: 6-reviewer output review. Integration + Regression Guardian **PASS** (no
 
 ## Spec 65 Phase 2 (reno/build scenario GFAs + geom_basis + storey-height) — WF6 output-altitude review DEFERs (2026-06-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 6-reviewer output review (Gemini + DeepSeek + Code Reviewer + Observability + Integration + Regression Guardian) on the enrich-parcels Phase-2 diff. Integration + Regression Guardian PASS (no undefended fences). 3 findings folded into the commit: (a) Zod logic-var schema bounds aligned to `logic_variables.json` min/max + `.strict()` (was `.positive()`/`.passthrough()`) — closes the SC-3 "bad override FAILs loudly" gate [Code Reviewer #12 + DeepSeek upper-bounds]; (b) `assertMaxBuildColumns` error message now cites `185/189` + `186/190` (max_build_stories_basis ships in 189/190) [Code Reviewer #11]; (c) Spec 65 SC-6 clarified — `*_applied` provenance rows live at the producer (enrich-parcels) layer only [Observability]. Items below are DEFERs / refuted.
 
 | Severity | Source | Item | Disposition |
@@ -309,6 +379,8 @@ Source: 6-reviewer output review (Gemini + DeepSeek + Code Reviewer + Observabil
 
 ## Spec 26 (Step-Output Inspector) — WF1 output-altitude review DEFERs (2026-06-16)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 5-reviewer output review (Code Reviewer + Integration + Regression Guardian + Gemini + DeepSeek) on the admin Step-Output Inspector. Code Reviewer "safe to commit, no CRITICAL"; Integration + RG PASS. 1 fix folded (schema-qualify the `reltuples` query). Items below are DEFERs/accepted.
 
 | Severity | Source | Item | Disposition |
@@ -322,6 +394,8 @@ Source: 5-reviewer output review (Code Reviewer + Integration + Regression Guard
 ---
 
 ## Spec 30/48 (cov_* SDK vocabulary-coverage primitive) — WF1 output-altitude review DEFERs (2026-06-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 6-reviewer output review (Code Reviewer + Observability + Integration + Regression Guardian + Gemini + DeepSeek) on the `cov_*` SDK primitive diff. 4 findings fixed in the commit (pool.connect inside try; classify-permits config load before lock per §R5; cov_ threshold→passPct; db-test intersection mirror). Items below are DEFERs.
 
@@ -337,6 +411,8 @@ Source: 6-reviewer output review (Code Reviewer + Observability + Integration + 
 
 ## Spec 49 (Vocabulary-Coverage Profiling) — WF2 output-altitude review DEFERs (2026-06-16)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: output-altitude review (Integration general-purpose PASS + Regression Guardian PASS + Gemini + DeepSeek adversarial) on the vocabulary-coverage diff (`assert-global-coverage.js` `VOCAB_COVERAGE` matrix + `profileVocabTriple` + Zod keys, Spec 49 §3/§4.x). Both structural reviewers commit-ready; no BUG on the diff. Items below are DEFERs.
 
 | Severity | Source | Item | Why deferred |
@@ -345,6 +421,8 @@ Source: output-altitude review (Integration general-purpose PASS + Regression Gu
 | MED | Gemini | The vocab triples run serially in a `for (const t of VOCAB_COVERAGE) rows.push(await profileVocabTriple(t))` loop. | Negligible at 3 triples, and consistent with the serial query pattern used throughout the rest of `assert-global-coverage.js`. DEFER: convert to `Promise.all(VOCAB_COVERAGE.map(profileVocabTriple))` if the matrix grows large enough for the round-trip latency to matter. |
 
 ### Pre-existing field-coverage findings surfaced by the adversarial pass (NOT this diff — investigate-candidates)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 The adversarial models also flagged the **existing** field-coverage rows (predate this WF2) as deviating from the Spec 49 §4 denominator matrix. These are spec-alignment *claims* that need verification against the actual §4 matrix before being treated as bugs (Integration's mandate is to refute spec-only findings). Feeds the broader transparency initiative (step-output inspector / step contracts):
 
@@ -358,6 +436,8 @@ The adversarial models also flagged the **existing** field-coverage rows (predat
 ---
 
 ## Spec 62 (Toronto Centreline) — R3 SPEC review DEFERs (2026-05-26)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 3-reviewer adversarial R3 SPEC review (Gemini + DeepSeek + Independent code-reviewer) on `docs/specs/01-pipeline/62_source_centreline.md` v1.0. 5 CRIT + 7 HIGH folded to spec v1.1 (commit alongside). Items below are DEFERs.
 
@@ -377,6 +457,8 @@ Source: 3-reviewer adversarial R3 SPEC review (Gemini + DeepSeek + Independent c
 ---
 
 ## Phase F.4 (Lead Inspector CoA Classification Panel) — diff-stage 4-reviewer DEFERs (2026-05-17)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 4-reviewer diff-stage round (Gemini + DeepSeek + Independent worktree + Observability worktree) on F.4 v4.1 implementation. 11 BUG findings fixed in commit (1 CRIT + 7 HIGH + 3 MED). Items below are DEFERs.
 
@@ -408,6 +490,8 @@ Source: 4-reviewer diff-stage round (Gemini + DeepSeek + Independent worktree + 
 
 ## classify-coa-scope.js R5.3 — plan-review + Pre-Review deferrals (2026-05-14)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 3-reviewer adversarial plan review (Gemini + DeepSeek + worktree feature-dev:code-reviewer) on the WF1 R5.3 plan, plus Pre-Review Self-Checklist item (l) verification against the live script.
 
 **Plan-review DEFERs (7 items, mostly out-of-scope spec concerns):**
@@ -429,6 +513,8 @@ The initial verdict on item (l) was based on a search for `load_at` updates in `
 ---
 
 ## mig 139 — Phase C composite-UNIQUE WF3 follow-ups (2026-05-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 3-reviewer reviews across two passes (plan + diff). Plan-review findings already triaged in the active task. Diff-review (post-Fix) findings appended below:
 
@@ -471,6 +557,8 @@ Worktree verdict: **GO** with no issues found (all 8 checklist items PASS).
 
 ## migrate-to-lead-id.js + deriveLeadId — LPAD-collision WF3 follow-ups (2026-05-14)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 3-reviewer adversarial plan review on WF3 #lpad-revision-num-collision (Gemini + DeepSeek + worktree feature-dev:code-reviewer, user-requested adversarial). 14 findings total — 6 BUGs folded into the WF3 commit (administrative-exclusion + LPAD-collision preflight + Spec 42 §6.6.A.1 truncation correction + 4 plan refinements), 1 REJECTED (see below), 8 DEFER below.
 
 | Severity | Source | Item | Why deferred |
@@ -490,6 +578,8 @@ The canonical `permit:<num>:LPAD(rev,2,'0')` form requires `LENGTH(revision_num)
 ---
 
 ## migrate-to-lead-id.js — Phase C hardening followups (WF3 2026-05-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 3-reviewer adversarial plan review on the lead_type-drift WF3 (Gemini + DeepSeek + worktree code-reviewer, user-requested adversarial). 14 findings total — 5 BUGs folded into WF3 commit, 1 INCORRECT (DeepSeek CRIT advisory-lock claim, see below), 8 DEFER below. All DEFER items are pre-existing weaknesses in `scripts/migrate-to-lead-id.js` not introduced by the WF3 fix — appropriate destination is a future Phase C hardening WF or `tasks/lessons.md` if a pattern emerges.
 
@@ -511,6 +601,8 @@ DeepSeek flagged the advisory-lock-vs-transaction client mismatch as a CRITICAL 
 
 ## WF1 #coa-pipeline-parity-phase-a R2.v2 Multi-Agent Review Deferred Items (2026-05-13)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: R2.v2 re-review on `.cursor/active_task.md` + `docs/specs/01-pipeline/42_chain_coa.md` (Gemini + DeepSeek + worktree code-reviewer, after Round 1 BUG fixes + granular-first reframing + `lifecycle_status_history` unified table). 11 BUGs documented as known issues in the active task itself (under "Known Issues — Documented for Implementation"). Items below are accepted-and-deferred per user direction "B — authorize as-is with documented known issues."
 
 | Severity | Source | Item | Why deferred |
@@ -528,6 +620,8 @@ Source: R2.v2 re-review on `.cursor/active_task.md` + `docs/specs/01-pipeline/42
 ---
 
 ## Spec 42 §6 — WF2 #coa-pipeline-parity R0 Multi-Agent Review Deferred Items (2026-05-13)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: R0 plan review on `docs/specs/01-pipeline/42_chain_coa.md` §6 (Gemini + DeepSeek adversarial + worktree code-reviewer). Items below are accepted-and-deferred — either pre-existing pipeline concerns, operational hardening that fits a later WF, or specificity that resolves at WF1 plan-lock.
 
@@ -570,6 +664,8 @@ Source: R0 plan review on `docs/specs/01-pipeline/42_chain_coa.md` §6 (Gemini +
 8. CKAN `coa_applications.status` enumeration exhaustiveness — §6.7 lists specific status values; future CKAN additions would silently NULL `lifecycle_phase`. Add catchall fallback rule.
 
 ## WF1 #C (2026-05-11) — Multi-Agent Review deferrals from admin Lifecycle Timeline panel
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: pre-implementation R0 Gemini review of the plan itself (7 findings, 5 folded into plan) + post-implementation R8 multi-agent review of the component code (Gemini + DeepSeek + worktree code-reviewer). 8 BUGs fixed in-loop; remaining items catalogued below._
 
 **Applied in this commit (R9 in-loop fixes):**
@@ -612,6 +708,8 @@ _Source: pre-implementation R0 Gemini review of the plan itself (7 findings, 5 f
 ---
 
 ## WF3 #realtor-backfill (2026-05-11) — Multi-Agent Review deferrals
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini + DeepSeek + worktree code-reviewer of `scripts/backfill-realtor-permit-trades.js` and 11 supporting files. Three reviewers caught 5 issues fixed in-loop; remaining items are catalogued here._
 
 **Applied in this commit (R9 in-loop fixes):**
@@ -652,6 +750,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer of `scripts/backfill-realtor
 ---
 
 ## WF1 #B (2026-05-09) — Multi-Agent Review deferrals from lifecycle timeline data layer
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini review of `compute-phase-calibration.js` + DeepSeek review of `build-lifecycle-timeline.ts` + worktree code-reviewer of full diff. Three reviewers; four BUGs applied this commit, several DEFERrals catalogued below._
 
 **Applied this commit:**
@@ -695,6 +795,8 @@ _Source: Gemini review of `compute-phase-calibration.js` + DeepSeek review of `b
 ---
 
 ## WF2 #C (2026-05-09) — Multi-Agent Review deferrals from massing area backfill commit
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini review of `load-massing.js` + DeepSeek review of `mig 122` + worktree code-reviewer of full diff. Worktree found 1 real CRITICAL fix (applied this commit). Gemini + DeepSeek findings are mostly pre-existing structural concerns + a few legitimate enhancements; bundling them in this WF2 #C would explode the blast radius._
 
 **Applied this commit (worktree BUG-2, conf 92 — real concurrency window):**
@@ -743,6 +845,8 @@ _Source: Gemini review of `load-massing.js` + DeepSeek review of `mig 122` + wor
 ---
 
 ## WF3 (2026-05-09) — Multi-Agent Review deferrals from realtor sub-gating commit
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini review of `classify-permits.js` + DeepSeek review of `classifier.ts` + worktree code-reviewer of full diff. Worktree review found 1 important fix (applied this commit). Gemini + DeepSeek findings are ALL pre-existing structural issues unrelated to the realtor sub-gating fix — bundling them in this WF3 would explode the blast radius. Each is a separate WF candidate._
 
 **Applied this commit (worktree IMPORTANT #1, conf 82):**
@@ -782,6 +886,8 @@ _Source: Gemini review of `classify-permits.js` + DeepSeek review of `classifier
 
 ## WF3 (2026-05-09) — Realtor sub-gating: Option B deferred (DB-driven `realtor_eligible` column)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Why deferred |
 |---|---|---|---|
 | LOW (future enhancement) | WF3 realtor sub-gating commit `<pending>` | **Make `REALTOR_RELEVANT_TYPES` operator-tunable via `permit_type_classifications.realtor_eligible BOOLEAN`.** Today the residential-types list is a code constant mirrored TS↔JS. If the residential type list churns (e.g., a new permit_type emerges or the policy contract changes), the change requires a code deploy. Per Spec 86 §1 the project pattern for taxonomies-with-policy is a DB column + admin Control Panel surface. Migration adds the column with a backfill of `TRUE` for the 5 currently-relevant types and `FALSE` for the rest; classifier loads via `loadPermitTypeClassMap` (already loaded once at startup); admin UI reuses the existing GlobalConfigCard pattern. | Future WF — not blocked by anything. Raise priority only when a 6th residential type emerges or operator-side experimentation is needed. |
@@ -789,6 +895,8 @@ _Source: Gemini review of `classify-permits.js` + DeepSeek review of `classifier
 ---
 
 ## WF3 (2026-05-08) — Multi-Agent Review deferrals from neighbourhoods FK-join repair commit
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini review of `compute-cost-estimates.js` + DeepSeek review of `get-lead-feed.ts` + worktree code-reviewer of full diff. ALL findings below are pre-existing structural issues unrelated to the wrong-join fix; bundling into the WF3 would have exploded blast radius beyond the surgical correction. Each is a meaningful separate WF._
 
 **Applied this commit (worktree review FAILs in the new Layer 2 test):**
@@ -796,6 +904,8 @@ _Source: Gemini review of `compute-cost-estimates.js` + DeepSeek review of `get-
 - ✅ Item 14 (worktree, conf 88) — removed dead `B_CITY_ID = 999802` constant.
 
 ### `scripts/compute-cost-estimates.js` — Gemini review deferrals (8 findings, ALL pre-existing)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Why deferred |
 |---|---|---|
@@ -809,6 +919,8 @@ _Source: Gemini review of `compute-cost-estimates.js` + DeepSeek review of `get-
 | NIT | **`batch.length = 0` micro-optimization** — readability tradeoff; `batch = []` is more idiomatic. | DEFER permanently — style preference. |
 
 ### `src/features/leads/lib/get-lead-feed.ts` — DeepSeek review deferrals (9 findings, ALL pre-existing)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Why deferred |
 |---|---|---|
@@ -825,6 +937,8 @@ _Source: Gemini review of `compute-cost-estimates.js` + DeepSeek review of `get-
 ---
 
 ## WF2 (2026-05-08) — Resolved: live-DB harness already existed; lead-inspect adopted it
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Resolution commit: `<pending>` (test added at `src/tests/db/lead-inspect-query.db.test.ts`)._
 
 The original WF3 commit `73f3ae6` deferral said "no live-DB infra test exists" — that was wrong. The harness exists at `src/tests/db/setup-testcontainer.ts` (`getTestPool()` + `dbAvailable()` helpers + `*.db.test.ts` convention with 5 prior adopters). The actual gap was that WF2 #4 didn't add an inspector adopter. Fixed in this WF2.
@@ -839,6 +953,8 @@ The original WF3 commit `73f3ae6` deferral said "no live-DB infra test exists" �
 ---
 
 ## WF2 #3 (2026-05-08) — Multi-Agent Review deferrals
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared.js` + `compute-cost-estimates.js` for the `permit_type_class` cost-model gating commit._
 
 **Applied this commit:** Gemini MEDIUM (Brain line 548) — short-circuit now computes `premium_factor` via `computePremiumFactor(...)` for telemetry consistency with `complexity_score`.
@@ -864,6 +980,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ## 🔴 Maestro-First — Frontend Candidates (pull only on observed symptoms)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 **Pivot 2026-05-05:** session-end decision was to abandon speculative pre-Maestro patches (the FC1+FC2+FC3 batch I attempted at commit `3709025`, reverted via `2ccb8c0`). The right signal is running Maestro against the current architecture and fixing only what genuinely manifests. The candidates below remain open, scoped, and ready to pull from when matching symptoms appear in Maestro logs — but DO NOT pre-emptively patch.
 
 **FC1 was reframed and closed** as a spec amendment, not a code change: §9.24 was originally a doc-only rule that mandated re-read-before-rollback in `usePatchProfile.ts:onError`, creating an immediate spec-vs-code drift (the M1+M2+M3 batch was specifically designed to close drifts; we created a 4th the same session). Spec rewritten 2026-05-05 to demote re-read to "recommended for high-contention fields" — naive rollback is the canonical pattern for low-contention fields. No code change needed; spec-vs-code drift closed in the smaller direction.
@@ -879,7 +997,11 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ## Active Open Items
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 ### Code-fix WF3 candidates (non-frontend-critical)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
@@ -887,6 +1009,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 | HIGH | Gemini WF2 M1+M2+M3 batch | **§4 B3 version-counter design discussion** — spec defaults to naive rollback (post-2026-05-05 revision); re-read-before-rollback is recommended for high-contention fields. Gemini argues version-counter is structurally correct vs. either. Decision can wait until a high-contention field surfaces a real issue. | Open design discussion — no action until a real bug surfaces. |
 
 ### Spec-amendment WF2 candidates
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
@@ -898,11 +1022,15 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ### WF1 candidates (new tooling)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
 | MEDIUM | M1+M2+M3 #9 (Gemini) | **MMKV ban lacks automated enforcement.** §2.1 hard rule banning direct `createMMKV().getString()` outside `mobile/src/lib/persistence/` is verified manually only. | WF1 — add ESLint rule banning `react-native-mmkv` imports outside the allowed module list. |
 
 ### WF3 (telemetry baseline) deferrals (2026-05-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 **Pre-existing concerns surfaced by Multi-Agent Review of unchanged code.** None of these are regressions introduced by the WF3 telemetry batch (commits `1b5d996`/`eb95f57`/`4a96c3f`); reviewers correctly identified pre-existing issues in surrounding code (authStore.ts signOut path, PaywallScreen handlePrimary). Filing here so they're not silently dropped.
 
@@ -919,6 +1047,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ### WF3 (audit items 7-9) deferrals (2026-05-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
 | MEDIUM | Gemini | **`fetchWithAuth` startup-race robustness** — when `idToken` is `null` at app start (uid hydrated from MMKV but onAuthStateChanged hasn't fired), an API call sends `Authorization: Bearer null` and depends on the server returning 401 (not 400) to trigger the §B6 refresh path. Spec 99 §B4's idToken gate is the architectural mitigation, but cross-hook hardening could pre-empt-refresh in `fetchWithAuthInternal` when `idToken` is falsy. | Cross-hook architecture WF; tag `[BRIDGES]`. Spec 99 §B6 amendment. |
@@ -926,6 +1056,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 | MEDIUM | DeepSeek | **Missing integration test for nonce-handoff sequence in `sign-in.tsx`** — `prepareAppleNonce` test (this WF3) locks the SHA-256 relationship at the helper boundary; `useAuth.test.ts:570-583` locks `AppleAuthProvider.credential(_, rawNonce)` mock invocation. The CALLER linkage in `sign-in.tsx:262-285` (does it actually pass `hashedNonce` to signInAsync AND `rawNonce` to credential?) isn't unit-tested because the sign-in screen requires component render. | Future Maestro flow `auth-apple-signin.yaml` covers this end-to-end; defer until the Maestro batch (audit items 11-13) lands. |
 
 ### WF1-A deferrals (2026-05-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
@@ -936,6 +1068,8 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ### WF1-C deferrals (2026-05-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
 | LOW | Gemini + DeepSeek (convergent, MEDIUM each) | **MMKV adapter silent error swallowing across ALL stores.** Every Zustand+MMKV store in `mobile/src/store/*.ts` (filterStore, userProfileStore, onboardingStore, authStore, flightBoardSeenStore) uses an identical `try { ... } catch { /* best-effort */ }` adapter pattern. Gemini and DeepSeek both flagged this on the new flightBoardSeenStore but the issue is project-wide. Adding Sentry only to one store creates asymmetric observability. | Future WF — cross-store hardening pass adding `Sentry.captureException(err, { extra: { context: 'mmkvAdapter.<op>', storeId } })` to every adapter's catch block. Tag `[OBSERVABILITY]`. Spec 99 §1.2 + §7.1 alignment. |
@@ -943,12 +1077,16 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ### WF1-B deferrals (2026-05-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
 | LOW | Independent (worktree) #4 | **No `testID` on `[flight-job].tsx` cold-boot loading skeleton or "Job not found" view.** Spec 98 requires Maestro-assertable testIDs on distinct screen states. Loading skeleton at `[flight-job].tsx:181` and not-found view at line 190 lack them. | When the Maestro flow for push-notification deep-link is authored, add `testID="flight-job-loading-skeleton"` + `testID="flight-job-not-found"`. |
 | LOW | Independent (worktree) #5 | **`FlightBoardDetailSchema.updated_at` uses bare `z.string()`** — accepts empty/non-ISO strings; `formatDateLong` returns `'—'` so no immediate display corruption, but Sentry won't see a server-side data integrity issue. Consistent with existing `FlightBoardItemSchema.predicted_start` convention. | Future date-validation hardening pass — promote all date fields to `z.string().regex(/^\d{4}-\d{2}-\d{2}/)` or `z.string().datetime()`. |
 
 ### Test/spec polish (LOW + NIT)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Source | Item | Planned Home |
 |---|---|---|---|
@@ -964,9 +1102,13 @@ _Source: Gemini + DeepSeek + worktree code-reviewer review of `cost-model-shared
 
 ## 📱 Pre-Spec-99 Mobile Findings — Still Valid Post-Architecture
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Surfaced 2026-05-05 verification pass against the BEFORE state of this file (commit `bb4bdc9~1`). These are mobile findings from 2026-04-23 batches (Mobile Ph4-7, Phase 8.0, Design-audit) that the prior cleanup dropped under the "dormant >1 week" rule. **Spec 99's architectural change did NOT obsolete them** — Spec 99 restructured state management; these are UI/screen/schema gaps orthogonal to that. Each row verified against current HEAD before promotion.
 
 ### 🔴 Maestro-blocking (verify Maestro flow scope before going to E2E)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Verification | Maestro flow at risk |
 |---|---|---|---|
@@ -977,6 +1119,8 @@ Surfaced 2026-05-05 verification pass against the BEFORE state of this file (com
 
 ### 🟡 Maestro-MAYBE (visible bugs that could affect specific assertions)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Item | Verification | Test surface |
 |---|---|---|---|
 | LOW | **`FlightCard` urgency badge can show negative day count** (`⚡ -2 DAYS` for overdue predicted_start) — `Math.ceil(daysUntilStart!)` with no `Math.max(0, ...)` floor at line 202. | Verified at `mobile/src/components/feed/FlightCard.tsx:202`. | E2E asserting on badge text format would fail for stalled/overdue permits |
@@ -984,6 +1128,8 @@ Surfaced 2026-05-05 verification pass against the BEFORE state of this file (com
 | LOW | **Push token not re-registered on cold boot for already-authenticated users** — `AuthGate` only calls `registerPushToken()` on auth-group → app-group transition (`sideEffect: 'registerPushToken'` in §5.3 Branch 5b). Returning authenticated users skip this branch. If the Expo Push Token rotates (OS upgrade, reinstall), the server never learns. MMKV dedup makes a cold-boot call safe. | Spec 99 §5.3 codifies this branch shape — finding survives. Fix: call `registerPushToken()` unconditionally when `user && _hasHydrated`. | Push notification E2E on returning users with rotated tokens |
 
 ### 🟢 Maestro-NO but real (kept for completeness; deferred)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 These ARE real bugs but won't surface in Maestro testing — they're either UI polish (visual deviations from spec) or backend/server-side. Listed here so they're not silently lost again, but not blocking E2E:
 
@@ -1001,6 +1147,8 @@ Plus historical resolved (verified already-fixed in this triage):
 ---
 
 ## 🟢 Architectural Reinforcement — close spec-vs-code gaps (high-leverage)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 These are NOT race patches. They are gaps where the spec promises something the implementation does not actually guarantee, OR places where a bridge has a "known limitation" footnote that violates the architecture's "safe by construction" principle. Closing these reinforces the architecture rather than patching around it. Each is small + high-leverage.
 
@@ -1024,6 +1172,8 @@ These are NOT race patches. They are gaps where the spec promises something the 
 ---
 
 ## Adversarial Pattern Notes
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Across the H1-H5 + M1-M3 + §7.2 + §9.21 + M1+M2+M3 WF3/WF2 batches this session, the 3-agent Multi-Agent Review pattern produced these false-positive rates on Spec 99 doc-only and code amendments:
 
@@ -1053,6 +1203,8 @@ If any of (1)/(2)/(3) reveals already-resolved state, document as "false positiv
 
 ## Hygiene Practices (forward-going)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 These practices keep `review_followups.md` from drifting back to the 1246-line state.
 
 1. **Auto-prune at WF6 close-out.** Every WF6 close-out commit that records a RESOLVED batch should ALSO trim the prior PENDING entries that the batch closed. Bodies move to the historical index as 1-line summaries with commit hash. Don't accumulate full-prose RESOLVED bodies in the active sections.
@@ -1073,15 +1225,21 @@ These practices keep `review_followups.md` from drifting back to the 1246-line s
 
 ## Resolved (Historical Index)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 One-line per resolved batch with commit hash + date. Full prose recoverable via `git log -p docs/reports/review_followups.md`.
 
 ### 2026-05-06
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - `657faf8` / `be9fcff` / `98ad3df` / `0498027` — **WF1-A `[lead].tsx` build-out + Spec 91 §4.3 sections + Cross-Domain Scenario B `is_saved`** — Phase 1: backend `LeadDetail.is_saved` field via `lv_self` LATERAL EXISTS on `$4::text` (3-way Multi-Agent plan review caught a `$2` vs `$4` bug pre-implementation; verified fixed in code) + 4-case real-DB regression test (`lead-detail-saved-state.db.test.ts`) + 3 mapper-boundary tests + Spec 91 §4.3.1 amendment. Phase 2: `useLeadDetail` hook (Spec 99 §B1 canonical) + `LeadDetailSchema` + 12 unit tests including deploy-skew protection. Phase 3: `[lead].tsx` full rewrite (replaces pre-Spec-99 `queryCache.subscribe` walk with `useLeadDetail`; renders 4 missing §4.3 sections with testIDs; `useSaveLead` extended to mirror optimistic state across both `['lead-feed']` AND `['lead-detail', id]` cache keys per BUG-2 fix; `leadDetailFormat` helper module + 19 unit tests; `SQM_TO_SQFT = 10.7639` single source). Phase 4 Multi-Agent post-implementation review surfaced 1 inline fix (Independent worktree BUG-1: SaveButton testID `lead-detail-save-button` did not match the `.replace('save-button-', ...)` convention → silent state-collision; renamed to `save-button-detail`). 5 false positives dismissed (queryKey user-leakage already mitigated by §B5 `queryClient.clear()`; retry off-by-one — TanStack v5 is 1-indexed; leadType detail.lead_type — CoA is 404; hasNeighbourhood undefined — Zod boundary forbids; non-null `id!` — `enabled` gate). 4 deferrals logged. Closes Pre-Spec-99 Mobile Findings #2.
 - `6416262` / `0beaaf4` — **WF1-C amber update flash wiring** — Phase 1: `flightBoardSeenStore` (Zustand + MMKV persist) + `FlightBoardItem.updated_at` schema field + `clearLocalSessionState` §B5 fan-out + 6 unit tests. Phase 2: `flight-board.tsx` renderItem `hasUpdate` computation + `[flight-job].tsx` `markSeen` on detail-open + FlightCard `testID="flight-card-update-flash"` + Spec 77/92/99 amendments (Spec 99 §3.4c new subsection + Spec 92 §4.4 trigger-rule supersedure + Spec 77 §3.2 store-path cross-link). Multi-Agent review applied 2 inline fixes (persist `name` aligned to spec literal `'flight-board-last-seen'`; Spec 99 subsection renumbered §3.4b → §3.4c to preserve §3.4a ordering) + 2 deferrals (cross-store MMKV silent-swallow Sentry add; seen-map unbounded-growth LRU). Closes Pre-Spec-99 Mobile Findings #4 (dead-coded amber flash).
 - `4e2df49` / `3d5b47f` — **WF1-B mobile cold-boot fallback for `[flight-job].tsx`** — Phase 1: `useFlightJobDetail` hook + `FlightBoardDetailSchema` + 11 unit tests. Phase 2: `[flight-job].tsx` cold-boot wiring (cache-first, then single-permit fetch, then "Job not found" only when both fail). Multi-Agent review applied 2 inline fixes (RateLimitError retry exclusion; `encodeURIComponent` test no-longer-false-green) + 2 deferrals (testID gaps; `updated_at` Zod hardening). Closes Pre-Spec-99 Mobile Findings #1 (push deep-link Maestro blocker).
 
 ### 2026-05-05 (last session)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - `dd638c2` — **WF3 H1 Spec 99 §6.5 amendment** — permitted narrow `isFetching` carve-out for stable status fields; AppLayout `expired`-refetch enumerated as the canonical exception.
 - `e41d6a5` — **WF3 H2 §8.3 gate-stability tests** — 4 source-grep regression tests in `subscriptionGate.test.ts` covering all §6.5 render gates.
@@ -1097,6 +1255,8 @@ One-line per resolved batch with commit hash + date. Full prose recoverable via 
 
 ### 2026-05-04 and earlier
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - `656e985` — **WF2 §9.14 Phase D adversarial trio review** — Gemini + DeepSeek + code-reviewer on `notification_prefs` JSONB-flatten WF; 7 fixes inline + 23 deferrals (most since resolved by H1-H4 + M1+M2+M3).
 - **WF3 Top-6 deferred bug sweep** — 9 CRITICAL + 8 HIGH closed; 7 commits (`d609b9b` auth hardening, `08ff833` user-profile route, `6b518ae` push dispatch, `857bf51` PII strip, `fefc2a3` LPAD cursor, `0fa1314` Phase 7 amendments).
 - `3fa96a1` — Cursor backward-compat (server-side LPAD bare-int support).
@@ -1107,6 +1267,8 @@ One-line per resolved batch with commit hash + date. Full prose recoverable via 
 
 ### Operational Safety (dormant but live)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **`scripts/backup-db.js` has never run in production** per WF5 prod backend 2026-04-25 audit. Script exists; operational state unverified. File a backup-runbook WF before next migration that touches a >100K-row table.
 
 ---
@@ -1116,6 +1278,8 @@ _If you need a specific historical entry's full prose, use `git log -p docs/repo
 ---
 
 ## Spec 30 Cycle 2 Phase 4 — Multi-Agent Review Deferred Items (2026-05-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: Gemini + DeepSeek + worktree code-reviewer adversarial review of commits `5b1a327` through `fdfbda8`. Fix-now items (CSRF Origin gate, minute-boundary TTL, promise-deduplication, useState-scoped QueryClient, `affected_users` distinct-count, `useAppHealth` hook extraction, Zod parse on Sentry/PostHog responses, timing-safe admin key compare) were applied in commit `<TBD>`. Items below are deferred — not blocking, but worth picking up in a future maintenance pass.
 
@@ -1138,6 +1302,8 @@ Source: Gemini + DeepSeek + worktree code-reviewer adversarial review of commits
 
 ## Spec 76 WF2 Cycle 4 P5 — Deferred Items (2026-05-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 3-agent Multi-Agent Review of `POST /api/leads/save` + the lead_id-format alignment across web admin + mobile (commit `<TBD>`). Fix-now items applied: canonical `parseLeadId` reuse, `--`-uniqueness guard, `.trim()` on Zod schema, defensive cache spread on optimistic write. Items below are deferred — non-blocking but worth picking up:
 
 - **PostHog `track('admin_action_performed')` event on save/unsave (DeepSeek HIGH).** Spec 35 §7.1 mandates Sentry breadcrumb + PostHog event for every admin mutation. Sentry breadcrumb shipped in P5; PostHog event deferred because the web admin has no client-side `track()` shim yet (Cycle 2 Phase 0 wired SERVER-side analytics only via `src/lib/admin/analytics.ts`). Followup: build a `useAdminAnalytics` hook that calls a thin `/api/admin/analytics/track` endpoint with the same PII allowlist; then wire into all admin mutations.
@@ -1158,6 +1324,8 @@ Source: 3-agent Multi-Agent Review of `POST /api/leads/save` + the lead_id-forma
 ---
 
 ## Spec 91 + Spec 95 — Cycle 6 Multi-Agent Review Deferred Items (2026-05-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 3-agent Multi-Agent Review of Cycle 6 spec amendments (Spec 91 §1.1-1.3 + §3.5; Spec 95 §2.5.1; Spec 76 §3.7 closure). Fix-now items applied: phantom Spec 94 §3.5 → §4 reference (3 places); Spec 91 §3.5 item 4 algorithmic-invariant tightening (mandated option (a), rejected option (b)).
 
@@ -1210,6 +1378,8 @@ All items above are PRE-EXISTING and out of Cycle 6 scope. They warrant a separa
 
 ## Spec 91 — WF2 Cycle 7 Multi-Agent Review Deferred Items (2026-05-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 3-agent Multi-Agent Review of Cycle 7 backend wire-up. Fix-now applied: dual-code-path parity (JS classifyPermit now appends realtor INSIDE the function, mirroring TS), explicit RAISE EXCEPTION DOWN block, ON CONFLICT DO NOTHING for trade_configurations to preserve operator hotfixes, removed MAX_ITERATIONS cap, added active-status filter on backfill SELECT, computed verdict from completion.
 
 **Deferred (out of Cycle 7 scope, real concerns flagged for future cycles):**
@@ -1233,6 +1403,8 @@ Source: 3-agent Multi-Agent Review of Cycle 7 backend wire-up. Fix-now applied: 
 
 ## Spec 30 — WF3 Sibling Concerns Surfaced 2026-05-06
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 worktree code-reviewer flagged this while reviewing the App Health route extraction fix.
 
 - **`src/app/api/admin/pipelines/history/route.ts` exports TS interfaces (`PipelineHistoryRun`, `PipelineHistoryResponse`) directly from the route file (lines 15, 26).** Same class of violation that prompted the WF3 — non-handler named exports from a route file. Currently does NOT break `next build` because TypeScript interfaces are erased at compile time (the route validator only sees runtime exports). **Defer**: a future Next.js version could tighten the validator to also reject type-only exports. Move both interfaces to `src/app/api/admin/pipelines/history/types.ts` if/when this ever surfaces, or proactively if a sweep of route-file hygiene is filed.
@@ -1240,6 +1412,8 @@ Source: WF3 worktree code-reviewer flagged this while reviewing the App Health r
 ---
 
 ## Spec 47/84/86 — WF2 Lifecycle Bands Multi-Agent Review Deferred Items (2026-05-07)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of the WF2 that externalized `EXPECTED_BANDS` + 3 cross-status thresholds into `logic_variables` (migration 119).
 
@@ -1261,6 +1435,8 @@ Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of the W
 
 ## Spec 47/84/85 — WF3 Cross-Check Hygiene Review Deferred Items (2026-05-08)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 worktree code-reviewer of the cross-check #1 NULL + case-hygiene fix (also extended `LOWER()` to cross-checks #2 and #3).
 
 | Severity | Source | Item | Why deferred |
@@ -1272,6 +1448,8 @@ Source: WF3 worktree code-reviewer of the cross-check #1 NULL + case-hygiene fix
 ---
 
 ## Spec 86/91/95/99 — WF3 Mig 118+119 Apply Deferred Items (2026-05-08)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: Worktree code-reviewer of the WF3 that brought dev DB in sync with on-disk migrations 118 (realtor wire-up) + 119 (lifecycle bands tracking).
 
@@ -1285,6 +1463,8 @@ Source: Worktree code-reviewer of the WF3 that brought dev DB in sync with on-di
 ---
 
 ## Spec 76/47/83 — WF2 #4 Multi-Agent Review Deferred Items (2026-05-08)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #4 admin Lead Detail Inspector diagnostic field expansion (Spec 76 §3.5 Cycle 7 amendment).
 
@@ -1313,6 +1493,8 @@ Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #
 
 ## Spec 80 — WF2 #1 Multi-Agent Review Deferred Items (2026-05-08)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #1 `permit_type_class` foundation (mig 120 + dual-path TS/JS mirrors).
 
 | Severity | Source | Item | Why deferred |
@@ -1335,6 +1517,8 @@ Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #
 ---
 
 ## Spec 41/80/91 — WF2 #2 Multi-Agent Review Deferred Items (2026-05-08)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #2 classifier gating on `permit_type_class`.
 
@@ -1359,6 +1543,8 @@ Source: Multi-Agent Review (Gemini + DeepSeek + worktree code-reviewer) of WF2 #
 ---
 
 ## WF1 #coa-pipeline-parity-phase-b — R5.1 review deferrals (2026-05-13)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Adversarial findings from Multi-Agent Review of migrations 124–127 (`lead_trades`, `lead_parcels`, `lifecycle_transitions`, `lifecycle_status_history`). All findings triaged DEFER (logged here) or REJECT (design choice). None blocking R5.1 commit.
 
@@ -1392,6 +1578,8 @@ Adversarial findings from Multi-Agent Review of migrations 124–127 (`lead_trad
 
 ## WF1 #coa-pipeline-parity-phase-b — R5.2 review deferrals (2026-05-13)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Adversarial findings from Multi-Agent Review of migrations 128–131 (Universal Stream catalog + signals seeds). All findings triaged DEFER (logged) or REJECT (false positive / design choice / convention). None blocking R5.2 commit.
 
 | # | Severity | Source | File:area | Finding | Decision rationale |
@@ -1419,6 +1607,8 @@ Adversarial findings from Multi-Agent Review of migrations 128–131 (Universal 
 
 ## WF1 #coa-pipeline-parity-phase-b — R5.3 review deferrals (2026-05-13)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Adversarial findings from Multi-Agent Review of migrations 132-135 (HIGH RISK hot-table ALTERs). 2 real BUGs fixed inline (B1 CHECK regex over-strict, B2 missing bid_value range CHECK). All other findings DEFER or REJECT.
 
 | # | Severity | Source | File:area | Finding | Decision rationale |
@@ -1444,6 +1634,8 @@ Adversarial findings from Multi-Agent Review of migrations 132-135 (HIGH RISK ho
 
 ## WF1 #coa-pipeline-parity-phase-c — R5.1 review deferrals (2026-05-13)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 R5.1.f Multi-Agent Review on `scripts/lib/leads/lead-id.js` + `src/lib/leads/lead-id.ts` + parity test. 3 BUGs fixed inline (LPAD trigger-parity drift on empty + over-width; missing numeric-0 fixture). Other findings logged here.
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1458,6 +1650,8 @@ R5.1.f Multi-Agent Review on `scripts/lib/leads/lead-id.js` + `src/lib/leads/lea
 ---
 
 ## WF1 #coa-pipeline-parity-phase-c — R5.2 review deferrals (2026-05-13)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 R5.2.f Multi-Agent Review on `scripts/migrate-to-lead-id.js` + migrations 138–142. 3 BUGs fixed inline (emitSummary outside lock callback → double-emit; LPAD-truncation preflight missing; permit_num/revision_num NOT NULL guards on the cost_estimates + trade_forecasts UPDATEs). Other findings logged.
 
@@ -1479,6 +1673,8 @@ R5.2.f Multi-Agent Review on `scripts/migrate-to-lead-id.js` + migrations 138–
 
 ## WF1 #coa-pipeline-parity-phase-c — R5.3 review deferrals (2026-05-13)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 R5.3 design pivot from app-layer dual-write (6 scripts) to trigger-based mirroring (2 migrations) was approved by user. R5.3.f Multi-Agent Review on migrations 143/144 + db.test.ts surfaced 1 BUG (UPDATE branch silent miss + key-change orphan, fixed inline via INSERT ON CONFLICT + EXCEPTION guard). Other findings logged below.
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1494,7 +1690,11 @@ R5.3 design pivot from app-layer dual-write (6 scripts) to trigger-based mirrori
 
 ## WF2 Spec 93 RNFirebase migration — Round 2 review (commit: TBD, 2026-04-30)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 ### WF3 candidates — FILED 2026-05-15
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | WF3 | Item | Planning note |
 |---|---|---|
@@ -1507,6 +1707,8 @@ _Filed by scheduled remote agent 2026-05-15; commit SHA: TBD (this commit). Orig
 ---
 
 ## WF1 R5.4 classify-coa-trades — diff-review deferrals (2026-05-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 R5.4 4-reviewer diff-review (Gemini + DeepSeek + Worktree-independent + Worktree-observability) surfaced 1 CRITICAL bug (batch threshold), 5 functional coverage gaps (TAG_ALIASES), and 4 observability improvements — all folded inline. DEFERs below.
 
@@ -1526,6 +1728,8 @@ R5.4 4-reviewer diff-review (Gemini + DeepSeek + Worktree-independent + Worktree
 ---
 
 ## WF3 Spec 79 CRIT-3b load-parcels CSV drift — Multi-agent review (2026-05-19)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 3-reviewer review (Gemini + DeepSeek + Independent code-reviewer worktree) on `scripts/load-parcels.js` after folding the CSV drift detection. **1 IN-SCOPE bug fixed inline** (CR-1 below); remaining items are pre-existing concerns in untouched parts of the script — surface area too large for a per-finding WF3 fold. Each gets its own DEFER row.
 
@@ -1551,6 +1755,8 @@ R5.4 4-reviewer diff-review (Gemini + DeepSeek + Worktree-independent + Worktree
 
 ## WF1 R5.5 compute-coa-cost-estimates — diff-review deferrals (2026-05-14)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 R5.5 4-reviewer diff-review (Gemini + DeepSeek + Worktree-independent + Worktree-observability-w/spec-48) surfaced 3 CRITICAL + 3 HIGH + 7 MED-level findings — all folded inline. DEFERs below.
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1575,6 +1781,8 @@ R5.5 4-reviewer diff-review (Gemini + DeepSeek + Worktree-independent + Worktree
 
 ## WF1 R5.6 link-coa.js enrichment — diff-review deferrals + Phase D close-out (2026-05-14)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 R5.6 4-reviewer diff-review (Gemini fetch-failed; DeepSeek + Independent + Observability worktree using Spec 48 lens) surfaced 1 cross-reviewer CRITICAL (`wardFillRes` CTE filter inconsistency, 3-way concur), 2 HIGHs, 5 MEDs — all critical/high folds applied inline. DEFERs below.
 
 | # | Severity | Source | Finding | Decision |
@@ -1595,6 +1803,8 @@ R5.6 4-reviewer diff-review (Gemini fetch-failed; DeepSeek + Independent + Obser
 | 92 | FAILED | Gemini | API fetch failed during diff-review | Re-run on Gemini availability; non-blocking for commit. |
 
 ### Diff-review folds applied inline (5):
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 1. **3-way concur CRITICAL**: `wardFillRes` CTE adds `AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL` filter to match main UPDATE's `best_permit`
 2. **Indep H1 + Obs L1 + L11**: `lead_identity_lat_lng_mismatch_count` demoted from FAIL→WARN, race-condition documented
 3. **Obs L3**: `enrichment_eligible_count` INFO audit row added (first-run distinguishability)
@@ -1602,14 +1812,20 @@ R5.6 4-reviewer diff-review (Gemini fetch-failed; DeepSeek + Independent + Obser
 5. **Indep M2**: SPEC LINK references corrected `§6.X` → `§6.6.X` in script + test
 
 ### Plus Part B fully deferred to Spec 48 implementation as new final phase
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The original R5.6 plan had two parts. Part B (`permits.coa_anticipated` flag for Examiner's Notice detection) was deferred during plan-review (28-finding triage, 13 Part-B-specific findings across all 4 reviewers including semantic conflict between flag name and "stays TRUE forever" behavior, regex placeholder pending R0 audit, redundancy with PRE-permit retirement in Phase G, no operational wiring into link-coa.js's tiebreaker). Part B should be picked up as a "Cross-Pipeline Anticipation Tracking" phase of Spec 48 implementation.
 
 ### Phase D close-out
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Phase D DELIVERED 2026-05-14. R5.1 → R5.5 → R5.6 commit chain captured in Spec 42 §6.11 Phase D delivery note. All §6.3 coverage gates measurable post-staging-run.
 
 ---
 
 ## Phase E.1 diff-stage 4-reviewer findings (2026-05-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Phase E.1 (#lifecycle-phase-engine-migration-E.1) commit covers bug 84-W12 substrate fix + `mapToUniversalStream` + TS twin extension + 14 spec amendments. 4-reviewer diff-stage review surfaced these PRE-EXISTING bugs (NOT introduced by E.1) — filed as future WF3 candidates rather than blocking commit.
 
@@ -1635,6 +1851,8 @@ Phase E.1 (#lifecycle-phase-engine-migration-E.1) commit covers bug 84-W12 subst
 
 ### Phase E.2 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase E.2 DELIVERED 2026-05-14. Commit: `[E.2-COMMIT — fills upon push]`. Trajectory: 4 plan-review rounds (v1=21 findings → v2=16 → v3=12 → v4 = all folded; user authorized direct PLAN LOCK at v4 with no v4 reviewer round). Diff-stage 4-reviewer round (Gemini + DeepSeek + Independent worktree + Observability worktree) surfaced 2 real HIGH bugs fixed inline (linked_permit_num filter; table_schema='public'; insertResult.rowCount) + 3 spec-deviation/Phase-F items deferred.
 
 | # | Triage | Source | Issue | Reason for DEFER |
@@ -1650,11 +1868,15 @@ Phase E.2 DELIVERED 2026-05-14. Commit: `[E.2-COMMIT — fills upon push]`. Traj
 | 118 | DEFER to Phase F | Observability diff Phase F naming | `compute-trade-forecasts.js` guard checks `row.lead_id`; `update-tracked-projects.js` guard checks `row.permit_lead_id`. Naming divergence; Phase F UNION source SQL must standardize before activating guards. | Document for Phase F engineer. |
 
 ### Phase E.1 close-out
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Phase E.1 DELIVERED 2026-05-14. Substrate-only commit per Spec 42 §6.11. Same-Sprint Mitigation Option 2 active: `scripts/classify-lifecycle-phase.js` consumer uses `classifyCoaPhaseLegacy` adapter until E.2 ships. v4 plan-lock authorized after 4 rounds of plan-review (v1/v2/v3/v4) + 4-reviewer diff-stage round; 0 new CRITICALs introduced; 4 diff-stage findings folded inline; 17 pre-existing bugs deferred (filed above). E.2 plan-lock follows (queued at `.cursor/queued_task_phase_e2_consumer_wiring.md` — locks user-authorized v4 scope expansion: `coa_applications` columns migration + downstream `lead_id` guards in `compute-trade-forecasts.js` + `update-tracked-projects.js`).
 
 ---
 
 ## Phase E.3 diff-stage 4-reviewer findings (2026-05-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Phase E.3 (#lifecycle-phase-engine-migration-E.3) commit covers CoA-side granular cohort calibration extension (`scripts/compute-phase-calibration.js` rewrite + migration 147 + manifest CoA-chain add + 4 spec amendments). Plan trajectory: v1=18 → v2=14 → v3=15 → v4=13 (5 rounds plan-review; user authorized direct PLAN LOCK at v5). Diff-stage 4-reviewer round (Gemini + DeepSeek + Independent + Observability) — 0 CRITs, 5 real findings folded inline (v6), 2 verified false positives, 6 deferrals.
 
@@ -1676,6 +1898,8 @@ Phase E.3 (#lifecycle-phase-engine-migration-E.3) commit covers CoA-side granula
 
 ### Phase E.3 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase E.3 DELIVERED 2026-05-15. Commit covers:
 - `migrations/147_phase_stay_calibration_drop_legacy_pk.sql` (NEW) — drops legacy PK on (permit_type, phase), makes permit_type + phase nullable, adds partial unique index `phase_stay_calibration_permit_legacy_unique` for permit-side 2-tuple uniqueness (CoA rows excluded by partial filter), adds partial composite LAG-support index `lifecycle_transitions_coa_lag_idx` on `lifecycle_transitions` (lead_id, transitioned_at, id) WHERE `lead_id LIKE 'coa:%'`.
 - `scripts/compute-phase-calibration.js` — rewritten from 173 to ~395 lines. CoA-side granular cohort aggregate reading `lifecycle_transitions`; permit-side preserved (with `, id` tiebreaker added to LAG for determinism); atomic temp-table swap (CREATE TEMP TABLE + TRUNCATE + INSERT FROM staging) replaces DELETE+INSERT (empty-state visibility window = zero per ACCESS EXCLUSIVE semantics); bucket-count safety cap at 5000; 15-row audit_table with 6 thresholded gates; verdict derived per Spec 47 §R10 (fixes pre-existing hardcoded-counter bug at legacy script line 155).
@@ -1689,6 +1913,8 @@ E.4 (per-seq band tuning + `assert-lifecycle-phase-distribution.js` extension) a
 ---
 
 ## Phase E.4 diff-stage 4-reviewer findings (2026-05-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Phase E.4 (#lifecycle-phase-engine-migration-E.4) commit covers per-seq distribution band assertion in `scripts/quality/assert-lifecycle-phase-distribution.js` (110 per-seq bands alongside the existing 19 phase-keyed bands), migration 148 (logic_variables INSERTs + lifecycle_seq_unclassified_max), migration 149 (CONCURRENTLY partial indices on `lifecycle_seq` columns), 221 new `scripts/seeds/logic_variables.json` entries, 3 new test files + 1 extension (65 tests pass), and 2 spec amendments. Plan trajectory: 4 plan-review rounds (v1=14 → v2=8 → v3=9 → v4 PLAN LOCK per user authorization). Diff-stage 4-reviewer round surfaced 2 real findings folded inline, 2 verified false positives, 10 deferrals.
 
@@ -1711,6 +1937,8 @@ Phase E.4 (#lifecycle-phase-engine-migration-E.4) commit covers per-seq distribu
 
 ### Phase E.4 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase E.4 DELIVERED 2026-05-16. Commit covers:
 - `migrations/148_lifecycle_seq_bands_logic_variables.sql` (NEW — 3 INSERTs: 2 INSERT...SELECT for `lifecycle_seq_band_<N>_min/_max` + 1 VALUES for `lifecycle_seq_unclassified_max`; v3/v4 2-branch continuous formula with NULL upper-bound for INFO-only seqs).
 - `migrations/149_lifecycle_seq_indices.sql` (NEW — non-transactional; `CREATE INDEX CONCURRENTLY` partial indices on `permits.lifecycle_seq` + `coa_applications.lifecycle_seq` filtered `WHERE lifecycle_seq IS NOT NULL`).
@@ -1725,6 +1953,8 @@ E.5 (band recalibration operational gate — promotes `seqBandsWarn++` to `seqBa
 ---
 
 ## assert-lifecycle-phase-distribution.js / mig 150 — Phase E.5 deferrals (2026-05-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 4-reviewer diff-stage round on Phase E.5 v4 (per-kind posture flag promotion gate). Gemini + DeepSeek raised pre-existing E.4 design concerns (out of E.5's per-kind posture flag scope). Independent + Observability both **PASS** with no Critical/High findings at confidence ≥80. All findings deferred per user authorization (defer-all + WF6 commit).
 
@@ -1745,6 +1975,8 @@ Source: 4-reviewer diff-stage round on Phase E.5 v4 (per-kind posture flag promo
 
 ### Phase E.5 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase E.5 DELIVERED 2026-05-16. Commit covers:
 - `migrations/150_lifecycle_seq_band_promote_to_fail.sql` (NEW — 3 INSERT VALUES for `lifecycle_seq_band_promote_to_fail_{band_violation,no_band_configured,expected_data_missing}` each default 0; `ON CONFLICT (variable_key) DO NOTHING`; no explicit BEGIN/COMMIT per mig 135 R8 convention; comment-only DOWN with 3-key DELETE template).
 - `scripts/quality/assert-lifecycle-phase-distribution.js` — EXTEND with per-kind posture flag mechanism: 3 new `LOGIC_VARS_SCHEMA` keys (`.int().min(0).max(1)`); 3 per-kind boolean extractions; `POSTURE_FLAG_BY_KIND` map; `renderPrefix(kind)` helper with safe unknown-kind WARN-only fallback; branch routing per violation kind (band_violation / no_band_configured / expected_data_missing) reads ONLY its own flag; `seq_violations[].posture: 'fail'|'warn'` field for Phase F forward-compat self-routing; `failures`/`warnings` arrays hoisted earlier; 3 new posture audit rows with INFO↔WARN status per flag; `seq_bands_failing` descriptor references E.5 + 3-flag wildcard; emit guard recognizes per-kind FAIL path; preview rendering uses per-violation `renderPrefix(v.kind)`; `emitSummary` at ~line 702 BEFORE `throw` at ~line 735 (load-bearing ordering preserved per Spec 47 §R10).
@@ -1761,6 +1993,8 @@ Plan trajectory: 4 plan-review rounds (v1=incomplete-fold → v2=incomplete-fold
 ---
 
 ## compute-trade-forecasts.js / mig 151 + mig 152 — Phase F.1 deferrals (2026-05-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 4-reviewer diff-stage round on Phase F.1 v4 (CoA UNION extension + trade_forecasts PK swap + dual stale-purge + audit-verdict gate). Plan trajectory: 4 plan-review rounds (v1=16 → v2=18 → v3=14 → v4 PLAN LOCK per user authorization). Diff-stage: zero CRIT, 4 real HIGH folds applied inline (#158-#161), 2 MED folds applied inline (#162-#163), all other findings DEFER (#164-#176).
 
@@ -1788,6 +2022,8 @@ Source: 4-reviewer diff-stage round on Phase F.1 v4 (CoA UNION extension + trade
 
 ### Phase F.1 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase F.1 DELIVERED 2026-05-16. Commit covers:
 - `migrations/151_trade_forecasts_pk_swap_to_lead_id.sql` (NEW — drops FK fk_forecasts_permit, makes permit_num+revision_num nullable, drops legacy 3-col PK, promotes existing uniq_trade_forecasts_lead_id_trade UNIQUE INDEX to PRIMARY KEY USING INDEX — metadata-only).
 - `migrations/152_coa_forecast_logic_variables.sql` (NEW — seeds `coa_lifecycle_transition_stale_days=180` snowplow staleness gate + `coa_gate_calibration_window_days=7` gate freshness window; ON CONFLICT DO NOTHING idempotent; mig 135 R8 no-BEGIN/COMMIT convention).
@@ -1804,6 +2040,8 @@ F.2 (update-tracked-projects.js CoA branch — stall thresholds, hearing-date im
 ---
 
 ## update-tracked-projects.js / mig 153 + mig 154 — Phase F.2 deferrals (2026-05-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 4-reviewer diff-stage round on Phase F.2 v4 (CoA branch in update-tracked-projects.js + tracked_projects schema relaxation + 1 new CoA logic_variable + 3 new notification subtypes + decision-keyed auto-archive). Plan trajectory: 4 plan-review rounds (v1=25 → v2=22 → v3=28 → v4 PLAN LOCK direct per user authorization — v3 plateaued, targeted-Edit folds were accumulating stale residue). Diff-stage: 4 CRIT folds applied inline (#177-#180), 2 HIGH folds applied inline (#181-#182), 1 IMPORTANT fold applied inline (#183), 1 doc-gap fold applied inline (#184), all other findings DEFER (#185-#193). One Gemini HIGH (#185) verified as false positive.
 
@@ -1829,6 +2067,8 @@ Source: 4-reviewer diff-stage round on Phase F.2 v4 (CoA branch in update-tracke
 
 ### Phase F.2 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase F.2 DELIVERED 2026-05-16. Commit covers:
 - `migrations/153_tracked_projects_relax_for_coa.sql` (NEW — drops FK `fk_tracked_projects_permits`, makes `permit_num`/`revision_num` nullable, adds partial UNIQUE `uq_tracked_user_coa_trade ON (user_id, lead_id, trade_slug) WHERE lead_id LIKE 'coa:%'`, adds `notified_decision_rendered BOOLEAN NOT NULL DEFAULT FALSE`).
 - `migrations/154_coa_crm_assistant_logic_variables.sql` (NEW — seeds `coa_stall_threshold_postponed_days=60`; 3 other CoA keys already in DB via mig 136; ON CONFLICT DO NOTHING).
@@ -1845,6 +2085,8 @@ F.3 (compute-opportunity-scores.js CoA consumer) and F.4 (Lead Inspector CoA pan
 ---
 
 ## compute-opportunity-scores.js — Phase F.3 deferrals (2026-05-17)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: 4-reviewer diff-stage round on Phase F.3 v4 (lead_id rekey + CoA consumer end-to-end). Plan trajectory: 4 plan-review rounds (v1=30 → v2=31 → v3=33 → v4 PLAN LOCK direct per user authorization — same plateau pattern as F.2 v3). Diff-stage: 4 real folds applied inline (#194-#197), 4 verified false positives, 5 pre-existing patterns deferred, 2 cosmetic-only deferred.
 
@@ -1869,6 +2111,8 @@ Source: 4-reviewer diff-stage round on Phase F.3 v4 (lead_id rekey + CoA consume
 
 ### Phase F.3 close-out
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Phase F.3 DELIVERED 2026-05-17. Commit covers:
 - `scripts/compute-opportunity-scores.js` — extended ~+260 lines: SOURCE_SQL re-keyed end-to-end on `lead_id` (mig 132 trigger guarantees permits.lead_id format = F.2 lead_analytics permit-branch shape; F.1 writes tf.lead_id direct passthrough — JOIN alignment structurally guaranteed); `ce.lead_id AS ce_lead_id` projected for orphan-discriminant correctness (mig 145 NOT-NULL PK invariant); `parseBranchFromLeadId` module-local pure helper (regex `^(coa|permit):` for ambiguity safety); per-branch counter split (12 counters total: 3 totals + 2 nullInput + 2 integrityFlags + 2 updated + 2 orphan + 1 malformed) with HIGH-I retry-safe accumulation AFTER `withTransaction` resolves; per-branch dual-UPDATE flushBatch with independent `$1..$3N` parameter loops; `coaFirstDeployGrace` (7d) + `inQuietPeriod` (30d) baseline-quiet-period gates inheriting F.1/F.2 precedent; CRIT-A defensive integrity probe (EXISTS+LIMIT 50 sample form, symmetric across permit + CoA branches per HIGH-v2-J, INFO-during-quiet/WARN-after log gating per HIGH-v3-C); per-branch score-tier distribution with 3-way CASE (`permit`/`coa`/`other` defensive bucket); dual-emit legacy `permits_in_scope_legacy_distinct_count` audit row for back-compat (chain.logic.test.ts:1367 PASSES unchanged via substring match); 17 audit rows (7 preserved + 10 new) with 5 WARN-gated metrics on `!inQuietPeriod`; 20 records_meta data keys (16 F.3-new + 4 preserved); failed_sample per-type proportional cap (7+7+6 → 20). NO new migrations — F.1's mig 151 + Phase D's mig 145 + F.2 lead_analytics UNION already provide substrate.
 - `src/tests/compute-opportunity-scores.infra.test.ts` (EXTEND) — Phase F.3 describe block adds 31 tests (F.3-1 through F.3-31 including diff-stage regression-lock for records_meta count). Pre-Red-Light Step 0 updated existing test #145 from `maxRowsPerInsert(4)` to `(3)`.
@@ -1886,6 +2130,8 @@ OPERATOR PRE-ACK: Day 0 of F.3 — `coa_first_deploy_grace: true` is INFO-only (
 F.4 (Lead Inspector CoA panel — Spec 76 §3.5 UI) follows next.
 
 ## Phase I.1.1a (close-out of Phase I.1 deferrals — commit pending)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 DIFF-STAGE 4-reviewer round on Phase I.1.1a produced 7 BUGs folded into the diff and 3 DEFERs:
 
@@ -1908,6 +2154,8 @@ Also folded: Gemini MED (Test #11 afterEach cleanup logs failures via console.er
 Verification: `npm run typecheck` clean; `npm run lint` clean for new file; `npm run test` 6246 passed.
 
 ## Phase I.1.1b (Spec 84 permit classifier extension — commit pending)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 PLAN-STAGE 4-reviewer round (3 convergent CRITs + 8 HIGHs + several MEDs) + DIFF-STAGE 4-reviewer round (1 CRIT + 5 HIGHs/IMPORTANTs) folded into v2 plan + implementation. DeepSeek SAVEPOINT CRIT was a verified false positive (pattern already shipped in Phase I.1).
 
@@ -1947,6 +2195,8 @@ Verification: typecheck PASS; lint clean for new code; `npm run test` 6286 passe
 
 ## WF3 Pass-2 bundled (per-seq audit + CoA coverage gap) — Multi-agent review (2026-05-19)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 3-reviewer review on the bundled Pass-2 WF3 (assert-lifecycle-phase-distribution + assert-global-coverage). **0 in-scope issues** — Independent reviewer's worktree was stale and didn't pick up the edits (false-positive); Gemini + DeepSeek surfaced pre-existing concerns in untouched lines. All deferred:
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1965,6 +2215,8 @@ Verification: typecheck PASS; lint clean for new code; `npm run test` 6286 passe
 
 ## WF3 CoA Lead Inspector schema drift (Spec 79 §7 Surface 1) — Multi-agent review (2026-05-20)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 2-reviewer review (DeepSeek + Independent) on the 4-drift fix in `src/lib/leads/lead-inspect-query.ts`. The 4 in-scope crashes are correctly fixed (Red Light → Green Light cycle confirmed; live API returns 200). All other findings are pre-existing concerns in untouched lines:
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1980,6 +2232,8 @@ Verification: typecheck PASS; lint clean for new code; `npm run test` 6286 passe
 
 ## WF3 #1 cross-stream timeline dedup (Spec 79 §7a, 2026-05-20) — Multi-agent IMPL review folds
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 2-reviewer IMPL review (DeepSeek + Independent) on the Arm 2/3 `lead_id <> $1` exclusion. **1 in-scope fold applied** (regex tighten). 4 DeepSeek findings are pre-existing in untouched code paths; deferred:
 
 | # | Severity | Source | Finding | Decision rationale |
@@ -1993,6 +2247,8 @@ Verification: typecheck PASS; lint clean for new code; `npm run test` 6286 passe
 ---
 
 ## WF3 #2 CoA gate grace bypass (Spec 79 §7a Finding J, 2026-05-20) — Multi-agent IMPL review
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 DeepSeek + Independent IMPL review. **1 CRIT fold applied inline** (variable hoisting). Other findings deferred or rejected:
 
@@ -2008,6 +2264,8 @@ DeepSeek + Independent IMPL review. **1 CRIT fold applied inline** (variable hoi
 ---
 
 ## WF3 #3 CoA UNION arm in lead feed (Spec 79 §7a Finding K, 2026-05-20) — Multi-agent IMPL review
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 DeepSeek + Independent IMPL review. **5 folds applied inline** (4 from Independent CRIT/HIGH + 1 MED). DeepSeek's HIGH (column-list drift) and remaining MED/LOW deferred. Notable: **Independent REJECTED** with the correct CRIT (lifecycle filter no-op); DeepSeek's strongest finding was the column-list-drift maintenance trap, complementary but missed the CRIT-1 entirely. Both reviewers needed.
 
@@ -2029,6 +2287,8 @@ DeepSeek + Independent IMPL review. **5 folds applied inline** (4 from Independe
 ---
 
 ## Spec 79 §7a codification (Finding L) — adversarial review DEFERs (2026-05-21)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 #4 Pass-2.5 — Gemini Pro + DeepSeek-R1 adversarial review of `docs/specs/01-pipeline/79_pipeline_step_validation.md` after the §7a insertion + §13 cross-ref additions. Both reviewers walked the whole spec (not just the §7a addition). Independent reviewer caught 2 REAL bugs in §7a (wrong endpoint URL, "5-column" vs 6-column count) — both fixed inline before commit. Items below are everything else.
 
@@ -2061,6 +2321,8 @@ Source: WF3 #4 Pass-2.5 — Gemini Pro + DeepSeek-R1 adversarial review of `docs
 
 ## Spec 83 Finding D (matrix-miss safe-skip) — adversarial PLAN review DEFERs (2026-05-21)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #5 Pass-2.5 — adversarial PLAN review (Independent + Gemini Pro + DeepSeek-R1) on `.cursor/active_task.md` BEFORE implementation. 5 REAL plan-level findings folded into plan v2 (Map cap eviction, envelope symmetry, coverage quantification, C18 update, telemetry-strip comment + flushBatch). Items below are DEFERs and notes.
 
 | # | Triage | Source | Item | Why deferred |
@@ -2077,9 +2339,13 @@ Source: WF3 #5 Pass-2.5 — adversarial PLAN review (Independent + Gemini Pro + 
 
 ## Spec 83 Finding D (matrix-miss safe-skip) — adversarial IMPLEMENTATION review DEFERs (2026-05-21)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #5 Pass-2.5 — adversarial IMPLEMENTATION review (Independent + Gemini Pro × 2 + DeepSeek-R1 × 2) on `src/features/leads/lib/cost-model-shared.js` (Brain) + `scripts/compute-cost-estimates.js` (Muscle). Both adversarial models reviewed the WHOLE file, surfacing many pre-existing concerns. Independent (no isolation) caught one REAL Finding D-specific issue (Test E was tautological, replaced with proper IS DISTINCT FROM transition test). Items below are pre-existing and DEFERED — none are introduced by Finding D.
 
 ### Two-reviewer convergence on pre-existing concerns
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Convergence | Item | Why deferred |
 |---|---|---|---|
@@ -2089,6 +2355,8 @@ Source: WF3 #5 Pass-2.5 — adversarial IMPLEMENTATION review (Independent + Gem
 | 143 | Gemini Brain HIGH + DeepSeek Brain MEDIUM | `computeGfa` story handling: `estimated_stories=0` propagates through `!== null` check producing GFA=0; `storeys=0` coerces to 1 via `|| 1`. Inconsistent precedence between `computeGfa` and `computeComplexityScore`. | Pre-existing in computeGfa (lines ~210-230 of cost-model-shared.js). Not touched by Finding D. Real but contained — 0-storey data is rare. File for future Spec 83 Brain hardening WF. |
 
 ### Unique pre-existing findings
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Source | Item | Why deferred |
 |---|---|---|---|
@@ -2102,12 +2370,16 @@ Source: WF3 #5 Pass-2.5 — adversarial IMPLEMENTATION review (Independent + Gem
 | 151 | DeepSeek Brain LOW | `matrixKey="::"` when both `permit_type` and `structure_type` are null/empty — uninformative telemetry. Could normalize to `"unknown::unknown"` sentinel. | Pre-existing in Brain `computeEffectiveArea`. Minor telemetry polish. Not blocking. |
 
 ### Convergence notes
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - Two reviewers converged on **advisory lock SDK + SIGTERM + stream error flush** as a single architectural concern. Worth a focused "pipeline runtime hardening" WF that fixes all three together rather than three separate WF3s.
 - Gemini CRIT on `computeSurgicalTotal` rounding (row 145) is the highest-confidence pre-existing financial-correctness bug surfaced in this review cycle. Should be next-session WF3 candidate alongside the §3 typo (row 122 from Finding L's review).
 
 ---
 
 ## Spec 84 Finding C Phase 1 (migration 160) — adversarial IMPLEMENTATION review DEFERs (2026-05-21)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 #7 Pass-2.5 — Independent (no isolation) + Gemini Pro + DeepSeek-R1 reviewed migration 160 + tests + Spec 84/41/42/50/51/76 amendments. Independent caught 1 REAL Phase 1 fidelity issue (Spec 84 §2 "extended migrations 145/155/157/160" was factually wrong — only 160 is a schema extension; fixed inline before commit). Two-reviewer convergence raised a Phase 2+ design concern about idempotency + event_date. All items below are out-of-Phase-1 scope and tracked for downstream phases.
 
@@ -2130,6 +2402,8 @@ Source: WF3 #7 Pass-2.5 — Independent (no isolation) + Gemini Pro + DeepSeek-R
 
 ## Spec 50 Finding C Phase 2 (load-permits.js event_date) — adversarial PLAN review DEFERs (2026-05-21)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #8 Pass-2.5 Phase 2 — Independent + Gemini Pro + DeepSeek-R1 adversarial PLAN review on plan v1. DeepSeek caught CRITICAL framing error (ON CONFLICT DO UPDATE has narrow intra-batch-retry scope, not CKAN-correction propagation as v1 claimed). 8 REAL findings folded into plan v2 + 6 items deferred below.
 
 | # | Triage | Source | Item | Why deferred |
@@ -2142,6 +2416,8 @@ Source: WF3 #8 Pass-2.5 Phase 2 — Independent + Gemini Pro + DeepSeek-R1 adver
 | 165 | DEFER OOS | DeepSeek NIT | `STATUS_TO_DATE_COLUMN` lives in `scripts/load-permits.js` body rather than a shared lib per Spec 47 §4.1. | Other writers will have their own status→date mappings (load-coa uses different columns). Shared-lib placement is premature until Phases 3/4 ship and a generalization pattern emerges. |
 
 ### Phase 2 IMPL review — additional pre-existing concerns (adversarial models walked the whole file)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Gemini Pro and DeepSeek-R1 reviewed the full `load-permits.js` source rather than just the Phase 2 diff. They surfaced ~12 pre-existing concerns unrelated to Phase 2:
 
@@ -2168,6 +2444,8 @@ Gemini Pro and DeepSeek-R1 reviewed the full `load-permits.js` source rather tha
 
 ## WF3 #15 IMPL review — pre-existing Spec 84 design concerns (2026-05-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #15 adversarial IMPL review (Gemini + DeepSeek) reviewed Spec 84 broadly (not just the G+H changes) and surfaced 10+ pre-existing design/implementation concerns. Filed for future spec-author review; none related to Findings G + H.
 
 | # | Triage | Source | Item | Why deferred |
@@ -2192,6 +2470,8 @@ Source: WF3 #15 adversarial IMPL review (Gemini + DeepSeek) reviewed Spec 84 bro
 
 ## WF3 #15 Findings G + H — pre-existing Spec 84 self-contradiction at seq 14 "Final & Binding" (2026-05-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #15 adversarial PLAN review (DeepSeek MED) surfaced a pre-existing internal contradiction in `docs/specs/01-pipeline/84_lifecycle_phase_engine.md` — unrelated to Findings G + H but worth a follow-up pass.
 
 | # | Triage | Source | Item | Why deferred |
@@ -2201,6 +2481,8 @@ Source: WF3 #15 adversarial PLAN review (DeepSeek MED) surfaced a pre-existing i
 ---
 
 ## WF3 #14 Finding I — adversarial IMPL review pre-existing concerns in CoaClassificationPanel.tsx (2026-05-22)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 #14 closed the description gap. Adversarial Gemini + DeepSeek IMPL review surfaced 8 PRE-EXISTING concerns in the broader `CoaClassificationPanel.tsx` file (not introduced by Finding I; outside its scope). Filed for a future hardening WF.
 
@@ -2221,6 +2503,8 @@ Source: WF3 #14 closed the description gap. Adversarial Gemini + DeepSeek IMPL r
 
 ## WF3 #12 Finding B — residual 7/8 non-CoA-linked orphan classifications (2026-05-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF3 #12 closed the 4/4 CoA-linked subset (via `linked_coa_application_number` exclusion in `computeIsOrphan`). The §7a Inspector spot-check on 2026-05-20 also flagged 7/8 NON-CoA-linked permits as incorrectly classified into O1/O2/O3 when the operator considered them non-orphan. Schema audit (2026-05-22) ruled out the obvious remediations.
 
 | # | Triage | Item | Why deferred |
@@ -2232,6 +2516,8 @@ Source: WF3 #12 closed the 4/4 CoA-linked subset (via `linked_coa_application_nu
 
 ## §7a Cycle 2 — Parcels CSV schema drift (2026-05-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: §7a Cycle 2 permits step 1 (assert_schema) FAIL.
 
 | # | Triage | Item | Why deferred |
@@ -2241,6 +2527,8 @@ Source: §7a Cycle 2 permits step 1 (assert_schema) FAIL.
 ---
 
 ## §7a Cycle 2 retrospective adversarial review on WF3 #16 (commit 56ebce1) — procedure miss + triage (2026-05-22)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 #16 (compute-cost-estimates ON CONFLICT + intra-batch dedupe, Findings M + N) **shipped without going through the queue convention’s mandated adversarial PLAN+IMPL ceremony**. Retrospective Gemini + DeepSeek + Independent review run on the committed diff after the procedure miss was caught by the user. **Triage outcome: no new WF3 needed — all reviewer findings are pre-existing, defensible policy choices, or factually wrong.** Filed below for audit trail.
 
@@ -2263,9 +2551,13 @@ Source: WF3 #16 (compute-cost-estimates ON CONFLICT + intra-batch dedupe, Findin
 
 ## WF1 #parcel-address-bridge Phase 1 — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 1 diff (mig 162 + load-parcels.js Day-1 COALESCE + parcels-csv-drift.js + assert-schema.js + csv-drift test). Independent code-reviewer + Observability-focused + Gemini Pro + DeepSeek-R1. **4 REAL findings folded inline into Phase 1 before commit; remaining items deferred or defensible.**
 
 ### REAL findings folded into Phase 1 (no separate WF3 needed)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
@@ -2275,6 +2567,8 @@ Source: 4-reviewer IMPL review on Phase 1 diff (mig 162 + load-parcels.js Day-1 
 | 218 | Independent I2 (conf 80) + Observability Finding A (conf 95) | load-parcels.js emitMeta reads-list still declared `ADDRESS_NUMBER`, `LINEAR_NAME_FULL`, `DATE_EFFECTIVE` as CKAN-consumed columns post-strip — DataFlowTile misleads operators triaging null-address incidents | **FIXED INLINE** — reads-list updated to actual consumed columns: `[PARCELID, FEATURE_TYPE, STATEDAREA, geometry, DATE_EXPIRY]`. |
 
 ### DEFENSIBLE intentional choices (no action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2290,6 +2584,8 @@ Source: 4-reviewer IMPL review on Phase 1 diff (mig 162 + load-parcels.js Day-1 
 
 ### DEFER to Phase 2 (must be addressed before Phase 2 commits)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | # | Reviewer | Item | Phase 2 owner |
 |---|----------|------|---------------|
 | 228 | Observability Item 3 (WARN conf 85) | `load-address-points.js` has no in-loader drift row for the 12 new fields — if Toronto strips Address Points columns before Phase 2 ships, loader emits PASS with silent null-fills (same gap that motivated parcels-side CRIT-3b) | Phase 2 `load-address-points` extension must add `buildAddressPointsDriftAuditRow` (analogous to parcels-csv-drift.js) and emit it in audit_table. |
@@ -2299,6 +2595,8 @@ Source: 4-reviewer IMPL review on Phase 1 diff (mig 162 + load-parcels.js Day-1 
 | 232 | Spec 47 A.5 registry | Lock 115 assigned in plan to `link-parcel-addresses.js` — not yet wired (Phase 1 correctly avoided premature wiring) | Phase 2 `link-parcel-addresses.js` wires lock 115 + adds infra test assertion in `pipeline-advisory-lock.infra.test.ts`. |
 
 ### Deferred — pre-existing concerns surfaced by walking the whole file (not WF1 scope)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item |
 |---|----------|------|
@@ -2313,9 +2611,13 @@ Source: 4-reviewer IMPL review on Phase 1 diff (mig 162 + load-parcels.js Day-1 
 
 ## WF1 #parcel-address-bridge Phase 2a — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 2a diff (`scripts/one-time/backfill-address-points-geom.js` + infra test). Independent + Observability + Gemini Pro + DeepSeek-R1. **2 REAL findings folded inline; 1 deferred to Phase 2f; remainder defensible.**
 
 ### REAL findings folded into Phase 2a (no separate WF3)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
@@ -2324,11 +2626,15 @@ Source: 4-reviewer IMPL review on Phase 2a diff (`scripts/one-time/backfill-addr
 
 ### DEFER to Phase 2f (registry + infra test coverage)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | # | Reviewer | Item | Phase 2f owner |
 |---|----------|------|----------------|
 | 240 | Observability C1 (conf 95) | Lock 116 not in Spec 47 §A.5 registry; `pipeline-advisory-lock.infra.test.ts` LOCK_ID_REGISTRY doesn't cover one-time scripts | Phase 2f adds both lock 115 (link-parcel-addresses) AND lock 116 (geom backfill) to the §A.5 registry table + extends infra test to iterate one-time scripts. |
 
 ### DEFENSIBLE intentional choices (no action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2348,9 +2654,13 @@ Source: 4-reviewer IMPL review on Phase 2a diff (`scripts/one-time/backfill-addr
 
 ## WF1 #parcel-address-bridge Phase 2b — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 2b diff (load-address-points.js extension + new shared address-normalizers lib + new address-points-csv-drift lib + load-parcels refactor + 3 new test files). Independent + Observability + Gemini Pro + DeepSeek-R1. **2 REAL inline-comment fixes folded; 3 deferred to Phase 2c / future cleanup; remainder defensible.**
 
 ### REAL fixes folded into Phase 2b (comment-only)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
@@ -2359,6 +2669,8 @@ Source: 4-reviewer IMPL review on Phase 2b diff (load-address-points.js extensio
 
 ### DEFER to Phase 2c / follow-up
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | # | Reviewer | Item | Owner |
 |---|----------|------|-------|
 | 253 | Observability Item 4 (conf 85) | No dedicated `geom_parse_failures` audit row — a Toronto CSV format change for `geometry` that falls through to LATITUDE/LONGITUDE fallback produces zero audit signal beyond eventual `skip_rate >= 5%` FAIL | Phase 2c follow-up: add a `geom_parse_failures` INFO/WARN counter incremented at line 292 (post-geometry-parse fall-through). |
@@ -2366,6 +2678,8 @@ Source: 4-reviewer IMPL review on Phase 2b diff (load-address-points.js extensio
 | 255 | Observability Item 12a (conf 82) | `relax_column_count: true` in csv-parse silently null-fills 10 new columns for malformed mid-file rows; no `records_malformed_rows` counter | Future cleanup — applies to ALL pipeline loaders. Owning WF: a "csv-parse hardening" follow-up. |
 
 ### DEFENSIBLE intentional choices / pre-existing patterns (no action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2390,9 +2704,13 @@ Source: 4-reviewer IMPL review on Phase 2b diff (load-address-points.js extensio
 
 ## WF1 #parcel-address-bridge Phase 2c — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 2c diff (`link-parcel-addresses.js` + manifest insertion + advisory-lock registry + infra test). **5 REAL findings folded inline; remainder defensible / pre-existing pattern.**
 
 ### REAL fixes folded into Phase 2c
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
@@ -2403,6 +2721,8 @@ Source: 4-reviewer IMPL review on Phase 2c diff (`link-parcel-addresses.js` + ma
 | 275 | Observability F4 (conf 90) | Lock 116 (Phase 2a backfill) still absent from §A.5 registry — collision risk for future lock assignments | **FIXED INLINE** — added reservation comment in LOCK_ID_REGISTRY noting lock 116 is reserved for one-time backfill script (not in manifest, so uniqueness assertion doesn't enforce). |
 
 ### DEFENSIBLE / pre-existing pattern (no action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2424,9 +2744,13 @@ Source: 4-reviewer IMPL review on Phase 2c diff (`link-parcel-addresses.js` + ma
 
 ## WF1 #parcel-address-bridge Phase 2d — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 2d diff (link-parcels.js Strategy 1a addition + infra test). **Observability reviewer caught 2 CRITICAL plan-lock violations (F17 counter rename, F19/F20/C2/H5 tiebreaker omission) — the initial implementation deviated from plan v4. 5 REAL findings folded inline; remainder pre-existing/defensible.**
 
 ### REAL fixes folded into Phase 2d
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
@@ -2437,6 +2761,8 @@ Source: 4-reviewer IMPL review on Phase 2d diff (link-parcels.js Strategy 1a add
 
 ### DEFERRED (Observability noted but defensible/pre-existing)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
 | 292 | Observability Item 6 (conf 85) | No zero-coverage gate for `tier_1_via_bridge = 0` when bridge has rows but normalization missing | **DEFENSIBLE** — Phase 2c's `final_link_count > 0` FAIL gate halts the chain before Phase 2d runs if bridge is empty. Partial-regression case (bridge populated but Strategy 1a returns 0) covered by 7-day DeepSeek baseline. Cold-start blind spot is bounded to first run. |
@@ -2444,6 +2770,8 @@ Source: 4-reviewer IMPL review on Phase 2d diff (link-parcels.js Strategy 1a add
 | 294 | Observability Items 11+12 (out-of-scope) | No audit signal for fraction of matched rows with NULL `address_class_desc` / `maint_stage` / `address_status` | **DEFER to Phase 2e/2f** — new audit metric requires first-deploy runbook (Spec 48 §3.7). |
 
 ### DEFENSIBLE / pre-existing (no action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2466,6 +2794,8 @@ Source: 4-reviewer IMPL review on Phase 2d diff (link-parcels.js Strategy 1a add
 
 ### Procedure note (lesson)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 WF1 #parcel-address-bridge Phase 2d initially shipped with TWO plan-lock violations (F17 + F19/F20/F22/H5/C2) that the Observability reviewer caught with confidence 100. **Lesson:** when a multi-page plan locks specific naming or algorithmic decisions, re-read the relevant fold section IMMEDIATELY before writing the change. The plan's §10 Plan Compliance Checklist exists precisely to prevent these silent deviations. Adding to memory: re-read `.cursor/active_task.md` fold locks before implementing each phase that maps to specific fold IDs.
 
 
@@ -2473,9 +2803,13 @@ WF1 #parcel-address-bridge Phase 2d initially shipped with TWO plan-lock violati
 
 ## WF1 #parcel-address-bridge Phase 2e — IMPL Multi-Agent Review triage (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: 4-reviewer IMPL review on Phase 2e diff (link-coa-to-parcels.js bridge-path addition). Independent verdict: PASS (no Phase 2e-specific findings ≥ confidence 80). Observability + Gemini + DeepSeek findings target PRE-EXISTING patterns not introduced by Phase 2e — recorded below for follow-up WF3 scoping.
 
 ### Plan-lock verification (lessons from Phase 2d applied)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Re-read `.cursor/active_task.md` fold-locks BEFORE implementing per `feedback_plan_fold_locks.md`. Phase 2e correctly applied:
 - F14 (emitMeta deltas declared for link-coa-to-parcels — both early-exit + main paths)
@@ -2486,11 +2820,15 @@ Re-read `.cursor/active_task.md` fold-locks BEFORE implementing per `feedback_pl
 
 ### REAL Phase-2e-specific findings folded
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | # | Reviewer | Item | Resolution |
 |---|----------|------|------------|
 | 311 | Observability Finding 2 (conf 82) — initially flagged | Early-exit emitMeta parcels reads-list over-declares legacy columns | **MISREAD — REVERTED** — the legacy Tier 1a fallback at line 391-407 + Tier 1b at line 410-419 STILL read `parcels.addr_num_normalized` + `parcels.street_name_normalized` (they're the fallback path when the bridge misses). The columns are correctly declared in both emitMeta paths. Observability assumed the bridge fully replaced the legacy path; it doesn't. |
 
 ### DEFERRED (pre-existing patterns surfaced; not Phase 2e scope)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Reviewer | Item | Triage |
 |---|----------|------|--------|
@@ -2520,6 +2858,8 @@ Re-read `.cursor/active_task.md` fold-locks BEFORE implementing per `feedback_pl
 ---
 
 ## WF1 #parcel-address-bridge — Final Closure (2026-05-23)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 WF1 #parcel-address-bridge shipped across 8 commits in a single working day. The active_task.md plan v4 (33+ folds, 3 PLAN review rounds) drove the implementation. Phase 2 was split into 6 sub-phases at the user's direction ("smaller is better"); the Phase 2f sub-phase split itself ran a 4-reviewer PLAN review with 11 findings folded.
 
@@ -2556,21 +2896,31 @@ WF1 #parcel-address-bridge shipped across 8 commits in a single working day. The
 
 ## WF3 hotfix on WF1 #parcel-address-bridge Phase 2b — load-address-points $2 type inference (2026-05-23)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: production deploy run revealed `error: inconsistent types deduced for parameter $2` — every batch in the post-Phase-2b loader run failed silently. addr_num_normalized + linear_name_normalized NULL across all 525K address_points. Strategy 1a + bridge Tier 1a yielding 0 hits in production despite Phase 2c bridge populator showing 511K links + verdict PASS.
 
 ### Root cause
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 `scripts/load-address-points.js` placeholder template used `$i+1` (latitude) and `$i+2` (longitude) BOTH as NUMERIC column values (PG inferred from DECIMAL(10,7)) AND with explicit `::float8` cast inside `ST_MakePoint(...)`. PG cannot reconcile two different inferred types for the same parameter slot.
 
 ### Why the 4-reviewer IMPL review missed it
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 SQL-string regex tests pass against the literal source text — they verify what the JS string contains, not what PostgreSQL actually parses. The bug surfaces only at prepared-statement parse time when pg-node sends the query to PG. A `BUILDO_TEST_DB=1` integration test that issues an actual `client.query(sql, [sampleRow])` against a live DB would catch this class at CI time. The lesson is already in `feedback_db_integration_tests.md`; the WF1 Phase 2b shipping cycle did not apply it.
 
 ### Fix (commit: pending)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 `scripts/load-address-points.js` placeholders.push() template: `$i+1` + `$i+2` (latitude/longitude) gain explicit `::float8` cast in the column-value positions so all uses of the same parameter share one type.
 
 ### 2-reviewer IMPL on the hotfix
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Reviewer | Verdict | Findings |
 |----------|---------|----------|
@@ -2578,6 +2928,8 @@ SQL-string regex tests pass against the literal source text — they verify what
 | Observability | PASS for the fix; 3 hardening items DEFERRED |
 
 ### DEFER (Observability hardening — not blocking hotfix)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | # | Finding | Severity | Triage |
 |---|---------|----------|--------|
@@ -2588,12 +2940,16 @@ SQL-string regex tests pass against the literal source text — they verify what
 
 ### Process gap (lesson — already in memory)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 The 4-reviewer IMPL review on Phase 2b shipped despite the bug because **tests pass ≠ production-data working** (the precise gap the user flagged when restarting this session). `feedback_db_integration_tests.md` already documents this; the lesson held but wasn't applied in the Phase 2b commit gate. Reinforcing: any WF that adds batch INSERT/UPSERT logic MUST include a DB-integration smoke test before shipping.
 
 
 ---
 
 ## WF3 cost-model-none plan review (v2 → v3) — DEFERRED items (2026-05-23)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 The v2 → v3 PLAN review fold (4-reviewer adversarial pass) raised these items that are confirmed as out-of-scope for WF3 #cost-model-none. Filed for future action:
 
@@ -2615,6 +2971,8 @@ The v2 → v3 PLAN review fold (4-reviewer adversarial pass) raised these items 
 ---
 
 ## WF1 Spec 58 plan review (v1) — DEFERRED items (2026-05-25)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 The v1 PLAN review on the WF1 active_task for Spec 58 raised these items as Phase 3 cost-model concerns. They are out-of-scope for this Spec 58 authoring WF (data-source spec only; cost-model integration is a separate WF). Filed here for future action:
 
@@ -2741,6 +3099,8 @@ The v1 PLAN review on the WF1 active_task for Spec 58 raised these items as Phas
 | wf2-p5-accessory-fit-conservatism | WF2 P5 taxonomy (2026-07-06) — the accessory-fit model (Spec 65 §7) declines to fit a garage/laneway/garden suite on permits that ARE for that accessory | `fit_blocked` bucket (permits 2,046/29%; CoA 690/5%): maps to a fit-gated accessory line whose §4D scalar is NULL = `fits:false` (Spec 88 §2.4). Verified genuine: 99.6% of these permits DO link a parcel and 99.3% carry a NULL `max_*_gfa_sqm` — the accessory-fit computation returned no envelope, so cost is null BY DESIGN. But many are permits literally FOR a garage the city permitted, meaning the fit model is conservative (setback/greenspace constraints reject an accessory that physically exists). Revisit Spec 65 §7 accessory-fit thresholds so a permitted accessory isn't modeled as no-fit. NOT a cost-model bug (the cost model correctly propagates the fit-model's null). |
 
 ## WF2 P6.7-A6 — parcel-sanity watch residuals root-caused (2026-07-07)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Report: `docs/reports/pipeline-validation/2026-07-07-sanity-residuals.md`. The 17 `assert_parcel_sanity` WARN breaches are NOT the heritage/massing-mislink family the plan hypothesised (none carry a heritage designation; all use `max_buildable_gfa_basis='coverage_box'`). Two distinct mechanisms; both watches stay WARN pending the fixes below.
 
 | id | context/description | disposition |
@@ -2749,6 +3109,8 @@ Report: `docs/reports/pipeline-validation/2026-07-07-sanity-residuals.md`. The 1
 | wf2-p67-bylaw-height-overlay-lowrise | P6.7-A6 (2026-07-07) — bylaw height-overlay welds a 54 m height onto RT/RD lowrise parcels | The 12 `lowrise_maxbuild_height_gt_15m` breaches inherit `max_build_height_m` verbatim from `bylaw_max_height_m`; for 7 RT/RD rows (67789/40568/368447/136912/21210/345295/276396) that height is **54 m** — a mid/high-rise `zoning_height_overlay` value covering a lowrise parcel (an RT/RD lot cannot be 54 m). Storey caps stay conservative (2-4, `basis='pocket'`), so envelope GFA is uncorrupted but the height field is. **Fix:** trace the `zoning_height_overlay` spatial-join assignment in `load-zoning.js` / the height-overlay enrich path (which polygon matches these lowrise parcels; is the containment predicate too permissive) and tighten it — NOT a one-line bounds clamp (would mask an upstream data-quality signal). Distinct from the `1944170` heritage-mislink follow-up. Watch stays WARN. |
 
 ## WF2 Lead-Serving Reliability — P8 output-panel DEFERs (2026-07-07, 7-seat panel, 0 blockers)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 All pre-existing code regions unless noted; our-diff findings were fixed pre-Green-Light (25685cf, bc9e610, c0334a5).
 - **[HIGH-priority] compute-trade-forecasts anchor-date mutation**: `anchorAgeDays` computed AFTER `setUTCHours(0,0,0,0)` mutates the anchor — ages inflate up to ~24h, shifting rows near grace/staleness boundaries (Gemini; pre-existing).
 - **compute-trade-forecasts snowplow-vs-spec deviation**: code excludes `last_passed_inspection_date` anchors from snowplow; Spec 85 says all fallback anchors — align code or spec (Gemini).
@@ -2761,12 +3123,16 @@ All pre-existing code regions unless noted; our-diff findings were fixed pre-Gre
 - **Expected next-run delta**: 230,741 forecast rows on 22,420 drained-P19 permits purge on the next forecast run (Reality-Check; same root as the filed close-stale↔classifier follow-up).
 
 ## P9a/P9b follow-ups (2026-07-07)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **`uniq_tracked_projects_lead_id` GLOBAL cap breaks coa multi-user tracking** (P9a reality-check, PRE-EXISTING mig 140). The partial UNIQUE on `tracked_projects(lead_id) WHERE lead_id IS NOT NULL` is GLOBAL, so a `coa:` lead can have only ONE tracker across all users — a second user's save is silently skipped by the self-feed's `ON CONFLICT DO NOTHING`. Permit leads are unaffected (their `lead_id` stays NULL; they dedup on `uq_tracked_user_permit_trade`). The self-feed degrades gracefully (no error) but coa multi-user competition/saturation signal is under-counted. Fix needs its own migration (drop/rework mig-140 index → per-user coa uniqueness only) + review; out of P9a scope. Zero user impact today (pre-launch).
 - **Spec 87 v1 permit-side `is_active` asymmetry** (P9b): the endpoint's tier/confidence precision guard is the interim; the durable fix is extending P6.6's `!fromBundle` semantics to the permit archetype bundle prior (classify-permits.js:614-623) so `is_active` becomes symmetric across permit/coa and the feed can rely on it directly. Overlaps P13-3 (permit-side bundle-prior precision).
 - **P9a reactivation churn (P9 output review, 2026-07-08)**: Step-0 reactivation flips archived-yet-still-saved rows back to `saved` each run; Step-1 re-archives them same-run (window-closed/terminal). 2 writes/run + a perpetually non-zero `self_feed_reactivated` counter misreadable as user re-saves. No user-facing harm (no false alerts). Fix: scope reactivation to rows NOT archived for window-closed/terminal reasons. S.
 - **P10+P11 output-panel DEFERs (2026-07-08)**: uniqueness-scan residual blind spot (generate-stream-catalog-json.js:76, migrate-to-lead-id.js:4205 in neither manifest nor EXTRA_LOCK_DIRS) · bound parseSpecA5Table() to the next heading · document the massing gate's OBJECTID-keying limitation in Spec 56 · generators: mkdirSync-before-check side effect + explicit numeric count assertions. All S.
 
 ## P13 follow-ups (2026-07-09)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **Massing mislink inventory (P13-2, HIGH)**: the legacy cost tail nulled by P13-2 rides mislinked whole-campus/whole-block massing GFA — single massing polygons attributed to dozens/hundreds of permits. The b16c036 building-centroid-in-parcel flip did NOT correct these (multi-building campus parcels: one parcel, many footprints, all summed into one modeled_gfa). Top offenders by shared modeled_gfa_sqm → parcel_id: 1,885,730 m²→373902 · 897,242 m²(170 permits)→373904 · 792,439 m²(Sunnybrook, 65 permits)→478447 · 671,568K→481170 (parcel 1,285,155) · 690,971K→484464 (1,070,998) · 629,240→373664 · 576,507→116133 · 541,495→367699 · 468,289→484452 · 424,797(25 permits)→477724 · 420,327→311471 · 418,117→484809 · 416,823→287924 · 1,441,547 m² spans parcels 37741/107126/176738. Root fix = massing→permit attribution should be per-BUILDING not per-PARCEL-sum (or exclude campus/institutional parcels from the geometric model). Until then P13-2's clamp nulls them (honest) + the assert gate catches new ones. OUT of the cost-model scope.
 - **permits.bid_value populate gap (P13-6, S-M)**: `bid_value` (universal_stream_catalog 0–1 lead-value weight keyed on source:status) is 100% populated on coa_applications but 0% on permits — yet the catalog carries bid_values for 30 of 53 permit statuses (0.20–1.00). classify-lifecycle-phase's CoA path maps+writes it; the PERMITS path never does. NOT link_wsib/Spec 46 (the plan's guess). Populate decision: wire the permits UPDATE to map catalog bid_value (needs the $N::decimal[] array plumbing + the IS-DISTINCT-FROM UPSERT guard, mirroring the coa path) — more than a one-liner. assert-lifecycle-phase-distribution now emits the honest `bid_value_coverage` INFO row (permits 0% / coa 100%).
 - **P13-3 value-level regression lock missing (P13 output review OBS-2, S)**: "a direct-matrix hit at coincidental conf 0.55 stays active" is locked only STRUCTURALLY (the `merged.has(slug)` guard assertion); no data-level test pins the behavior. The live DB proves it (127,704 preserved active) but a fixture-level lock (one permit emitting the same slug via matrix AND bundle → active wins) would harden fence #6 against a refactor that keys demotion on tier/conf instead of emission path.
@@ -2782,11 +3148,15 @@ All pre-existing code regions unless noted; our-diff findings were fixed pre-Gre
 - **Pre-existing .db reds surfaced by the P17-P21 wave gate (2026-07-11, wave-INDEPENDENT)**: parcel-lookup schema-drift guard fails on unmapped `lot_size_source` (mig 214/P12 predates the wave — add it to the projection/exclusion map) (S); compute-build-norms / compute-parcel-cost-estimates / enrich-parcels-optconfig / migration-178-181 idempotency locks fail non-deterministically on stale live-DB state — the "not-yet-re-run --full" class; a --full pipeline re-run clears them (M, pipeline-side). Also: `npm run test:db`'s bash-style env prefix fails under Windows cmd.exe — invoke via `export BUILDO_TEST_DB=1 && npx vitest` or fix the script with cross-env (S).
 
 ## P22 follow-ups (2026-07-11)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **Flight Board inference-basis card badge (P22A DEFERRED, S-M)**: `trade_forecasts.attachment_basis` (set to `'inference'` for P16-derived rows) is not surfaced on flight-board cards. A badge could signal the operator that the trade association is model-inferred rather than a direct permit-type match — a useful trust signal when reviewing borderline or newly-classified permits. Design decision required: badge style (label vs icon), placement (alongside the trade name or permit number), and client data flow (FLIGHT_BOARD_SQL + `FlightBoardItem` type would need `attachment_basis` added). Ruled product-enhancement, not correctness, in P22; the producer-shielding regression lock (T1/T2 in `src/tests/db/trade-forecasts-stale-purge.db.test.ts`) covers the data-integrity side.
 - **Spec 88 FSI SAFE_DIVIDE check (P23 panel, 2026-07-11, S)**: verify `max_build_fsi`/`coa_fsi` computations guard lot=0 (NULLIF or JS guard) — the Reality-Check bounds harness would catch Infinity outputs but the guard should be structural. Pipeline-side, next Spec 88 touch.
 - **P22/P23 output-gate DEFERs (2026-07-11, PUSH-SAFE, non-blocking)**: (1) the consumer parcel response's `neighbourhood.summary` reuses the admin `NearbyBuildsSummarySchema` which is `.passthrough()` — a future key added INSIDE the nearby_builds_summary JSONB would flow to consumers un-whitelisted (the leak test checks known-column names, not any-unlisted-key); fix = a consumer-local `.strict()` summary schema or pick-by-name (S). Also add the one-line Spec 100 §3.2 note flagging `neighbourhoodCostPremium` as consciously-included derived intelligence. (2) `trade-forecasts-stale-purge.db.test.ts` inlines a COPY of the purge predicate rather than importing the live DELETE from compute-trade-forecasts.js:1131-1205 — extract to a shared SQL constant so predicate drift can't silently decouple the lock (S).
 
 ## P26 money-loop — 7-reviewer panel + round-2 residuals (2026-07-13)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 CRITICAL/HIGH all fixed in `934c57dd` + the round-2 N1 fix. Deferred (user OK'd defer of LOW; MED items are pre-existing, not P26 regressions):
 - **[LOW, webhook] Activating-claim edge (DeepSeek R2)**: a `subscription.updated` (status still 'active') from a SUPERSEDED customer (the old sub's delete-time `cancel_at_period_end` update), if delivered days late — past reactivation, before re-subscribe, while `last_stripe_event_at` is NULL — passes the `$1='active'` fence and transiently re-points `stripe_customer_id`→cus_OLD + sets 'active'. NARROW (needs multi-day delivery delay), TRANSIENT, SELF-HEALING (re-subscribe's checkout re-claims cus_NEW). We KEPT the `$1='active'` fence over a checkout-only fence because the latter regresses the deliberate belt-and-suspenders activation resilience (subscription.created could no longer activate a re-subscriber). Fix-if-it-recurs: gate only the customer-id OVERWRITE (not status) on `claimsCustomer` = checkout.session.completed, while letting status updates apply on any customer-matched event. Integration rated this LOW/not-naturally-reachable.
 - **[MED, webhook — PRE-EXISTING] no-op events don't advance `last_stripe_event_at`**: a recognized event with `newStatus=null` is deduped but doesn't bump the watermark, so a later-arriving older status event could still apply. Not a P26 regression. Fix: advance `last_stripe_event_at` on every processed event (a timestamp-only UPDATE for the no-op branch).
@@ -2796,9 +3166,13 @@ CRITICAL/HIGH all fixed in `934c57dd` + the round-2 N1 fix. Deferred (user OK'd 
 - **[LOW, events route] 404 overloaded (Integration)**: the client treats any 404 from the subscription-ops routes as "routes not deployed"; a genuine user-not-found 404 would show the misleading banner. Distinguish via `error.code` or a distinct status.
 
 ## P25 Notifications — 7-reviewer panel (2026-07-13)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The committed engine is INERT (notifications_dispatch_enabled=0) and the panel CONFIRMED it ships safe: the gate genuinely gates (Integration+Reality-Check+Observability), IDOR fix complete (Code-Reviewer+DeepSeek), admin auth + token masking sound, chain wiring/advisory-lock correct, two-stage token prune safe, the KNOWINGLY-MOVED fences (pref-gating/PIPEDA/sticky-reset/chunking) preserved (Guardian). The inert-shipping (P16) pattern worked as designed — the bugs below are caught BEFORE flip. FIXED live: notifications-GET limit/offset NaN + offset cap (DeepSeek).
 
 ### ⛔ 25E GATE-FLIP BLOCKERS — MUST be fixed before `notifications_dispatch_enabled` → 1
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[CRITICAL] START_DATE_URGENT same-day double-send** (4 reviewers: Observability/Guardian/Code-Reviewer/Reality-Check). `enqueueStartDateUrgentNotifications` (classify-lifecycle-phase.js:195-237) runs UNCONDITIONALLY in BOTH permits+coa chains (same 6AM job) with NO dedup guard — unlike PHASE_CHANGED/STALLED (gated by the dirty-row watermark). Two identical `notifications` rows for one (user,lead,type); the dispatcher's eligibility NOT EXISTS is evaluated ONCE upfront → both pass → both sent to Expo (the ledger ON CONFLICT only blocks the 2nd ledger row, not the 2nd send). THE EXACT bug Spec 101 was built to fix, reappearing at the enqueue→dispatch boundary. Fix: anti-join the enqueuer against un-sent notifications/today's ledger for (user,lead,type), OR run it from one chain only, OR in-memory Set dedup in the dispatcher eligible-build loop.
 - **[CRITICAL] PHASE_CHANGED/STALLED multi-trade duplicate enqueue** (Observability). `lead_views` UNIQUE(user_id,lead_key,trade_slug) → a multi-trade account has N saved rows per (permit,rev); the PHASE_CHANGED (:108-116) + STALLED (:147-153) enqueue queries lack the `DISTINCT ON (permit_num,revision_num,user_id)` that START_DATE_URGENT already has (:199) → N duplicate queue rows → N pushes. Apply the same DISTINCT ON.
 - **[HIGH] 'Evening' schedule permanently undeliverable** (Observability+Reality-Check). Dispatcher runs once/day ~6AM; the 'evening' window (17-20) never coincides → LIFECYCLE_PHASE_CHANGED for evening-pref users loops as 'deferred' forever (never sent, never expired). 'Evening' is a live user option (settings.tsx). Fix: eligibility must reconsider same-day 'deferred' on a later run (needs >1 run/day) OR drop/re-map 'evening' under once-daily cron.
@@ -2812,6 +3186,8 @@ The committed engine is INERT (notifications_dispatch_enabled=0) and the panel C
 - **[LOW] ledger UNIQUE omits push_token → multi-device `dispatched` undercount** (Guardian+Code-Reviewer). Telemetry-only.
 
 ### ✅ 25E GATE-FLIP BLOCKERS — RESOLVED (WF2, 2026-07-15, 8-reviewer plan panel folded)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 All ⛔ items above (#1-#10) FIXED in the 25E WF2 (mig 222 + dispatcher hardening + enqueuer DISTINCT ON + fence + docs). Panel folds applied: durable pre-send dup suppression (crash-safety); chunk-build throttle (over-cap sends); URGENT-scoped freshness sweep (preserving the non-URGENT Expo-outage retry fence); `stale_dropped` ledger status + `receipt_checked_at` (mig 222); `sent_at=NULL` retired-without-push convention; 3 new audit rows; Zod `.default(168)` inert-safety. Spec 101/92 drifts amended. **DEFERRED residuals (this WF2 chose not to fix — LOW / out-of-scope):**
 - **[LOW] #11 ledger UNIQUE omits push_token** (above) — a multi-device `dispatched` under-count; telemetry-only, not a flip blocker. Own WF3 if the metric matters.
 - **[LOW/verify · GroundTruth DRIFT-4] Spec 97 still maps prefs to a `notification_prefs` JSONB column** — mig 117 flattened them to sibling `user_profiles` columns (Spec 92 already documents the flatten; the dispatcher reads the flat cols). Pre-existing mobile-settings-storage doc drift, NOT on the dispatch critical path — do NOT block the gate flip on it. Amend Spec 97 in a mobile-docs pass.
@@ -2819,18 +3195,26 @@ All ⛔ items above (#1-#10) FIXED in the 25E WF2 (mig 222 + dispatcher hardenin
 - **[LOW/note · Code Reviewer] URGENT frozen-body drift under the freshness threshold** — a `START_DATE_URGENT` row surviving *under* `notifications_max_stale_hours` still carries a "starts in N days" body computed at enqueue, so it can be off by up to the freshness window. Acceptable at 168h (start still upcoming). If tighter accuracy is wanted, recompute the body at dispatch from `predicted_start` (requires the dispatcher to read it) — a v-next enhancement, not a v1 blocker.
 
 ### 🔥 PRE-EXISTING LIVE CRASH (not P25's diff, but blocks P25's chain — URGENT, own WF3)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[CRITICAL] update-tracked-projects.js Step-4 `lead_analytics` INSERT omits NOT-NULL `lead_id`** (Guardian + the 25E satellite). mig 141 set `lead_analytics.lead_id NOT NULL` "because the table is empty"; self-feed-tracked-projects (2026-07-07) now populates `tracked_projects`, so the Step-4 UNION INSERT (~:1067) throws `23502` on any non-empty tracked_projects → `run-chain.js` breaks the permits chain → `dispatch_notifications` + `assert_entity_tracing`/`assert_global_coverage`/`backup_db` never run. Verify against the real prod DB (dev is unmigrated/empty so it hasn't surfaced here); one-line fix = project `lead_id` in both INSERT branches; needs a `.db` test (SQL-string test at update-tracked-projects.infra.test.ts:107 can't catch NOT-NULL).
 
 ### Minor notifications-GET hardening (DeepSeek — mostly filed, NaN fixed)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - dynamic WHERE interpolation is safe-but-fragile (hardcoded fragments); hardcoded paramIdx=2 brittle; 3-query count race (total/unread consistency). Hardening, not live bugs.
 
 ## update-tracked-projects.js — Gemini findings surfaced during the P25 lead_analytics-fix panel (2026-07-13, pre-existing, NOT the fix's scope)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The lead_analytics NOT-NULL + 21000-collision crash is FIXED (`lead_id = lead_key` + GROUP BY the LPAD'd key; Reality-Check reproduced the 21000, Integration confirmed the value). These are OTHER pre-existing issues Gemini flagged on the same file — need independent verification before action:
 - **[verify] `isWindowClosed` uses `>=` not `>`** (~:654): Gemini reads Spec 82 §8 item #8 as mandating `>` (archive after PASSING the target phase, not on reaching it); with `>=` a lead may auto-archive the day its phase becomes relevant. Confirm against Spec 82 §8 + the intended semantics.
 - **[verify — Gemini vs P25-Guardian DISAGREE] `stallOffResetUrgencyIds` may have no UPDATE** (~:950-998): Gemini says the categorizer populates `stallOffResetUrgencyIds` but no UPDATE writes `last_notified_stalled=false` for it (→ future stall alerts suppressed). The P25 Regression Guardian read the same block as preserved (:918-982). Resolve by re-reading the actual SQL execution set.
 - **[verify] deploy-age query uses `NOW()` not `RUN_AT`** (~:207-212): a midnight-cross could compute `coaFirstDeployGrace` on a different day than the rest of the run (Spec 47 §14). Low.
 
 ## New-agent empirical validation — first-window blind test (2026-07-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Ran three newly-ratified roles (Spec 08 A8/A9/A13) BLIND against the P26 money-loop at its PRE-FIX state (`24d7cbb5`), scored vs the hidden `934c57dd` key (3 CRITICAL + 5 HIGH). Purpose: real performance data + substrate validation. **A14 (Roster Manager) to fold the numbers into the §7b scoreboard on its next cadence.**
 
 **Results (false-premise rate vs the §6.3 ~⅓ benchmark):**
@@ -2842,11 +3226,15 @@ Ran three newly-ratified roles (Spec 08 A8/A9/A13) BLIND against the P26 money-l
 **ACTIONED from the test:** plan-of-record `.cursor/active_task.md` reconciled (period-end reversal annotated at 26D/26-FOLDS/SETTLED — was Op-Model F1); Spec 08 A13 substrate amended to tool-having.
 
 ### Residuals surfaced (need verification before action)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[BUILT 2026-07-14 · Ground-truth D3 · MED — reactivate WF3 shipped] within-period reactivation lands `subscription_status='expired'` while the Stripe sub is still live-until-period-end.** After a period-end delete, `reactivate/route.ts` restores `'expired'` regardless; but the sub is NOT cancelled until period end, so a user who deletes then reactivates within the period is walled out of a service they're still paying for. **USER RULING: restore live access** — reactivation reads the live Stripe status and restores `'active'` when the customer still has a live sub (period not yet elapsed), else `'expired'`. NOT a full un-cancel: `cancel_at_period_end` stays scheduled, so access lasts the remaining paid period then lapses to `expired` via the period-end `.deleted` webhook unless they re-subscribe. **WF3 scope (not yet built):** reactivate route SELECTs `stripe_customer_id`; if non-null, `deriveEffectiveStripeStatus(stripe.subscriptions.list(customer))` → `'active'` overrides the preset default; loud-non-fatal fallback to `'expired'` on Stripe-unconfigured/failure (never block reactivation on a Stripe hiccup); manufacturer→`admin_managed` unchanged; the marker-clears stay. Needs an `.infra` test (mocked SDK: live-active→active, cancelled/none→expired, throw→expired) + the mobile modal copy reflecting restored access. Cross-domain (Expo consumes the route). Update Spec 95 §6.4 + Spec 97 §3.2 ON BUILD.
 - **[verify · Schema-Fidelity F2 · LOW/MED] no UNIQUE constraint/index on `user_profiles.stripe_customer_id`.** The webhook customer-id fallback `UPDATE ... WHERE stripe_customer_id = $2` has no LIMIT/PK predicate — if two profiles ever shared a customer id, one event mutates both rows. Low real-world exposure (Stripe mints one customer per checkout; re-subscriber path overwrites authoritatively). Consider a UNIQUE index or a documented invariant.
 - **[note · Schema-Fidelity F1 · LOW] type lie:** `reconcile/route.ts` `interface ProfileRow { subscription_status: string }` — the column is nullable TEXT (mig 114). Behaviorally safe; a `string | null` type fix.
 
 ## Reactivate live-access WF3 — output panel + round-2 (2026-07-14)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 4-reviewer panel on `bc945630` → 1 fold (`03184487`) → round-2 (Integration KEEP + DeepSeek). Panel outcome: Integration PASS, Security SECURITY-SOUND, Code Reviewer 2 Important (folded), Regression Guardian 1 finding (folded).
 - **FOLDED (`03184487`):** reactivate re-stamps `last_stripe_event_at = NOW()` (not NULL) — the same-customer live-restore path leaves the superseded-sub fence inert, so NULL disabled the out-of-order guard (Guardian); NOW() keeps it forward-only, matches the `reconcile/route.ts` idiom (Integration). + SQL-text assertions (Code Reviewer) + stale-comment fixes in delete/webhook routes + Spec 95 §6.4 KFM (Guardian F3).
 - **REFUTED — DeepSeek CLI blind spots (§9), verified false by tool-having reads (logged for A14 false-premise tracking):** (a) "CRITICAL double-enveloping" — `withApiEnvelope` (with-api-envelope.ts:27-30) returns `await handler()` unchanged, only wraps throws; manual `NextResponse.json` is the required pattern (38 tests pass). (b) "HIGH unvalidated status → CHECK 500" — `deriveEffectiveStripeStatus` returns only active/past_due/expired by construction (client.ts:78-88).
@@ -2855,12 +3243,16 @@ Ran three newly-ratified roles (Spec 08 A8/A9/A13) BLIND against the P26 money-l
   - **[LOW] reactivate SELECT→UPDATE not transactional / no empty-update guard** (also flagged Integration N1 + Code Reviewer sub-threshold): a concurrent 30-day hard-purge between SELECT and UPDATE → `updated[0]` undefined → caught-500 (not corruption). Same non-transactional pattern as the sibling delete route; single-user-own-profile, idempotent. Harden only if the race is ever observed.
 
 ## A14 Roster Manager — two-altitude roster formalization (2026-07-15, FOLDED into Spec 08)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 User-directed roster update: formalize per-WF PLAN + OUTPUT rosters. A14 (Roster Manager) produced the evidence-grounded recommendation; folded by the orchestrator into Spec 08 §6.4 (new two-altitude table), §7 rules 1+4, §7b (plan/output-split scoreboard), §5.4b (Reality-Check dual-altitude rationale), §5.9 (A14 gains ownership of §6.4), §10.3 (subject-matter-not-altitude trigger correction) + the CLAUDE.md / scripts-CLAUDE summaries.
 - **CONFIRMED (verified vs record): Reality-Check performs strongly at PLAN altitude** — it caught the $105.24M gut-line (rf line 25) + the $159.9M T3 tail (rf 2510) BEFORE the cost code existed, by stress-testing the plan's assumptions against live DB rows. RC/SF/GT/Integration are the "reality-grounders effective at BOTH altitudes."
 - **Integration promoted to a STANDING plan-review member** (WF1/WF2 Backend/Pipeline + Admin) — no longer conditional. **WF3 gains a lean grounder-only plan roster** (the eager-fix antibody). **DeepSeek standardized as a 4-lens set** (spec/security/idempotency/error-paths), grounder-adjudicated.
 - **RESIDUALS TO RE-MEASURE (A14 caveats — do not read as validated):** the Ground-truth 0/5 · Schema-Fidelity 0/2 · Op-Model ~1/4 false-premise rates are from a SINGLE near-output blind test (n=1); their PLAN-altitude value is extrapolated from charter — re-measure at plan altitude next cadence. Compliance / User-Advocate / Security have ZERO window data — their §6.4 placement is charter-derived, not measured. A14 to fold real numbers on their first cycles.
 
 ## P24 Close-out — Admin User Management output panel (2026-07-15, 8-lens: GT+Integration+Security+Schema-Fidelity+Code-Reviewer+Guardian+DeepSeek×2)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The `--no-verify` debt is PAID (tree husky-green 7966+; batteries re-ran 48/48 + 126/126 live). The P24↔P26 subscription seam is VERIFIED FIXED end-to-end (all 4 fetch contracts match; routes exist; graceful 404). Spec 21 substantially TRUE. **Every DeepSeek CRITICAL was a false premise** (firebase-delete "dead code" = the CR-verified creation-path idiom; dev_bypass, stack-leak, extend_trial, phone-column — all refuted by tool-having agents; §9 CLI blind spots). `account_preset` does NOT feed the lead algorithm (3× confirmed: Integration grep + CR + Guardian). Schema-Fidelity PASS (mig 217 correct, no 23502/23514).
 
 **FIXED this close-out** (commits this session):
@@ -2881,6 +3273,8 @@ The `--no-verify` debt is PAID (tree husky-green 7966+; batteries re-ran 48/48 +
 - **[LOW · convention] delete audit `oldValue` uses `had_pii: true`** not per-field redact — intentional (delete nullifies all PII; records the FACT). Documented, not a bug.
 
 ## Selected-trade WF3 — DROPPED at plan review + redirect to supplier product-audience (2026-07-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The selected-trade completeness WF3 (filed above under "P24 Close-out") ran its lean plan roster (Ground-truth + Integration + Guardian + DeepSeek) BEFORE any code — and the plan was refuted:
 - **Integration:** no shipped client can trigger the "bug" — mobile holds only the PRIMARY trade, `trade_slugs_override` is stripped from the client payload, trade is READ-ONLY on mobile (Spec 95 §6). The mobile half (Phase M) would change nothing; it needs a trade-SWITCHER that does not exist. Server contracts confirmed exact + back-compat.
 - **Ground-truth + Guardian:** the plan's detail premise was FALSE — detail's is_saved/competition are trade-INVARIANT + lock-pinned (`lead-detail-saved-state.db.test.ts`); only the forecast block keys on trade. The planned S2 test was un-writable. A "completion" toward feed-parity is a SEPARATE filed item (rf:594) that must stay out of scope or the lock breaks.
@@ -2889,6 +3283,8 @@ The selected-trade completeness WF3 (filed above under "P24 Close-out") ran its 
 - **REDIRECT — the real priority: the supplier/manufacturer product-audience.** User: "a windows manufacturer would matter." Spec 87 §1 is exactly this ("a single-line window maker"). "windows" is a PRODUCT (`tag-product-matrix.js:43`, Spec 80 27-product model), NOT a trade — so matching a windows manufacturer by trade (Spec 87 §v1, SHIPPED but ADMIN-facing) is imprecise (windows installs fall under a broad trade). The precise mechanism is Spec 87 §v2 product-hub: `suppliers` + `supplier_products` tables EXIST (mig 183, empty, DORMANT — no read layer). Gap = a product-keyed lead↔product read layer + likely an external supplier-account feed (Spec 87 v2 defers external supplier auth). This is the next epic to scope if the manufacturer audience is the priority.
 
 ## FUTURE UPGRADE — inspection-anchored lead timing (stage map is built but STARVED) (2026-07-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Investigation (supplier/manufacturer audience thread) surfaced that the **inspection-stage timing model is designed + built but idle for lack of data**. File for when inspection-data acquisition resumes.
 
 **The two timing systems (do not conflate):**
@@ -2902,6 +3298,8 @@ Investigation (supplier/manufacturer audience thread) surfaced that the **inspec
 **Sequenced future upgrade:** (1) resume/scale the AIC inspection scraper (the FUEL — Spec 53 source_aic_inspections; deep_scrapes chain) → (2) complete `inspection_stage_map` for the 5 high-volume unmapped trades (a cheap data add: stage + relationship + min/max lag, grounded in the then-available inspection data) → (3) THEN Tier-1 goes live and precise per-permit inspection-anchored timing serves the feed. **Supplier/manufacturer audience is separate + trade-level built (Spec 87 v1); `supplier_products` big-box product-split stays deferred (Spec 87 v2).**
 
 ## Supabase migration WF1 — plan-panel deferred findings (2026-07-18)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Program plan: `.cursor/active_task.md` v2.1 (6-reviewer plan panel + 3-reviewer final round; adjudication logs in the task file). Items deferred here rather than folded:
 
 - **[MED · Spec 115 grounding] `local-cron.js` 90-min SIGKILL leaves `pipeline_runs` row non-terminal** — live today, pre-existing, NOT migration-specific: the hard-timeout kill path never marks the row `failed`, so the row squats until the 12h `isChainRunning` TTL expires (correctness-harmless, visibility-harmful). Fix rides Phase 3.2's scheduler work (Spec 115 §4 mandates a SIGTERM handler + explicit terminal status in `run-chain.js`); if Phase 3 is delayed, this is a standalone WF3 candidate.
@@ -2910,6 +3308,8 @@ Program plan: `.cursor/active_task.md` v2.1 (6-reviewer plan panel + 3-reviewer 
 - **[NOTE · S4 authoring] `docs/specs/_spec_template.md` referenced by CLAUDE.md §Spec Boundary Requirements does not exist** — new specs mirrored Spec 113's tag-based structure instead. Either create the template or update the CLAUDE.md reference.
 
 ## Supabase migration Phase 0 — OUTPUT-panel deferred items (2026-07-18)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Panel: 7 reviewers (Gemini, DeepSeek, Code Reviewer, Regression Guardian, Reality-Check, Integration, Schema-Fidelity) — all blocking findings fixed same-day (TOC preflight, temp-file TOCTOU/cleanup, matview always-refresh, ravine null-XOR, sanity-audit ORDER BY, ai-env-check CA expiry, restore-db.infra + run-step shape tests). Deferred:
 
 - **[MED · Integration] 0.2b pool sweep backlog — 12 unwired `new Pool(` sites** lacking both ssl-helper routing and the `// LOCAL-ONLY` annotation (list in the 2026-07-18 Integration output; all seeds/backfills/analysis CLIs). Cheapest first: `scripts/generate-db-docs.mjs` (only one NOT in the eslint exemption list — fires a live lint warning today). Rides step 0.2b / opportunistic WF3s.
@@ -2921,6 +3321,8 @@ Panel: 7 reviewers (Gemini, DeepSeek, Code Reviewer, Regression Guardian, Realit
 
 ## Supabase migration Phase 1 — OUTPUT-panel deferred items (2026-07-19)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[HIGH-accepted] `revokeRefreshTokens` gap on admin delete/suspend** — ACCEPTED trade-off: the GoTrue equivalent (`ban_duration`) breaks the 30-day reactivation window (Spec 95 — a banned user cannot re-authenticate to reactivate), so revocation is NOT performed and a deleted/suspended account's already-issued access token stays valid for its residual TTL (~1h) post-self-delete. Pre-launch acceptable (zero users). **Phase 4 revisit:** either a ban+unban pair inside the delete/reactivate flows, or a shortened access-token TTL for the app at large.
 - **[Phase-4 gate] Multi-simultaneous-subscription Stripe fixture verification** of the sub-id supersede fence (`upsertEntitlementFromStripeEvent`'s stripe_subscription_id-keyed fence): test-mode Stripe account, TWO products live, full delete→reactivate cycle — verify a terminal event from the OLD subscription can never clobber the row now tracking the NEW one. Unit-tested today; needs the real-fixture pass before launch.
 - **[Phase-4 gate] Confirm GoTrue TOTP rate-limit config is ACTIVE before `ADMIN_MFA_ENFORCED` flips** — the MFA gate's brute-force resistance leans on GoTrue's challenge/verify rate limits; verify the project's auth config (not defaults-assumed) as a hard precondition of the enforcement flip (Spec 13 §4a sequencing).
@@ -2928,26 +3330,36 @@ Panel: 7 reviewers (Gemini, DeepSeek, Code Reviewer, Regression Guardian, Realit
 - **[cosmetic-done] Fixed this batch (P1-F6 fold):** adopt-existing-uid now gated on explicit `adopt_existing: true` + 409 `EMAIL_ALREADY_REGISTERED` + distinguishable adoption logWarn/audit detail (Security H1); `password_reset_link` response `Cache-Control: no-store` + one-time/copy-once ResetLinkPanel in the create modal (Security M1); `getClientIp`/`parseCiAllowedIps` IPv6-mapped-IPv4 normalization + strict-URL-parsed Origin (literal `null`/malformed can never match) (DeepSeek); checkout session stamps `metadata.product` and the webhook reads it before the OD5 default — default-product race closed (Gemini MED); webhook multi-item WARN + `LIMIT 1` customer fallback + txn-safe `safeLogError`; de-Firebased subscribe/session header + permits/types comment; dead `vi.mock('firebase-admin')` deleted; admin notifications `user_id` params tightened to `.uuid()`; phase1_plan Item 2 route-guard claim corrected (Guardian F2). `.env.example` rewrite drafted but NOT writable this session (tool permissions deny all `.env*` access) — see the fix-batch report.
 
 ## Supabase migration Phase 2 — implementation-wave items (2026-07-19)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[CLOSED by SDK swap] mobile concurrent-401 refresh mutex** — supabase-js 2.110.7 single-flights concurrent refreshes internally (`refreshingDeferred`); the Firebase-era independent `getIdToken(true)` race is structurally gone. `lock: processLock` wired belt-and-suspenders (deprecated/inert at this version, documented in supabase.ts).
 - **[Phase-4 gate · security] Google sign-in ships WITHOUT nonce** — free @react-native-google-signin line has no nonce support (verified in installed source 13.3.1 + 16.1.2; panel's "free-line nonce confirmed" premise was wrong — paid Universal-tier feature). Shipped Supabase's documented free pattern (audience-bound token, GoTrue-verified); Apple keeps full nonce contract. Revisit at Phase 4 security pass: paid Universal tier = the nonce-on-Google upgrade path. Deviation-locked in useAuth.test.ts.
 - **[Phase-4 gate] SecureStore-wrapped-key session storage upgrade** — AsyncStorage plaintext baseline (Spec 93 documented posture) → wrap the session cipher key in expo-secure-store before production EAS build (Phase 4.2).
 - **[WF3 candidate, pre-existing] subscriptionGate.test.ts settings/WebBrowser scan** — asserts `WebBrowser.openBrowserAsync` in settings.tsx; billing moved to ManageSubscriptionRow (P26-26C era). Failing before Phase 2 touched anything; needs its own fix.
 
 ## Admin-tools D6-fallout WF3 (2026-07-20) — flagged residuals
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[WF3 candidate] `get-user-context.ts:85-88` dev-bypass INSERT writes `'dev-user'` into uuid `user_profiles.user_id`** — 22P02s the instant a developer hits any mobile route in dev-bypass mode post-mig-229. Local-dev-only, unreachable in prod.
 - **[WF3 candidate] `flight-board-roundtrip.db.test.ts` + `feed-lead-id-roundtrip.db.test.ts` fixtures seed non-uuid USER_ID sentinels** — INSERT/FK-fail against the live schema; repair pattern = seed real auth.users rows (as done for lead-detail-saved-state.db.test.ts this WF3).
 - **[FEATURE GAP, operator-surfaced] Flight Center has NO trade/supplier selection UI** — exhaustively verified absent from the shipped component tree (the Trades panel is read-only). The operator expected to select a trade/supplier to define "what you are tracking"; the only trade+supplier selector in the app is the /admin/users supplier-account modal. Spec 87 v2 product-hub tables (suppliers/supplier_products) are shipped-but-dormant awaiting a read layer that was never built. Candidate WF1: flight-center tracking dimensions (trade/supplier filters).
 
 ## Supabase migration Phase 3 — implementation finds (2026-07-20)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[WF3 candidate · BLOCKING for CI db-tests] `src/tests/db/*.db.test.ts` harness broken since migration 226** — plain `postgis/postgis:16-3.4-alpine` (CI service container + `BUILDO_TEST_DB=1` testcontainer) has NO `auth` schema; `migrate.js` halts at `226_profiles_admin_bootstrap.sql` (`schema "auth" does not exist`) and `setup-testcontainer.ts`'s globalSetup crashes — EVERY db.test.ts is dead on that path (reproduced live by the P3-F5 satellite on a scratch container). Pre-existing Phase 1 gap, not Phase 3's. Fix options: harness provisions a minimal GoTrue-shaped `auth.users` stub before migrate, or migrations ≥226 guard on `to_regclass('auth.users')` with NOTICE-skip. Until fixed, db tests run meaningfully only against a real Supabase `DATABASE_URL`.
 
 ## Supabase migration Phase 2 — OUTPUT-panel fold (2026-07-20, P2-F8)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[post-launch gate · security] Android scheme-squatting on `maxbld://` — ACCEPTED interim risk, now durably recorded** (Security LOW-3: the acceptance previously lived only in untracked `.cursor/phase2_plan.md`). Any app can register the custom scheme and intercept the email-confirmation/OAuth deep links; the PKCE code-verifier binding limits an interceptor to a failed exchange (no session theft), so the residual is availability/phishing-shaped, not credential theft. Hardening: **verified Android App Links (HTTPS)** once `maxbld.ca` is attached (Phase 4+) — replaces the custom-scheme catch for auth links.
 - **[Phase-4/5 rename completion] `buildo.app` DOMAIN residue in mobile** — deliberately NOT swapped in the P2-F5.4 copy sweep (maxbld.ca is not attached until Phase 4.1; swapping now would point at a dead domain): `apiClient.ts:14` `EXPO_PUBLIC_API_URL` fallback `https://buildo.app`, `terms.tsx` TOS/privacy URLs, `manufacturer-hold.tsx` `mailto:support@buildo.app`, Maestro test-account emails (`@buildo.app` kept per plan Item 6). Sweep these when the domain cuts over.
 - **[hardening candidate · pre-existing] `clearLocalSessionState()` per-step try/catch** — the 11-step fan-out (authStore.ts) runs unguarded in sequence; a throw mid-fan-out (e.g. MMKV I/O failure in `queryClient.clear()`) would skip the remaining steps incl. `Sentry.setUser(null)`/`resetIdentity()`, leaving the previous user's identity attached to telemetry (Gemini CRITICAL, adjudicated pre-existing — the fan-out predates Phase 2 and its order is regression-locked). If adopted, wrap each step individually WITHOUT reordering (the byte-order is test-pinned); needs its own WF2.
 - **[fixed this fold] P2-F5.4 copy sweep executed** (was missed by `a7a190a5`): 6 source files + `app.json` permission strings + 2 Maestro `visible:` assertions → "MaxBLD"; auth wordmarks now text-only per Spec 117 §5. **Deep-link DoS closed**: `parseConfirmDeepLink` malformed-percent `decodeURIComponent` throw → degrades to `code:null` (attacker-controllable URL could crash the root-layout Linking listener; DeepSeek+Security MED, test-locked). **Linking guard armed for Apple re-sign-ins**: `credential.email` is null after first authorization → `emailFromIdToken()` JWT-claim fallback + fail-safe discard when the expected email is unknowable (Gemini HIGH→MED; jwtClaims.test.ts). **stateDebug dev token redaction** (`accessToken` prints `<set>`, never a JWT prefix). **Stale `storeReset.coverage` test rewritten** to pin the real invariant (cleanup unconditional, telemetry gated — Guardian F1). **120-char body-cap regression test added** (Guardian F2). **eas.json env blocks completed** (Google client IDs, API URL, Sentry DSN, PostHog key placeholders — Security LOW-5). appleAuth.ts + sign-up.yaml stale Firebase comments fixed.
 
 ## P4-F0 output panel (2026-07-22) — DEFER + REJECT register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Fold commits: `35e7a989` (C1+C2 guard/exclusion) · `8d90f5ef` (C3+C4 env/client) · `90b5c68d` (C5+C6 observability/tooling) · docs batch (S1 Spec 112 §4.3 rewrite, S2 Spec 113 §10 keyed-probe, S3 run-chain citations). Round-3 full-scope re-verification (Ground-truth/Integration/Reality-Check over their Round-1 scope) per operator directive.
 
 **DEFERRED:**
@@ -2967,6 +3379,8 @@ Fold commits: `35e7a989` (C1+C2 guard/exclusion) · `8d90f5ef` (C3+C4 env/client
 - **[Schema-Fidelity] "pipeline_schedules row 1595 arrived via bulk restore"** — false: the dump predates the row by 12h; the row was a documented in-session manual copy.
 
 ### Round-3 full-scope re-verification (2026-07-22, GT/Integration/RC re-run over Round-1 scope)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 **Panel verdicts:** GT — S1/S2/S3 amendments substantially truthful, 1 new HIGH code defect (CASCADE, FIXED `47830494`) + spec residue (FIXED, docs commit); Integration — fold holds, unscoped cloud `--verify-only` now VERDICT: PASS with the 13-table exclusion firing, cron=3/seed=5/schema untouched; Reality-Check — VERDICT SANE, C6 blind-spot closure proven (cloud target log line, byte-identical 32-check cloud-vs-local diff).
 
 **PROMOTED to the P4 hardening WF2 (operator-directed 2026-07-22):** GT#4 public-var name-allowlist tier · GT#5 supabase/migrations emptiness guard · GT#6 coexistence-window closure text · GT#7 PG_POOL_MAX pin check — see `.cursor/` WF2 plan.
@@ -2979,6 +3393,8 @@ Fold commits: `35e7a989` (C1+C2 guard/exclusion) · `8d90f5ef` (C3+C4 env/client
 - **[NIT, footgun-blocked] `check-pipeline-freshness.js:24` stale `run-chain.js:362` comment** — any edit to that file trips its pre-existing `sql-now` footgun (whole-file scope); fix rides whichever WF3 next refactors the file's NOW() usage. Same-family nit: restore-db.js header's `--dump-out` line still says "deleted after a successful restore" (deleted on every exit path).
 
 ## P4 Hardening WF2 — 10-lens plan-panel out-of-scope finds (2026-07-22)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Plan `.cursor/p4_hardening_wf2_plan.md` v2; fold commits `4a3899ba` (H1+H4) + `a343bae8` (H2) + docs (H3/§3.2/§5/§7/§13/§14).
 - **[WF3 candidate · HIGH perf, pre-existing · Reality-Check, measured live] `/api/admin/stats` takes 7–9s wall-clock** — a single `Promise.all` of **33 concurrent queries** (`src/app/api/admin/stats/route.ts:14-186`), dominated by two unindexed full scans: `COUNT(DISTINCT (permit_num, revision_num)) FROM permit_trades` = **4.2–4.4s** (Sort over 1,784,196 rows, no covering index) and the same distinct-composite on `permit_parcels` = 1.8–2.1s. Pool size doesn't move the 7.3s floor (measured at max 5/10/20/33). Fix shape: covering indexes or precomputed counts.
 - **[NIT · Reality-Check] `src/lib/db/client.ts:5-16` sizing comment says "~12 aggregate queries"** — actual is 33; the comment understates the fan-out the pool sizing defends.
@@ -2989,41 +3405,57 @@ Plan `.cursor/p4_hardening_wf2_plan.md` v2; fold commits `4a3899ba` (H1+H4) + `a
 - **[NOTE · Schema-Fidelity] `supabase/config.toml:72` seeds from `./seed.sql` which doesn't exist** — latent `supabase db reset` wart, local-stack-only.
 
 ### WF2 OUTPUT panel Round-2 (2026-07-22, 6 lenses) — register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 **Folded (same-day commit):** classifyPoolMax reworked to mirror parsePositiveIntEnv (5-reviewer message-accuracy converge — '100'/'010'/'5.9' are honored/prefix-parsed, not fallback-to-20; new 'noncanonical' status) · Tier-2 runs for present-but-EMPTY unknown names (CR — the blanked-not-deleted class) · ai-env-check readdirSync try/catch (Guardian MED — a crash is not a report) · census walk extended to root-level .ts config files (Guardian INFO) · resolveTargetEnv trim (DeepSeek) · §3.2 known-public-shape pre-pass clause + §13 "missing/empty or secret-shaped" precision (GT F1/F2).
 **~~ESCALATED~~ → RULED YES + SHIPPED (operator, 2026-07-22 same day):** `SUPABASE_SECRET_KEY` added as the 7th presence-critical (Integration INFO + DeepSeek HIGH; ties to §13's silent key non-provisioning bug) AND the positive `sb_publishable_*`/anon-JWT shape assertion on the publishable group (GT F1's upgrade path) — error in every env on a mis-shaped value. Spec 113 §13 updated; env-matrix + shape tests locked. Operator also confirmed `PG_POOL_MAX=5` set in Vercel (F1-checklist item closed pending the verifier's positive per-env confirmation at F1g).
 **DEFERRED:** Sentry-DSN known-public regex breadth (Gemini says too broad, DeepSeek says too narrow — pre-existing C-series shape; tighten to the structured DSN form in a future pass) · census-sync nested `src/**/tests/` exclusion fragility (dormant — no such dir exists; CR) · stderr-routing for error-level findings (convention-consistent today).
 **REFUTED (recorded):** Gemini case-sensitivity HIGH (Next.js bundle-inlining is exact-prefix case-sensitive — lowercase `next_public_*` never reaches a bundle) · Gemini ceiling-contradiction HIGH (§5 documents band [1,10] + ruled value 5 — no contradiction) · Gemini blob-length "fragility" (the 39-char evasion is the documented REASON Tier 2 exists) · DeepSeek `DEV_MODE=False` HIGH (verifier strict-equality ERRORS on it; runtime `=== 'true'` renders it inert) · DeepSeek `= null` message claim (no such interpolation on the fallback path).
 
 ### F1g ssl-config WF3 batch (2026-07-23) — panel register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Commits `f64f8514` (inline SUPABASE_CA_CERT + verifier group) · `a05b8062` (PEM normalizer, live-proven vs pooler) · `133b7013` (Round-2: bundle support + path validation + message truth) · `4aa0e031` (Guardian: verifier shape check + both-set precedence warn). Panel: Gemini + DeepSeek + Regression Guardian; all fail-closed fences verified intact, twins byte-aligned.
 **DEFERRED:** [LOW · Guardian G3] `ai-env-check.mjs`'s Spec 113 §4.3 CA-expiry check reads only `SUPABASE_CA_CERT_PATH` — the now-primary inline form gets no local expiry pre-flight (same physical cert today; extend §4.3 coverage when convenient) · [NIT · Guardian G5] literal `\r` escapes in a double-escaped CRLF paste survive into the base64 body (fails closed at TLS with a less-diagnostic error) · [MED pre-existing · Gemini/DeepSeek converge] `extractHost`'s env fallback order (`SUPABASE_DATABASE_URL` only; no `DATABASE_URL`) — pre-dates this batch, all real consumers pass explicit opts; revisit with its own premise check · [LOW pre-existing] Sentry-ingest known-public regex breadth; IPv6 bracket-strip regex.
 **REFUTED:** Gemini cert-injection HIGH (env-var control = game-over threat model, 4th occurrence; multi-block handling resolved via bundle support, not rejection) · Gemini ADR-001 dual-path "design flaw" (the `describe.each` dual-twin harness runs every case against both — drift is a test failure, not a manual-sync hope).
 
 ### F1g bundled-CA fix (2026-07-23) — panel register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Commit `556ee56a` (bundle the public Supabase CA as a build-traced module — drops the operator-paste dependency that broke three preview builds; live-proven vs the real pooler with zero cert env vars) + fold (observability log + optional-CA verifier relax + stale-docstring/spec truth-ups). Panel: Gemini + Regression Guardian; Guardian confirmed fail-closed PRESERVED (throw→bundled-pin knowingly retired, invariant stated in place, drift-lock real, PEM byte-diffed against the committed file), no CRITICAL/HIGH.
 **Folded (same push):** fallback-fires observability `console.warn` (Gemini HIGH's legitimate half + Guardian "not silent") · verify-vercel-env CA group relaxed REQUIRED→OPTIONAL (absent=INFO; present-inline still shape-checked) since the bundled root removes the must-configure step (Guardian MED2) · stale "THROWS if env var missing" docstrings in both twins + Spec 113 §4.1 rewritten to the precedence-with-bundled-fallback truth (Guardian MED1) · JS twin bundled-read wrapped with a descriptive error (Guardian LOW5).
 **DEFERRED:** [LOW · Guardian] `ai-env-check.mjs` §4.3 CA-expiry check only fires with `SUPABASE_CA_CERT_PATH` set — a bundled-only deployment gets no advance warning before the 2031 root expiry; extend the check to the bundled cert · [LOW · Guardian] `scripts/backup-db.js` still hard-throws for missing CA (pg_dump needs a real file PATH) — point `PGSSLROOTCERT` at the committed `scripts/certs/supabase-ca.pem` for the same no-config experience (backup-db runs on GitHub Actions, not Vercel, so not in the F1g blast radius; consistency improvement).
 **REJECTED (recorded):** Gemini whitespace-strip LOW (confuses encrypted-private-key PEM headers Proc-Type/DEK-Info with CA certs, which never carry them) · Gemini extractHost fallback-order MED (pre-existing, all real call sites pass explicit opts; separately deferred) · Gemini structured-logger LOW (the shared ssl helper is deliberately dependency-free; console.warn matches its convention).
 
 ### Cron activation end-game (2026-07-29) — dispatch-test findings register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Commits `39d6595d` (mig 203) · `e5a6ba42` (D14 SUPABASE_DATABASE_URL fallback + stripSslParams) · `1da4628e` (mobile-ci eas-update injection fix) · `ce23c99f` (mutation triage 67.80→85.69) · `fa9e984c` (checksum normalization + statement_timeout unbind) · `f7993025` (cron schedules LIVE). Dispatch #2 (run 30464478479): pre-flight green, coa + permits ran ALL steps on the GH runner against the cloud DB.
 **DEFERRED:** [MED · Spec 115 §2.2] `chain-coa-permits.yml`'s `if: always()` on the permits steps runs the primary pipeline even when the migrate-verify PRE-FLIGHT fails (dispatch #1 evidence: permits executed 6 real steps against a schema the pre-flight had just refused to vouch for) — decide whether pre-flight failure should gate the whole job or only coa isolation semantics apply · [MED · alerting] nightly chain-coa-permits runs will conclude RED while the two accepted-baseline verdict gates fail (coa `estimated_cost` coverage 61.2% vs ≥90% — Spec 80 Phase 4 scope; permits `opportunity_score_coverage_pct` 79.9 vs ≥80) — either green the gates or rule an accepted-baseline mechanism so cron alerting stays signal · [OPERATOR] `EXPO_TOKEN` repo secret is unset — mobile-ci eas-update publishes fail on auth until added · [DOC] Spec 113 §3 D14 row is now code-real (`createPool`/`migrate.js` read `SUPABASE_DATABASE_URL`); §4 should note the pooler-drops-startup-params fact + the session-SET mechanism (tasks/lessons.md 2026-07-29 entry has the detail).
 
 ### deep-scrapes validation-3 WF3 (2026-07-29) — profile-lock + Chrome-137 preempt
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Fix: `clear_stale_profile_locks` (cache-restored SingletonLock bricked Chrome on GH runners, run 30487133930) + `--disable-features=...,DisableLoadExtensionCommandLineSwitch` re-enable + `verify_proxy_extension_loaded` fail-loud tripwire (silent extension drop = UNPROXIED datacenter-IP scraping, worse than auth failure). Poisoned cache entry `buildo-scraper-profiles-chain-deep-scrapes-30485096998` deleted via API.
 **DEFERRED:** [MED · test-infra] python test harness for `scripts/aic-scraper-nodriver.py` + `aic-orchestrator.py` — the last three cloud bugs (int('') env parse, exit-0 verdict masking, profile-lock handling) were all pure-logic seams a pytest unit pass catches pre-push; repo is vitest-only so this is a WF2 (pytest dep, CI wiring, .py SPEC-LINK/test conventions). New WF3 logic kept harness-ready (`clear_stale_profile_locks` pure; CDP call isolated in `verify_proxy_extension_loaded`).
 
 ### deep-scrapes CDP-handshake WF3 (2026-07-29) — plan panel + fix register
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Root cause (primary-source confirmed twice, independently): nodriver gives the DevTools handshake a **hardcoded 2.25 s** (`browser.py:425-449`, five probes, no config knob) — less than a cold CI profile spends creating its databases; it never reads `DevToolsActivePort`; it PIPEs Chrome's stdio and never drains it; and it raises from inside `start()`, leaving no handle to kill the browser it spawned (which then owns the profile and breaks every retry). Fix: **we launch Chrome, nodriver attaches** (`uc.start(host, port)` → its `connect_existing` path), plus an exact nodriver pin. Panel: Gemini + DeepSeek adversarial on the plan + a nodriver-source explorer; the explorer **corrected two of my own ground-truth claims** and the panel's two "pin 0.50.3" HIGHs were rejected on the corrected evidence (recorded in the plan file).
 **DEFERRED:** [MED · upstream · Gemini LOW] file an issue/PR against nodriver making the connect budget configurable (the `zendriver` fork already did: `browser_connection_timeout` / `browser_connection_max_tries`) — attach mode makes us independent of the outcome, so this is a good-citizen item · [MED · DeepSeek MED] the extension tripwire proves the extension's service-worker target EXISTS (which is what sets `chrome.proxy`), not that egress is actually proxied; a true egress-IP assertion (fetch an IP echo through the browser, assert it is not the host's own IP) is strictly stronger but adds an external service call per bootstrap — decide before raising worker counts · [MED · DeepSeek 1c/researcher] set `DBUS_SESSION_BUS_ADDRESS=/dev/null` (or wrap in `dbus-run-session`) for the spawned browser: Chrome's session-bus probes stall for seconds with no bus, which is pure cold-start latency inside the very window that broke us · [LOW] `log_chrome_diagnostics`'s `--version` probe returns "Opening in existing browser session." on Windows when the operator's Chrome is already running (correct on Linux CI, where it matters).
 **OPERATOR-FACING FINDING (needs a ruling):** branded Chrome removed `--load-extension` in **137** and removed the `DisableLoadExtensionCommandLineSwitch` opt-out in **142** ([SeleniumBase #4053](https://github.com/seleniumbase/SeleniumBase/issues/4053)); unbranded Chromium and Chrome for Testing are exempt. The operator's local browser is **branded Chrome 150.0.7871.125**, so a local proxied run cannot load the MV3 proxy extension — meaning local scrapes were likely going out **unproxied/direct**, and `verify_proxy_extension_loaded` will now (correctly) fail-loud locally instead of silently proceeding. To scrape proxied locally, install Chromium or Chrome for Testing and point at it. The CI runner's Chromium build is unaffected and is the right choice for the extension path.
 
 ### deep-scrapes local-vs-CI divergence — evidence audit (2026-07-29)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 **CONFIRMED (agent audit of code + git + pipeline_runs):** the proxy has never been in the path for the nodriver scraper anywhere. Its ONLY proxy mechanism is the MV3 extension (nothing passes `--proxy-server`; routing AND credentials are welded into one extension), and the operator's local browser is branded Chrome 150 — which cannot load it. Local runs therefore wrote `proxy_configured=true` to telemetry while scraping DIRECT from a residential IP, which AIC tolerated. **The only demonstrably proxied runs (2026-03-15) were the PLAYWRIGHT scraper** using Playwright's native `proxy`/`httpCredentials`, deleted 2026-04-16. `pipeline_runs` holds ZERO successful nodriver-scraper runs; the 2026-03-22→06-09 telemetry window was lost in the June DB rebuild, so commit `2a532bc3`'s "626 inspection stages inserted" is unverifiable.
 **CORRECTION to the earlier entry above** ("the CI runner's Chromium build is unaffected" — flagged by the audit as asserted without evidence): it is now EVIDENCED, not assumed. Run 30493773408's `chrome_diagnostics` resolved `/bin/chromium` → `/usr/local/share/chromium/chrome-linux/chrome`, Chromium 150.0.7871.0 (unbranded, exempt from the 137/142 removals), and run 30498062060's `browser_targets` listed BOTH extension service workers — so the extension does load in CI.
 **DEFERRED:** [HIGH · observability hole] `scripts/quality/assert-network-health.js` gates `proxy_errors`, `schema_drift`, latency and `consecutive_empty_max` but reads `proxy_configured` NOWHERE and has no notion of "was egress actually proxied" — a fully direct run reports `proxy_errors=0` and PASSES. That is why four months of unproxied local scraping was invisible. Feed the `verify_proxied_egress` result into `scraper_telemetry` and gate on it · [MED · architecture] routing and auth are welded together in the extension; decoupling them (`--proxy-server` for routing, which needs no extension, + a local unauthenticated forwarder or provider-side IP allowlisting for auth) removes the whole `--load-extension` deprecation exposure.
 
 ### AIC capture-pattern excavation (2026-07-30) — the request chain was never the problem
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 **PREMISE CORRECTED (mine, twice over).** Today's scraper does NOT hit `/jaxrs/search/folders` cold: `aic-scraper-nodriver.py:1304-1341` starts at `POST /jaxrs/search/properties`, extracts `propertyRsn`, then calls `/folders` — matching Spec 44 §3 and the recovered Playwright v2 byte-for-byte (same body, headers, order, and `setup.do` session refresh). **Do not rewrite the request chain.** The deltas are environmental, all introduced 2026-07-29/30.
 **Recovered source (read directly):** v2 hybrid `git show 47d82cd5^:scripts/poc-aic-scraper-v2.js` (origin `b2f0e78c` 2026-03-14, "375x bandwidth reduction, 4 KB vs 1.5 MB per permit"; deleted `47d82cd5` 2026-04-16) · v1 `git show 3fa259c7^:scripts/poc-aic-scraper.js` · **Spec 38 `git show e59cb8b0^:docs/specs/38_inspection_scraping.md` §3.1/§3.7/§3.8 — the richest doc; its session-entry rules were never carried into Spec 44 and should be restored.**
 **D1 [CRITICAL, LATENT — timeline corrected]:** the relay's deny-by-default allowlist (`proxy-relay.mjs`, `toronto.ca` + `api.ipify.org` only) refuses the WAF/CDN challenge host. Precedent `d138bb04` (2026-03-15): *"WAF JavaScript Trap: route interceptor blocked 'script' resources… browser sessions were permanently shadow-banned."* **NOTE the agent placed this as the cause of run 30506470111's empty responses — it cannot be: the allowlist was committed AFTER that run was cancelled.** So D1 did not cause the observed failure, but it WILL reproduce the documented shadow-ban on the next run. Must be fixed before dispatching: read the `proxy-relay: BLOCKED <host>` stderr lines and allowlist the named challenge hosts (do not disable the guard — it is what caps the $6.60 exposure).
@@ -3034,6 +3466,8 @@ Root cause (primary-source confirmed twice, independently): nodriver gives the D
 **UNRECOVERABLE / NEXT DIAGNOSTIC:** nobody captured what AIC actually returned — "empty" is ambiguous between `[]` (valid JSON → not-found) and an error (→ `waf_blocked`). `safe_json_parse` distinguishes them but the bodies were never logged. **One instrumented run capturing the step-1 response body + the relay's BLOCKED host list settles D1/D2 and is worth more than further archaeology.**
 
 ### BASELINE CORRECTION (operator, 2026-07-30) — supersedes the excavation's framing above
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The Playwright v2 scraper was **not** the final working product, and **no version has ever worked in the cloud**. Operator's account, which is the authoritative record here:
 - The delivered, working scraper **is** the current nodriver one (`aic-scraper-nodriver.py`). It was the outcome of deliberate research into the most cost-efficient capture: **capture the fetch responses without navigating to the permit page at all**, making it a low-bandwidth exercise. That design is already in the code and should not be rewritten (consistent with the excavation's premise correction).
 - It ran **locally, through the operator's own Chrome**, on a residential connection, **unproxied** — and it worked in that setting. This was the state of the code **before the DB transition** (the June Supabase migration), which is also why `pipeline_runs` telemetry for its successful window no longer exists and why `2a532bc3`'s "626 inspection stages" is unverifiable from the DB.
@@ -3042,6 +3476,8 @@ The Playwright v2 scraper was **not** the final working product, and **no versio
 - Cheapest next experiments, in order: (1) instrument one capped run to capture the actual step-1 response body — `[]` (not-found) and a WAF block are currently indistinguishable in our telemetry; (2) run with proxy/relay disabled to isolate whether the proxy or the datacenter host is the trigger; (3) only then consider whether cloud execution is viable at all, or whether this chain belongs on a self-hosted runner on a residential line — which Spec 115 §2.4 explicitly considered and rejected for workday-disruption reasons, a ruling worth revisiting now that the WAF evidence exists.
 
 ### AIC portal reconnaissance (2026-07-30) — the blocker is Akamai RATE-REPUTATION, and the browser is unnecessary
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Measured directly against the live portal with raw HTTP (Chrome extension was unavailable, so TLS fingerprint was curl's — thresholds below are LOWER bounds, not the scraper's).
 **H1 REFUTED — no session/UI state is required.** `POST /jaxrs/search/properties` returns 200 with correct JSON from a **cold client with no cookies and no prior `setup.do`**. There is **no CSRF/anti-forgery token anywhere** — the portal's own `app/as-interface.js` (4,307 B) is plain `$.ajax` with zero token handling. Steps 2-4 need only IDs from the prior response. **Our request chain is correct as written; do not rewrite it.**
 **THE ACTUAL BLOCKER — Akamai cumulative client reputation.** After **~12 requests in ~10 minutes** every request 403s regardless of headers or cookies, including ones that just succeeded; it clears after **~5 minutes idle** but stays **sticky** (2-3 requests re-trip it). Akamai serves a **~420-450 B HTML "Access Denied"** page, which `safe_json_parse` classifies as `html_or_empty` → `waf_blocked`. **That is exactly our CI signature: 654 requests, 0 rows, 102 WAF traps.**
@@ -3054,19 +3490,29 @@ Measured directly against the live portal with raw HTTP (Chrome extension was un
 **IMPLICATION FOR CLOUD VIABILITY.** The scarce resource is **requests per IP per time window**, not bandwidth and not fingerprint. At 4 calls/permit against a ~12-request/10-min reputation budget, a single exit IP sustains roughly **3 permits per 10 minutes**. Cloud is therefore viable, but the architecture must be: raw HTTP (no browser), Chrome-like headers incl. `Accept-Encoding`, **pace requests and rotate the Decodo sticky exit IP every 2-3 permits**, and back off for minutes — not seconds — on a 403. That is a fundamentally different shape from "one long browser session", and it is far cheaper.
 
 ### apply-migrations.yml WF3 — deferred items (2026-07-31)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[MED · panel D5] Cross-channel advisory lock for the migrate.js apply path.** `apply-migrations.yml` serializes its own runs via the F8 `concurrency` group, but NOTHING serializes a workflow apply against the laptop-fallback apply (runbook §3 rule 2a) — the two channels can interleave DDL against production. The runbook now carries the behavioral prohibition ("never run the laptop apply while a workflow run is queued/in-flight"); the real fix is a pg advisory lock taken by `migrate.js`'s apply path itself, which would cover both channels at the database where the conflict actually lives.
 - **[MED · P2 GAP] migrate.js session-SET statement_timeout.** `migrate.js` builds its own raw Pool, so cloud DDL runs under the cluster-default 2-min `statement_timeout` per statement (the fa9e984c unbind is `pipeline.js`-only; documented as an accepted cap in runbook §3 rule 2a and the workflow header). A deliberate session-level `SET statement_timeout` in migrate.js could raise it for known-long migrations — but note it COMPOUNDS with the existing deferred HIGH at :234 (`SET LOCAL statement_timeout` raises are a NO-OP on the CONCURRENTLY path, where each statement runs in its own implicit transaction); any fix should address both together, not paper over one.
 
 ### Cron triage follow-up (2026-07-31) — watchdog alarm text is invisible in its own log
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 **[RESOLVED 2026-08-03, Pipeline Rehab P5]** `pipeline-watchdog.yml` ran `node scripts/check-pipeline-freshness.js >> "$GITHUB_OUTPUT"`, so ALL stdout — including the `::error` annotations naming WHICH chain is stale — was swallowed into the outputs file instead of the job log. The 2026-07-31 red run (30649524911) required log-elimination archaeology to determine the stale chain (`chain_sources`, which has never run; first weekly slot 2026-08-03). Fixed by deleting the redirects on BOTH freshness steps (yml:163/:178) — the script self-writes its outputs via `writeOutput()`, so the redirect was pure harm; annotations now reach the log (locked by `src/tests/pipeline-watchdog-workflow.infra.test.ts`). NOTE: `check-chain-running.js`'s guard redirects in the chain workflows are ALSO redundant (it self-writes too) but harmless — cleaning them is a separate follow-up, deliberately out of P5 scope.
 
 ### Scrape-outcome retention re-evaluation (2026-07-31, WF2 outcome-persistence) — blocked on lifecycle item 5
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[MED · Gemini fold, plan v3 D1] Re-evaluate the 90-day `permit_scrape_outcomes` retention when the `populate_queue` re-queue-forever defect lands.** The D1 sizing (~605K rows/yr worst case, ~150K raw steady state at 90 days) rests on that defect keeping finished permits in the 7-day re-queue loop; once the lifecycle epic (deep-scrapes QUEUED item 5) stops the re-buying, per-permit row cadence drops sharply and the horizon can likely EXTEND (more history per permit for the same storage). Knobs live in migration 237 (`INTERVAL '90 days'`) + Spec 115 §5 catalog row + Spec 44 §3; the prune is atomic/idempotent so a longer horizon is a one-line migration follow-up.
 
 ### Wrong-database hazard: hardcoded legacy PG_* fallbacks in the Python pipeline (2026-07-31, RC-corrected)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 Initial framing ("duplicate PG_* blocks in .env") was REFUTED by output-altitude Reality-Check: today's .env is clean and aligned to 54322. The real root cause of the FAIL dev run: `aic-orchestrator.py:128-132` and `aic-scraper-nodriver.py:319-323` hardcode fallback defaults (`localhost:5432/buildo`, postgres/postgres) that are EXACTLY the legacy pre-Supabase Docker DB's identity — any Python invocation missing env-injected PG_* silently connects to a real, data-bearing stale database. Caught this time only because migration 236 is absent there (C7 outcome_write_failures 3/2 -> FAIL, tripwire's first live firing, pipeline_runs id 1603/1604 ON THE LEGACY DB — export that row before any legacy-DB cleanup; it is the only artifact of the firing). A run touching only permits/scraper_queue would have succeeded silently against the wrong target. Candidate WF3: refuse silently-safe defaults — fail loudly when PG_* is unset, or assert server identity at connect. Residue on legacy 5432: 10,871 scraper_queue rows + 5 last_scraped_at stamps (dev noise, leave until export).
 
 ### Output-panel harvest — pre-existing defects surfaced while reviewing the WF2 diff (2026-07-31)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **Orchestrator false-green candidate (DeepSeek CRITICAL, pre-existing):** a worker exiting non-zero WITHOUT emitting PREFLIGHT_FAIL is never counted failed; combined with rows stuck `claimed` (pending=0), a total fleet wipe-out can read PASS. Related: subprocess env lacks PYTHONUNBUFFERED=1 (block-buffered pipes defeat the "real-time" preflight abort) - no overall worker timeout (hung worker stalls the orchestrator forever) - `exit_code` audit row hardcoded PASS. One WF3 covering worker-exit accounting + unbuffered pipes + timeout.
 - **`_lock_held_by_live_local_chrome` uses `os.kill(pid, 0)` as a liveness probe — on Windows this TERMINATES the target process** (os.kill on Windows calls TerminateProcess for any sig other than the CTRL events; Gemini flagged the line, mechanism corrected here). The K2 guard meant to protect a live local Chrome would kill it on the operator's machine. WF3 candidate: psutil.pid_exists or platform branch.
 - **`pkill -f` sweep in main()'s finally** undermines PID-based cleanup; harmless on ephemeral CI runners, dangerous locally (Gemini). Assess: guard on CI env or remove.
@@ -3075,9 +3521,13 @@ Initial framing ("duplicate PG_* blocks in .env") was REFUTED by output-altitude
 - **`scrape_outcome_breakdown` telemetry vs ledger undercount (RC):** the metric is a per-permit PRIORITY-REDUCED classification (no_stages beats no_inspection_link) while the ledger persists every sub-result — cross-checking counts will systematically undercount losing outcomes on mixed permits. Rename the metric or add a ledger-row-count metric; otherwise a future eyeball review misreads it as ledger corruption.
 
 ### Pipeline Rehab P1 (2026-08-03) — no per-step timing observability inside a chain run
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `compute_trade_forecasts` on 08-02/08-03, but the diagnosis had to be inferred from workflow wall-clock logs: `pipeline_runs` step rows carry started/completed timestamps, yet no gate, dashboard, or report surfaces per-step duration trends, so nobody saw WHICH step grew or when the creep started. The P1 stopgap (permits ceiling 90→120 + check-chain-verdict.js duration tripwire at >80% of `CHAIN_DURATION_BUDGET_MINUTES`) warns on TOTAL chain duration only. Follow-up: per-step duration surface (e.g. audit-row of top-N slowest steps vs their trailing median, or admin dashboard sparkline) so the next creeping step is named before its ceiling kills it. Note: the 120-min permits ceiling is an ESTIMATE — no completed run >90 min existed when it was set; revisit against the first few post-P1 completed durations.
 
 ### Pipeline Rehab OUTPUT-panel DEFERs (2026-08-03) — non-blocking residuals from the P1-P6 review
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 - **[LOW · Obs] `entity_tracing.last_verdict` INFO row conflates WARN with FAIL**: `assert-global-coverage.js:1301-1302` (permits profile) emits `1` only when the last entity-tracing verdict is `PASS`, so an accepted-WARN run (the new P4 steady state) reads `0` — indistinguishable from FAIL. INFO-only (no gating impact); candidate: emit the verdict string, or 1 for PASS/WARN.
 - **[LOW · RG] `classify_miss_rate` parity "lock" is a behavioral spot-check, not a source diff**: the pytest parity test exercises 2 cases across the scraper/orchestrator mirrors — untested branches can silently drift. Candidate: hash-compare the two function sources in a test, or extract to a shared module both import (the conftest path-loader already handles hyphenated filenames).
 - **[LOW · SF] Dual `capped` semantics under one name**: `classify_miss_rate(capped=)` receives "a cap was CONFIGURED" (`MAX_PERMITS > 0`) while the persisted `scraper_telemetry.capped` field means "cap configured AND reached" (`attempted >= MAX_PERMITS`). Both correct for their consumers, but the shared name invites a future mix-up; candidate rename: `cap_configured` for the gate arg.
@@ -3147,6 +3597,8 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 1 (`assert_schema`) OUTPUT-panel DEFERs (2026-08-25) — non-blocking residuals from the 6-seat panel + grounder-adjudicated CLI reviews
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[MED · pipeline.js, Observability] `scripts/lib/pipeline.js` `emitSummary` coalesces `records_total: stats.records_total ?? 0`** while `records_new/updated` preserve an explicit `null` — every `counters:"none"` step (this one included) reports `0` on stdout but `null` in the DB row, undercutting the §11 "did not examine" vs "examined, found nothing" distinction on the stdout-consuming side. Pre-existing, outside the pilot diff. Fix = symmetric `!== undefined` handling + a lock; check every stdout consumer of `records_total` first.
 - **[LOW · step library, Observability] `verdict.js` `on_check_error: 'omit_row'` drops the row with no trace** — nothing records that a check was skipped this way. Inert for pilot 1 (`fail_step`). Before any step declares `omit_row`: emit a counted `omitted_rows` (or INFO row) so the omission is visible.
 - **[LOW · tests, Integration] `quality.logic.test.ts > Pipeline Registry` fails at SUITE level once in ~3 runs when batched with 9 other files, green in isolation** — order/contention flake, predates the pilot. Watch in CI; if it recurs, isolate the registry import.
@@ -3159,11 +3611,15 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 2 (`load_ravines`) PLAN-panel harvest (2026-08-25) — Reality-Check blind spots, not pilot scope
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[HIGH · parcel-sanity-audit, Reality-Check] zero ravine checks.** `scripts/analysis/parcel-sanity-audit.js` has no BOUND/INVARIANT/DISTRIBUTION on `is_in_ravine_protection_area`, `ravine_distance_m`, `ravine_dataset_version_when_enriched`. Measured law to encode: `true ⟺ ravine_distance_m ≤ 0` (negative = penetration depth) — **0 violations across 773,932 rows in 3 tables** today, coded nowhere. Add: the sign-law INVARIANT; a `ravine_distance_m` magnitude BOUND (city-scale ceiling); an in-ravine-rate DISTRIBUTION (baseline 6.65% parcels / 7.21% permits / 6.01% CoA; source area share 17.6%). A rate shift with no source-version bump is the "$105.24M-shaped" silent failure and none of the 42 checks would catch it.
 - **[MED · parcel-field-dump, Reality-Check]** `scripts/analysis/parcel-field-dump.js` `FIELDS.lot` shows only the boolean; add `ravine_distance_m`, `ravine_dataset_version_when_enriched`, `envelope_constraint_reason` so the eyeball can see the negative-distance encoding and a stale lineage stamp.
 - **[LOW · enrich-parcels invariant]** `ravine_constrained_carries_priced_cost` is vacuous (0 applicable rows; `enrich-parcels.js:2001` knows) while `envelope_constraint_reason='ravine'` (26,291 rows, 93% priced) has no guard — widen or add a sibling invariant.
 
 ### C1 Pilot 2 OUTPUT-panel DEFERs (2026-08-27)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 *Non-blocking residuals from the pilot 2 (`load_ravines`) OUTPUT panel, grounder-adjudicated at Fold D. The A-class findings were fixed in `fix(122_step_optimization): C1 pilot 2 Fold D`; these three are the ones the panel and the grounder agreed should NOT ride that commit.*
 
@@ -3172,6 +3628,8 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 - **[MED · Reality-Check blind spot, pilot 2] D-19's 21 re-validated polygons are BENIGN-BUT-UNPROVEN — no per-row before-image exists, and the lineage guard cannot see the class of change they represent.** The forced reload rewrote 21 of 854 ravine geometries with byte-identical source bytes (`content_hash` 97b4ac7f… on both runs), i.e. rows whose STORED geometry differs from what today's PostGIS `ST_MakeValid` produces. Every aggregate held — count 854, 1 distinct `source_dataset_version`, area 110.995 km², 0 sign-law violations, 0 `parcels_lineage_mismatch` — but **an aggregate cannot distinguish "21 polygons nudged by a repair" from "21 polygons replaced by something else that happens to sum to the same area"**, and no artifact in the repo records what those 21 rows looked like before. The reading that they are a one-time PostGIS-version reconciliation is inference from the invariants, not measurement of the rows. **Two concrete gaps, stated as known:** (1) the golden harness's table state is a single ordered content hash per table, so a forced reload's per-row deltas are not diffable — it should ALSO store, for tables under the row ceiling, a per-row `{source_id, md5(ST_AsBinary(geom))}` list (854 rows × ~40 B ≈ 34 kB for `ravines`; the ceiling already keeps `parcels` out of it), which turns "21 rows changed" into "these 21 rows changed, by this much"; (2) **the lineage guard is dataset-version-level**, so a per-row geometry change with no version bump never triggers re-enrich — `source_dataset_version` did not move here, so `enrich_ravines` correctly considered nothing owed, and would have considered nothing owed even if the 21 polygons had moved materially. Until (1) exists, any future "the forced reload changed N rows" observation is unfalsifiable in the same way this one is.
 
 ### C1 Pilot 3 (`link_massing`) PLAN-panel harvest (2026-08-27) — Reality-Check blind spots, not pilot scope
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[HIGH · parcel-sanity-audit, Reality-Check] 0 of 42 rules reference `parcel_buildings`/`match_type`/`confidence`/`is_primary`.** Add: link-stage footprint/lot DISTRIBUTION by `match_type` (nearest p50 0.94, p95 18.7; centroid p50 0.33, p95 0.90); exactly-one-primary INVARIANT by count; `confidence ∈ {0.95,0.60}` BOUND; footprints-per-parcel BOUND (max 143 today, plausible on 135 ha lots).
 - **[HIGH · enrich-parcels invariant, Reality-Check] `cur_floor_gfa_sqm + existing_other_structures_sqm ≤ lot_size_sqm × 1.05` has 825 live violations (78 where `existing_other_structures_sqm` ALONE exceeds the lot) and no check** — parcel 440016 (129 footprints, 27,029 m² lot) scores ✓CLEAN at 157.6% combined coverage. Add the INVARIANT; route to the link-stage counter above.
@@ -3190,11 +3648,15 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 4 (`link_wsib`) — commit 1 harvest (2026-08-28)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[LOW · ops, husky pre-commit] intermittent unnamed hook red (1 test) seen twice 2026-08-28 under load; suspects `restore-db.infra` / `run-chain-step-timeout` hook-timeout — name it with a full log capture next time it fires.** Both occurrences re-ran green on a single retry; neither reproduced with a captured stack/log naming the specific test file. Filed as LOW because the WF3/WF2 gate discipline (never retry blindly, only re-run once and record when the ONLY red is one of these two named flakes) already covers it operationally — this entry exists so the NEXT occurrence is captured with a full log rather than re-run-and-forgotten again.
 - **[MED · ops, PH-7 mechanics, pilot 4, commit 6] a "prove RED" violations.test.ts genuinely fails `npm run test` (exit 1) — no exemption mechanism exists in this repo for a red-by-design conversion-gate file, despite pilot 3's own PH-7 commit (`fa702050`, "59 red / 10 green") landing through the same husky chain with no evidence of `--no-verify` or a config exclusion.** Confirmed empirically: `npx vitest run` (unpiped, real exit code) returns 1 with 38 genuine failures present; `vitest.config.ts` excludes nothing, `lint-staged` does not touch test files, no `PROVE_RED`/skip-gate env var exists anywhere in the repo. **Resolution used this pilot:** wrap each genuinely-red claim's `it(...)` as `it.fails(...)` — vitest's own built-in "expected failure" API, not a suppression comment (the `tasks/lessons.md` footgun-gate lesson: inline suppression comments don't work; this is a different, load-bearing mechanism that still fails the suite if a wrapped claim unexpectedly starts passing). **Not yet resolved:** whether pilots 1–3's own PH-7 commits used `--no-verify`, a config that has since changed, or some other mechanism — worth a WF3 to check `git log -p` on `fa702050`/`73c90d24` for hook-bypass evidence and either document the precedent or retro-apply `.fails()` there too for consistency. Commit 7 onward must strip `.fails()` back to plain `it()` one claim at a time as each is genuinely satisfied — an un-stripped `.fails()` is the exact "green because it never looked" failure mode this pilot's own #163 claim names, applied to the suite's own mechanics.
 - **[LOW · Spec 52 staleness, Fold C, pilot 4] Spec 52 §Edge Cases' "Truncated download → could drop previously matched builders (no rollback protection)" is STALE text.** Measured 2026-08-28: `scripts/load-wsib.js`'s batch upsert (`ON CONFLICT (legal_name_normalized, mailing_address) DO UPDATE SET ...`) contains **zero** `DELETE`/`TRUNCATE` statements (`grep -c "DELETE\|TRUNCATE" scripts/load-wsib.js` → 0) — a truncated/short CSV can only ADD or fail to update rows, never drop a previously-matched builder; the documented risk cannot occur against the current UPSERT-only loader. The REAL adjacent risk Spec 52 does not document: `trade_name_normalized` IS rewritten on every reload even though `linked_entity_id`/`match_confidence`/`matched_at` are not — an already-linked row's matching predicate basis can drift out from under an unchanged link. Not fixed here (out of this pilot's Spec-52-edit scope); feeds `link_wsib`'s pilot-4 plan (`.cursor/active_task.md` guarantee G-19 / A-8's corpus-signal rationale). Fix: correct Spec 52 §Edge Cases in a future WF that touches that spec's Behavioral Contract section.
 
 ### C1 Pilot 4 (`link_wsib`) — commit 7 harvest (2026-08-28)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[MED · test infra, `src/tests/db/setup-testcontainer.ts`] a converted step's `database.assert_current_database` guard is INCOMPATIBLE with the testcontainer's fixed database name.** Every converted step (`assert_schema`, `load_ravines`, `link_massing`, now `link_wsib`) declares `database.assert_current_database: "postgres"`, and `scripts/lib/step/index.js assertDatabaseTarget` refuses any other name — but `setup-testcontainer.ts` always provisions `POSTGRES_DB: 'buildo_test'`. Discovered while writing a live-DB test that called a converted step's `pipeline.step().run({pool})` directly (the natural replacement for the pre-conversion `main(pool)` pattern `src/tests/db/ledger-gate-callers.db.test.ts` used): the call refuses immediately with `REFUSING: connected to database "buildo_test", expected one of "postgres"`. No existing `.db.test.ts` file invokes a converted step's real `.run()` end-to-end against the testcontainer — this gap has been latent since pilot 1 and would block the SAME pattern for `link_massing`/`load_ravines`/`assert_schema` today. Not fixed here (out of C1 pilot 4's scope — a test-infrastructure fix, not a step conversion). Fix options: (a) `database.assert_current_database` accepts a declared list including the testcontainer's name, (b) `setup-testcontainer.ts` provisions a database literally named `postgres`, or (c) `assertDbTarget` accepts a `BUILDO_TEST_DB`-scoped bypass. Filed because it silently narrows what a converted step's DB tests can cover — every one so far tests descriptor/compute/library units, never the full `.run()` lifecycle live. **✅ CLOSED 2026-09-21 (WF3 "LW-D16 root cause").** Option (b) taken — the one the file itself proposed: `src/tests/db/setup-testcontainer.ts` now provisions a database named `postgres` (`TEST_DATABASE_NAME`), and `.github/workflows/db-tests.yml` matches. Option (a)/(c) (an env-var escape hatch inside the guard) was NOT taken: `scripts/lib/resolve-db.js` and `scripts/lib/step/index.js#assertDatabaseTarget` are byte-unchanged, so the production fence still refuses every database it refused before — proven live (a descriptor pointed at a wrong name, and at an unreachable floor, still REFUSES) by `src/tests/db/step-database-target-guard.db.test.ts`, and statically (harness ↔ CI ↔ all 22 descriptors agree; no test-context branch in the resolver) by `src/tests/db-test-harness-target.infra.test.ts`. Measured: the two `compute-parcel-cost-estimates` db-test files 6/19 → 20/20 (13 committed locks executed for the FIRST time), `migration-245-centroid-invalidation` 0/1 → 1/1, `enrich-parcels-incremental` +2; no db test regressed. Running the unblocked locks surfaced one genuine step defect (CPCE-D4, filed below). `src/tests/db/step-crash-posture.db.test.ts` stays `describe.skip`-ped: its blocker is gone, but un-skipping it needs its own verification pass (it spawns a real child and needs `SUPABASE_DATABASE_URL` plumbed from the container) — see the new follow-up below.
 - **[LOW · `src/tests/steps/link_wsib/violations.test.ts` #165, sabotage-fixture coverage] the mustFailPair loop's `sabotageFor()` covers exactly 2 non-INFO checks (`link_rate_warn`/T2, `entity_fanin_warn`/T6) — `tier3_full_not_converged` (WARN, R-H-ruled) is a 3rd non-INFO check with no matching branch.** `#165` therefore stays genuinely red (kept `.fails()` at commit 7, not stripped): `d.checks.filter(c => c.severity !== 'INFO')` now returns 3 checks, and the loop's own `expect(sabWorld,...).not.toBeNull()` assertion fires for the third. Not a descriptor defect — `tier3_full_not_converged`'s WARN severity is the correct, deliberately-ruled A-7/R-H shape (never FAIL, per the plan's explicit Fold B amendment) and should not be weakened to satisfy this fixture gap. Fix: extend `sabotageFor()` with a 3rd branch (e.g. `ctx.matched.tier3_full = {exhausted: true}` for the sabotaged world, `{exhausted: false}` for healthy) — a small, mechanical addition, appropriate for peel 8b (verdict/audit) since it is entirely about the test suite's own fixture machinery, not the step's behavior.
@@ -3202,11 +3664,15 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 4 (`link_wsib`) — peel 8a harvest (2026-08-28)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[MED · `scripts/lib/step/staleness.js selectMode`, A-8(2) ambiguity, found while executing peel 8a] A-8(2)'s literal text reads as an AUTONOMOUS corpus-driven full-mode trigger, but the shipped formula requires an explicit `--full` argv ALSO, which this step's chain invocation never carries — so corpus change alone can never resolve mode `full` today; only `LINK_WSIB_FORCE_FULL=1` can.** A-8's ruling text (`.cursor/active_task.md`): *"(2) thereafter mode full is selected ONLY by the load_wsib corpus/source-version signal in staleness.fingerprint_inputs (a new registry load), never by schedule and never by --full on the chain."* Measured: `selectMode` (`scripts/lib/step/staleness.js:415`) computes `mode = forced || (explicitFull && changed) ? 'full' : 'incremental'` — `changed` (the corpus signal) is necessary but NOT sufficient; `explicitFull` (`fullArgPresent`, a literal `--full` in the invoking process's argv) must ALSO be true. `runCascadePhase` (`scripts/lib/step/index.js:751`) calls `staleness.selectMode({ descriptor, pool, prior })` with no `argv`/`env` override, so `explicitFull` falls back to the real `process.argv` of the spawned `node scripts/link-wsib.js` invocation — and `scripts/link-wsib.descriptor.json`'s `execution.invocation.permits.argv` / `.sources.argv` are both `[]` (confirmed by direct read), with nothing in `manifest.json`'s chain wiring ever adding `--full` to this step's invocation. Consequence: under EVERY normal chain-driven run, `explicitFull` is structurally always `false`, so `(explicitFull && changed)` is always `false` — a corpus reload alone, however large, can never autonomously flip mode to `full`; the tier-3 repair fires ONLY when an operator sets `LINK_WSIB_FORCE_FULL=1` by hand. This may be the CORRECT, safety-conservative reading (every other design choice this pilot made favors requiring explicit operator action before an ~8,450-row destructive retraction — A-7's own text calls the bootstrap repair "operator-invoked," LG-16's `contacts_cleared_on_retraction` pass and PH-6's 171-magnet quantification both exist because the retraction is consequential enough to warrant a human look first), but it contradicts A-8(2)'s literal phrasing ("mode full is selected... BY the... signal"), which a future reader could reasonably take as a defect (an unbuilt autonomous trigger) rather than a deliberate safety choice. **Not resolved here** — filed per this task's explicit instruction to stop and report a plan-claim/ruling ambiguity rather than silently pick a reading. The existing "A-8 lock" test (`src/tests/steps/link_wsib/violations.test.ts`, `"unchanged corpus never resolves full"`) only asserts the DESCRIPTOR shape (a corpus fingerprint is declared, no schedule/interval trigger exists) — it does not exercise `selectMode` at runtime, so it stayed GREEN throughout and did not surface this gap; a runtime fixture test (`selectMode` with a fixture `prior` whose corpus signal differs from `measureTrigger`'s current value, `forced: false`) would need to assert whichever reading is ratified. RECOMMEND: ratify the conservative reading (FORCE_FULL required; the corpus signal is informational/audited-only, watched by an operator) as A-8's authoritative meaning in the next commit that touches A-8, OR build the autonomous trigger (a step-specific schema field, e.g. `staleness.full_requires_explicit_arg: false`) if autonomous repair is actually wanted — either way this is a genuine operator ruling, not an agent judgment call.
 
   **→ RULED R-L (orchestrator, 2026-08-28, within A-8, commit 8).** `manifest.json`'s `link_wsib` entry gains `chain_args: { "sources": ["--full"] }` — the existing declared pattern (`link_massing`/`enrich_parcels` carry the identical shape), with `load_wsib` preceding `link_wsib` in the `sources` chain (G-19) as the corpus-freshness precondition. `scripts/link-wsib.descriptor.json`'s `execution.invocation.sources.argv` mirrors it (`["--full"]`); `.permits.argv` stays `[]`. Reading ratified: **conservative-but-autonomous, not FORCE_FULL-only** — declaring `--full` on the `sources` chain makes `explicitFull` structurally `true` for every `sources`-chain invocation, so `selectMode`'s `forced || (explicitFull && changed)` now resolves `full` purely off `changed` (the real `wsib_registry`/`wsib_fuzzy_match_threshold` signal) whenever the step runs via `sources` — no operator hand-flip required for the ANNUAL case A-8 describes. `LINK_WSIB_FORCE_FULL=1` is unchanged (still bypasses both checks via `forced`, for the one-off commit-8 bootstrap repair and any future manual re-trigger). The `permits` chain carries no `--full`, so `explicitFull` stays `false` there — permits can never resolve `full` regardless of `changed`, satisfying A-8(2)'s "never on a chain that shouldn't retract." Locked both directions in `src/tests/link-wsib-ledger-gate.logic.test.ts` (`selectMode` exercised directly against the declared `execution.invocation` argv + fixture pool triggers): unchanged corpus + `sources` `--full` → incremental; changed-corpus fixture + `--full` → full; `permits` (no `--full`) never resolves full even when the fixture corpus is changed. Documented in `scripts/link-wsib.notes.json`'s `decisions[]` (R-L entry) and `.cursor/active_task.md`'s rulings list. Observed-not-fixed alongside this ruling (kept in R-L's own declared scope, no separate followup filed): `manifest.json`'s `link_wsib.supports_full` stays `false` even though the descriptor now genuinely declares a `tri_state` mode-select + a mode-full-only retraction target — the same under-declaration class as LW-D2/LW-D3, left untouched because R-L's mandate was `chain_args` only; a future commit should flip it to `true` alongside a re-check of every other consumer of that flag (measured: none exist today — `grep -rn supports_full scripts/run-chain.js scripts/steps/_schema/step.schema.json` → 0 matches — so the flag is presently pure metadata, not a functional risk).
 
 ### C1 Pilot 4 (`link_wsib`) — commit 8 harvest: A-7 forced-FULL repair attempted, blocked (2026-08-28)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[CLOSED · LW-D9, `scripts/link-wsib.descriptor.json`, LG-16 null-retract `write_discipline.scope`] a human-readable parenthetical appended directly onto a `SET_BASED_CLASSES` `scope` string was rendered VERBATIM into live SQL and threw on first execution.** The scope was authored `"match_confidence = $1 (the fuzzy tier's resolved confidence — tier 3 ONLY; tiers 1/2's exact matches are never retracted, LW-D5's contamination is 100% tier-3)"`. `set_based_null_retract` is one of `write.js`'s `SET_BASED_CLASSES` (`set_based_scoped`/`set_based_unscoped`/`set_based_null_retract`), whose `buildWritePlan` renders `scope` directly into `WHERE ${whereParts.join(' AND ')}` with no validation that it is pure SQL — the parenthetical became a live predicate suffix. First real exercise of the LG-16 path: mode never resolved `full` in commit 7 or peels 8a/8b/8c (every one of those differentials ran incremental), so nothing had ever rendered this `clear_sql` before this attempt. Live throw: `executeSetBasedClear` → `syntax error at or near "("`, inside `pipeline.withTransaction` — full rollback, verified live afterward (`wsib_registry` row count 121,116 and linked total 13,965 both unchanged, no new `pipeline_runs` row). **Fixed this commit**: `scope` trimmed to `"match_confidence = $1"` (the removed rationale duplicates the same target's `declared_drift.text`, nothing lost). Scanned every other descriptor's `SET_BASED_CLASSES` `scope` field for the same pattern — none found. `write.buildWritePlan(...).clear_sql` verified to render syntactically valid SQL; full suites (`violations.test.ts` 71/71, `link-wsib-ledger-gate.logic.test.ts` 18/18, `step-conformance.infra.test.ts` 74/74) green after. SHOULD-FIX (not built this commit, scope discipline): no test/validator currently rejects a `SET_BASED_CLASSES` `scope` string containing prose — a generic descriptor-authoring lint (e.g. reject an un-parenthesized `—`/`(the ` pattern inside any field that gets rendered as SQL) would have caught this before first execution rather than at it; filed as a LOW library-wide gap, not fixed here.
 
@@ -3218,10 +3684,14 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 4 (`link_wsib`) — WF3-H harvest, LW-D18 residual precision gaps (2026-08-29)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[MED · `scripts/link-wsib.descriptor.json` `tier3_token_overlap` stopword list, filed at LW-D18] LW-D18's fresh 60-row precision sample (tier-3 population 548, seed `20260828002`) found four MORE generic-token classes that still let false tier-3 matches through, all structurally identical to the 15 words LW-D18 just fixed, but outside the coordinator's explicitly-named scope so not fixed this commit.** Full breakdown in `docs/reports/2026-08-28-pilot4-link-wsib-assessment.md` §8d. (1) **The filler word "AND" is not a declared stopword** — 4 of the 32 confirmed-DIFFERENT sample rows (wsib 9251, 21808, 27267, 91389) all matched entity 770 "ATOZ CONSTRUCTION AND HOME RENOVATIONS" purely via the shared token "AND", the exact magnet the original evidence file already named. (2) **More un-stopworded industry-generic words** — RESTORATION (wsib 3611, 25426), PROPERTIES (26233), STRUCTURES (53369), MECHANICAL (59971/59996/60997, all → entity 1958 "BRADLEY MECHANICAL SERVICES", a new small post-fix magnet), ENGINEERING (76742/77086 → entity 1118 "S S ENGINEERING"), DRYWALL (92366), CARPENTRY (104267), FIRE/PROTECTION (74520/75121 → entity 774 "REGAL FIRE PROTECTION", the SAME magnet the original evidence file flagged for this exact word gap), CONSTRUCTORS (24098, adjudicated UNSURE not DIFFERENT — genuine ambiguity, PCR vs PCL), WESTERN (120979) — 15 rows total, 25% of the entire sample. (3) **Singular/plural stopword gap** — only "DEVELOPMENTS" (plural) is declared; "DEVELOPMENT" (singular) is not (wsib 20527, 21405 both → entity name sharing only "DEVELOPMENT") — this is the evidence file's own item 2 (a distinct recall-side gap named alongside LW-D18's punctuation fix but never actioned). (4) **Single-letter-initial token collisions from the punctuation strip** — `D & D CONSTRUCTION` tokenizes to `{D, D, CONSTRUCTION}`; stripping the CONSTRUCTION stopword leaves a bare "D" that trivially overlaps ANY entity name containing a standalone "D" token (3 rows, wsib 13769/40195/88245, all → entity 523 "D C HAMMER CONSTRUCTION") — pre-existing since LW-D14 (whitespace splitting already isolated "D" on either side of "&"; LW-D18's punctuation strip did not introduce this, just didn't fix it). RECOMMEND: a follow-up WF3 that (a) widens the stopword list further with the words named above (a purely declarative, zero-code-risk change, same mechanism as LW-D14/LW-D18), (b) adds "DEVELOPMENT" alongside "DEVELOPMENTS" (or singularizes before comparing), and (c) considers a minimum-token-length floor (e.g. `LENGTH(t) >= 2`) to close the single-letter-initial class — each should get its own fresh precision sample to measure the actual gain, per this pilot's established "measure, don't assume" pattern. Not fixed this commit — LW-D18 was explicitly scoped to the 15 named words + the punctuation strip only ("simplest closed form").
 - **[LOW · same-first-name/different-surname collisions, structural floor, no token-rule fix] LW-D18's fresh sample confirmed the evidence file's own residual: 9 of 60 sampled rows (2998, 18127, 38630, 39576, 39585, 43176, 90602, 105004, 119684) were confirmed-DIFFERENT purely because they share a common first name with no surname corroboration** (e.g. wsib 119684 "Mike's Accoustics"/"Michael Perry" vs entity "Michael Perger" — the exact row the original evidence file already rated DIFFERENT, still present, confirming this class did not regress and is not fixable by any token-overlap rule). A genuine fix needs a second, independent signal (phone/address/permit co-occurrence) — out of scope for a token-based predicate entirely, filed for awareness only, not actionable as a token-overlap change.
 
 ### C1 Pilot 4 (`link_wsib`) — Spec 124 register close-out, cross-cutting followups (2026-08-29)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[MED · WF1 candidate, tooling] a fast `check-step-standard.mjs` descriptor gate, run FIRST in `.husky/pre-commit` (before the full `npm run test` 9,000+-test suite) and re-run at pre-push, checking only the cheap cross-file invariants pilot 4 kept re-discovering by hand.** Today each of these is enforced only inside the full vitest run (or, for the `min_migration` class, only at runtime against a live DB) — a fast, dependency-light script that fails loudly on any one of them BEFORE the slow suite even starts would have caught several of this pilot's defects in seconds instead of a full green/red cycle: (1) `min_migration ≤ COUNT(*) FROM schema_migrations`-file-count (LW-D8's filename-vs-COUNT confusion, generalized as a static check against `migrations/` file count rather than a live DB); (2) every `config.logic_variables[].name` ⊆ the seed registry (`scripts/seeds/logic_variables.json`) — the presence half LM-D15 enforces at runtime, checkable statically pre-commit; (3) `config.retired[]` ∩ `config.logic_variables[]` = ∅ (R-A); (4) `scripts/steps/_schema/converted.json.pending` ∩ `converted.json.converted` = ∅ (R-K); (5) every `it.fails(...)` under `src/tests/steps/<slug>/` names a slug present in EITHER `pending` or `converted` (R-K's other half — an orphaned `it.fails` with no gating declaration); (6) every converted step's golden `post/*.json` captures carry the CURRENT `source_fingerprint` (R-C, today only asserted by `golden-fingerprint.infra.test.ts` inside the full suite); (7) every step-specific test file under `src/tests/steps/<slug>/` opens with a `SPEC LINK` header (CLAUDE.md PD #3, currently unenforced anywhere). None of these seven requires a DB connection or the full test run — all are static reads over committed JSON/JS/test files, making a sub-second pre-commit gate plausible. Filed as a WF1 candidate (new tooling), not built here.
 - **[~~OPEN · product question, Spec 46, needs operator ruling~~ → RULED] should tier-3 (fuzzy) WSIB matches confer `entities.is_wsib_registered`, or only a candidate flag, with the product-facing field driven solely by exact tiers?** LW-D18's fresh 60-row precision sample on the post-fix tier-3 population (548 rows) measured SAME 31.7% / UNSURE 15.0% / DIFFERENT 53.3% — i.e. genuine precision is somewhere between 31.7% and 46.7% (counting UNSURE as a match), even after LW-D14's token-overlap predicate and LW-D18's stopword/punctuation hardening (pilot 4 assessment §8d). Today `is_wsib_registered` is set identically for tier-1 (0.95, exact trade name), tier-2 (0.90, exact legal name) and tier-3 (0.60, fuzzy trigram + token overlap) links alike — a WSIB-registration claim shown to a user or fed into a downstream product surface is, for roughly half of tier-3's rows, more likely wrong than right. This is a product/policy call (what confidence bar does `is_wsib_registered` need to carry as a user-facing claim), not an engineering one — Spec 46 §2/§3 is silent on a per-tier confidence floor for the product field. Two candidate resolutions, neither adjudicated here: (a) `is_wsib_registered` continues to be set by tier-1/tier-2 only, with tier-3 links surfaced as a separate lower-confidence candidate signal (e.g. `wsib_match_confidence` or a `tier` column already on `wsib_registry`, exposed but not asserted as registration); (b) tier-3 stays folded into `is_wsib_registered` as today, accepted as a known, bounded false-positive rate. Needs an operator ruling before any further tier-3 precision work is prioritized, since the answer changes what "done" means for LW-D18's own residual gaps (filed above).
@@ -3230,19 +3700,27 @@ The permits chain crept from ~55 to 78+ min and was step-timeout-killed mid `com
 
 ### C1 Pilot 5 (`link_parcel_addresses`) — commit 4, PH-6 classification harvest (2026-08-29)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[LOW · ops, `chain-sources` GitHub Actions cron] the `chain-sources` workflow's `schedule:` block is genuinely live (its own header comment claiming "committed COMMENTED OUT" is stale, uncommented by `d2d06c6b2` on 2026-07-25) yet only 1 of 6 total recorded runs is `event:schedule`, and it failed (2026-08-02, 1m21s) — no scheduled run has appeared since, across multiple Sundays.** `pipeline_runs` shows `link_parcel_addresses`'s last completed run at 2026-07-08, 39 days before the B3 run-ledger gate landed (`74653a8f`) — the gate's `gate.skip` branch has zero live evidence it behaves as designed. Cause not established (silently-non-firing cron vs. some other suppression) — filed for a future investigation; resolving it is out of pilot 5's scope. Full measurement: `docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md` §1.
 - **[LOW · standing audit gap, Fold A/Reality-Check item c] `scripts/analysis/parcel-sanity-audit.js` has zero checks for the `parcel_address_points` bridge table.** Today this bridge is health-checked ONLY by `link_parcel_addresses`'s own golden harness (commit 5 of this pilot) — a defect in the bridge that this step's own checks don't happen to catch (e.g. the LPA-D1 W3 staleness class, if it ever moves off 0) would be invisible to the estate-wide sanity audit. Not built this commit — filed for a future WF touching `parcel-sanity-audit.js`.
 
 ### C1 Pilot 5 (`link_parcel_addresses`) — peel 8a, first live-fire of the real run path (2026-08-29)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[MED · environment sensitivity, `scripts/lib/compute/link-parcel-addresses.js buildInvariantsSql`, found while capturing peel 8a's forced/gate-bypassed differential] the 8-column invariants SELECT (LPA-D1's stale-`ST_Within` check + the 3 fan-out checks, T4/T5/distribution + missed-link) crashed twice in a row against the local dev DB with `could not resize shared memory segment "/PostgreSQL.<pid>" to 8388608 bytes: No space left on device`, thrown from `runMaterializePhase` (`scripts/lib/step/index.js:1248`, the `pool.query(sql.invariants_sql, ...)` call) — `exit=1`, zero `PIPELINE_SUMMARY`, `pipeline_runs` row status `failed`.** This is the FIRST time the real (non-SKIP) run path has executed since the B3 gate landed (finding 3: 0 live SKIP-path rows under any slug, last completed run 2026-07-08, 39 days before the gate) — the standard `sources`/`standalone` differential captures both SKIP (`no_upstream_changes`) and never reach this query; only `LINK_PARCEL_ADDRESSES_FORCE_FULL=1` exercises it. Root-caused live: the dev DB container (`supabase_db_Buildo`, the one `DATABASE_URL` actually targets — NOT `buildo-postgis`, a same-host decoy with a 1 GB `--shm-size` that is easy to mistake for the real target) is configured with only **64 MB** `--shm-size` (`docker inspect --format '{{.HostConfig.ShmSize}}'` → `67108864`); re-running the identical forced capture with `PGOPTIONS='-c max_parallel_workers_per_gather=0'` on the child process succeeded cleanly (487 batches, 47.0s, `verdict:"WARN"` as expected — `parcel_fanout_outliers:130`/`parcel_fanout_condo_outliers:0` — table hash `511224/bde2b1c4` and all 9 `invariants.json` values IDENTICAL to the SKIP captures), confirming the crash is transient concurrent-parallel-worker DSM pressure from the 8 correlated subqueries (several with their own `GROUP BY`/hash-join over the 511,224/525,346-row tables) landing inside the same `SELECT`, not a logic defect — the invariants query is CORRECT, only resource-hungry under this container's default shm ceiling. The `PGOPTIONS` override was used ONLY as a capture-time diagnostic to obtain the required differential (`docs/reports/golden/link_parcel_addresses/post-8a/standalone-forced.json`) — nothing shipped in `scripts/lib/step/index.js` or the compute was changed to work around it, since neither peel 8a's declared scope (gating/staleness) nor 8b's (verdict/audit) named this query's resource footprint as an item, and altering shared runner code (`runMaterializePhase`) without a ruling is out of a peel's declared bounds. **Not resolved here.** RECOMMEND one of: (a) wrap the invariants query in a short-lived `SET LOCAL max_parallel_workers_per_gather = 0` (or split the 8 subqueries back into `invariants.json`'s own sequential-single-statement shape) inside `runMaterializePhase`, cheap and safe, no data-shape change; (b) raise `supabase_db_Buildo`'s `--shm-size` in the local Supabase config (infra, not code, and likely irrelevant to whatever the actual production DB's shm ceiling is — unverified here); (c) do nothing and accept that a forced-FULL run of this step may need a retry under local dev's default resource envelope specifically (unverified whether production's Postgres target shares this constraint). A future pilot/WF3 touching `runMaterializePhase` or this step's forced-FULL path should measure the production DB's `shm-size` before assuming (c) is safe there.
   **→ CLOSED (WF3 `wf3/dsm-preflight`, 2026-09-30) — environment fix + a blocking guard, none of (a)–(c).** Recurred on a plain (not forced) local `sources` run: `link_parcel_addresses` died 24 min in, same error. Fix: `dynamic_shared_memory_type = 'mmap'` on `supabase_db_Buildo` (`ALTER SYSTEM` + restart; DSM moves off the 64 MB `/dev/shm`) — the next clean run (2168) passed the step in 71.9 s. Guard: `run-chain.js` Phase 0 row `sys_dsm_capacity` (`scripts/lib/preflight-dsm.js`) FAILs and refuses the chain on a local Supabase target still on `posix`, naming the fix; WARN for other local targets, INFO (UNVERIFIED) for cloud. Spec 30 §4.1a; runbook §3d (incl. what resets the setting). The production `/dev/shm` question above stays UNVERIFIED — the cloud row only records the value.
 
 ### C1 Pilot 5 (`link_parcel_addresses`) — WF3-D, deferred (2026-08-29)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[LOW · declared observation, no gate, `scripts/lib/compute/link-parcel-addresses.js`] `unlinked_address_points_within_2m_of_parcel` (an INFO count of unlinked address points that sit within 2 metres of SOME parcel, geography-cast) was coordinator-scoped into WF3-B "if trivial, else skip and file" — measured NOT trivial and skipped this commit.** Attempted live: `SELECT count(*) FROM address_points ap WHERE ap.geom IS NOT NULL AND NOT EXISTS(...pap...) AND EXISTS (SELECT 1 FROM parcels p WHERE p.geom IS NOT NULL AND ST_DWithin(ap.geom::geography, p.geom::geography, 2))` — killed after >15 minutes with no result (`127.0.0.1:54322/postgres`, 242 migrations), against `address_points_with_no_parcel` measuring only 14,122 unlinked rows total (2.69%, well within normal bounds — `address_points_with_no_parcel_pct` already covers this population's SIZE). Root cause not fully diagnosed but plausible: `ST_DWithin(::geography, ::geography, 2)` cannot use either table's existing `geometry`-typed GiST index directly (a geography cast forces either a sequential scan or an on-the-fly index build per outer row), so the correlated `EXISTS` degrades toward a nested-loop over 14,122 × up to 486,530 parcels. RECOMMEND, if this metric is wanted: (a) bound the parcel side with a `&&` bbox prefilter using `ST_Expand(ap.geom, 2/78000.0)` in DEGREES first (the exact `nearestDegSpan` pattern `link-massing.js` already uses and documents, `tasks/lessons.md`), THEN the precise `ST_DWithin` geography check only on the bbox-prefiltered candidates; or (b) a functional/expression GiST index on `address_points.geom`/`parcels.geom` cast to geography if this becomes a standing check. Not built — filed for a future WF3, not folded into WF3-B per the coordinator's own fallback instruction.
 
 ### R-R backfill (`step:validate --all --write`, 2026-08-29) — 4 pilots score below the 14/17 ship bar, honestly, not massaged
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 `node scripts/analysis/step-validate.mjs --all --write` (Spec 123 §6/R-R, WF1 "Spec 123 integrated validation")
 backfilled the G0–G9 scorecard into all five pilot reports for the first time. Per the task's own instruction —
@@ -3282,14 +3760,20 @@ exactly the kind of retroactive massaging Spec 123 §3's PIN-vs-FIX discipline w
 
 ### V7 no_retraction closure (2026-08-29) — `unscoped_set_based` still unenforced, filed not built
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 - **[LOW · schema enforcement gap, `scripts/lib/step/validate.js`] V7's third named predicate rule, `unscoped_set_based` (`x-banned-for-new.rules[]` in `step.schema.json`), has no consumer — same "metadata with no enforcer" shape `no_retraction` was in until this commit.** `banned_when: "write_discipline.class is a set-based mechanic AND write_discipline.scope == 'none'"`. Not built this commit (scope was specifically "V7 no_retraction," per the task); measured against the 5 real converted descriptors, none currently trip it (`link_massing`'s `set_based_scoped` target has a real scope string, not `"none"`; same for `link_wsib`'s three `set_based_*` targets) — so closing it would find 0 live violations today, unlike `no_retraction` which found a real, already-adjudicated case. RECOMMEND a follow-up WF3 mirroring `assertNoRetraction`'s exact shape (a new `assertNoUnscopedSetBased` function, grandfathered via `rules: ["unscoped_set_based"]`) when a step is next found needing it, or as a standalone hardening pass.
 
 ### C1 Pilot 6 (`compute_centroids`) — commit 4, PH-6 classification harvest (2026-08-29)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[MED · data-quality population, `parcels.centroid_lat/lng`, discovered during the seeded eyeball, not in the plan or Fold C/D] 292,587/486,530 (60.1%) parcels' stored centroid differs from a freshly-computed `ST_Y(ST_Centroid(geom))`/`ST_X(ST_Centroid(geom))` by >1m on the SAME unchanged `geom` (avg 6.61m, median 4.12m, max 1,476.84m; 381,240/486,530 (78.4%) differ by >1cm, beyond the column's own `NUMERIC(10,7)` rounding floor).** `CC-D3` opened, PIN, same posture as `CC-D2` — not a bug in `compute_centroids` (its own scope, `WHERE centroid_lat IS NULL`, makes an already-filled row permanently out of reach for recomputation by design). Root cause, measured not fully provable (no `computed_at` column exists — Spec 47 §A.5 "Writes Timestamps? NO"): only 530/486,530 parcels' centroids were ever written by a `pipeline_runs`-visible execution (the sole real-work run, 2026-03-10, PRE-PostGIS-offload — used the retired JS arithmetic-mean algorithm); the remaining ~486K predate ledger visibility, most plausibly a one-time bulk seed/restore. Ruled out: `load-massing.js` also writes a `centroid_lat`/`centroid_lng` pair but on a DIFFERENT table (`building_footprints`), confirmed by direct read, not a contributing writer. RECOMMEND a future one-time WF3 that recomputes every `parcels.centroid_lat/lng` under today's PostGIS algorithm regardless of NULL-ness (outside `compute_centroids`'s own scope, which by design never revisits a filled row) — explicitly not this pilot's fix (zero-behaviour-change scope). Full measurement: `docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md` §4 (Finding 7, `CC-D3`).
   **CLOSED-MEASURED (WF3, 2026-08-30, operator "yes to the recommendations").** The recommended one-time recompute was built as a DECLARED FULL mode (not a throwaway script) and run once: 395,085/486,530 (81.2%) parcels repaired (the guard's own any-magnitude scope is a strict superset of the >1m metric used to discover this population), `centroid_algorithm_drift_gt_1m_count` 292,587 → 0, before-imaged (395,085 rows), idempotency proven by a second forced-FULL run (0 rows touched). Full detail: `docs/reports/defect-ledger.md` CC-D3 (CLOSED-MEASURED); `docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md` §10.
 
 ### Programme backlog seeding (R-T, 2026-08-29) — the link_parcels HIGH followup, actually filed
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[HIGH · `scripts/link-parcels.js` Tier-3 nearest-centroid join, R-1/CC-D2/CC-D3] the pilot 6 assessment report (`docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md` §2/§4) states this followup was "already filed" against `link_parcels.js` — it was NOT: this session's grep of this file for the R-1 finding's own language found zero hits before this entry.** Filing it now, with a corrected, fuller measurement that SUPERSEDES the pilot-6-report's 276-link estimate (which was scoped only to the 494 `spatial`-tier links touching a drifted centroid): over the FULL `spatial`-tier `permit_parcels` population, **6,808 of 17,500 (38.9%)** links would resolve to a different parcel under `ST_PointOnSurface`/containment vs. the current `ST_DWithin`/`ST_Distance` nearest-centroid join (`link-parcels.js:411-426`). This is the same root cause CC-D2/CC-D3 (defect-ledger.md, both PIN, not a defect in `compute_centroids` itself — `parcels.centroid_lat/lng` is measured correctly per its own `WHERE centroid_lat IS NULL` scope) expose downstream: `ST_Centroid` can fall outside a concave polygon or drift toward a neighbour parcel, and Tier-3's join trusts centroid PROXIMITY rather than polygon CONTAINMENT. RECOMMEND a future WF3/WF2 that either (a) switches Tier-3's join predicate to `ST_Contains`/`ST_PointOnSurface`-based containment first, falling back to nearest-centroid only when no containing parcel exists, or (b) triggers a one-time `compute_centroids`-adjacent recompute-FULL pass (see the CC-D3 followup immediately above this entry) so the stored centroids themselves drift less from a fresh `ST_Centroid`/`ST_PointOnSurface` recomputation, narrowing (not eliminating) the exposure. Not built here — filed per Spec 122/123's "PIN vs FIX" discipline (zero-behaviour-change scope for pilot 6; this is a pre-existing, downstream defect in a step outside the C1 8-pilot representative list). Programme-backlog id: `RT-CC3` (`scripts/steps/_schema/programme-items.json`).
   **CLOSED-MEASURED (pilot 7, commit 7, 2026-08-30).** Delivered INLINE with pilot 7's own conversion, not
@@ -3301,6 +3785,8 @@ exactly the kind of retroactive massaging Spec 123 §3's PIN-vs-FIX discipline w
   flipped).
 
 ### Pilot 7 (`link_parcels`) — WF6 output-panel code-review seat, commit 10 (2026-08-30)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[LOW · `scripts/lib/compute/link-parcels.js` exports `CONFIG_KEYS` with zero real consumers] the object
   is exported (`module.exports.CONFIG_KEYS = CONFIG_KEYS`) but nothing `require()`s and reads it — the only
@@ -3326,6 +3812,8 @@ exactly the kind of retroactive massaging Spec 123 §3's PIN-vs-FIX discipline w
   instruction (code-review PASS, sub-threshold, pre-existing).
 
 ### Pilot 8 (`refresh_snapshot`) — pre-commit hook `npm run test` flakiness, commits 1–5 (2026-08-31)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 - **[MED · test-suite reliability under the husky pre-commit hook, `npm run test` (full `vitest run`, ~500
   files / ~10,290 tests), not scoped to any one test file] 5 of ~9 full pre-commit runs across pilot 8's
@@ -3367,6 +3855,8 @@ exactly the kind of retroactive massaging Spec 123 §3's PIN-vs-FIX discipline w
 
 ## WF3 cloud-parity FIX 1 (`.cursor/wf3_cloud_parity_active_task.md`) — findings filed at FIX 1.6 (2026-09-03)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: FIX 1 (cloud `logic_variables` seed parity) live execution against the cloud Supabase DB —
 419 rows before, 454 after; T5 verified; full value diff run per Fold C (DeepSeek #5).
 
@@ -3379,6 +3869,8 @@ Source: FIX 1 (cloud `logic_variables` seed parity) live execution against the c
 
 ## WF3 cloud-parity FIX 2 (`.cursor/wf3_cloud_parity_active_task.md`) — findings filed same commit (2026-09-03)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Disposition |
 |----------|--------|------|--------------|
 | LOW | FIX 2.4b, runbook audit, 2026-09-03 | **A residual local-invocation class remains after `createPool()`'s fail-loud fix**: any operator running a `pipeline.run(...)`-based script bare (no explicit `PG_*`/`SUPABASE_DATABASE_URL` prefix) on a machine whose `.env` happens to set a full discrete `PG_HOST`/`PG_PORT`/`PG_DATABASE` triple will still silently resolve to WHATEVER that `.env` points at (local Docker DB, most commonly) — the fail-loud fix removes createPool's OWN default, not the fact that `.env` can carry one. `docs/runbook/README.md`'s two directly-affected bare invocations (`load-wsib.js`, `backfill-smeared-enriched-status.js`) were corrected to the cloud-explicit prefix form in this same commit; other `docs/runbook/*.md` sub-files and `docs/specs/**/runbooks/*.md` were not audited (out of this WF's `Target Files` boundary — README.md only). | DEFER — a follow-on sweep of the runbook sub-files (`docs/runbook/*.md`, `docs/specs/01-pipeline/runbooks/*.md`) for the same bare-invocation pattern, or a standing lint (script-source-scan-style census over markdown code fences) that flags a `node scripts/*.js` line with no env prefix and no `require('dotenv')` self-load in the target script. |
@@ -3386,6 +3878,8 @@ Source: FIX 1 (cloud `logic_variables` seed parity) live execution against the c
 ---
 
 ## WF3 cloud-parity FIX 3 (`.cursor/wf3_cloud_parity_active_task.md`) — findings filed at commit 3.2b (2026-09-03)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: FIX 3 (chain-sources scheduled path re-verification), Fold B (gh run log measurement, 2026-09-03).
 
@@ -3397,6 +3891,8 @@ Source: FIX 3 (chain-sources scheduled path re-verification), Fold B (gh run log
 ---
 
 ## WF3 VRD-SKIP (`.cursor/wf3_vrd_skip_active_task.md`) — the above HIGH entry RESOLVED, one sibling filed HIGH, two filed MED (2026-09-09)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 **RESOLVED.** `scripts/lib/step/index.js#skipRecordsMeta`'s 'status' row now declares severity `WARN` with threshold `'ran'` (was `INFO`/`null`); `'reason'` stays a purely descriptive `INFO` row (Spec 124 §2 Rule 10 R-H addendum). `deriveVerdict`/`SEVERITY_RANK` (`scripts/lib/step/verdict.js`) are **byte-identical** — the verdict reads `WARN` off the rows through the existing, unchanged max-lattice cascade, never a hardcoded terminal value or a consumer-side `if(skipped)` bolt-on. This is Spec 124 §7 ladder rung (b) — a declared audit row, not rung (d) (a new library-wide `'SKIP'` verdict value), which was presented as **Ask B1** and NOT ratified: rung (d) needs a Spec 120 §3.2b verdict-vocabulary amendment *and* a row-status vocabulary amendment, and leaves the operator-facing `FreshnessTimeline.tsx:676-687/697-701` roll-up chip still rendering a self-skip as green/PASS unless the UI is also changed (Cross-Domain, out of this WF3's scope) — WARN closes that conflation with zero vocabulary amendment and zero runtime-consumer edit. Consumer sweep (16 readers, Spec 124 §2 table): the one visible behaviour delta is `run-chain.js`'s chain status becoming `completed_with_warnings` on any self-skip — deliberate and already safe, `check-chain-verdict.js:91` `OK_STATUSES = new Set(['completed', 'completed_with_warnings', 'deferred_to_full'])` already contains it. Golden masters unaffected: 0 of 128 captures carry `skipped:true` or `self_skipped` (measured at implementation, re-confirming the 2026-09-03 filing). Proof: `node scripts/analysis/step-validate.mjs --self-test-only` (RED pre-fix, GREEN post-fix, same commit) and `--step=assert_schema --fast` (Rule 10 row flips `enforced-red`/KNOWN-DEFECT-pinned → `enforced-green`); `src/tests/step-library.logic.test.ts` (:257, :665-ish) and `src/tests/step-conformance.infra.test.ts` (:2195-2205-ish) locks flipped in the same commit. `scripts/steps/_schema/programme-items.json`'s `VRD-SKIP` item moved `NOT_STARTED` → `BUILT`.
 
@@ -3410,6 +3906,8 @@ Source: FIX 3 (chain-sources scheduled path re-verification), Fold B (gh run log
 
 ## WF3 cloud-parity FIX 3 remediation — admin GROUPS reverse-coverage gap (2026-09-03) — RESOLVED (WF2, 2026-09-03)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 **RESOLVED by `.cursor/wf2_admin_tunable_coverage_active_task.md` ("Admin Tunable Coverage"), 2026-09-03.** The "ACT — new WF2" this row asked for was run. Grounding (G1-G10) remeasured the gap at 302 of **438** seed keys (2 landed since the followup was filed; the gap itself was unchanged) and found **0 genuinely dead** among them (G6: 81 static script consumers, 220 dynamic — `lifecycle_seq_band_<N>_min/max` via `BAND_KEY_PATTERN` in `assert-lifecycle-phase-distribution.js` — 1 SQL-only via pg_cron). Fix was STRUCTURAL, not a hand-triaged allowlist as this row's own "ACT" text originally proposed: every seed key now carries a declared, machine-checked `admin` field (`{group: "<label>"}` XOR `{hidden: "<reason>"}`, closed enum `derived|internal|deprecated|migration-only|unclassified`) — 136 keys (the pre-existing GROUPS members) got a real group, the other 302 got `hidden:"unclassified"` (a transitional marker, not a final classification). `GlobalConfigCard.tsx`'s `GROUPS` is now DERIVED from that declaration (`scripts/generate-logic-variable-groups.mjs` → `src/features/admin-controls/generated/logic-variable-groups.json`), closing the reverse-coverage gap structurally — a key can no longer be silently omitted from GROUPS while still admin-editable, or vice versa. Reverse-direction lock (`src/tests/logic-var-admin-declarations.logic.test.ts`) proves both directions RED/GREEN; a dead key found in future MUST be `hidden:"deprecated"`, enforced against the same consumer scanner (`scripts/lib/logic-var-consumers.js`) that measured 0 dead today. The residual 302 `unclassified` keys are NOT silently left alone: programme-backlog item `ADMIN-1` (`batching_prereq`, blocks batching) tracks "unclassified count = 0" as an open promise, and a monotonic ratchet (`scripts/steps/_schema/admin-unclassified-high-water-mark.json`, `high_water_mark: 302`) makes it structurally impossible to add a NEW unclassified key going forward, while genuine reclassification work is free to lower the count. A committed permanently-red test was deliberately avoided (G10: `.husky/pre-commit` runs full `npm run test`, so a 302-member red would wedge every future commit) — this is the ratchet's whole reason for existing instead. See the LOW followup immediately below for the one deferred sub-decision (the 220-key `lifecycle_seq_band_*` family's eventual admin classification).
 
 | Severity | Source | Item | Disposition |
@@ -3420,11 +3918,15 @@ Source: FIX 3 (chain-sources scheduled path re-verification), Fold B (gh run log
 
 ## Admin classification deferred — `lifecycle_seq_band_*` family (2026-09-03, filed by WF2 "Admin Tunable Coverage" commit 5)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 **RESOLVED by `.cursor/wf2_admin1_ratchet_to_zero_active_task.md` ("ADMIN-1 ratchet to zero"), 2026-09-09.** G8 of that plan found this row's own premise stale: the 220-key family was NEVER admin-invisible — `GlobalConfigCard.tsx`'s bespoke `<section aria-label="Lifecycle Seq Bands">` (`SEQ_BAND_PATTERN`/`seqBandSeqs`) was already rendering all 220 off the DB-loaded `variables` prop, bypassing GROUPS entirely; the "unclassified count" metric was measuring "absent from GROUPS", not "absent from the card" — a false positive that inflated the true 60-key gap to 280. Ruling (batch 5): **single render path**, not a dedicated compact family editor as this row proposed — the 220 keys were folded into generated GROUPS as a real "Lifecycle Seq Bands" group (last in `GROUP_ORDER`, numeric N ascending / min-before-max, preserving the old section's visual order verbatim) and the bespoke section was DELETED, closing the two-render-path drift surface this row's own alternative would have perpetuated. Regression-locked by an exactly-once-render fixture (`src/tests/control-panel.ui.test.tsx`, "GlobalConfigCard — lifecycle_seq_band_* renders through ONE path only") landed in the SAME commit as the deletion. Ratchet high-water mark is pinned at `0` (not the `82` this row projected, since the row's own premise — that 220 of the 302 were a separate, already-solved case — was wrong; all 280 were genuinely unclassified-from-GROUPS and all 280 are now real group members).
 
 ---
 
 ## Filed while landing WF2 "ADMIN-1 ratchet to zero" (2026-09-09) — batch 5/closeout low-confidence items + output-panel F-2/F-4/F-5
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_admin1_ratchet_to_zero_active_task.md` §Low-confidence, deferred at plan-lock rather than fixed inline (both pre-existing, neither introduced by this WF2); F-2/F-4 were FIXED inline (not deferred) per the output-panel review — see the disposition column.
 
@@ -3439,6 +3941,8 @@ Source: `.cursor/wf2_admin1_ratchet_to_zero_active_task.md` §Low-confidence, de
 
 ## WF3 `runMaterializePhase` interrupted-retraction term (R-B/LW-D20 recurrence, 2026-09-03)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: Fold A item 2 of `.cursor/wf2_rules_10_12_checkers_active_task.md` ("Rule 12 reader reachability, per runner" — `link`/`link_keyed`/`cascade` all reach `staleness.detectInterruptedRetraction`; `runMaterializePhase` computed `bypassed = overrides.force_full === true` only, with no interrupted term, and its own `ledgerGatedSkip` (LG-15) returns before `selectMode` — the same unreachable-behind-the-gate shape LW-D20 (`8adf5d19`) found and fixed for `runCascadePhase`). Filed and closed in the same one-finding WF3.
 
 | Severity | Source | Item | Disposition |
@@ -3448,6 +3952,8 @@ Source: Fold A item 2 of `.cursor/wf2_rules_10_12_checkers_active_task.md` ("Rul
 ---
 
 ## WF2 Rule 12 behavioural half — no db.test.ts can spawn a REAL converted step against the ephemeral test container (2026-09-03)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF2 "Rules 10/11/12 mechanical checkers" (`.cursor/wf2_rules_10_12_checkers_active_task.md`) C3, building `src/tests/db/step-crash-posture.db.test.ts` (spawn `link_wsib` for real, SIGTERM it once its `pipeline_runs` row reads `running`, assert the row stays `running` and the next `staleness.selectMode` resolves `mode:'full', reason:'recover_interrupted_retraction'`).
 
@@ -3459,6 +3965,8 @@ Source: WF2 "Rules 10/11/12 mechanical checkers" (`.cursor/wf2_rules_10_12_check
 
 ## WF2 "template freeze" (`.cursor/wf2_step_template_freeze_active_task.md`) C1 — schema-baseline (G-1 ratchet) covers 13 of 20 required categories (2026-09-04)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: WF2 "Step Template Freeze" plan grounding G5/G6, re-measured live at C1.
 
 | Severity | Source | Item | Disposition |
@@ -3468,6 +3976,8 @@ Source: WF2 "Step Template Freeze" plan grounding G5/G6, re-measured live at C1.
 ---
 
 ## Pilot 9 `enrich_parcels` commit 7e/2 — `resolveConfig` is unconditionally numeric-only, no typed/nullable tunable class exists (2026-09-04)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: running commit 7e/2's own G2' golden capture (`node -r dotenv/config scripts/analysis/capture-step-golden.js --step=scripts/enrich-parcels.js --chain=sources --args=--full`) against the live local DB — a genuine premise-blocking bug found on first contact, not a plan-time claim.
 
@@ -3479,6 +3989,8 @@ Source: running commit 7e/2's own G2' golden capture (`node -r dotenv/config scr
 
 ## Pilot 9 `enrich_parcels` commit 7e/2 — second manual-script fallout: wf3-cost-coherence-sanity.js still calls the retired enrichParcels/enrichMaxBuild/... API (2026-09-07)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: full-suite verification after scripts/enrich-parcels.js became the thin shell (pilot 9 commit 7e/2).
 
 | Severity | Source | Item | Disposition |
@@ -3488,6 +4000,8 @@ Source: full-suite verification after scripts/enrich-parcels.js became the thin 
 ---
 
 ## Pilot 9 `enrich_parcels` commit 7e/2 — CRITICAL: pass 5 (optimal-config) genuinely HUNG mid-stream during the G2' golden capture (2026-09-07), live evidence for the previously-UNDETERMINED H5 hypothesis
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: the `--full` golden-capture re-run (after the crash-path/VRD-SKIP/logging/STEP_RUN_ID fixes above all landed), monitored directly via `pg_stat_activity`/PowerShell `Get-Process`/`Get-NetTCPConnection` while in flight — not inferred, measured.
 
@@ -3499,6 +4013,8 @@ Source: the `--full` golden-capture re-run (after the crash-path/VRD-SKIP/loggin
 
 ## P0 (pilot 9 commit 8, 2026-09-08) — `runWithPool` never threaded `STEP_RUN_ID` into `ownRunId` in chain mode; latent forced-FULL-forever bug, caught PRE-cutover — cloud evidence REFUTES the "already happening in production" framing
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: this commit's own directive named a live incident ("link_wsib/link_massing forced FULL every chain run 08-29..09-08") as the reason to lock `42ebaaea` with a regression test. The fix itself (`42ebaaea`, landed earlier the same day as this WF) is real and correct — `scripts/lib/step/index.js`'s `runWithPool`, on the `owns=false` (chain-mode) branch, left `runId = null` for the step's entire lifetime even though `run-chain.js` had already opened this step's own `pipeline_runs` row and threaded its id via `STEP_RUN_ID` specifically so the step could read it back; every phase runner that declares `recovery.interrupted:"force_full_on_next_run"` (`runCascadePhase`, `runMaterializePhase`, `runEnrichPhase`) received `ownRunId: null` as a result, so `detectInterruptedRetraction` could never exclude the step's own just-opened `running` row — a self-triggering forced-FULL on every single chain run for any CONVERTED step declaring that recovery class. **Grounded per this WF's own README ("never assume a claim without a query"): the specific "link_wsib/link_massing forced FULL every chain run 08-29..09-08" framing is FALSIFIED by the live cloud data, not merely unconfirmed.** Measured (READ-ONLY, cloud, `SELECT id,pipeline,started_at,duration_ms,records_meta->>'mode' AS mode, records_meta->'gate' AS gate FROM pipeline_runs WHERE pipeline IN ('sources:link_massing','sources:link_wsib','permits:link_wsib') AND started_at > '2026-08-29' ORDER BY started_at`): **14 rows, 0 with `mode='full'` or any `gate` key at all** — every row's `records_meta` carries the OLD pre-conversion shape (`full_mode`/`full_mode_reason`/`matches_tier_1_trade`/…, e.g. row 3870/4325 `code_version:"v2-building-centroid-in-parcel"`, `full_mode:false`, `full_mode_reason:"incremental:gate_unchanged"`), never the converted-runner's `records_meta.gate.reason` shape the bug lives in. Root cause of the mismatch: **`origin/main` (what `chain-sources.yml` actually deploys) does not contain the link_massing/link_wsib conversions at all** — `git show origin/main:scripts/steps/_schema/converted.json` (fetched live this session, `origin/main` @ `17058af7`, 2026-08-27) lists only `assert-schema.js` and `load-ravines.js` as converted; every pilot from pilot-3 (link_massing) onward exists ONLY on this unmerged branch (`wf2/deep-scrapes-restore-l0`). The bug this WF0 fixes therefore could not have caused, and has not caused, any cloud incident — it was introduced (alongside `runEnrichPhase`/LG-28, commit `7e75c50e`, 2026-09-06/07) and fixed (`42ebaaea`, 2026-09-08) entirely within this branch's own local/unmerged development window, and `EP-PIN`-class cutover_prereq gates (`programme-items.json`) already structurally block any of these steps' cloud cutover until their own pilot's four pins resolve — exactly the mechanism that would have caught this before it could reach production even without today's fix. | *(single-item followup, table below)* |
 
 | Severity | Source | Item | Disposition |
@@ -3506,6 +4022,8 @@ Source: this commit's own directive named a live incident ("link_wsib/link_massi
 | HIGH | `42ebaaea` (fix, landed 2026-09-08) + this WF's own regression lock (`src/tests/step-library.logic.test.ts`, "P0 — runWithPool threads STEP_RUN_ID (parseStepRunIdEnv) into ownRunId in chain mode") + live cloud query (READ-ONLY, `SUPABASE_CA_CERT_PATH=scripts/certs/supabase-ca.pem`, 2026-09-08) | **Latent bug, real and correctly fixed, but NOT a production incident as originally framed.** `runWithPool`'s chain-mode branch never read `STEP_RUN_ID` before `42ebaaea`, so any converted CASCADE/MATERIALIZE/ENRICH step declaring `recovery.interrupted:"force_full_on_next_run"` and run inside a real `run-chain.js` chain would self-trigger forced FULL on every run, forever, defeating the gated-skip/incremental path entirely — this is the exact "R-B/LW-D20" class of bug the interrupted-retraction reader exists to prevent, one layer up (the WIRING into the reader, not the reader itself, which was already correctly proven at the unit level on 2026-08-29). It was caught and fixed the same day it became reachable (the converted-step runner infrastructure `runId`-threading is itself only days old, commit `7e75c50e` 2026-09-06/07), entirely pre-cutover: `link_wsib`/`link_massing` are converted ONLY on this branch, `origin/main` has neither conversion, and cloud (`chain-sources.yml`, deployed from `main`) has been running the pre-conversion legacy shape (`full_mode`/`full_mode_reason` records_meta, `code_version:"v2-building-centroid-in-parcel"`) throughout the entire 08-29..09-08 window — 0 of 14 sampled runs show `mode='full'` or any `gate` key. **The genuinely open risk is forward-looking, not retrospective:** `STD-7`/`EP-PIN-*`-class cutover_prereq gates in `programme-items.json` already block cloud cutover of any of these converted steps until their pilot's pins resolve — this bug is exactly the class of defect those gates exist to catch before a first cloud FULL-forced-forever incident, and it is now closed (regression-locked end-to-end, not merely at `detectInterruptedRetraction`'s own `ownRunId` parameter as the 2026-08-29 lock did) ahead of any cutover reaching it. | **CLOSED-in-commit** (this WF's P0 peel). Fix already landed (`42ebaaea`); this WF adds the end-to-end regression lock (`pipeline.step(...).run({pool, chainId})` → `runWithPool` → `parseStepRunIdEnv()` → `runCascadePhase({...,ownRunId})` → `staleness.detectInterruptedRetraction`, via `vi.spyOn` on the shared `staleness` module, RED-proven by a live revert-rerun-restore of the one-line fix) and corrects Spec 47's own stale claim (the `ctx`-argument passage, ~line 125: "does not consume it either" was true on 2026-09-03 and false from the moment the first `recovery.interrupted`-declaring converted step shipped). No further action needed unless a future `git show origin/main:...converted.json` check finds link_wsib/link_massing cut over WITHOUT this fix present on that ref — worth a one-line pre-cutover checklist item for `STD-7`/pilot 3/4's own cutover commit, not filed as a separate followup here since the fix already ships on every branch that could cut them over.
 
 ## P7 (pilot 9 commit 8 closeout, 2026-09-08) — declared invalidator without consumer (Spec 122 claim #54) — wire into incremental scope at batch C1
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: P2 (commit 8) satisfied claim #54's AJV requirement by replacing pass 4's disclaimed never-refresh predicate with a declared invalidator, `outputs.invalidates[2]` in `scripts/enrich-parcels.descriptor.json` (`{table: "permits", ..., when: "a new/updated permits row within the rolling comps window ... changes the eligible comparable-builds candidate pool for pass 4"}`). Investigated whether anything actually CONSUMES this declaration at runtime to scope an incremental pass-4 run. Confirmed: nothing does. `scripts/lib/step/seam.js:6-12` states directly that `outputs.invalidates[]` is `{table, column, when}`-shaped — a step's own re-eligibility scope declaration, not a producer→consumer edge between steps — and the real step-to-step seam mechanism is `inputs.reads.steps[].step`. A repo-wide grep for `outputs.invalidates`/`.invalidates[` outside `*.descriptor.json` and `*.test.*` returns only that one `seam.js` comment; no incremental-scope builder, no `step-validate.mjs` check, and no compute-side code walks the array to decide which rows are stale. The descriptor's own `[2].when` text already discloses this ("the ONLY live cloud invocation is `--full` and this invalidator is therefore not yet mechanically consumed by an incremental run"). claim #54 (Spec 122, `outputs.invalidates` required when `staleness.scope`/a pass's `scope` is a lineage predicate) makes the DECLARATION unomittable at schema-validation time — it does not, and was never claimed to, wire a consumer. This is a real, disclosed gap: pass 4 (`scope: "incremental"` per `execution.phases[]`) has an `invalidator_ref` that resolves to a real entry, but the only code path that ever runs pass 4 today is `--full`, so the declaration is currently inert.
 
@@ -3517,6 +4035,8 @@ Source: P2 (commit 8) satisfied claim #54's AJV requirement by replacing pass 4'
 
 ## P8 (pilot 9 commit 8, 2026-09-08) — EP-D12: heartbeat/stall writes invisible for the whole run on cloud, fixed via a dedicated autocommit client
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: the commit 9 CLOUDPARITY acceptance run (chain-sources run id 34231689122, branch `wf2/deep-scrapes-restore-l0`) surfaced a live coordinator finding — `pipeline_runs` row 4429's `records_meta.current_pass`/`last_heartbeat_at` stayed `NULL` for the entire run, meaning the WF3 stall-hardening heartbeat mechanism (commits 1/3, `LG-28`) was invisible exactly when an operator or the stall-diagnostic ticker most needs it. Investigated the code as originally framed ("writes via the phase's pinned client INSIDE the shared transaction"): FALSIFIED on inspection — `recordHeartbeat`/`captureStallDiagnostic` already called `pool.query(...)`, never the phase's own `client`/`postClient`. The more precise, code-grounded mechanism: a per-call `pool.query()` checkout can queue behind the phase's own long-held connection(s) under cloud's tighter Supavisor-pooled connection ceiling — invisible-until-the-checkout-frees-up reads as invisible-until-COMMIT to an external monitor, even though the write was never literally inside the transaction. Fixed (P8): `runEnrichPhase` now acquires ONE dedicated, autocommit `heartbeatClient` up front (held for the whole call, released in a `finally` covering every exit path) and threads it through every heartbeat/stall call, eliminating the per-call connection-acquisition race regardless of the exact contention mechanism. Also investigated (per the same directive): whether `spawnStepChild` (`scripts/run-chain.js`) captures child stdout only for `PIPELINE_SUMMARY`, explaining "our GH job log shows no phase lines" — found NOT the cause (see disposition below); filed as an open question, not fixed, since no bug was located at that layer.
 
 | Severity | Source | Item | Disposition |
@@ -3524,6 +4044,8 @@ Source: the commit 9 CLOUDPARITY acceptance run (chain-sources run id 3423168912
 | HIGH | Cloud finding (READ-ONLY, `pipeline_runs` row 4429, 2026-09-08, run 34231689122) + `docs/reports/defect-ledger.md` EP-D12 + `src/tests/steps/enrich_parcels/violations.test.ts` EP-D12 describe block | Heartbeat/stall-diagnostic writes (`recordHeartbeat`/`captureStallDiagnostic`, `scripts/lib/step/index.js`) were observably invisible for an entire cloud run — the exact silence-class defect the WF3 stall-hardening work (commits 1/3) was built to prevent, now recurring one layer down (connection acquisition, not the write mechanism itself, which was already correct in isolation). A genuine behavioural regression risk: an operator or automated stall detector watching `pipeline_runs.records_meta` during a long `enrich_parcels` run would see nothing move, indistinguishable from a genuinely hung process. | **CLOSED-in-commit** (pilot 9 commit 8 P8). `runEnrichPhase` threads a single dedicated `heartbeatClient` through every heartbeat/stall call in both phase loops; genuine behavioural lock RED-proven live (temporarily routed the pre-phase heartbeat back through the phase's own pinned `client`, confirmed the monitor read `undefined` instead of `'now'`, restored, confirmed 53/53 green in the file). `spawnStepChild`'s stdio handling was checked and is NOT the cause of the missing GH job log phase lines — `child.stdout.on('data', ...)` already tees every chunk unconditionally via `process.stdout.write(chunk)`, and `runEnrichPhase`'s own `log.info` phase-boundary lines route through the real `pipeline.log` (`console.log`), the same captured stream; `chain-sources.yml` invokes `run-chain.js` directly with no intermediate piping. Left OPEN, not fixed: why the raw GH Actions log itself showed no phase lines despite this — needs inspection of the actual run's raw log (a live artifact this session could not access), not a code fix.
 
 ## P8 continued (pilot 9 commit 8, 2026-09-08) — EP-D13: CLOUDPARITY acceptance run 34231689122 FAILED, 300-min budget hit inside pass 5
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 **ORCHESTRATOR ERROR — RE-ATTRIBUTED (2026-09-08, see `docs/reports/defect-ledger.md` EP-D13 for the full correction).** Run 34231689122 executed the LEGACY `scripts/enrich-parcels.js`, not the converted runner: `origin/wf2/deep-scrapes-restore-l0` was 191 commits behind local at dispatch (`3322be5c`), and the remote `converted.json` had no `enrich-parcels.js` entry. The H1 "txn-shape change the conversion introduced" claim below is THEREFORE MOOT for this run — the converted runner never executed. Operative cause for the observed timeout: the legacy script's own hardcoded-batch pass 5 under `coa-permits`/autovacuum contention (H2). Left below for the record, superseded by the correction.
 
@@ -3535,6 +4057,8 @@ Source: the CLOUDPARITY acceptance run this same P8 peel exists to satisfy FAILE
 
 ## P9 (pilot 9 commit 8, 2026-09-08) — EP-D13 H1 txn-shape half CLOSED: pass 5 batches flush in their own short transaction, restoring the legacy autocommit fence
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 **RE-ATTRIBUTED (2026-09-08).** Run 34231689122 (this fix's stated motivation) executed the LEGACY script — the converted runner never ran on cloud that time (branch was 191 commits behind; see EP-D13 correction above and in `docs/reports/defect-ledger.md`). This P9 change therefore stands as a DESIGN IMPROVEMENT grounded in matching the legacy script's own autocommit fence, not as a proven fix for that specific hang. The converted runner's cloud behavior (txn shape and round-trip count) remains untested until a run genuinely executes it — the branch has since been pushed (`f3bab336`) and a re-dispatch is expected.
 
 Source: the operator ruled Option A on EP-D13's H1 hypothesis (per-batch round trips + a genuine txn-shape change the ENRICHER conversion introduced) — fix the txn-shape half in code now, separately from the round-trip-count half (a cloud tunable change) and H2/H3 (a clean-window rerun), both left for measurement. `runEnrichPhase`'s post_commit phase previously wrapped the ENTIRE pass 5 (all ~2,200 read-batches and every write-flush) in ONE explicit transaction spanning its full duration; the legacy pre-conversion script's own `flushOptConfigBatch(pool, ...)` (`git show 7e75c50e^`) issued every batch as an independent, immediately-committed autocommit statement with no wrapping transaction at all.
@@ -3545,6 +4069,8 @@ Source: the operator ruled Option A on EP-D13's H1 hypothesis (per-batch round t
 
 ## Filed while landing P8+P9 (2026-09-08) — `step-validate --staged` reads the registry from disk, not the index
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: staging the commit-9 registration set separately from P8/P9 (per the operator's own ruling — UNSTAGE the registration, keep it in the working tree, land P8/P9 first) surfaced a genuine hook gap: `step-validate.mjs`'s `--staged` mode (`filterToStaged`/`loadConverted`) reads `scripts/steps/_schema/converted.json` via `fs.readFileSync` — the WORKING TREE / disk state — never the git INDEX. A staged-out (unstaged) registration is therefore invisible to the hook's own "is this slug converted or pending" classification: with the registration merely unstaged (not reverted on disk), `--staged` still saw `enrich_parcels` as `(converted)` and hard-stopped on its own deferred G8/CLOUDPARITY state, even though the actual commit never touches `converted.json` at all. Resolved THIS time by reverting `converted.json` (and every file whose only uncommitted content was the registration) fully to `HEAD` — `git checkout HEAD --`/`git checkout --`/targeted hunk reversal, verified each target's diff was registration-only first — not by fixing the hook.
 
 | Severity | Source | Item | Disposition |
@@ -3552,6 +4078,8 @@ Source: staging the commit-9 registration set separately from P8/P9 (per the ope
 | LOW | `scripts/analysis/step-validate.mjs` `loadConverted`/`filterToStaged` (reads `converted.json` via `fs.readFileSync`, never `git show :converted.json`) | A registration (or any other converted.json edit) that is staged-out but left in the working tree is invisible to `--staged`'s own registry — the hook classifies slugs by DISK state, not by what will actually land in the commit. Harmless today (this session worked around it by reverting disk state too), but a future "prepare a cutover, defer it, land other unrelated work first" sequence will hit the identical hard-stop unless the disk state is ALSO reverted every time. | **OPEN — filed, not built.** A real fix would read `git show :scripts/steps/_schema/converted.json` (the INDEX) when computing the `--staged` registry, falling back to disk only for `--all`/`--step`. Not fixed here — out of scope for landing P8/P9 under time pressure; the workaround (revert disk to HEAD) is a full, correct substitute for THIS specific defer-then-land sequence. **Confirmed to also hit `.husky/pre-push` (2026-09-08):** after committing `f3bab336` this session re-applied the commit-9 registration edits UNSTAGED (per the operator's own instruction, as prep for the next cloud dispatch) and attempted `git push` — the pre-push hook runs `step-validate` against the WORKING TREE (same disk-read path, not the pushed commit range), saw `enrich_parcels` as registered-converted from disk, and hard-stopped on G8/CLOUDPARITY even though the pushed commit itself never touches `converted.json`. Same workaround applied (revert the two registration-tied files to HEAD, push, re-apply unstaged afterward). Pre-push is a SECOND, independent call site for the same disk-vs-index gap — a real fix (reading `git show HEAD:...` for `pre-push`, the INDEX for pre-commit `--staged`) would close both at once.
 
 ## WD-1 (WF5 write-class disposition audit, 2026-09-09) — six findings filed at commit 1, per `.cursor/wf5_wd1_write_class_audit_active_task.md` §1.1-§2.1
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: the WD-1 cross-audit of `outputs.write_discipline.class`'s 15-value enum (+ `sharing.on_contention`'s 3 values, folded per Ask A3(ii)) against every real executor in `scripts/lib/step/{write,index}.js` and all 9 converted descriptors. Full per-class disposition table lives in the plan's §1.1/§1.3 — every one of the 15 classes closes as `implemented` (8), `executor_by_runner` (2), `banned_for_new` (2), or `retire` (3); only the standing followups are filed here.
 
@@ -3566,6 +4094,8 @@ Source: the WD-1 cross-audit of `outputs.write_discipline.class`'s 15-value enum
 
 ## WF3 EP-D14/D15/D16 (pass-5 recovery scan + observability parity, 2026-09-09) — 4 filings, per `.cursor/wf3_ep_d14_pass5_recovery_scan_active_task.md`
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: the EP-D14 cloud-measured stall (run 34400284685, `pipeline_runs` 4560) and the EP-D15/EP-D16 defects found alongside it while diagnosing pass 5's `consumePendingScope` recovery loop.
 
 | Severity | Source | Item | Disposition |
@@ -3576,6 +4106,8 @@ Source: the EP-D14 cloud-measured stall (run 34400284685, `pipeline_runs` 4560) 
 | MED | EP-D11's closure text vs EP-D14 | A performance finding was closed as "an environment/backlog artifact, not a code regression" on evidence that *named the defective code path*. The comparator was run against a repaired (guarded-DELETE'd) local table, which removed the very condition under test. | **NOTED, no reopen** — EP-D11's 1.00x ratio claim stands for the *converted-vs-legacy* question it asked. Filed as a method lesson: a comparator that repairs the environment first cannot see a backlog-shaped defect; candidate `tasks/lessons.md` entry at C5. |
 
 ## WF2 "Specs 122/123/124 grounding + reorg + split checker" (2026-09-10) — items found by the checker's own citation census, deliberately not fixed in this diff
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `scripts/analysis/spec-split-check.mjs --check`'s real citation census (1,448 citations across `docs/ src/ scripts/ tasks/ .cursor/`), declared in `docs/specs/01-pipeline/122_split_manifest.json`'s `known_dangling[]`. Each row below is out of THIS task's owned-files scope (Specs 122/122a/123/124 prose + the one checker) — filed rather than silently widened into other files' territory.
 
@@ -3598,6 +4130,8 @@ Source: `scripts/analysis/spec-split-check.mjs --check`'s real citation census (
 | LOW | Regression Guardian, WF3 I3a output pass (2026-09-14) | **Two definitions of the descriptor-path rule coexist:** `scripts/lib/step/seam.js:47-59` `descriptorPathFor` (now exported, the one `run-chain.js` consumes) and a private mirror at `scripts/analysis/capture-step-golden.js:247` (`step.replace(/\.(js\|py)$/, '') + '.descriptor.json'`). Pre-existing, outside I3a's Operating Boundaries. | Fold into the next WF touching `capture-step-golden.js`: import `descriptorPathFor` from seam, delete the mirror. **OPEN** |
 ## WF1 conversion roadmap, commit 3 (2026-09-10) — GOLD-PRE's own live finding (Spec 123 §3.1 pin)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: building the GOLD-PRE checker (`scripts/analysis/step-validate.mjs`, mirroring G8's POST-side `derivedInvocations()`/`checkCaptures()` for the PRE side) against the real, committed `docs/reports/golden/` tree surfaced a genuine, currently-shipping gap on an already-converted step — found by the checker doing its job, not by the plan's own prose (which had named a different, unmeasured exemption before this WF1 re-verified it).
 
 | Severity | Source | Item | Disposition |
@@ -3607,12 +4141,16 @@ Source: building the GOLD-PRE checker (`scripts/analysis/step-validate.mjs`, mir
 
 ## MED-6 (WF1 conversion roadmap, output-panel remediation, 2026-09-10) — HB-1/CEIL-1 are runner-level token-presence checks, not per-phase proofs
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `checkHeartbeatWholeStep`/`checkStatementCeilingEveryPhase` (`scripts/analysis/step-validate.mjs`) both extract the ONE shared `runEnrichPhase` function body and regex-match for token presence (an `onProgress`/`startHeartbeatTicker(` pair; a `SET LOCAL statement_timeout`/`SET LOCAL lock_timeout` pair + a `postClient`-scoped `SET statement_timeout` token). Neither independently walks each of the 5 declared `execution.phases[]` entries' own sub-body to confirm ITS OWN first write is preceded by its own ceiling bind, nor confirms `onProgress` is wired at every one of the 4 shared-txn passes individually — a regex match anywhere in the 33KB function body satisfies both checks today. HB-1's claim is lower-risk (the periodic ticker, if present at all, covers every phase uniformly by construction, independent of phase boundaries) than CEIL-1's (a per-write claim that COULD be true for phases 1-4 and false for a 5th without this check ever noticing).
 
 | Severity | Source | Item | Disposition |
 |----------|--------|------|--------------|
 | MED | `scripts/analysis/step-validate.mjs` `statementCeilingReachability`/`heartbeatReachability` | Both checks are runner-level token-presence, not per-phase AST-verified proofs — scoped honestly in their own `reason` strings and the programme-items.json CEIL-1/HB-1 `evidence` fields (this commit), rather than left to overclaim a per-phase guarantee the regex cannot actually make. | **OPEN — filed, not built.** A genuine per-phase proof would need to locate each `execution.phases[].name`'s own dispatch site inside `runEnrichPhase` (or inside the per-pass `passSpec.run` bodies in `scripts/lib/compute/enrich-parcels.js`) and verify ITS OWN first `client.query`/`postClient.query` write is preceded, on the same code path, by a ceiling bind — a real AST/control-flow walk, not a whole-body regex. Filed here rather than built in commit 3, per `feedback_fold_simplicity` (the token-presence check is already a genuine, real improvement over "0 hits" and is honestly labeled; a full per-phase walk is a separate, larger lift). |
 ## WF3 EP-D17 (pass-5 fullscan post checks, 2026-09-10) — 5 filings, per `.cursor/wf3_ep_d17_pass5_fullscan_checks_active_task.md`
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: the EP-D17 cloud-measured 150x scan-cost cliff (run 34506962436, `pipeline_runs` 4566/4588) found while pricing `enrich_parcels`' run-end `invariants[]`/`plausibility[]` post checks and `run-chain.js`'s T1/T4 telemetry against a bloated `parcels` heap.
 
@@ -3629,6 +4167,8 @@ Source: the EP-D17 cloud-measured 150x scan-cost cliff (run 34506962436, `pipeli
 
 ## Batch 1 I1 assert_global_coverage, commit 8c (2026-09-12) — descriptor generator drift lock not wired into the pre-commit hook
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: peel 8c (`.cursor/batch1_i1_assert_global_coverage_active_task.md` row 8, commit-7 output-panel finding b) added `node scripts/generate-assert-global-coverage-descriptor.js --check` as a genuine drift lock (exported `buildDescriptor(CHECK_DEFS, LOGIC_VAR_DEFS)`, both directions proven in `src/tests/steps/assert_global_coverage/violations.test.ts`), explicitly scoped by the commit instruction to NOT wire it into `.husky/pre-commit` (out of this plan's Operating Boundaries).
 
 | Severity | Source | Item | Disposition |
@@ -3636,6 +4176,8 @@ Source: peel 8c (`.cursor/batch1_i1_assert_global_coverage_active_task.md` row 8
 | LOW/MED | `.husky/pre-commit` | `scripts/generate-assert-global-coverage-descriptor.js --check` only fires under `npm run test` (the vitest drift-lock tests) — a hand-edit to `scripts/quality/assert-global-coverage.descriptor.json` that happens to leave every OTHER test passing (e.g. a change that coincidentally still satisfies `validateDescriptor()` and the census-floor check) would not be caught until the full suite runs, unlike `generate-template-freeze.mjs`/`generate-programme-backlog.mjs`, which ARE hooked at commit time (`scripts/CLAUDE.md`-adjacent convention, confirmed live in this session's own `.husky/pre-commit` output). | **OPEN — filed, not built.** A future WF should add this generator's `--check` to the same aggregate drift-gate step `.husky/pre-commit` already runs the other two generators through, mirroring their exact `[generator-name] DRIFT — <path> is stale...` / `clean — no drift` messaging convention (already matched by this peel's own `--check` output). |
 
 ## Batch 1 I1 assert_global_coverage, commit 9 (2026-09-12) — 3 filings, per the cutover's own §R Reflection
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md` §9/§R Reflection — three registration-surfaced findings (the "invisible until a step joins `CONVERTED[]`" shape, same class as pilot 9's own P4/R-D commit-9 gaps) named LOW/MED but not built in commit 9 itself (each is a library/process-level generalization, out of this one step's Operating Boundaries).
 
@@ -3647,6 +4189,8 @@ Source: `docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md`
 
 ## Batch 1 I2 assert_data_bounds, commit 8 (2026-09-13) — 2 filings, ADB-D3's fleet-level re-scoping (8a) + R2's DB-test harness gap (8c)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `.cursor/batch1_i2_assert_data_bounds_active_task.md` commit 8 (peels), operator-delegated rulings R1/R2/R3, per `docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md` §8a/§8c.
 
 | Severity | Source | Item | Disposition |
@@ -3655,6 +4199,8 @@ Source: `.cursor/batch1_i2_assert_data_bounds_active_task.md` commit 8 (peels), 
 | LOW | `scripts/lib/step/index.js` `assertDatabaseTarget` (`database.assert_current_database`) + `src/tests/db/*.db.test.ts` | Every converted step's frozen shell REFUSES to run against any database not literally named in `descriptor.database.assert_current_database` (universally `"postgres"` across all 10 converted steps so far) — so a DB regression test that spawns the real frozen shell as a child process against a `BUILDO_TEST_DB=1` testcontainer named anything else (`buildo_test`, the fleet convention `setup-testcontainer.ts` provisions) fails outright, independent of anything the test itself proves. `assert-data-bounds-halt.db.test.ts` hit exactly this at commit 7 (§7.4 STOP finding) and was refactored at commit 8c (this same commit) to invoke `compute.js` directly instead — the SAME workaround `link-wsib-token-overlap.db.test.ts`/`compute-centroids-full-recompute.db.test.ts` already used. **Re-grepped this commit** (`grep -rl spawnSync src/tests/db/*.db.test.ts`, then checked each hit's spawned script against `converted.json.converted`): the gap is NOT unique to this one file — `src/tests/db/enrich-parcels-incremental.db.test.ts` spawns `scripts/enrich-parcels.js` and `src/tests/db/migration-245-centroid-invalidation.db.test.ts` spawns `scripts/compute-centroids.js`, and BOTH are already in `converted.json.converted` today — neither test has been re-verified against its step's post-conversion `assertDatabaseTarget` guard. That is a recurrence count of (at least) 3, not 1 — Spec 124 §4.6's "second occurrence promotes it" threshold is already past, not merely approaching. Out of this commit's scope to fix (Operating Boundaries: this step's own conversion only) — filed, not built, exactly as R2 scoped it. | **OPEN — filed, not built (recurrence count: 3+).** Proposed: either (a) `assertDatabaseTarget` accepts an env-var override for test contexts (`BUILDO_TEST_DB_NAME` read alongside the descriptor's declared list), or (b) `setup-testcontainer.ts` names its provisioned container's database `"postgres"` to match every converted step's declared target instead of `buildo_test`. Either fixes the class fleet-wide instead of requiring each future conversion's own DB test (and, now discovered, at least 2 EXISTING ones) to be individually rewritten onto the direct-`compute()`-invocation pattern. Given the recurrence count, this should be picked up as its own small WF2 rather than deferred a 4th time. **✅ CLOSED 2026-09-21 (WF3 "LW-D16 root cause").** Option (b) taken — the one the file itself proposed: `src/tests/db/setup-testcontainer.ts` now provisions a database named `postgres` (`TEST_DATABASE_NAME`), and `.github/workflows/db-tests.yml` matches. Option (a)/(c) (an env-var escape hatch inside the guard) was NOT taken: `scripts/lib/resolve-db.js` and `scripts/lib/step/index.js#assertDatabaseTarget` are byte-unchanged, so the production fence still refuses every database it refused before — proven live (a descriptor pointed at a wrong name, and at an unreachable floor, still REFUSES) by `src/tests/db/step-database-target-guard.db.test.ts`, and statically (harness ↔ CI ↔ all 22 descriptors agree; no test-context branch in the resolver) by `src/tests/db-test-harness-target.infra.test.ts`. Measured: the two `compute-parcel-cost-estimates` db-test files 6/19 → 20/20 (13 committed locks executed for the FIRST time), `migration-245-centroid-invalidation` 0/1 → 1/1, `enrich-parcels-incremental` +2; no db test regressed. Running the unblocked locks surfaced one genuine step defect (CPCE-D4, filed below). `src/tests/db/step-crash-posture.db.test.ts` stays `describe.skip`-ped: its blocker is gone, but un-skipping it needs its own verification pass (it spawns a real child and needs `SUPABASE_DATABASE_URL` plumbed from the container) — see the new follow-up below. |
 
 ## Batch 1 I2 assert_data_bounds, commit 9 (2026-09-13) — cutover, 3 filings
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md` §9/§R Reflection — the cutover's own spec-diff obligation surfaced a table-drift class bigger than the plan anticipated (Specs 42/43's step tables), plus two registration-surfaced findings in the same "invisible until a step joins `CONVERTED[]`" shape prior cutovers (pilot 9, batch1 I1) have already found once each.
 
@@ -3668,6 +4214,8 @@ Source: `docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md` §9
 
 ### DEFERRED to I3 (`assert_engine_health`) — named per the executor brief, R-AA compressed-form note
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 I3 is the FIRST compressed 3-commit conversion under R-AA (Spec 123 §7.2) — the two prior ASSERT conversions (`assert_global_coverage`, `assert_data_bounds`) both ran the full 9-commit ledger. What the compressed form must not drop, carried forward from this cutover:
 
 1. **The row-builder census + generator pattern is now exercised 3 times** (assert_global_coverage's `CHECK_DEFS`/`LOGIC_VAR_DEFS` + `generate-assert-global-coverage-descriptor.js`; assert_data_bounds's `scripts/lib/assert-data-bounds-fields.js` + `scripts/generate-assert-data-bounds-descriptor.js`, both mirroring the same `buildDescriptor({...}) + --check` shape) — I3 should reuse the SAME shape from its first commit, not re-derive it, but the compression must still budget explicit PH-0/PH-3-equivalent time to build the census DATA (the row-by-row `{id, metric, threshold, severity, chains}` table) even if the ledger itself compresses to 3 commits — the census is the one artifact that cannot be skipped or its generator has nothing to read.
@@ -3678,6 +4226,8 @@ I3 is the FIRST compressed 3-commit conversion under R-AA (Spec 123 §7.2) — t
 
 ## Batch 1 I3 assert_engine_health, Ask 1 ruling bookkeeping (2026-09-14) — 2 filings, per operator ruling (archetype = RECORDER)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md` §2 (Ask 1, measured this session) — the operator ruling that resolved the archetype question surfaced two consumer-side findings about `engine_health_snapshots` beyond the ruling itself.
 
 | Severity | Source | Item | Disposition |
@@ -3686,6 +4236,8 @@ Source: `docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md` �
 | HIGH | `src/app/api/quality/route.ts:109-162` (`detectEngineHealthIssues`) vs. `scripts/quality/assert-engine-health.js` | The admin `/api/quality` endpoint computes engine health independently — its own live `pg_stat_user_tables` query and its own `detectEngineHealthIssues` thresholds — rather than reading `engine_health_snapshots` (the very table `assert_engine_health` exists to write). Two sources of truth for the same class of check, neither consuming the other, and no `docs/specs/02-web-admin/` spec mentions engine health at all — the admin surface was built with no citation to the pipeline step it duplicates. Discovered while grounding Ask 1's RECORDER ruling (this consumer-side read is part of why the ruling holds — the admin panel is NOT a downstream reader of the write, contrary to what an ASSERT-with-exception framing would have assumed). | **CLOSED 2026-09-15 (WF2 POST-B1-2, `.cursor/wf2_post_b1_2_engine_health_admin_active_task.md`) — horn (b), not (a).** The duplicate **compute** is real and is fixed; the duplicate **query** was an undefended fence and was kept. **Fixed:** all 7 thresholds now come from the same `logic_variables` rows the step reads (targeted `variable_key = ANY($1)` SELECT, Zod boundary, per-key fallback to the seeded default with `logError` — never silent, never `NaN`), injected into `detectEngineHealthIssues`; the admin's predicates are now byte-for-byte `buildTableResults`'s, including the missing `engine_health_dead_tuple_min_rows` floor and the unrounded-ratio comparison. **The two threshold sets DID disagree** (measured 2026-09-15, live DB): the admin's `PING_PONG_RATIO` was still `2` while `engine_health_ping_pong_ratio_warn_max` has been `10` since `8c9e64d7` (2026-03-21), and the admin had no `engine_health_dead_tuple_min_rows` at all, so it flagged small tables the step deliberately skips. The ping-pong divergence was harmless only by accident — its branch took a `pgStats` argument the production call site never passed, so it had never fired; that branch is now retired from the admin (the check still runs in `assert_engine_health`). **Kept, with the fence stated:** `/api/quality` still queries `pg_stat_user_tables` live over its curated 11-table list — the snapshot's cadence is not daily and its 87-table scope is an unauthenticated-disclosure question (both filed as new rows below). Spec 26 §3.4 now documents the surface (previously **no** 02-web-admin spec mentioned engine health); locked by `quality.infra.test.ts` "ONE threshold source" (source text + defaults≡seed) **and** its behavioural sibling, which drives the real handler against a stubbed pool and asserts the emitted `threshold` is the stubbed logic-variable value, plus `_contracts.json` `engine_health` / `contracts.infra.test.ts`. |
 
 ## Batch 1 I3 assert_engine_health, commit 8 (2026-09-14) — output-panel peel (R1/R2/R3) — 4 filings
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md` §9.6 — the review panel's output-altitude findings on commit 7 (Code Reviewer R1/R2, Observability R3) plus three fleet-wide items surfaced while adjudicating them.
 
@@ -3697,6 +4249,8 @@ Source: `docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md` �
 | LOW | `src/lib/admin/funnel.ts:816` | The mutation-bounds heuristic `[10,15]` is stale against the live table set (~90 tables today, pre-existing, unrelated to this conversion). | **CLOSED 2026-09-15 (WF2 POST-B1-2 fold, POST-B1-11).** Bounds re-derived from the measured fleet — `records_total [50, 150]`, `records_updated [0, 150]`, `engine_health_snapshots ins/upd [0, 150]`, `row_delta [0, 150]`. Measured row counts per `snapshot_date`: 87 (2026-09-14), 87 (2026-08-24), 86 (2026-08-01), 91 (2026-07-17); `SELECT count(*) FROM pg_stat_user_tables WHERE schemaname='public'` = 87. `[10,15]` predated runtime table discovery, so `getRangeStatus` had been classifying every healthy run `'anomaly'` by ~6×. The `behavior` prose also stopped hard-coding "10% dead ratio" — it now names `engine_health_dead_tuple_ratio_warn_max`, so the fourth copy of that literal is gone. Band, not a derived query, per the plan's Q3 ruling; deriving `records_total` from `COUNT(DISTINCT table_name)` at request time would turn `funnel.ts` from a static heuristic table into a query surface — filed below as its own MED. |
 
 ## WF2 POST-B1-2 — one threshold source for `/api/quality` engine health (2026-09-15) — 5 filings
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_post_b1_2_engine_health_admin_active_task.md` (Cross-Domain WF2, Spec 26 §3.4), as amended by the adversarial fold that refuted the plan's Q1/Q4 defaults. Everything below was measured this session against the live DB (`127.0.0.1:54322`, migrations 244).
 
@@ -3712,6 +4266,8 @@ Source: `.cursor/wf2_post_b1_2_engine_health_admin_active_task.md` (Cross-Domain
 
 ## Batch-2 Phase 0.7 / 0.8 — registry + plan hygiene, and the ruled register rows (2026-09-15)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Where | Finding | Disposition |
 |---|---|---|---|
 | LOW | `programme-items.json` `POST-B1-14` vs the batch-1 follow-ups table | **POST-B1-14 ("Concern index audited against the 20-category correction", Spec 122 §1.8) is REGISTERED but was absent from the batch-1 follow-ups table** — the exact mirror image of POST-B1-13, which was in the table with no registry row. That plan's header claims "every row below is also a `programme-items.json` item"; the two rows together proved the claim false in both directions. | **CLOSED (2026-09-15, batch-2 Phase 0.7).** POST-B1-13 REGISTERED (status BUILT; content landed `b3acc6d1`); POST-B1-14 given this row, so it now appears in a TRACKED follow-ups table. The untracked `.cursor/wf1_post_batch1_followups_active_task.md` table was deliberately NOT edited (read-only context for this WF) — recorded here rather than silently skipped. Registry and ledger are now one list for both rows. |
@@ -3721,6 +4277,8 @@ Source: `.cursor/wf2_post_b1_2_engine_health_admin_active_task.md` (Cross-Domain
 
 ## Cloud acceptance run 34971921328 close-out (2026-09-15, orchestrator)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Where | Finding | Disposition |
 |---|---|---|---|
 | HIGH | `scripts/lib/step/index.js` ownsLedgerRow(chainId) / R-AB (Spec 124) | A converted step run STANDALONE (no run-chain, no STEP_RUN_ID) opens **no pipeline_runs row**: the audit table goes to stdout only. The standalone tail of 2026-09-15 (steps 24/26/27/28 against the cloud) therefore left no ledger evidence, and ACC-1 cannot be satisfied by-step. Either standalone owns its row (ledger_row: owned, chain_run_id null) or R-AB must state that acceptance is chain-only and a from-step re-dispatch exists. | **OPEN — ASK, carried to the operator with a RECOMMENDED DEFAULT (batch-2 Phase 0.8, 2026-09-15; §4.2 forbids the discovering pass from adjudicating, so this is filed as an Ask, not ruled).** **Recommended default: STANDALONE OWNS ITS ROW** — `ownsLedgerRow(chainId)` returns `chain_owned` only because a chain run already opened the row; a standalone invocation has no such owner, so it should open its own `pipeline_runs` row with `records_meta.chain_run_id = null` (the null R-U already defines for exactly this case). That is additive, needs no R-AB amendment, and makes ACC-1 satisfiable per-slug by a from-step re-dispatch. **Rejected alternative:** amending R-AB to say acceptance is chain-only — it would leave the standalone tail of 2026-09-15 (steps 24/26/27/28, real verdicts, real code paths) permanently unrecordable, which is the Rule-1 'nothing hidden' failure this programme exists to close. **Measured, this pass:** R-AL's guard makes a PINNED chain dispatch cheap to repeat, so the acceptance path no longer depends on the standalone tail — but the tail's invisibility is a defect either way. Opens as its own WF3 once ruled. |
@@ -3729,6 +4287,8 @@ Source: `.cursor/wf2_post_b1_2_engine_health_admin_active_task.md` (Cross-Domain
 | MED | cloud `chain_permits` 4929, rows 4952–4963 (19:17Z) | The scheduled permits chain SKIPPED refresh_snapshot, assert_data_bounds, assert_engine_health, assert_lifecycle_phase_distribution, assert_entity_tracing, assert_global_coverage in one second — chain budget exhaustion or contention; the reason field must be read from records_meta. | OPEN — WF5 pipeline |
 
 ## WF2 batch-2 Phase 0.10 — the generic ENRICHER runner (2026-09-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_enrich_runner_generic_active_task.md`, implemented 2026-09-15. The row closed four of the measured genericity gaps in `runEnrichPhase` (the two pre-phase hooks, the two hardcoded interval keys, the `<slug>_duration_ms` telemetry key, and the absent write-executor reachability). Everything below was measured **while implementing it** and deliberately NOT fixed in it.
 
@@ -3740,6 +4300,8 @@ Source: `.cursor/wf2_enrich_runner_generic_active_task.md`, implemented 2026-09-
 | LOW | `scripts/steps/_schema/template-freeze.json` `phase_runners[runEnrichPhase].phase_order`, measured 2026-09-15 | **`phase_order` cannot distinguish a closure's DEFINITION from its INVOCATION.** The four new `write.*` entries render between `preWriteGate` and `pipeline.withTransaction` because that is where the seam factory is declared; the seams actually execute inside the phase loops, after the transaction opens. Pre-existing and general — `runLinkPhase` builds its write plans before its own transaction too — but 0.10 is the first runner where the gap is load-bearing enough to write down. | **DEFER — noted, not built.** The extractor is a first-occurrence scan of library CALL text (deliberately comment-blind, for good reasons its own docblock states); making it order-accurate means an AST pass. Disclosed in Spec 122 §8 RE-FREEZE #8 and Spec 122a §A9 rather than left for a landing reviewer to trip over. |
 
 ## WF3 SEC-1 close-out — admin per-route guard, mutation audit, public projections, reaper (2026-09-15)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf3_security_admin_guard_public_projection_active_task.md`, implemented 2026-09-15 against `de521853`. Closes the *"Spec 126 surface research (2026-09-15)"* **group A** rows (guard 11/11, audit 9 files / 13 exports, projections 7 routes, reaper) and Spec 128 **R-12**. Everything below was measured **while implementing it** and deliberately NOT fixed in it.
 
@@ -3758,6 +4320,8 @@ Source: `.cursor/wf3_security_admin_guard_public_projection_active_task.md`, imp
 
 ### WF3 SEC-1 Guardian fold — stale fences + the Origin-gate deploy precondition (2026-09-15)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Source | Item | Disposition |
 |----------|--------|------|--------------|
 | **HIGH (ops)** | `ADMIN_ALLOWED_ORIGINS` · `src/lib/auth/verify-admin.ts` (`isOriginAllowed`, `if (allowed.length === 0) return false`) · `scripts/verify-vercel-env.js` | **An unset `ADMIN_ALLOWED_ORIGINS` kills the ENTIRE admin write surface, on a green build.** The 8 newly guarded mutations do not carry their own CSRF check — they INHERIT `verifyAdminAuth`'s Spec 33 §13 gate, which runs before dev-mode and before the CI-token compare and **default-denies** when the allowlist parses empty. **Symptom: every admin button returns 401**, with no build failure and nothing in the route logs but the guard's own `logWarn`. Survivable while 11 admin routes had no guard at all; as of WF3 SEC-1 all 29 are guarded, so the blast radius went from "some buttons" to "all buttons". | **CLOSED — enforced as a deploy precondition.** Added as the **8th critical** in `verify-vercel-env.js` `REQUIRED_PRESENT`, hard-failing **every** environment (not production-scoped like the Sentry DSN — the default-deny is identical everywhere), with a both-directions logic test that also covers the empty-string case (`parseAllowedOrigins` drops empty entries, so `''` == absent). Inheritance itself is locked in `src/tests/api.infra.test.ts` → *"every mutating /api/admin/** export is Origin-gated by the shared guard"*, which pins that the CSRF check precedes `isDevMode()` and the `x-admin-key` read, that the default-deny arms survive, and that every mutating export routes through the guard. Named in `docs/runbook/README.md` §3b. |
@@ -3765,6 +4329,8 @@ Source: `.cursor/wf3_security_admin_guard_public_projection_active_task.md`, imp
 
 
 ## Batch-2 I4 `link_neighbourhoods` conversion — PLAN-panel deferrals (2026-09-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/i4_link_neighbourhoods_active_task.md`, commit ① implemented 2026-09-16 against `e1f4843c`. Full evidence: [batch2 I4 assessment](2026-09-16-batch2-i4-link-neighbourhoods-assessment.md). Everything below was MEASURED during the PLAN panel and deliberately NOT fixed in the conversion (Spec 123 §3.1 — a conversion commit's whole claim is that nothing changed; a fix belongs in its own peel).
 
@@ -3781,6 +4347,8 @@ Source: `.cursor/i4_link_neighbourhoods_active_task.md`, commit ① implemented 
 
 
 ### Batch-2 I4 OUTPUT-panel deferrals (2026-09-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Seven OUTPUT seats ran on the conversion. Three real defects were FIXED in commit ②c (the
 `_before_write` row publishing the after-write value; `updated > scanned`, reproduced live by
@@ -3801,6 +4369,8 @@ was measured and deliberately NOT fixed.
 
 ## Batch 2 I5 `geocode_permits` conversion — deferrals filed at commit 2 (2026-09-16)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `.cursor/i5_geocode_permits_active_task.md` + `docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md`. Everything below was measured at commit 1 against the live dev DB and deliberately NOT fixed inside the conversion — each is either a different domain, a different WF's scope, or a behaviour change Spec 123 §1.1 forbids inside a conversion commit.
 
 | Severity | Source | Item | Disposition |
@@ -3815,6 +4385,8 @@ Source: `.cursor/i5_geocode_permits_active_task.md` + `docs/reports/2026-09-16-b
 
 ## Cloud run diagnosis 2026-09-16 — coa-permits `34987675918`, deep-scrapes `35009108061` (3 follow-ups)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: read-only diagnosis of the 2026-09-16 scheduled-workflow failures (`gh run view` logs + repo anchors only; **no DB access**, so every cause below that needs a query is stated as unconfirmed rather than asserted). The working notes were a scratchpad file and are deliberately NOT in the repo — the **run ids and the verbatim log lines are the citation**. Each row was re-checked against the code anchor it names before filing.
 
 | Severity | Source | Item | Disposition |
@@ -3824,6 +4396,8 @@ Source: read-only diagnosis of the 2026-09-16 scheduled-workflow failures (`gh r
 | MED | chain-coa-permits run **`34987675918`** (headSha `824ef357`), permits phase — verbatim: **`Soft time budget reached (146.2m >= 140m) — stopping before link_neighbourhoods; 23 step(s) skipped`** (`scripts/run-chain.js:557`). Budget anchor: `.github/workflows/chain-coa-permits.yml:33` (*"78–118.5 min, rising trend). Budget 140 clears the observed max by 21.5."*). Cascade: pipeline-watchdog run **`35027306052`** — **`No completed backup row (pipeline IN ('permits:backup_db', 'backup_db')) within 25h yet`** | **The permits chain's duration creep has overrun the budget its own sizing comment said cleared the observed maximum by 21.5 minutes, and the 23 skipped steps included `backup_db`.** Measured this run: total **146.2 min** against a 140-min soft budget (itself the 150-min hard ceiling minus a 10-min margin) — `enrich_permits` alone **73.5 min**; the chain's own creep detector flagged `geocode_permits` at **4.2×** and `classify_scope` at **3.4×** their trailing medians. The orchestrator behaved correctly: it stopped *between* steps and skipped the remaining 23. But `backup_db` is the permits chain's final step, so the skip propagated straight into the watchdog's 25 h backup-freshness gate — the watchdog failure is **a consequence, not an independent defect**, and must not be chased as one. The margin the comment claims no longer exists: 146.2 > 140, and 146.2 is only 3.8 min under the hard ceiling. | **DEFER — budget/scope WF, with one dependency already assigned.** Three candidate actions, none of them "raise the budget first": (a) **`backup_db` must not be skippable by the soft budget** — a backup is the one step whose omission is itself a risk, and the watchdog cascade is the proof; give it an exemption from the budget-stop list or move it ahead of the skippable tail. (b) Root-cause `enrich_permits`' 73.5 min — it is now half the entire chain. (c) Re-derive the budget from the *current* distribution rather than the 78–118.5-min one `chain-coa-permits.yml:33` records, and update that comment the way the existing one does. **`geocode_permits`' 4.2× trailing-median figure is already owned:** batch-2 Phase 0.9 (I5) must baseline that step's duration as part of its conversion, so the creep half of this row has a named home. Recorded here so that when the next permits run trips the *hard* 150-min ceiling it is a known, pre-announced condition. |
 
 ## WF2 batch-2 Phase 0.10b — the ENRICHER POST-PHASE seam (2026-09-16)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_enrich_runner_generic_active_task.md` §0.10b (addendum), implemented against `e074df3d`. **Closes** the I5-filed HIGH *"the generic ENRICHER runner's POST-PHASE region is still hardcoded to `enrich_parcels`"* (2026-09-16 I5 block) and the 0.10-filed MED residue *"`matched[]` keeps `enrich_parcels`' five pass-named telemetry keys for every ENRICHER"* (2026-09-15 0.10 block). **Does NOT close** the `red_suite` hard-stop-exclusion HIGH — that is ruled by commit ORDERING, not by code, and stays open.
 
@@ -3845,6 +4419,8 @@ Source: `.cursor/wf2_enrich_runner_generic_active_task.md` §0.10b (addendum), i
 | LOW | `scripts/quality/assert-schema.descriptor.json` `config.probe_presence` (I5 cutover, 2026-09-16) | **A new logic variable anywhere in the fleet silently stales `assert_schema`'s R-D probe list, and only the FULL suite says so.** `assert_schema` is step 1 of every chain that runs it, and its `declared_logic_variables_present` check probes the STATIC union of every converted step's `config.logic_variables[].name` so that LM-D15's mid-chain throw becomes a minute-zero FAIL. I5 added three names, so the list had to go 143 → 146 via `node -r dotenv/config scripts/generate-assert-schema-probe-lists.js`. Neither `step-validate --all --fast` nor any targeted suite catches it — `--fast` skips vitest, and `vitest related` on a descriptor JSON sees nothing. It surfaced only in the full `npm run test`, as two failures in `src/tests/steps/assert_schema/violations.test.ts`. | **CLOSED in this commit** (regenerated, 143 → 146). Filed because the CLASS is a standing tax on every future conversion that adds a variable, and it is invisible until the last gate: the cutover checklist should name "regenerate assert_schema's probe list" explicitly rather than leaving it to be rediscovered by a red. Candidate: have `step-validate --all --fast` derive the probe list live and compare, so the staleness is caught at the cheap gate instead of the expensive one. |
 
 ## WF2 partial chain runs (`--from` / `--only`) — deferrals filed 2026-09-17
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_chain_partial_run_active_task.md`. `scripts/run-chain.js` gained `--from=<slug>` / `--only=<a,b,c>` and `chain-sources.yml` the matching dispatch inputs, because the `sources` chain no longer fits in one GitHub Actions job (run 35140032614 reached 14 of 28 steps before the 300-minute cap; two earlier runs died the same way).
 
@@ -3877,6 +4453,8 @@ Source: `.cursor/wf2_chain_partial_run_active_task.md`. `scripts/run-chain.js` g
 
 ## Batch-2 row 2.2 `enrich_heritage` conversion — deferrals filed at commit 1 (2026-09-20)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `.cursor/batch2_p2_2_enrich_heritage_active_task.md`. Three items FOLD-I5 / §7 name as filed-not-built, plus the sanity-harness blind-spot precision correction (FOLD-RC1).
 
 | Severity | Where | Finding | Disposition |
@@ -3887,17 +4465,23 @@ Source: `.cursor/batch2_p2_2_enrich_heritage_active_task.md`. Three items FOLD-I
 
 ## Batch-2 row 2.2 `enrich_heritage` output-panel O4 (Reality-Check, 2026-09-20) — HCD null-date blind spot
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Where | Finding | Disposition |
 |---|---|---|---|
 | MED | `scripts/lib/compute/enrich-heritage.js` `heritage_part_iv_null_date_count` invariant (scoped to Part IV only) | **1,820 Part V HCD parcels carry a NULL `heritage_designation_date`, and no declared check/invariant observes this population at all.** Root cause, measured: `SELECT id FROM heritage_districts WHERE designated_date IS NULL` = 4 rows (ids 6, 9, 16, 103); `SELECT COUNT(*) FROM parcels WHERE heritage_designation_type='part_v_hcd' AND heritage_designation_date IS NULL` = 1,820. The existing `heritage_part_iv_null_date_count` invariant deliberately scopes to Part IV only (§7 of the assessment: "the Part V arm is legitimately 1,820, so the invariant is scoped to Part IV, not to both") — correct as written, but that scoping decision means the 1,820-row population itself has no OWN declared visibility row (unlike `parcels_part_v_hcd_count`, which counts the whole Part V population, this specific null-date subset is unobserved). | **DEFER — own WF.** Not a defect in the shipped conversion (the invariant's Part-IV-only scope is deliberately correct, not an oversight), but a genuine sanity-harness/observability gap: a future regression that broke the district→parcel date propagation (e.g. always writing NULL regardless of source) would be invisible until someone thought to query it by hand. A candidate remedy is a 5th plausibility/INFO row (`heritage_part_v_null_date_count`, INFO severity, no gate) cross-referencing the 4 source districts' own NULL `designated_date` — filed here rather than built in this conversion (Spec 123 §1.1 behaviour-neutral scope), alongside the other two sanity-harness blind-spot followups filed at commit 1. |
 
 ## Batch-2 row 2.2 T6 — enrich_ravines' own census `converted_at` residue (filed, not fixed, 2026-09-20)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Where | Finding | Disposition |
 |---|---|---|---|
 | LOW | `scripts/steps/_schema/step-archetype-census.json` `enrich_ravines` row | `converted_at` still reads the literal placeholder string `"<cutover commit sha — fill in when commit 3 is actually committed>"` — batch-2 row 2.1's own cutover (`83b0cb98`) landed this placeholder and no follow-up peel ever filled it with the real sha. `enrich_heritage`'s own row (this WF) does NOT repeat the mistake: it was filled via a dedicated commit-3b peel immediately after cutover, once the real sha (`c3c36315`) was knowable. | **DEFER — one-line fix, not built here** (out of this step's own file). Whoever next touches `enrich_ravines`' descriptor or the census file should replace the placeholder with `83b0cb98` (the commit that appended `scripts/enrich-ravines.js` to `converted.json.converted[]`). No test currently asserts a real-sha FORMAT (only `toBeTruthy()`), so this is invisible to the suite — filed so it is not lost. |
 
 ## Spec 124 amendment WF (operator-adjudicated 2026-09-21) — items filed with their owning BATCH-2 rows
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: the R-AR…R-AV amendment commit. The first three are **batch-2 work with a named closing row**, registered in `scripts/steps/_schema/programme-items.json` (and therefore in `docs/reports/generated/122-programme-backlog.md`) — they are NOT open-ended followups, and the batch cannot close with them open. The rows below exist so a followups reader is pointed at the batch row, never so the work lives in two places.
 
@@ -3909,6 +4493,8 @@ Source: the R-AR…R-AV amendment commit. The first three are **batch-2 work wit
 
 ### Reality-Check blind spots in the parcel-sanity harness (2026-09-21, relayed from the row 2.4 plan panel)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Neither row below is closed by any existing check; both are filed against `scripts/lib/assert-parcel-sanity-fields.js`, not against a conversion.
 
 | Severity | Where | Finding | Disposition |
@@ -3917,6 +4503,8 @@ Neither row below is closed by any existing check; both are filed against `scrip
 | MED | `assert-parcel-sanity-fields.js` — no check of this class exists | **No check observes IDENTICAL existing-structure values shared by ≥2 parcel ids.** Measured example: parcels `291670` and `175697` carry the same existing-structure figures, including a `$128.4M` value — a duplicate-row / fan-out signature every per-parcel BOUND passes by construction, because each row is individually plausible. | **FILE — not fixed here.** Shape: a DISTRIBUTION-family check counting exact-duplicate existing-structure tuples across distinct `parcels.id`, WARN with a declared retighten condition (R-H). Same WF3 as the row above. |
 
 ## LW-D16 root cause — the db-test harness now satisfies the step database-target guard (WF3, 2026-09-21)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: WF3 "LW-D16 root cause" (`fix(124_step_standard_policy)`, 2026-09-21). The three earlier
 filings of this same gap (the 2026-08-28 MED `assert_current_database vs buildo_test`, the 2026-09-03
@@ -3932,6 +4520,8 @@ in place, above. The two items below are what running the newly-executable locks
 
 ## WF3 `wf3_test_db_suite_red` C5 — EP-D19, defer decision silently dropped from records_meta (2026-09-21)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `.cursor/wf3_test_db_suite_red_active_task.md` C5 (cluster C-D premise-verification). PREMISE-VERIFIED as a genuine PRODUCT defect, not the fixture/seeding drift the plan flagged as the leading hypothesis — pinned (`it.fails`) per the plan's own routing rule rather than fixed silently, so the orchestrator rules on the remedy.
 
 | Severity | Source | Item | Disposition |
@@ -3939,6 +4529,8 @@ Source: `.cursor/wf3_test_db_suite_red_active_task.md` C5 (cluster C-D premise-v
 | HIGH | `scripts/lib/compute/enrich-parcels.js` `compute(ctx)` (~:2245-2257) vs `scripts/lib/step/index.js` `runEnrichPhase`'s pre-txn defer-scope early return (`:3109-3138`) | **EP-D19 — a genuinely-deferred `enrich_parcels` run's own defer decision never reaches its emitted PIPELINE_SUMMARY / `records_meta` / audit table.** Measured live (not inferred): seeding `enrich_parcels_defer_threshold_rows=1000` plus a 1,001-row scope makes `computeDeferScope(pool, 1000)` correctly compute `{scope_count:1001, threshold:1000, ratio:1}` — probed directly against the same live pool immediately before spawning the real child. The child DOES take the deferred early-return branch (confirmed: its own `duration_ms` traces to that branch's `Date.now()-t0`, and every enrichment counter is absent, which only happens when zero passes ran) and DOES thread the decision into `enrich.matched.defer_scope`, unconditionally copied onto `stepCtx.matched`. But `compute(ctx)`'s own `records_meta` builder — the ENRICHER's archetype-generic checks dispatcher every converted step's runner calls — copies a HARDCODED list of `ctx.matched.*` fields (duration_ms, zone_class_pct, total_parcels_scanned, records_updated_aggregate, five `*_enriched_count` fields) and `defer_scope` is not one of them, so it is silently dropped at exactly the point a downstream reader would look. `status=RUN_STATUS.DEFERRED_TO_FULL` lands on the `pipeline_runs.status` DB COLUMN only; the descriptor declares no defer-specific terminal, so `terminal` falls back to the SAME id a normal completion uses ("enriched_full"). Net: a deferred run's own record is genuinely indistinguishable from "ran and had almost nothing to do" without a separate query against `pipeline_runs.status` — the Spec 48 §3.6 "nothing hidden" failure class this estate otherwise polices aggressively. Premises checked and REFUTED before concluding product-not-test: threshold name match (`enrich_parcels_defer_threshold_rows` == `execution.enrich_hooks.defer_scope.threshold_from_config`, exact), threshold resolution (seeded 1000, confirmed in the child's own `records_meta.config`), scope arithmetic (1001 >= 1000, confirmed via direct probe) — none of them show drift. | **CLOSED 2026-10-06** (closing commit: the enrich_parcels B1+B2+zoning-scope WF3 bundle; remedy = BOTH (a) and (b) below, plus a declared terminal; the ⑦a case is now an exact-contract `it`, not `it.fails`). Was: **OPEN · PIN** (`docs/reports/defect-ledger.md` EP-D19). Pinned in place: `src/tests/db/enrich-parcels-incremental.db.test.ts`'s ⑦a case 1 is now `it.fails(...)` with the full evidence trail in its own header comment (was previously failing for the WRONG stated reason — "RED TODAY: no defer mechanism exists" — which this investigation disproves; the mechanism exists and fires correctly, only its OBSERVABILITY is broken). Two candidate remedies named, not adjudicated: (a) add `defer_scope`/a summarized `deferred_to_full` block to `compute(ctx)`'s returned `records_meta` (minimal, mirrors the existing field-copy pattern); (b) declare a `when:"pre"` check reporting `ctx.matched.defer_scope` as an audit row (consistent with how every other observation reaches the operator here) — `enrich_parcels` currently declares ZERO `when:"pre"` checks, so this also needs descriptor work. Either needs a both-directions lock. Not fixed in this WF3 — out of C5's premise-verify scope per the plan ("If PRODUCT defect: do NOT fix it silently — pin it ... and report; the orchestrator will rule").
 
 ## WF3 CPCE-D1/D2/D3 — compute_parcel_cost_estimates (2026-09-21)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf3_cpce_d1_d2_d3_active_task.md`. All three pinned defects (D1, D3, D2, in
 that commit order) CLOSED — `docs/reports/defect-ledger.md` rows updated in the same commit as
@@ -3951,6 +4543,8 @@ commits are filed here.
 | LOW | `scripts/lib/step/write.js#buildBeforeImageSelectSql` (structural: reads `plan.scope` only, never the guard) vs `compute-parcel-cost-estimates.descriptor.json` `outputs.writes[1]` (CPCE-D2, commit 3) | **The retraction's before-image SELECT re-reads the WHOLE non-R% population (49,251 parcels, measured live 2026-09-21) every single run, even though the guarded UPDATE changes at most a handful of rows** (2 on the converging run, 0 in steady state). The scope predicate (`(zoning_class IS NULL OR upper(zoning_class) NOT LIKE 'R%')`) is a pure population membership test, independent of whether a row carries any cost value — `buildBeforeImageSelectSql` cannot narrow to the guard (same declared, structural divergence `geocode_permits`' own `writes[1]` documents). Measured cost: a ~20.8 MB JSONL file per run (`docs/reports/golden/compute_parcel_cost_estimates/before-image/`). Not a correctness defect — the safe direction (a superset before-image) — but a standing per-run disk/IO cost with no cap. | **DEFER — a shared-library (`write.js`) change, out of a single step's WF3 scope.** Candidate remedy: let a class-O target optionally declare a `before_image_scope` distinct from the retraction `scope` (the guard's own OR-chain, or a narrower operator-declared predicate), consumed by `buildBeforeImageSelectSql` when present. Filed for whoever next tightens `write.js`'s before-image mechanism, not blocking either step's own correctness. |
 
 ## CPCE output-panel peel — DeepSeek findings re-verified against live code (2026-09-21)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: a Haiku-grounded DeepSeek pass over `scripts/lib/compute/compute-parcel-cost-estimates.js` +
 its descriptor, six findings, RE-VERIFIED individually (not transcribed) before acting. Two fixed in
@@ -3965,6 +4559,8 @@ the peel commit (`buildZoneBuckets` nondeterminism, `no_cost_outside_population`
 | — (rejected, per convention) | `database.min_migration: 201` vs the runtime error's "Apply migration 205" (the migration that creates `archetype_cost_rates`) | `scripts/lib/resolve-db.js` states explicitly: **the floor is a COUNT of applied migrations (`schema_migrations` has GAPS, keyed by filename, not a numeric `version`), never a literal file number** — a step needing table X does not set `min_migration` to X's own filename number. 201 is comfortably below the live DB's actual applied count (242+), so the floor is satisfied; the runtime error's "migration 205" is a human-readable hint about the TABLE, not a claim that `min_migration` encodes that file number. | **REJECTED — no value change**, consistent with `min_migration`'s documented COUNT convention. |
 
 ## Slice-0 output-panel peel — pre-existing enrich-parcels.js DeepSeek findings, filed not fixed (2026-09-22)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `npm run review:deepseek -- review scripts/lib/compute/enrich-parcels.js --context
 docs/specs/01-pipeline/65_enrich_parcels.md` (scratchpad `deepseek_slice0.md`, run alongside the
@@ -4000,6 +4596,8 @@ live scratchpad file rather than transcribed.
 
 ## Slice-0 output-panel peel — finding O4 rejection, `parcels.id` vs `p.id` aliasing (2026-09-22)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 `scripts/lib/assert-parcel-sanity-fields.js`'s `existing_structure_shared_with_other_parcel` /
 `existing_structure_borrowed_primary` `bad()` fragments were asked (peel finding O4, mirroring DeepSeek
 MEDIUM ~250) to qualify their correlated outer-row reference as `p.id` (matching
@@ -4014,6 +4612,8 @@ Reality-Check instrument, outside this peel's proper scope — for a cosmetic re
 benefit and real regression risk. No code change made for this finding beyond the explanatory comment.
 
 ## WF2 "runner row-error policy" — filed, not fixed here (2026-09-22, Spec 124 R-AX)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `.cursor/wf2_runner_row_error_policy_active_task.md` §10. Filed during the R-X posture-disposition
 registry build; each is its own scoped remedy, deliberately not folded into this WF2 (feedback_wf3_granularity).
@@ -4034,6 +4634,8 @@ frozen enum, never a removal"); a future, separately-authorized re-freeze may pr
 descriptor citing it (none, post this WF2) is confirmed gone.
 
 ## WF2 "runner row-error policy" output-panel peel — DeepSeek adversarial review, step.schema.json vs Spec 124 (2026-09-22)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Source: `npm run review:deepseek -- review scripts/steps/_schema/step.schema.json --context docs/specs/01-pipeline/124_step_standard_policy.md`
 + a companion self-review of Spec 124 itself, run as this WF2's own §11 grounded-review pass over the file it
@@ -4067,6 +4669,8 @@ Spec 124 prose/register integrity) is far beyond one output-panel peel; the next
 
 ## 2026-09-22 — Spec 08 Part A (§A/§B substrate mapping, 3b9df652..211acc8d) output panel — DeepSeek CLI + Haiku grounder, deferred from the landing session
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Grounder adjudicated 8 DeepSeek findings: 8 CONFIRMED (0 refuted). All DEFERRED here rather than fixed inline — the operator's directive is the SUB-ENG-1 engine build; items 3 and 4 fold into that plan's Phase 3 commit 12 (which already extends `agent-roster.infra.test.ts`).
 
 | Sev | Finding | Fix owner |
@@ -4080,6 +4684,8 @@ Grounder adjudicated 8 DeepSeek findings: 8 CONFIRMED (0 refuted). All DEFERRED 
 | MED | Spec 08 §4 cites "§11" for the spawn-prompt enforcement; the templates live in §10.1. T5 pins §4's digest, so the fix re-pins. | WF2 doc peel |
 
 ## 2026-09-23 — batch-2 row 2.6 (ENRICHER dry-run seam, Spec 124 R-AV) — SUB-ENG-1 engine runs 1–3 + the row-cap Ask
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Engine runs: `20260923T003332Z-afa733d5` (budget_exhausted, 30 it, 17 blocked — `read_file` TOO_LARGE on the 309 KB runner; fixed `64ab7233`), `20260923T004815Z-ac7c6ceb` (aborted at it 20 on `MALFORMED_TOOL_CALL` `reason2`; tests + alias landed), `20260923T005536Z-e1e54e88` (budget_exhausted at it 30 AFTER green; gates landed; orchestrator committed). Billable ≈ 160k tokens across the three; the seam itself is a 3-hunk diff.
 
@@ -4096,6 +4702,8 @@ Engine runs: `20260923T003332Z-afa733d5` (budget_exhausted, 30 it, 17 blocked �
 
 ## 2026-09-24 — WF3 validateGeometries TEXT-key fix (`6457e713`) — output panel residue
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | MED | **Spec 55 §4 Target Files is stale** — lists `scripts/load-parcels.js` + `scripts/quality/assert-schema.js` only; omits `scripts/load-parcels.descriptor.json` and `scripts/lib/compute/load-parcels.js`, both implicated in the TEXT-key bug (Integration seat, 2026-09-24). | **CLOSED — parcels ③ cutover (2026-09-24).** Spec 55 §4 Target Files now lists the descriptor, `notes.json`, compute, `parcels-csv-drift.js`, `address-normalizers.js`, `safe-math.js`, and the violations suite alongside the frozen shell; a full "As-built" section added mirroring Spec 54's. |
@@ -4105,6 +4713,8 @@ Engine runs: `20260923T003332Z-afa733d5` (budget_exhausted, 30 it, 17 blocked �
 
 ## 2026-09-24 — batch-2 row 3.7 (`parcels`, INGESTOR) commit ② — two shared-runner-library seam gaps, found while explaining the POST golden diffs
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Found during the mandatory `--compare` "explained diffs" pass (`docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md`, "Commit ② — explained golden diffs"). Both are inert this run (no threshold crossed, no chain gate affected — every `parcels` check row is `blocking: false`, D4/PIN) but both are real, and both are shared-library gaps, not `parcels`-local: fixing `scripts/lib/step/acquire.js`/`index.js` is outside a single conversion commit's declared scope (Spec 123 §3.1).
 
 | Sev | Finding | Fix owner |
@@ -4113,6 +4723,8 @@ Found during the mandatory `--compare` "explained diffs" pass (`docs/reports/202
 | MED | **`ctx.acquired.attempted_address_number_rows` / `null_address_number_rows` are never populated anywhere**, for ANY INGESTOR. Two computes read them (`scripts/lib/compute/load-parcels.js:485-486` `null_address_pct`, `scripts/lib/compute/load-address-points.js:201-202` `null_address_number_pct`) but grep across `scripts/lib/step/{acquire,index}.js` finds zero writers. Both checks therefore ALWAYS short-circuit to `violations: 0`/`value: null` (the compute's own `numberOrNull(...) == null` guard), converting each legacy loader's documented "always WARN" null-address row (PR-D2 for `parcels`; the address_points equivalent — its own assessment never named this gap) into a silent, permanent PASS in the converted `audit_table.verdict`. Not a data-loss risk (the write path is unaffected — carried/PIN, not filtered) but a real observability regression: a known-bad, structurally-unsatisfiable condition that used to surface as WARN on every run now reads clean. | same `acquire.js`/`index.js` owner as above — populate both fields for the address-bearing INGESTORs (or drop the two dead checks and re-derive `null_address_pct` from the shaped record directly, inside the compute, if threading the counter through `acquired` is not wanted) — **RESOLVED 2026-09-24, commit ③ prep**: `null_address_pct` re-pointed onto the generic 0o counters (`acquired.rows_shaped` / `acquired.column_nulls.address_number`) instead. This is what surfaced the CRITICAL finding immediately below. **address_points half RESOLVED 2026-09-24 (AP-D8, WF3 fix commit)**: `null_address_number_pct` (`scripts/lib/compute/load-address-points.js`) re-pointed onto the same generic 0o counters, same precedent; locked in `src/tests/steps/address_points/post-conversion-fixes.logic.test.ts` L5a-d and `violations.test.ts:440-450`. |
 
 ## 2026-09-24 — batch-2 row 3.7 (`parcels`) commit ③ prep — CRITICAL: `validateGeometries` silently drops every parcel row; the converted step has written ZERO rows since commit ② landed
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 **BLOCKS CUTOVER.** Found while recapturing the POST golden for commit ③ (rebase onto 0o + the `null_address_pct` rename above): the recapture reported `null_address_pct` as `"0.0%"` PASS, which is impossible on the real data — the live CSV fixture (`data/property-boundaries-4326.csv`, 498,479 rows) has header `_id,PARCELID,FEATURE_TYPE,STATEDAREA,OBJECTID,geometry` and has **never** carried an `ADDRESS_NUMBER` column (confirmed: `shapeRecord` returns `address_number: null` for every sampled row via `field(src,'ADDRESS_NUMBER') || null`), so a genuine measurement should read ~100% WARN, not 0% PASS.
 
@@ -4130,6 +4742,8 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 
 ## 2026-09-24 — INGESTOR prerequisite 0q landing (`70a9b9af` on wf2/load-centreline) — residue
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | HIGH | **`staleness.fingerprint_inputs` / `on_fingerprint_change` have no executor** — `load-ravines.descriptor.json` declares them, but `scripts/lib/step/staleness.js` only gates on `triggersAt(descriptor,'pre_acquisition')` (HEAD/etag); `mode_select:"skip"` never consults the fingerprint. Measured 2026-09-24: an `acquire.js` edit fired no forced run. An inert declaration is a false claim (Spec 124 Rule 1 / R-X inert-declaration class) — either build the executor or re-declare as `"none"` with a why. | next staleness WF (Spec 124 R-X ruling) |
@@ -4137,11 +4751,15 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 
 ## 2026-09-24 — WF3 class-C retract-all guard, Commit 2 "anti-bypass hardening" — residue
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | MED | **`x-banned-for-new.values` names three paths (`outputs.writes[].replay: append_unsafe`, `outputs.writes[].write_discipline.guard: none`, `execution.criticality: best_effort`) but `assertGrandfathered` (`scripts/lib/step/validate.js`) only ever enforced the `guard` path** — this commit added a SECOND, narrowly-scoped arm for `outputs.writes[].write_discipline.class` (the class-C hole this WF3 exists to close), via `GRANDFATHERED_VALUE_PATHS`, but `replay:"append_unsafe"` and `execution.criticality:"best_effort"` remain METADATA WITH NO CONSUMER — a descriptor can declare either today, satisfy AJV's sibling-`why` requirement, and ship with no reviewed allowlist entry at all (the exact C-12 gap `assertGrandfathered` was built to close for `guard`). Deliberately NOT generalized in this commit (Commit 2 item B's own scope note: "narrowly for this path; do not generalize to replay/criticality") — measure which live descriptors actually carry either value before building a generic enforcer over every `x-banned-for-new.values` key (a wrong generalization risks refusing an already-shipped, already-adjudicated descriptor at construction with no grandfathered.json entry to rescue it). | next `x-banned-for-new` WF (Spec 124 Rule 9) |
 
 ## 2026-09-26 — WF2 "McDonald's Airtight" gates landing (`wf2/mcd-gates`) — orphan removal + spec-closing + gate V
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Sev | Finding | Fix owner |
 |---|---|---|
@@ -4149,6 +4767,8 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 | MED | **Gate V's new "### Five-word verdict" section (`renderScorecard`) will red `step-conformance.infra.test.ts`'s "the committed block's vitest-independent sections equal a fresh `step:validate --fast` run" lock, for all 20 converted steps**, the moment that suite runs — none of the 20 committed assessment reports carry the new section yet, and this landing was explicitly told not to run `--all --write` (a DB restore was in flight; scorecard regen was already deferred to post-restore for unrelated reasons). `vitest related <staged files>` does NOT select `step-conformance.infra.test.ts` for this commit (it reaches `step-validate.mjs` only via `spawnSync`, a runtime dependency `vitest related`'s static import-graph analysis cannot see — the same blind-spot class as the 2026-09-23 "`vitest related` cannot see text-reading locks" lesson), so pre-commit stays green; a full `npm run test` / pre-push run will NOT stay green until `--all --write` regenerates all 20 reports. Expected, not a defect — recorded so the post-restore `--all --write` pass budgets for it. | the same post-DB-restore `--all --write` pass already owed for the scorecard regen |
 
 ## 2026-09-27 — batch-2 row 3.6 (`massing`) commit ② — Integration seat item 5: the converted INGESTORs' `skip_rate_pct` FAIL can never fire
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Sev | Finding | Fix owner |
 |---|---|---|
@@ -4158,12 +4778,16 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 
 ## 2026-09-28 — WF3 parcels geom guard — Reality-Check output altitude: two audit gaps the filled geoms expose
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | MED | **Parcel polygon area vs stated lot size is watched by no check, and `zoning_class IS NULL` rows are invisible to the sanity audit.** Among the 9,870 geoms this WF3 filled or repaired, 14 have `ST_Area(geom::geography) / lot_size_sqm` outside [0.5, 1.3] — e.g. parcel_id 5191837 states 26,492.14 sq.m but its polygon is 51.6 m² (0.002); 5186501 1,701.49 vs 17.9 (0.010); 5082932 19.17 vs 238.5 (12.4×). The City CSV itself carries these values (verified against the 2026-09-28 download, md5 12a10eb4), so the geoms are faithful derivations: source data, not a step defect. But `parcel-field-dump.js` prints "CLEAN" for them because every `parcel-sanity-audit.js` check family is scoped `zoning_class LIKE 'R%'`, and no invariant compares parcel polygon area to `lot_size_sqm` (only footprint-vs-lot exists). Add a geom-area/lot ratio INVARIANT that is not RES-scoped, and triage these 14 before cloud `--full` `enrich_parcels` derives FSI/coverage from them. | lock item 11(g) completeness/plausibility invariants |
 | LOW | **`parcels.lot_size_source` is never written by the loader.** 6,631 rows inserted 2026-09-24 have `lot_size_sqm` set and `lot_size_source` NULL: migration 214 labelled existing rows 'stated' once, and `scripts/load-parcels.js` / its descriptor carry no `lot_size_source` column, so every later insert is unlabelled. Declare the column (`'stated'` when STATEDAREA parses) or document that the backfill owner stamps it. | parcels owner (Spec 55) |
 
 ## 2026-09-30 — WF2 generated Target Files — routed, not fixed here
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Sev | Finding | Fix owner |
 |---|---|---|
@@ -4183,6 +4807,8 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 
 ## 2026-10-02 — WF3 witness-unblock (C1–C3) — declared follow-ups, owner registry-truth slice B
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | MED | **Gate #44 PRODUCER is whole-text** (`scripts/analysis/gates/witness.mjs` producerRows): a `completed_with_warnings` token anywhere in a text exempts every `status = 'completed'` predicate in it, across statements and CTEs. `source-version.js`'s ledger-gate upstream FILTER (`p.status = 'completed'`, fail-safe by design) passes #44 only because the own-last IN-list in the same text carries the token; R8's negative control proves the dependency. Fix: evaluate PRODUCER per predicate on the parsed AST. | registry-truth slice B |
@@ -4192,6 +4818,8 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 | LOW | **`stripSqlComments` does not nest block comments** (output-panel Code Reviewer, 2026-10-02): Postgres nests `/* */`; the lazy regex ends at the first `*/`, so `/* a /* nested */ completed_with_warnings */ status = 'completed'` leaves the token visible and suppresses the PRODUCER row (fail-open, adversarial input only). Also `E'…\\'…'` strings and double-quoted identifiers are not tokenised (no verdict flip observed). Fix: a depth-counting block-comment scanner. | registry-truth slice B |
 
 ## 2026-10-02/03 overnight — Reality-Check + queue triage (6 rows)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Disposition |
 |----------|------|--------------|
@@ -4212,6 +4840,8 @@ Root-caused with a temporary debug probe (added and reverted in this session, no
 
 ## 2026-10-03 — WF3 PostGIS pin (QUEUE L10)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = the target image, A2 = cloud measured).
 
 | Severity | Item | Disposition |
@@ -4221,10 +4851,14 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 
 ## 2026-10-05 — MQ-B5 (a) (FLEET-2, morning batch 2) — record now, fix later
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | LOW | **The `batch_errors` reads can never fire.** `records_errors` in `scripts/lib/compute/load-parcels.js:576` and the `errors` field at `scripts/lib/compute/load-address-points.js:340` read `acquired.batch_errors`, which nothing in scripts/ or src/ sets (the legacy batch-drop catch it counted no longer exists: the converted loaders write through `write.js executeWrite`, one transaction, no catch — PR-D1 / AP-D3 FIXED-BY-RUNNER). parcels' FAIL check `records_errors` therefore always reads 0. Either re-source the check from a real runner counter or retire it with a deviation; and refresh the schema `on_batch_error` description's legacy-loader citations in the 2.8 RE-FREEZE text. | seat A (computes) + seat D (2.8 text) |
 ## 2026-10-05 — WF3 resolver five defects (`.cursor/wf3_resolver_five_defects_active_task.md`) — two DEFERRED by operator ruling
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Disposition |
 |----------|------|--------------|
@@ -4235,12 +4869,16 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 
 ### enrich_parcels — found during the FLEET-2 §5 recapture (2026-10-06, read-only investigation; pre-existing, unchanged by FLEET-2)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Item | Disposition |
 |----------|------|--------------|
 | HIGH | **Pass 1 never heals a NULL/stale `zoning_enriched_at`.**<br>Where: `buildUpdateSql` (`scripts/lib/compute/enrich-parcels.js:352-366`) stamps only inside its `IS DISTINCT FROM` guard, so a `--full` run leaves an unchanged parcel's stamp NULL.<br>Measured 2026-10-05:<br>- 446,683 parcels have `zoning_enriched_at IS NULL`; 431,299 of them already carry `zoning_base_source_id`.<br>- The NULLs survived `--full` runs 2190, 2202 and the FLEET-2 recapture.<br>Effect: every incremental run defers (`enrich defer: combined scope 446723 >= threshold 50000`, run 2313), forever.<br>Origin (corrected 2026-10-06; the filed 09-22 05:32–10:59 window is refuted — compute_centroids run 1960 at 11:01Z reported backlog 0): a load_parcels-path geom rewrite of ~495.5K parcels between 2026-09-22 11:01Z and 2026-09-26 16:12Z (inferred run 2010, stranded, records_meta NULL); migration 242's trigger NULLed zoning_enriched_at alongside the centroid/ravine/heritage stamps. | **CLOSED** (closing commit: the enrich_parcels B1+B2+zoning-scope WF3 bundle, 2026-10-06). `buildZoningStampSql` stamps every parcel pass 1 recomputed (massing precedent) + `zoning_stamp_null_count` (WARN) / `zoning_stamp_only_count` (INFO); locks L1-L5 in `enrich-parcels.db.test.ts`. The 446,682-row backlog heals on the first fixed `--full` (the combined capture cycle). |
 | MEDIUM | **A deferred enrich_parcels run reports terminal `enriched_full` and hides its defer reason.**<br>- `index.js:6732-6741` falls back to the first success terminal: the descriptor declares no `deferred_to_full` terminal.<br>- `matched.defer_scope` is dropped by `compute.js:2253-2262`.<br>- The audit table has only `sys_*` rows; the reason is visible in stderr only.<br>This is the R-P (Spec 124, Rule 1 nothing-hidden) failure, inside R-P's gap: defer is not `skip_gated`. | **CLOSED** with EP-D19 (filed HIGH 2026-09-21 — the same defect; severity of record HIGH, operator 2026-10-06) (closing commit: the enrich_parcels B1+B2+zoning-scope WF3 bundle, 2026-10-06). Terminal `deferred_to_full`, INFO `when:"pre"` row `enrich_parcels_deferred_to_full`, `records_meta.deferred` (consumer run-chain.js), 0/0/0 counters. Residual → "Runner gaps" below. |
 
 ### Runner gaps found during the FLEET-2 §5 triage (2026-10-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Disposition |
 |----------|------|--------------|
@@ -4250,6 +4888,8 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 | LOW | **The ENRICHER per-target counter for a stamp target ignores stamp-only writes.** `written[<stamp target>].updated` = zoning.updated + maxBuild.updated, so the zoning/massing stamp rewrites (~496K rows per `--full`) are not counted; they are not in `records_meta` either (observed instead by `zoning_stamp_only_count`). | **OPEN, next runner-library batch.** Count the stamp statements' row counts in the stamp target's per-target counter. |
 
 ### FLEET-2 close-out follow-ups (2026-10-06)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Disposition |
 |----------|------|--------------|
@@ -4268,6 +4908,8 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 
 ## 2026-10-06 — capture-ledger WF3 — output-roster defers (2026-10-06)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Sev | Finding | Fix owner |
 |---|---|---|
 | LOW | **A captured row's copied `audit_table` renders as a verdict badge.** `src/components/FreshnessTimeline.tsx` (~:493 / :690 / :867) renders the `audit_table` badge with no status gate, and a `captured` row carries the child's verbatim `audit_table` (cohort runs ran on perturbed data). Gate those renders on status, or label them "captured". | next WF touching `FreshnessTimeline.tsx` |
@@ -4283,6 +4925,8 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 
 ### parcels geom-drift WF3 Commit 1 (migration 251), output-roster deferrals (2026-10-07)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Item | Disposition |
 |----------|------|--------------|
 | MEDIUM | **D1: fail-closed blast radius.** If the `parcels_geom_change_tolerance_deg` row is deleted or set out of [1e-8, 5e-7], every parcels UPDATE that changes geom inexactly RAISEs, so `load_parcels` rolls back on every run. The admin PUT (`applyConfigUpdate`) accepts any finite number, and nothing checks the variable at step start until Commit 2 declares it. | **PARTIAL.** Step-start half CLOSED (Commit 2): the load_parcels descriptor declares the variable with min 1e-8 / max 5e-7, on_invalid fail. OPEN: per-key admin bounds (or a CHECK / migration precondition) on the admin PUT. |
@@ -4292,6 +4936,8 @@ Source: `.cursor/wf3_postgis_pin_active_task.md` (authorized 2026-10-03; A1 = th
 | LOW | **D5: test and doc nits.** L0 "seeded at 1e-7" passed red (the harness seeds from JSON), so no lock proves the migration's own INSERT; the re-apply test can't catch a missing INSERT; `red.json` holds an earlier L7 title (the fixture was regenerated after the red run); `expectKept` asserts only not-NULL; the header's "≈4 m²" example is ≈7.5 m²; the fixture generator lives outside the repo; there are 802 non-jitter fixture pairs vs the plan's ≈839. | **OPEN.** Fold at Commit 2. |
 
 ### WF3 sql-witness set-op (`.cursor/wf3_sql_witness_setop_active_task.md`), output-roster deferrals (2026-10-07)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Pre-existing resolver gaps (`scripts/lib/sql-witness/resolve.cjs`), not in this diff. Raised by the DeepSeek error-paths / idempotency lenses; each was confirmed by an executed probe on the patched resolver. None of them is a set-op case (non-set-op corpus drift from this diff: 0).
 
@@ -4307,6 +4953,8 @@ Pre-existing resolver gaps (`scripts/lib/sql-witness/resolve.cjs`), not in this 
 
 ### WF3 sql-witness DML CTE (`.cursor/wf3_sql_witness_dml_cte_active_task.md`), output-roster deferrals (2026-10-08)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 Resolver gaps raised by the DeepSeek error-paths / spec lenses on the DML-CTE diff; each was reproduced by an executed probe. None is fixed in that diff; none has an occurrence in the static SQL corpus (1,127 parsed literals) or a committed trace.
 
 | Severity | Item (probe → observed) | Disposition |
@@ -4316,12 +4964,16 @@ Resolver gaps raised by the DeepSeek error-paths / spec lenses on the DML-CTE di
 | LOW | **`buildWriteScope` collects CTE names with a deep `walk(inner)`, so a CTE nested in a subquery shadows a real FROM table.** `UPDATE a SET v = 1 FROM b WHERE a.id = b.id AND EXISTS (WITH b AS (SELECT 1 AS x) SELECT x FROM b)` → reads `{a:[id]}`: `FROM b` and `b.id` are dropped silently. `collectScope` uses `walkOwnScope`; the write scope should read CTE names from `inner.withClause` only. Pre-existing (tip behaves the same). | **OPEN.** Next resolver WF3. |
 ### WF1 load_coa_notices (`.cursor/wf1_load_coa_notices_active_task.md`), Step 0 — pre-existing drift found while planning (2026-10-07)
 
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
+
 | Severity | Item | Disposition |
 |----------|------|--------------|
 | LOW | **Spec 51 PK drift.** `docs/specs/01-pipeline/51_source_coa.md` (§2 column table and `**PK:** (application_number)`) says the primary key of `coa_applications` is `application_number`. The live table's PK is `id` (`coa_applications_pkey PRIMARY KEY (id)`); `application_number` is `UNIQUE` (`coa_applications_application_number_key`). Measured on the local dev DB, `pg_constraint`, 2026-10-07. No FK references the table. | **OPEN (PIN, LCN-D2).** Correct Spec 51's text at the next WF touching Spec 51 / `load-coa.js`. `coa_notice_variances` keys on `application_number` as a soft reference, which the UNIQUE constraint supports. |
 | MEDIUM | **CKAN `hearing_date` is probably shifted one day.** For the 164 spike notices, CKAN `hearing_date` is the PDF title date + 1 day for 153 and equal for 11. The 2017 CKAN hearing dates include 196 Mondays and 1 Sunday (CoA panels sit mid-week). This looks like a timezone shift at load (a UTC midnight read as local, or the reverse). Measured on the local dev DB, 2026-10-07. | **OPEN (PIN, LCN-D3).** Investigate `scripts/load-coa.js` date parsing in a Spec 51 WF3. `load_coa_notices` takes `hearing_date` from the pinned PDF title and never from CKAN (Spec 129 §D8); its plausibility row `ckan_hearing_offset` counts the disagreement. |
 
 ### WF1 load_coa_notices commit B — OUTPUT-roster deferrals (2026-10-07)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 | Severity | Item | Disposition |
 |----------|------|--------------|
@@ -4331,6 +4983,8 @@ Resolver gaps raised by the DeepSeek error-paths / spec lenses on the DML-CTE di
 | LOW | **Code-review lens items not taken:** case-insensitive `NOTICE OF DECISION`/`File Number` regexes, a whereas-count guard, phrase-regex precompilation in `parse-values.js`. All are refuted or unmeasured on synthetic text. | **OPEN.** Re-measure against the first `--measure` run (real text) before changing the extractor (any change bumps `extractor_version`). |
 
 ## 2026-10-12 — H3 compute purity Phase 1, WF6 output-panel residue (wf1/compute-purity)
+
+_last_reviewed: 2026-12-18 · triage_after: 2027-01-15 · zombie (no prior last_reviewed)_
 
 Grounded by a Sonnet seat against the code (DeepSeek ×2 + Gemini CLI reviews). The must-fix items (closure verdict applied, no silent skip of unreadable inputs, entry marking, leading-comment SQL, parse/resolve split, runner-set guard, hook print + row freeze, R-CA(i) wording) landed in the H3 fix commit; these are deferred.
 
