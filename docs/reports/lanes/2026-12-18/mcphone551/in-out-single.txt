@@ -1,0 +1,667 @@
+diff --git a/docs/reports/panels/MF-138.json b/docs/reports/panels/MF-138.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebe7d333d8f2e332602d2a81e3af10e16035d2b3
+--- /dev/null
++++ b/docs/reports/panels/MF-138.json
+@@ -0,0 +1,27 @@
++{
++  "task": "MF-138",
++  "item": "task-551, the operator's chosen wording: the option names of Options 1, 2, 4, 5, 6, 7 and 8 on the report (phone, web, admin, PDF), in the loading animation and on Tracked Lots rows, and the lot section heading Lot details. Display texts only; no key added, split or removed; no layout or code file.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-18",
++  "head": "prereg 1 (round 277) and this record in the records commit; the red tests, the texts and the regenerated files land after it",
++  "cards": [
++    "Operator, verbatim (RR-1181): \"I like the Mock wording for the examples above... let's build the generator now becayse V18 isn't going to change many of the labels.. ensure you are using the schema.  outside the buttons - all teh databse fields should be the same. We didnt add new functionality\"",
++    "Operator, verbatim (RR-0950): \"Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back\"",
++    "Operator, verbatim (RR-1136 item 13): \"(13) We need the new option names for the renovations (1) Addition Back (2) Addition Back/Up (3) Expand Envelope (full) (4) Full Gut Job (5) Basement Reno (With Underpinning)\"",
++    "Operator, verbatim (RR-1188): \"Let's run New Card A and Task 132 - ensure they are updated with the report if that is revelent. Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"",
++    "Operator, verbatim (RR-1189): \"Darft A card should follow the light path and 132 the updated process.  What do yo mean by the generators home? We need this for tha doption\""
++  ],
++  "plan": "Path: light, no plan review (Spec 137 7.1)",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-18/mcphone551/ before any fix.",
++  "seats": [
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "LIGHT PATH; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "Option 3 and its loader and Tracked Lots names go to task-132; the size and cost tile labels, the three not-yet words and the View report button go to a card the operator names"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-18/mcphone551/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-138/red-green.txt b/docs/reports/red-evidence/MF-138/red-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d62ecd90572a4ba30ae1e288e6cccf4bde15e138
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-138/red-green.txt
+@@ -0,0 +1,70 @@
++task-551 red and green evidence (MF-138; light path, Spec 137 7.1). Written 2026-12-18 by lane mcphone551.
++
++ROOT RED: a refused commit attempt at HEAD ff7e848da with only the seven edited tests and the task file staged (the pre-commit related run; exit 1). The three failures are the three moved pins:
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × S1 the field-table check on the committed shell > the titles of Options 3 and 8 read "Houseplex" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181) 4ms
++   × task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height > N1 and N4: option.o5.title, option.o6.title and side.walls read the ruled texts 4ms
++   × task-551 the chosen wording: seven option names and the lot heading > each of the eight page keys reads its chosen text in report-presentation.json page 1ms
++ Test Files  2 failed (2)
++      Tests  3 failed | 169 passed (172)
++
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-551 the chosen wording: seven option names and the lot heading > each of the eight page keys reads its chosen text in report-presentation.json page
++AssertionError: expected { …(8) } to deeply equal { …(8) }
++
++- Expected
+++ Received
++
++  Object {
++-   "lot.h": "Lot details",
++-   "option.o1.title": "Detached House · Pitched Roof",
++-   "option.o2.title": "Detached House · Flat Roof",
++-   "option.o4.title": "House + Secondary Suite",
++-   "option.o5.title": "Garden Suite + House",
++-   "option.o6.title": "Laneway Suite + House",
++-   "option.o7.title": "Addition Back",
++-   "option.o8.title": "Houseplex · 6 Units",
+++   "lot.h": "About this lot",
+++   "option.o1.title": "Detached House (Pitched Roof)",
+++   "option.o2.title": "Detached House (Flat Roof)",
+++   "option.o4.title": "House with a Secondary Suite",
+++   "option.o5.title": "Garden Suite + Detached House",
+++   "option.o6.title": "Laneway Suite + Detached House",
+++   "option.o7.title": "Renovation (Expand Envelope)",
+++   "option.o8.title": "Houseplex (6 Units)",
++
++PHONE RED (static, no test run): the pre-commit hook runs no phone test and this lane runs no test file outside the hooks and the station (brief note 6), so each moved phone pin is read against the HEAD content it binds to (tools/phone-red-static.mjs in the lane dir):
++DIFFER F17 tracked.option_name_o1: content "Detached House (Pitched Roof)" | pin "Detached House · Pitched Roof"
++DIFFER F17 tracked.option_name_o2: content "Detached House (Flat Roof)" | pin "Detached House · Flat Roof"
++DIFFER F17 tracked.option_name_o4: content "House with a Secondary Suite" | pin "House + Secondary Suite"
++DIFFER F17 tracked.option_name_o5: content "Garden Suite + Detached House" | pin "Garden Suite + House"
++DIFFER F17 tracked.option_name_o6: content "Laneway Suite + Detached House" | pin "Laneway Suite + House"
++DIFFER F17 tracked.option_name_o7: content "Renovation (Expand Envelope)" | pin "Addition Back"
++DIFFER F17 tracked.option_name_o8: content "Houseplex (6 Units)" | pin "Houseplex · 6 Units"
++HOLDS  F17 tracked.option_name_o3: content "Houseplex ({n} Units)" | pin "Houseplex ({n} Units)"
++DIFFER presentation option.o1.title (reportPage.behaviour :769 reads the props golden built from it): "Detached House (Pitched Roof)" | pin "Detached House · Pitched Roof"
++pins that do not hold: 8
++
++WRITERS (Spec 137:211 order, each exit 0): seed-report-v2 --write; report-capture; report-page-capture; the props writer REPORT_PROPS_WRITE=1 on mobile/__tests__/reportScreens.golden.test.ts (38 passed, the six page_* props goldens written); tracked-golden-capture --write (wrote 8 goldens); emit-mobile-surfaces --write (three files moved).
++
++CHECKS (each exit 0, report-schema with no --write; docs/reference unchanged):
++== node scripts/surfaces/_schema/seed-report-v2.mjs --check
++seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
++   exit 0
++== npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
++   exit 0
++== npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (50 and the landing sample)
++   exit 0
++== node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check
++tracked goldens ok (8)
++   exit 0
++== node scripts/surfaces/emit-mobile-surfaces.mjs --check
++surfaces ok (8 surfaces, 55 goldens)
++   exit 0
++== node scripts/analysis/report-schema.mjs --check
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS
++   exit 0
++
++ROOT GREEN: the landed work commit's pre-commit related run (its hook tail is green.out in the lane report). PHONE GREEN: the station suite's mobile-tests step on the last work commit (STATION.pass in the lane report).
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 9fb4b78441b4221a4fad3d11c9607a92867b7079..855944e39ac89aea49d4f33aa6d1f3b3ef76ef61 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -766,7 +766,7 @@ describe('task-532 the phone report shell (MF-131)', () => {
+   it('the option title part shows in the detail bar and in the option card (the picker shows a part twice)', () => {
+     host();
+     fireEvent.press(screen.getByTestId('report-o1-size-open'));
+-    const title = 'Detached House (Pitched Roof)';
++    const title = 'Detached House · Pitched Roof';
+     expect(within(screen.getByTestId('report-detail-bar')).getByText(title)).toBeTruthy();
+     expect(within(screen.getByTestId('report-o1')).getByText(title)).toBeTruthy();
+   });
+diff --git a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+index 1205feddebfc8f15bca462f2a3e4119bdec89d59..8b21a4c5d4702deebb559aab490ed91a5f12c659 100644
+--- a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
++++ b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+@@ -43,7 +43,7 @@ describe('EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and read
+   it('a row with a size shows it with Option 1; the empty Option 1 row reads Not yet evaluated with its Option 1 line; no Max CoA build row', () => {
+     show([sized, empty]);
+     expect(screen.getByText('Max build 2,670 sq ft · 248 m²')).toBeTruthy();
+-    expect(screen.getAllByText('Option 1 · Detached House (Pitched Roof)').length).toBe(2);
++    expect(screen.getAllByText('Option 1 · Detached House · Pitched Roof').length).toBe(2);
+     expect(screen.getAllByText('Max build Not yet evaluated').length).toBe(1);
+     expect(screen.queryByText(/Max CoA build|Largest option/)).toBeNull();
+     expect(screen.queryByText(/Your favourite|—|Max build 0|^\d[\d,]*$/)).toBeNull();
+diff --git a/mobile/__tests__/trackedPage.behaviour.test.tsx b/mobile/__tests__/trackedPage.behaviour.test.tsx
+index 2ebd97e4db8a983c0d2b246125a5b22241000453..6a02776f93b0cd620ffeca12502765b716b58c56 100644
+--- a/mobile/__tests__/trackedPage.behaviour.test.tsx
++++ b/mobile/__tests__/trackedPage.behaviour.test.tsx
+@@ -61,14 +61,14 @@ describe('the Tracked Lots tab (T6)', () => {
+     render(<Tracked />);
+     const row = within(screen.getByTestId('parcel-tracked-row-0'));
+     expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
+-    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
++    const order = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
+     const read = (want: string[]): void => expect(hostTexts(screen.getByTestId('parcel-tracked-row-0')).map(full).filter((t) => want.includes(t))).toEqual(want);
+     read(order);
+     // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
+-    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House (Pitched Roof)' : t)))).toThrow();
++    expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House · Pitched Roof' : t)))).toThrow();
+     expect(row.queryByText('View report')).toBeNull();
+     expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
+-    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House (Pitched Roof)')).toBeTruthy();
++    expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House · Pitched Roof')).toBeTruthy();
+     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
+     expect(hidden.length).toBeGreaterThan(0);
+   });
+diff --git a/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx b/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx
+index 873428b7365662639aea55e80f29d368cfff279c..75c5eaef351206ce012740c8d9732163b81ffeef 100644
+--- a/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx
++++ b/mobile/__tests__/trackedScreen.mount.behaviour.test.tsx
+@@ -36,7 +36,7 @@ const { ApiError } = require('@/lib/errors') as { ApiError: new (status: number,
+ const fixture = require('./fixtures/tracked.situations.json') as { inputs: Record<string, { list: { lots: unknown[]; count: number; jurisdiction: string | null } | null }> };
+ const LOTS = fixture.inputs.lots!.list!;
+ const EMPTY = { lots: [], count: 0, jurisdiction: null };
+-const ROW0 = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
++const ROW0 = ['The Building Possibilities Report™', '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026'];
+ const PATH = '/api/parcels/tracked';
+ 
+ const mount = () => {
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+index a12bf64d985da2853eba760fe2eaabe649f9e8de..f86ea94cf4089cc8310fefcab3ace9ffbbcb4ce0 100644
+--- a/mobile/__tests__/trackedScreens.golden.test.ts
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -115,7 +115,7 @@ describe('mobile_tracked_lots goldens (FE-31)', () => {
+ 
+ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)', () => {
+   const T = 'The Building Possibilities Report™';
+-  const O1 = 'Option 1 · Detached House (Pitched Roof)';
++  const O1 = 'Option 1 · Detached House · Pitched Roof';
+   // task-549 (dated 2026-12-12; light path; RR-1090, RR-1101): every rem step of the page is the mock's px value (NativeWind's rem is 14 on the phone, so
+   // gap-3 drew 10.5 px, not the mock's 12); tracked-lots.html:42 radius 12, gap 12, padding 16 16 16 12. Prior pin: gap-3 rounded-xl ... pt-4 pb-4 pl-4 pr-3.
+   const BOX = 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-[12px] rounded-[12px] border border-report-line bg-report-card dark:bg-report-card shadow-report-small pt-[16px] pb-[16px] pl-[16px] pr-[12px] active:bg-report-tile dark:active:bg-report-tile';
+@@ -125,7 +125,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+   it('lots: per row, in order, the report line, the address, the option line, Max build and the nearby group', () => {
+     const s = situation('lots');
+     const t = trackedProps(s);
+-    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
++    expect(rowLines(t, 0, s)).toEqual([T, '48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+     expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026']);
+     expect(rowLines(t, 2, s)).toEqual([T, '9 Oakhollow Crescent', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
+     expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
+@@ -191,10 +191,10 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+     expect(rowLines(t, 1, s)).toEqual([T, '17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', 'Not checked for this lot']);
+     expect(rowLines(t, 2, s)).toEqual([T, 'Address not published', O1, 'Max build 2,002 sq ft · 186 m²', 'None on record']);
+     expect(rowLines(t, 3, s)).toEqual([T, '21 Brindle Court', O1, 'Max build Not yet evaluated', 'None on record']);
+-    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House (Flat Roof)', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
++    expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House · Flat Roof', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
+     expect(rowLines(t, 5, s)).toEqual([T, '23 Brindle Court', 'Your favourite: Houseplex (4 Units)', 'Max build 3,229 sq ft · 300 m²', 'None on record']);
+-    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House with a Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
+-    const names = ['Garden Suite + Detached House', 'Laneway Suite + Detached House', 'Renovation (Expand Envelope)', 'Houseplex (6 Units)'];
++    expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House + Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
++    const names = ['Garden Suite + House', 'Laneway Suite + House', 'Addition Back', 'Houseplex · 6 Units'];
+     names.forEach((n, k) => expect(rowLines(t, 7 + k, s)).toEqual([T, `${25 + k} Brindle Court`, `Your favourite: ${n}`, 'Max build Not yet evaluated', 'None on record']));
+   });
+   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
+@@ -210,7 +210,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+   it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {
+     const p = situation('manage_plain');
+     const tp = trackedProps(p);
+-    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House (Pitched Roof)', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
++    expect(rowLines(tp, 0, p)).toEqual(['48 Larchmere Avenue', 'Your favourite: Detached House · Pitched Roof', 'Max build 2,670 sq ft · 248 m²', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'Remove']);
+     expect(rowLines(tp, 1, p)).toEqual(['17 Brindle Court', O1, 'Max build 2,282 sq ft · 212 m²', '23 Brindle Ct · 3 Mar 2026', 'Remove']);
+     expect(byKey(byTestID(tp, 'parcel-tracked-row-0')!, 'address')!.props.className).toBe('text-[18px] leading-[24px] font-bold text-report-ink');
+     expect(byTestID(tp, 'parcel-tracked-rows')!.props.className).toBe('w-full border-b border-report-line');
+@@ -250,7 +250,7 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+     }
+   });
+   it('the quoted words equal the content (RR-0967, RR-0973, RR-0974, RR-0542); the retired keys are gone', () => {
+-    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
++    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House · Pitched Roof', 'Detached House · Flat Roof', 'Houseplex ({n} Units)']);
+     expect([C['tracked.option_one'], C['tracked.favourite'], C['tracked.max_build']]).toEqual(['Option 1 · ', 'Your favourite: ', 'Max build ']);
+     expect([C['tracked.report_lead'], C['tracked.report_word']]).toEqual(['The Building Possibilities ', 'Report™']);
+     expect([C['tracked.not_evaluated'], C['tracked.address_not_published']]).toEqual(['Not yet evaluated', 'Address not published']);
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 372189d8d3ebcec5ea769f23d0a2593dfde4626e..fbd84a296df7f2651ef7037604787eb70ca831b3 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 1cfba5eff41816f7)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 334ac7ede8917fec)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -47,21 +47,21 @@
+     "build.check.concepts": "3D concepts",
+     "build.check.blueprints": "Blueprints",
+     "build.option.detached_pitched.label": "Option 1",
+-    "build.option.detached_pitched.title": "Detached House (Pitched Roof)",
++    "build.option.detached_pitched.title": "Detached House · Pitched Roof",
+     "build.option.detached_flat.label": "Option 2",
+-    "build.option.detached_flat.title": "Detached House (Flat Roof)",
++    "build.option.detached_flat.title": "Detached House · Flat Roof",
+     "build.option.houseplex_4.label": "Option 3",
+     "build.option.houseplex_4.title": "Houseplex",
+     "build.option.secondary_suite.label": "Option 4",
+-    "build.option.secondary_suite.title": "House with a Secondary Suite",
++    "build.option.secondary_suite.title": "House + Secondary Suite",
+     "build.option.garden_suite.label": "Option 5",
+-    "build.option.garden_suite.title": "Garden Suite + Detached House",
++    "build.option.garden_suite.title": "Garden Suite + House",
+     "build.option.laneway_suite.label": "Option 6",
+-    "build.option.laneway_suite.title": "Laneway Suite + Detached House",
++    "build.option.laneway_suite.title": "Laneway Suite + House",
+     "build.option.renovation.label": "Option 7",
+-    "build.option.renovation.title": "Renovation (Expand Envelope)",
++    "build.option.renovation.title": "Addition Back",
+     "build.option.houseplex_6.label": "Option 8",
+-    "build.option.houseplex_6.title": "Houseplex (6 Units)",
++    "build.option.houseplex_6.title": "Houseplex · 6 Units",
+     "build.list.lots.load": "Loading the lot…",
+     "build.list.lots.done": "{n} lots scanned",
+     "build.list.regulations.load": "Pulling by-law results…",
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+index 60b2017682cbd998c5492cfc30dd113f0d2ef4b2..9f958b86b1ff04ce6ea6ae12d3c06c355b385842 100644
+--- a/mobile/src/generated/surfaces/mobile_tracked_lots.json
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha d70f8b40bb6cf583)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 1aa9796fb7512607)",
+   "surface": "mobile_tracked_lots",
+   "config": {},
+   "content": {
+@@ -16,14 +16,14 @@
+     "tracked.not_evaluated": "Not yet evaluated",
+     "tracked.option_one": "Option 1 · ",
+     "tracked.favourite": "Your favourite: ",
+-    "tracked.option_name_o1": "Detached House (Pitched Roof)",
+-    "tracked.option_name_o2": "Detached House (Flat Roof)",
++    "tracked.option_name_o1": "Detached House · Pitched Roof",
++    "tracked.option_name_o2": "Detached House · Flat Roof",
+     "tracked.option_name_o3": "Houseplex ({n} Units)",
+-    "tracked.option_name_o4": "House with a Secondary Suite",
+-    "tracked.option_name_o5": "Garden Suite + Detached House",
+-    "tracked.option_name_o6": "Laneway Suite + Detached House",
+-    "tracked.option_name_o7": "Renovation (Expand Envelope)",
+-    "tracked.option_name_o8": "Houseplex (6 Units)",
++    "tracked.option_name_o4": "House + Secondary Suite",
++    "tracked.option_name_o5": "Garden Suite + House",
++    "tracked.option_name_o6": "Laneway Suite + House",
++    "tracked.option_name_o7": "Addition Back",
++    "tracked.option_name_o8": "Houseplex · 6 Units",
+     "tracked.nearby_label": "Latest nearby CoA approval",
+     "tracked.nearby_found": "{address} · {date}",
+     "tracked.nearby_none": "None on record",
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-138-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-138-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e3f4695c5d501825fae697bba9be6f41d585de2
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-138-1.json
+@@ -0,0 +1,98 @@
++{
++ "$comment": "Pre-registration, task MF-138 (task-551, the operator's chosen wording for seven option names (Options 1, 2, 4, 5, 6, 7 and 8) and the Lot details heading on the report, the loading animation and Tracked Lots; lane mcphone551; light path, Spec 137 7.1), prereg 1, round 277 (claimed in ~/Buildo-scratch/ids/round-277 by the orchestrator for this lane, 2026-12-18), committed in the MF-138 records commit before any surface path of task-551 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-138-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes display texts only (page-text.json `page` values, the F02 build.option titles and the F17 tracked option names), and the report, page, props and Tracked Lots goldens, the decl input hash, report-presentation.json and the landing sample move as their writers rewrite them. Every CoA total is copied by script from prereg-MF-137-1.json (round 276, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows FE-07 (mobile, web, admin and PDF render the same declaration), FE-18 (every displayed field binds to a source in the closed set; these texts bind to `content`) and FE-31 (a MaxBLD page is descriptor + content + standard library components configured by schema). No FE id is taken. A light card has no plan stage: plan_ref names the card Description.",
++ "schema": "coa-round-prereg-v1",
++ "round": 277,
++ "task": "MF-138",
++ "rules": [
++  "FE-07",
++  "FE-18",
++  "FE-31"
++ ],
++ "rulings": [
++  "RR-1181 (MD:6408, \"I like the Mock wording for the examples above... let's build the generator now becayse V18 isn't going to change many of the labels.. ensure you are using the schema.  outside the buttons - all teh databse fields should be the same. We didnt add new functionality\"): the mock wording for the option names of Options 1, 2, 4, 5, 6 and 8 and the lot heading",
++  "RR-0950 (MD:4996, \"Sorry the report label is wrong for the Report  - Option 7 is back - look at the reno photo - just built back. And then the five we have - need to update the report here. 6 options including Option 7 - Back\"): the Option 7 name",
++  "RR-1136 item 13 (MD:6183, \"(13) We need the new option names for the renovations (1) Addition Back (2) Addition Back/Up (3) Expand Envelope (full) (4) Full Gut Job (5) Basement Reno (With Underpinning)\"): the Option 7 name \"Addition Back\" only",
++  "RR-1188 (MD:6443, \"Let's run New Card A and Task 132 - ensure they are updated with the report if that is revelent. Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"): this card runs",
++  "RR-1189 (MD:6448, \"Darft A card should follow the light path and 132 the updated process.  What do yo mean by the generators home? We need this for tha doption\"): this card follows the light path"
++ ],
++ "plan_ref": "backlog task-551 Description (Path: light, no plan review, Spec 137 7.1); new texts from the frozen generator output ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631) and the grounder ruling GROUNDER-CARD-A-LIGHT-RULING-handback.txt; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "red then green: src/tests/surfaces/report-page.logic.test.ts (the key-to-text table of the seven option titles and lot.h read from report-presentation.json page; the N1/N4 names), src/tests/surfaces/report-shell-fields.logic.test.ts (the o8 title), mobile/__tests__/reportPage.behaviour.test.tsx (the o1 title), mobile/__tests__/trackedScreens.golden.test.ts, trackedPage.behaviour.test.tsx, trackedScreen.mount.behaviour.test.tsx and trackedLotRowLegacyHide.behaviour.test.tsx (the Tracked Lots option names)"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; report-presentation.json (page only), report-v2.decl.json (input hash only), web_landing.sample.json (lot heading and fingerprint only), the 72 report goldens, the 36 page goldens, the six page props goldens, the eight Tracked Lots goldens, the two generated phone slices and the Tracked Lots golden copy move as their writers rewrite them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index ebd8349dd96ad6c50492c6fbcdded3263ff3d514..37bc63a0e651ea7770dfa0d204a506e03bdbef25 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -381,7 +381,7 @@
+     "row.units_flat": "Units with a flat roof",
+     "row.units_pitched": "Units with a pitched roof",
+     "soon.h": "Coming soon",
+-    "lot.h": "About this lot",
++    "lot.h": "Lot details",
+     "lot.size": "Lot size",
+     "lot.fd": "Frontage × depth",
+     "lot.zone": "Zone",
+@@ -452,28 +452,28 @@
+     "pending.available": "Not yet available",
+     "option.o1.label": "Option 1",
+     "option.o1.number": "1",
+-    "option.o1.title": "Detached House (Pitched Roof)",
++    "option.o1.title": "Detached House · Pitched Roof",
+     "option.o2.label": "Option 2",
+     "option.o2.number": "2",
+-    "option.o2.title": "Detached House (Flat Roof)",
++    "option.o2.title": "Detached House · Flat Roof",
+     "option.o3.label": "Option 3",
+     "option.o3.number": "3",
+     "option.o3.title": "Houseplex",
+     "option.o4.label": "Option 4",
+     "option.o4.number": "4",
+-    "option.o4.title": "House with a Secondary Suite",
++    "option.o4.title": "House + Secondary Suite",
+     "option.o5.label": "Option 5",
+     "option.o5.number": "5",
+-    "option.o5.title": "Garden Suite + Detached House",
++    "option.o5.title": "Garden Suite + House",
+     "option.o6.label": "Option 6",
+     "option.o6.number": "6",
+-    "option.o6.title": "Laneway Suite + Detached House",
++    "option.o6.title": "Laneway Suite + House",
+     "option.o7.label": "Option 7",
+     "option.o7.number": "7",
+-    "option.o7.title": "Renovation (Expand Envelope)",
++    "option.o7.title": "Addition Back",
+     "option.o8.label": "Option 8",
+     "option.o8.number": "8",
+-    "option.o8.title": "Houseplex (6 Units)",
++    "option.o8.title": "Houseplex · 6 Units",
+     "address.city": ", Toronto",
+     "lot.fd.sep": " × ",
+     "lot.laneway": "Backs onto a laneway",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index cbcc9bd5bcb86ee153694092b51733b23a3f8c15..01cd66c76c36456a8e0aeee7ec913fe0e5f84d05 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts). Dated note 2026-12-11 (MF-125, task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1076): the By-laws that apply texts (bylaw.*): the heading, the chip and group labels, the target labels bylaw.target.<target>, the value words and the overlay words; the bylaw_results contract names each key. The FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, the list only shrinks) keeps every digit out of these texts: the roof slope label reads second storey (c5 draws 2nd), and the exception clause form 900.2.10({number}) is contract data, not a page text. Dated note 2026-12-11 (task-520 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A); RR-0796, RR-1070, RR-0839): the roof slope label is restored to the c5 words Roof slope above the 2nd storey, its ordinal explained by a kind-position entry of the digit audit (prior text: Roof slope above the second storey). Dated note 2026-12-11 (task-525, MF-135 C2; RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; RR-1070 draft v4 candidate 5 as a Reading of what it draws): the concept gallery and See blueprint texts, each verbatim from candidate 5: gal.region (:1093), gal.concepts (:1094), gal.prev and gal.next (:1100), gal.dock (:1099), gal.caption (:1095), gal.count (:1101), gal.slide.first and gal.slide (:1094-1095; the first slide number is filled as {i} like every other, so no digit is a page text, fe.05), bp.button (:1095); {label} is filled by buildPage from the option's built label part, {i} and {n} from push lengths (FE-05). The blueprint sheet is the existing See details sheet and adds no text. Dated note 2026-12-11 (task-525, MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3 \"3. No TASK 525 - yes\"; card Q5; grounders Sonnet-Labels-G525, Sonnet-C7-G525 follow-up and Sonnet-PhoneLabel-G525; prior text kept): view.storeys \"storeys\", the word after the bold storeys number of the From the side Storeys label, verbatim from candidate 5 (:1106, \"<b>3</b> storeys\"); no digit (the number is the lot's own value). Height and Main wall height reuse row.height and side.walls.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts). Dated note 2026-12-11 (MF-125, task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1076): the By-laws that apply texts (bylaw.*): the heading, the chip and group labels, the target labels bylaw.target.<target>, the value words and the overlay words; the bylaw_results contract names each key. The FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, the list only shrinks) keeps every digit out of these texts: the roof slope label reads second storey (c5 draws 2nd), and the exception clause form 900.2.10({number}) is contract data, not a page text. Dated note 2026-12-11 (task-520 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A); RR-0796, RR-1070, RR-0839): the roof slope label is restored to the c5 words Roof slope above the 2nd storey, its ordinal explained by a kind-position entry of the digit audit (prior text: Roof slope above the second storey). Dated note 2026-12-11 (task-525, MF-135 C2; RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; RR-1070 draft v4 candidate 5 as a Reading of what it draws): the concept gallery and See blueprint texts, each verbatim from candidate 5: gal.region (:1093), gal.concepts (:1094), gal.prev and gal.next (:1100), gal.dock (:1099), gal.caption (:1095), gal.count (:1101), gal.slide.first and gal.slide (:1094-1095; the first slide number is filled as {i} like every other, so no digit is a page text, fe.05), bp.button (:1095); {label} is filled by buildPage from the option's built label part, {i} and {n} from push lengths (FE-05). The blueprint sheet is the existing See details sheet and adds no text. Dated note 2026-12-11 (task-525, MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3 \"3. No TASK 525 - yes\"; card Q5; grounders Sonnet-Labels-G525, Sonnet-C7-G525 follow-up and Sonnet-PhoneLabel-G525; prior text kept): view.storeys \"storeys\", the word after the bold storeys number of the From the side Storeys label, verbatim from candidate 5 (:1106, \"<b>3</b> storeys\"); no digit (the number is the lot's own value). Height and Main wall height reuse row.height and side.walls. Dated note 2026-12-18 (task-551, MF-138; light path, Spec 137 7.1; prior text kept): the operator's chosen wording, the phone report mock's (RR-1181 \"I like the Mock wording for the examples above\"; RR-1188, RR-1189 the light path), from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a). option.o1.title \"Detached House · Pitched Roof\" (prior \"Detached House (Pitched Roof)\"); option.o2.title \"Detached House · Flat Roof\" (prior \"Detached House (Flat Roof)\"); option.o4.title \"House + Secondary Suite\" (prior \"House with a Secondary Suite\"); option.o5.title \"Garden Suite + House\" (prior \"Garden Suite + Detached House\"); option.o6.title \"Laneway Suite + House\" (prior \"Laneway Suite + Detached House\"); option.o8.title \"Houseplex · 6 Units\" (prior \"Houseplex (6 Units)\"); lot.h \"Lot details\" (prior \"About this lot\"). option.o7.title \"Addition Back\" (prior \"Renovation (Expand Envelope)\") rests on RR-0950 (\"Option 7 is back\") and RR-1136 item 13 (\"(1) Addition Back\"), not on RR-1181. The loader copies (F02 build.option.*.title) and the Tracked Lots names (F17 tracked.option_name_o*) move with them; Option 3, the tile labels, the not-yet words and checked.open are not on this card.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "spec.label": "By-law specifications",
+@@ -101,7 +101,7 @@
+     "row.units_flat": "Units with a flat roof",
+     "row.units_pitched": "Units with a pitched roof",
+     "soon.h": "Coming soon",
+-    "lot.h": "About this lot",
++    "lot.h": "Lot details",
+     "lot.size": "Lot size",
+     "lot.fd": "Frontage × depth",
+     "lot.zone": "Zone",
+@@ -172,28 +172,28 @@
+     "pending.available": "Not yet available",
+     "option.o1.label": "Option 1",
+     "option.o1.number": "1",
+-    "option.o1.title": "Detached House (Pitched Roof)",
++    "option.o1.title": "Detached House · Pitched Roof",
+     "option.o2.label": "Option 2",
+     "option.o2.number": "2",
+-    "option.o2.title": "Detached House (Flat Roof)",
++    "option.o2.title": "Detached House · Flat Roof",
+     "option.o3.label": "Option 3",
+     "option.o3.number": "3",
+     "option.o3.title": "Houseplex",
+     "option.o4.label": "Option 4",
+     "option.o4.number": "4",
+-    "option.o4.title": "House with a Secondary Suite",
++    "option.o4.title": "House + Secondary Suite",
+     "option.o5.label": "Option 5",
+     "option.o5.number": "5",
+-    "option.o5.title": "Garden Suite + Detached House",
++    "option.o5.title": "Garden Suite + House",
+     "option.o6.label": "Option 6",
+     "option.o6.number": "6",
+-    "option.o6.title": "Laneway Suite + Detached House",
++    "option.o6.title": "Laneway Suite + House",
+     "option.o7.label": "Option 7",
+     "option.o7.number": "7",
+-    "option.o7.title": "Renovation (Expand Envelope)",
++    "option.o7.title": "Addition Back",
+     "option.o8.label": "Option 8",
+     "option.o8.number": "8",
+-    "option.o8.title": "Houseplex (6 Units)",
++    "option.o8.title": "Houseplex · 6 Units",
+     "address.city": ", Toronto",
+     "lot.fd.sep": " × ",
+     "lot.laneway": "Backs onto a laneway",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index df80d76d5edba9e4ac66a00d10788f1870d87e69..b35ad5b0f3b2ba2216c2178343f9c89d196bc5d4 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "5f477e5a2a23291b"
++    "inputs_sha256_16": "ed5dcd362e0a8b2a"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 8cd087129840f107d0a6d43144a93f3390932df2..58c2da388b7ec66c48ce3b3714ab6c50855df02e 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -40,21 +40,21 @@
+   "build.check.concepts": "3D concepts",
+   "build.check.blueprints": "Blueprints",
+   "build.option.detached_pitched.label": "Option 1",
+-  "build.option.detached_pitched.title": "Detached House (Pitched Roof)",
++  "build.option.detached_pitched.title": "Detached House · Pitched Roof",
+   "build.option.detached_flat.label": "Option 2",
+-  "build.option.detached_flat.title": "Detached House (Flat Roof)",
++  "build.option.detached_flat.title": "Detached House · Flat Roof",
+   "build.option.houseplex_4.label": "Option 3",
+   "build.option.houseplex_4.title": "Houseplex",
+   "build.option.secondary_suite.label": "Option 4",
+-  "build.option.secondary_suite.title": "House with a Secondary Suite",
++  "build.option.secondary_suite.title": "House + Secondary Suite",
+   "build.option.garden_suite.label": "Option 5",
+-  "build.option.garden_suite.title": "Garden Suite + Detached House",
++  "build.option.garden_suite.title": "Garden Suite + House",
+   "build.option.laneway_suite.label": "Option 6",
+-  "build.option.laneway_suite.title": "Laneway Suite + Detached House",
++  "build.option.laneway_suite.title": "Laneway Suite + House",
+   "build.option.renovation.label": "Option 7",
+-  "build.option.renovation.title": "Renovation (Expand Envelope)",
++  "build.option.renovation.title": "Addition Back",
+   "build.option.houseplex_6.label": "Option 8",
+-  "build.option.houseplex_6.title": "Houseplex (6 Units)",
++  "build.option.houseplex_6.title": "Houseplex · 6 Units",
+   "build.list.lots.load": "Loading the lot…",
+   "build.list.lots.done": "{n} lots scanned",
+   "build.list.regulations.load": "Pulling by-law results…",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index a9f8c019b35209df5a3bff8b37703a81a67234dc..3d245220c58ffd3db473f8a37d94ef53933dd2fd 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -9283,7 +9283,7 @@
+             "brief": "F1",
+             "kind": "content",
+             "content": "lot.h",
+-            "text": "About this lot"
++            "text": "Lot details"
+           },
+           {
+             "role": "row.label",
+@@ -9548,9 +9548,9 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+-      "scripts/surfaces/_schema/report-presentation.json": "95712bc541d2e5a5",
++      "scripts/surfaces/_schema/report-presentation.json": "1b1a798d15661799",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "387f130b56e3a65a",
++      "scripts/surfaces/_schema/report-v2.decl.json": "ed26ad92f523d0be",
+       "scripts/surfaces/_schema/report-page.json": "f7ea07b70959777f",
+       "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
+     }
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+index 4e27e15c237fc853eb1461e76e6774dbb34182ca..484097a314ce4421d929dc282733ba8a7ebca887 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json
+@@ -12,14 +12,14 @@
+   "tracked.not_evaluated": "Not yet evaluated",
+   "tracked.option_one": "Option 1 · ",
+   "tracked.favourite": "Your favourite: ",
+-  "tracked.option_name_o1": "Detached House (Pitched Roof)",
+-  "tracked.option_name_o2": "Detached House (Flat Roof)",
++  "tracked.option_name_o1": "Detached House · Pitched Roof",
++  "tracked.option_name_o2": "Detached House · Flat Roof",
+   "tracked.option_name_o3": "Houseplex ({n} Units)",
+-  "tracked.option_name_o4": "House with a Secondary Suite",
+-  "tracked.option_name_o5": "Garden Suite + Detached House",
+-  "tracked.option_name_o6": "Laneway Suite + Detached House",
+-  "tracked.option_name_o7": "Renovation (Expand Envelope)",
+-  "tracked.option_name_o8": "Houseplex (6 Units)",
++  "tracked.option_name_o4": "House + Secondary Suite",
++  "tracked.option_name_o5": "Garden Suite + House",
++  "tracked.option_name_o6": "Laneway Suite + House",
++  "tracked.option_name_o7": "Addition Back",
++  "tracked.option_name_o8": "Houseplex · 6 Units",
+   "tracked.nearby_label": "Latest nearby CoA approval",
+   "tracked.nearby_found": "{address} · {date}",
+   "tracked.nearby_none": "None on record",
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index a289a20a6b66753c886f1b98736b7f7e344c69c0..9a5024c66d4b292c7e6165502f3a6fc6d55ff743 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -1384,7 +1384,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+ // task-503 C2 (MF-113; RR-0777 a "task 503 a) yes"; RR-0772 "yes Question: shall Option 6 become"; RR-0732, RR-0654, RR-0655; RR-0794 "obviously the current one",
+ // RR-0797 the approved draft v3 side label, B-current.html:1105, :1176): the Option 5 and Option 6 report names and the From the side label of the walls row.
+ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label Main wall height', () => {
+-  const NAMES = { 'option.o5.title': 'Garden Suite + Detached House', 'option.o6.title': 'Laneway Suite + Detached House' };
++  // Dated 2026-12-18 (task-551, MF-138; RR-1181): the ruled names move to the mock wording. Prior pin: "Garden Suite + Detached House" and "Laneway Suite + Detached House".
++  const NAMES = { 'option.o5.title': 'Garden Suite + House', 'option.o6.title': 'Laneway Suite + House' };
+   /** Every way the page texts differ from the ruled names and side label (empty = they hold). */
+   const nameProblems = (page: Record<string, string>): string[] => [
+     ...Object.entries(NAMES).filter(([k, want]) => page[k] !== want).map(([k]) => `${k}: ${JSON.stringify(page[k])}`),
+@@ -1405,6 +1406,31 @@ describe('task-503 N1 and N4: the Option 5 and Option 6 names and the side label
+   });
+ });
+ 
++// task-551 (MF-138; light path, Spec 137 7.1; RR-1181 "I like the Mock wording for the examples above", RR-0950 and RR-1136 item 13 for Option 7, RR-1188,
++// RR-1189), dated 2026-12-18: the operator's chosen wording for seven option names and the lot heading, read from report-presentation.json `page` (the
++// seed's output, which every target renders). Option 3, the tile labels, the not-yet words and the View report button are not on this card.
++describe('task-551 the chosen wording: seven option names and the lot heading', () => {
++  const PRESENTATION = path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json');
++  const WANT: Record<string, string> = {
++    'option.o1.title': 'Detached House · Pitched Roof',
++    'option.o2.title': 'Detached House · Flat Roof',
++    'option.o4.title': 'House + Secondary Suite',
++    'option.o5.title': 'Garden Suite + House',
++    'option.o6.title': 'Laneway Suite + House',
++    'option.o7.title': 'Addition Back',
++    'option.o8.title': 'Houseplex · 6 Units',
++    'lot.h': 'Lot details',
++  };
++  const page = (): Record<string, string> => (JSON.parse(fs.readFileSync(PRESENTATION, 'utf8')) as Json).page as Record<string, string>;
++  it('each of the eight page keys reads its chosen text in report-presentation.json page', () => {
++    const p = page();
++    expect(Object.fromEntries(Object.keys(WANT).map((k) => [k, p[k]]))).toEqual(WANT);
++  });
++  it('Option 3 keeps "Houseplex" (not on this card)', () => {
++    expect(page()['option.o3.title']).toBe('Houseplex');
++  });
++});
++
+ // task-519 (MF-122 C1; RR-0867 item 2 "Approved new task s", RR-0794 draft v3, RR-0667 reply 6, RR-0655 item 2): the neighbours project strip of Options 1 to 4.
+ describe('T5 task-519 the project strip on Options 1 to 4', () => {
+   const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+diff --git a/src/tests/surfaces/report-shell-fields.logic.test.ts b/src/tests/surfaces/report-shell-fields.logic.test.ts
+index adf768396b72a98870967c60896672c61f708b20..0cb366ea4ce2a179ab1f007fdba4ffc3490ba1fc 100644
+--- a/src/tests/surfaces/report-shell-fields.logic.test.ts
++++ b/src/tests/surfaces/report-shell-fields.logic.test.ts
+@@ -78,9 +78,11 @@ describe('S1 the field-table check on the committed shell', () => {
+     });
+   });
+   // Dated 2026-12-01 (task-484; RR-0674 "Option 8 name: Houseplex (6 Units)", RR-0676): Option 8's title is the ruled name; Option 3 stays "Houseplex".
+-  it('the titles of Options 3 and 8 read "Houseplex" and "Houseplex (6 Units)" (RR-0674, RR-0676)', () => {
++  // Dated 2026-12-18 (task-551, MF-138; light path; RR-1181 "I like the Mock wording for the examples above", RR-1189): Option 8 reads the mock wording
++  // "Houseplex · 6 Units"; Option 3 stays "Houseplex" (its name goes to task-132). Prior pin: "Houseplex (6 Units)".
++  it('the titles of Options 3 and 8 read "Houseplex" and "Houseplex · 6 Units" (RR-0674, RR-0676, RR-1181)', () => {
+     const title = (id: string): string | undefined => TEXTS()[(T().sections as Json[]).find((s) => s.id === id)!.parts.find((p: Json) => p.role === 'title').content];
+-    expect([title('o3'), title('o8')]).toEqual(['Houseplex', 'Houseplex (6 Units)']);
++    expect([title('o3'), title('o8')]).toEqual(['Houseplex', 'Houseplex · 6 Units']);
+   });
+   it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
+     const tree = buildPage(RESPONSE(), reportCtx);

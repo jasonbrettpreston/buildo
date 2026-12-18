@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone551'
 created_date: '2026-12-18T15:47:00Z'
-updated_date: '2026-12-18T16:00:00Z'
+updated_date: '2026-12-18T16:32:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -135,4 +135,6 @@ Dated note 2026-12-18 session 1 (lane mcphone551; light path, Spec 137 7.1): ope
 Dated note 2026-12-18 session 1 (lane mcphone551): red before the texts. The root tests report-page.logic (the new task-551 key-to-text table of the seven option titles and lot.h read from report-presentation.json page; the N1/N4 names moved) and report-shell-fields.logic (the o8 title) are proven red by a refused commit with only the tests and this file staged (the pre-commit related run). The five phone tests (trackedScreens.golden, trackedPage.behaviour, trackedScreen.mount.behaviour, trackedLotRowLegacyHide.behaviour, reportPage.behaviour :769) are shown red by a static read of the HEAD content against each new pin (8 of 8 moved pins differ, o3 holds); the pre-commit hook runs no phone test and the lane runs no test file outside the hooks and the station, so the phone green is the station suite's phone step. Evidence: docs/reports/red-evidence/MF-138/red-green.txt.
 
 Dated note 2026-12-18 session 1 (lane mcphone551): the texts and the regenerated files. page-text.json: option.o1, o2, o4, o5, o6, o7 and o8 titles and lot.h set to the chosen wording, one dated $comment note with each prior text; F02 build.option.*.title and F17 tracked.option_name_o* moved with them (Option 3 untouched). Regenerated in the Spec 137:211 order (seed --write, report-capture, report-page-capture, the props writer REPORT_PROPS_WRITE=1, tracked-golden-capture --write, emit-mobile-surfaces --write); every writer's --check and report-schema.mjs --check (no --write) exit 0; report-v2.rulings.json, catalogue-fields.json and docs/reference unchanged; 139 changed paths, none off the Files line; web_landing.sample.json moves by its lot heading and two input hashes only. Evidence: docs/reports/red-evidence/MF-138/red-green.txt.
+
+Dated note 2026-12-18 session 1 (lane mcphone551): STATION PASS on 667c98479 (~/Buildo-scratch/push-station/pass/667c9847997a009be62a04ed1e85a45a35f12c07.pass; the first run on the same commit failed on two runner worker timeouts with 0 failed tests and was run again unchanged). Output review round 1 inputs: the single-form review diff (check-lane-close.mjs --review-diff task-551 at 667c98479, 65701 characters) saved once as docs/reports/lanes/2026-12-18/mcphone551/in-out-single.txt beside the TASK file; the orchestrator launches the one separate reviewer.
 <!-- SECTION:NOTES:END -->
