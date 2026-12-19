@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone552'
 created_date: '2026-12-18T18:59:00Z'
-updated_date: '2026-12-19T23:09:00Z'
+updated_date: '2026-12-19T23:12:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -648,4 +648,6 @@ regression#2 MED folded The role-by-option p
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19 taken on the board at lane launch (lane mcphone552, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone552, branch wf2/mcphone552), RR-0240
+
+2026-12-19 session 1 (lane mcphone552): launched on plan PLAN-552-v2; commit 0 registers prereg-MF-139-1 (round 279, claimed in ~/Buildo-scratch/ids/round-279 by the orchestrator) and the panel record MF-139.json, with the launch review context docs/reports/reviews/task-552/context-r2.md; no surface path moves; no database touched.
 <!-- SECTION:NOTES:END -->

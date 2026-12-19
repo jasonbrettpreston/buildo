@@ -1,0 +1,31 @@
+{
+  "task": "MF-139",
+  "item": "task-552: the report, the loading screen and the landing sample show the operator's chosen wording: the size and cost tile labels (Max build size, Total build cost), the three waiting texts all reading Not yet evaluated (pending.available, pending.estimated, summary.not_evaluated; RR-1198) and View interactive report (checked.open). Two seed text files change by words only, with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-19",
+  "head": "prereg-MF-139-1 (round 279) and this record in commit 0 (records only); the red phone tests land in C1, the texts, the web tests and the regenerated files in C2",
+  "cards": [
+    "Operator, verbatim (RR-1198): \"let's use one phrase for everything - even dahsed lines\"",
+    "Operator, verbatim (RR-1181): \"I like the Mock wording for the examples above\"",
+    "Operator, verbatim (RR-1192): \"1 yes 2 yes 3 yes\"",
+    "Operator, verbatim (RR-1178): \"I like the view the interactive report button text.\"",
+    "Operator, verbatim (RR-1018): \"When you say not in this card you ned to find an existing card and add - but yes to all\""
+  ],
+  "plan": "The task-552 Implementation Plan (PLAN-552-v2), reviewed by the repo review tool on docs/reports/reviews/task-552/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-552/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-19/mcphone552/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owed rows for the orchestrator to place on an existing card: the View interactive report button look (RR-1200), the RR-1185 tablet column, the large text rule of RR-1198 (3) and RR-1200, tests/e2e/scenarios.json:899, and the Spec 136 fe.39 reading restated on a later day",
+    "the null dash of a waiting value is owed to a producer change (plan section 2a)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-19/mcphone552/",
+  "notes": []
+}
