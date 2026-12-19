@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone552'
 created_date: '2026-12-18T18:59:00Z'
-updated_date: '2026-12-19T23:18:00Z'
+updated_date: '2026-12-19T23:25:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -652,4 +652,6 @@ regression#2 MED folded The role-by-option p
 2026-12-19 session 1 (lane mcphone552): launched on plan PLAN-552-v2; commit 0 registers prereg-MF-139-1 (round 279, claimed in ~/Buildo-scratch/ids/round-279 by the orchestrator) and the panel record MF-139.json, with the launch review context docs/reports/reviews/task-552/context-r2.md; no surface path moves; no database touched.
 
 2026-12-19 C1 (lane mcphone552): the phone tests of plan 4.6 to 4.8 committed red (the cost tile pair and the four fit cases red on the old texts; the re-pointed negative pins and the tracked pattern pins green both ways with planted twins); the web edits of 4.1 to 4.5 proven red by a refused commit attempt on the HEAD texts and held unstaged until C2; evidence docs/reports/red-evidence/MF-139/c1-red.txt.
+
+2026-12-19 C2 (lane mcphone552): the six texts (page-text.json and checked-text.json, one dated note each), every regenerated file in the Spec 137 order with each writer's --check passing, the Spec 135 FE-06 and FE-39 notes, the Spec 126 11a.7 and 11b.7 notes, Spec 136 regenerated (fe.06 +5, fe.39 +7), the web test edits; the whole phone run passes (85 suites, 1543 tests); the C1 fit helper's children form corrected (test only); evidence docs/reports/red-evidence/MF-139/c2-green.txt.
 <!-- SECTION:NOTES:END -->

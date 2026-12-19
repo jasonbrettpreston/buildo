@@ -1608,7 +1608,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -1647,7 +1647,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -3379,7 +3379,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -3424,7 +3424,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -5213,7 +5213,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -5251,7 +5251,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -6203,7 +6203,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -6241,7 +6241,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -7173,7 +7173,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -7212,7 +7212,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -7813,7 +7813,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -7852,7 +7852,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -8453,7 +8453,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -8492,7 +8492,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -9093,7 +9093,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -9131,7 +9131,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -9867,9 +9867,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "994e26393e2f3af5",
+      "scripts/surfaces/_schema/report-presentation.json": "349d6e14ca7c745c",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "ae287d0a041ab355",
+      "scripts/surfaces/_schema/report-v2.decl.json": "233a3a26267db135",
       "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }

@@ -453,7 +453,7 @@ describe('task-518 About this lot and the footer on the phone', () => {
   describe('task-552 fit at 360 and 375 px: Total build cost and View interactive report', () => {
     const READY = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '..', '..'), 'src/tests/fixtures/report-page/props/ready.mobile.json'), 'utf8')) as Json;
     const whole = (node: { props: Record<string, unknown> }, text: string): void => {
-      expect(node.props.children).toBe(text);
+      expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
       expect(node.props.maxFontSizeMultiplier).toBeUndefined();
       expect(node.props.allowFontScaling).not.toBe(false);
     };
