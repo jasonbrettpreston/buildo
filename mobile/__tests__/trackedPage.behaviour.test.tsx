@@ -66,7 +66,10 @@ describe('the Tracked Lots tab (T6)', () => {
     read(order);
     // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
     expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House · Pitched Roof' : t)))).toThrow();
-    expect(row.queryByText('View report')).toBeNull();
+    // task-552 (MF-139; RR-1178): any View report control is refused by pattern (the button now reads View interactive report); prior literal 'View report'.
+    const VIEW_REPORT = /\bview\b.*\breport\b/i;
+    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(VIEW_REPORT); // planted twin: the pattern catches both texts
+    expect(row.queryByText(VIEW_REPORT)).toBeNull();
     expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
     expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House · Pitched Roof')).toBeTruthy();
     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
@@ -86,7 +89,9 @@ describe('the Tracked Lots tab (T6)', () => {
     expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
     fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
     expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
-    expect(screen.queryByText('View report')).toBeNull();
+    // task-552 (MF-139; RR-1178): by pattern, prior literal 'View report'; planted twin as above.
+    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(/\bview\b.*\breport\b/i);
+    expect(screen.queryByText(/\bview\b.*\breport\b/i)).toBeNull();
   });
   it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
     mockRemove.mockResolvedValue(undefined);

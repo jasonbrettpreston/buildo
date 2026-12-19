@@ -201,10 +201,13 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     const s = situation('unknown_option');
     expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
   });
-  it('no drawn text in any golden or named case contains Max CoA build, Largest option or View report', () => {
+  // task-552 (MF-139; RR-1178): View report is refused by pattern, so View interactive report is refused too; prior pattern /Max CoA build|Largest option|View report/.
+  it('no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control', () => {
+    const BANNED = /Max CoA build|Largest option|\bview\b.*\breport\b/i;
+    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(BANNED); // planted twin
     for (const k of ALL) {
       const s = situation(k);
-      expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
+      expect([k, BANNED.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
     }
   });
   it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {

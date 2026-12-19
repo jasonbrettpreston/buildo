@@ -415,7 +415,11 @@ describe('task-518 About this lot and the footer on the phone', () => {
     let at = texts.indexOf(label);
     expect(at).toBeGreaterThanOrEqual(0);
     expect(texts[at + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
-    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');
+    // task-552 (MF-139; RR-1198): the negative pin names Not yet evaluated (prior 'Not yet available') and the part is not of kind pending; planted twin below.
+    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet evaluated');
+    const notPending = (p: { kind?: unknown } | undefined): void => expect(p?.kind).not.toBe('pending');
+    notPending(view('page_v21').sections.find((x) => x.id === 'lot')?.parts.find((p) => p.brief === 'F16' && p.role === 'row.value'));
+    expect(() => notPending({ kind: 'pending' })).toThrow();
     screen.unmount();
     show('page_all_null');
     texts = lotTexts();
@@ -427,7 +431,11 @@ describe('task-518 About this lot and the footer on the phone', () => {
     show('page_v21');
     const footer = within(screen.getByTestId('report-footer')).getAllByText(/.+/).map((n) => String(n.props.children));
     expect(footer).toContain('© MaxBLD');
-    expect(footer).not.toContain('Not yet available');
+    // task-552 (MF-139; RR-1198): the negative pin names Not yet evaluated (prior 'Not yet available') and no footer part is of kind pending; planted twin below.
+    expect(footer).not.toContain('Not yet evaluated');
+    const pendingOf = (ps: { kind?: unknown }[]): unknown[] => ps.filter((p) => p.kind === 'pending');
+    expect(pendingOf(view('page_v21').sections.filter((x) => x.kind === 'footer').flatMap((x) => x.parts))).toEqual([]);
+    expect(() => expect(pendingOf([{ kind: 'pending' }])).toEqual([])).toThrow();
   });
   it('375 px: the lot row holds "City lot record" inside the About this lot section', () => {
     render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
@@ -439,6 +447,28 @@ describe('task-518 About this lot and the footer on the phone', () => {
     expect(column).toBeTruthy();
     expect(within(column as never).getByText(partText('page_v21', 'F2', 'row.value'))).toBeTruthy();
   });
+  // task-552 (MF-139; RR-1185 "smallest phone 360 x 667", "large text follows the phone's setting with no cap on the main figures"; RR-1200 "Large text
+  // handling 1 follow fully."), dated 2026-12-19: the two texts that grow are whole Text nodes with no font-scale cap, at 360 and 375 px. A static pin: the
+  // test runner does not lay out; the device look at 360 and 375 is the operator's (acceptance 10).
+  describe('task-552 fit at 360 and 375 px: Total build cost and View interactive report', () => {
+    const READY = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '..', '..'), 'src/tests/fixtures/report-page/props/ready.mobile.json'), 'utf8')) as Json;
+    const whole = (node: { props: Record<string, unknown> }, text: string): void => {
+      expect(node.props.children).toBe(text);
+      expect(node.props.maxFontSizeMultiplier).toBeUndefined();
+      expect(node.props.allowFontScaling).not.toBe(false);
+    };
+    for (const w of [360, 375]) {
+      it(`${w} px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size`, () => {
+        render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+        whole(within(screen.getByTestId('report-o1-cost-tile')).getByText('Total build cost'), 'Total build cost');
+      });
+      it(`${w} px: the checked screen button "View interactive report" is one whole Text that follows the phone text size`, () => {
+        render(<View style={{ width: w }}><ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} screen="ready"
+          checked={READY.checked as Parameters<typeof ReportPageHost>[0]['checked']} /></View>);
+        whole(within(screen.getByTestId('report-open')).getByText('View interactive report'), 'View interactive report');
+      });
+    }
+  });
   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
     const parsed = ReportPageViewSchema.parse(view('page_v21'));
     const lot = parsed.sections.find((s) => s.id === 'lot');
@@ -448,13 +478,13 @@ describe('task-518 About this lot and the footer on the phone', () => {
 
 // task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the phone. The
 // "(estimated)" sub part sits under the Front yard value in the same row (joined by brief only); the k-th label keeps the k-th value; the tiles read
-// "Cost to Build" and "(estimate)"; a closed panel with a sub part builds without throwing (the totality walk).
+// "Total build cost" and "(estimate)" (task-552, MF-139; prior "Cost to Build"); a closed panel with a sub part builds without throwing (the totality walk).
 describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
   const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
-  it('the tiles read Cost to Build and (estimate)', () => {
+  it('the tiles read Total build cost and (estimate)', () => {
     show('page_v21');
     // the pending cost badge is drawn first; the label and its sub-line follow it
-    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Cost to Build'); expect(t.slice(i, i + 2)).toEqual(['Cost to Build', '(estimate)']); }
+    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Total build cost'); expect(t.slice(i, i + 2)).toEqual(['Total build cost', '(estimate)']); }
   });
   it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
     show('page_v21');
