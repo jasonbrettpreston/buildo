@@ -217,7 +217,8 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
   });
   it('a bracket naming a BUILT card passes (bracket ids are checked for existence only, by TG2)', () => {
     const t = clone(table());
-    (t.owed as Json[])[0]!.task = 'task-132 (data: task-188)';
+    // RR-1204 (dated 2026-12-19; one-off board edit in the form of RR-1087): the open example card is task-135; prior: task-132, which the task-132 close made BUILT.
+    (t.owed as Json[])[0]!.task = 'task-135 (data: task-188)';
     expect(openCardProblems(t, card)).toEqual([]);
   });
   it('a dead-labelled card, an absent card file and an unreadable status each fail by name', () => {
