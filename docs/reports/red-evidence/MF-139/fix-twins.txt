@@ -1,0 +1,19 @@
+task-552 (MF-139) review#1 fix proof (Sonnet-Review-552, LOW, test only). Lane mcphone552, 2026-12-19.
+HEAD before the fix: 113de303fc6bb3186e4f36f7fada7fed9fab1a08 (GROUNDER.md committed). Fix: one it in the task-552 fit describe of mobile/__tests__/reportPage.behaviour.test.tsx feeding whole() three planted nodes: plain (passes), maxFontSizeMultiplier 1.2 (must throw), allowFontScaling false (must throw). No non-test path changes.
+
+## Run on the fix tree: npm --prefix mobile run test:ci -- __tests__/reportPage.behaviour.test.tsx --coverage=false (--json for the per-test status)
+Test Suites: 1 passed, 1 total
+Tests:       95 passed, 95 total
+PASSED | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+PASSED | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+PASSED | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+PASSED | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+PASSED | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report planted twins: whole() refuses a Text with maxFontSizeMultiplier 1.2 and one with allowFontScaling false
+
+## The twins bite: two mutation runs, each with one lock line removed from whole() in the working copy only (restored byte for byte after, cmp clean; never committed), -t "planted twins: whole"
+- lock on maxFontSizeMultiplier removed:
+  Tests:       1 failed, 94 skipped, 95 total
+  Received function did not throw, at reportPage.behaviour.test.tsx:474 (the line of the mutated copy, one line shorter)
+- lock on allowFontScaling removed:
+  Tests:       1 failed, 94 skipped, 95 total
+  Received function did not throw, at reportPage.behaviour.test.tsx:475 (the line of the mutated copy, one line shorter)

@@ -468,6 +468,13 @@ describe('task-518 About this lot and the footer on the phone', () => {
         whole(within(screen.getByTestId('report-open')).getByText('View interactive report'), 'View interactive report');
       });
     }
+    // task-552 review#1 (Sonnet-Review-552, LOW): planted twins, so the no-cap and font-scaling locks of whole() are seen to fail; the plain node passes.
+    it('planted twins: whole() refuses a Text with maxFontSizeMultiplier 1.2 and one with allowFontScaling false', () => {
+      const text = 'Total build cost';
+      expect(() => whole({ props: { children: [text] } }, text)).not.toThrow();
+      expect(() => whole({ props: { children: [text], maxFontSizeMultiplier: 1.2 } }, text)).toThrow();
+      expect(() => whole({ props: { children: [text], allowFontScaling: false } }, text)).toThrow();
+    });
   });
   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
     const parsed = ReportPageViewSchema.parse(view('page_v21'));

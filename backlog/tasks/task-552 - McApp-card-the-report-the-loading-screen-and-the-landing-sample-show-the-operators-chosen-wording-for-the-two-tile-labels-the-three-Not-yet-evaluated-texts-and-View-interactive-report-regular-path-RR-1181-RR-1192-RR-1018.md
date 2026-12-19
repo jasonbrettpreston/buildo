@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcphone552'
 created_date: '2026-12-18T18:59:00Z'
-updated_date: '2026-12-19T23:45:00Z'
+updated_date: '2026-12-19T23:51:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -658,4 +658,6 @@ regression#2 MED folded The role-by-option p
 2026-12-19 review inputs (lane mcphone552): STATION PASS on ef846c88f (C2, the last work commit); the three is-it-current checks clean (emit-mobile-surfaces, surface registry, rule-lists page); the single-form review diff (check-lane-close.mjs --review-diff task-552 at ef846c88f, 191,587 characters, within the 200,000 of RR-1194) saved as docs/reports/lanes/2026-12-19/mcphone552/in-out-single.txt beside the TASK file.
 
 2026-12-19 output review round 1 (lane mcphone552): the separate reviewer's file (Sonnet-Review-552, single form, Reviewed 754bdf01e) saved unedited by save-report as docs/reports/lanes/2026-12-19/mcphone552/GROUNDER.md: 1 CONFIRMED (review#1 LOW, test only), 2 dropped after verifying, 0 CONFLICT; committed before any fix.
+
+2026-12-19 output review round 1 fix (lane mcphone552): review#1 (LOW, test only) fixed by planted twins in the task-552 fit describe of mobile/__tests__/reportPage.behaviour.test.tsx (whole() throws on a Text with maxFontSizeMultiplier 1.2 and on one with allowFontScaling false); run 95 passed, and two mutation runs (one lock line removed each, restored, never committed) show each twin fails; evidence docs/reports/red-evidence/MF-139/fix-twins.txt. No non-test path changes.
 <!-- SECTION:NOTES:END -->
