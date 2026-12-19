@@ -26,5 +26,7 @@
     "the six wordings go to task-552 (RR-1192 item 1)"
   ],
   "evidence": "docs/reports/lanes/2026-12-18/mcreport132/",
-  "notes": []
+  "notes": [
+    "2026-12-19 (C3, lane mcreport132): two orchestrator decisions, not operator rulings, added non-test paths to the card Files line, each with a grounder ALLOW: scripts/surfaces/_schema/report-page.schema.json (brief SUITE, committed in C2 1882235b7; grounder Sonnet-Ground-132-schema) and src/components/surfaces/web/sampleScene.ts (the landing reads the split title, committed in C3; grounder Sonnet-Ground-132-samplescene)."
+  ]
 }

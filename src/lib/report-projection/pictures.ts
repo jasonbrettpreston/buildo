@@ -56,13 +56,15 @@ const wholeOrNull = (v: unknown): number | null => {
 /**
  * The picture facts of every option section (pure). valueOf(<option>.side.storeys) is the raw stored value of the field that option's storeys part
  * binds, read through the page's own gates (the option shown, the row computed), else null; corner is parcels.is_corner_lot as read.
+ * task-132 (MF-119; RR-0627, RR-0746): roofOf gives an option's roof form, the roof the producer reads from the stored headline word through the
+ * catalogue pairing key (Options 3 and 4), else null; it defaults to null for every option (prior form: roof was null for every option).
  */
-export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[]): Record<string, PictureFacts> {
+export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[], roofOf: (option: string) => string | null = () => null): Record<string, PictureFacts> {
   const c = lot.columns.is_corner_lot;
   const corner = typeof c === 'boolean' ? c : null;
   const frontage = numOrNull(lot.columns.frontage_m);
   const size = numOrNull(lot.columns.lot_size_sqm);
-  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: null }]));
+  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: roofOf(o) }]));
 }
 
 /**

@@ -721,7 +721,9 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     // is sent: a label switched off (Main wall height on a flat roof) or with no value is left out, never a dash.
     const labelOn = (p: Json): boolean => {
       if (p.label === undefined) return true;
-      const vp = (s.parts as Json[]).find((q) => q.label === p.label && q.field !== undefined);
+      // task-132 (MF-119, dated 2026-12-18): the value part whose own when flag is on (a label with a flat and a pitched value part reads the shown arm);
+      // prior form: the first value part with that label name.
+      const vp = (s.parts as Json[]).find((q) => q.label === p.label && q.field !== undefined && (q.when === undefined || flags[q.when as string] === true));
       const v = vp ? values[vp.key] : undefined;
       return sides.get(String(s.id))?.labels?.[p.label as 'storeys' | 'height' | 'wall'] !== undefined && typeof v === 'string' && v !== '';
     };

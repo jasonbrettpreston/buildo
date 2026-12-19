@@ -134,7 +134,9 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
 
 // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 rulings 1 and 4; RR-1070, RR-1068, RR-1018; B5:102-103, :265): from 768 px the key
 // tile is left-aligned with its pill at left 16, padded 24/16/16, the unit tile 24 below the pair (row gap 0, column gap 12); below 768 px it is as built.
-const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+// task-132 (MF-119 C2; RR-0632; plan 2.5): `panel` names the details panel the tile opens (its route #<option>/<panel> and its Hide label <panel>.panel.hide);
+// it is the tile's own prefix except on the Option 4 Suite Size box, whose See details opens the size panel.
+const Tile = ({ s, pre, panel = pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panel?: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
   <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center md:justify-items-start md:px-4 md:pb-4 md:pt-6 md:text-left ${wide ? 'col-span-2 mt-3 md:mt-6' : ''}`}>
     <Badge p={one(s, `${pre}.badge`)} />
     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
@@ -147,7 +149,7 @@ const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageS
       {one(s, `${pre}.unit`) ? <>{' '}<T p={one(s, `${pre}.unit`)} className="text-[13px]/[18px] font-semibold tracking-normal text-report-dim" /></> : null}
     </div>
     <T p={one(s, `${pre}.m2`) ?? one(s, `${pre}.rate`)} as="div" className="text-[12px]/[16px] text-report-quiet" />
-    {panelId && sheet ? <PanelLink route={`#${s.id}/${pre}`} see={one(s, `${pre}.button`)} count={one(s, `${pre}.count`)} /> : panelId ? <PanelButton panelId={panelId} see={one(s, `${pre}.button`)} hide={one(s, `${pre}.panel.hide`)} count={one(s, `${pre}.count`)} open={open} /> : null}
+    {panelId && sheet ? <PanelLink route={`#${s.id}/${panel}`} see={one(s, `${pre}.button`)} count={one(s, `${pre}.count`)} /> : panelId ? <PanelButton panelId={panelId} see={one(s, `${pre}.button`)} hide={one(s, `${panel}.panel.hide`)} count={one(s, `${pre}.count`)} open={open} /> : null}
   </div>
 );
 
@@ -504,7 +506,8 @@ const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: Page
           {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
           <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
           <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
-          {one(s, 'unit.value') ? <Tile s={s} pre="unit" open={open} wide /> : null}
+          {/* task-132 (MF-119 C2): with a See details part (the Option 4 Suite Size box) the unit tile opens the size panel and sits in the pair; without one it is wide. */}
+          {one(s, 'unit.value') ? <Tile s={s} pre="unit" panel="size" panelId={one(s, 'unit.button') && one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} wide={!one(s, 'unit.button')} /> : null}
         </div>
         {sheet ? (
           <>
@@ -648,18 +651,22 @@ const renderFooter = (n: FooterNode, text: (key: string) => string): ReactElemen
     default: throw new Error(`ReportPage footer: unmapped component "${n.component}"`);
   }
 };
+// task-132 (MF-119 C3; RR-1001 item 6, RR-1016, RR-1018; c5:1598-1604): the footer repeats the legal sentence (G1) and draws the Sources line (G2), both page
+// parts, before the copyright.
 const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): ReactElement => {
-  const [g2, g3] = [one(s, 'sources'), one(s, 'change')];
+  const [g2, g3, g1, src] = [one(s, 'sources'), one(s, 'change'), one(s, 'legal'), one(s, 'sources.text')];
   const section: FooterSection = {
     id: s.id,
     parts: [
       ...(g2 ? [{ role: 'line', content: 'sources', pending: pending(g2) }] : []),
       ...(g3 ? [{ role: 'line', content: 'change', pending: pending(g3) }] : []),
       { role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'link', content: 'footer.privacy', href: '/privacy' }, { role: 'link', content: 'footer.help', href: '/help' },
+      ...(g1 ? [{ role: 'legal', content: 'legal', pending: pending(g1) }] : []),
+      ...(src ? [{ role: 'line', content: 'sourcesText', pending: pending(src) }] : []),
       { role: 'copyright', content: 'footer.copyright' },
     ],
   };
-  const texts: Record<string, string> = { ...footer, sources: g2?.text ?? '', change: g3?.text ?? '' };
+  const texts: Record<string, string> = { ...footer, sources: g2?.text ?? '', change: g3?.text ?? '', legal: g1?.text ?? '', sourcesText: src?.text ?? '' };
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
@@ -669,7 +676,9 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts, sides }
       // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
       // task-525 C5 part 3 (dated 2026-12-11; ruling 6's related finding, B5:369 .rc-cover .bpr-cover): inside the cover card the size is the cover's clamp on the
       // card's own width, the line 34 and 46 from 768 px (prior: text-[28px]/[34px] md:text-[40px]/[46px]).
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]" /></header>;
+      // task-132 (MF-119 C3; RR-1018, its 2026-12-09 note: "Report" in the title in amber): the h1 holds the lead part and the accent part, the accent in the
+      // existing amber ink.
+      return <header data-section="title"><h1 className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]"><T p={one(s, 'title')} /><T p={one(s, 'title.accent')} className="text-report-amber-ink" /></h1></header>;
     case 'address':
       // task-525 C5 part 3 (dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3): the cover card's gap spaces the address (prior: className="-mt-4").
       return <div data-section="address"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;

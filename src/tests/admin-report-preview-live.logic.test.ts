@@ -199,6 +199,8 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
   });
   // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03, prior form: storeys_max of detached_house switched off gave ['o1 storeys_max detached_house',
   // 'o2 storeys_max detached_house']; no section binds storeys_max for detached_house now (o3 binds it on detached_houseplex), Option 2 reads storeys_fit.
+  // task-132 (MF-119 C2, dated 2026-12-19; plan section 4): since C1b no section binds storeys_max at all (o3 reads the fitted storeys pair, RR-0663); prior
+  // comment clause: "o3 binds it on detached_houseplex".
   it('(c) a copy of the rows whose storeys_fit row of detached_house is switched off gives a finding for o2', () => {
     const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_fit' } : r));
     expect(unwritten(pageBindings(), rows).findings).toEqual(['o2 storeys_fit detached_house']);
@@ -210,6 +212,15 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
     expect(o3Pairs).toBeGreaterThanOrEqual(1);
     expect(findings).toHaveLength(o3Pairs);
     expect(findings.every((f) => f.startsWith('o3 ') && f.endsWith(' detached_houseplex'))).toBe(true);
+  });
+  // task-132 (MF-119 C2, dated 2026-12-19; plan section 4 test (d) "re-pinned with o4 pairs"): the same for Option 4 and the house with a secondary suite.
+  it('(d2) a copy of the rows without any house_with_secondary_suite row gives one finding per o4 pair', () => {
+    const o4Pairs = new Set(pageBindings().flatMap((b) => (b.section === 'o4' && b.source.kind === 'catalogue' ? [b.source.field_id] : []))).size;
+    const rows = storedRowsOf(k).filter((r) => r.building_type !== 'house_with_secondary_suite');
+    const { findings } = unwritten(pageBindings(), rows);
+    expect(o4Pairs).toBeGreaterThanOrEqual(1);
+    expect(findings).toHaveLength(o4Pairs);
+    expect(findings.every((f) => f.startsWith('o4 ') && f.endsWith(' house_with_secondary_suite'))).toBe(true);
   });
 });
 
@@ -251,6 +262,11 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o7.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 7 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 8 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
+  // Dated note 2026-12-18 (task-132, MF-119 C1b; RR-1181, RR-1107, RR-1192 item 1): the list gains the three Option 3 titles (plain, flat, pitched), kind
+  // ruled_name, 2 digit runs each (the 2 and the 4 of the unit range); still no exception entry.
+  { key: 'option.o3.title', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot" },
+  { key: 'option.o3.title_flat', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot; with the roof word of the flat arm (RR-1170 (1a))" },
+  { key: 'option.o3.title_pitched', count: 2, kind: 'ruled_name', why: "task-132: the operator-ruled name Houseplex · 2–4 Units (RR-1181 \"I like the Mock wording for the examples above\", RR-1107 \"Option3 Houseplex (2-4 Units)\"), from the frozen v19 labels file labels-app-changes.json (sha256 f8c0767e9e5e9e2a); the unit range 2 to 4 is a fixed part of the name, not a value of the lot; with the roof word of the pitched arm (RR-1170 (1a))" },
 ];
 /** Every problem of a `page` text block against the list: an unexplained digit text, or an entry whose count does not match (stale = 0). */
 const digitAudit = (texts: Record<string, string>, list: DigitText[]): { problems: string[]; scanned: number } => {
@@ -284,8 +300,8 @@ describe('B2: no number reaches the page through a content text, except the list
   });
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
-  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the one ruled name, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max
+  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the four ruled names, none of kind exception, each with a why (the list only shrinks)', () => {
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -321,6 +337,9 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
 describe('G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value', () => {
   let compared = 0;
   const o1Sent: Record<string, number> = {}; // task-503 T7: how many of the 25 send each bound Option 1 key
+  const o3Sent: Record<string, number> = {}; // task-132 C-3: how many of the 25 send each bound Option 3 key
+  let c3Population = 0; // task-132 C-3: the cases where the population check compared two headlines
+  const o4Sent: Record<string, number> = {}; // task-132 C-4: how many of the 25 send each bound Option 4 key
   for (const k of KEY) {
     it(`case ${k.case}`, () => {
       const { response, lineage } = projectStoredPage({ lot: lotOf(k), stamp: STAMP, rows: storedRowsOf(k), current: CURRENT_SEED_SHAS });
@@ -370,10 +389,49 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
           expectKey('o3.size.value', hp.gfa.s === 'number' ? fmt('area_sqft', hp.gfa.v) : undefined);
           expectKey('o3.row.max', hp.gfa.s === 'number' ? fmt('area_sqft_m2_paren', hp.gfa.v) : undefined);
         }
-        if (hp.storeys) expectKey('o3.row.storeys', hp.storeys.s === 'number' ? fmt('int', hp.storeys.v) : undefined);
+        // task-132 (MF-119 C1b, dated 2026-12-18; RR-0663): o3.row.storeys no longer reads the by-law maximum the key states (storeys_max); it is the flat arm
+        // of the fitted storeys pair, compared below with the step's own rows (C-3), so its expectKey call is retired on purpose. Prior line:
+        // if (hp.storeys) expectKey('o3.row.storeys', hp.storeys.s === 'number' ? fmt('int', hp.storeys.v) : undefined);
         if (hp.units) expectKey('o3.row.units', hp.units.s === 'number' ? fmt('int', hp.units.v) : undefined);
       } else {
         expect([...response.hidden, ...response.not_evaluated]).toContain('o3');
+      }
+      // C-3 (task-132, MF-119 C1b; joined task-210): the houseplex card is bound, served and populated. Every bound Option 3 face and sheet key equals its stored
+      // detached_houseplex row of the step's own compute, formatted by its rule, or is absent when the row is not computed or Option 3 is not shown; the
+      // population check: the houseplex headline is at least the detached house's when both are permitted and computed (no INV token; INV-5 stays not assessed).
+      const o3Shown = lineage.options.o3?.shown_as === 'shown';
+      for (const b of pageBindings().filter((x) => x.section === 'o3' && x.source.kind === 'catalogue' && /^o3\.(row|above|side)\./.test(x.key) && !['o3.row.max', 'o3.row.units', 'o3.row.unit_size'].includes(x.key))) {
+        const r = rows.find((x) => x.building_type === 'detached_houseplex' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
+        const n = o3Shown && r && r.status === 'computed' ? Number(r.value) : null;
+        const f = n === null ? null : formatPageRuleLen(b.rule, n);
+        expectKey(b.key, f === null ? undefined : f.value);
+        if (typeof v[b.key] === 'string') o3Sent[b.key] = (o3Sent[b.key] ?? 0) + 1;
+      }
+      // C-4 (task-132, MF-119 C2; joined task-211): the suite house card is bound, served and populated. Every bound Option 4 face and sheet key, and the
+      // Suite Size number, equals its stored house_with_secondary_suite row of the step's own compute, formatted by its rule, or is absent when the row is
+      // not computed or Option 4 is not shown.
+      const o4Shown = lineage.options.o4?.shown_as === 'shown';
+      for (const b of pageBindings().filter((x) => x.section === 'o4' && x.source.kind === 'catalogue' && (/^o4\.(row|above|side)\./.test(x.key) || /^o4\.unit\.value(_pitched)?$/.test(x.key)) && !['o4.row.max', 'o4.row.homes'].includes(x.key))) {
+        const r = rows.find((x) => x.building_type === 'house_with_secondary_suite' && b.source.kind === 'catalogue' && x.field_id === b.source.field_id);
+        const n = o4Shown && r && r.status === 'computed' ? Number(r.value) : null;
+        const f = n === null ? null : formatPageRuleLen(b.rule, n);
+        expectKey(b.key, f === null ? undefined : f.value);
+        if (typeof v[b.key] === 'string') o4Sent[b.key] = (o4Sent[b.key] ?? 0) + 1;
+      }
+      // task-132 review#2 (MF-119, dated 2026-12-19): the three Option 4 keys the loop above leaves out (its pattern does not reach o4.size.value; o4.row.max and
+      // o4.row.homes were excluded) are compared with the same stored house_with_secondary_suite rows, in the o1, o2 homes and o3 max form; prior: not compared.
+      const s4 = (fid: string): number | null => { const r = rows.find((x) => x.building_type === 'house_with_secondary_suite' && x.field_id === fid); return o4Shown && r && r.status === 'computed' ? Number(r.value) : null; };
+      const g4 = s4('gfa_max_m2');
+      const u4 = s4('units_max');
+      expectKey('o4.size.value', g4 === null ? undefined : fmt('area_sqft', g4));
+      expectKey('o4.row.max', g4 === null ? undefined : fmt('area_sqft_m2_paren', g4));
+      expectKey('o4.row.homes', u4 === null ? undefined : fmt('int', u4));
+      for (const key of ['o4.size.value', 'o4.row.max', 'o4.row.homes']) if (typeof v[key] === 'string') o4Sent[key] = (o4Sent[key] ?? 0) + 1;
+      const g = (bt: string): number | null => { const r = rows.find((x) => x.building_type === bt && x.field_id === 'gfa_max_m2'); return r && r.status === 'computed' ? Number(r.value) : null; };
+      const permittedOf = (bt: string): boolean => rows.some((x) => x.building_type === bt && x.field_id === 'permitted' && x.status === 'permitted');
+      if (permittedOf('detached_houseplex') && permittedOf('detached_house') && g('detached_houseplex') !== null && g('detached_house') !== null) {
+        expect(g('detached_houseplex')!, `${k.case} C-3 population`).toBeGreaterThanOrEqual(g('detached_house')!);
+        c3Population += 1;
       }
       // the lot size from the parcels row
       const lot = Number(lotOf(k).columns.lot_size_sqm);
@@ -388,6 +446,18 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
   });
   // task-503 T7 (MF-113; plan-error-paths#4, regression#5): each of the seven Option 1 size-sheet keys is sent on at least one of the 25 (the step's own rows),
   // so the G25f comparison of the pitched binding is not vacuous.
+  // task-132 C-3 (MF-119 C1b; plan-error-paths#2 pile, the non-empty guard): the comparison is not vacuous: some Option 3 key is sent on at least one case
+  // and the population check ran on at least one case.
+  it('task-132 C-3: Option 3 keys are sent on at least one case and the population check compared at least one case', () => {
+    expect(Object.keys(o3Sent).length).toBeGreaterThan(0);
+    expect(c3Population).toBeGreaterThan(0);
+  });
+  // task-132 C-4 (MF-119 C2; plan-error-paths#2): the Option 4 comparison is not vacuous: some Option 4 key is sent on at least one case.
+  it('task-132 C-4: Option 4 keys are sent on at least one case', () => {
+    expect(Object.keys(o4Sent).length).toBeGreaterThan(0);
+    // task-132 review#2 (dated 2026-12-19): the three added compares are not vacuous either.
+    for (const key of ['o4.size.value', 'o4.row.max', 'o4.row.homes']) expect(o4Sent[key] ?? 0, key).toBeGreaterThan(0);
+  });
   it('task-503: every Option 1 size-sheet key bound to a pitched fitted row is sent on at least one case', () => {
     for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(o1Sent[`o1.row.${key}`] ?? 0, key).toBeGreaterThan(0);
   });
@@ -442,14 +512,16 @@ describe('L4 and ST: the payload contract and the option states', () => {
     expect(response.not_evaluated).toEqual(pageOptions().map((o) => o.id));
     expect(response.hidden).toEqual([]);
     // named re-pin (MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 R-2): was ['lot.size', 'sheet.record']; each option now also sends its reason sentence (See details), "Not yet evaluated"
-    expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason', 'sheet.record']);
+    // task-132 (MF-119 C2, dated 2026-12-19; regression#8, re-pinned by name): Option 4 now carries its size sheet notes, so it sends its reason sentence too; prior: o1 to o3.
+    expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason', 'o4.panel.reason', 'sheet.record']);
     expect(lineage.freshness).toMatchObject({ verdict: 'not_stored', not_stored_reason: 'table_absent' });
   });
   // MB-94 (c) RED FIRST, Spec 126 11a.3 dated note 2026-11-12 (R-2 literal): the reason is the state of EVERY option on a lot that has no stored Layer 3 rows,
   // whatever its stamp or gate (the staged tree also required a stamp and no gate: recut, task-121); a lot WITH rows is unchanged.
   describe('R-2 not_in_engine_population on every no-row lot', () => {
     const SENTENCE = 'Not yet evaluated';
-    const reasonKeys = ['o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason'];
+    // task-132 (MF-119 C2, dated 2026-12-19): + o4.panel.reason (Option 4 carries the size sheet notes); prior: o1 to o3.
+    const reasonKeys = ['o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason', 'o4.panel.reason'];
     const noRowLots: Array<[string, StoredRow[] | null, LotStamp | null]> = [
       ['table absent', null, STAMP],
       ['no rows', [], STAMP],

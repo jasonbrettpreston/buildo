@@ -71,7 +71,11 @@ beforeEach(() => {
   mockTrackedLots = undefined; mockTrack.mockReset();
   mockAnswers = {};
 });
-const noLegacy = (): void => expect(screen.queryAllByText(LEGACY)).toEqual([]);
+// task-132 (MF-119 C3, dated 2026-12-19; RR-1001 item 6 "6. footer is a must", RR-1016, RR-1018): the footer now draws the ruled Sources line, which names the
+// Committee of Adjustment; that one page text (footer.sources) is not legacy text, so it is left out of the guard; every other match still fails.
+// Prior form: expect(screen.queryAllByText(LEGACY)).toEqual([]).
+const SOURCES = (rj('scripts/surfaces/_schema/report-presentation.json').page as Json)['footer.sources'] as string;
+const noLegacy = (): void => expect(screen.queryAllByText(LEGACY).filter((n) => ([] as unknown[]).concat(n.props.children).join('') !== SOURCES).map((n) => ([] as unknown[]).concat(n.props.children).join(''))).toEqual([]);
 
 describe('T-B1 the lot route mounts the REPORT host on the lookup query', () => {
   it('a served page: the v21 page renders (the golden view), the lookup is keyed on the route parcelId, no legacy text', () => {
@@ -81,6 +85,9 @@ describe('T-B1 the lot route mounts the REPORT host on the lookup query', () => 
     expect(screen.getByTestId('report-page')).toBeTruthy();
     for (const id of ['o1', 'o2', 'o3']) expect(screen.getByTestId(`report-${id}`)).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-size-tile')).getByText('2,670')).toBeTruthy();
+    // task-132 review#3 (MF-119, dated 2026-12-19): the served page shows the ruled Sources sentence (RR-1001 item 6), so the guard's one exemption is proven
+    // both ways (red on a page without the line).
+    expect(screen.getByText(SOURCES)).toBeTruthy();
     noLegacy();
   });
   it.each([

@@ -1,0 +1,34 @@
+task-132 (MF-119) C1a red proof. Lane mcreport132, session 1, 2026-12-18.
+Method (the task-525 stub form): only the C1a test files and the card staged (git diff --cached --stat below); the new exports the tests import (HEADLINE_PAIRING, ROOF_OPTIONS, roofArmOf, roofFlags) appended to the HEAD text of src/lib/report-projection/project.ts as signature-only stubs (empty value or throw 'not built'), never staged; no other C1a file was written yet. npm run typecheck passed on the stubbed tree, so the refusal is the related run's assertion failures, not a type or import error.
+HEAD: baa6aee035e6c71221e28e250e2f9ca6b2a4633b
+
+ ...d-headline-list-in-row-presentation.json-....md |   4 +-
+ src/tests/customer-report-read.logic.test.ts       |   7 +-
+ src/tests/report-roof-pair.logic.test.ts           | 175 +++++++++++++++++++++
+ src/tests/surfaces/report-page.logic.test.ts       |  10 +-
+ 4 files changed, 188 insertions(+), 8 deletions(-)
+
+Exit 1 (the commit was refused). The related run's results:
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 356ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × R0 the catalogue pairing key (MF-119, task-132; RR-0746, RR-0799) > the key exists on gfa_max_m2 and its candidates are the live best_of candidates, in order 8ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > companion flags in both orders read the same word 1ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > no row, a row not computed, or an option not shown reads none and plain 0ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > a real-evaluator tie reads flat (the first candidate wins, evaluate-l3 bestOf) 0ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > roofArmOf names the roof form of the title arm and the fitted set of the fit arm 1ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > the producer sends the twelve flags, one true per arm, on a shown lot 2ms
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > a below-floor houseplex (gfa_max_m2 not_buildable, no word; planted in the shape of lot 12389) hides Option 3 whole; Option 4 stays shown 0ms
+   × R7 the picture facts of Options 3 and 4 (MF-119, task-132; RR-0632) > the roof is pitched on pitched A and B, flat_or_shallow_roof on flat, null on plain; Options 1, 2 and 5 to 8 keep null 0ms
+   × Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > the five sections hash to the pin 1ms
+   × Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > a planted o2 change in a pinned member is red; a task-only change is green 3ms
+   × T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response 5ms
+   × T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number 2ms
+   × T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page 1ms
+   × T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent 11ms
+   × T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter 2ms
+   × TG3b task-535: the 19 NO TASK gap rows and the 6 retire rows > the NO TASK gaps are exactly the pinned 19 and the retire rows exactly the pinned 6 6ms
+   ✓ P2 buildPage: the capture, the throw and Q-G4 a > capture twice writes identical bytes and equals the committed files 315ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  16 failed | 225 passed (241)

@@ -224,13 +224,24 @@ describe('task-525 C7 the From the side picture part', () => {
 // picture carries that label and the value is sent. Options 1 and 2 only; Option 2 draws no Main wall height (saved off).
 const labelParts = (tree: Json, id: string): string[] => (section(tree, id).parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${p.role}=${p.text}`);
 describe('task-525 C7 the From the side label parts', () => {
-  it('the table places the label parts on o1 and o2 only, each bound to the field its side row binds, under VIEW-S, shown when side_<o>', () => {
+  // task-132 (MF-119 C1b, dated 2026-12-18; orchestrator decision 2026-12-18 "task-132 Files line, two more exact pins"; plan 2.4 From the side labels): Option 3's
+  // nine label parts join: per label a flat value part (when roof_flat_o3), a pitched value part (when roof_pitched_o3) and the word part (when side_o3); Option 4
+  // joins at C2. Prior form: 'the table places the label parts on o1 and o2 only, ... shown when side_<o>', exactly the twelve o1 and o2 rows.
+  // task-132 (MF-119 C2, dated 2026-12-19): Option 4's nine label parts join in the o3 form (flat when roof_flat_o4, pitched when roof_pitched_o4, the word when
+  // side_o4); prior form (C1b): 'the table places the label parts on o1 to o3, ... o3 by its roof arm', exactly the o1 to o3 rows.
+  it('the table places the label parts on o1 to o4, each bound to the field its side row binds, under VIEW-S; o1 and o2 shown when side_<o>, o3 and o4 by their roof arm', () => {
     const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => /^view\.(label|word)\./.test(String(p.role))).map((p) => `${x.id} ${p.role} ${p.field ?? p.content} ${p.brief} ${p.when}`));
     expect(placed).toEqual([
       'o1 view.label.storeys storeys_fit_pitched VIEW-S side_o1', 'o1 view.word.storeys view.storeys VIEW-S side_o1', 'o1 view.label.height height_fit_pitched_m VIEW-S side_o1',
       'o1 view.word.height row.height VIEW-S side_o1', 'o1 view.label.wall main_wall_height_fit_pitched_m VIEW-S side_o1', 'o1 view.word.wall side.walls VIEW-S side_o1',
       'o2 view.label.storeys storeys_fit VIEW-S side_o2', 'o2 view.word.storeys view.storeys VIEW-S side_o2', 'o2 view.label.height height_fit_m VIEW-S side_o2',
       'o2 view.word.height row.height VIEW-S side_o2', 'o2 view.label.wall main_wall_height_fit_m VIEW-S side_o2', 'o2 view.word.wall side.walls VIEW-S side_o2',
+      'o3 view.label.storeys storeys_fit VIEW-S roof_flat_o3', 'o3 view.label.storeys storeys_fit_pitched VIEW-S roof_pitched_o3', 'o3 view.word.storeys view.storeys VIEW-S side_o3',
+      'o3 view.label.height height_fit_m VIEW-S roof_flat_o3', 'o3 view.label.height height_fit_pitched_m VIEW-S roof_pitched_o3', 'o3 view.word.height row.height VIEW-S side_o3',
+      'o3 view.label.wall main_wall_height_fit_m VIEW-S roof_flat_o3', 'o3 view.label.wall main_wall_height_fit_pitched_m VIEW-S roof_pitched_o3', 'o3 view.word.wall side.walls VIEW-S side_o3',
+      'o4 view.label.storeys storeys_fit VIEW-S roof_flat_o4', 'o4 view.label.storeys storeys_fit_pitched VIEW-S roof_pitched_o4', 'o4 view.word.storeys view.storeys VIEW-S side_o4',
+      'o4 view.label.height height_fit_m VIEW-S roof_flat_o4', 'o4 view.label.height height_fit_pitched_m VIEW-S roof_pitched_o4', 'o4 view.word.height row.height VIEW-S side_o4',
+      'o4 view.label.wall main_wall_height_fit_m VIEW-S roof_flat_o4', 'o4 view.label.wall main_wall_height_fit_pitched_m VIEW-S roof_pitched_o4', 'o4 view.word.wall side.walls VIEW-S side_o4',
     ]);
     expect((reportCtx.content as Json).page['view.storeys']).toBe('storeys');
   });

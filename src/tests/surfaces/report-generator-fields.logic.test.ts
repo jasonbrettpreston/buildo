@@ -200,7 +200,16 @@ describe('G5 units and equality (126 11a.1, RS-1)', () => {
     expect([by.height_max_m.type, by.height_max_m.unit]).toEqual(['number', 'm']);
     for (const id of ['storeys_max', 'units_max', 'roof_pitch_a']) expect([by[id].type, by[id].unit]).toEqual(['number', undefined]);
     expect([by.permitted.type, by.permitted.unit]).toEqual(['text', undefined]);
-    for (const f of Object.values(by) as Json[]) expect([f.status, f.render, f.path, f.source]).toEqual(['planned', 'rendered', `scenarios.cards[].${f.name}`, `catalogue:${f.name}`]);
+    // task-132 (MF-119 C1b, dated 2026-12-18; RR-0697 "8. a 10 a"): every row renders except exactly the three houseplex unit-count rows, sent as payload
+    // only (the dated exception to fe.30); prior form: every row 'rendered'.
+    const PAYLOAD = ['units_flat', 'units_pitched_a', 'units_pitched_b'];
+    for (const f of Object.values(by) as Json[]) expect([f.status, f.render, f.path, f.source]).toEqual(['planned', PAYLOAD.includes(f.name) ? 'payload_only' : 'rendered', `scenarios.cards[].${f.name}`, `catalogue:${f.name}`]);
+    expect((Object.values(by) as Json[]).filter((x) => x.render === 'payload_only').map((x) => x.name).sort()).toEqual(PAYLOAD);
+  });
+  it('the payload_only set is planted both ways: a fourth row is not payload_only, and each of the three is', () => {
+    const by = Object.fromEntries((JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json'), 'utf8')).fields as Json[]).map((x) => [x.name, x]));
+    for (const id of ['units_flat', 'units_pitched_a', 'units_pitched_b']) expect(by[id]?.render, id).toBe('payload_only');
+    for (const id of ['unit_count', 'gfa_max_m2', 'units_max']) expect(by[id]?.render, id).toBe('rendered');
   });
   it('RED: an unknown unit on an ON row: `GEN-UNIT-UNKNOWN <row> <unit>`, exit 1, nothing written', () => {
     const dir = sandbox();

@@ -66,11 +66,20 @@ const O2 = 'o2/detached_house/flat_or_shallow_roof';
 afterEach(() => vi.restoreAllMocks());
 
 describe('the facts: o1 and o2 read the storeys their side line states; the page gates hold', () => {
-  it('o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 to o8 state none (null)', () => {
+  // task-132 (MF-119 C1b, dated 2026-12-18; RR-0627, RR-0632): o3 and o4 read the storeys of the shown arm (the stored headline word through the catalogue
+  // pairing key): pitched A reads storeys_fit_pitched, flat reads storeys_fit, no word reads null; o5 to o8 stay null. Prior pin: o3 to o8 null.
+  it('o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 and o4 read the shown arm; o5 to o8 state none (null)', () => {
     const f = factsOf(allRows({ storeys_fit_pitched: '2', storeys_fit: '3' }));
     expect(f.o1?.storeys).toBe(2);
     expect(f.o2?.storeys).toBe(3);
-    for (const o of ['o3', 'o4', 'o5', 'o6', 'o7', 'o8']) expect(f[o]?.storeys).toBeNull();
+    for (const o of ['o3', 'o4', 'o5', 'o6', 'o7', 'o8']) expect(f[o]?.storeys).toBeNull(); // no headline word: roof_none
+    const worded = allRows({ storeys_fit_pitched: '2', storeys_fit: '3' });
+    for (const r of worded) if (r.field_id === 'gfa_max_m2') r.flags = [r.building_type === 'detached_houseplex' ? 'headline:gfa_pitched_a_m2' : 'headline:gfa_flat_m2'];
+    const w = factsOf(worded);
+    expect([w.o3?.storeys, w.o3?.roof]).toEqual([2, 'pitched']);
+    // task-132 C2 (dated 2026-12-19): o4 binds its storeys pair, so the flat arm reads storeys_fit; prior pin (C1b) [null, 'flat_or_shallow_roof'].
+    expect([w.o4?.storeys, w.o4?.roof]).toEqual([3, 'flat_or_shallow_roof']);
+    for (const o of ['o5', 'o6', 'o7', 'o8']) expect([w[o]?.storeys, w[o]?.roof]).toEqual([null, null]);
   });
   it('a row not computed, or an option not shown, gives no storeys fact', () => {
     const rows = allRows({ storeys_fit_pitched: '2', storeys_fit: '3' });

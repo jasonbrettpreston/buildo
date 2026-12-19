@@ -115,7 +115,10 @@ const committedRows = new Set(((committedDecl || {}).sections || []).flatMap((se
 for (const id of committedRows) if (!CAT.has(id)) flag(`GEN-FIELD-NO-ROW ${id}`);
 if (mode === 'check') for (const r of ON_ROWS) if (!committedRows.has(r.id)) flag(`GEN-ROW-NO-FIELD ${r.id}`);
 if (findings.length) { for (const l of findings) console.error(l); process.exitCode = 1; return; }
-const catalogueFields = ON_ROWS.map((r) => { const [type, unit] = typeOfRow(r); return { path: `scenarios.cards[].${r.id}`, name: r.id, label: hasLabel(r.id) ? LABELS[r.id] : r.id, type, ...(unit ? { unit } : {}), status: 'planned', source: `catalogue:${r.id}`, render: 'rendered' }; });
+// task-132 (MF-119 C1b; RR-0697 "8. a 10 a", item 10 (a): B9.8 to B9.10 held out of the report): the three houseplex unit-count rows stay stored and
+// are sent as payload only (the dated exception to fe.30 recorded in the Spec 126 note); every other catalogue row renders. Prior form: every row 'rendered'.
+const CATALOGUE_PAYLOAD_ONLY = new Set(['units_flat', 'units_pitched_a', 'units_pitched_b']);
+const catalogueFields = ON_ROWS.map((r) => { const [type, unit] = typeOfRow(r); return { path: `scenarios.cards[].${r.id}`, name: r.id, label: hasLabel(r.id) ? LABELS[r.id] : r.id, type, ...(unit ? { unit } : {}), status: 'planned', source: `catalogue:${r.id}`, render: CATALOGUE_PAYLOAD_ONLY.has(r.id) ? 'payload_only' : 'rendered' }; });
 const owed = ON_ROWS.filter((r) => !headline.has(r.id) && !hasLabel(r.id)).map((r) => `labels owed: ${r.id}`);
 
 // ---- type normalisation of proposal unit strings

@@ -525,8 +525,21 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       onPress: { action: 'toggle_panel', option: id, panel: pre },
     }, P.text(`${pre}.panel.hide`, `${id}-${pre}-hide-label`, L.hideText))];
   };
+  // task-132 (MF-119 C2; RR-0632; plan 2.5): the Option 4 Suite Size box carries its own See details (unit.button), which opens the size panel, so the
+  // box sits in the pair (not wide); its open label is the size panel's Hide, as on the size tile. unit.button is marked in every state (done() throws on
+  // an unplaced part); with no unit.button (Option 3) the tile stays wide with no opener.
+  const unitOpener = (): PropsNode[] => {
+    if (!P.has('unit.button')) return [];
+    P.mark('unit.button');
+    if (expanded || !P.has('size.button')) return [];
+    const open = openPanel === 'size';
+    return [node('Button', {
+      key: `${id}-unit-open`, testID: `report-${id}-unit-open`, className: open ? `${L.pill} ${L.pillOpen}` : L.pill, accessibilityRole: 'button',
+      accessibilityState: { expanded: open }, onPress: { action: 'toggle_panel', option: id, panel: 'size' },
+    }, P.text(open ? 'size.panel.hide' : 'unit.button', `${id}-unit-open-label`, L.pillText))];
+  };
   const tiles: PropsNode[] = [tile(s, P, 'size', false, opener('size')), tile(s, P, 'cost', false, opener('cost'))];
-  if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', true, []));
+  if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', !P.has('unit.button'), unitOpener()));
   const panels: PropsNode[] = [];
   if (isOpen('size') && P.has('size.button')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
@@ -660,7 +673,8 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       // task-532 (MF-131; B5 :350, :653-654, :1088; RR-1009, RR-1010): the title row of the cover: the house mark (the loading cover's drawing,
       // data.derived.mark, hidden from assistive tech) then the title, which wraps beside it; the TM is a nested Text of the screen content (build.tm).
       const title = P.text('title', `${s.id}-title`, L.title, { role: 'header' });
-      for (const t of title) t.children.push(node('Text', { key: `${s.id}-tm`, className: L.titleTm }, [{ content: 'build.tm' }]));
+      // task-132 (MF-119 C3; RR-1018, its 2026-12-09 note): the amber "Report" is a nested Text of its own part (title.accent), before the TM.
+      for (const t of title) t.children.push(...P.text('title.accent', `${s.id}-title-accent`, L.titleAccent), node('Text', { key: `${s.id}-tm`, className: L.titleTm }, [{ content: 'build.tm' }]));
       out = node('View', { key: s.id, className: L.coverHead }, [
         node('View', { key: `${s.id}-mark`, testID: 'report-cover-mark', className: L.coverMark, 'aria-hidden': true }, [
           node('SvgXml', { key: `${s.id}-mark-svg`, xml: { derived: 'mark' }, width: '100%', height: '100%' }),
@@ -729,6 +743,9 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
           ]))),
         ...P.text('change', `${s.id}-change`, L.footerText),
         ...P.text('sources', `${s.id}-sources`, L.footerText),
+        // task-132 (MF-119 C3; RR-1001 item 6, RR-1016, RR-1018; c5:1601-1602): the legal sentence and the Sources line, before the copyright.
+        ...P.text('legal', `${s.id}-legal`, L.footerText),
+        ...P.text('sources.text', `${s.id}-sources-text`, L.footerText),
         ...P.text('copyright', `${s.id}-copyright`, L.footerText),
       ]);
       break;

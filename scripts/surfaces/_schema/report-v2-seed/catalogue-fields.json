@@ -490,7 +490,7 @@
       "type": "number",
       "status": "planned",
       "source": "catalogue:units_flat",
-      "render": "rendered"
+      "render": "payload_only"
     },
     {
       "path": "scenarios.cards[].units_pitched_a",
@@ -499,7 +499,7 @@
       "type": "number",
       "status": "planned",
       "source": "catalogue:units_pitched_a",
-      "render": "rendered"
+      "render": "payload_only"
     },
     {
       "path": "scenarios.cards[].units_pitched_b",
@@ -508,7 +508,7 @@
       "type": "number",
       "status": "planned",
       "source": "catalogue:units_pitched_b",
-      "render": "rendered"
+      "render": "payload_only"
     },
     {
       "path": "scenarios.cards[].unit_count",

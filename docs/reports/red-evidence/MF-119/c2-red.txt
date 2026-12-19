@@ -1,0 +1,80 @@
+task-132 (MF-119) C2 red proof. Lane mcreport132, session 2, 2026-12-19.
+Method (the task-525 and C1b form): only the C2 test files and the card staged (stat below, measured on the same file texts after the restore); every other C2 file (125 files: the page table, page texts, page tree schema, generated files, goldens, props, landing sample, the web and phone renderers, Spec 126) held at its HEAD text during the attempt; the real tree copied first to the lane folder c2/c2-real.tar (sha256 bab1adddbeecac965a4c992fa063c8dd6f52a5c25de61f3e7ad975dfa8acbb0f) and restored after with tar -xf. The phone pins (reportScreens.golden.test.ts) are not in the root related run; their red is the static read of the held ReportBinding.tsx (no o4 unit opener, no o4 panels) and their green is the phone run (85 suites, 1539 passed).
+HEAD: 2c0e9066a65dc1a5eb8739f59a0a7cae395cbf57
+
+ ...d-headline-list-in-row-presentation.json-....md |  4 +-
+ mobile/__tests__/reportScreens.golden.test.ts      | 22 ++++++-
+ src/tests/admin-report-preview-live.logic.test.ts  | 33 +++++++++-
+ src/tests/customer-report-read.logic.test.ts       |  7 ++-
+ src/tests/report-pictures.logic.test.ts            |  3 +-
+ src/tests/report-record.logic.test.ts              |  4 +-
+ src/tests/report-roof-pair.logic.test.ts           | 71 +++++++++++++++++++++
+ src/tests/report-schema.logic.test.ts              |  8 ++-
+ .../report-bylaw-results-source.logic.test.ts      |  2 +
+ .../surfaces/report-footer-date.logic.test.ts      |  6 +-
+ src/tests/surfaces/report-gallery.logic.test.ts    |  7 ++-
+ src/tests/surfaces/report-page.logic.test.ts       | 58 +++++++++++++----
+ src/tests/surfaces/report-page.ui.test.tsx         | 73 ++++++++++++++++++++--
+ 13 files changed, 268 insertions(+), 30 deletions(-)
+
+Exit 1 (the commit was refused). The related run's failing tests:
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value > task-132 C-4: Option 4 keys are sent on at least one case
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > the table absent: every option not evaluated, only the lot size sent, verdict not stored
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > table absent: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > no rows: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > unstamped lot, table absent: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > unstamped lot, no rows: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > gated lot, no rows: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > R-2 not_in_engine_population on every no-row lot > gated lot, table absent: every option carries the reason and its sentence; no number is sent
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter
+ FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 and o4 read the shown arm; o5 to o8 state none (null)
+ FAIL  src/tests/report-record.logic.test.ts > P3 the stored set is the page table's own > the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (twenty-six of them)
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130) > A0182 flat (suite-size.json flat A0182 177.446 m2) shows 1,910 sq ft and 177 m2
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130) > A0175 (headline pitched_a) shows its pitched suite 83.9545 m2 as 904 sq ft and 84 m2
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130) > a planted lot (named as planted: headline pitched_a, flat suite 76.5, pitched 85.0) shows the pitched figure, never the flat one
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130) > an absent or refused suite row shows the null dash, never 0; pitched B shows the pending text read by key
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130) > the box is the size box form: badge, label, sub, value, unit, m2, See details; no picture
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R6 the opposite-copy plant on every Option 4 paired value (MF-119, task-132; RR-0741 (a)) > the pitched arm reads every pitched figure
+ FAIL  src/tests/report-roof-pair.logic.test.ts > R6b the wrong-type plant: Option 4 reads the house with a suite, never the houseplex (MF-119, task-132; RR-0708) > o4 shows the suite house figures on A0182; planted: the suite house rows relabelled as the houseplex (a wrong-type read) go red
+ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+ FAIL  src/tests/surfaces/report-bylaw-results-source.logic.test.ts > FE-68 the bylaw_results source (task-520 C1) > Sides on Options 1 to 4 binds principal.side_setback_m with len_ft_m_paren, read by the class of each option section
+ FAIL  src/tests/surfaces/report-footer-date.logic.test.ts > (f) task-522: the version line, the second member of the by-law results source > the committed o1 to o4 size.panel.ver parts bind bylaw_version with the version_line rule
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > task-525 C7 the From the side label parts > the table places the label parts on o1 to o4, each bound to the field its side row binds, under VIEW-S; o1 and o2 shown when side_<o>, o3 and o4 by their roof arm
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG4 task-345: the owed entries by section (34 after task-132 C2) > the owed list holds 34 entries, pinned by section
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P3a MF-83 (FE-41) the summary: references to built option parts, never copies > task-132: the Option 4 summary item equals the one built title on the flat, pitched and plain arms; two titles or none are red
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P3a MF-83 (FE-41) the summary: references to built option parts, never copies > task-132: no part or owed entry carries a task-132 tag (the point B default; plan section 4); a planted one is red
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 picture > D-J: every tile value bound to an area field has its unit as its own value part on the same field and rule (no screen maths)
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-520 C2 the By-laws that apply list (AC #2 to #5) > (h) the list is on Options 1 to 4, before the version line; no B9.22 owed entry is left and none reads task-520
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the v21 page, four layout rows > mobile: details panels follow the layout row (collapsed)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the v21 page, four layout rows > web: details panels follow the layout row (collapsed)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the v21 page, four layout rows > admin: details panels follow the layout row (expanded)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the v21 page, four layout rows > pdf: details panels follow the layout row (expanded)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > MF-83 (FE-43) See details as a sheet with its own address > web and mobile: the tile opener and How? are links to #<option>/<panel>; no toggle buttons; every sheet starts closed
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > mobile: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > web: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > admin: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > the 2026-11-11 rulings on the v21 page > pdf: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > mobile: the suite box has the size box roles and no picture, is not wide; the o3 unit tile is wide with no button
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > web: the suite box has the size box roles and no picture, is not wide; the o3 unit tile is wide with no button
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > admin: the suite box has the size box roles and no picture, is not wide; the o3 unit tile is wide with no button
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > pdf: the suite box has the size box roles and no picture, is not wide; the o3 unit tile is wide with no button
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > inline: the unit See details opens the size panel, Hide closes it with focus back on the unit button, and the size See details opens it again
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > task-132 the Option 4 Suite Size box > (estimated) sits on the Front yard row after the number, on Options 3 and 4
+
+ Test Files  11 failed (11)
+      Tests  47 failed | 607 passed (654)
+
+2026-12-19 phone red by a run (review#3)
+Method: every file changed between the C2 parent 2c0e9066a and the then head (fix/hold-at.sh in the lane folder) held at its 2c0e9066a text, the phone test mobile/__tests__/reportScreens.golden.test.ts kept at its C2 text (1882235b7); the real tree tarred first (fix/tree-real.tar) and restored after, 0 paths differing from HEAD.
+Held: 150 files (the page table, page texts, page tree schema, generated files, page and report goldens, props goldens, landing sample, ReportPage.tsx, ReportPageToggles.tsx, ReportBinding.tsx, Spec 126, the card).
+Command: cd mobile and npx jest __tests__/reportScreens.golden.test.ts (exit 1).
+Failing tests on the held tree:
+  MF-48 mobile REPORT props goldens, task-132 the o4 unit opener toggles the size panel, in the pill, and the box is not wide; o3 stays wide with none
+  MF-48 mobile REPORT props goldens, UI state (details_view inline, the in-place path) with the o4 size and cost panels in the expanded list
+Summary: Tests 2 failed, 37 passed, 39 total (C2 phone pins red on the parent tree).
+Green at C2 and after: the phone run, Test Suites 85 passed, Tests 1539 passed.

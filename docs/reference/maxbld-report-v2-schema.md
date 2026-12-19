@@ -42,13 +42,11 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-96 gaps, 77 with a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.
+85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
-| o1 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
-| o1 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o1 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
@@ -56,19 +54,17 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o1 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Area priced | MB-86 scenario cost line not on origin | task-277 |
 | o1 | Area based on | MB-86 scenario cost line not on origin | task-277 |
-| o1 | Confidence | MB-86 scenario cost line not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o1 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
 | o1 | Cost to build details | open item 24 | task-277 |
 | o1 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
-| o1 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
+| o1 | How? | open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132 | task-553 (RR-1192 item 3) |
 | o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+| o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132. | task-553 |
 | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
-| o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
-| o2 | Cost to Build | MB-86 area_confidence not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
+| o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132. | task-553 |
+| o1 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 "task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3"); its brief id stays placed through this entry, as B9.6 and B9.7 are. | NO TASK (not a gap: RR-0997 and RR-1016 remove the cost Confidence row on Options 1 to 3) |
 | o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
-| o2 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
 | o2 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
@@ -76,63 +72,72 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o2 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Area priced | MB-86 scenario cost line not on origin | task-277 |
 | o2 | Area based on | MB-86 scenario cost line not on origin | task-277 |
-| o2 | Confidence | MB-86 scenario cost line not on origin | NO TASK (retire: RR-0997 removes this part; task-132 owns it once its dated note lands) |
 | o2 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
 | o2 | Cost to build details | open item 24 | task-277 |
 | o2 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
-| o2 | How? | open item 19 (How? steps; lawyer check owed) | task-132 |
+| o2 | How? | open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132 | task-553 (RR-1192 item 3) |
 | o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound | task-132 |
+| o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132. | task-553 |
 | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
-| o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
-| o3 | Max Build Size | disclosure_count: no report field declared (brief: undeclared); open item 19 (chip colour) | task-132 |
-| o3 | Cost to Build | MB-86 area_confidence not on origin; open item 1 | task-132 (retire: RR-0997, one cost form) |
-| o3 | Cost to Build | open item 19 ("(estimate)", W9) | task-132 |
+| o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132. | task-553 |
+| o3 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Depth | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Rear | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Main wall height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
 | o3 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
-| o3 | Cost to Build | MB-86 per_sqm; rate_sqft_unit FE-05 FLAG | task-132 (retire: RR-0997, one cost form) |
-| o3 | Size per Unit | unit_avg_label: content key owed; binds unit_count, not units_max (brief v4 review HIGH b) | task-132 |
-| o3 | Max build size details | notes_h: disclosure_count no report field declared (brief: undeclared) | task-132 |
-| o3 | Basement | basement rule: content key owed | task-132 (retire: v3 draws no such row) |
-| o3 | Height | len1 owed server rule; open item 3 | task-132 |
-| o3 | Roof | no field; open item 6 | task-132 (retire: v3 draws no such row) |
-| o3 | Units with a pitched roof | units_pitched FE-05 FLAG; open item 6 | task-132 (retire: v3 draws no such row) |
-| o3 | Max build size details | ver_line: owed content key + server date rule; open item 23 | task-132 |
+| o3 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o3 | Building depth | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
 | o3 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o3 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
 | o3 | Area priced | MB-86 scenario cost line not on origin | task-277 |
 | o3 | Area based on | MB-86 scenario cost line not on origin | task-277 |
-| o3 | Confidence | MB-86 not on origin; open item 1 | task-132 (retire: RR-0997, one cost form) |
 | o3 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
 | o3 | Cost to build details | open item 24 | task-277 |
 | o3 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | task-262, task-276 (RR-1007 item 3) |
+| o3 | How? | the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed) | task-553 (RR-1192 item 3, RR-1195) |
 | o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) | task-132 |
-| o3 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the houseplex fitted rows are not placed | task-132 |
-| o3 | Storeys reads the by-law limit | Storeys reads the by-law limit: the size-sheet Storeys row binds storeys_max; v3 shows the fitted storeys (a fix owed on a bound part) | task-132 |
-| o3 | Size sheet fitted rows | Size sheet fitted rows: Storeys below the main walls, Footprint and Building depth; not placed for the houseplex | task-132 |
-| o3 | Buildable width | Buildable width: the size-sheet row; front_rear_wall_width_m is stored and not placed in the sheet | task-132 |
-| o3 | Front yard and (estimated) | Front yard and (estimated): v3 labels the size-sheet row Front yard with an (estimated) marker; the page labels it Front setback and draws no marker | task-132 |
-| o3 | Size sheet lot rows | Size sheet lot rows: the Heritage, Ravine and Corner rows inside the size sheet; the parcels flags are stored and bound in About this lot, not in the sheet | task-132 |
-| o3 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
-| o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 | task-132, task-277 |
+| o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132. | NO TASK (owed: slot key not declared, open item 17) |
+| o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277. | task-277 |
 | o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
-| o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+| o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132. | task-553 |
+| o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Basement row (draft v4 candidate 5 draws no such row). | NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868) |
+| o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Bedrooms row (houseplex_bedrooms; draft v4 candidate 5 draws no such row). | NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868) |
+| o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Roof row (RR-0697 item 10 a, GAP-Q5 option a). | NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only) |
+| o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; Units with a flat roof (units_flat, payload_only; RR-0697 item 10 a). | NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only) |
+| o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; Units with a pitched roof (units_pitched_a and units_pitched_b, payload_only; RR-0697 item 10 a). | NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only) |
+| o4 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Depth | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Rear | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Main wall height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
 | o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Building depth | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+| o4 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o4 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o4 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o4 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o4 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o4 | Cost to build details | open item 24 | task-277 |
+| o4 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o4 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+| o4 | How? | the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed) | task-553 (RR-1192 item 3, RR-1195) |
 | o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o4 | Lot view values | Lot view values: the From above values (Depth, Width, Front, Rear, Sides, Footprint) and the From the side values; the fitted rows are not placed for the house with a suite | task-132 |
-| o4 | By-law specifications | By-law specifications: the heading over the tiles; not in the Option 4 section | task-132 |
-| o4 | See details and its count | See details and its count: the size tile button and the detail count; not in the Option 4 section | task-132 |
-| o4 | Cost tile wording | Cost tile wording: (estimate) and the cost See details; not in the Option 4 section | task-132 |
-| o4 | Size sheet | Size sheet: the Max build size sheet of Option 4; not in the page table | task-132 |
-| o4 | Cost sheet | Cost sheet: the Cost to build sheet of Option 4; not in the page table | task-132 |
-| o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 | task-132, task-277 |
-| o4 | Suite Size | Suite Size: the Suite Size (up to) tile and its See details; suite_interior_sqm is declared and not placed; task-132 places it on Option 4 | task-132 |
-| o4 | By-laws that apply | By-laws that apply: the by-law list with its filter chips and clause rows; the by-law results are stored (bylaw_resolution_results) and not read by the page | task-132 |
+| o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 task-132 (MF-119 C2, dated 2026-12-19): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277. | task-277 |
 | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
-| o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 | task-132 |
+| o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C2, dated 2026-12-19): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132. | task-553 |
 | o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
 | o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
 | o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
@@ -168,7 +173,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o8 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | By-law specifications, How? and the sheets | By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | lot | Backs onto a laneway | MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13 | NO TASK (held: RR-0661 Q3) |
-| footer | Sources sentence | Sources sentence: the footer line naming the sources; RR-1001 item 6 rules it shown, replacing the fe.64 drop; no open card carries it yet | NO TASK (owed: RR-1001 item 6 rules the Sources sentence shown; no open card carries it) |
 | sheet | Add your lot size | MF-19: the server sends the refusal text in the entry response (D-2 range in the typed unit, D-3 City ratio); the page carries no value; prior why: lot_range_error FE-05 FLAG; bounds have no field (MB-42); open item 22 | NO TASK (not a gap: the server sends the refusal text, MF-19) |
 
 ## Operator rulings
@@ -286,9 +290,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | GFA (pitched roof) | `scenarios.cards[].gfa_pitched_m2` | number | m² | planned | rendered | `catalogue:gfa_pitched_m2` |  |
 | basement_livable_m2 | `scenarios.cards[].basement_livable_m2` | number | m² | planned | rendered | `catalogue:basement_livable_m2` |  |
 | basement_units | `scenarios.cards[].basement_units` | number |  | planned | rendered | `catalogue:basement_units` |  |
-| units_flat | `scenarios.cards[].units_flat` | number |  | planned | rendered | `catalogue:units_flat` |  |
-| units_pitched_a | `scenarios.cards[].units_pitched_a` | number |  | planned | rendered | `catalogue:units_pitched_a` |  |
-| units_pitched_b | `scenarios.cards[].units_pitched_b` | number |  | planned | rendered | `catalogue:units_pitched_b` |  |
+| units_flat | `scenarios.cards[].units_flat` | number |  | planned | payload_only | `catalogue:units_flat` |  |
+| units_pitched_a | `scenarios.cards[].units_pitched_a` | number |  | planned | payload_only | `catalogue:units_pitched_a` |  |
+| units_pitched_b | `scenarios.cards[].units_pitched_b` | number |  | planned | payload_only | `catalogue:units_pitched_b` |  |
 | unit_count | `scenarios.cards[].unit_count` | number |  | planned | rendered | `catalogue:unit_count` |  |
 | houseplex_bedrooms | `scenarios.cards[].houseplex_bedrooms` | number |  | planned | rendered | `catalogue:houseplex_bedrooms` |  |
 | unit_area_m2 | `scenarios.cards[].unit_area_m2` | number | m² | planned | rendered | `catalogue:unit_area_m2` |  |

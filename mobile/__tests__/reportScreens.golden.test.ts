@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
-import { REPORT_PENDING } from '@/constants/reportPage';
+import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 
 type Json = Record<string, unknown>;
 const MOBILE = path.resolve(__dirname, '..');
@@ -248,7 +248,9 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // o1.5.size.value, o1.13.cost.value (the same parts).
     // task-485 page table (dated 2026-12-10; MF-130): the number part sits after the label, so each o1 part index from the title on moves up by 1; prior pins
     // o1.27.size.value, o1.35.cost.value (the same parts).
-    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.36.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
+    // task-132 (MF-119 C1a, dated 2026-12-18; RR-0997, RR-1016): the o1 cost badge before the cost value is removed, so the cost value index moves down by 1;
+    // prior pin o1.36.cost.value (the same part).
+    expect(pendingProblems(t, v)).toEqual(['o1-size-value: value part o1.28.size.value in the pending style', 'o1-cost-value: pending part o1.35.cost.value without the pending style last']); // tree order: the size tile, then the cost tile
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {
@@ -354,8 +356,26 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(nodes(open).find((x) => x.props.key === 'o1-size-open')!.props.accessibilityState).toEqual({ expanded: true });
     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
     const ex = nodes(reportProps(wide).page).map((x) => String(x.props.key));
-    expect(ex.filter((k) => k.endsWith('-panel')).sort()).toEqual(['o1-cost-panel', 'o1-size-panel', 'o2-cost-panel', 'o2-size-panel', 'o3-cost-panel', 'o3-size-panel']);
+    // task-132 (MF-119 C2, dated 2026-12-19): Option 4 gains its size and cost panels; prior pin without o4-cost-panel and o4-size-panel.
+    expect(ex.filter((k) => k.endsWith('-panel')).sort()).toEqual(['o1-cost-panel', 'o1-size-panel', 'o2-cost-panel', 'o2-size-panel', 'o3-cost-panel', 'o3-size-panel', 'o4-cost-panel', 'o4-size-panel']);
     expect(ex.filter((k) => /^o[0-9]+-.*(open|hide|how)$/.test(k))).toEqual([]); // the lot-size button stays (MF-57 D-K open)
+  });
+  // task-132 (MF-119 C2; RR-0632; plan 2.5): the Option 4 Suite Size box opens the size panel (toggle_panel, panel size) with the 44 px pill and is not wide;
+  // the Option 3 unit tile stays wide with no opener; open, its label is the size panel's Hide.
+  it('task-132: the o4 unit opener toggles the size panel, in the pill, and the box is not wide; o3 stays wide with none', () => {
+    const v0 = viewOf('page_v21');
+    const v = { ...v0, layout: { ...v0.layout, details_view: 'inline' } };
+    const closed = nodes(reportProps(v, REPORT_UI_CLOSED).page);
+    const u = closed.find((x) => x.props.key === 'o4-unit-open')!;
+    expect(u.props.onPress).toEqual({ action: 'toggle_panel', option: 'o4', panel: 'size' });
+    expect(u.props.testID).toBe('report-o4-unit-open');
+    expect(u.props.className).toBe(L.pill);
+    expect(closed.find((x) => x.props.key === 'o4-unit-tile')!.props.className).toBe(L.tile);
+    expect(closed.find((x) => x.props.key === 'o3-unit-tile')!.props.className).toBe(L.tileWide);
+    expect(closed.some((x) => x.props.key === 'o3-unit-open')).toBe(false);
+    const open = nodes(reportProps(v, { panel: { o4: 'size' }, how: {} }).page);
+    expect(refs(open.find((x) => x.props.key === 'o4-unit-open-label')!.children, 'part')[0]).toMatch(/^o4\.\d+\.size\.panel\.hide$/);
+    expect(open.find((x) => x.props.key === 'o4-unit-open')!.props.accessibilityState).toEqual({ expanded: true });
   });
   it('MF-83 (FE-43) details_view sheet: the open panel or How? is the `detail` tree, never in the page; closed is null; the close action is close_detail', () => {
     const v = viewOf('page_v21');
@@ -554,7 +574,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(kidNodes(mark).map((n) => [n.component, n.props.xml])).toEqual([['SvgXml', { derived: 'mark' }]]);
     expect([title?.props.role, cls(title)]).toEqual(['header', expect.arrayContaining(['flex-1', 'text-[28px]', 'leading-[34px]', 'font-bold'])]);
     expect(partRoles(v, title)).toEqual(['title']);
-    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ content: 'build.tm' }]]]);
+    // task-132 (MF-119 C3, dated 2026-12-19; RR-1018): the amber Report (title.accent, its own part, nested Text with titleAccent) comes before the TM; prior pin: the TM only.
+    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ part: expect.stringMatching(/^title\.\d+\.title\.accent$/) }]], ['Text', [{ content: 'build.tm' }]]]);
+    expect(cls(kidNodes(title)[0])).toEqual(expect.arrayContaining(['text-[28px]', 'leading-[34px]', 'font-bold', 'text-report-amber-ink']));
     const addrText = kidNodes(addr)[0];
     expect(cls(addrText)).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[24px]', 'font-medium', 'text-report-muted']));
     expect(cls(addrText)).not.toContain('-mt-[16px]');
@@ -645,7 +667,7 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(cls(byKey(r.page, 'o1-bigger-q'))).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-semibold']));
     expect(cls(byKey(r.page, 'o1-bigger-answer'))).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[28px]', 'font-normal']));
   });
-  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright', () => {
+  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), the legal sentence, the Sources line, copyright', () => {
     const f = byKey(r.page, 'footer')!;
     expect(cls(f)).toEqual(expect.arrayContaining(['border-t', 'border-report-button-border', 'pt-[24px]', 'gap-[8px]']));
     const [links, ...texts] = kidNodes(f);
@@ -654,7 +676,8 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
       (['terms', 'privacy', 'help'] as const).map((p) => ['Button', `report-footer-${p}`, { action: 'open_page', page: p }, true, [`footer.${p}`]]),
     );
     for (const b of kidNodes(links)) expect(cls(kidNodes(b)[0])).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'font-normal', 'text-report-muted']));
-    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'copyright']);
+    // task-132 (MF-119 C3, dated 2026-12-19; RR-1001 item 6, RR-1016): + the legal sentence and the Sources line before the copyright; prior pin: change, sources, copyright.
+    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'legal', 'sources.text', 'copyright']);
     for (const n of texts) expect(cls(n)).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'text-report-soft']));
     const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
     expect(src.kind).not.toBe('pending');
