@@ -129,6 +129,13 @@ const attachRoute = (root: HTMLDivElement | null): (() => void) | undefined => {
   return () => { win.removeEventListener('hashchange', on); unwatch?.(); };
 };
 
+// task-132 (MF-119 C2; RR-0632; plan 2.5): a panel may have two openers (Option 4: the size tile and the Suite Size box both open the size panel). The
+// openers of one panel never close each other and always show the same state; Hide returns focus to the opener that opened the panel (UI state only:
+// which button was pressed, held per panel element and dropped with it).
+const openersOf = (scope: Element, panelId: string | null): HTMLButtonElement[] =>
+  panelId ? [...scope.querySelectorAll<HTMLButtonElement>('button[data-toggle="panel"]')].filter((b) => b.getAttribute('aria-controls') === panelId) : [];
+const openedBy = new WeakMap<Element, HTMLButtonElement>();
+
 export function ReportPageToggles({ children }: { children: ReactNode }): ReactElement {
   const onClick = (e: MouseEvent<HTMLDivElement>): void => {
     const root = e.currentTarget;
@@ -156,14 +163,19 @@ export function ReportPageToggles({ children }: { children: ReactNode }): ReactE
     if (!scope) return;
     if (kind === 'hide') {
       const panel = btn.closest('[data-panel]');
-      const opener = panel ? (scope.querySelector(`button[data-toggle="panel"][aria-controls="${panel.id}"]`) as HTMLButtonElement | null) : null;
-      if (opener) { setPanel(root, opener, false); opener.focus(); }
+      const mine = panel ? openersOf(scope, panel.id) : [];
+      for (const o of mine) setPanel(root, o, false);
+      const back = (panel ? openedBy.get(panel) : undefined) ?? mine[0];
+      if (back && mine.includes(back)) back.focus();
       return;
     }
     if (kind === 'panel') {
       const open = btn.getAttribute('aria-expanded') !== 'true';
-      for (const other of scope.querySelectorAll('button[data-toggle="panel"]')) if (other !== btn) setPanel(root, other as HTMLButtonElement, false);
-      setPanel(root, btn, open);
+      const controls = btn.getAttribute('aria-controls');
+      for (const other of scope.querySelectorAll<HTMLButtonElement>('button[data-toggle="panel"]')) if (other.getAttribute('aria-controls') !== controls) setPanel(root, other, false);
+      for (const o of openersOf(scope, controls)) setPanel(root, o, open);
+      const panel = byId(root, controls);
+      if (panel && open) openedBy.set(panel, btn);
     }
   };
   // A12: Escape closes the open sheet (the native modal does this too; this covers the no-showModal path) and focus returns to the opener.

@@ -144,8 +144,6 @@
       },
       {
         "id": "o4",
-        "from": "o1",
-        "scenario": "secondary_suite",
         "parts": {
           "label": "Option 4",
           "number": "4",
@@ -153,13 +151,13 @@
           "size.value": "2,950",
           "size.m2": "274 m²",
           "size.row.value#B9.1": "2,950 sq ft (274 m²)",
+          "unit.value": "631",
+          "unit.m2": "59 m²",
+          "unit.sub": "(up to)",
           "size.row.value#B9.2": "3",
           "size.row.value#B9.3": "32.8 ft (10.00 m)",
           "size.row.value#B9.11": "1,292 sq ft (120 m²)",
-          "size.row.value#B9.12": "35%",
-          "size.row.value#B9.13": "0.96",
           "size.row.value#B9.17": "55.8 ft (17.00 m)",
-          "size.row.value#B9.18": "24.6 ft (7.50 m)",
           "above.row.value#B9.11": "1,292 sq ft · 120 m²",
           "above.row.value#B9.17": "55.8 ft (17.00 m)",
           "side.row.value#B9.2": "3",
@@ -171,7 +169,10 @@
           "cost.row.value#B10.2": "$480 / sq ft",
           "cost.row.value#B10.3": "2,950 sq ft",
           "bigger.answer": "Up to 3,300 sq ft with a minor variance.",
-          "nbr.region": "Most recent nearby projects, Option 4"
+          "nbr.region": "Most recent nearby projects, Option 4",
+          "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+          "cost.sub": "(estimate)",
+          "size.count": "4 notes"
         }
       },
       {
@@ -371,7 +372,28 @@
       "o3.row.footprint_pitched": "1,478 sq ft (137 m²)",
       "o3.row.buildable_width": "26.9 ft (8.20 m)",
       "o3.row.depth_pitched": "55.8 ft (17.00 m)",
-      "o3.row.front": "19.7 ft (6.00 m)"
+      "o3.row.front": "19.7 ft (6.00 m)",
+      "o4.above.footprint_pitched": "1,478 sq ft · 137 m²",
+      "o4.above.depth_pitched": "55.8 ft (17.00 m)",
+      "o4.above.width": "26.9 ft (8.20 m)",
+      "o4.above.front": "19.7 ft (6.00 m)",
+      "o4.above.sides": "3.0 ft (0.90 m)",
+      "o4.above.rear_pitched": "40.0 ft (12.20 m)",
+      "o4.side.storeys_pitched": "3",
+      "o4.side.wall_storeys_pitched": "2",
+      "o4.side.height_pitched": "32.8 ft (10.00 m)",
+      "o4.side.walls_pitched": "24.6 ft (7.50 m)",
+      "o4.row.storeys_pitched": "3",
+      "o4.row.wall_storeys_pitched": "2",
+      "o4.row.height_pitched": "32.8 ft (10.00 m)",
+      "o4.row.footprint_pitched": "1,478 sq ft (137 m²)",
+      "o4.row.buildable_width": "26.9 ft (8.20 m)",
+      "o4.row.depth_pitched": "55.8 ft (17.00 m)",
+      "o4.row.front": "19.7 ft (6.00 m)",
+      "o4.row.homes": "2",
+      "o4.unit.value_pitched": "631",
+      "o4.unit.unit_pitched": "sq ft",
+      "o4.unit.m2_pitched": "59 m²"
     },
     "not_evaluated": [
       "o1"
@@ -416,9 +438,9 @@
       "roof_pitched_o4": true,
       "title_pitched_o4": true,
       "yard_o3": true,
-      "yard_o4": false,
+      "yard_o4": true,
       "sheet_o3": true,
-      "sheet_o4": false,
+      "sheet_o4": true,
       "reason_o3": false,
       "reason_o4": false,
       "exception_o3": false,
@@ -5992,7 +6014,7 @@
       {
         "kind": "option",
         "id": "o4",
-        "scenario": "secondary_suite",
+        "scenario": "house_with_secondary_suite",
         "parts": [
           {
             "role": "label",
@@ -6205,8 +6227,7 @@
             "role": "size.count",
             "brief": "B6",
             "kind": "content",
-            "content": "tile.size.count",
-            "text": "17"
+            "text": "4 notes"
           },
           {
             "role": "cost.label",
@@ -6219,7 +6240,6 @@
             "role": "cost.sub",
             "brief": "B7",
             "kind": "content",
-            "content": "tile.cost.sub",
             "text": "(estimate)"
           },
           {
@@ -6231,6 +6251,50 @@
           {
             "role": "cost.button",
             "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "unit.badge",
+            "brief": "SUITE",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "unit.label",
+            "brief": "SUITE",
+            "kind": "content",
+            "content": "tile.suite.label",
+            "text": "Suite Size"
+          },
+          {
+            "role": "unit.sub",
+            "brief": "SUITE",
+            "kind": "content",
+            "text": "(up to)"
+          },
+          {
+            "role": "unit.value",
+            "brief": "SUITE",
+            "kind": "content",
+            "text": "631"
+          },
+          {
+            "role": "unit.unit",
+            "brief": "SUITE",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "unit.m2",
+            "brief": "SUITE",
+            "kind": "content",
+            "text": "59 m²"
+          },
+          {
+            "role": "unit.button",
+            "brief": "SUITE",
             "kind": "content",
             "content": "btn.see_details",
             "text": "See details"
@@ -6248,6 +6312,34 @@
             "kind": "content",
             "content": "panel.settings_note",
             "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.notes_h",
+            "text": "Notes (3)"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.front_estimated",
+            "text": "The front yard depth is estimated; a survey confirms it."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.simple_box",
+            "text": "The house is worked out as a simple box on the lot."
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.storeys",
+            "text": "Storeys are counted from the height and a minimum ceiling height."
           },
           {
             "role": "size.panel.all",
@@ -6375,29 +6467,16 @@
           },
           {
             "role": "size.row.label",
-            "brief": "B9.12",
+            "brief": "B9.17",
             "kind": "content",
-            "content": "row.coverage",
-            "text": "Lot coverage"
+            "content": "row.depth",
+            "text": "Building depth"
           },
           {
             "role": "size.row.value",
-            "brief": "B9.12",
+            "brief": "B9.17",
             "kind": "content",
-            "text": "35%"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.13",
-            "kind": "content",
-            "content": "row.fsi",
-            "text": "Floor space index"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.13",
-            "kind": "content",
-            "text": "0.96"
+            "text": "55.8 ft (17.00 m)"
           },
           {
             "role": "size.row.label",
@@ -6413,56 +6492,11 @@
             "text": "19.7 ft (6.00 m)"
           },
           {
-            "role": "size.row.label",
-            "brief": "B9.15",
+            "role": "size.row.sub",
+            "brief": "B9.14.1",
             "kind": "content",
-            "content": "row.rear_setback",
-            "text": "Rear setback"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.15",
-            "kind": "content",
-            "text": "24.6 ft (7.50 m)"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.16",
-            "kind": "content",
-            "content": "row.side_setbacks",
-            "text": "Side setbacks"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.16",
-            "kind": "content",
-            "text": "3.0 ft (0.90 m)"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.17",
-            "kind": "content",
-            "content": "row.depth",
-            "text": "Building depth"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.17",
-            "kind": "content",
-            "text": "55.8 ft (17.00 m)"
-          },
-          {
-            "role": "size.row.label",
-            "brief": "B9.18",
-            "kind": "content",
-            "content": "row.main_wall",
-            "text": "Main wall height"
-          },
-          {
-            "role": "size.row.value",
-            "brief": "B9.18",
-            "kind": "content",
-            "text": "24.6 ft (7.50 m)"
+            "content": "row.estimated",
+            "text": "(estimated)"
           },
           {
             "role": "size.row.label",
@@ -6481,7 +6515,7 @@
             "role": "size.panel.ver",
             "brief": "B9",
             "kind": "content",
-            "text": "Calculated 11 Nov 2026 · by-law data version 4e7ea5d1"
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
           },
           {
             "role": "size.panel.hide",
@@ -9808,15 +9842,15 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "ff88d1f031e27845",
+    "response_fixture": "9ae8d97155b7327b",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "0f0f2177f18e47f0",
+      "scripts/surfaces/_schema/report-presentation.json": "4e3acfad1164d2a5",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "2bbaa0d794e02a5e",
-      "scripts/surfaces/_schema/report-page.json": "77fdebb6e355aa32",
-      "scripts/surfaces/_schema/report-page.schema.json": "71c71bba08af8b13"
+      "scripts/surfaces/_schema/report-v2.decl.json": "8f28d6a620bb2b23",
+      "scripts/surfaces/_schema/report-page.json": "f7801a46bad6c32c",
+      "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }
   }
 }

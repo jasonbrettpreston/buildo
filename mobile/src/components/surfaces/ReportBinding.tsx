@@ -525,8 +525,21 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       onPress: { action: 'toggle_panel', option: id, panel: pre },
     }, P.text(`${pre}.panel.hide`, `${id}-${pre}-hide-label`, L.hideText))];
   };
+  // task-132 (MF-119 C2; RR-0632; plan 2.5): the Option 4 Suite Size box carries its own See details (unit.button), which opens the size panel, so the
+  // box sits in the pair (not wide); its open label is the size panel's Hide, as on the size tile. unit.button is marked in every state (done() throws on
+  // an unplaced part); with no unit.button (Option 3) the tile stays wide with no opener.
+  const unitOpener = (): PropsNode[] => {
+    if (!P.has('unit.button')) return [];
+    P.mark('unit.button');
+    if (expanded || !P.has('size.button')) return [];
+    const open = openPanel === 'size';
+    return [node('Button', {
+      key: `${id}-unit-open`, testID: `report-${id}-unit-open`, className: open ? `${L.pill} ${L.pillOpen}` : L.pill, accessibilityRole: 'button',
+      accessibilityState: { expanded: open }, onPress: { action: 'toggle_panel', option: id, panel: 'size' },
+    }, P.text(open ? 'size.panel.hide' : 'unit.button', `${id}-unit-open-label`, L.pillText))];
+  };
   const tiles: PropsNode[] = [tile(s, P, 'size', false, opener('size')), tile(s, P, 'cost', false, opener('cost'))];
-  if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', true, []));
+  if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', !P.has('unit.button'), unitOpener()));
   const panels: PropsNode[] = [];
   if (isOpen('size') && P.has('size.button')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),

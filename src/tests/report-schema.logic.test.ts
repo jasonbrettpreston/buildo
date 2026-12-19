@@ -317,9 +317,13 @@ describe('E-GAP the Report gaps by section table', () => {
     // a gap, over 118 rows." at C1a, b372fd220, red on this test until C1b). C1b: the o3 body is built (its gap rows close, B9.6 to B9.10 and B10.5 go to owed,
     // the o1, o2 and o3 Building bigger rows move to task-553, the six o3 retire rows go, the twelve roof_none parts are not a gap). Prior pin: '96 gaps, 77 with
     // a task, 19 NO TASK, 12 task-132 retirements and 16 not a gap, over 124 rows.', 124 rows.
-    expect(text).toContain('87 gaps, 64 with a task, 23 NO TASK, 0 task-132 retirements and 29 not a gap, over 116 rows.');
+    // task-132 C2 (dated 2026-12-19): the o4 body is built (its eight gap rows close: From above and From the side, the spec label, the size and cost tile
+    // wording, both sheets, the Suite Size box, the By-laws that apply list; ROOF moves to task-277 and B13 to task-553), and its roof_none parts are not a
+    // gap, re-pinned from the regenerated table. Prior pin (C1b): '87 gaps, 64 with a task, 23 NO TASK, 0 task-132 retirements and 29 not a gap, over 116
+    // rows.', 116 rows.
+    expect(text).toContain('86 gaps, 63 with a task, 23 NO TASK, 0 task-132 retirements and 43 not a gap, over 129 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(116); // task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
+    expect(rows).toHaveLength(129); // task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);

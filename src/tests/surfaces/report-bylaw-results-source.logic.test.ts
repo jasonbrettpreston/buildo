@@ -93,6 +93,8 @@ describe('FE-68 the bylaw_results source (task-520 C1)', () => {
       ['o1', 'o1.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],
       ['o2', 'o2.above.sides', 'len_ft_m_paren', 'detached_house', 'principal.side_setback_m'],
       ['o3', 'o3.above.sides', 'len_ft_m_paren', 'detached_houseplex', 'principal.side_setback_m'],
+      // task-132 (MF-119 C2, dated 2026-12-19): the o4 row joins, read by the class house_with_secondary_suite; prior form: the o1 to o3 rows.
+      ['o4', 'o4.above.sides', 'len_ft_m_paren', 'house_with_secondary_suite', 'principal.side_setback_m'],
     ]);
   });
   it('the join by class: 0.9 m of detached_house reads 3.0 ft (0.90 m); a row of another class or of the option view gives the dash (RED wrong class)', () => {

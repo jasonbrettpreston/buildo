@@ -77,7 +77,8 @@ describe('the facts: o1 and o2 read the storeys their side line states; the page
     for (const r of worded) if (r.field_id === 'gfa_max_m2') r.flags = [r.building_type === 'detached_houseplex' ? 'headline:gfa_pitched_a_m2' : 'headline:gfa_flat_m2'];
     const w = factsOf(worded);
     expect([w.o3?.storeys, w.o3?.roof]).toEqual([2, 'pitched']);
-    expect([w.o4?.storeys, w.o4?.roof]).toEqual([null, 'flat_or_shallow_roof']); // C1b: o4 binds no storeys part until C2
+    // task-132 C2 (dated 2026-12-19): o4 binds its storeys pair, so the flat arm reads storeys_fit; prior pin (C1b) [null, 'flat_or_shallow_roof'].
+    expect([w.o4?.storeys, w.o4?.roof]).toEqual([3, 'flat_or_shallow_roof']);
     for (const o of ['o5', 'o6', 'o7', 'o8']) expect([w[o]?.storeys, w[o]?.roof]).toEqual([null, null]);
   });
   it('a row not computed, or an option not shown, gives no storeys fact', () => {

@@ -7,6 +7,8 @@
 //   R1 the arm table: flat, pitched A, pitched B (fit none, RR-0741 (a)), and every no-word case; one true flag per arm; the hidden below-floor houseplex.
 //   R7 the picture facts: the o3 and o4 roof form is the title arm's, null on plain (C1b adds the storeys of the shown arm).
 //   Digest: the o1, o2, o5, o6 and o7 sections, pinned over role, brief, field, rule, key, content and when (task and why excluded), from C1a to C3.
+//   C2 (dated 2026-12-19): R5 the Option 4 Suite Size box reads the suite size of the shown arm; R6 the opposite-copy plant on every o4 paired value;
+//   R6b the wrong-type plant (o4 reads house_with_secondary_suite, never detached_houseplex; RR-0708).
 import { describe, expect, it } from 'vitest';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -270,5 +272,74 @@ describe('R7 the picture storeys of the shown arm (MF-119, task-132 C1b)', () =>
     expect(facts('gfa_flat_m2', { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBe(3);
     expect(facts('gfa_pitched_b_m2', { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBeNull();
     expect(facts(null, { ...A0175_PITCHED, storeys_fit: 3 })?.storeys).toBeNull();
+  });
+});
+
+// ---- C2 (dated 2026-12-19): the Option 4 body reads the shown arm, the Suite Size box included (R5, R6, R6b; RR-0632, RR-0663, RR-0708, RR-0741 (a)).
+
+const o4Parts = (rows: StoredRow[]): Json[] => {
+  const { response } = projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CUR } as never);
+  return ((buildPage(response as unknown as Json, reportCtx).sections as Json[]).find((s) => s.id === 'o4')?.parts ?? []) as Json[];
+};
+const suiteOf = (rows: StoredRow[]): string[] => o4Parts(rows).filter((p) => ['unit.value', 'unit.unit', 'unit.m2'].includes(String(p.role))).map((p) => String(p.text));
+const suiteRows = (word: string | null, suite: Record<string, number>): StoredRow[] => rowsOf(word, { ...A0175_PITCHED, ...suite }, SS);
+
+describe('R5 the Option 4 Suite Size box reads the suite size of the shown arm (MF-119, task-132; suite-size.json, task-130)', () => {
+  it('A0182 flat (suite-size.json flat A0182 177.446 m2) shows 1,910 sq ft and 177 m2', () => {
+    expect(suiteOf(suiteRows('gfa_flat_m2', { suite_interior_sqm: 177.446 }))).toEqual(['1,910', 'sq ft', '177 m²']);
+  });
+  it('A0175 (headline pitched_a) shows its pitched suite 83.9545 m2 as 904 sq ft and 84 m2', () => {
+    expect(suiteOf(suiteRows('gfa_pitched_a_m2', { suite_interior_pitched_sqm: 83.9545 }))).toEqual(['904', 'sq ft', '84 m²']);
+  });
+  it('a planted lot (named as planted: headline pitched_a, flat suite 76.5, pitched 85.0) shows the pitched figure, never the flat one', () => {
+    const shown = suiteOf(suiteRows('gfa_pitched_a_m2', { suite_interior_sqm: 76.5, suite_interior_pitched_sqm: 85 }));
+    expect(shown).toEqual(['915', 'sq ft', '85 m²']);
+    expect(shown).not.toContain('823');
+  });
+  it('an absent or refused suite row shows the null dash, never 0; pitched B shows the pending text read by key', () => {
+    const dash = reportCtx.content.states.null_value;
+    expect(suiteOf(suiteRows('gfa_flat_m2', {}))).toEqual([dash, dash, dash]);
+    const refused = [...suiteRows('gfa_flat_m2', {}), makeStoredScenarioRow({ building_type: SS, field_id: 'suite_interior_sqm', status: 'not_evaluated', value: null })];
+    expect(suiteOf(refused)).toEqual([dash, dash, dash]);
+    expect(suiteOf(suiteRows('gfa_pitched_b_m2', { suite_interior_pitched_sqm: 83.9545 }))).toEqual([TEXTS['pending.available'], TEXTS['pending.available'], TEXTS['pending.available']]);
+  });
+  it('the box is the size box form: badge, label, sub, value, unit, m2, See details; no picture', () => {
+    const roles = o4Parts(suiteRows('gfa_pitched_a_m2', { suite_interior_pitched_sqm: 83.9545 })).filter((p) => String(p.role).startsWith('unit.')).map((p) => p.role);
+    expect(roles).toEqual(['unit.badge', 'unit.label', 'unit.sub', 'unit.value', 'unit.unit', 'unit.m2', 'unit.button']);
+  });
+});
+
+// The o4 keys of the pitched arm and the strings A0175 shows (with a pitched suite of 85.0 m2, planted).
+const R6_PITCHED: Record<string, string> = {
+  'o4.side.storeys_pitched': '4', 'o4.side.wall_storeys_pitched': '3', 'o4.side.height_pitched': '36.1 ft (11.00 m)', 'o4.side.walls_pitched': '27.9 ft (8.50 m)',
+  'o4.above.depth_pitched': '55.8 ft (17.00 m)', 'o4.above.rear_pitched': '40.0 ft (12.20 m)', 'o4.above.footprint_pitched': '1,063 sq ft · 99 m²',
+  'o4.row.storeys_pitched': '4', 'o4.row.wall_storeys_pitched': '3', 'o4.row.height_pitched': '36.1 ft (11.00 m)', 'o4.row.footprint_pitched': '1,063 sq ft (99 m²)', 'o4.row.depth_pitched': '55.8 ft (17.00 m)',
+  'o4.unit.value_pitched': '915', 'o4.unit.m2_pitched': '85 m²',
+};
+
+describe('R6 the opposite-copy plant on every Option 4 paired value (MF-119, task-132; RR-0741 (a))', () => {
+  it('the pitched arm reads every pitched figure', () => {
+    expect(mismatches(valuesOf(suiteRows('gfa_pitched_a_m2', { suite_interior_pitched_sqm: 85 })), R6_PITCHED)).toEqual([]);
+  });
+  it('planted: the pitched rows hold the flat copy (every figure different); every paired value and the suite value go red', () => {
+    const flatCopy = { storeys_fit_pitched: 3, wall_storeys_fit_pitched: 2, footprint_fit_pitched_m2: 120, depth_fit_pitched_m: 15, height_fit_pitched_m: 10.56, rear_yard_fit_pitched_m: 11, main_wall_height_fit_pitched_m: 7.748, suite_interior_pitched_sqm: 76.5 };
+    expect(mismatches(valuesOf(suiteRows('gfa_pitched_a_m2', flatCopy)), R6_PITCHED)).toEqual(Object.keys(R6_PITCHED).sort());
+  });
+});
+
+describe('R6b the wrong-type plant: Option 4 reads the house with a suite, never the houseplex (MF-119, task-132; RR-0708)', () => {
+  // A0182: the houseplex row is pitched_a, the suite house flat (fitted-alone.json); the suite house suite 177.446 m2 (suite-size.json). The houseplex
+  // rows carry other figures (planted), so a binding that read the houseplex rows would show them.
+  const HP_ROWS = rowsOf('gfa_pitched_a_m2', { ...A0175_PITCHED, storeys_fit: 3, height_fit_m: 9.5, suite_interior_sqm: 50 });
+  const SS_ROWS = rowsOf('gfa_flat_m2', { storeys_fit: 2, height_fit_m: 7.2, footprint_fit_m2: 208.76, depth_fit_m: 14, rear_yard_fit_m: 9, wall_storeys_fit: 2, main_wall_height_fit_m: 6.5, suite_interior_sqm: 177.446 }, SS);
+  const want = { 'o4.side.storeys': '2', 'o4.side.height': '23.6 ft (7.20 m)', 'o4.unit.value': '1,910', 'o4.unit.m2': '177 m²' };
+  it('the page table names house_with_secondary_suite on o4 and detached_houseplex on o3', () => {
+    const sec = (id: string) => (PAGE().sections as Json[]).find((s) => s.id === id)!;
+    expect([sec('o3').scenario, sec('o4').scenario]).toEqual([HP, SS]);
+  });
+  it('o4 shows the suite house figures on A0182; planted: the suite house rows relabelled as the houseplex (a wrong-type read) go red', () => {
+    expect(mismatches(valuesOf([...HP_ROWS, ...SS_ROWS]), want)).toEqual([]);
+    const wrong = [...HP_ROWS, ...HP_ROWS.map((r) => ({ ...r, building_type: SS }))];
+    expect(mismatches(valuesOf(wrong), want)).toEqual(Object.keys(want).sort());
   });
 });

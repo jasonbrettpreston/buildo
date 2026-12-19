@@ -133,7 +133,9 @@ describe('P3 the stored set is the page table\'s own', () => {
     // binds join (task-503 folds before task-132, so the pin is 26; task-132 round 2 integration#7); RECORD_SHAPE_SHA moves, so every stored report is recomputed.
     // task-132 (MF-119 C1b, dated 2026-12-18; RR-0697 10 a, RR-0663, RR-1070), prior pin 26: Option 3 stops binding units_flat (payload_only), storeys_max
     // (the fitted storeys pair replaces it) and houseplex_bedrooms (c5 draws no Bedrooms row), so 26 -> 23; C2 adds the two suite fields (25).
-    expect(RECORD_FIELDS.length).toBe(23);
+    // task-132 (MF-119 C2, dated 2026-12-19; RR-0632), prior pin 23: Option 4 binds suite_interior_sqm and suite_interior_pitched_sqm (the Suite Size box), 23 -> 25.
+    expect(RECORD_FIELDS.length).toBe(25);
+    for (const f of ['suite_interior_sqm', 'suite_interior_pitched_sqm']) expect(RECORD_FIELDS).toContain(f);
     for (const f of ['storeys_fit_pitched', 'wall_storeys_fit_pitched', 'footprint_fit_pitched_m2', 'depth_fit_pitched_m', 'height_fit_pitched_m', 'rear_yard_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect(RECORD_FIELDS).toContain(f);
     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
     for (const f of ['storeys_max', 'units_flat', 'houseplex_bedrooms']) expect(RECORD_FIELDS).not.toContain(f); // task-132 C1b: storeys_max moved from toContain

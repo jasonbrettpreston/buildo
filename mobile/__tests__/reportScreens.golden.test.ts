@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
-import { REPORT_PENDING } from '@/constants/reportPage';
+import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 
 type Json = Record<string, unknown>;
 const MOBILE = path.resolve(__dirname, '..');
@@ -356,8 +356,26 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(nodes(open).find((x) => x.props.key === 'o1-size-open')!.props.accessibilityState).toEqual({ expanded: true });
     const wide = { ...v, layout: { ...v.layout, details: 'expanded' } };
     const ex = nodes(reportProps(wide).page).map((x) => String(x.props.key));
-    expect(ex.filter((k) => k.endsWith('-panel')).sort()).toEqual(['o1-cost-panel', 'o1-size-panel', 'o2-cost-panel', 'o2-size-panel', 'o3-cost-panel', 'o3-size-panel']);
+    // task-132 (MF-119 C2, dated 2026-12-19): Option 4 gains its size and cost panels; prior pin without o4-cost-panel and o4-size-panel.
+    expect(ex.filter((k) => k.endsWith('-panel')).sort()).toEqual(['o1-cost-panel', 'o1-size-panel', 'o2-cost-panel', 'o2-size-panel', 'o3-cost-panel', 'o3-size-panel', 'o4-cost-panel', 'o4-size-panel']);
     expect(ex.filter((k) => /^o[0-9]+-.*(open|hide|how)$/.test(k))).toEqual([]); // the lot-size button stays (MF-57 D-K open)
+  });
+  // task-132 (MF-119 C2; RR-0632; plan 2.5): the Option 4 Suite Size box opens the size panel (toggle_panel, panel size) with the 44 px pill and is not wide;
+  // the Option 3 unit tile stays wide with no opener; open, its label is the size panel's Hide.
+  it('task-132: the o4 unit opener toggles the size panel, in the pill, and the box is not wide; o3 stays wide with none', () => {
+    const v0 = viewOf('page_v21');
+    const v = { ...v0, layout: { ...v0.layout, details_view: 'inline' } };
+    const closed = nodes(reportProps(v, REPORT_UI_CLOSED).page);
+    const u = closed.find((x) => x.props.key === 'o4-unit-open')!;
+    expect(u.props.onPress).toEqual({ action: 'toggle_panel', option: 'o4', panel: 'size' });
+    expect(u.props.testID).toBe('report-o4-unit-open');
+    expect(u.props.className).toBe(L.pill);
+    expect(closed.find((x) => x.props.key === 'o4-unit-tile')!.props.className).toBe(L.tile);
+    expect(closed.find((x) => x.props.key === 'o3-unit-tile')!.props.className).toBe(L.tileWide);
+    expect(closed.some((x) => x.props.key === 'o3-unit-open')).toBe(false);
+    const open = nodes(reportProps(v, { panel: { o4: 'size' }, how: {} }).page);
+    expect(refs(open.find((x) => x.props.key === 'o4-unit-open-label')!.children, 'part')[0]).toMatch(/^o4\.\d+\.size\.panel\.hide$/);
+    expect(open.find((x) => x.props.key === 'o4-unit-open')!.props.accessibilityState).toEqual({ expanded: true });
   });
   it('MF-83 (FE-43) details_view sheet: the open panel or How? is the `detail` tree, never in the page; closed is null; the close action is close_detail', () => {
     const v = viewOf('page_v21');

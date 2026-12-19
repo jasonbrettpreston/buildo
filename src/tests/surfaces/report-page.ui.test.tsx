@@ -28,7 +28,8 @@ const mountInline = (target: string) => render(<ReportPage view={{ ...view(targe
 const FOOTER = pickFooterText(FOOTER_SOURCE);
 const L = (reportCtx.layout as Json).targets as Json;
 // The parts that are toggle labels only (See details, Hide details, How?): drawn on collapsed rows, not on expanded rows.
-const TOGGLE_ROLES = ['size.button', 'cost.button', 'size.panel.hide', 'cost.panel.hide', 'bigger.how'];
+// task-132 (MF-119 C2, dated 2026-12-19): + unit.button (the Option 4 Suite Size See details, a toggle label too); prior list without it.
+const TOGGLE_ROLES = ['size.button', 'cost.button', 'size.panel.hide', 'cost.panel.hide', 'bigger.how', 'unit.button'];
 afterEach(cleanup);
 
 describe('the v21 page, four layout rows', () => {
@@ -51,13 +52,14 @@ describe('the v21 page, four layout rows', () => {
     it(`${target}: details panels follow the layout row (${L[target].details})`, () => {
       const { container } = mount(target);
       const panels = [...container.querySelectorAll('[data-panel]')] as HTMLElement[];
-      expect(panels.length).toBe(6); // Options 1 to 3 (task-484: Options 4 to 8 draw the frame only, no details panel)
+      expect(panels.length).toBe(8); // Options 1 to 4 (task-132 C2, dated 2026-12-19: Option 4 gains its two panels; prior pin 6); Options 5 to 8 draw the frame only
       const open = L[target].details === 'expanded';
       const sheet = L[target].details_view === 'sheet' && !open;
       for (const p of panels) expect(p.hidden).toBe(sheet ? false : !open); // a sheet panel is not hidden: its dialog is closed until its address is opened
       expect(container.querySelectorAll('button[data-toggle="panel"]').length > 0).toBe(!open && !sheet);
       // task-132 (MF-119 C1b, dated 2026-12-18): Option 3 gains How? (bigger.how, c5:1251-1252), so 8 -> 9; prior: How? for the two options that have it.
-      expect(container.querySelectorAll('dialog[data-detail]').length).toBe(sheet ? 9 : 0); // size and cost for each of three options, How? for the three
+      // task-132 (MF-119 C2, dated 2026-12-19): Option 4 gains its size, cost and How? sheets, so 9 -> 12; prior pin 9.
+      expect(container.querySelectorAll('dialog[data-detail]').length).toBe(sheet ? 12 : 0); // size, cost and How? for each of four options
     });
   }
   it('details_view inline: See details opens one panel per option at a time, Hide details closes it (the in-place path is unchanged)', () => {
@@ -139,7 +141,8 @@ describe('MF-83 (FE-43) See details as a sheet with its own address', () => {
       const { container, unmount } = mount(t);
       const hrefs = [...container.querySelectorAll('a[data-detail="open"]')].map((a) => a.getAttribute('href'));
       // task-132 (MF-119 C1b, dated 2026-12-18): + '#o3/how' (Option 3 gains How?); prior pin without it.
-      expect(hrefs, t).toEqual(['#o1/size', '#o1/cost', '#o1/how', '#o2/size', '#o2/cost', '#o2/how', '#o3/size', '#o3/cost', '#o3/how']);
+      // task-132 (MF-119 C2, dated 2026-12-19): + Option 4's size, cost, Suite Size (the size sheet again) and How? links; prior pin without them.
+      expect(hrefs, t).toEqual(['#o1/size', '#o1/cost', '#o1/how', '#o2/size', '#o2/cost', '#o2/how', '#o3/size', '#o3/cost', '#o3/how', '#o4/size', '#o4/cost', '#o4/size', '#o4/how']);
       expect(container.querySelector('button[data-toggle="panel"], button[data-toggle="how"]'), t).toBeNull();
       for (const d of container.querySelectorAll('dialog[data-detail]')) expect(isOpen(d as HTMLDialogElement)).toBe(false);
       unmount();
@@ -233,7 +236,7 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
       // task-484: + Option 4's size unit, which the synthetic v21 response does not send (the ruled dash); the four sent units keep the rule below
       expect(found.filter((u) => u.textContent === '—').length).toBe(1);
       const units = found.filter((u) => u.textContent !== '—');
-      expect(units.length).toBe(4);
+      expect(units.length).toBe(5); // task-132 C2 (dated 2026-12-19): + the Option 4 Suite Size unit; prior pin 4
       for (const u of units) {
         expect(u.textContent).toBe('sq ft');
         expect(u.className).toContain('text-[13px]/[18px]');
@@ -418,6 +421,66 @@ describe('T8 task-518: City lot record and the neighbourhood name in About this 
 // task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the web. The sub part
 // B9.14.1 "(estimated)" is drawn under the Front yard value, in the same row (joined by brief only); the version line is the last text of the sheet before
 // the hide button; a dash value draws no "(estimated)" (the flag yard_<o> false leaves the part out).
+// task-132 (MF-119 C2, dated 2026-12-19; RR-0632, RR-0624; plan section 4): the Option 4 Suite Size box is the size box form with no picture, not wide, with its
+// own 44 px See details that opens the size panel (#o4/size in sheet mode); two openers of one panel never close each other, and Hide returns focus to the
+// opener that opened it; the Option 3 unit tile stays wide with no button.
+describe('task-132 the Option 4 Suite Size box', () => {
+  const roles = (el: Element): string[] => [...el.querySelectorAll('[data-part]')].map((e) => String((e as HTMLElement).dataset.part));
+  for (const target of TARGETS as string[]) {
+    it(`${target}: the suite box has the size box roles and no picture, is not wide; the o3 unit tile is wide with no button`, () => {
+      const { container } = mount(target);
+      const o4 = container.querySelector('#o4') ?? container.querySelector('[data-section="option"]:nth-of-type(4)');
+      const box = (container.querySelectorAll('[data-tile="unit"]')[1] ?? null) as HTMLElement | null;
+      expect(o4).not.toBeNull();
+      expect(box).not.toBeNull();
+      expect(box!.className).not.toContain('col-span-2');
+      expect(box!.querySelector('img, svg, picture')).toBeNull();
+      expect(roles(box!).filter((r) => r.startsWith('unit.'))).toEqual(['unit.badge', 'unit.label', 'unit.sub', 'unit.value', 'unit.unit', 'unit.m2']);
+      const o3unit = container.querySelectorAll('[data-tile="unit"]')[0] as HTMLElement;
+      expect(o3unit.className).toContain('col-span-2');
+      expect(o3unit.querySelector('a[data-detail="open"], button[data-toggle="panel"]')).toBeNull();
+      const open = L[target].details === 'expanded';
+      const sheet = L[target].details_view === 'sheet' && !open;
+      const see = box!.querySelector(sheet ? 'a[data-detail="open"]' : 'button[data-toggle="panel"]') as HTMLElement | null;
+      if (open) { expect(see).toBeNull(); return; }
+      expect(see).not.toBeNull();
+      expect(see!.className.split(' ')).toContain('min-h-11');
+      if (sheet) expect(see!.getAttribute('href')).toBe('#o4/size');
+    });
+  }
+  it('inline: the unit See details opens the size panel, Hide closes it with focus back on the unit button, and the size See details opens it again', () => {
+    const { container } = mountInline('mobile');
+    const o4 = [...container.querySelectorAll('[data-section="option"]')][3] as HTMLElement;
+    const openers = [...o4.querySelectorAll('button[data-toggle="panel"]')] as HTMLButtonElement[];
+    const unit = openers.find((b) => b.closest('[data-tile="unit"]'))!;
+    const size = openers.find((b) => b.closest('[data-tile="size"]'))!;
+    expect(unit.getAttribute('aria-controls')).toBe(size.getAttribute('aria-controls'));
+    const panel = container.ownerDocument.getElementById(String(size.getAttribute('aria-controls'))) as HTMLElement;
+    fireEvent.click(unit);
+    expect(panel.hidden).toBe(false);
+    expect([unit.getAttribute('aria-expanded'), size.getAttribute('aria-expanded')]).toEqual(['true', 'true']);
+    fireEvent.click(panel.querySelector('button[data-toggle="hide"]') as HTMLButtonElement);
+    expect(panel.hidden).toBe(true);
+    expect([unit.getAttribute('aria-expanded'), size.getAttribute('aria-expanded')]).toEqual(['false', 'false']);
+    expect(container.ownerDocument.activeElement).toBe(unit);
+    fireEvent.click(size);
+    expect(panel.hidden).toBe(false);
+    fireEvent.click(panel.querySelector('button[data-toggle="hide"]') as HTMLButtonElement);
+    expect(container.ownerDocument.activeElement).toBe(size);
+  });
+  it('(estimated) sits on the Front yard row after the number, on Options 3 and 4', () => {
+    const g = JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'v21.web.json'), 'utf8')) as Json;
+    const r = { ...g.response_fixture, flags: { ...g.response_fixture.flags, yard_o3: true, yard_o4: true } };
+    const v = pageViewOf(buildPage(r, reportCtx), { target: 'web' }, reportCtx) as PageView;
+    const { container } = render(<ReportPage view={{ ...v, layout: { ...(v.layout as Json), details_view: 'inline' } } as PageView} footer={FOOTER} />);
+    const opts = [...container.querySelectorAll('[data-section="option"]')] as HTMLElement[];
+    for (const i of [2, 3]) {
+      const row = ([...opts[i]!.querySelectorAll('[data-panel] dl > div')] as HTMLElement[]).find((d) => d.querySelector('dt')?.textContent === 'Front yard')!;
+      expect([...row.querySelectorAll('dd [data-part]')].map((e) => [(e as HTMLElement).dataset.part, e.textContent])).toEqual([['size.row.value', expect.any(String)], ['size.row.sub', '(estimated)']]);
+    }
+  });
+});
+
 describe('task-522 the Options 1 and 2 size sheet rows', () => {
   for (const target of TARGETS as string[]) {
     it(`${target}: Front yard shows the value then (estimated) in one row, and the version line is the sheet's last text`, () => {
