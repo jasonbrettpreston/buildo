@@ -4,10 +4,11 @@ title: >-
   McApp card: the report, the loading screen and the landing sample show the
   operator's chosen wording for the two tile labels, the three Not yet evaluated
   texts and View interactive report (regular path, RR-1181, RR-1192, RR-1018)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcphone552'
 created_date: '2026-12-18T18:59:00Z'
-updated_date: '2026-12-19T22:57:00Z'
+updated_date: '2026-12-19T23:09:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -20,6 +21,16 @@ references:
   - docs/reports/reviews/task-552/seat-integration-1.md
   - docs/reports/reviews/task-552/seat-reality-check-1.md
   - docs/reports/reviews/task-552/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 223210
@@ -632,3 +643,9 @@ reality-check#1 MED folded RR-1198 names task-5
 regression#1 MED folded RR-0661 Q3, RR-0656
 regression#2 MED folded The role-by-option p
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19 taken on the board at lane launch (lane mcphone552, worktree /Users/brettpreston_macmini/Buildo-wt-mcphone552, branch wf2/mcphone552), RR-0240
+<!-- SECTION:NOTES:END -->
