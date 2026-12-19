@@ -85,6 +85,9 @@ describe('T-B1 the lot route mounts the REPORT host on the lookup query', () => 
     expect(screen.getByTestId('report-page')).toBeTruthy();
     for (const id of ['o1', 'o2', 'o3']) expect(screen.getByTestId(`report-${id}`)).toBeTruthy();
     expect(within(screen.getByTestId('report-o1-size-tile')).getByText('2,670')).toBeTruthy();
+    // task-132 review#3 (MF-119, dated 2026-12-19): the served page shows the ruled Sources sentence (RR-1001 item 6), so the guard's one exemption is proven
+    // both ways (red on a page without the line).
+    expect(screen.getByText(SOURCES)).toBeTruthy();
     noLegacy();
   });
   it.each([

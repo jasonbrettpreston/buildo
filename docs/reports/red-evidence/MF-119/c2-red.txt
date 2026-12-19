@@ -68,3 +68,13 @@ Exit 1 (the commit was refused). The related run's failing tests:
 
  Test Files  11 failed (11)
       Tests  47 failed | 607 passed (654)
+
+2026-12-19 phone red by a run (review#3)
+Method: every file changed between the C2 parent 2c0e9066a and the then head (fix/hold-at.sh in the lane folder) held at its 2c0e9066a text, the phone test mobile/__tests__/reportScreens.golden.test.ts kept at its C2 text (1882235b7); the real tree tarred first (fix/tree-real.tar) and restored after, 0 paths differing from HEAD.
+Held: 150 files (the page table, page texts, page tree schema, generated files, page and report goldens, props goldens, landing sample, ReportPage.tsx, ReportPageToggles.tsx, ReportBinding.tsx, Spec 126, the card).
+Command: cd mobile and npx jest __tests__/reportScreens.golden.test.ts (exit 1).
+Failing tests on the held tree:
+  MF-48 mobile REPORT props goldens, task-132 the o4 unit opener toggles the size panel, in the pill, and the box is not wide; o3 stays wide with none
+  MF-48 mobile REPORT props goldens, UI state (details_view inline, the in-place path) with the o4 size and cost panels in the expanded list
+Summary: Tests 2 failed, 37 passed, 39 total (C2 phone pins red on the parent tree).
+Green at C2 and after: the phone run, Test Suites 85 passed, Tests 1539 passed.

@@ -31,3 +31,15 @@ Exit 1 (the commit was refused). The failing tests:
 
  Test Files  5 failed | 1 passed (6)
       Tests  13 failed | 333 passed (346)
+
+2026-12-19 phone red by a run (review#3)
+Method: every file changed between the C3 parent 1882235b7 and the then head (fix/hold-at.sh, fix/hold-at2.sh in the lane folder) held at its 1882235b7 text, the three phone tests kept at their tested text; the real tree tarred first and restored after with no path differing.
+Held: 135 files (the page table, page texts, generated files, goldens, props goldens, landing sample, ReportPage.tsx, ReportBinding.tsx, reportPage.ts, sampleScene.ts, the panel record, the card).
+Command: cd mobile and npx jest __tests__/reportScreens.golden.test.ts __tests__/reportPage.behaviour.test.tsx __tests__/reportScreen.mount.behaviour.test.tsx (exit 1 both runs).
+First held run (the three tests at their C3 text, cfa94a6ec): Tests 7 failed, 156 passed, 163 total.
+  FAIL reportPage.behaviour.test.tsx: 5 tests, the legal line drawn twice (page_v21, page_option_hidden, page_not_evaluated, page_no_ad, page_all_null).
+  FAIL reportScreens.golden.test.ts: 2 tests, the cover accent Text and the footer order with the legal sentence and the Sources line.
+  reportScreen.mount.behaviour.test.tsx stayed green: its C3 edit only left the Sources sentence out of the legacy-text guard, a widening that cannot fail on a tree without the line.
+Second held run, after the fix commit adds a positive check to its served-page test (the served page shows the Sources sentence): Tests 8 failed, 155 passed, 163 total.
+  FAIL reportScreen.mount.behaviour.test.tsx: T-B1 a served page, the v21 page renders, now red on the parent tree; the 7 failures of the first run unchanged.
+Green on the real tree: reportScreen.mount.behaviour.test.tsx Tests 34 passed, 34 total; the phone run after the fix commit is in REPORT.md.

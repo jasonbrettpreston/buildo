@@ -418,6 +418,15 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
         expectKey(b.key, f === null ? undefined : f.value);
         if (typeof v[b.key] === 'string') o4Sent[b.key] = (o4Sent[b.key] ?? 0) + 1;
       }
+      // task-132 review#2 (MF-119, dated 2026-12-19): the three Option 4 keys the loop above leaves out (its pattern does not reach o4.size.value; o4.row.max and
+      // o4.row.homes were excluded) are compared with the same stored house_with_secondary_suite rows, in the o1, o2 homes and o3 max form; prior: not compared.
+      const s4 = (fid: string): number | null => { const r = rows.find((x) => x.building_type === 'house_with_secondary_suite' && x.field_id === fid); return o4Shown && r && r.status === 'computed' ? Number(r.value) : null; };
+      const g4 = s4('gfa_max_m2');
+      const u4 = s4('units_max');
+      expectKey('o4.size.value', g4 === null ? undefined : fmt('area_sqft', g4));
+      expectKey('o4.row.max', g4 === null ? undefined : fmt('area_sqft_m2_paren', g4));
+      expectKey('o4.row.homes', u4 === null ? undefined : fmt('int', u4));
+      for (const key of ['o4.size.value', 'o4.row.max', 'o4.row.homes']) if (typeof v[key] === 'string') o4Sent[key] = (o4Sent[key] ?? 0) + 1;
       const g = (bt: string): number | null => { const r = rows.find((x) => x.building_type === bt && x.field_id === 'gfa_max_m2'); return r && r.status === 'computed' ? Number(r.value) : null; };
       const permittedOf = (bt: string): boolean => rows.some((x) => x.building_type === bt && x.field_id === 'permitted' && x.status === 'permitted');
       if (permittedOf('detached_houseplex') && permittedOf('detached_house') && g('detached_houseplex') !== null && g('detached_house') !== null) {
@@ -446,6 +455,8 @@ describe('G25: the golden-25 key equals the producer payload wherever the key st
   // task-132 C-4 (MF-119 C2; plan-error-paths#2): the Option 4 comparison is not vacuous: some Option 4 key is sent on at least one case.
   it('task-132 C-4: Option 4 keys are sent on at least one case', () => {
     expect(Object.keys(o4Sent).length).toBeGreaterThan(0);
+    // task-132 review#2 (dated 2026-12-19): the three added compares are not vacuous either.
+    for (const key of ['o4.size.value', 'o4.row.max', 'o4.row.homes']) expect(o4Sent[key] ?? 0, key).toBeGreaterThan(0);
   });
   it('task-503: every Option 1 size-sheet key bound to a pitched fitted row is sent on at least one case', () => {
     for (const key of ['storeys', 'wall_storeys', 'height', 'footprint', 'rear', 'depth', 'main_wall']) expect(o1Sent[`o1.row.${key}`] ?? 0, key).toBeGreaterThan(0);

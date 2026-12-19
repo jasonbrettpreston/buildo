@@ -45,7 +45,9 @@ function shellProblems(page: Json, decl: Json, texts: Record<string, string>): s
         const t = texts[p.content];
         if (typeof t !== 'string' || t === '') out.push(`${at}: no page text ${String(p.content)}`);
         // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer repeats the ruled legal sentence (legal.line, "not 100% accurate"; MF-62 D-45), a part of role legal; its number is ruled text.
-        else if (/\d/.test(t) && p.role !== 'label' && p.role !== 'title' && p.role !== 'legal') out.push(`${at}: content text carries a number: ${t}`);
+        // task-132 review#1 (MF-119, dated 2026-12-19): the exemption is the one ruled sentence by its key (legal.line), not every part of role legal; prior form:
+        // ... && p.role !== 'legal') out.push(...).
+        else if (/\d/.test(t) && p.role !== 'label' && p.role !== 'title' && p.content !== 'legal.line') out.push(`${at}: content text carries a number: ${t}`);
       } else if (p.ref !== undefined) {
         if (s.kind !== 'summary') out.push(`${at}: a ref outside the summary`);
       } else if (p.pending !== undefined) {
@@ -183,6 +185,15 @@ describe('S2 RED (planted): the check refuses each defect', () => {
     const ps = shellProblems(t, reportCtx.decl as Json, { ...TEXTS(), 'planted.n': '1,650 sq ft' });
     expect(ps.some((p) => p.startsWith('o5.cost.value') && p.includes('pending estimated'))).toBe(true);
     expect(ps.some((p) => p.includes('content text carries a number'))).toBe(true);
+  });
+  // task-132 review#1 (MF-119, dated 2026-12-19): both ways: the footer legal.line part passes (its 100% is ruled text), a planted legal-role part with a digit
+  // under another key fails.
+  it('the digit exemption is the key legal.line only: a planted legal-role part with a number under another key fails', () => {
+    expect(shellProblems(T(), reportCtx.decl as Json, TEXTS()).filter((p) => p.includes('footer.legal'))).toEqual([]);
+    const t = T();
+    (t.sections as Json[]).find((s) => s.id === 'footer')!.parts.push({ role: 'legal', brief: 'G1', content: 'planted.legal' });
+    const ps = shellProblems(t, reportCtx.decl as Json, { ...TEXTS(), 'planted.legal': 'Accurate to 95% only.' });
+    expect(ps).toContain('footer.legal#G1: content text carries a number: Accurate to 95% only.');
   });
   it('a field whose source is not a stored table', () => {
     const decl = clone(reportCtx.decl as Json);
