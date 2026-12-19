@@ -132,6 +132,8 @@ export const REPORT_PAGE_LAYOUT = {
   coverHead: 'flex-row items-start gap-[10px]',
   coverMark: 'mt-[8px] h-[54px] w-[54px]',
   titleTm: 'text-[28px] leading-[34px] font-bold text-report-ink',
+  // task-132 (MF-119 C3; RR-1018): the amber "Report" nested in the title, the size and leading of title and titleTm.
+  titleAccent: 'text-[28px] leading-[34px] font-bold text-report-amber-ink',
   // options at a glance (MF-83, FE-41): existing report-* colour names only
   summary: 'gap-[8px]',
   summaryHeading: 'text-[17px] leading-[24px] font-semibold text-report-ink',

@@ -44,7 +44,8 @@ function shellProblems(page: Json, decl: Json, texts: Record<string, string>): s
       } else if (p.content !== undefined) {
         const t = texts[p.content];
         if (typeof t !== 'string' || t === '') out.push(`${at}: no page text ${String(p.content)}`);
-        else if (/\d/.test(t) && p.role !== 'label' && p.role !== 'title') out.push(`${at}: content text carries a number: ${t}`);
+        // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer repeats the ruled legal sentence (legal.line, "not 100% accurate"; MF-62 D-45), a part of role legal; its number is ruled text.
+        else if (/\d/.test(t) && p.role !== 'label' && p.role !== 'title' && p.role !== 'legal') out.push(`${at}: content text carries a number: ${t}`);
       } else if (p.ref !== undefined) {
         if (s.kind !== 'summary') out.push(`${at}: a ref outside the summary`);
       } else if (p.pending !== undefined) {

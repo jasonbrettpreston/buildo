@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-86 gaps, 63 with a task, 23 NO TASK, 0 task-132 retirements and 43 not a gap, over 129 rows.
+85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -173,7 +173,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o8 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; the sixplex engine is not built | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | By-law specifications, How? and the sheets | By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | lot | Backs onto a laneway | MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13 | NO TASK (held: RR-0661 Q3) |
-| footer | Sources sentence | Sources sentence: the footer line naming the sources; RR-1001 item 6 rules it shown, replacing the fe.64 drop; no open card carries it yet | NO TASK (owed: RR-1001 item 6 rules the Sources sentence shown; no open card carries it) |
 | sheet | Add your lot size | MF-19: the server sends the refusal text in the entry response (D-2 range in the typed unit, D-3 City ratio); the page carries no value; prior why: lot_range_error FE-05 FLAG; bounds have no field (MB-42); open item 22 | NO TASK (not a gap: the server sends the refusal text, MF-19) |
 
 ## Operator rulings

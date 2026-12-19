@@ -59,7 +59,9 @@ describe('MF-48 mobile REPORT render smoke (FE-33 mobile REPORT case)', () => {
   it.each(['page_v21', 'page_option_hidden', 'page_not_evaluated', 'page_no_ad', 'page_all_null'])('%s renders through the host with the legal line and the lot-size box', (s) => {
     show(s);
     expect(screen.getByTestId('report-page')).toBeTruthy();
-    expect(screen.getByText(LEGAL_LINE)).toBeTruthy();
+    // task-132 (MF-119 C3, dated 2026-12-19; RR-1018, RR-1001 item 6): the legal line is drawn twice, in its own section and repeated in the footer (c5:1572,
+    // :1601); prior form: expect(screen.getByText(LEGAL_LINE)).toBeTruthy() (one match).
+    expect(screen.getAllByText(LEGAL_LINE)).toHaveLength(2);
     expect(screen.getByTestId('report-lot-size-open')).toBeTruthy();
     expect(screen.getByTestId('report-sheet')).toBeTruthy();
   });

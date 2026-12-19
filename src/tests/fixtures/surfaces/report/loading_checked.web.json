@@ -227,9 +227,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "4e3acfad1164d2a5",
+      "scripts/surfaces/_schema/report-presentation.json": "994e26393e2f3af5",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "8f28d6a620bb2b23"
+      "scripts/surfaces/_schema/report-v2.decl.json": "ae287d0a041ab355"
     }
   }
 }

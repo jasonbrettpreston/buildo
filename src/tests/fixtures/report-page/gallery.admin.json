@@ -906,8 +906,15 @@
             "role": "title",
             "brief": "A1",
             "kind": "content",
-            "content": "page.title",
-            "text": "The Building Possibilities Report"
+            "content": "page.title.lead",
+            "text": "The Building Possibilities "
+          },
+          {
+            "role": "title.accent",
+            "brief": "A1",
+            "kind": "content",
+            "content": "page.title.accent",
+            "text": "Report"
           }
         ]
       },
@@ -8009,6 +8016,19 @@
         ]
       },
       {
+        "kind": "legal",
+        "id": "legal",
+        "parts": [
+          {
+            "role": "line",
+            "brief": "G1",
+            "kind": "content",
+            "content": "legal.line",
+            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
+          }
+        ]
+      },
+      {
         "kind": "lot_facts",
         "id": "lot",
         "parts": [
@@ -8283,19 +8303,6 @@
         ]
       },
       {
-        "kind": "legal",
-        "id": "legal",
-        "parts": [
-          {
-            "role": "line",
-            "brief": "G1",
-            "kind": "content",
-            "content": "legal.line",
-            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
-          }
-        ]
-      },
-      {
         "kind": "footer",
         "id": "footer",
         "parts": [
@@ -8314,6 +8321,20 @@
             "kind": "content",
             "content": "footer.change",
             "text": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate."
+          },
+          {
+            "role": "legal",
+            "brief": "G1",
+            "kind": "content",
+            "content": "legal.line",
+            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
+          },
+          {
+            "role": "sources.text",
+            "brief": "G2",
+            "kind": "content",
+            "content": "footer.sources",
+            "text": "Sources: City of Toronto zoning by-law, lot and Committee of Adjustment records."
           },
           {
             "role": "copyright",
@@ -8444,10 +8465,10 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "4e3acfad1164d2a5",
+      "scripts/surfaces/_schema/report-presentation.json": "994e26393e2f3af5",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "8f28d6a620bb2b23",
-      "scripts/surfaces/_schema/report-page.json": "f7801a46bad6c32c",
+      "scripts/surfaces/_schema/report-v2.decl.json": "ae287d0a041ab355",
+      "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }
   }

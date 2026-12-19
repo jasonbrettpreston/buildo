@@ -308,12 +308,6 @@
       "section": "o8",
       "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
       "why": "By-law specifications, How? and the sheets: the Option 8 headings, steps and sheets; not in the page table"
-    },
-    {
-      "brief": "G2",
-      "section": "footer",
-      "task": "NO TASK (owed: RR-1001 item 6 rules the Sources sentence shown; no open card carries it)",
-      "why": "Sources sentence: the footer line naming the sources; RR-1001 item 6 rules it shown, replacing the fe.64 drop; no open card carries it yet"
     }
   ],
   "fe05_flagged_rules": [
@@ -335,7 +329,8 @@
   ],
   "kinds": {
     "title": [
-      "title"
+      "title",
+      "title.accent"
     ],
     "address": [
       "address"
@@ -505,6 +500,8 @@
     "footer": [
       "sources",
       "change",
+      "legal",
+      "sources.text",
       "copyright"
     ],
     "sheet": [
@@ -545,7 +542,12 @@
         {
           "role": "title",
           "brief": "A1",
-          "content": "page.title"
+          "content": "page.title.lead"
+        },
+        {
+          "role": "title.accent",
+          "brief": "A1",
+          "content": "page.title.accent"
         }
       ]
     },
@@ -5271,6 +5273,17 @@
       ]
     },
     {
+      "kind": "legal",
+      "id": "legal",
+      "parts": [
+        {
+          "role": "line",
+          "brief": "G1",
+          "content": "legal.line"
+        }
+      ]
+    },
+    {
       "kind": "lot_facts",
       "id": "lot",
       "parts": [
@@ -5479,17 +5492,6 @@
       ]
     },
     {
-      "kind": "legal",
-      "id": "legal",
-      "parts": [
-        {
-          "role": "line",
-          "brief": "G1",
-          "content": "legal.line"
-        }
-      ]
-    },
-    {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -5504,6 +5506,16 @@
           "role": "change",
           "brief": "G3",
           "content": "footer.change"
+        },
+        {
+          "role": "legal",
+          "brief": "G1",
+          "content": "legal.line"
+        },
+        {
+          "role": "sources.text",
+          "brief": "G2",
+          "content": "footer.sources"
         },
         {
           "role": "copyright",

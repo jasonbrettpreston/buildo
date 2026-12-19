@@ -673,7 +673,8 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       // task-532 (MF-131; B5 :350, :653-654, :1088; RR-1009, RR-1010): the title row of the cover: the house mark (the loading cover's drawing,
       // data.derived.mark, hidden from assistive tech) then the title, which wraps beside it; the TM is a nested Text of the screen content (build.tm).
       const title = P.text('title', `${s.id}-title`, L.title, { role: 'header' });
-      for (const t of title) t.children.push(node('Text', { key: `${s.id}-tm`, className: L.titleTm }, [{ content: 'build.tm' }]));
+      // task-132 (MF-119 C3; RR-1018, its 2026-12-09 note): the amber "Report" is a nested Text of its own part (title.accent), before the TM.
+      for (const t of title) t.children.push(...P.text('title.accent', `${s.id}-title-accent`, L.titleAccent), node('Text', { key: `${s.id}-tm`, className: L.titleTm }, [{ content: 'build.tm' }]));
       out = node('View', { key: s.id, className: L.coverHead }, [
         node('View', { key: `${s.id}-mark`, testID: 'report-cover-mark', className: L.coverMark, 'aria-hidden': true }, [
           node('SvgXml', { key: `${s.id}-mark-svg`, xml: { derived: 'mark' }, width: '100%', height: '100%' }),
@@ -742,6 +743,9 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
           ]))),
         ...P.text('change', `${s.id}-change`, L.footerText),
         ...P.text('sources', `${s.id}-sources`, L.footerText),
+        // task-132 (MF-119 C3; RR-1001 item 6, RR-1016, RR-1018; c5:1601-1602): the legal sentence and the Sources line, before the copyright.
+        ...P.text('legal', `${s.id}-legal`, L.footerText),
+        ...P.text('sources.text', `${s.id}-sources-text`, L.footerText),
         ...P.text('copyright', `${s.id}-copyright`, L.footerText),
       ]);
       break;

@@ -651,18 +651,22 @@ const renderFooter = (n: FooterNode, text: (key: string) => string): ReactElemen
     default: throw new Error(`ReportPage footer: unmapped component "${n.component}"`);
   }
 };
+// task-132 (MF-119 C3; RR-1001 item 6, RR-1016, RR-1018; c5:1598-1604): the footer repeats the legal sentence (G1) and draws the Sources line (G2), both page
+// parts, before the copyright.
 const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): ReactElement => {
-  const [g2, g3] = [one(s, 'sources'), one(s, 'change')];
+  const [g2, g3, g1, src] = [one(s, 'sources'), one(s, 'change'), one(s, 'legal'), one(s, 'sources.text')];
   const section: FooterSection = {
     id: s.id,
     parts: [
       ...(g2 ? [{ role: 'line', content: 'sources', pending: pending(g2) }] : []),
       ...(g3 ? [{ role: 'line', content: 'change', pending: pending(g3) }] : []),
       { role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'link', content: 'footer.privacy', href: '/privacy' }, { role: 'link', content: 'footer.help', href: '/help' },
+      ...(g1 ? [{ role: 'legal', content: 'legal', pending: pending(g1) }] : []),
+      ...(src ? [{ role: 'line', content: 'sourcesText', pending: pending(src) }] : []),
       { role: 'copyright', content: 'footer.copyright' },
     ],
   };
-  const texts: Record<string, string> = { ...footer, sources: g2?.text ?? '', change: g3?.text ?? '' };
+  const texts: Record<string, string> = { ...footer, sources: g2?.text ?? '', change: g3?.text ?? '', legal: g1?.text ?? '', sourcesText: src?.text ?? '' };
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
@@ -672,7 +676,9 @@ const Section = ({ s, open, images, now, sheet, footer, heart, concepts, sides }
       // task-525 C5 part 2 (MF-135, dated 2026-12-11; grounder Sonnet-C5-G525 ruling 6; B5:257): the title tracks -0.035em from 768 px.
       // task-525 C5 part 3 (dated 2026-12-11; ruling 6's related finding, B5:369 .rc-cover .bpr-cover): inside the cover card the size is the cover's clamp on the
       // card's own width, the line 34 and 46 from 768 px (prior: text-[28px]/[34px] md:text-[40px]/[46px]).
-      return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]" /></header>;
+      // task-132 (MF-119 C3; RR-1018, its 2026-12-09 note: "Report" in the title in amber): the h1 holds the lead part and the accent part, the accent in the
+      // existing amber ink.
+      return <header data-section="title"><h1 className="m-0 text-[length:clamp(28px,7.6cqi,48px)] leading-[34px] font-bold tracking-[-0.02em] md:leading-[46px] md:tracking-[-0.035em]"><T p={one(s, 'title')} /><T p={one(s, 'title.accent')} className="text-report-amber-ink" /></h1></header>;
     case 'address':
       // task-525 C5 part 3 (dated 2026-12-11; grounder Sonnet-C5-G525 ruling 3): the cover card's gap spaces the address (prior: className="-mt-4").
       return <div data-section="address"><div className="text-[18px]/[24px] font-semibold md:text-[18px]/[26px]"><Line ps={all(s, 'address')} /></div></div>;

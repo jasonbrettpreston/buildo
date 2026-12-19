@@ -85,7 +85,11 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // task-525 C7 label commit (dated 2026-12-11; MF-135, plan section 7 (14); grounder Sonnet-PhoneLabel-G525 web parity): the side face draws the labels (an aria-hidden svg
   // with a line per leader, a positioned span per label with its pill and the word and value parts). Re-measured from the station run on 96476e9fc: ReportPage C-2b
   // 129 -> 131, C-8 284 -> 294; prior pin { ReportPage C-2b 129, C-8 284 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 131, 'C-8': 294 },
+  // task-132 (dated 2026-12-19; MF-119 C3, plan section 4 "REPORT_RENDERER_PIN re-measured at C2 and again at C3, each with a dated comment"; RR-1018, the amber
+  // Report word): the title h1 holds the lead and the accent parts (an h1 around two part spans); the footer adds two parts through the shared footer tree.
+  // C2 left the counts unchanged (the Tile panel prop and the unit opener reuse the existing elements). Re-measured in the C3 pre-commit pin route:
+  // ReportPage C-2b 131 -> 130, C-8 294 -> 296; prior pin { ReportPage C-2b 131, C-8 294 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 130, 'C-8': 296 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };

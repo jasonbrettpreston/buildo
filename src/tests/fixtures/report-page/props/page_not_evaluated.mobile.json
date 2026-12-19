@@ -789,8 +789,15 @@
             "role": "title",
             "brief": "A1",
             "kind": "content",
-            "content": "page.title",
-            "text": "The Building Possibilities Report"
+            "content": "page.title.lead",
+            "text": "The Building Possibilities "
+          },
+          {
+            "role": "title.accent",
+            "brief": "A1",
+            "kind": "content",
+            "content": "page.title.accent",
+            "text": "Report"
           }
         ]
       },
@@ -7557,6 +7564,19 @@
         ]
       },
       {
+        "kind": "legal",
+        "id": "legal",
+        "parts": [
+          {
+            "role": "line",
+            "brief": "G1",
+            "kind": "content",
+            "content": "legal.line",
+            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
+          }
+        ]
+      },
+      {
         "kind": "lot_facts",
         "id": "lot",
         "parts": [
@@ -7831,19 +7851,6 @@
         ]
       },
       {
-        "kind": "legal",
-        "id": "legal",
-        "parts": [
-          {
-            "role": "line",
-            "brief": "G1",
-            "kind": "content",
-            "content": "legal.line",
-            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
-          }
-        ]
-      },
-      {
         "kind": "footer",
         "id": "footer",
         "parts": [
@@ -7862,6 +7869,20 @@
             "kind": "content",
             "content": "footer.change",
             "text": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate."
+          },
+          {
+            "role": "legal",
+            "brief": "G1",
+            "kind": "content",
+            "content": "legal.line",
+            "text": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City."
+          },
+          {
+            "role": "sources.text",
+            "brief": "G2",
+            "kind": "content",
+            "content": "footer.sources",
+            "text": "Sources: City of Toronto zoning by-law, lot and Committee of Adjustment records."
           },
           {
             "role": "copyright",
@@ -8065,6 +8086,18 @@
                       "children": [
                         {
                           "part": "title.0.title"
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "title-title-accent",
+                            "className": "text-[28px] leading-[34px] font-bold text-report-amber-ink"
+                          },
+                          "children": [
+                            {
+                              "part": "title.1.title.accent"
+                            }
+                          ]
                         },
                         {
                           "component": "Text",
@@ -16118,6 +16151,27 @@
             {
               "component": "View",
               "props": {
+                "key": "legal",
+                "testID": "report-legal"
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "legal-line",
+                    "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                  },
+                  "children": [
+                    {
+                      "part": "legal.0.line"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
                 "key": "lot",
                 "testID": "report-lot"
               },
@@ -16671,27 +16725,6 @@
             {
               "component": "View",
               "props": {
-                "key": "legal",
-                "testID": "report-legal"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "props": {
-                    "key": "legal-line",
-                    "className": "text-[14px] leading-[20px] font-normal text-report-muted"
-                  },
-                  "children": [
-                    {
-                      "part": "legal.0.line"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "component": "View",
-              "props": {
                 "key": "footer",
                 "testID": "report-footer",
                 "className": "gap-[8px] border-t border-report-button-border pt-[24px]"
@@ -16814,12 +16847,36 @@
                 {
                   "component": "Text",
                   "props": {
+                    "key": "footer-legal",
+                    "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "footer.2.legal"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "footer-sources-text",
+                    "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "footer.3.sources.text"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
                     "key": "footer-copyright",
                     "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                   },
                   "children": [
                     {
-                      "part": "footer.2.copyright"
+                      "part": "footer.4.copyright"
                     }
                   ]
                 }

@@ -64,7 +64,8 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
+// task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the legal line moves before About this lot; prior order: lot_facts, legal, footer.
+const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
@@ -252,7 +253,6 @@ const PINNED_NO_TASK_GAPS = [
   'o8 R+31 owed', 'o8 B8 owed', 'o8 B17 owed', 'o8 ROOF owed', 'o8 B5 owed', 'o8 B6 size.badge', 'o8 B6 size.value', 'o8 B14 nbr.answer',
   'o8 B7 cost.value',
   'o3 B9.8 owed', 'o3 B9.9 owed', 'o3 B9.10 owed', 'o3 D2 owed',
-  'footer G2 owed',
   'lot F8 row.value',
 ].sort();
 // task-132 (MF-119 C1a, dated 2026-12-18; RR-0997, RR-1016): the o1 and o2 cost badge, cost rate and B10.5 cost row value are removed, so 12 -> 6;
@@ -263,9 +263,10 @@ const PINNED_RETIRE: string[] = [];
 const noTaskGaps = (t: Json): string[] => tagRows(t).filter((r) => r.task.startsWith('NO TASK') && !r.task.startsWith('NO TASK (not a gap:') && !r.task.includes('(retire:')).map((r) => r.where).sort();
 const retireRows = (t: Json): string[] => tagRows(t).filter((r) => r.task.includes('(retire:')).map((r) => r.where).sort();
 
-describe('TG3b task-535: the 23 NO TASK gap rows and no retire row', () => {
-  it('the NO TASK gaps are exactly the pinned 23 and no retire row is left', () => {
-    expect(PINNED_NO_TASK_GAPS).toHaveLength(23); // task-132 C1b: prior pin 19; task-525 C2: prior pin 24
+// task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): G2 is built (the footer Sources line, RR-1001 item 6), so 'footer G2 owed' leaves and 23 -> 22.
+describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
+  it('the NO TASK gaps are exactly the pinned 22 and no retire row is left', () => {
+    expect(PINNED_NO_TASK_GAPS).toHaveLength(22); // task-132 C3: prior pin 23; task-132 C1b: prior pin 19; task-525 C2: prior pin 24
     expect(PINNED_RETIRE).toHaveLength(0); // task-132 C1b: prior pin 6; task-132 C1a: prior pin 12
     expect(noTaskGaps(table())).toEqual(PINNED_NO_TASK_GAPS);
     expect(retireRows(table())).toEqual(PINNED_RETIRE);
@@ -294,7 +295,7 @@ describe('TG3b task-535: the 23 NO TASK gap rows and no retire row', () => {
 // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
 // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
 // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
-describe('TG4 task-345: the owed entries by section (34 after task-132 C2)', () => {
+describe('TG4 task-345: the owed entries by section (33 after task-132 C3)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
@@ -304,10 +305,11 @@ describe('TG4 task-345: the owed entries by section (34 after task-132 C2)', () 
   // o3 11 -> 9; o1 gains the B10.5 not-a-gap entry that keeps the removed cost Confidence row placed (RR-0997, RR-1016), so o1 3 -> 4; 43 -> 42; re-tags move no count; prior pin: { o1: 3, o2: 3, o3: 11, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 43 entries.
   // task-132 (MF-119 C2, dated 2026-12-19): o4 loses B17, B5, B6, B7, B9, B10, SUITE and B9.22 (built), so o4 11 -> 3 (ROOF, R+15.C, B13 stay); 42 -> 34;
   // re-tags move no count; prior pin: { o1: 4, o2: 3, o3: 9, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 42 entries.
-  const PINNED = { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 };
-  it('the owed list holds 34 entries, pinned by section', () => {
+  // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer G2 owed entry closes, so footer 1 -> 0 (the footer leaves the map); 34 -> 33; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 34 entries.
+  const PINNED = { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 };
+  it('the owed list holds 33 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(34); // task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(33); // task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -459,11 +461,11 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   it('a hidden option is left out; the lot-size box follows the first SHOWN option; a scenario ad follows its own option (no fixed positions)', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     const rest = ['o4', 'o5', 'o6', 'o7', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
-    const tail = [...rest, 'lot', 'legal', 'footer', 'sheet'];
+    const tail = [...rest, 'legal', 'lot', 'footer', 'sheet']; // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot; prior: lot, legal
     expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', ...tail]);
     expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'ad_o2', ...tail]);
     expect(order({ hidden: ['o1', 'o3'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', ...tail]);
-    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
+    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-132 C3: legal before lot
     const r = clone(response());
     r.values.ad_scenario_detached_house_flat_or_shallow_roof = null;
     r.hidden = ['o1'];
@@ -472,7 +474,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   it('MF-20 D-7 in the page path: no scenario ad beside a hidden or not_evaluated option', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     expect(order({ hidden: ['o2'] })).not.toContain('ad_o2');
-    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
+    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-132 C3: legal before lot
     expect(order({ not_evaluated: ['o1'] })).toContain('ad_o2');
   });
   it('the shown-option lists are option ids in a list', () => {
@@ -776,7 +778,8 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
       expect(kinds.includes('sheet'), t).toBe(!expanded);
     }
     // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).
-    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
+    // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot_facts; prior: lot_facts, legal.
+    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
     for (const t of TARGETS as string[]) {
       const v = pageViewOf(golden(t).rendered_tree, { target: t }, reportCtx) as Json;
       const expanded = (reportCtx.layout as Json).targets[t].details === 'expanded';

@@ -107,7 +107,8 @@ describe('(a) the two goldens render (FE-33)', () => {
     // Session 10 step A (RR-0608, dated 2026-11-30): + the sample's cover title (the report top the animation folds into, index.html:557 h2.bpr-cover); prior pin 4.
     expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(state === 'static' ? 5 : 4); // + trust, + the cover (with the demo)
     expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
-    expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
+    // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the sample report's footer repeats the legal line (RR-1001 item 6, RR-1018), so 3 -> 4; prior pin 2 + 1.
+    expect(html.split(LEGAL).length - 1).toBe(2 + 2); // the hero, the footer, and the report's own legal line and its footer repeat inside the sample
     expect(errors).toEqual([]);
     if (state === 'static') for (const k of ['lots', 'regulations', 'buildings', 'builds', 'map_areas']) expect(html).toContain(values[`checked.citywide.${k}`] as string);
     else expect(html).not.toContain('data-testid="landing-checked-lots"');

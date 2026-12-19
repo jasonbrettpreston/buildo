@@ -574,7 +574,9 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(kidNodes(mark).map((n) => [n.component, n.props.xml])).toEqual([['SvgXml', { derived: 'mark' }]]);
     expect([title?.props.role, cls(title)]).toEqual(['header', expect.arrayContaining(['flex-1', 'text-[28px]', 'leading-[34px]', 'font-bold'])]);
     expect(partRoles(v, title)).toEqual(['title']);
-    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ content: 'build.tm' }]]]);
+    // task-132 (MF-119 C3, dated 2026-12-19; RR-1018): the amber Report (title.accent, its own part, nested Text with titleAccent) comes before the TM; prior pin: the TM only.
+    expect(kidNodes(title).map((n) => [n.component, n.children])).toEqual([['Text', [{ part: expect.stringMatching(/^title\.\d+\.title\.accent$/) }]], ['Text', [{ content: 'build.tm' }]]]);
+    expect(cls(kidNodes(title)[0])).toEqual(expect.arrayContaining(['text-[28px]', 'leading-[34px]', 'font-bold', 'text-report-amber-ink']));
     const addrText = kidNodes(addr)[0];
     expect(cls(addrText)).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[24px]', 'font-medium', 'text-report-muted']));
     expect(cls(addrText)).not.toContain('-mt-[16px]');
@@ -665,7 +667,7 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(cls(byKey(r.page, 'o1-bigger-q'))).toEqual(expect.arrayContaining(['text-[18px]', 'leading-[24px]', 'font-semibold']));
     expect(cls(byKey(r.page, 'o1-bigger-answer'))).toEqual(expect.arrayContaining(['text-[17px]', 'leading-[28px]', 'font-normal']));
   });
-  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), copyright', () => {
+  it('footer: the three links first (Terms, Privacy, Help: open_page, 44 px), then change, sources (the dated part, not pending), the legal sentence, the Sources line, copyright', () => {
     const f = byKey(r.page, 'footer')!;
     expect(cls(f)).toEqual(expect.arrayContaining(['border-t', 'border-report-button-border', 'pt-[24px]', 'gap-[8px]']));
     const [links, ...texts] = kidNodes(f);
@@ -674,7 +676,8 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
       (['terms', 'privacy', 'help'] as const).map((p) => ['Button', `report-footer-${p}`, { action: 'open_page', page: p }, true, [`footer.${p}`]]),
     );
     for (const b of kidNodes(links)) expect(cls(kidNodes(b)[0])).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'font-normal', 'text-report-muted']));
-    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'copyright']);
+    // task-132 (MF-119 C3, dated 2026-12-19; RR-1001 item 6, RR-1016): + the legal sentence and the Sources line before the copyright; prior pin: change, sources, copyright.
+    expect(texts.map((n) => partRoles(v, n)[0])).toEqual(['change', 'sources', 'legal', 'sources.text', 'copyright']);
     for (const n of texts) expect(cls(n)).toEqual(expect.arrayContaining(['text-[13px]', 'leading-[18px]', 'text-report-soft']));
     const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
     expect(src.kind).not.toBe('pending');
