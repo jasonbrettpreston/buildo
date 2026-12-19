@@ -7,13 +7,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-18T18:59:00Z'
-updated_date: '2026-12-19T22:54:00Z'
+updated_date: '2026-12-19T22:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-552/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-552/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-552/seat-integration-1.md
+  - docs/reports/reviews/task-552/seat-reality-check-1.md
+  - docs/reports/reviews/task-552/seat-regression-1.md
 priority: high
 type: build
 ordinal: 223210
@@ -614,4 +620,15 @@ Change list v1 -> v2
   - regression#7: N3 RR-1023 clause; carried in section 9.
   - regression#8: RR-1194 cited (sections 0 and 8); task-553 named in section 9.
 - REJECTED, not folded: plan-compliance-inc-1#1, mobile-90#2, mobile-90#3, mobile-98#2, mobile-98#3, ms-1#1, ms-1#2, ms-1#3, ms-1#4, plan-protocol#3, plan-ux#2, plan-ux#3. Their stale facts were rewritten only where a confirmed finding carried them: regression#8 for the size, integration#8 for the head.
+
+Plan review round 1: 37 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-552/GROUNDER-PLAN.md; triage docs/reports/reviews/task-552/TRIAGE-PLAN.md
+plan-compliance-mobile-98#4 MED folded (ii) The RR-1185 tab
+plan-compliance-plan-protocol#1 MED folded The tablet rule of R
+plan-engineering-eng-all#1 MED folded Boundary (eng#1; doc
+plan-engineering-eng-all#2 MED folded C2 texts and records
+integration#1 HIGH folded The task file carrie
+integration#2 MED folded Re-measured from mob
+reality-check#1 MED folded RR-1198 names task-5
+regression#1 MED folded RR-0661 Q3, RR-0656
+regression#2 MED folded The role-by-option p
 <!-- SECTION:PLAN:END -->
