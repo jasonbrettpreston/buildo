@@ -17,6 +17,12 @@ milestone: m-8
 dependencies:
   - TASK-138
   - TASK-191
+references:
+  - docs/reports/reviews/task-554/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-554/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-554/seat-integration-1.md
+  - docs/reports/reviews/task-554/seat-reality-check-1.md
+  - docs/reports/reviews/task-554/seat-regression-1.md
 priority: high
 type: build
 ordinal: 225210
@@ -431,6 +437,21 @@ Known traps block:
 12: applies, section 3.10 and TA7
 13: applies, section 3.11 (no sentence is invented: six status texts use words ruled in RR-1025 and RR-1198)
 14: applies, section 9 (items task-138's fold carried)
+
+Plan review round 1: 51 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-554/GROUNDER-PLAN.md; triage docs/reports/reviews/task-554/TRIAGE-PLAN.md
+plan-compliance-mobile-98#2 MED folded pin 1 a part with br
+plan-compliance-ms-6c#1 MED folded fitted_height_above_
+plan-compliance-plan-protocol#1 MED folded Each twin has its re
+plan-compliance-plan-protocol#2 MED folded six status_text keys
+plan-compliance-surface-136#1 MED folded FE-72 amends the sho
+integration#1 MED folded until then Tracked L
+integration#2 MED folded the phone golden tes
+integration#3 MED folded Own fills override t
+reality-check#1 MED folded The row set of o10 t
+reality-check#2 MED folded the computed-0 displ
+reality-check#5 MED folded TA9 asserts footprin
+regression#1 MED folded This is the one plac
+regression#2 MED folded Six VIEW-S owed entr
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
