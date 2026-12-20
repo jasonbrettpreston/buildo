@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T19:26:00Z'
+updated_date: '2026-12-20T19:30:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -436,8 +436,8 @@ Ids claimed: MF-141, FE-71
 - 9.4 Renovation blueprints: task-126 (GAP.2, the report image files, LATER).
 - 9.5 By-laws that apply on the renovation size sheets: no open card (below).
 - 9.6 Neighbours families and the strip of the five new options: task-276 (its note of 2026-12-20 carries the renovation CoA row; the five pending nbr.answer parts are tagged task-276).
-- 9.7 A Sponsored line inside every option (the mock, RR-1108), and the serving rule of the renovation_section slot (3.1): task-216 (LINK.MF-61, serve offers into reports: ad slots; open, LATER, labels unverified and dead from the 2026-11-19 import; RR-1018, RR-0544). If the orchestrator holds task-216 dead, the row takes the ledger form of 9.5.
-- For 9.5: no open card by grep (the cards on By-laws that apply, task-520, task-518, task-522 and task-536, are BUILT); the row stays in section 9 with the grep result and the owed ledger entry of the o8 B5 form (report-page.json:270-275, "NO TASK (owed: ...)"). For 9.7: task-216. The before-launch step 12.6 records the three names in one dated card note before C0.
+- 9.7 A Sponsored line inside every option (the mock, RR-1108), and the serving rule of the renovation_section slot (3.1): task-216 (LINK.MF-61, serve offers into reports: ad slots; open, LATER, labels unverified and dead from the 2026-11-19 import; RR-1018, RR-0544). If the orchestrator holds task-216 dead, the row stays in section 9 as 9.5 does, with no table entry.
+- For 9.5: no open card by grep (the cards on By-laws that apply, task-520, task-518, task-522 and task-536, are BUILT); the row stays in section 9 with the grep result, as the plan's own owed row, and no table owed entry is added: a NO TASK owed entry in report-page.json (the o8 B5 form, :270-275) would grow the pinned 22 of row 2, because noTaskGaps counts owed entries (report-page.logic.test.ts:266), and would contradict acceptance 9. For 9.7: task-216. The before-launch step 12.6 records the three names in one dated card note before C0.
 - 9.8 Card B: category chips, counts, the lock flag. C2 and task-537: Locked and Unlocked, the loader, the renovation models of the landing cover, and the loader's Option 7 label (it has no report source once the report has no number, RR-1163 item 2). Card D: the layout.
 - 9.9 REN's Shown line and house view: task-556 (its Existing house heading and prompt).
 - 9.10 RR-1048 (a) o7 storeys: task-554; the five: task-556. RIMG's three concept pictures per renovation: the gallery places are built here, the files are task-126 (GAP.2). REN-UB is lifted by RR-0944 and the note of 2026-12-20, o12 being its element.

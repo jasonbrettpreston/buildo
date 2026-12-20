@@ -2,7 +2,7 @@ plan-compliance-inc-6c#1 folded:"The two-storey default is the operator's propos
 plan-compliance-inc-6c#2 folded:"canaries a to d run in the C2 related run and the station"
 plan-compliance-inc-6c#3 folded:"Every re-pin lands in the same commit with a dated comment holding the prior value"
 plan-compliance-inc-6c#4 folded:"the three keys o.size.value, o.size.unit and o.size.m2"
-plan-compliance-inc-6c#5 folded:"the row stays in section 9 with the grep result and the owed ledger entry of the o8 B5 form"
+plan-compliance-inc-6c#5 folded:"the row stays in section 9 with the grep result, as the plan's own owed row"
 plan-compliance-inc-6c#6 folded:"Back Size is the o7 tile and the o7 sheet's Max build size row"
 plan-compliance-mobile-90#1 folded:"with a dated comment holding the prior value (the form of surface-conformance.logic.test.ts:43-88)"
 plan-compliance-mobile-90#2 folded:"No renovation section has the side.storeys part in this card"
