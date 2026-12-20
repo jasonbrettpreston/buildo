@@ -895,7 +895,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "21"
+            "text": "22"
           },
           {
             "role": "cost.label",
@@ -944,7 +944,14 @@
             "brief": "B9",
             "kind": "content",
             "content": "panel.notes_h",
-            "text": "Notes (4)"
+            "text": "Notes (5)"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.best_fit",
+            "text": "The drawings on the card show the house that best fits this lot, not the most the rules allow."
           },
           {
             "role": "size.panel.notes",
@@ -1399,11 +1406,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -1712,7 +1747,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "22"
+            "text": "23"
           },
           {
             "role": "cost.label",
@@ -1761,7 +1796,14 @@
             "brief": "B9",
             "kind": "content",
             "content": "panel.notes_h",
-            "text": "Notes (5)"
+            "text": "Notes (6)"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.best_fit",
+            "text": "The drawings on the card show the house that best fits this lot, not the most the rules allow."
           },
           {
             "role": "size.panel.notes",
@@ -2223,11 +2265,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -2975,11 +3045,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -3704,11 +3802,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -6100,7 +6226,7 @@
                           },
                           "children": [
                             {
-                              "part": "o1.96.var_label"
+                              "part": "o1.97.var_label"
                             }
                           ]
                         },
@@ -6121,7 +6247,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.97.bigger.q"
+                                  "part": "o1.98.bigger.q"
                                 }
                               ]
                             },
@@ -6140,7 +6266,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o1.98.bigger.answer"
+                                      "part": "o1.99.bigger.answer"
                                     }
                                   ]
                                 },
@@ -6168,7 +6294,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o1.99.bigger.how"
+                                          "part": "o1.100.bigger.how"
                                         }
                                       ]
                                     }
@@ -6195,7 +6321,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.101.nbr.q"
+                                  "part": "o1.106.nbr.q"
                                 }
                               ]
                             },
@@ -6207,7 +6333,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o1.102.nbr.answer"
+                                  "part": "o1.107.nbr.answer"
                                 }
                               ]
                             }
@@ -6981,7 +7107,7 @@
                           },
                           "children": [
                             {
-                              "part": "o2.97.var_label"
+                              "part": "o2.98.var_label"
                             }
                           ]
                         },
@@ -7002,7 +7128,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.98.bigger.q"
+                                  "part": "o2.99.bigger.q"
                                 }
                               ]
                             },
@@ -7021,7 +7147,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o2.99.bigger.answer"
+                                      "part": "o2.100.bigger.answer"
                                     }
                                   ]
                                 },
@@ -7049,7 +7175,7 @@
                                       },
                                       "children": [
                                         {
-                                          "part": "o2.100.bigger.how"
+                                          "part": "o2.101.bigger.how"
                                         }
                                       ]
                                     }
@@ -7076,7 +7202,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.102.nbr.q"
+                                  "part": "o2.107.nbr.q"
                                 }
                               ]
                             },
@@ -7088,7 +7214,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o2.103.nbr.answer"
+                                  "part": "o2.108.nbr.answer"
                                 }
                               ]
                             }
@@ -7987,7 +8113,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.95.nbr.q"
+                                  "part": "o3.99.nbr.q"
                                 }
                               ]
                             },
@@ -7999,7 +8125,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o3.96.nbr.answer"
+                                  "part": "o3.100.nbr.answer"
                                 }
                               ]
                             }
@@ -8929,7 +9055,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.92.nbr.q"
+                                  "part": "o4.96.nbr.q"
                                 }
                               ]
                             },
@@ -8941,7 +9067,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o4.93.nbr.answer"
+                                  "part": "o4.97.nbr.answer"
                                 }
                               ]
                             }

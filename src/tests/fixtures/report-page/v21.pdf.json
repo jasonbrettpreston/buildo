@@ -1476,7 +1476,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "21"
+            "text": "22"
           },
           {
             "role": "cost.label",
@@ -1525,7 +1525,14 @@
             "brief": "B9",
             "kind": "content",
             "content": "panel.notes_h",
-            "text": "Notes (4)"
+            "text": "Notes (5)"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.best_fit",
+            "text": "The drawings on the card show the house that best fits this lot, not the most the rules allow."
           },
           {
             "role": "size.panel.notes",
@@ -2776,11 +2783,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -3408,7 +3443,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "22"
+            "text": "23"
           },
           {
             "role": "cost.label",
@@ -3457,7 +3492,14 @@
             "brief": "B9",
             "kind": "content",
             "content": "panel.notes_h",
-            "text": "Notes (5)"
+            "text": "Notes (6)"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.note.best_fit",
+            "text": "The drawings on the card show the house that best fits this lot, not the most the rules allow."
           },
           {
             "role": "size.panel.notes",
@@ -4715,11 +4757,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -5801,11 +5871,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -6849,11 +6947,39 @@
             "text": "How?"
           },
           {
+            "role": "bigger.how.h",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.h",
+            "text": "Building bigger"
+          },
+          {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "Not yet evaluated"
+            "kind": "content",
+            "content": "how.step.1",
+            "text": "You apply to the City's Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.2",
+            "text": "Neighbours are notified and can comment at a public hearing."
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.step.3",
+            "text": "The Committee decides. Its decision can be appealed."
+          },
+          {
+            "role": "bigger.how.note",
+            "brief": "B13",
+            "kind": "content",
+            "content": "how.note",
+            "text": "Approval is not guaranteed."
           },
           {
             "role": "nbr.q",
@@ -8034,10 +8160,10 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "349d6e14ca7c745c",
+      "scripts/surfaces/_schema/report-presentation.json": "384e8efcce009bb6",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "233a3a26267db135",
-      "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
+      "scripts/surfaces/_schema/report-v2.decl.json": "fe24233ddcf49682",
+      "scripts/surfaces/_schema/report-page.json": "108a2628103bd00f",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }
   }

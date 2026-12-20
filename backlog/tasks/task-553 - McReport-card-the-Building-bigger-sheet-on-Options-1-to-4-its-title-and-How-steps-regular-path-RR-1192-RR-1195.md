@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T01:34:00Z'
+updated_date: '2026-12-20T01:53:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -342,4 +342,12 @@ Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy -
 2026-12-20 session 1 (lane mcreport553): launched on plan PLAN-553-v2; commit 0 registers prereg-MF-140-1 (round 280, claimed in ~/Buildo-scratch/ids/round-280 by the orchestrator) and the panel record MF-140.json, with the launch review context docs/reports/reviews/task-553/context-r3.md; no surface path moves; no database touched.
 
 2026-12-20 C1 (lane mcreport553): the phone tests of plan 4.6 and 4.7 committed red, with docs/reports/red-evidence/MF-140/c1-red.txt (phone run on the held tree; the web red is the refused commit attempt of the plan 4.1 to 4.4 edits, unstaged again until C2). Deviations recorded (test re-pins the plan's grep missed, the same cause, each with its prior pin in a dated comment): reportPage.behaviour.test.tsx :98 and :101 'See details|21' and 'Hide details|21' become 22 (the o1 sheet gains the best-fit note); report-page.logic.test.ts :1173 notesOf(o2)[0] NARROW becomes [BEST_FIT, NARROW] and :1176 FIXED becomes [BEST_FIT, ...FIXED] (a shown option leads with the best-fit note).
+
+2026-12-20 C2 (lane mcreport553): the six page texts, the page table (five sheet parts on Options 1 to 4, the best-fit note on Options 1 and 2, the six owed entries removed), the landing fill removed, the web and phone sheet body, every regenerated file, the Spec 135 row FE-70 with the id line at FE-71, the Spec 126 note, the rule map and Spec 136, the web tests held since C1, docs/reports/red-evidence/MF-140/c2-green.txt. Deviation recorded: the phone takes five classes, not four (stepRow, stepCircle, stepDot, stepDotText and stepText): NativeWind has no child selector, so the 8 px text offset of plan 2.7 is a class of the step text; none is a new token. The projection pin of plan 4.1 (d) built all four cases (shown, implausible lot, no engine rows, hidden option), so no case is dropped. The schema count is the plan's expected figure (75 gaps, 118 rows).
+
+2026-12-20 STOP before C2 lands (lane mcreport553; plan 4.8 'Any other red is a STOP with a dated note'): the C2 pre-commit related run refused the commit with two reds the plan did not name. (1) src/tests/surfaces/report-page.ui.test.tsx:562, the task-522 chip pin ['21', '22'] reads ['22', '23'] (the best-fit note adds one note on o1 and o2, the cause of the planned re-pins). (2) src/tests/surfaces/web-landing.logic.test.ts:142-143, the MF-76 F12 sample claims lock bans the word guaranteed, and the ruled mock note 'Approval is not guaranteed.' (RR-1192 item 3, RR-1195, draft v4 candidate 5 :1841) now reaches the landing sample on all eight options. Both files are on the Files line. Held for a grounder ruling; C2 is staged, not committed.
+
+2026-12-20 ruling Sonnet-Route-553-C2 (plan 4.8 STOP): report-page.ui.test.tsx:562 re-pinned ['21','22'] to ['22','23'], a missed pin of plan 4.2/4.4 (trap 7), same cause as the 4.2 re-pins (best-fit note on o1 and o2); prior pin in a dated comment in the file. A grep of src/tests and mobile/__tests__ for other '21', '22', '23' and Notes (4)/(5) pins on Options 1 and 2 found none left.
+
+2026-12-20 ruling Sonnet-Route-553-C2 (plan 4.8 STOP): web-landing.logic.test.ts F12 (:142-143) exempts the exact ruled note 'Approval is not guaranteed.' (RR-1192 item 3, RR-1195, Spec 126 EI-D7 item 13), as LEGAL is exempt in claimsProblems; planted twins 'Approval is guaranteed.', the note with extra words, and 'Guaranteed approval.' still fail. The lock was a plan-level lane rule (aad56b804), no RR orders it; the report page has no claims check. The task-15 lawyer check of the How? steps stays before launch (Spec 126 11b.7 item 11). Twin red by a mutation run and the sample red: docs/reports/red-evidence/MF-140/c2-twins.txt.
 <!-- SECTION:NOTES:END -->

@@ -140,8 +140,13 @@ describe('T2 the claims lock', () => {
     const texts = [...sample.matchAll(/"text": "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] as string);
     expect(texts.length).toBeGreaterThan(20);
     const banned = /\b(AI|satellite|aerial|every scenario|updated|latest|guarantee|guaranteed|more accurate than|ChatGPT|LLM)\b/i;
-    expect(texts.filter((t) => banned.test(t))).toEqual([]);
+    // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, Spec 126 EI-D7 item 13): the ruled Building bigger note denies a guarantee, so it is exempt as an exact string only,
+    // as LEGAL is in claimsProblems; prior check: no exemption (the note was not in the sample). Any other text with the word, or the note with more words, still fails.
+    const HOW_NOTE = 'Approval is not guaranteed.';
+    const f12 = (ts: string[]): string[] => ts.filter((t) => t !== HOW_NOTE && banned.test(t));
+    expect(f12(texts)).toEqual([]);
     expect(banned.test('AI estimate')).toBe(true);
+    expect(f12([HOW_NOTE, 'Approval is guaranteed.', `${HOW_NOTE} Approval is guaranteed.`, 'Guaranteed approval.'])).toEqual(['Approval is guaranteed.', `${HOW_NOTE} Approval is guaranteed.`, 'Guaranteed approval.']);
   });
   it('RED: "AI-powered", a typed 34, "Processing 1 of 5", a changed disclaimer losing its exemption', () => {
     expect(claimsProblems({
@@ -625,5 +630,32 @@ describe('task-519 the landing sample project strip', () => {
     expect(['o1', 'o2', 'o3', 'o4'].map((o) => r.flags[`nbr_cards_${o}`])).toEqual([true, true, true, true]);
     expect(Object.keys(r.projects)).toEqual(['o1', 'o2', 'o3', 'o4']);
     for (const o of ['o2', 'o3', 'o4']) expect(r.projects[o].cards, o).toEqual(r.projects.o1.cards);
+  });
+});
+
+// task-553 (MF-140 C2, dated 2026-12-20; plan 4.1 (f); RR-1192 item 3, RR-1195, RR-1198 item 2): the landing sample draws the Building bigger sheet. The common
+// bigger.how.steps fill leaves the sample (the fill matches by role, so left in it would overwrite the three steps with one text and nothing throws); every
+// sample option reads the title, the three steps in order and the note after How?; only Option 2 (shown; Option 1 is not evaluated) draws the best-fit note.
+describe('task-553 the landing sample Building bigger sheet (MF-140)', () => {
+  const STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
+  const SHEET = [['bigger.how', 'How?'], ['bigger.how.h', 'Building bigger'], ...STEPS.map((t) => ['bigger.how.steps', t]), ['bigger.how.note', 'Approval is not guaranteed.']];
+  const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
+  const sheetProblems = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => x.kind === 'option').flatMap((x) => {
+    const got = (x.parts as Json[]).filter((p) => String(p.role).startsWith('bigger.how')).map((p) => [p.role, p.text]);
+    return JSON.stringify(got) === JSON.stringify(SHEET) ? [] : [`${String(x.id)}: ${JSON.stringify(got)}`];
+  });
+  const bestFitOn = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => (x.parts as Json[]).some((p) => p.text === BEST_FIT)).map((x) => String(x.id));
+  it('no common bigger.how.steps fill; all eight options read the sheet in order; the best-fit note on Option 2 only', () => {
+    const s = rj(LANDING_SAMPLE);
+    expect(Object.keys(s.illustrative.common as Json)).not.toContain('bigger.how.steps');
+    expect(s.rendered_tree.sections.filter((x: Json) => x.kind === 'option')).toHaveLength(8);
+    expect(sheetProblems(s.rendered_tree)).toEqual([]);
+    expect(bestFitOn(s.rendered_tree)).toEqual(['o2']);
+  });
+  it('RED (planted): the common bigger.how.steps fill put back overwrites the steps and fails', () => {
+    const s = rj(LANDING_SAMPLE);
+    const ill = s.illustrative;
+    const planted = applyIllustrative(buildPage(s.response_fixture, reportCtx), { ...ill, common: { ...ill.common, 'bigger.how.steps': 'Apply to the Committee of Adjustment for a minor variance.' } });
+    expect(sheetProblems(planted as unknown as { sections: Json[] })).toHaveLength(8);
   });
 });

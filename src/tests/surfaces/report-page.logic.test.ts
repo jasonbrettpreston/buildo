@@ -205,7 +205,9 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // task-132 (MF-119 C1b, dated 2026-12-18; RR-1192 item 3, RR-1195): the later card task-553 joins with the re-tagged Building bigger rows; prior pin without it.
 // task-132 (MF-119 C2, dated 2026-12-19; plan section 4): task-132 leaves with its last tags (the o4 owed entries closed by the Option 4 body, ROOF to task-277,
 // B13 to task-553); prior pin: + task-132.
-const PINNED_OWNERS = ['task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-553'];
+// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): task-553 leaves with its last tags (the four B13 and two note-1 owed
+// entries closed, the four pending steps parts built); prior pin: + task-553.
+const PINNED_OWNERS = ['task-135', 'task-138', 'task-262', 'task-276', 'task-277'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
@@ -296,7 +298,9 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
 // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
 // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
 // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
-describe('TG4 task-345: the owed entries by section (33 after task-132 C3)', () => {
+// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): the four B13 owed entries (o1 to o4) and the two B9 note-1 owed entries (o1, o2)
+// close, so 33 -> 27; prior title: 'TG4 task-345: the owed entries by section (33 after task-132 C3)'.
+describe('TG4 task-345: the owed entries by section (27 after task-553 C2)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
@@ -307,10 +311,11 @@ describe('TG4 task-345: the owed entries by section (33 after task-132 C3)', () 
   // task-132 (MF-119 C2, dated 2026-12-19): o4 loses B17, B5, B6, B7, B9, B10, SUITE and B9.22 (built), so o4 11 -> 3 (ROOF, R+15.C, B13 stay); 42 -> 34;
   // re-tags move no count; prior pin: { o1: 4, o2: 3, o3: 9, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 42 entries.
   // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer G2 owed entry closes, so footer 1 -> 0 (the footer leaves the map); 34 -> 33; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 34 entries.
-  const PINNED = { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 };
-  it('the owed list holds 33 entries, pinned by section', () => {
+  // task-553 (MF-140 C2, dated 2026-12-20): o1 4 -> 2, o2 3 -> 1, o3 9 -> 8, o4 3 -> 2; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 }, 33 entries.
+  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 };
+  it('the owed list holds 27 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(33); // task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(27); // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1074,6 +1079,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
   const rowsOf = (ps: Json[]): number => ps.filter((p) => p.role === 'size.row.label').length;
   const FIXED = ['The front yard depth is estimated; a survey confirms it.', 'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.'];
   const NARROW = 'The front and rear walls are taken at the narrowest width of the lot.';
+  // task-553 (MF-140 C2, dated 2026-12-20; RR-1198 item 2; draft v4 candidate 5 note 1): the best-fit note, first after the reason on both options.
+  const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
   const exc = (n: string): string => `This lot is in zoning exception area x${n}; some of its rules may replace the base rules.`;
   const withPage = (page: Json, texts?: Record<string, string>) => ({ ...reportCtx, page, content: { ...reportCtx.content, page: texts ?? pageTexts() } }) as typeof reportCtx;
   const stored = (o: Record<string, number | null>): StoredRow[] => [
@@ -1091,8 +1098,10 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
     const sec = (id: string): Json[] => ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
     for (const id of ['o1', 'o2']) {
       const ns = sec(id).filter((p) => p.role === 'size.panel.notes').map((p) => [p.content ?? p.rule, p.when]);
+      // task-553 (MF-140 C2, dated 2026-12-20): + ['panel.note.best_fit', sheet flag] after the reason pair; prior pin without it.
       expect(ns, id).toEqual([
         ['reason_text', `reason_${id}`],
+        ['panel.note.best_fit', `sheet_${id}`],
         ...(id === 'o2' ? [['panel.note.narrowest', 'width_o2']] : []),
         ['panel.note.front_estimated', `sheet_${id}`], ['panel.note.simple_box', `sheet_${id}`], ['panel.note.storeys', `sheet_${id}`],
         ['exception_note', `exception_${id}`],
@@ -1104,30 +1113,34 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
       ]);
     }
   });
-  it('the fill over the committed o1 and o2 sections: 17 rows; the chip 21 and Notes (4) with an exception number, 20 and Notes (3) without one; o2 reads its own figure', () => {
+  // task-553 (MF-140 C2, dated 2026-12-20): each option gains the best-fit note first; prior pins: o1 '21', 'Notes (4)' (notes FIXED, exception); o2 '22',
+  // 'Notes (5)' (NARROW first); no exception '20', 'Notes (3)'. Prior title: '... the chip 21 and Notes (4) with an exception number, 20 and Notes (3) without one ...'.
+  it('the fill over the committed o1 and o2 sections: 17 rows; the chip 22 and Notes (5) with an exception number, 21 and Notes (4) without one; o2 reads its own figure', () => {
     const tree = buildPage(clone(response()), reportCtx);
     const o1 = secOf(tree, 'o1');
     const o2 = secOf(tree, 'o2');
-    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '21', 'Notes (4)']);
-    expect(notesOf(o1)).toEqual([...FIXED, exc('604')]);
-    expect([rowsOf(o2), textOf(o2, 'size.count'), textOf(o2, 'size.panel.notes_h')]).toEqual([17, '22', 'Notes (5)']);
-    expect(notesOf(o2)).toEqual([NARROW, ...FIXED, exc('604')]); // the v3 order on Option 2
+    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '22', 'Notes (5)']);
+    expect(notesOf(o1)).toEqual([BEST_FIT, ...FIXED, exc('604')]);
+    expect([rowsOf(o2), textOf(o2, 'size.count'), textOf(o2, 'size.panel.notes_h')]).toEqual([17, '23', 'Notes (6)']);
+    expect(notesOf(o2)).toEqual([BEST_FIT, NARROW, ...FIXED, exc('604')]); // the candidate 5 order on Option 2
     const r = clone(response());
     r.flags.exception_o1 = false;
     const n1 = secOf(buildPage(r, reportCtx), 'o1');
-    expect([textOf(n1, 'size.count'), textOf(n1, 'size.panel.notes_h')]).toEqual(['20', 'Notes (3)']);
+    expect([textOf(n1, 'size.count'), textOf(n1, 'size.panel.notes_h')]).toEqual(['21', 'Notes (4)']);
   });
   it('RED (planted): one extra lot row moves details only; one extra note part moves both', () => {
     const row = clone(table());
     const p1 = ((row.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
     p1.splice(p1.findIndex((p) => p.role === 'size.panel.ver'), 0, { role: 'size.row.label', brief: 'B9.19', content: 'row.homes' }, { role: 'size.row.value', brief: 'B9.19', pending: 'estimated' });
     const a = secOf(buildPage(clone(response()), withPage(row)), 'o1');
-    expect([textOf(a, 'size.count'), textOf(a, 'size.panel.notes_h')]).toEqual(['22', 'Notes (4)']);
+    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note; prior pin ['22', 'Notes (4)'].
+    expect([textOf(a, 'size.count'), textOf(a, 'size.panel.notes_h')]).toEqual(['23', 'Notes (5)']);
     const note = clone(table());
     const p2 = ((note.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
     p2.splice(p2.findIndex((p) => p.role === 'size.panel.all'), 0, { role: 'size.panel.notes', brief: 'B9', content: 'panel.note.storeys', when: 'sheet_o1' });
     const b = secOf(buildPage(clone(response()), withPage(note)), 'o1');
-    expect([textOf(b, 'size.count'), textOf(b, 'size.panel.notes_h')]).toEqual(['22', 'Notes (5)']);
+    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note; prior pin ['22', 'Notes (5)'].
+    expect([textOf(b, 'size.count'), textOf(b, 'size.panel.notes_h')]).toEqual(['23', 'Notes (6)']);
   });
   it('RED (planted): a fill on a non-content part, a fill that is not count, details or notes, and a fill text with no {count} fail assertPage', () => {
     const tree = buildPage(clone(response()), reportCtx);
@@ -1140,6 +1153,9 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
     expect(has(problemsOf(() => assertPage(tree, withPage(b))), 'RR-PAGE o2.size.count: fill rows')).toBe(true);
     expect(has(problemsOf(() => assertPage(tree, withPage(table(), { ...pageTexts(), 'tile.size.count': 'many' }))), 'RR-CONTENT o1.size.count: the fill text tile.size.count has no {count}')).toBe(true);
   });
+  // task-553 (MF-140 C2, dated 2026-12-20; plan 4.1 (d)): this property sets sheet and reason freely, so with both true it builds seven notes by design (reason,
+  // best-fit, narrowest, three fixed, exception); the producer never sends sheet and reason together, and the phone's six markers are held by the projection pin
+  // of the task-553 describe (the phone notesList still throws on a seventh note).
   it('a fast-check property: on generated option sections the chip is the built rows plus the built notes, and the heading the built notes (none at 0)', () => {
     fc.assert(fc.property(fc.record({ sheet: fc.boolean(), reason: fc.boolean(), exception: fc.boolean(), width: fc.boolean(), extra: fc.nat({ max: 3 }) }), (g) => {
       const t = clone(table());
@@ -1173,10 +1189,12 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
     const shown = project({ front_rear_wall_width_m: 8 }, { exception_number: '604' });
     expect([shown.flags.sheet_o1, shown.flags.sheet_o2, shown.flags.reason_o1, shown.flags.exception_o1, shown.flags.exception_o2, shown.flags.width_o2]).toEqual([true, true, false, true, true, true]);
     expect(shown.values['o1.panel.exception']).toBe(exc('604'));
-    expect(notesOf(secOf(buildPage(shown, reportCtx), 'o2'))[0]).toBe(NARROW);
+    // task-553 (MF-140 C2, dated 2026-12-20): the best-fit note now leads a shown option, so the narrowest note is second; prior pin: [0] toBe NARROW.
+    expect(notesOf(secOf(buildPage(shown, reportCtx), 'o2')).slice(0, 2)).toEqual([BEST_FIT, NARROW]);
     const plain = project({ front_rear_wall_width_m: null }, { exception_number: '  ' });
     expect([plain.flags.exception_o1, plain.flags.width_o2, Object.hasOwn(plain.values, 'o1.panel.exception')]).toEqual([false, false, false]);
-    expect(notesOf(secOf(buildPage(plain, reportCtx), 'o2'))).toEqual(FIXED); // no stored wall width: no narrowest note on Option 2
+    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note first (the option is shown); prior pin: toEqual(FIXED).
+    expect(notesOf(secOf(buildPage(plain, reportCtx), 'o2'))).toEqual([BEST_FIT, ...FIXED]); // no stored wall width: no narrowest note on Option 2
   });
   it('RED (planted): the exception_note rule on another field is refused', () => {
     const t = clone(table());
@@ -1845,5 +1863,87 @@ describe('task-552 the chosen wording: two tile labels, three Not yet evaluated 
     const o5 = (planted.sections as Json[]).find((s) => s.id === 'o5') as Json;
     for (const p of (o5.parts as Json[]).filter((q) => q.role === 'cost.value' && q.pending)) p.pending = 'estimated';
     expect(pendingOf(planted)).not.toEqual(WANT);
+  });
+});
+
+// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.7 (dated note 2026-12-20), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-70.
+// task-553 (MF-140, dated 2026-12-20; RR-1192 item 3 "1 yes 2 yes 3 yes", RR-1195 "yes.", RR-1198 item 2, RR-1185, RR-1070; draft v4 candidate 5 :1836-1841 and
+// note 1 of :1820): the Building bigger sheet of Options 1 to 4 (the title, three steps and the note, five content parts after How?, each bound to a new page
+// text) and the best-fit note of the Options 1 and 2 size sheets; the floor-area sentence is built nowhere. Each lock has a planted twin.
+describe('task-553 the Building bigger sheet and the best-fit note (MF-140)', () => {
+  const PRESENTATION = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as Json;
+  const KEYS = {
+    'how.h': 'Building bigger',
+    'how.step.1': "You apply to the City's Committee of Adjustment for a minor variance.",
+    'how.step.2': 'Neighbours are notified and can comment at a public hearing.',
+    'how.step.3': 'The Committee decides. Its decision can be appealed.',
+    'how.note': 'Approval is not guaranteed.',
+    'panel.note.best_fit': 'The drawings on the card show the house that best fits this lot, not the most the rules allow.',
+  };
+  const SHEET = [['bigger.how', 'btn.how'], ['bigger.how.h', 'how.h'], ['bigger.how.steps', 'how.step.1'], ['bigger.how.steps', 'how.step.2'], ['bigger.how.steps', 'how.step.3'], ['bigger.how.note', 'how.note']];
+  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+  const howOf = (t: Json, id: string): unknown[][] => sec(t, id).filter((p) => String(p.role).startsWith('bigger.how')).map((p) => [p.role, p.content]);
+  it('(a) the key-to-text table: the six page texts read the mock words', () => {
+    const page = PRESENTATION.page as Record<string, string>;
+    expect(Object.fromEntries(Object.keys(KEYS).map((k) => [k, page[k]]))).toEqual(KEYS);
+  });
+  it('(b) the part order: Options 1 to 4 carry How? then the title, three steps and the note, none pending or tagged; Options 5 to 8 carry none; planted twin', () => {
+    const t = table();
+    for (const id of ['o1', 'o2', 'o3', 'o4']) {
+      expect([id, howOf(t, id)]).toEqual([id, SHEET]);
+      expect([id, sec(t, id).filter((p) => String(p.role).startsWith('bigger.how') && (p.pending !== undefined || p.task !== undefined))]).toEqual([id, []]);
+    }
+    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, howOf(t, id)]).toEqual([id, []]);
+    const planted = clone(t);
+    const ps = sec(planted, 'o1');
+    const i2 = ps.findIndex((p) => p.content === 'how.step.2');
+    const i3 = ps.findIndex((p) => p.content === 'how.step.3');
+    const [p2, p3] = [ps[i2]!, ps[i3]!];
+    ps.splice(i2, 1, p3);
+    ps.splice(i3, 1, p2);
+    expect(howOf(planted, 'o1')).not.toEqual(SHEET);
+  });
+  it('(c) the title lock: the parts bound to how.h are four bigger.how.h parts, never the role title; planted twin', () => {
+    const roles = (t: Json): string[] => parts(t).filter((p) => p.content === 'how.h').map((p) => String(p.role));
+    expect(roles(table())).toEqual(['bigger.how.h', 'bigger.how.h', 'bigger.how.h', 'bigger.how.h']);
+    const planted = clone(table());
+    parts(planted).find((p) => p.content === 'how.h')!.role = 'title';
+    expect(roles(planted)).not.toEqual(['bigger.how.h', 'bigger.how.h', 'bigger.how.h', 'bigger.how.h']);
+  });
+  // (d) the note cap: the phone draws at most six note markers (note.marker.0 to .5). The table: with the reason part left out (reason and sheet never hold
+  // together), no option carries more than six size.panel.notes parts. The projection: sheet_oN and reason_oN are never both true, for a shown option, the
+  // implausible lot, a lot with no engine rows and a hidden option.
+  const notesNoReason = (t: Json): Record<string, number> => Object.fromEntries((t.sections as Json[]).filter((s) => s.kind === 'option')
+    .map((s) => [s.id, (s.parts as Json[]).filter((p) => p.role === 'size.panel.notes' && p.rule !== 'reason_text').length]));
+  const capProblems = (t: Json): string[] => Object.entries(notesNoReason(t)).filter(([, n]) => n > 6).map(([id, n]) => `${id}: ${String(n)} notes`);
+  it('(d) the note cap in the table: no option has more than six notes beside the reason; planted twin: a seventh fails', () => {
+    expect(capProblems(table())).toEqual([]);
+    expect(notesNoReason(table()).o2).toBe(6);
+    const planted = clone(table());
+    const ps = sec(planted, 'o2');
+    ps.splice(ps.findIndex((p) => p.role === 'size.panel.all'), 0, { role: 'size.panel.notes', brief: 'B9', content: 'panel.note.storeys', when: 'sheet_o2' });
+    expect(capProblems(planted)).toEqual(['o2: 7 notes']);
+  });
+  it('(d) the note cap in the projection: sheet and reason are never both true (shown, implausible lot, no engine rows, hidden option)', () => {
+    const lot = (cols: Record<string, unknown>) => ({ id: 553, parcel_id: 'T553', address: null, zoning: null, columns: { lot_size_sqm: '300', ...cols } });
+    const run = (rows: StoredRow[], cols: Record<string, unknown> = {}) => projectStoredPage({ lot: lot(cols), stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS }).response;
+    const permitted = [makeStoredScenarioRow({ ...CURRENT_SEED_SHAS })];
+    const cases = {
+      shown: run(permitted, { exception_number: '604' }),
+      implausible: run(permitted, { lot_size_sqm: '10' }),
+      no_rows: run([]),
+      hidden: run([makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, status: 'not_permitted' })]),
+    };
+    const both = (f: Record<string, boolean>): boolean[] => ['o1', 'o2'].map((o) => f[`sheet_${o}`] === true && f[`reason_${o}`] === true);
+    for (const [name, r] of Object.entries(cases)) expect([name, both(r.flags as Record<string, boolean>)]).toEqual([name, [false, false]]);
+    // each case reaches the state it names: o1 shown, then not evaluated with a reason (twice), then hidden
+    expect(Object.values(cases).map((r) => [(r.flags as Record<string, boolean>).sheet_o1, (r.flags as Record<string, boolean>).reason_o1])).toEqual([[true, false], [false, true], [false, true], [false, false]]);
+    expect((cases.hidden as Json).hidden).toContain('o1');
+  });
+  it('(e) the floor-area sentence is built nowhere: no page text names it; planted twin', () => {
+    const FLOOR = /floor-area limit|caps this house/;
+    const hits = (page: Record<string, string>): string[] => Object.keys(page).filter((k) => FLOOR.test(page[k]!));
+    expect(hits(PRESENTATION.page as Record<string, string>)).toEqual([]);
+    expect(hits({ ...(PRESENTATION.page as Record<string, string>), planted: 'The floor-area limit (0.6 × lot area) caps this house at 1,650 sq ft.' })).toEqual(['planted']);
   });
 });

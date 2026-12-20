@@ -271,17 +271,33 @@ function faces(s: PageSection, P: ReturnType<typeof picker>, side?: PageSide): P
  *  role list and one row per size.panel.notes part (role listitem): its marker, then the note's part. No part, no list. Round 1 fix (2026-12-08, output
  *  grounder Sonnet-Rule-O522, out-code-review-p1#1; prior text: the marker was the note's place written as the length of the notes up to it, a string
  *  cast to Ref): the marker is the content ref note.marker.<index> (1. to 6. in the screen content file; no numeral, no maths, FE-05), a key picked in
- *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed). */
-function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
-  const all = P.at('size.panel.notes');
+ *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed).
+ *  task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1840, RR-1070): the role and the key tag default to the size sheet's, so its keys and
+ *  testIDs are unchanged; the How? steps reuse the list with role bigger.how.steps, tag how and their glyphs: each step row is the 36 round circle holding
+ *  the step's glyph (hidden from assistive tech) and the 17 dot with its marker, then the step text. */
+function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string, role = 'size.panel.notes', tag = 'size', glyphs?: ReadonlyArray<(key: string) => PropsNode>): PropsNode[] {
+  const all = P.at(role);
   if (all.length === 0) return [];
-  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
+  return [node('View', { key: `${id}-${tag}-notes`, testID: `report-${id}-${tag}-notes`, role: 'list' }, all.map((p, i) => {
     P.used.add(p);
     // the marker is the one text of the notes list that is not a part: a content ref keyed by the note's index (every shown text is a ref).
     const marker: Ref = { content: `note.marker.${i}` };
-    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
-      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
-      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
+    const k = `${id}-${tag}-note-${p}`;
+    const textCls = glyphs ? L.stepText : L.panelNotes;
+    const text = node('Text', { key: `${k}-t`, className: isPending(s.parts[p]) ? `${textCls} ${REPORT_PENDING}` : textCls }, [P.ref(p)]);
+    if (glyphs) {
+      const glyph = glyphs[i];
+      return node('View', { key: k, className: L.stepRow, role: 'listitem' }, [
+        node('View', { key: `${k}-c`, className: L.stepCircle }, [
+          ...(glyph ? [glyph(`${k}-glyph`)] : []),
+          node('View', { key: `${k}-dot`, className: L.stepDot }, [node('Text', { key: `${k}-n`, className: L.stepDotText }, [marker])]),
+        ]),
+        text,
+      ]);
+    }
+    return node('View', { key: k, className: L.noteRow, role: 'listitem' }, [
+      node('Text', { key: `${k}-n`, className: L.noteMarker }, [marker]),
+      text,
     ]);
   }))];
 }
@@ -569,7 +585,13 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 
   const howOpen = expanded || ui.how[id] === true;
   const how = P.part('bigger.how');
-  const steps = how && howOpen ? node('View', { key: `${id}-how-steps`, testID: `report-${id}-how-steps` }, P.text('bigger.how.steps', `${id}-how-steps-text`, L.howSteps)) : null;
+  // task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841): the How? detail is the Building bigger sheet: the title (in the body only
+  // when details are inline; in sheet mode it heads the See details bar), the numbered steps with their glyphs and the note.
+  const steps = how && howOpen ? node('View', { key: `${id}-how-steps`, testID: `report-${id}-how-steps` }, [
+    ...(sheetMode ? [] : P.text('bigger.how.h', `${id}-how-h`, L.panelH, { role: 'header' })),
+    ...notesList(s, P, id, 'bigger.how.steps', 'how', STEP_GLYPHS),
+    ...P.text('bigger.how.note', `${id}-how-note`, L.howSteps),
+  ]) : null;
   const qa: PropsNode[] = [node('View', { key: `${id}-bigger`, testID: `report-${id}-bigger`, className: L.qa }, [
     ...P.text('bigger.q', `${id}-bigger-q`, L.qaQ, { role: 'header' }),
     node('View', { key: `${id}-bigger-row`, className: L.qaRow }, [
@@ -582,7 +604,10 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...(steps && !sheetMode ? [steps] : []),
   ])];
   if (how && expanded) P.mark('bigger.how');
-  if (how && !howOpen) P.mark('bigger.how.steps');
+  // task-553 (MF-140): while How? is closed every steps part, the title and the note are marked (prior: the first steps part only).
+  if (how && !howOpen) s.parts.forEach((p, i) => { if (p.role === 'bigger.how.steps' || p.role === 'bigger.how.h' || p.role === 'bigger.how.note') P.used.add(i); });
+  // the title is also marked whenever the body does not draw it (sheet mode: the bar draws it only while How? is the open detail).
+  if (how && sheetMode) P.mark('bigger.how.h');
   // task-532 (MF-131; B5 :155 .qa + .qa): the neighbours question follows Can you build bigger?, so it carries the hairline between questions.
   if (P.has('nbr.q')) qa.push(node('View', { key: `${id}-nbr`, testID: `report-${id}-nbr`, className: `${L.qa} ${L.qaNext}` }, [
     ...P.text('nbr.q', `${id}-nbr-q`, L.qaQ, { role: 'header' }),
@@ -643,7 +668,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const detail = sheetMode ? (panels[0] ?? steps ?? gal?.sheet ?? null) : null;
   // task-532 (MF-131; B5 :1810-1835 .ds-bar): the See details bar, a tree of its own the host draws above the scrolling body: Back (close_detail, spoken as
   // detail.back), the option's title part (the picker shows a part twice) and the open panel's heading part (How? heads with its question).
-  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : panels.length === 0 && steps === null && gal?.sheet ? 'bp.button' : 'bigger.q';
+  // task-553 (MF-140): How? heads with its sheet title (bigger.how.h) when the option has one, else with its question (prior: the question always).
+  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : panels.length === 0 && steps === null && gal?.sheet ? 'bp.button' : P.has('bigger.how.h') ? 'bigger.how.h' : 'bigger.q';
   const detailBar = detail === null ? null : node('SafeAreaView', { key: `${id}-detail-top`, className: L.detailTop, edges: { top: 'additive' } }, [
     node('View', { key: `${id}-detail-bar`, testID: 'report-detail-bar', className: L.detailBar }, [
       backButton(`${id}-detail-back`, 'report-detail-back', 'close_detail', 'detail.back'),
@@ -934,6 +960,24 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
   node('SvgLine', { key: 'tick-a', x1: '5', y1: '12.5', x2: '9.5', y2: '17', stroke: H.ok, strokeWidth: '2.25' }),
   node('SvgLine', { key: 'tick-b', x1: '9.5', y1: '17', x2: '19', y2: '7.5', stroke: H.ok, strokeWidth: '2.25' }),
 ]);
+
+/** task-553 (MF-140; draft v4 candidate 5 :1840, the step glyphs: M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4, M4 5h16v10H9l-5 4zM8 9h8M8 12h5, M5 12l5 5L20 7):
+ *  the three How? step glyphs (document, speech bubble, check), 20 on a 24 grid in report amber-ink, drawn with the existing Svg kinds as the tick and the
+ *  miss document are (no Icon, no new component); the line ends are square (strokeLinecap is not a declared non-display key, bindings.json). */
+const stepSvg = (key: string, kids: PropsNode[]): PropsNode => node('Svg', { key, viewBox: '0 0 24 24', width: '20', height: '20', accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, kids);
+const stepLine = (key: string, x1: string, y1: string, x2: string, y2: string): PropsNode => node('SvgLine', { key, x1, y1, x2, y2, stroke: H.amberInk, strokeWidth: '1.75' });
+const STEP_GLYPHS: ReadonlyArray<(key: string) => PropsNode> = [
+  (key) => stepSvg(key, [
+    node('SvgPolygon', { key: `${key}-page`, points: '7,3 14,3 19,8 19,21 7,21', fill: 'none', stroke: H.amberInk, strokeWidth: '1.75' }),
+    stepLine(`${key}-fold-a`, '14', '3', '14', '8'), stepLine(`${key}-fold-b`, '14', '8', '19', '8'),
+    stepLine(`${key}-line-a`, '10', '13', '16', '13'), stepLine(`${key}-line-b`, '10', '17', '14', '17'),
+  ]),
+  (key) => stepSvg(key, [
+    node('SvgPolygon', { key: `${key}-bubble`, points: '4,5 20,5 20,15 9,15 4,19', fill: 'none', stroke: H.amberInk, strokeWidth: '1.75' }),
+    stepLine(`${key}-line-a`, '8', '9', '16', '9'), stepLine(`${key}-line-b`, '8', '12', '13', '12'),
+  ]),
+  (key) => stepSvg(key, [stepLine(`${key}-a`, '5', '12', '10', '17'), stepLine(`${key}-b`, '10', '17', '20', '7')]),
+];
 
 /** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
  *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned

@@ -118,22 +118,10 @@
       "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132."
     },
     {
-      "brief": "B9",
-      "section": "o1",
-      "task": "task-553",
-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
-    },
-    {
       "brief": "R+15.C",
       "section": "o1",
       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
-    },
-    {
-      "brief": "B13",
-      "section": "o1",
-      "task": "task-553",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
     },
     {
       "brief": "B10.5",
@@ -142,22 +130,10 @@
       "why": "task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 \"task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3\"); its brief id stays placed through this entry, as B9.6 and B9.7 are."
     },
     {
-      "brief": "B9",
-      "section": "o2",
-      "task": "task-553",
-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
-    },
-    {
       "brief": "R+15.C",
       "section": "o2",
       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
-    },
-    {
-      "brief": "B13",
-      "section": "o2",
-      "task": "task-553",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
     },
     {
       "brief": "ROOF",
@@ -170,12 +146,6 @@
       "section": "o3",
       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
-    },
-    {
-      "brief": "B13",
-      "section": "o3",
-      "task": "task-553",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132."
     },
     {
       "brief": "B9.6",
@@ -218,12 +188,6 @@
       "section": "o4",
       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
-    },
-    {
-      "brief": "B13",
-      "section": "o4",
-      "task": "task-553",
-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C2, dated 2026-12-19): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132."
     },
     {
       "brief": "GS-HS",
@@ -374,7 +338,9 @@
       "bigger.q",
       "bigger.answer",
       "bigger.how",
+      "bigger.how.h",
       "bigger.how.steps",
+      "bigger.how.note",
       "nbr.q",
       "nbr.answer",
       "nbr.recent",
@@ -1304,6 +1270,12 @@
         {
           "role": "size.panel.notes",
           "brief": "B9",
+          "content": "panel.note.best_fit",
+          "when": "sheet_o1"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
           "content": "panel.note.front_estimated",
           "when": "sheet_o1"
         },
@@ -1669,11 +1641,29 @@
           "content": "btn.how"
         },
         {
+          "role": "bigger.how.h",
+          "brief": "B13",
+          "content": "how.h"
+        },
+        {
           "role": "bigger.how.steps",
           "brief": "B13",
-          "pending": "estimated",
-          "task": "task-553 (RR-1192 item 3)",
-          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
+          "content": "how.step.1"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.2"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.3"
+        },
+        {
+          "role": "bigger.how.note",
+          "brief": "B13",
+          "content": "how.note"
         },
         {
           "role": "nbr.q",
@@ -2199,6 +2189,12 @@
         {
           "role": "size.panel.notes",
           "brief": "B9",
+          "content": "panel.note.best_fit",
+          "when": "sheet_o2"
+        },
+        {
+          "role": "size.panel.notes",
+          "brief": "B9",
           "content": "panel.note.narrowest",
           "when": "width_o2"
         },
@@ -2570,11 +2566,29 @@
           "content": "btn.how"
         },
         {
+          "role": "bigger.how.h",
+          "brief": "B13",
+          "content": "how.h"
+        },
+        {
           "role": "bigger.how.steps",
           "brief": "B13",
-          "pending": "estimated",
-          "task": "task-553 (RR-1192 item 3)",
-          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
+          "content": "how.step.1"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.2"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.3"
+        },
+        {
+          "role": "bigger.how.note",
+          "brief": "B13",
+          "content": "how.note"
         },
         {
           "role": "nbr.q",
@@ -3649,11 +3663,29 @@
           "content": "btn.how"
         },
         {
+          "role": "bigger.how.h",
+          "brief": "B13",
+          "content": "how.h"
+        },
+        {
           "role": "bigger.how.steps",
           "brief": "B13",
-          "pending": "estimated",
-          "task": "task-553 (RR-1192 item 3, RR-1195)",
-          "why": "the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed)"
+          "content": "how.step.1"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.2"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.3"
+        },
+        {
+          "role": "bigger.how.note",
+          "brief": "B13",
+          "content": "how.note"
         },
         {
           "role": "nbr.q",
@@ -4755,11 +4787,29 @@
           "content": "btn.how"
         },
         {
+          "role": "bigger.how.h",
+          "brief": "B13",
+          "content": "how.h"
+        },
+        {
           "role": "bigger.how.steps",
           "brief": "B13",
-          "pending": "estimated",
-          "task": "task-553 (RR-1192 item 3, RR-1195)",
-          "why": "the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed)"
+          "content": "how.step.1"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.2"
+        },
+        {
+          "role": "bigger.how.steps",
+          "brief": "B13",
+          "content": "how.step.3"
+        },
+        {
+          "role": "bigger.how.note",
+          "brief": "B13",
+          "content": "how.note"
         },
         {
           "role": "nbr.q",
