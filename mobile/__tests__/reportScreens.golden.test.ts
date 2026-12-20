@@ -682,7 +682,7 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
     expect(src.kind).not.toBe('pending');
   });
-  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question', () => {
+  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its sheet title', () => {
     expect(r.detailBar).toBeNull();
     const open = reportProps(v, { panel: { o1: 'size' }, how: {} });
     const bar = open.detailBar!;
@@ -694,7 +694,18 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     // the picker shows a part twice: the option title is in the bar and in the option card
     const titleRef = refs(bar, 'part').find((x) => roleOf(v, x) === 'title');
     expect(refs(open.page, 'part')).toContain(titleRef);
-    expect(nodes(reportProps(v, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])).toEqual(['title', 'bigger.q']);
+    // task-553 (MF-140 C1, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1837 "Building bigger</h2>"): How? heads with its sheet title
+    // part bigger.how.h on Options 1 to 4; prior pin ['title', 'bigger.q'] on o1. The open How? detail tree passes the layout and text rules (the 375 px check).
+    for (const o of ['o1', 'o2', 'o3', 'o4']) {
+      const h = reportProps(v, { panel: {}, how: { [o]: true } });
+      expect([o, nodes(h.detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])]).toEqual([o, ['title', 'bigger.how.h']]);
+      expect([o, reportLayoutProblems(h.detail!), textProblems(h.detail!, 'detail')]).toEqual([o, [], []]);
+    }
+    // planted: an option with How? and no title part still heads with its question (the bigger.q fallback stays for a later option binding the link alone).
+    const untitled = clone(v);
+    const o1 = untitled.sections.find((x) => x.id === 'o1')!;
+    o1.parts = o1.parts.filter((p) => p.role !== 'bigger.how.h');
+    expect(nodes(reportProps(untitled, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(untitled, n)[0])).toEqual(['title', 'bigger.q']);
     expect([reportLayoutProblems(bar), textProblems(bar, 'detailBar')]).toEqual([[], []]);
     const inline = { ...v, layout: { ...v.layout, details_view: 'inline' } };
     expect(reportProps(inline, { panel: { o1: 'size' }, how: {} }).detailBar).toBeNull();

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T01:22:00Z'
+updated_date: '2026-12-20T01:34:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -340,4 +340,6 @@ Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy -
 2026-12-20 taken on the board at lane launch (lane mcreport553, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport553, branch wf2/mcreport553), RR-0240
 
 2026-12-20 session 1 (lane mcreport553): launched on plan PLAN-553-v2; commit 0 registers prereg-MF-140-1 (round 280, claimed in ~/Buildo-scratch/ids/round-280 by the orchestrator) and the panel record MF-140.json, with the launch review context docs/reports/reviews/task-553/context-r3.md; no surface path moves; no database touched.
+
+2026-12-20 C1 (lane mcreport553): the phone tests of plan 4.6 and 4.7 committed red, with docs/reports/red-evidence/MF-140/c1-red.txt (phone run on the held tree; the web red is the refused commit attempt of the plan 4.1 to 4.4 edits, unstaged again until C2). Deviations recorded (test re-pins the plan's grep missed, the same cause, each with its prior pin in a dated comment): reportPage.behaviour.test.tsx :98 and :101 'See details|21' and 'Hide details|21' become 22 (the o1 sheet gains the best-fit note); report-page.logic.test.ts :1173 notesOf(o2)[0] NARROW becomes [BEST_FIT, NARROW] and :1176 FIXED becomes [BEST_FIT, ...FIXED] (a shown option leads with the best-fit note).
 <!-- SECTION:NOTES:END -->

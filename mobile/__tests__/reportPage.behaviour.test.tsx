@@ -54,6 +54,22 @@ const LEGAL_LINE = ((rj('scripts/surfaces/_schema/report-presentation.json').pag
 const show = (state: string) => render(<ReportPageHost view={view(state)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
 const sheetIndex = (): unknown => screen.UNSAFE_getByType(BottomSheet).props.index;
 const label = (id: string): string => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children)).join('|');
+// task-553 (MF-140, dated 2026-12-20): the Building bigger sheet words, as draft v4 candidate 5 holds them (:1840-1841).
+const HOW_STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
+const HOW_NOTE = 'Approval is not guaranteed.';
+const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
+const isPropsNode = (c: unknown): c is PropsNode => typeof c === 'object' && c !== null && 'component' in c;
+const propsNodes = (t: PropsNode): PropsNode[] => [t, ...t.children.filter(isPropsNode).flatMap(propsNodes)];
+/** task-553: each listitem row of the How? steps list holds, in its first child (the circle), a glyph Svg (key ending -glyph) and the marker ref note.marker.<index>. */
+const stepRowProblems = (detail: PropsNode): string[] => propsNodes(detail).filter((n) => n.props.role === 'listitem').flatMap((row, i) => {
+  const circle = row.children[0];
+  if (!isPropsNode(circle)) return [`${String(row.props.key)}: no circle`];
+  const inside = propsNodes(circle);
+  const out: string[] = [];
+  if (!inside.some((n) => n.component === 'Svg' && String(n.props.key).endsWith('-glyph'))) out.push(`${String(row.props.key)}: no glyph`);
+  if (!JSON.stringify(circle).includes(`{"content":"note.marker.${i}"}`)) out.push(`${String(row.props.key)}: no marker note.marker.${i}`);
+  return out;
+});
 
 describe('MF-48 mobile REPORT render smoke (FE-33 mobile REPORT case)', () => {
   it.each(['page_v21', 'page_option_hidden', 'page_not_evaluated', 'page_no_ad', 'page_all_null'])('%s renders through the host with the legal line and the lot-size box', (s) => {
@@ -95,10 +111,11 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
     show('page_v21');
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
     // task-522 (MF-127 commit 2, dated 2026-12-07): the button carries the served count chip (17 rows and 4 notes on the v21 exception lot); prior pin 'See details'.
-    expect(label('report-o1-size-open')).toBe('See details|21');
+    // task-553 (MF-140 C1, dated 2026-12-20; RR-1198 item 2): the o1 sheet gains the best-fit note (sheet_o1 is true on the v21 lot), so the chip reads 22; prior pin 'See details|21'.
+    expect(label('report-o1-size-open')).toBe('See details|22');
     fireEvent.press(screen.getByTestId('report-o1-size-open'));
     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
-    expect(label('report-o1-size-open')).toBe('Hide details|21'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'
+    expect(label('report-o1-size-open')).toBe('Hide details|22'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'. task-553 (dated 2026-12-20): 21 to 22; prior pin 'Hide details|21'
     expect(screen.getByTestId('report-o1-size-open').props.accessibilityState).toMatchObject({ expanded: true });
     fireEvent.press(screen.getByTestId('report-o1-cost-open'));
     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
@@ -120,6 +137,26 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
     expect(screen.queryByTestId('report-o2-how-steps')).toBeNull();
     fireEvent.press(screen.getByTestId('report-o1-how'));
     expect(screen.queryByTestId('report-o1-how-steps')).toBeNull();
+  });
+  // task-553 (MF-140 C1, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841, RR-1070): How? opens the Building bigger sheet: the
+  // bar heads with the sheet title, and the body holds the three numbered steps (marker in the dot, then the step) and the note. Prior pin: the steps node
+  // only (one pending Text). Each step row holds its glyph Svg (by key) inside the circle and the marker ref note.marker.<index> in the dot.
+  it('How? opens the Building bigger sheet: the bar reads Building bigger; the steps read 1. to 3. each before its step, then the note', () => {
+    show('page_v21');
+    fireEvent.press(screen.getByTestId('report-o1-how'));
+    const t = within(screen.getByTestId('report-o1-how-steps')).getAllByText(/.+/).map((x) => String(x.props.children));
+    expect(t).toEqual(['1.', HOW_STEPS[0], '2.', HOW_STEPS[1], '3.', HOW_STEPS[2], HOW_NOTE]);
+    expect(within(screen.getByTestId('report-detail-bar')).getByText('Building bigger')).toBeTruthy();
+  });
+  it('each step row holds its glyph Svg and its marker ref; planted twin: a row with no glyph fails', () => {
+    const detail = reportProps(view('page_v21'), { panel: {}, how: { o1: true } }).detail!;
+    expect(propsNodes(detail).filter((n) => n.props.role === 'listitem')).toHaveLength(3);
+    expect(stepRowProblems(detail)).toEqual([]);
+    const planted = structuredClone(detail);
+    const row = propsNodes(planted).find((n) => n.props.role === 'listitem')!;
+    const circle = row.children[0] as PropsNode;
+    circle.children = circle.children.filter((c) => !(typeof c === 'object' && c !== null && 'component' in c && (c as PropsNode).component === 'Svg'));
+    expect(stepRowProblems(planted)).toEqual([`${String(row.props.key)}: no glyph`]);
   });
   it('Add lot size opens the sheet (index 0); Cancel closes it (index -1); the width and depth inputs are read-only and Recalculate, the link and the ft / m radios are disabled', () => {
     show('page_v21');
@@ -450,13 +487,15 @@ describe('task-518 About this lot and the footer on the phone', () => {
   // task-552 (MF-139; RR-1185 "smallest phone 360 x 667", "large text follows the phone's setting with no cap on the main figures"; RR-1200 "Large text
   // handling 1 follow fully."), dated 2026-12-19: the two texts that grow are whole Text nodes with no font-scale cap, at 360 and 375 px. A static pin: the
   // test runner does not lay out; the device look at 360 and 375 is the operator's (acceptance 10).
+  // task-553 (MF-140 C1, dated 2026-12-20): whole() lifted one scope up unchanged (prior place: inside the task-552 describe), so the Building bigger
+  // texts are held by the same fit lock.
+  const whole = (node: { props: Record<string, unknown> }, text: string): void => {
+    expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
+    expect(node.props.maxFontSizeMultiplier).toBeUndefined();
+    expect(node.props.allowFontScaling).not.toBe(false);
+  };
   describe('task-552 fit at 360 and 375 px: Total build cost and View interactive report', () => {
     const READY = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '..', '..'), 'src/tests/fixtures/report-page/props/ready.mobile.json'), 'utf8')) as Json;
-    const whole = (node: { props: Record<string, unknown> }, text: string): void => {
-      expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
-      expect(node.props.maxFontSizeMultiplier).toBeUndefined();
-      expect(node.props.allowFontScaling).not.toBe(false);
-    };
     for (const w of [360, 375]) {
       it(`${w} px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size`, () => {
         render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
@@ -476,6 +515,18 @@ describe('task-518 About this lot and the footer on the phone', () => {
       expect(() => whole({ props: { children: [text], allowFontScaling: false } }, text)).toThrow();
     });
   });
+  // task-553 (MF-140 C1, dated 2026-12-20; RR-1185 the five responsive decisions, RR-1200 "Large text handling 1 follow fully."; acceptance 5): the three
+  // steps, the note and the best-fit note are each one whole Text with no font cap, so they follow the phone text size, at 360 and 375 px.
+  for (const w of [360, 375]) {
+    it(`${w} px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size`, () => {
+      render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+      fireEvent.press(screen.getByTestId('report-o1-how'));
+      for (const text of [...HOW_STEPS, HOW_NOTE]) whole(within(screen.getByTestId('report-o1-how-steps')).getByText(text), text);
+      fireEvent.press(screen.getByTestId('report-o1-how'));
+      fireEvent.press(screen.getByTestId('report-o2-size-open'));
+      whole(within(screen.getByTestId('report-o2-size-notes')).getByText(BEST_FIT), BEST_FIT);
+    });
+  }
   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
     const parsed = ReportPageViewSchema.parse(view('page_v21'));
     const lot = parsed.sections.find((s) => s.id === 'lot');
@@ -533,18 +584,20 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
     if (s) s.parts = f(s.parts);
     return v;
   };
-  it('the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22', () => {
+  // task-553 (MF-140 C1, dated 2026-12-20; RR-1198 item 2; draft v4 candidate 5 note 1): the best-fit note leads the o2 notes, before the narrowest note.
+  // Prior pin: 'Notes (5)', markers 1. to 5., the narrowest note first, the chip 22.
+  it('the open o2 sheet: Notes (6), then markers 1. to 6. each before its note, the best-fit note first; the chip reads 23', () => {
     show('page_v21');
-    expect(texts('report-o2-size-open')).toContain('22');
+    expect(texts('report-o2-size-open')).toContain('23');
     fireEvent.press(screen.getByTestId('report-o2-size-open'));
     const t = texts('report-o2-size-notes');
-    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.']);
+    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.', '6.']);
     expect(t.filter((x, i) => i % 2 === 1)).toEqual([
-      'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
+      BEST_FIT, 'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
       'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.',
       'This lot is in zoning exception area x604; some of its rules may replace the base rules.',
     ]);
-    expect(texts('report-o2-size-panel')).toContain('Notes (5)');
+    expect(texts('report-o2-size-panel')).toContain('Notes (6)');
   });
   it('the notes container carries the role list and each note row the role listitem', () => {
     show('page_v21');
@@ -552,7 +605,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
     const list = screen.getByTestId('report-o1-size-notes');
     expect(list.props.role).toBe('list');
     // round 1 fix (2026-12-08, out-code-review-p1#4; prior pin: at least 4): exactly 4, measured (one composite per note row; Notes (4) on the v21 o1 sheet).
-    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(4);
+    // task-553 (MF-140 C1, dated 2026-12-20): 5, the best-fit note added (Notes (5) on the v21 o1 sheet); prior pin 4.
+    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(5);
   });
   // task-522 round 1 fix (dated 2026-12-08; output grounder Sonnet-Rule-O522, out-code-review-p1#1 and deviation 8): the binding header (every shown
   // text is a ref, never a string) and Spec 136 fe.33 hold on the open size sheets, the note markers included: each marker is the content ref
@@ -566,9 +620,10 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () => 
     };
     const strings = (x: PropsNode): unknown[] => (x.component === 'Text' ? (x.children as unknown[]).filter((c) => typeof c === 'string') : []);
     const markers = (x: PropsNode): unknown[] => (x.children as unknown[]).flatMap((c) => (typeof c === 'object' && c !== null && 'content' in c && String((c as { content: string }).content).startsWith('note.marker.') ? [(c as { content: string }).content] : []));
+    // task-553 (MF-140 C1, dated 2026-12-20): each list gains one marker (the best-fit note); prior pins o1 note.marker.0 to .3, o2 note.marker.0 to .4.
     const expected: Record<string, string[]> = {
-      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3'],
-      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
+      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
+      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4', 'note.marker.5'],
     };
     for (const id of ['o1', 'o2']) {
       const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });

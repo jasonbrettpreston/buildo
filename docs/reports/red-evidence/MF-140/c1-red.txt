@@ -1,0 +1,57 @@
+task-553 (MF-140) C1 red proof. Lane mcreport553, session 1, 2026-12-20.
+Method: (1) web: the edits of plan 4.1 to 4.4 to the four web test files were staged with the card only (stat below) and a commit attempted on the HEAD texts; the pre-commit related run refused it (exit 1, HEAD unchanged). A first attempt was refused earlier by the typecheck (a swap in plan 4.1 (b) under noUncheckedIndexedAccess); it was fixed in the test file and is not counted as the red. The web files were then unstaged and stay unstaged until C2 (no push between C1 and C2). (2) phone: the two phone test files of plan 4.6 and 4.7 were RUN on this C1 tree (the page texts, page table, goldens and props still hold the old parts): npm --prefix mobile run test:ci -- --coverage=false --silent __tests__/reportPage.behaviour.test.tsx __tests__/reportScreens.golden.test.ts. npm run typecheck and npm --prefix mobile run typecheck both passed on this tree, so every red below is an assertion failure, not a type or import error.
+HEAD: 7df8a779820313e546a6917b09cc27afa660672d
+
+## Web: staged for the refused attempt (git diff --cached --stat)
+...e-and-How-steps-regular-path-RR-1192-RR-1195.md |   4 +-
+ src/tests/report-schema.logic.test.ts              |  18 ++-
+ src/tests/surfaces/report-page.logic.test.ts       | 130 ++++++++++++++++++---
+ src/tests/surfaces/report-page.ui.test.tsx         |  26 +++++
+ src/tests/surfaces/web-landing.logic.test.ts       |  27 +++++
+ 5 files changed, 186 insertions(+), 19 deletions(-)
+
+## Web: the related run's failures (exit 1, the commit was refused)
+   × task-553 the landing sample Building bigger sheet (MF-140) > no common bigger.how.steps fill; all eight options read the sheet in order; the best-fit note on Option 2 only
+   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
+   × TG4 task-345: the owed entries by section (27 after task-553 C2) > the owed list holds 27 entries, pinned by section
+   × task-522 commit 2 the Options 1 and 2 notes and counts > the table: the notes in the v3 order on both options; the chip and the heading are content parts with fill details and fill notes
+   × task-522 commit 2 the Options 1 and 2 notes and counts > the fill over the committed o1 and o2 sections: 17 rows; the chip 22 and Notes (5) with an exception number, 21 and Notes (4) without one; o2 reads its own figure
+   × task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): one extra lot row moves details only; one extra note part moves both
+   × task-522 commit 2 the Options 1 and 2 notes and counts > RED: the producer flags: sheet follows shown_as, exception needs a shown option and a number, width_o2 needs a stored wall width
+   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (a) the key-to-text table: the six page texts read the mock words
+   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (b) the part order: Options 1 to 4 carry How? then the title, three steps and the note, none pending or tagged; Options 5 to 8 carry none; planted twin
+   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (c) the title lock: the parts bound to how.h are four bigger.how.h parts, never the role title; planted twin
+   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (d) the note cap in the table: no option has more than six notes beside the reason; planted twin: a seventh fails
+   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+   × E-GAP the Report gaps by section table > RED (planted): a Size sheet notes owed row tagged task-553 re-added shows in the rows
+   × task-553 the Building bigger sheet on the web (MF-140) > mobile: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
+   × task-553 the Building bigger sheet on the web (MF-140) > web: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
+   × task-553 the Building bigger sheet on the web (MF-140) > admin: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
+   × task-553 the Building bigger sheet on the web (MF-140) > pdf: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
+ Test Files  4 failed (4)
+      Tests  17 failed | 369 passed (386)
+Green both ways (not in the failure list): task-553 (d) the projection pin (sheet and reason never both true; the four cases verified with the producer on this tree), (e) no floor-area sentence (its planted text matches), the landing RED plant (a common bigger.how.steps fill overwrites the steps on all eight options). The E-GAP planted twin is red here only because the HEAD table still holds task-553 rows; it is green at C2.
+
+## Phone: run on the C1 tree (exit 1)
+Test Suites: 2 failed, 2 total
+Tests:       9 failed, 129 passed, 138 total
+● task-532 the phone report shell as B5 draws it (MF-131) › See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its sheet title
+● MF-48 behaviour (parity with the web ReportPageToggles) › See details opens its panel, the other panel of the option closes, the label flips, Hide details closes; o2 is not affected
+● MF-48 behaviour (parity with the web ReportPageToggles) › How? opens the Building bigger sheet: the bar reads Building bigger; the steps read 1. to 3. each before its step, then the note
+● MF-48 behaviour (parity with the web ReportPageToggles) › each step row holds its glyph Svg and its marker ref; planted twin: a row with no glyph fails
+● task-518 About this lot and the footer on the phone › 360 px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size
+● task-518 About this lot and the footer on the phone › 375 px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size
+● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the open o2 sheet: Notes (6), then markers 1. to 6. each before its note, the best-fit note first; the chip reads 23
+● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the notes container carries the role list and each note row the role listitem
+● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
+Green both ways: the whole() planted twins (maxFontSizeMultiplier and allowFontScaling false refused).
+
+## Checklist drawn from the rules of plan section 1
+1. Every shown text of the sheet is a page-text ref (how.h, how.step.1 to 3, how.note, panel.note.best_fit); no literal in drawing code (fe.18, fe.33).
+2. The title part has the role bigger.how.h, never title (task-132 one-title lock).
+3. The note "Approval is not guaranteed." is a part of the same sheet and shows with the steps (fe.06).
+4. Web, phone, admin and PDF draw the same five parts (fe.07).
+5. No numeral in UI code: the web number is the browser list counter, the phone digit is the note.marker ref (fe.05).
+6. No new token, colour, flag, field or request; the new phone texts carry no fixed height and no font cap (RR-1185, fe.61).
+7. The floor-area sentence is built nowhere (RR-1185); Options 3 to 8 gain no best-fit note.
+8. Every lock has a planted twin seen to fail (fe.56).
