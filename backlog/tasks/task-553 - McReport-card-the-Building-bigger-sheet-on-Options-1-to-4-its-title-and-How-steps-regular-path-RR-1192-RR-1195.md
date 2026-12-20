@@ -3,11 +3,11 @@ id: TASK-553
 title: >-
   McReport card: the Building bigger sheet on Options 1 to 4, its title and How?
   steps (regular path, RR-1192, RR-1195)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T02:28:00Z'
+updated_date: '2026-12-20T02:30:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -30,6 +30,8 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-20/mcreport553/REPORT.md
+  - docs/reports/lanes/2026-12-20/mcreport553/GROUNDER.md
 priority: high
 type: build
 ordinal: 224210
@@ -71,32 +73,32 @@ Files: backlog/tasks/task-553 - McReport-card-the-Building-bigger-sheet-on-Optio
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Options 1 to 4 each show the Building bigger sheet as candidate 5 draws it: the title "Building bigger" (B13), the three steps in candidate 5 order and the note "Approval is not guaranteed.". Each is a content part bound to a new page-text key, on web and phone, and How? opens the sheet; the title part does not take the role title. A test pins the key-to-text table and the part order per option. It is red on the parent first (output under docs/reports/red-evidence/MF-140/), then green.
-- [ ] #2 The floor-area sentence is built nowhere (RR-1185). In the page table Options 3 to 8 gain no best-fit note. The best-fit sentence on Options 1 and 2 is item 11.
-- [ ] #3 report-page.json: the four B13 owed entries and the two note-1 owed entries are removed, and no bigger.how.steps part is left pending on any of Options 1 to 4. No other part, tag or owed entry changes. task-553 leaves PINNED_OWNERS (report-page.logic.test.ts:208); PINNED_NO_TASK_GAPS (:251) does not move; the owed-by-section pin (:310, :313) and the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment.
-- [ ] #4 The common bigger.how.steps fill leaves web_landing.sample.json (the fill matches by role, so left in it would overwrite the three steps; the :152 refusal does not apply). Apart from the five sheet parts on each of the eight options, the best-fit note on Option 2 alone (Notes (4) to Notes (5), chip 21 to 22; in the sample Option 1 is not evaluated, so Options 1 and 5 to 7 carry no note) and the three input hashes, the sample is unchanged, and its content is illustrative.
-- [ ] #5 Phone: the How? detail draws the title, the steps and the note. reportPage.behaviour.test.tsx :115-123 and reportScreens.golden.test.ts :697 are re-pinned to the new parts; reportScreens.golden.test.ts :388-389 are checked, not edited (they pin the detail key only). The new phone texts set no fixed height and no font cap, so they follow the phone's text size setting (RR-1185, the five responsive decisions).
-- [ ] #6 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, and the phone report golden with its props written. The tracked goldens are checked with node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check. docs/reference/maxbld-report-v2-schema.md changes only in the ten gap rows of items 3 and 11 and the count sentence.
-- [ ] #7 Spec records: a new Spec 135 FE row records the Building bigger sheet (its parts, keys and where each is drawn); its Spec 136 line is regenerated with scripts/surfaces/_schema/surface-rule-map.json; Spec 126 gains one dated note (M-246, prior text kept).
-- [ ] #8 Unchanged: the Can you build bigger? answer parts and their tags (task-262, task-276), btn.how, every option title, the six texts of task-552, the cost-form removals of task-132, and every file off the Files line.
-- [ ] #9 The station suite passes on the last work commit. The McFrontend gate runs: queue row MF-140, prereg, panel record. The plan review and the output review run as for any regular card.
+- [x] #1 Options 1 to 4 each show the Building bigger sheet as candidate 5 draws it: the title "Building bigger" (B13), the three steps in candidate 5 order and the note "Approval is not guaranteed.". Each is a content part bound to a new page-text key, on web and phone, and How? opens the sheet; the title part does not take the role title. A test pins the key-to-text table and the part order per option. It is red on the parent first (output under docs/reports/red-evidence/MF-140/), then green.
+- [x] #2 The floor-area sentence is built nowhere (RR-1185). In the page table Options 3 to 8 gain no best-fit note. The best-fit sentence on Options 1 and 2 is item 11.
+- [x] #3 report-page.json: the four B13 owed entries and the two note-1 owed entries are removed, and no bigger.how.steps part is left pending on any of Options 1 to 4. No other part, tag or owed entry changes. task-553 leaves PINNED_OWNERS (report-page.logic.test.ts:208); PINNED_NO_TASK_GAPS (:251) does not move; the owed-by-section pin (:310, :313) and the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment.
+- [x] #4 The common bigger.how.steps fill leaves web_landing.sample.json (the fill matches by role, so left in it would overwrite the three steps; the :152 refusal does not apply). Apart from the five sheet parts on each of the eight options, the best-fit note on Option 2 alone (Notes (4) to Notes (5), chip 21 to 22; in the sample Option 1 is not evaluated, so Options 1 and 5 to 7 carry no note) and the three input hashes, the sample is unchanged, and its content is illustrative.
+- [x] #5 Phone: the How? detail draws the title, the steps and the note. reportPage.behaviour.test.tsx :115-123 and reportScreens.golden.test.ts :697 are re-pinned to the new parts; reportScreens.golden.test.ts :388-389 are checked, not edited (they pin the detail key only). The new phone texts set no fixed height and no font cap, so they follow the phone's text size setting (RR-1185, the five responsive decisions).
+- [x] #6 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, and the phone report golden with its props written. The tracked goldens are checked with node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check. docs/reference/maxbld-report-v2-schema.md changes only in the ten gap rows of items 3 and 11 and the count sentence.
+- [x] #7 Spec records: a new Spec 135 FE row records the Building bigger sheet (its parts, keys and where each is drawn); its Spec 136 line is regenerated with scripts/surfaces/_schema/surface-rule-map.json; Spec 126 gains one dated note (M-246, prior text kept).
+- [x] #8 Unchanged: the Can you build bigger? answer parts and their tags (task-262, task-276), btn.how, every option title, the six texts of task-552, the cost-form removals of task-132, and every file off the Files line.
+- [x] #9 The station suite passes on the last work commit. The McFrontend gate runs: queue row MF-140, prereg, panel record. The plan review and the output review run as for any regular card.
 - [ ] #10 The operator looks at the How? sheet on the phone and web report and confirms the wording, the step icons, the number dots and the two residuals (the phone dot reads '1.' and the glyph ends are square), and the web sheet without a bar (owed row ii: no option name above the title and no Back control at the top), or names what differs. If he has not by the close, this item stays open at BUILT, as task-551's item 10 and task-552's item did. The lawyer check (task-15) is separate and does not hold this card.
-- [ ] #11 Options 1 and 2 show 'The drawings on the card show the house that best fits this lot, not the most the rules allow.' as the first fixed size-sheet note, under the same flag (sheet_o1, sheet_o2); the two note-1 entries are removed and the pins re-pinned; the sentence's key and text are pinned.
-- [ ] #12 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15; the station suite runs them; no edit); e and f are the FE-25 and FE-26 db tests, not run here (no dev data run).
+- [x] #11 Options 1 and 2 show 'The drawings on the card show the house that best fits this lot, not the most the rules allow.' as the first fixed size-sheet note, under the same flag (sheet_o1, sheet_o2); the two note-1 entries are removed and the pins re-pinned; the sentence's key and text are pinned.
+- [x] #12 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15; the station suite runs them; no edit); e and f are the FE-25 and FE-26 db tests, not run here (no dev data run).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -357,3 +359,11 @@ Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy -
 
 2026-12-20 output review round 1 (lane mcreport553): the separate reviewer's file (Sonnet-Review-553, single form, Reviewed 3d8bb7f9d) saved unedited by save-report as docs/reports/lanes/2026-12-20/mcreport553/GROUNDER.md: 0 findings, 4 dropped after verifying, 0 CONFLICT; no fix is owed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-553 (MF-140), lane mcreport553, the Building bigger sheet on Options 1 to 4 (the title, three numbered steps with their icons and the note) and the best-fit note on the Options 1 and 2 size sheets, web and phone, built on PLAN-553-v2. Commits: C0 7df8a7798 (prereg-MF-140-1, round 280, and the panel record); C1 35126f89a (phone tests red by a run: 9 failed of 138; web edits red by a refused attempt: 17 failed of 386; c1-red.txt); C2 144064841 (six page texts, the page table parts and owed entries, the landing fill, the web and phone sheet body, every regenerated file, Spec 135 FE-70, Spec 126 note, Spec 136; pre-commit related run 22 files and 777 tests green; the route ruling Sonnet-Route-553-C2 points 1 and 2, c2-twins.txt); C2 follow-up 73166b48d (the task-132 digest pin re-pinned, its path added to the Files line, Point 4; c2-digest.txt); review inputs 3d8bb7f9d (in-out-single.txt, 172529 characters, within the 200,000 ruled for task-553 on the RR-1199 reading (RR-0716 ceiling)); grounder file 8e9eeb549. STATION PASS on 73166b48d (STATION.pass). Every writer's --check passes; the whole phone suite green (85 suites, 1548 tests). Acceptance 10 (the operator's look at the How? sheet) stays open at BUILT.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-20/mcreport553/GROUNDER.md; triage none (no CONFIRMED or CONFLICT id; check-lane-close --outcomes: checked 0 ids (single form))
+<!-- SECTION:FINAL_SUMMARY:END -->
