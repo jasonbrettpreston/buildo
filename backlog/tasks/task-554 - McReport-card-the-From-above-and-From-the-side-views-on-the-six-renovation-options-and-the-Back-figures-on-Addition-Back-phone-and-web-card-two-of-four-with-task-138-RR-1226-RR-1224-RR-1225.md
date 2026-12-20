@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-20T22:53:00Z'
+updated_date: '2026-12-20T22:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -305,13 +305,13 @@ Build:
 7. Measure the review diff by file; above 300,000 is a STOP.
 
 Failure-path block:
-- failure case: null: applies, section 3.2 (a row not computed sends no key; project.ts:712-721) and 3.11 (an absent height row changes nothing).
-- failure case: link expired, including a cached link that lapses later: not applicable, this card adds no link and no stored address of any kind.
-- failure case: request fails: not applicable, no request is added and the page read path is not changed.
-- failure case: row absent: applies, section 3.9 (no owner entry, no renovation row, option hidden; project.ts:616).
-- failure case: user not entitled: not applicable, entitlement is decided before projection and is not touched here.
-- failure case: Reduce Motion: not applicable, no motion is added; the rows and labels are static text parts.
-- failure case: read error: not applicable, the stored-row read and its error path are unchanged by this card.
+null: applies, section 3.2 (a row not computed sends no key; project.ts:712-721) and 3.11 (an absent height row changes nothing).
+link expired: not applicable, this card adds no link and no stored address of any kind, so no cached link can lapse later.
+request fails: not applicable, no request is added and the page read path is not changed.
+row absent: applies, section 3.9 (no owner entry, no renovation row, option hidden; project.ts:616).
+user not entitled: not applicable, entitlement is decided before projection and is not touched here.
+Reduce Motion: not applicable, no motion is added; the rows and labels are static text parts.
+read error: not applicable, the stored-row read and its error path are unchanged by this card.
 
 Database: adds no table, the work changes the page table, one page text, three status texts, the projection (one flag, one shown rule arm), the landing sample, generated copies, goldens, tests and spec records, with no migration and no stored row; the record shape value moves, so stored reports are recomputed once.
 Ids claimed: MF-142, FE-72
