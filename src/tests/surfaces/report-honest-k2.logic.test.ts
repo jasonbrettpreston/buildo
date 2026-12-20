@@ -18,11 +18,23 @@ const SEED_TEXT = readJson('scripts/surfaces/_schema/report-v2-seed/page-text.js
 const options = (): Json[] => (PAGE.sections as Json[]).filter((s) => s.kind === 'option');
 const text = (key: string): string => String(PRESENTATION.page[key] ?? '');
 
+// task-138 (MF-141, dated 2026-12-20; plan 3.1; RR-1181 "the mock wording wins"; ruling Sonnet-Route-138-C4): Q2 rules on the words "(by-law allows)", not on every size.sub; only the six renovation size tiles carry size.sub, content tile.reno.size.sub "(up to)" (mock v25 "Size<span>(up to)").
+const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+const subProblems = (os: Json[]): string[] =>
+  os.filter((o) => JSON.stringify((o.parts as Json[]).filter((p) => p.role === 'size.sub').map((p) => p.content)) !== JSON.stringify(RENO.includes(o.id) ? ['tile.reno.size.sub'] : [])).map((o) => o.id);
 describe('K2 Q2: "(by-law allows)" only where no setting or estimate sits behind the figure', () => {
-  it('no option tile carries a size.sub part, and the words are in no page text', () => {
-    for (const o of options()) expect((o.parts as Json[]).filter((p) => p.role === 'size.sub'), o.id).toEqual([]);
+  it('only the six renovation tiles carry a size.sub part, and it is "(up to)"; the words "by-law allows" are in no page text', () => {
+    expect(subProblems(options())).toEqual([]);
+    expect(text('tile.reno.size.sub')).toBe('(up to)');
     expect(JSON.stringify(PRESENTATION.page)).not.toMatch(/by-law allows/i);
     expect(JSON.stringify(SEED_TEXT.texts)).not.toMatch(/by-law allows/i);
+  });
+  it('RED (planted): a size.sub on another option, or a renovation tile with another sub or none, is caught', () => {
+    const sub = (content: string): Json => ({ role: 'size.sub', content });
+    expect(subProblems([{ id: 'o2', parts: [sub('tile.reno.size.sub')] }])).toEqual(['o2']);
+    expect(subProblems([{ id: 'o9', parts: [sub('tile.size.sub')] }])).toEqual(['o9']);
+    expect(subProblems([{ id: 'o9', parts: [] }])).toEqual(['o9']);
+    expect(subProblems([{ id: 'o9', parts: [sub('tile.reno.size.sub')] }])).toEqual([]);
   });
 });
 

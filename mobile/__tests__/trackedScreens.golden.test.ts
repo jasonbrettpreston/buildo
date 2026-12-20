@@ -194,11 +194,15 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
     expect(rowLines(t, 4, s)).toEqual([T, '22 Brindle Court', 'Your favourite: Detached House · Flat Roof', 'Max build 1,292 sq ft · 120 m²', 'None on record']);
     expect(rowLines(t, 5, s)).toEqual([T, '23 Brindle Court', 'Your favourite: Houseplex (4 Units)', 'Max build 3,229 sq ft · 300 m²', 'None on record']);
     expect(rowLines(t, 6, s)).toEqual([T, '24 Brindle Court', 'Your favourite: House + Secondary Suite', 'Max build 4,306 sq ft · 400 m²', 'None on record']);
-    const names = ['Garden Suite + House', 'Laneway Suite + House', 'Addition Back', 'Houseplex · 6 Units'];
+    // task-138 (MF-141 C1, dated 2026-12-20; plan 3.8): + the favourites o9 to o13, one row each after Houseplex · 6 Units (29 to 33 Brindle Court), so every
+    // new name key has a golden row; prior list the four names to Houseplex · 6 Units.
+    const names = ['Garden Suite + House', 'Laneway Suite + House', 'Addition Back', 'Houseplex · 6 Units', 'Addition Back/Up', 'Expand Envelope · Full', 'Full Gut Job', 'Basement Reno · With Underpinning', 'Basement Reno · No Underpinning'];
     names.forEach((n, k) => expect(rowLines(t, 7 + k, s)).toEqual([T, `${25 + k} Brindle Court`, `Your favourite: ${n}`, 'Max build Not yet evaluated', 'None on record']));
   });
   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
     const s = situation('unknown_option');
+    // task-138 (MF-141 C1, dated 2026-12-20; plan 3.8): o9 is a named option now (Addition Back/Up), so the case names o14; prior fixture id o9.
+    expect(JSON.stringify(s)).toContain('"optionId":"o14"');
     expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
   });
   // task-552 (MF-139; RR-1178): View report is refused by pattern, so View interactive report is refused too; prior pattern /Max CoA build|Largest option|View report/.

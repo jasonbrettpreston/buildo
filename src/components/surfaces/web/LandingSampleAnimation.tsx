@@ -8,6 +8,8 @@
 // server's demo view, and the useEffect that starts the engine on this component's root. Texts come from the server's demo view (the citywide
 // lines, their verbs, the ready line) and the committed sample's option rows. Its styles are landing-sample.css, imported by src/app/globals.css.
 // Rendered by StaticBinding.tsx for the hero's demo part (a named exception of FE-31 C-8, surface-conformance SHARED_REPORT_RENDERERS).
+// task-138 (MF-141, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the
+// eight animated models): a cover cell draws its option label only when the option has one (the six renovation options have none).
 // Session 10 step A (RR-0608): the cover (the report top the fold builds and the end settles, index.html:557) in the sample view's words; the
 // engine draws its pictures, the fold, Skip / Replay and the hand-off to the scrollable sample. Left: the calm (reduced motion) view.
 import { useEffect, useRef } from 'react';
@@ -70,7 +72,7 @@ export function LandingSampleAnimation({ demo, values, sample }: { demo: Loading
           <div className="cover" data-part="cover"><i className="cv-bg" data-part="cvbg" /><header className="rc-cover" aria-labelledby="lsa-rc-title"><p className="rc-wm" aria-hidden="true">Max<b>BLD</b></p>
             <h2 className="bpr-cover" id="lsa-rc-title"><span className="bpr-mark" aria-hidden="true"><Mark /></span><span className="bpr-n">{cv.titleHead}<span className="bpr-r">{cv.titleLast}<span className="bpr-tm">™</span></span></span></h2>
             <p className="rc-addr"><span className="rc-v">{cv.address}</span></p>
-            <nav className="rc-glance" aria-label={cv.heading}><ol className="rc-gl">{cv.cells.map((c) => <li key={c.id}><a className="rc-gi" href={`#${c.id}`} tabIndex={-1}><span className="rc-th" data-thumb={c.n} /><span className="rc-gt"><span className="rc-go">{c.label}</span><span className="rc-gn">{c.name}</span><span className="rc-gs">{`${c.max} `}<b><span className="rc-v">{c.value}</span>{` ${c.unit}`}</b></span></span></a></li>)}</ol></nav></header></div>
+            <nav className="rc-glance" aria-label={cv.heading}><ol className="rc-gl">{cv.cells.map((c) => <li key={c.id}><a className="rc-gi" href={`#${c.id}`} tabIndex={-1}><span className="rc-th" data-thumb={c.n} /><span className="rc-gt">{c.label ? <span className="rc-go">{c.label}</span> : null}<span className="rc-gn">{c.name}</span><span className="rc-gs">{`${c.max} `}<b><span className="rc-v">{c.value}</span>{` ${c.unit}`}</b></span></span></a></li>)}</ol></nav></header></div>
         </div>
       </div>
       <div className="fwin" data-part="fwin"><p className="ready" data-part="ready">{ready}</p><div className="fclip" data-part="fclip"><ol className="facts" data-part="facts" aria-label="Checks for this lot" aria-busy="true">

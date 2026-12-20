@@ -16,6 +16,10 @@ const setPanel = (root: Element, btn: HTMLButtonElement, open: boolean): void =>
   const label = btn.querySelector('[data-label]');
   const text = open ? btn.dataset.openLabel : btn.dataset.closedLabel;
   if (label && text !== undefined) label.textContent = text;
+  // task-138 (MF-141 C2, dated 2026-12-20; plan 3.1, T15; route ruling Sonnet-Route-138-C2): a renovation tile's See details carries its spoken name in an sr-only span
+  // (data-named) with the visible words aria-hidden; while open the name would contradict the visible Hide details, so the span is hidden and the words are read.
+  const named = btn.querySelector<HTMLElement>('[data-named]');
+  if (named && label) { named.hidden = open; if (open) label.removeAttribute('aria-hidden'); else label.setAttribute('aria-hidden', 'true'); }
 };
 
 // MF-19 accessibility fold A12 (WCAG 2.4.3, 2.4.11): while the sheet is open every sibling of the dialog is inert (on top of the native modal, and

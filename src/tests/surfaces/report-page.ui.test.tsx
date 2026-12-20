@@ -222,9 +222,10 @@ describe('MF-83 (FE-41) the summary on the page', () => {
     for (const t of TARGETS as string[]) {
       const { container, unmount } = mount(t);
       const links = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
-      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']); // task-484: eight options
+      // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin the eight hrefs '#o1' to '#o8'.
+      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o8']); // task-484: eight options (task-138: seven drawn on v21)
       for (const a of links) expect(container.querySelector(a.getAttribute('href') as string)?.getAttribute('data-section'), t).toBe('option');
-      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('8 options'); // task-484
+      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('7 options'); // task-138 (MF-141 C2, dated 2026-12-20; row 41): seven drawn on v21, prior pin '8 options'; task-484
       unmount();
     }
   });
@@ -656,8 +657,9 @@ describe('task-521 the This lot box (wide web)', () => {
     const { container } = mount('web');
     const rail = railOf(container);
     expect(rail.hasAttribute('data-section')).toBe(false);
-    expect(rail.querySelector('h2')?.textContent).toBe('8 Possibilities');
-    expect([...rail.querySelectorAll('a[data-item]')].map((a) => a.getAttribute('href'))).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin '8 Possibilities' and the eight hrefs.
+    expect(rail.querySelector('h2')?.textContent).toBe('7 Possibilities');
+    expect([...rail.querySelectorAll('a[data-item]')].map((a) => a.getAttribute('href'))).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o8']);
     const lot = container.querySelector('[data-section="lot_facts"]') as HTMLElement;
     const rows = [...rail.querySelectorAll('dl > div')] as HTMLElement[];
     const lotRow = (label: string): string | undefined => ([...lot.querySelectorAll(':scope > div > div')] as HTMLElement[]).find((r) => r.firstElementChild?.textContent === label)?.lastElementChild?.firstChild?.textContent ?? undefined;
@@ -675,7 +677,7 @@ describe('task-521 the This lot box (wide web)', () => {
     const sum = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
     const box = [...railOf(container).querySelectorAll('a[data-item]')] as HTMLAnchorElement[];
     expect(box.map((a) => [a.getAttribute('href'), a.textContent])).toEqual(sum.map((a) => [a.getAttribute('href'), a.textContent]));
-    expect(box).toHaveLength(8);
+    expect(box).toHaveLength(7); // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin 8
   });
   it('All lot details points at #lot, the lot_facts section', () => {
     const { container } = mount('web');
@@ -730,7 +732,7 @@ describe('task-521 the This lot box (wide web)', () => {
   it('every box link is min-h-11 (44 px)', () => {
     const { container } = mount('web');
     const links = [...railOf(container).querySelectorAll('a')] as HTMLAnchorElement[];
-    expect(links.length).toBe(9);
+    expect(links.length).toBe(8); // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin 9 (eight items and All lot details)
     for (const a of links) expect(a.className.split(' '), a.textContent ?? '').toContain('min-h-11');
   });
   it('a summary with no list.heading draws no box, and the root keeps today\'s class string', () => {
@@ -862,7 +864,7 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
     const sum = container.querySelector('[data-section="summary"]') as HTMLElement;
     expect(cls(sum.querySelector('ol'))).toEqual(expect.arrayContaining(['grid', 'grid-cols-3']));
     const items = [...sum.querySelectorAll('a[data-item]')] as HTMLElement[];
-    expect(items).toHaveLength(8);
+    expect(items).toHaveLength(7); // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin 8
     for (const a of items) {
       const tile = a.firstElementChild as HTMLElement;
       expect([a.dataset.item, tile.hasAttribute('data-tile')]).toEqual([a.dataset.item, true]);
@@ -876,7 +878,7 @@ describe('task-485 the main pictures on the web (MF-130)', () => {
   it('the box rows (from 1100 px) carry a 72 x 52 tile at the left of every row', () => {
     const { container } = render(<ReportPage view={withImages({ o1: BOTH })} footer={FOOTER} />);
     const rows = [...(container.querySelector('aside[data-rail]') as HTMLElement).querySelectorAll('a[data-item]')] as HTMLElement[];
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(7); // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 17 and 41; RR-1228): the v21 lot has no stored renovation row, so Options 1 to 6 and 8 draw (seven); thirteen draw in the renovation state (the task-138 describe); prior pin 8
     for (const a of rows) {
       expect(cls(a)).toContain('grid-cols-[72px_minmax(0,1fr)]');
       for (const k of ['h-[52px]', 'w-[72px]', 'rounded-[10px]', 'bg-report-stage']) expect(cls(a.firstElementChild), k).toContain(k);
@@ -1241,4 +1243,72 @@ describe('task-553 the Building bigger sheet on the web (MF-140)', () => {
       }
     });
   }
+});
+
+// task-138 (MF-141; PLAN-138-v2 sections 3.1 and 3.6, 4.1 T14 and T15; RR-1222, RR-1225, RR-1228): the six renovation options on the web, read from the
+// renovation page state (the six shown with the house details entered).
+describe('task-138 the six renovation options on the web (MF-141)', () => {
+  const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const SUFFIX: Record<string, string> = { o7: ': Back', o9: ': Back and up', o10: ': Expand to the full envelope', o11: ': Gut job (envelope unchanged)', o12: ': Basement underpinning', o13: ': Basement renovation (no underpinning)' };
+  const renoView = (target: string): PageView => pageViewOf(JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, `renovation.${target}.json`), 'utf8')).rendered_tree, { target }, reportCtx) as PageView;
+  const HT = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json'), 'utf8')) as Record<string, string>; // the heart words, as the MF-106 block reads them
+  /** T15: the See details controls of one option frame whose suffix is drawn visibly (not inside an sr-only span). */
+  const visibleSuffix = (root: Element): string[] => [...root.querySelectorAll('[data-part="size.suffix"], [data-part="cost.suffix"]')].filter((e) => !e.classList.contains('sr-only')).map((e) => e.getAttribute('data-part') ?? '');
+  it('the six draw with their titles and no number; Option 8 keeps its number; no renovation frame on the v21 lot', () => {
+    const { container } = render(<ReportPage view={renoView('web')} footer={FOOTER} />);
+    const ids = [...container.querySelectorAll('article[data-section="option"]')].map((e) => e.id);
+    expect(ids).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', ...SIX, 'o8']);
+    for (const id of SIX) expect([id, container.querySelector(`#${id} [data-title-row] [hidden]`)]).toEqual([id, null]);
+    cleanup();
+    const v21 = mount('web');
+    expect([...v21.container.querySelectorAll('article[data-section="option"]')].map((e) => e.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8']);
+  });
+  it('T14: the heart of a renovation frame is named by its title: Mark as favourite, Addition Back; planted: a frame with neither a label nor a title part is refused', () => {
+    const heart = { favourite: 'o12', action: () => undefined, mark: HT['heart.mark'] as string, marked: HT['heart.marked'] as string };
+    const { container } = render(<ReportPage view={renoView('web')} footer={FOOTER} heart={heart} />);
+    const name = (id: string) => container.querySelector(`button[data-heart="${id}"]`)?.getAttribute('aria-label');
+    expect(name('o7')).toBe(heart.mark.replace('{label}', 'Addition Back'));
+    expect(name('o12')).toBe(heart.marked.replace('{label}', 'Basement Reno · With Underpinning'));
+    expect(name('o1')).toBe(heart.mark.replace('{label}', 'Option 1'));
+    cleanup();
+    const v = renoView('web');
+    const o10 = (v.sections as Json[]).find((x) => x.id === 'o10') as Json;
+    o10.parts = (o10.parts as Json[]).filter((p) => p.role !== 'title');
+    expect(() => render(<ReportPage view={v} footer={FOOTER} heart={heart} />)).toThrow(/o10.*neither a label nor a title part/);
+  });
+  it('T15: both See details controls of each of the six carry the spoken name See details and the suffix in an sr-only span; the suffix is never drawn; planted: a visible suffix node fails', () => {
+    for (const target of ['web', 'admin'] as const) {
+      const { container } = render(<ReportPage view={renoView(target)} footer={FOOTER} />);
+      for (const id of SIX) {
+        const frame = container.querySelector(`#${id}`)!;
+        const named = [...frame.querySelectorAll('[data-part="size.suffix"], [data-part="cost.suffix"]')];
+        if (L[target].details === 'expanded') { expect([target, id, named.length]).toEqual([target, id, 0]); continue; }
+        expect([target, id, named.map((e) => [e.getAttribute('data-part'), e.textContent, e.className])]).toEqual([target, id, [['size.suffix', `See details${SUFFIX[id]}`, 'sr-only'], ['cost.suffix', `See details${SUFFIX[id]}`, 'sr-only']]]);
+        expect(visibleSuffix(frame)).toEqual([]);
+      }
+      cleanup();
+    }
+    const { container } = render(<ReportPage view={renoView('web')} footer={FOOTER} />);
+    const span = container.querySelector('#o7 [data-part="size.suffix"]')!;
+    span.classList.remove('sr-only');
+    expect(visibleSuffix(container.querySelector('#o7')!)).toEqual(['size.suffix']);
+  });
+  // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2, correction 2): while the panel is open the button's name is its visible Hide details: the island
+  // hides the named span and un-hides the words; closed again, the spoken name returns. Planted twin: a named span left shown while open is caught.
+  it('T15 open state (web, inline): the open See details is named Hide details, the suffix span hidden; closing restores the spoken name', () => {
+    const v = renoView('mobile');
+    const { container } = render(<ReportPage view={{ ...v, layout: { ...(v.layout as Json), details_view: 'inline' } } as PageView} footer={FOOTER} />);
+    const btn = container.querySelector('#o7 button[data-toggle="panel"]') as HTMLButtonElement;
+    const label = btn.querySelector('[data-label]') as HTMLElement;
+    const named = btn.querySelector('[data-named]') as HTMLElement;
+    const spoken = (): string => [label, named].filter((e) => !e.hidden && e.getAttribute('aria-hidden') !== 'true').map((e) => e.textContent).join('');
+    expect([spoken(), label.getAttribute('aria-hidden'), named.hidden]).toEqual(['See details: Back', 'true', false]);
+    fireEvent.click(btn);
+    expect([spoken(), label.getAttribute('aria-hidden'), named.hidden]).toEqual(['Hide details', null, true]);
+    named.hidden = false;
+    expect(spoken()).not.toBe('Hide details');
+    named.hidden = true;
+    fireEvent.click(btn);
+    expect(spoken()).toBe('See details: Back');
+  });
 });

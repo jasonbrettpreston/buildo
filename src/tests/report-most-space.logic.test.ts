@@ -41,12 +41,15 @@ const winners = (f: Record<string, boolean>): string[] => Object.entries(f).filt
 const LOT_173273 = { o1: 153.25, o2: 153.25, o3: 384.29, o4: 384.29 };
 
 describe('M1 the producer sends one most_space flag per option section', () => {
-  it('the sized options are Options 1 to 4 (Options 5 to 8 have no stored size yet)', () => {
-    expect(Object.keys(SIZE_FIELD)).toEqual(['o1', 'o2', 'o3', 'o4']);
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 22): the six renovation options bind their own size fields (shown only from a stored row); prior title 'the sized options are
+  // Options 1 to 4 (Options 5 to 8 have no stored size yet)', prior pin o1 to o4.
+  it('the sized options are Options 1 to 4 and the six renovation options (Options 5, 6 and 8 have no stored size yet)', () => {
+    expect(Object.keys(SIZE_FIELD)).toEqual(['o1', 'o2', 'o3', 'o4', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']);
   });
   it('lot 173273: Options 3 and 4 tie, the lower option (3) is tagged; every option section has a flag', () => {
     const f = flagsOf(rowsWith(LOT_173273));
-    expect(Object.keys(f)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'].map((o) => `most_space_${o}`));
+    // task-138 (MF-141 C2, dated 2026-12-20; row 22): one flag per option section, thirteen; prior pin the eight ids o1 to o8.
+    expect(Object.keys(f)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8'].map((o) => `most_space_${o}`));
     expect(winners(f)).toEqual(['most_space_o3']);
   });
   it('RED (planted): a 12th-decimal difference that reads the same size is a tie, so the lower option keeps the tag', () => {

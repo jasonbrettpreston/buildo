@@ -23,7 +23,7 @@ import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantine
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
 import { readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
 import { act, cleanup, render as mount } from '@testing-library/react';
-import { LOT_STEPS, sceneOptionsOf, startSample, thumbSVG, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene';
+import { LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, thumbSVG, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene'; // task-138 (dated 2026-12-20): + sceneCoverOf (T13)
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
 import { StaticIcon } from '../../components/surfaces/web/staticIcons';
@@ -128,7 +128,9 @@ describe('(b) controls, the demo and the sample region', () => {
     const hrefs = [...new Set([...outside.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))].sort();
     // Session 10 step A (RR-0608, dated 2026-11-30): + the cover's eight option links into the sample (index.html:557 a.rc-gi #option-N; here the
     // sample's own option ids); prior pin began at '/'.
-    expect(hrefs).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8', '/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models; plan section 5 row 26): the cover links the thirteen options; prior pin ... '#o7', '#o8', '/', ...
+    expect(hrefs).toEqual(['#o1', '#o10', '#o11', '#o12', '#o13', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8', '#o9', '/', // the list is sorted as strings (from the run)
+      '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
   });
   it('the sample region is a named, keyboard-reachable section#sample that fades in at the server minimum; its caption follows', async () => {
     const { html } = await render('static');
@@ -573,7 +575,9 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       { n: 1, label: 'Option 1', name: 'Detached House (Pitched Roof)', size: 2480 }, { n: 2, label: 'Option 2', name: 'Detached House (Flat Roof)', size: 1650 },
       { n: 3, label: 'Option 3', name: 'Houseplex (4 Units)', size: 4137 }, { n: 4, label: 'Option 4', name: 'House with a Secondary Suite', size: 2950 },
       { n: 5, label: 'Option 5', name: 'Garden Suite', size: 1280 }, { n: 6, label: 'Option 6', name: 'Laneway Suite', size: 1180 },
-      { n: 7, label: 'Option 7', name: 'Renovation (Rear Addition)', size: 640 }, { n: 8, label: 'Option 8', name: 'Houseplex (6 Units)', size: 5420 },
+      // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models; plan section 5 row 45): the eight built options by id number; o7 has no label, its name Addition Back at 540; o9 to o13 have no model and are not built;
+      // prior pin { n: 7, label: 'Option 7', name: 'Renovation (Rear Addition)', size: 640 }, numbered by place.
+      { n: 7, label: '', name: 'Addition Back', size: 540 }, { n: 8, label: 'Option 8', name: 'Houseplex (6 Units)', size: 5420 },
     ]);
     expect(words).toEqual({ max: 'Max build:', unit: 'sq ft' });
     expect(timesOf(options.length)).toEqual({ T_FOLD: 26200, T_READY: 27450, T_DONE: 29250 });
@@ -701,12 +705,15 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(cover).toMatch(/^<div class="cover" data-part="cover"><i class="cv-bg" data-part="cvbg"><\/i><header class="rc-cover" aria-labelledby="lsa-rc-title">/);
     expect(cover).toMatch(/<p class="rc-wm" aria-hidden="true">Max<b>BLD<\/b><\/p>/);
     expect(cover).toMatch(/<h2 class="bpr-cover" id="lsa-rc-title"><span class="bpr-mark" aria-hidden="true"><svg[^>]*viewBox="0 0 32 32"[\s\S]*?<\/svg><\/span><span class="bpr-n">The Building Possibilities <span class="bpr-r">Report<span class="bpr-tm">™<\/span><\/span><\/span><\/h2>/);
-    expect(cover).toMatch(/<p class="rc-addr"><span class="rc-v">24 Sample Avenue, Toronto<\/span><\/p><nav class="rc-glance" aria-label="8 options"><ol class="rc-gl">/);
-    const cells = [...cover.matchAll(/<li><a class="rc-gi" href="#(o\d)" tabindex="-1"><span class="rc-th" data-thumb="(\d)"><\/span><span class="rc-gt"><span class="rc-go">([^<]+)<\/span><span class="rc-gn">([^<]+)<\/span><span class="rc-gs">Max build: <b><span class="rc-v">([^<]+)<\/span> sq ft<\/b><\/span><\/span><\/a><\/li>/g)].map((m) => m.slice(1).join('|'));
+    expect(cover).toMatch(/<p class="rc-addr"><span class="rc-v">24 Sample Avenue, Toronto<\/span><\/p><nav class="rc-glance" aria-label="13 options"><ol class="rc-gl">/); // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 for the listed options, RR-0609 for the eight animated models; plan section 5 row 46): prior pin "8 options"
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models; plan section 5 rows 26, 46 and 55): two-digit ids and thumb numbers, the rc-go label span only where a label exists; prior regex (o\d), (\d) and a required rc-go span.
+    const cells = [...cover.matchAll(/<li><a class="rc-gi" href="#(o\d+)" tabindex="-1"><span class="rc-th" data-thumb="(\d+)"><\/span><span class="rc-gt">(?:<span class="rc-go">([^<]+)<\/span>)?<span class="rc-gn">([^<]+)<\/span><span class="rc-gs">Max build: <b><span class="rc-v">([^<]+)<\/span> sq ft<\/b><\/span><\/span><\/a><\/li>/g)].map((m) => m.slice(1).map((x) => x ?? '').join('|'));
     expect(cells).toEqual([
       'o1|1|Option 1|Detached House (Pitched Roof)|2,480', 'o2|2|Option 2|Detached House (Flat Roof)|1,650', 'o3|3|Option 3|Houseplex (4 Units)|4,137',
       'o4|4|Option 4|House with a Secondary Suite|2,950', 'o5|5|Option 5|Garden Suite|1,280', 'o6|6|Option 6|Laneway Suite|1,180',
-      'o7|7|Option 7|Renovation (Rear Addition)|640', 'o8|8|Option 8|Houseplex (6 Units)|5,420',
+      // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 for the listed options, RR-0609 for the eight animated models; plan section 5 row 46): o7 and the five renovation options by their id number with no label (no rc-go span); prior pin 'o7|7|Option 7|Renovation (Rear Addition)|640'.
+      'o7|7||Addition Back|540', 'o9|9||Addition Back/Up|920', 'o10|10||Expand Envelope · Full|1,180', 'o11|11||Full Gut Job|1,650',
+      'o12|12||Basement Reno · With Underpinning|780', 'o13|13||Basement Reno · No Underpinning|780', 'o8|8|Option 8|Houseplex (6 Units)|5,420',
     ]);
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
     for (const rule of [
@@ -721,15 +728,18 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   it('the cover pictures: each cell holds the engine drawing of its option (thumbSVG) at its report angle, in one shared frame', async () => {
     const { q } = await live();
     const ths = [...q('[data-part="cover"]').querySelectorAll<HTMLElement>('[data-thumb]')];
-    expect(ths).toHaveLength(8);
-    ths.forEach((t, i) => {
-      const ref = document.createElement('div'); ref.innerHTML = thumbSVG(i + 1); // the same string, as the DOM serialises it
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 for the listed options, RR-0609 for the eight animated models; plan section 5 row 46): thirteen cells; each is drawn by its id number, and the five with no model (o9 to o13) draw the existing house, thumbSVG(0); prior pin 8 cells by place.
+    expect(ths).toHaveLength(13);
+    ths.forEach((t) => {
+      const n = Number(t.dataset.thumb);
+      const ref = document.createElement('div'); ref.innerHTML = thumbSVG(n <= 8 ? n : 0); // the same string, as the DOM serialises it
       expect(t.innerHTML).toBe(ref.innerHTML);
       expect(t.innerHTML).toMatch(/^<svg class="rc-svg" viewBox="-32.91 -20.86 74.36 45.36" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">/);
       expect(t.innerHTML).toMatch(/<path d="M/);
       expect(t.innerHTML).not.toMatch(/NaN/);
     });
-    expect(new Set(ths.map((t) => t.innerHTML)).size).toBe(8);
+    expect(new Set(ths.map((t) => t.innerHTML)).size).toBe(9); // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 for the listed options, RR-0609 for the eight animated models; plan section 5 row 46): eight models and the existing house; prior pin 8
+    expect(ths.filter((t) => Number(t.dataset.thumb) > 8).map((t) => t.dataset.thumb)).toEqual(['9', '10', '11', '12', '13']);
   });
 
   it('the fold: from T_FOLD the cover shows, its card rises and the cells are dealt; at the end the report view: the cover settled over the full sample', async () => {
@@ -780,9 +790,10 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   it('server markup: each option row thumbnail has an empty picture slot naming its option, before the house mark', async () => {
     const { html } = await render('static');
     const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
-    expect([...opts.matchAll(/<span[^>]*data-thumb-option="(o\d)"[^>]*><\/span><svg[^>]*data-icon="house"/g)].map((m) => m[1])).toEqual(['o1', 'o2', 'o3']);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 26): two-digit ids; prior regex (o\d).
+    expect([...opts.matchAll(/<span[^>]*data-thumb-option="(o\d+)"[^>]*><\/span><svg[^>]*data-icon="house"/g)].map((m) => m[1])).toEqual(['o1', 'o2', 'o3']);
     const row = /data-testid="landing-alert-row"[\s\S]*?Approved nearby/.exec(html)?.[0] ?? '';
-    expect([...row.matchAll(/data-thumb-option="(o\d)"/g)].map((m) => m[1])).toEqual(['o2']);
+    expect([...row.matchAll(/data-thumb-option="(o\d+)"/g)].map((m) => m[1])).toEqual(['o2']);
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
     expect(css).toContain('[data-thumb-option]:not(:empty) + svg { display:none }');
     expect(css).toContain('.landing-sample [data-picture] > .lsa-pic {');
@@ -795,12 +806,14 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(slots.map((e) => e.dataset.thumbOption)).toEqual(['o1', 'o2', 'o3', 'o2']);
     slots.forEach((e) => expect(e.innerHTML).toBe(as(Number(e.dataset.thumbOption?.slice(1)))));
     const cards = [...q('#sample').querySelectorAll<HTMLElement>('article[data-section="option"]')];
-    expect(cards.map((c) => c.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
-    cards.forEach((c, i) => {
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 for the listed options, RR-0609 for the eight animated models; plan section 5 row 46): thirteen cards, each pictured by its id number (the five with no model draw the existing house); prior pin eight cards by place.
+    expect(cards.map((c) => c.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
+    cards.forEach((c) => {
+      const n = Number(c.id.slice(1));
       const pic = c.querySelectorAll('[data-picture] > .lsa-pic');
       expect(pic).toHaveLength(1);
       expect(pic[0]?.getAttribute('aria-hidden')).toBe('true');
-      expect(pic[0]?.innerHTML).toBe(as(i + 1));
+      expect(pic[0]?.innerHTML).toBe(as(n <= 8 ? n : 0));
     });
   });
 
@@ -881,5 +894,21 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
     c.destroy();
     host.remove();
+  });
+});
+
+// task-138 (MF-141; PLAN-138-v2 section 3.6 sampleScene.ts and 4.1 T13; RR-1227, RR-0609 for the eight animated models): the scene groups the summary by option
+// id, numbers an option by the number in its id, and builds only an option with a size and a model; a renovation item carries no label.
+describe('task-138 T13: the scene reads the summary by option id (MF-141)', () => {
+  const P = (role: string, option: string, kind: string, text: string) => ({ role, brief: 'A4', option, kind, text });
+  const item = (o: string, label: string, title: string, value: string) => [...(label ? [P('item.label', o, 'ref', label)] : []), P('item.title', o, 'ref', title), P('item.max', o, 'content', 'Max build:'), P('item.value', o, 'ref', value), P('item.unit', o, 'ref', 'sq ft')];
+  const view = { target: 'web', layout: {}, sections: [{ kind: 'summary', id: 'summary', parts: [{ role: 'heading', brief: 'A3', kind: 'content', text: '13 options' },
+    ...item('o6', 'Option 6', 'Laneway Suite + House', '1,180'), ...item('o7', '', 'Addition Back', '540'), ...item('o9', '', 'Addition Back/Up', '920'), ...item('o8', 'Option 8', 'Houseplex · 6 Units', '5,420')] }] } as unknown as Parameters<typeof sceneOptionsOf>[0];
+  it('o7 is built with label empty and name Addition Back, numbered 7; o9 has no model and is not built; o8 keeps 8; an item with no label is not merged into the one before it', () => {
+    const { options } = sceneOptionsOf(view);
+    expect(options).toEqual([
+      { n: 6, label: 'Option 6', name: 'Laneway Suite + House', size: 1180 }, { n: 7, label: '', name: 'Addition Back', size: 540 }, { n: 8, label: 'Option 8', name: 'Houseplex · 6 Units', size: 5420 },
+    ]);
+    expect(sceneCoverOf(view).cells.map((c) => [c.id, c.n, c.label])).toEqual([['o6', 6, 'Option 6'], ['o7', 7, ''], ['o9', 9, ''], ['o8', 8, 'Option 8']]);
   });
 });

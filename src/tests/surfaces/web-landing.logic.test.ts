@@ -384,23 +384,27 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
   // Session 9 (RR-0604 "The report should be the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"; dated
   // 2026-11-30, supersedes the three-option pin): the sample is the full report: eight options in the operator's order, every one sized and filled
   // with illustrative values, the summary heading "8 options", no coming-soon section, and no pending, "not yet" or empty-dash text anywhere.
-  const EIGHT = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite',
-    'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)'];
-  it('the option rows: all eight options, labels, names and illustrative max build values; Option 2 and 3 keep the artifact values', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models and the phone loader; plan section 5 rows 27, 43 and 44): the sample lists thirteen options, the six renovation options own sections with the mock v25 figures (o9 authored)
+  // and no label; prior: EIGHT (o7 'Renovation (Rear Addition)'), the heading '8 options', eight labels, sizes and max lines, the sections o1 to o8; prior titles
+  // 'the option rows: all eight options, labels, names and illustrative max build values; Option 2 and 3 keep the artifact values' and 'the full report: the
+  // option sections o1 to o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere'.
+  const THIRTEEN = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite',
+    'Laneway Suite', 'Addition Back', 'Addition Back/Up', 'Expand Envelope · Full', 'Full Gut Job', 'Basement Reno · With Underpinning', 'Basement Reno · No Underpinning', 'Houseplex (6 Units)'];
+  it('the option rows: all thirteen options, seven labels (none on the six renovation options), names and illustrative max build values; Option 2 and 3 keep the artifact values', () => {
     const summary = sampleView().sections.find((x) => x.kind === 'summary');
     const by = (role: string): string[] => (summary?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
-    expect(by('heading')).toEqual(['8 options']);
-    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Option 7', 'Option 8']);
-    expect(by('item.title')).toEqual(EIGHT);
+    expect(by('heading')).toEqual(['13 options']);
+    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Option 8']);
+    expect(by('item.title')).toEqual(THIRTEEN);
     expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text))
-      .toEqual(['2,480', '1,650', '4,137', '2,950', '1,280', '1,180', '640', '5,420']);
-    expect(by('item.max')).toEqual(Array(8).fill('Max build:'));
+      .toEqual(['2,480', '1,650', '4,137', '2,950', '1,280', '1,180', '540', '920', '1,180', '1,650', '780', '780', '5,420']);
+    expect(by('item.max')).toEqual(Array(13).fill('Max build:'));
   });
-  it('the full report: the option sections o1 to o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere', () => {
+  it('the full report: the option sections o1 to o6, o7, o9 to o13 and o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere', () => {
     const v = sampleView();
     const opts = v.sections.filter((x) => x.kind === 'option');
-    expect(opts.map((x) => x.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
-    expect(opts.map((x) => x.parts.find((p) => p.role === 'title')?.text)).toEqual(EIGHT);
+    expect(opts.map((x) => x.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
+    expect(opts.map((x) => x.parts.find((p) => p.role === 'title')?.text)).toEqual(THIRTEEN);
     expect(v.sections.filter((x) => x.kind === 'coming_soon')).toEqual([]);
     const all = v.sections.flatMap((x) => x.parts.map((p) => ({ at: `${x.id}.${p.role}`, kind: p.kind, text: p.text })));
     expect(all.filter((p) => p.kind === 'pending')).toEqual([]);
@@ -648,14 +652,22 @@ describe('task-553 the landing sample Building bigger sheet (MF-140)', () => {
   it('no common bigger.how.steps fill; all eight options read the sheet in order; the best-fit note on Option 2 only', () => {
     const s = rj(LANDING_SAMPLE);
     expect(Object.keys(s.illustrative.common as Json)).not.toContain('bigger.how.steps');
-    expect(s.rendered_tree.sections.filter((x: Json) => x.kind === 'option')).toHaveLength(8);
-    expect(sheetProblems(s.rendered_tree)).toEqual([]);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models and the phone loader; plan section 5 row 57; RR-1222 item 2): thirteen options; the sheet on o1 to o6 and o8 only, and no bigger part on the six renovation options; prior pins 8 and every option.
+    const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+    expect(s.rendered_tree.sections.filter((x: Json) => x.kind === 'option')).toHaveLength(13);
+    expect(sheetProblems({ sections: s.rendered_tree.sections.filter((x: Json) => !RENO.includes(String(x.id))) })).toEqual([]);
+    expect(s.rendered_tree.sections.filter((x: Json) => RENO.includes(String(x.id))).flatMap((x: Json) => (x.parts as Json[]).filter((p) => String(p.role).startsWith('bigger.')).map((p) => `${String(x.id)} ${String(p.role)}`))).toEqual([]);
     expect(bestFitOn(s.rendered_tree)).toEqual(['o2']);
   });
   it('RED (planted): the common bigger.how.steps fill put back overwrites the steps and fails', () => {
     const s = rj(LANDING_SAMPLE);
     const ill = s.illustrative;
     const planted = applyIllustrative(buildPage(s.response_fixture, reportCtx), { ...ill, common: { ...ill.common, 'bigger.how.steps': 'Apply to the Committee of Adjustment for a minor variance.' } });
-    expect(sheetProblems(planted as unknown as { sections: Json[] })).toHaveLength(8);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the eight animated models and the phone loader; row 57): the seven options that carry the sheet fail (the run's count); prior pin 8. A sheet deleted from o4 alone is one problem.
+    expect(sheetProblems({ sections: (planted as unknown as { sections: Json[] }).sections.filter((x) => !['o7', 'o9', 'o10', 'o11', 'o12', 'o13'].includes(String(x.id))) })).toHaveLength(7);
+    const cut = JSON.parse(JSON.stringify(s.rendered_tree)) as { sections: Json[] };
+    const o4 = cut.sections.find((x) => x.id === 'o4') as Json;
+    o4.parts = (o4.parts as Json[]).filter((p) => !String(p.role).startsWith('bigger.how'));
+    expect(sheetProblems({ sections: cut.sections.filter((x) => !['o7', 'o9', 'o10', 'o11', 'o12', 'o13'].includes(String(x.id))) })).toEqual([expect.stringMatching(/^o4: /)]);
   });
 });

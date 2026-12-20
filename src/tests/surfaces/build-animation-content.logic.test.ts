@@ -62,7 +62,10 @@ describe('task-499 W the story content (BC1-BC9)', () => {
     expect([rows.BUILD_LI_MARK.viewBox, rows.BUILD_LI_MARK.strokeWidth, rows.BUILD_LI_MARK.d]).toEqual([house?.[1], Number(house?.[2]), house?.[3]]);
   });
   it('BC5 the option labels and names, the report name and the ravine and heritage labels equal the report texts (RR-0772; page-text.json)', () => {
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 54): the report has no option.o7.label (no renovation option carries a number), so the o7 case
+    // compares the title only; the loader's label stays Option 7 until task-537 (RR-1163 item 2). Prior pin: label and title for every option.
     OPT.forEach((k, i) => {
+      if (i + 1 === 7) { expect([k, BUILD[`build.option.${k}.title`]]).toEqual([k, pageText(`option.o${i + 1}.title`)]); return; }
       expect([k, BUILD[`build.option.${k}.label`], BUILD[`build.option.${k}.title`]]).toEqual([k, pageText(`option.o${i + 1}.label`), pageText(`option.o${i + 1}.title`)]);
     });
     expect(BUILD['build.report_name']).toBe(pageText('page.title'));

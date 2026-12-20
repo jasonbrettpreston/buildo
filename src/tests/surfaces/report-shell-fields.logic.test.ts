@@ -19,7 +19,10 @@ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const SHELL_SECTIONS = ['address', 'summary', 'lot', 'footer'];
 /** The option card frame (the shell part of each option card); the inside of each card is its own option card (task-486 and later). */
 const FRAME_ROLES = ['label', 'title', 'tag', 'size.badge', 'size.label', 'size.value', 'size.unit', 'size.m2', 'cost.label', 'cost.value'];
-const OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+// task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 21): the thirteen option sections of the table in page order; prior list o1 to o8.
+const OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8'];
+/** task-138 (MF-141 C2, dated 2026-12-20): the six renovation options carry no label and no number part (acceptance 4). */
+const RENO_IDS = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
 const OWNER = /\b(task-\d+|MF-\d+|MB-\d+)\b/;
 // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + bylaw_resolution_lots, the lot's by-law results row (the footer date); prior: catalogue|parcels.
 // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods, the lot's stored neighbourhood name (F16); prior: catalogue|parcels|bylaw_resolution_lots.
@@ -72,12 +75,15 @@ describe('S1 the field-table check on the committed shell', () => {
   it('the pending text "available" reads "Not yet evaluated" (RR-1198; prior "Not yet available", RR-0661 A2)', () => {
     expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet evaluated');
   });
-  it('eight option sections in the fixed order, each with its position label and a title (RR-0661 Q4: fixed numbers)', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 42): the label on o1 to o6 and o8 reads Option and its own number; the six renovation options carry none. Prior title 'eight option
+  // sections in the fixed order, each with its position label and a title (RR-0661 Q4: fixed numbers)'; prior pin `Option ${i + 1}` by place.
+  it('thirteen option sections in the fixed order; each but the six renovation options has its position label by its own number; each has a title (RR-0661 Q4)', () => {
     const opts = (T().sections as Json[]).filter((s) => s.kind === 'option');
     expect(opts.map((s) => s.id)).toEqual(OPTION_IDS);
-    opts.forEach((s, i) => {
-      const label = (s.parts as Json[]).find((p) => p.role === 'label')!;
-      expect(TEXTS()[label.content], s.id).toBe(`Option ${i + 1}`);
+    opts.forEach((s) => {
+      const label = (s.parts as Json[]).find((p) => p.role === 'label');
+      if (RENO_IDS.includes(String(s.id))) { expect(label, s.id).toBeUndefined(); expect(typeof (s.parts as Json[]).find((p) => p.role === 'title')?.content, s.id).toBe('string'); return; }
+      expect(TEXTS()[label!.content], s.id).toBe(`Option ${String(s.id).slice(1)}`);
       expect(typeof (s.parts as Json[]).find((p) => p.role === 'title')?.content, s.id).toBe('string');
     });
   });
@@ -91,11 +97,13 @@ describe('S1 the field-table check on the committed shell', () => {
     expect([title('o3'), title('o8')]).toEqual(['Houseplex · 2–4 Units', 'Houseplex · 6 Units']);
   });
   // task-552 (MF-139; RR-1198), dated 2026-12-19: prior title and pin "Not yet available"; the referenced size.value part keeps the pending key available.
-  it('the summary lists all eight options; Options 5 to 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 21): the v21 state hides the six renovation options, so the summary lists seven; prior title 'the summary lists all eight options;
+  // Options 5 to 8 read "Not yet evaluated" ...', prior pins OPTION_IDS (eight) and o5 to o8.
+  it('the summary lists the seven drawn options (the six renovation options hidden); Options 5, 6 and 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)', () => {
     const tree = buildPage(RESPONSE(), reportCtx);
     const sum = (tree.sections as Json[]).find((s) => s.kind === 'summary')!;
-    expect([...new Set((sum.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(OPTION_IDS);
-    for (const o of ['o5', 'o6', 'o7', 'o8']) {
+    expect([...new Set((sum.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(OPTION_IDS.filter((o) => !RENO_IDS.includes(o)));
+    for (const o of ['o5', 'o6', 'o8']) {
       expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet evaluated']);
       const opt = (tree.sections as Json[]).find((x) => x.id === o)!;
       expect((opt.parts as Json[]).filter((p) => p.role === 'size.value').map((p) => p.pending), o).toEqual(['available']);

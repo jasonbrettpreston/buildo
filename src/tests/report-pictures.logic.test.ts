@@ -11,6 +11,7 @@ import { projectStoredPage, RECORD_FIELDS, RECORD_TYPES, type LotStamp, type Sto
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { BLUEPRINTS_SQL, CONCEPT_EDGES_SQL, clampStoreys, mainKeyOf, PICTURE_ROLES, PICTURES_SQL, pictureFactsOf, readOptionPictures, readOptionPictureSet, STOREY_SETS, type PictureFacts, type Signer } from '@/lib/report-projection/pictures';
 import cfg from '../../scripts/surfaces/_schema/report-images.json';
+import * as P from '@/lib/report-projection/pictures'; // task-138 (MF-141 C1, dated 2026-12-20): T12 reads pictureLabelOf through a cast so the type check passes before the export exists
 
 const STAMP: LotStamp = { lot_gate: null, table_version: 'T485', evaluator_version: 'T485' };
 const row = (building_type: string, field_id: string, status: string, value: string | null): StoredRow => ({
@@ -549,5 +550,40 @@ describe('task-525 C7 the From the side labels', () => {
     const sd = main(S2, { corner: false, storeys: 4, frame: 'phone' });
     const out = await readOptionPictureSet(conceptDb([sd]), { o2: F({ storeys: 5 }) }, signer(), OPTS);
     expect(Object.keys(labelsOf(out, 'o2') ?? {})).toEqual(['storeys', 'height']);
+  });
+});
+
+// task-138 (MF-141; PLAN-138-v2 section 3.5 and 4.1 T8, T12; RR-1049, RR-1163): the six renovation picture places and the picture label.
+describe('task-138 T8: each renovation section reads its own fixed picture key', () => {
+  const KEYS: Record<string, string> = {
+    o7: 'o7/renovation_addition/back', o9: 'o7/renovation_addition/back_and_up', o10: 'o7/renovation_expand',
+    o11: 'o7/renovation_interior', o12: 'o7/renovation_basement_underpinned', o13: 'o7/renovation_basement_finish',
+  };
+  it('mainKeyOf of each of the six returns its key, also with a null storeys fact; the rows carry pick fixed and no drawn_by task-138; planted: an unknown option returns null', () => {
+    for (const [o, k] of Object.entries(KEYS)) {
+      expect([o, mainKeyOf(o, F())]).toEqual([o, k]);
+      expect([o, mainKeyOf(o, F({ storeys: null }))]).toEqual([o, k]);
+    }
+    const rows = (cfg as unknown as { picture_keys: Array<Record<string, unknown>> }).picture_keys.filter((r) => Object.values(KEYS).includes(String(r.key)));
+    expect(rows.map((r) => [r.option, r.pick, r.drawn_by ?? null])).toEqual(Object.keys(KEYS).map((o) => [o, 'fixed', null]));
+    expect(mainKeyOf('o14', F())).toBeNull();
+  });
+});
+describe('task-138 T12: pictureLabelOf, the label a picture carries', () => {
+  const labelOf = (P as unknown as Record<string, unknown>).pictureLabelOf as (option: string, texts: Record<string, unknown>) => string;
+  const texts = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')).page as Record<string, unknown>;
+  it('Option 1 reads its label; each of the six reads its title; planted: an option with neither text returns the empty string and never throws', () => {
+    expect(typeof labelOf).toBe('function');
+    expect(labelOf('o1', texts)).toBe('Option 1');
+    expect(['o7', 'o9', 'o10', 'o11', 'o12', 'o13'].map((o) => labelOf(o, texts))).toEqual(['Addition Back', 'Addition Back/Up', 'Expand Envelope · Full', 'Full Gut Job', 'Basement Reno · With Underpinning', 'Basement Reno · No Underpinning']);
+    expect(labelOf('o14', texts)).toBe('');
+    expect(labelOf('o1', {})).toBe('');
+  });
+  it('a read of two options where one has no label text still returns the other option\'s picture', async () => {
+    const p = asset(O1, { corner: false, storeys: 3, frame: 'phone' });
+    const q = asset('o7/renovation_addition/back', { corner: false, storeys: 3, frame: 'phone' });
+    const set = await readOptionPictureSet(fakeDb([p, q]), { o1: F(), o7: F() }, signer(), { ...OPTS, labelOf: (o: string) => labelOf(o, { 'option.o1.label': 'Option 1' }) });
+    expect([set.images.o1?.asset_id, set.images.o1?.label]).toEqual([p.asset_id, 'Option 1']);
+    expect(set.images.o7?.label ?? '').toBe('');
   });
 });

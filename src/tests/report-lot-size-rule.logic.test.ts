@@ -60,8 +60,14 @@ const row = (building_type: string, field_id: string, status: string, value: str
   building_type, field_id, increment: 1, status, value, unit: null, reason, flags: null,
   content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'T74',
 });
+// task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 49, plan 3.3 RULING 1, RR-1228; T7 note): fullRows takes the engine's real shape: a renovation type stores only its own size rows, never a permitted row (layer3-catalogue.json);
+// prior form: every type got permitted and every record field.
+const RENO_TYPES: ReadonlySet<string> = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/seeds/bylaw/building-types.json'), 'utf8')) as { renovation: { ids: string[] } }).renovation.ids);
+const RENO_IDS = pageOptions().filter((o) => RENO_TYPES.has(o.building_type)).map((o) => o.id);
+const NEW_BUILD = pageOptions().filter((o) => !RENO_TYPES.has(o.building_type)).map((o) => o.id);
+const ownFields = (bt: string): string[] => [...new Set(BINDINGS.flatMap((b) => (b.building_type === bt && b.source.kind === 'catalogue' && b.source.field_id !== 'permitted' ? [b.source.field_id] : [])))];
 const fullRows = (): StoredRow[] =>
-  RECORD_TYPES.flatMap((bt) => RECORD_FIELDS.map((f) => (f === 'permitted' ? row(bt, f, 'permitted', null) : row(bt, f, 'computed', '100'))));
+  RECORD_TYPES.flatMap((bt) => (RENO_TYPES.has(bt) ? ownFields(bt).map((f) => row(bt, f, 'computed', '100')) : RECORD_FIELDS.map((f) => (f === 'permitted' ? row(bt, f, 'permitted', null) : row(bt, f, 'computed', '100')))));
 const STAMP: LotStamp = { lot_gate: null, table_version: 'T74', evaluator_version: 'T74' };
 const GATED: LotStamp = { ...STAMP, lot_gate: 'G-TEST' };
 const lotAt = (m: number | null) => ({ id: 74, parcel_id: 'T74-LOT', address: null, zoning: null, columns: { lot_size_sqm: m === null ? null : String(m) } });
@@ -150,17 +156,26 @@ describe('L5: the lot-size reason always wins (RR-0612 2b)', () => {
     ['part-stored (no_existing_house)', partStored(), STAMP],
     ['part-stored (needs_user_input:semi_lot)', fullRows().map((r) => (r.field_id === 'permitted' ? row(r.building_type, 'permitted', 'not_evaluated', null, 'needs_user_input:semi_lot') : r)), STAMP],
   ];
-  it.each(lots)('%s, out of window: every option carries lot_size_implausible and the sentence', (_n, rows, stamp) => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 49, plan 3.3 RULING 1, RR-1228): with no stored row the six renovation options are hidden (reason null, no sentence); with rows they are not evaluated by the lot-size rule like the
+  // rest. Prior title '%s, out of window: every option carries lot_size_implausible and the sentence'; prior pins OPTION_IDS and every reason key.
+  it.each(lots)('%s, out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden', (_n, rows, stamp) => {
+    const noRows = rows === null || rows.length === 0;
+    const ne = noRows ? NEW_BUILD : OPTION_IDS;
+    const keys = REASON_KEYS.filter((k) => ne.includes(k.split('.')[0] as string));
     for (const m of OUT) {
       const { response, lineage } = run(m, rows, stamp);
-      expect(response.not_evaluated).toEqual(OPTION_IDS);
-      for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBe(REASON);
-      for (const k of REASON_KEYS) expect(response.values[k]).toBe(SENTENCE);
+      expect(response.not_evaluated).toEqual(ne);
+      expect(response.hidden).toEqual(noRows ? RENO_IDS : []);
+      for (const o of ne) expect(lineage.options[o]?.reason).toBe(REASON);
+      for (const o of noRows ? RENO_IDS : []) expect(lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
+      for (const k of keys) expect(response.values[k]).toBe(SENTENCE);
       for (const k of SIZE_KEYS) expect(response.values[k]).toBeUndefined();
     }
   });
   it('inside the window each lot keeps its own reason', () => {
-    for (const o of OPTION_IDS) expect(run(395.6, [], STAMP).lineage.options[o]?.reason).toBe('not_in_engine_population');
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 49, plan 3.3 RULING 1, RR-1228): the six renovation options are hidden with no row (reason null); prior pin: every OPTION_IDS with not_in_engine_population.
+    for (const o of NEW_BUILD) expect(run(395.6, [], STAMP).lineage.options[o]?.reason).toBe('not_in_engine_population');
+    for (const o of RENO_IDS) expect(run(395.6, [], STAMP).lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
     for (const o of OPTION_IDS) expect(run(395.6, fullRows(), GATED).lineage.options[o]?.reason).toBeNull();
     const ps = run(395.6, partStored(), STAMP).response.values;
     const first = pageOptions().filter((o) => o.building_type === RECORD_TYPES[0]).map((o) => `${o.id}.panel.reason`);

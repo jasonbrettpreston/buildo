@@ -68,8 +68,9 @@ export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueO
 }
 
 /**
- * The picture place an option reads: a fixed key (o1, o2, o7's addition), the key of its roof form (o3, o4, o8; a null or unknown roof reads none),
- * none for a suite place until task-135 binds the suite storeys, and never a renovation scenario (task-138). Only keys of the option itself.
+ * The picture place an option reads: a fixed key (o1, o2, and each renovation section: o7 Addition Back and o9 to o13, task-138), the key of its roof form
+ * (o3, o4, o8; a null or unknown roof reads none) and none for a suite place until task-135 binds the suite storeys. Only keys of the option itself.
+ * task-138 (MF-141, dated 2026-12-20; RR-1049, RR-1163): prior text "a fixed key (o1, o2, o7's addition) ... and never a renovation scenario (task-138)".
  */
 const keyIn = (keys: PictureKey[], option: string, facts: PictureFacts): string | null => {
   const own = keys.filter((k) => k.option === option);
@@ -80,6 +81,13 @@ const keyIn = (keys: PictureKey[], option: string, facts: PictureFacts): string 
 };
 export function mainKeyOf(option: string, facts: PictureFacts): string | null {
   return keyIn(KEYS, option, facts);
+}
+/** task-138 (MF-141; PLAN-138-v2 section 3.5, T12): the label a picture carries: the option's label page text, else its title page text (a renovation option
+ *  has no label), else the empty string. Pure and total: it never throws, so one option with neither text drops only its own picture (core.ts refuses an
+ *  empty label) and never every picture of the lot. */
+export function pictureLabelOf(option: string, texts: Readonly<Record<string, unknown>>): string {
+  for (const k of [`option.${option}.label`, `option.${option}.title`]) { const t = texts[k]; if (typeof t === 'string' && t !== '') return t; }
+  return '';
 }
 /** task-525 (MF-135; plan C7 (b)): the From the side picture place an option reads, by the same picks over the keys with view side only (o3 and o4 none
  *  until task-132 binds the roof, o5 none until task-135 binds the suite storeys). */

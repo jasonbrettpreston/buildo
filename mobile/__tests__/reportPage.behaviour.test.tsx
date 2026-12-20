@@ -689,7 +689,9 @@ describe('task-521 the phone options sheet', () => {
     return n.props as { onClose: () => void; enablePanDownToClose: boolean; backdropComponent: unknown; index: number };
   };
   const summaryTexts = (root: string): string[] => within(screen.getByTestId(root)).getAllByText(/.+/).map((t) => String(t.props.children));
-  it('the bar address is a button only on a drawn page; the press opens the sheet with the eight rows whose texts equal the summary', () => {
+  // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): the v21 lot has no stored renovation row, so Option 7 is hidden and the sheet lists seven rows; prior title
+  // 'the bar address is a button only on a drawn page; the press opens the sheet with the eight rows whose texts equal the summary'.
+  it('the bar address is a button only on a drawn page; the press opens the sheet with the seven rows whose texts equal the summary', () => {
     host();
     expect(screen.queryByTestId('report-options')).toBeNull();
     const open = screen.getByTestId('report-options-open');
@@ -697,8 +699,9 @@ describe('task-521 the phone options sheet', () => {
     expect(within(open).getByTestId('report-title')).toBeTruthy();
     fireEvent.press(open);
     expect(screen.getByTestId('report-options')).toBeTruthy();
-    expect(within(screen.getByTestId('report-options')).getByText('8 Possibilities')).toBeTruthy();
-    const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+    // task-138 (MF-141 C1, dated 2026-12-20): prior pins '8 Possibilities' and the ids o1 to o8.
+    expect(within(screen.getByTestId('report-options')).getByText('7 Possibilities')).toBeTruthy();
+    const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8'];
     for (const o of ids) expect([o, summaryTexts(`report-options-${o}`)]).toEqual([o, summaryTexts(`report-summary-${o}`)]);
     screen.unmount();
     host(null);
@@ -778,7 +781,8 @@ describe('task-521 the phone options sheet', () => {
     expect(refs(t.page).map(role).filter((r) => r.startsWith('lot.') && !r.startsWith('lot.h')).length).toBe(0);
     expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
     const o = refs(t.options as PropsNode).map(role);
-    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 lot has no stored renovation row, so Option 7 is hidden and seven items are listed (from the run); prior pin 8.
+    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 7]);
   });
 });
 
@@ -1188,5 +1192,55 @@ describe('task-525 C7 the From the side labels on the phone (MF-135)', () => {
     expect([l.props.x1, l.props.y1, l.props.x2, l.props.y2]).toEqual([lab('o1', 'height').from_across, lab('o1', 'height').from_down, lab('o1', 'height').to_across, lab('o1', 'height').to_down]);
     expect(screen.getByTestId('report-o1-side-line-wall', { includeHiddenElements: true })).toBeTruthy();
     expect([screen.queryByTestId('report-o2-side-line-height', { includeHiddenElements: true }) !== null, screen.queryByTestId('report-o2-side-line-wall', { includeHiddenElements: true })]).toEqual([true, null]);
+  });
+});
+
+// task-138 (MF-141 C1; PLAN-138-v2 sections 3.1, 3.3 and 3.6, 4.1 T14 and T15; RR-1222, RR-1225, RR-1228): the six renovation options drawn by the host on the
+// page_renovation golden (the house details entered), and none on the v21 lot (no stored renovation row).
+describe('task-138 the six renovation options on the phone (MF-141)', () => {
+  const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const TITLES: Record<string, string> = { o7: 'Addition Back', o9: 'Addition Back/Up', o10: 'Expand Envelope · Full', o11: 'Full Gut Job', o12: 'Basement Reno · With Underpinning', o13: 'Basement Reno · No Underpinning' };
+  const SUFFIX: Record<string, string> = { o7: ': Back', o9: ': Back and up', o10: ': Expand to the full envelope', o11: ': Gut job (envelope unchanged)', o12: ': Basement underpinning', o13: ': Basement renovation (no underpinning)' };
+  const heart = (favourite: string | null) => ({ state: { favourite, busy: false, failed: null, unloaded: false }, onHeart: NOOP });
+  it('the phone shows no renovation option before house details (the v21 lot); page_renovation draws the six with their titles and no number', () => {
+    show('page_v21');
+    for (const id of SIX) expect([id, screen.queryByTestId(`report-${id}`) === null]).toEqual([id, true]); // booleans: a found element is never pretty-printed
+    screen.unmount();
+    show('page_renovation');
+    for (const id of SIX) {
+      const card = screen.getByTestId(`report-${id}`);
+      expect(within(card).getByText(TITLES[id] as string)).toBeTruthy();
+      expect([id, screen.queryByTestId(`report-${id}-badge`) === null]).toEqual([id, true]);
+      expect([id, within(card).queryByText(SUFFIX[id] as string) === null]).toEqual([id, true]);
+    }
+    expect(within(screen.getByTestId('report-o8-badge')).getByText('8', { includeHiddenElements: true })).toBeTruthy(); // the number is aria-hidden (the label is its spoken name)
+  });
+  it('T14: the heart of each of the six is named by its title: Mark as favourite, Addition Back; the favourite reads Your favourite', () => {
+    render(<ReportPageHost view={view('page_renovation')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={heart('o12')} />);
+    expect(screen.getByTestId('report-o7-heart').props.accessibilityLabel).toBe('Mark as favourite, Addition Back');
+    expect(screen.getByTestId('report-o12-heart').props.accessibilityLabel).toBe('Your favourite, Basement Reno · With Underpinning');
+    for (const id of SIX) expect(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)).toBeTruthy();
+    expect(screen.getByTestId('report-o1-heart').props.accessibilityLabel).toBe('Mark as favourite, Option 1');
+  });
+  it('T15: both See details buttons of each of the six are spoken as See details and the option suffix; the visible text stays See details', () => {
+    show('page_renovation');
+    for (const id of SIX) for (const pre of ['size', 'cost']) {
+      const b = screen.getByTestId(`report-${id}-${pre}-open`);
+      expect([id, pre, b.props.accessibilityLabel]).toEqual([id, pre, `See details${SUFFIX[id]}`]);
+      expect([id, pre, label(`report-${id}-${pre}-open`).split('|')[0]]).toEqual([id, pre, 'See details']);
+    }
+  });
+  it('the size sheet of Addition Back holds the Max build size row; the cost sheet opens; the thirteen options are listed in the options sheet', () => {
+    show('page_renovation');
+    fireEvent.press(screen.getByTestId('report-o7-size-open'));
+    expect(within(screen.getByTestId('report-o7-size-panel')).getByText('Max build size')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o7-size-panel')).getByText('540 sq ft (50 m²)')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('report-detail-back'));
+    fireEvent.press(screen.getByTestId('report-o11-cost-open'));
+    expect(screen.getByTestId('report-o11-cost-panel')).toBeTruthy();
+    screen.unmount();
+    render(<ReportPageHost view={view('page_renovation')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} address="12 Main St" />);
+    fireEvent.press(screen.getByTestId('report-options-open'));
+    expect(within(screen.getByTestId('report-options')).getByText('13 Possibilities')).toBeTruthy();
   });
 });

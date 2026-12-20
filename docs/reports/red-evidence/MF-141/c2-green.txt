@@ -1,0 +1,29 @@
+task-138 (MF-141) C2 green proof. Lane mcreno138, session 1, 2026-12-20.
+Tree: C1 f6da8333f plus the C2 work, landed as 7adbb28c2 (the page table, texts, images table, F17 names, landing fills, the renovation page state and the six hidden in the nine existing fixtures, the code of plan 3.6, every re-pin, the web locks held since C1, the regenerated files, the Spec 135, 126 and 136 records, route ruling Sonnet-Route-138-C2 applied).
+
+## Writers, in the Spec 137 order, each followed by --check (exit 0 each)
+- seed-report-v2 --write: report-presentation.json (the new page lines) and report-v2.decl.json (inputs hash). --check 0.
+- report-schema --write: maxbld-report-v2-schema.md, '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.' --check 0 (RS-0 to RS-11 PASS).
+- report-capture: 72 goldens written. --check 0 stale.
+- report-page-capture: 55 written (the renovation state's four goldens and page_renovation props view new). --check: page goldens current (55 and the landing sample).
+- props writer (REPORT_PROPS_WRITE=1, reportScreens.golden.test.ts): 47 passed; then the four phone files without it: 180 passed.
+- tracked-golden-capture --write then --check: tracked goldens ok (8). emit-mobile-surfaces --write then --check: surfaces ok (8 surfaces, 55 goldens).
+- generate-surface-handbook --write then --check: up to date (71 rules). rule-lists page --check: current. generate-surface-registry --check: clean (182 rows, 182 descriptors).
+
+## Phone (Node 24.22, the pre-push form; no Node 22 on this host, CI is the Node 22 check)
+npm --prefix mobile run test:ci -- --coverage=false with reportPage.behaviour, reportScreens.golden, trackedPage.behaviour, trackedScreens.golden: Tests 180 passed. The C1 reds (c1-red.txt) pass with their twins. npm run typecheck and npm --prefix mobile run typecheck: pass.
+
+## Web: the pre-commit run of the landed C2 commit (attempt 4; scratch c2-try4.txt)
+- system-map infra: 13 passed. Pin route: 7 files, 214 passed.
+- Related run: Test Files 73 passed | 5 skipped (78); Tests 2394 passed | 22 skipped | 1 todo (2417). GATE OK; POLICY CHECKS OK (commit-msg): 34 file(s).
+- The 22 web locks refused at C1 (c1-red.txt) pass there. Attempts 1 to 3 were refused (pin route; 72 failing in 16 files, the STOP ruled by Sonnet-Route-138-C2; then 3 Files-line re-pins).
+
+## C3 (this file's commit)
+admin-report-preview-live B1 (a) floor 23 -> 71 (size-stop ruling Sonnet-Size-138 RULING 5 (i)); a throwaway refused attempt with floor 72 read 'expected 71 to be greater than or equal to 72' (not committed).
+
+## C4 and C5 (review#2 of Sonnet-Review-138: the red and green the runs showed)
+- C4 f8e3855d0, mobile/__tests__/reportChecked.behaviour.test.tsx, run on the unfixed binding (npm --prefix mobile run test:ci -- --coverage=false, Node 24.22): 2 failed, 31 passed. W4: expect(rows).toHaveLength(8), received length 7. W4b: a[6] expected { kind: 'notEvaluated' }, received { kind: 'value', text: '5,420', unit: null }. After the storyRowsOf fix: the six phone files 260 passed; the station on C5 passed (mobile-tests rc=0).
+- C5 490e1f3e8: the station run on f8e3855d0 failed the two old locks on the C2 table (push-station fail file f8e3855d0...): media-contract 'the picture place list joins both ways': expected 'o7/renovation_addition/back_and_up' to be 'o9/renovation_addition/back_and_up'; report-honest-k2 'no option tile carries a size.sub part': o7: expected [ { role: 'size.sub', ... } ] to deeply equal []. The narrowed locks and their planted twins (placeProblems, subProblems) passed in the C5 commit's related run (media-contract 35 tests, report-honest-k2 5 tests) and in the station on C5. The twins were not run against the old test code; they are self-checking in the test (each plant expected to be caught).
+
+## Review fix (review#3)
+- The planted test 'review#3: a planted part with role constructor ...' was refused on the old core.ts line by a commit attempt (1 failed, 203 passed): it received "RR-PAGE o1.constructor: 0 built function Object() { [native code] } parts (one is required for its spoken name)". Green with Object.hasOwn in the fix commit.

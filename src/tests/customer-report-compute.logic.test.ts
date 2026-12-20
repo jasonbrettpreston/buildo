@@ -298,7 +298,8 @@ describe('C5 a gated lot is the deliberate all-not-evaluated page', () => {
     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
     // not-evaluated option too (no option number); prior filter: every option key but the reason.
-    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 18): two-digit option ids (o10 to o13); prior regex /^o\d\./.
+    expect(Object.keys(r.values).filter((k) => /^o\d+\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
   }, SLOW);
 });
 

@@ -23,7 +23,11 @@ export type ReportHeart = { favourite: string | null; action: (form: FormData) =
 const HEART_PATH = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
 const Heart = ({ s, heart }: { s: PageSection; heart: ReportHeart }): ReactElement => {
   const on = heart.favourite === s.id;
-  const name = (on ? heart.marked : heart.mark).replace('{label}', one(s, 'label')?.text ?? '');
+  // task-138 (MF-141; PLAN-138-v2 section 3.6, T14; dated 2026-12-20): the label part, else the title part (a renovation frame has no label); neither is refused.
+  // Prior form: the label part's text, else the empty string.
+  const named = one(s, 'label') ?? one(s, 'title');
+  if (named === undefined) throw new Error(`ReportPage: option ${s.id} has neither a label nor a title part for its heart`);
+  const name = (on ? heart.marked : heart.mark).replace('{label}', () => named.text);
   return (
     <form action={heart.action} className="flex justify-end">
       <input hidden readOnly name="favourite" value={on ? '' : s.id} />
@@ -126,26 +130,34 @@ const HowBody = ({ s, titleId }: { s: PageSection; titleId: string }): ReactElem
 const Badge = ({ p }: { p: Part }): ReactElement | null =>
   p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
 
-const PanelButton = ({ panelId, see, hide, count, open }: { panelId: string; see: Part; hide: Part; count: Part; open: boolean }): ReactElement | null => {
+// task-138 (MF-141; PLAN-138-v2 section 3.1, T15; dated 2026-12-20): `named` is a renovation tile's suffix part, whose text the server built as the spoken name
+// of the button ("See details: Back"): it is the control's name in an sr-only span and the visible words are hidden from assistive tech, so the name is read once.
+const SeeWords = ({ see, named }: { see: Part; named: Part }): ReactElement => (
+  <>
+    <span data-label aria-hidden={named ? true : undefined}>{see?.text}</span>
+    {named ? <span data-part={named.role} data-named className="sr-only">{named.text}</span> : null}
+  </>
+);
+const PanelButton = ({ panelId, see, hide, count, open, named }: { panelId: string; see: Part; hide: Part; count: Part; open: boolean; named?: Part }): ReactElement | null => {
   if (open) return null;
   return (
     <button
       type="button" data-toggle="panel" aria-expanded="false" aria-controls={panelId} data-closed-label={see?.text} data-open-label={hide?.text}
       className="mt-[10px] inline-flex min-h-11 items-center justify-center gap-1 self-end justify-self-stretch whitespace-nowrap rounded-full border border-report-button-border bg-report-button px-2 text-[13px]/[18px] font-semibold text-report-ink aria-expanded:border-report-amber-ink aria-expanded:bg-report-amber-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber"
     >
-      <span data-label>{see?.text}</span>
+      <SeeWords see={see} named={named} />
       {count && !pending(count) ? <span data-part={count.role} className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-report-amber px-1 text-[11px]/[18px] font-bold text-report-count-ink">{count.text}</span> : null}
     </button>
   );
 };
 
 // MF-83 (FE-43, FE-36): with details_view: sheet the See details control is a ROUTE (a link to #<option>/<panel>), not a toggle; the island opens the dialog of that address.
-const PanelLink = ({ route, see, count }: { route: string; see: Part; count: Part }): ReactElement => (
+const PanelLink = ({ route, see, count, named }: { route: string; see: Part; count: Part; named?: Part }): ReactElement => (
   <a
     href={route} data-detail="open" aria-haspopup="dialog"
     className="mt-[10px] inline-flex min-h-11 items-center justify-center gap-1 self-end justify-self-stretch whitespace-nowrap rounded-full border border-report-button-border bg-report-button px-2 text-[13px]/[18px] font-semibold text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-amber"
   >
-    <span data-label>{see?.text}</span>
+    <SeeWords see={see} named={named} />
     {count && !pending(count) ? <span data-part={count.role} className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-report-amber px-1 text-[11px]/[18px] font-bold text-report-count-ink">{count.text}</span> : null}
   </a>
 );
@@ -178,7 +190,7 @@ const Tile = ({ s, pre, panel = pre, panelId, open, wide = false, sheet = false 
       {one(s, `${pre}.unit`) ? <>{' '}<T p={one(s, `${pre}.unit`)} className="text-[13px]/[18px] font-semibold tracking-normal text-report-dim" /></> : null}
     </div>
     <T p={one(s, `${pre}.m2`) ?? one(s, `${pre}.rate`)} as="div" className="text-[12px]/[16px] text-report-quiet" />
-    {panelId && sheet ? <PanelLink route={`#${s.id}/${panel}`} see={one(s, `${pre}.button`)} count={one(s, `${pre}.count`)} /> : panelId ? <PanelButton panelId={panelId} see={one(s, `${pre}.button`)} hide={one(s, `${panel}.panel.hide`)} count={one(s, `${pre}.count`)} open={open} /> : null}
+    {panelId && sheet ? <PanelLink route={`#${s.id}/${panel}`} see={one(s, `${pre}.button`)} count={one(s, `${pre}.count`)} named={one(s, `${pre}.suffix`)} /> : panelId ? <PanelButton panelId={panelId} see={one(s, `${pre}.button`)} hide={one(s, `${panel}.panel.hide`)} count={one(s, `${pre}.count`)} open={open} named={one(s, `${pre}.suffix`)} /> : null}
   </div>
 );
 
@@ -555,6 +567,8 @@ const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: Page
       {one(s, 'var_label') ? (
       <div className="grid gap-5 border-t border-report-outer-border px-[2px] pb-[2px] pt-4">
         <T p={one(s, 'var_label')} as="div" className="mb-1 text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
+        {/* task-138 (MF-141; RR-1222 item 2): the Can you build bigger? block only on an option that carries its question (the six renovation options carry none). */}
+        {one(s, 'bigger.q') ? (
         <QA labelId={id('q')}>
           <T p={one(s, 'bigger.q')} as="h3" id={id('q')} className="m-0 text-[16px]/[22px] font-bold" />
           <div className="flex items-center justify-between gap-2 text-[15px]/[22px]">
@@ -570,6 +584,7 @@ const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: Page
           {/* task-553 (MF-140): the How? body is the Building bigger sheet; its dialog is named by the sheet title when the option has one, else by the question. */}
           {how && sheet ? <Detail route={`#${s.id}/how`} optionId={s.id} title={one(s, 'bigger.how.h') ? id('how-h') : id('q')} back={one(s, 'size.panel.hide')}><div id={id('how')} data-how><HowBody s={s} titleId={id('how-h')} /></div></Detail> : how ? <div id={id('how')} hidden={!open} data-how><HowBody s={s} titleId={id('how-h')} /></div> : <></>}
         </QA>
+        ) : null}
         {one(s, 'nbr.q') ? (
           <QA labelId={id('n')}>
             <T p={one(s, 'nbr.q')} as="h3" id={id('n')} className="m-0 text-[16px]/[22px] font-bold" />

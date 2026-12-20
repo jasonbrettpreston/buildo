@@ -601,7 +601,15 @@
           "value": "Not designated"
         }
       ]
-    }
+    },
+    "hidden": [
+      "o7",
+      "o9",
+      "o10",
+      "o11",
+      "o12",
+      "o13"
+    ]
   },
   "rendered_tree": {
     "page": "v21",
@@ -673,7 +681,7 @@
             "brief": "A3",
             "kind": "content",
             "content": "summary.heading",
-            "text": "8 options"
+            "text": "7 options"
           },
           {
             "role": "item.label",
@@ -903,38 +911,6 @@
             "role": "item.label",
             "brief": "A4",
             "kind": "ref",
-            "option": "o7",
-            "ref": "label",
-            "text": "Option 7"
-          },
-          {
-            "role": "item.title",
-            "brief": "A4",
-            "kind": "ref",
-            "option": "o7",
-            "ref": "title",
-            "text": "Addition Back"
-          },
-          {
-            "role": "item.max",
-            "brief": "A4",
-            "kind": "content",
-            "content": "summary.max",
-            "option": "o7",
-            "text": "Max build:"
-          },
-          {
-            "role": "item.value",
-            "brief": "A4",
-            "kind": "ref",
-            "option": "o7",
-            "ref": "size.value",
-            "text": "Not yet evaluated"
-          },
-          {
-            "role": "item.label",
-            "brief": "A4",
-            "kind": "ref",
             "option": "o8",
             "ref": "label",
             "text": "Option 8"
@@ -968,7 +944,7 @@
             "brief": "RR.2",
             "kind": "content",
             "content": "summary.possibilities",
-            "text": "8 Possibilities"
+            "text": "7 Possibilities"
           },
           {
             "role": "lot.heading",
@@ -6143,103 +6119,6 @@
       },
       {
         "kind": "option",
-        "id": "o7",
-        "parts": [
-          {
-            "role": "label",
-            "brief": "B1",
-            "kind": "content",
-            "content": "option.o7.label",
-            "text": "Option 7"
-          },
-          {
-            "role": "number",
-            "brief": "B1",
-            "kind": "content",
-            "content": "option.o7.number",
-            "text": "7"
-          },
-          {
-            "role": "title",
-            "brief": "B2",
-            "kind": "content",
-            "content": "option.o7.title",
-            "text": "Addition Back"
-          },
-          {
-            "role": "size.badge",
-            "brief": "B6",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet evaluated"
-          },
-          {
-            "role": "size.label",
-            "brief": "B6",
-            "kind": "content",
-            "content": "tile.size.label",
-            "text": "Max build size"
-          },
-          {
-            "role": "size.value",
-            "brief": "B6",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet evaluated"
-          },
-          {
-            "role": "cost.label",
-            "brief": "B7",
-            "kind": "content",
-            "content": "tile.cost.label",
-            "text": "Total build cost"
-          },
-          {
-            "role": "cost.value",
-            "brief": "B7",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet evaluated"
-          },
-          {
-            "role": "var_label",
-            "brief": "B11",
-            "kind": "content",
-            "content": "var.label",
-            "text": "By-law variances"
-          },
-          {
-            "role": "bigger.q",
-            "brief": "B12",
-            "kind": "content",
-            "content": "q.bigger",
-            "text": "Can you build bigger?"
-          },
-          {
-            "role": "bigger.answer",
-            "brief": "B12",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet evaluated"
-          },
-          {
-            "role": "nbr.q",
-            "brief": "B14",
-            "kind": "content",
-            "content": "q.neighbours",
-            "text": "Did the neighbours build bigger?"
-          },
-          {
-            "role": "nbr.answer",
-            "brief": "B14",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet evaluated"
-          }
-        ]
-      },
-      {
-        "kind": "option",
         "id": "o8",
         "parts": [
           {
@@ -6781,14 +6660,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "3dcbdab65e621080",
+    "response_fixture": "e5e4bd45ae4b28d7",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "384e8efcce009bb6",
+      "scripts/surfaces/_schema/report-presentation.json": "217aff9750f6e642",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "fe24233ddcf49682",
-      "scripts/surfaces/_schema/report-page.json": "108a2628103bd00f",
+      "scripts/surfaces/_schema/report-v2.decl.json": "bc9570b33b4be199",
+      "scripts/surfaces/_schema/report-page.json": "0865754578c37f54",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }
   }

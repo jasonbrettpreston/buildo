@@ -1,0 +1,31 @@
+{
+  "task": "MF-141",
+  "item": "task-138: Option 7 becomes Addition Back and five new option sections (o9 Addition Back/Up, o10 Expand Envelope · Full, o11 Full Gut Job, o12 Basement Reno · With Underpinning, o13 Basement Reno · No Underpinning) follow it before Option 8, on the phone and the web, each in the standard option form with See details on both tiles and both sheets and no option number; a renovation option is shown only when the lot has a stored row of its own size field; task-137's words, the six picture places, one Sponsored slot after the group, the landing sample with the six, and the five Tracked Lots option names; with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-20",
+  "head": "prereg-MF-141-1 (round 281) and this record in commit 0 (records only); the red phone tests land in C1, the tables, texts, code, web tests and the regenerated files in C2",
+  "cards": [
+    "Operator, verbatim (RR-1222): \"1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes.\"",
+    "Operator, verbatim (RR-1225): \"I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same\"",
+    "Operator, verbatim (RR-1226): \"great! splitting it is fine.. but you should just do it now\"",
+    "Operator, verbatim (RR-1227): \"The land page sample report is just a reflection of the actual report - the report is the approved gold version\"",
+    "Operator, verbatim (RR-1228): \"The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data\"",
+    "Operator, verbatim (RR-1229): \"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\""
+  ],
+  "plan": "The task-138 Implementation Plan (PLAN-138-v2), reviewed by the repo review tool on docs/reports/reviews/task-138/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-138/GROUNDER-PLAN.md, TRIAGE-PLAN.md and GROUNDER-PLAN-2.md. Tests first: section 4 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-20/mcreno138/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md, GROUNDER-PLAN-2.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owed rows 9.1 to 9.11 of plan section 9 on their cards: task-276 (9.1, 9.6), task-554 (9.2), task-556 (9.3, 9.9), task-126 (9.4), none (9.5, kept in section 9), task-216 (9.7), Card B, C2 and task-537, Card D (9.8), task-554 and task-556 (9.10), the RR-1211 producer change (9.11)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-20/mcreno138/",
+  "notes": []
+}

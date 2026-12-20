@@ -1,0 +1,118 @@
+{
+ "$comment": "Pre-registration, task MF-141 (task-138, the six renovation options in the report on the phone and the web: Option 7 becomes Addition Back and five new option sections o9 to o13 follow it before Option 8, each in the standard option form with See details on both tiles and both sheets, task-137's words, the six picture places, one Sponsored slot after the group, the landing sample and the five Tracked Lots option names; regular path; lane mcreno138; plan PLAN-138-v2), prereg 1, round 281 (claimed in ~/Buildo-scratch/ids/round-281 by the orchestrator for this lane, 2026-12-20), committed alone with the card file and the panel record (commit 0) before any surface path of task-138 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-141-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes the page table, page texts, the images table, one phone content file, the capture, the projection's shown rule for the renovation types (shown only from a stored row of the option's own size field), drawing files, generated copies, tests and spec records; no stored field, no migration and no stored row. Every CoA total is copied by script from prereg-MF-140-1.json (round 280, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-07, FE-15, FE-18, FE-24).",
+ "schema": "coa-round-prereg-v1",
+ "round": 281,
+ "task": "MF-141",
+ "rules": [
+  "FE-05",
+  "FE-07",
+  "FE-15",
+  "FE-18",
+  "FE-24"
+ ],
+ "rulings": [
+  "RR-1222 (\"1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes.\"): task-137 joins this card; no Can you build bigger? on the six now (owed to task-276); nothing blurred",
+  "RR-1225 (\"I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same\"): the six take the standard option form",
+  "RR-1226 (\"great! splitting it is fine.. but you should just do it now\"): card one of four",
+  "RR-1218 (\"These two tasks need to be updated in light of the new mock - there are no blurred lines and how do these fit with the current options in the mock?\"): no blur",
+  "RR-1227 (\"The land page sample report is just a reflection of the actual report - the report is the approved gold version\"): the landing sample follows the report",
+  "RR-1228 (\"The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data\"): a renovation option is shown only with its stored row",
+  "RR-1229 (\"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\"): the output review bound 380,000",
+  "RR-1198: the one waiting phrase Not yet evaluated",
+  "RR-1211: the ruled dash for a bound value with nothing stored"
+ ],
+ "plan_ref": "backlog task-138 Implementation Plan PLAN-138-v2, plan review round 1 ruled by docs/reports/reviews/task-138/GROUNDER-PLAN.md with TRIAGE-PLAN.md and GROUNDER-PLAN-2.md; design ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, trackedPage.behaviour.test.tsx, trackedScreens.golden.test.ts): T9 phone totality on page_renovation, T14 and T15 the heart and See details spoken names, the 4.4 layout check, the tracked o9 to o13 names and o14 unknown option; red by a run, saved under docs/reports/red-evidence/MF-141/",
+  "C2 (src/tests/surfaces/report-page.logic.test.ts): T1 to T6, T11, T16, T19 with planted twins",
+  "C2 (src/tests/customer-report-read.logic.test.ts): T7 (a) to (d), the shown, hidden and not evaluated rule from the stored size row",
+  "C2 (src/tests/report-pictures.logic.test.ts): T8 mainKeyOf of the six, T12 pictureLabelOf",
+  "C2 (src/tests/surfaces/web-landing.ui.test.tsx): T13 the scene of thirteen cells",
+  "C2 (src/tests/surfaces/report-gallery.logic.test.ts): T17 the gallery label fallback",
+  "C2 (src/tests/parcels-tracked.infra.test.ts): T18 Tracked Lots names",
+  "C2: every re-pin of plan section 5 (rows 1 to 58), each with its prior pin in a dated comment",
+  "C2: src/tests/surfaces/mcfront-proof.infra.test.ts canaries a to d green with no edit"
+ ],
+ "expected_repin": [
+  "report-page.logic.test.ts owed length 27 to 33, PINNED_OWNERS loses task-138 and gains task-554 and task-556 (C2)",
+  "report-record.logic.test.ts three record types to eight, 25 fields to 31 (C2)",
+  "report-roof-pair digest over o1, o2, o5, o6 (value from the C1 run)",
+  "page goldens 36 to 40, golden files 42 to 47 (the new renovation state)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; report-presentation.json and report-v2.decl.json by seed-report-v2, docs/reference/maxbld-report-v2-schema.md by report-schema, the report goldens, the page goldens (the six hidden in the nine existing states, the new renovation state), the page props goldens, the landing sample (thirteen options), the Tracked Lots goldens and generated slice, Spec 136, the surface rule map and rule-lists-by-kind.md move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

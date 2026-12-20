@@ -124,9 +124,10 @@ describe('(f) task-522: the version line, the second member of the by-law result
   // [['o1', 'version_line', 'o1.size.ver'], ['o2', 'version_line', 'o2.size.ver']].
   // task-132 (MF-119 C2, dated 2026-12-19): Option 4's size sheet binds the version line too; prior form (C1b): 'the committed o1 to o3 size.panel.ver parts ...',
   // exactly the o1 to o3 rows.
-  it('the committed o1 to o4 size.panel.ver parts bind bylaw_version with the version_line rule', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan 3.1 item 5): o7, o9 to o13 bind it too; prior title 'the committed o1 to o4 size.panel.ver parts bind bylaw_version with the version_line rule', prior list o1 to o4.
+  it('the committed o1 to o4 and the six renovation size.panel.ver parts bind bylaw_version with the version_line rule', () => {
     const vs = pageBindings().filter((b) => b.field === 'bylaw_version');
-    expect(vs.map((b) => [b.section, b.rule, b.key])).toEqual([['o1', 'version_line', 'o1.size.ver'], ['o2', 'version_line', 'o2.size.ver'], ['o3', 'version_line', 'o3.size.ver'], ['o4', 'version_line', 'o4.size.ver']]);
+    expect(vs.map((b) => [b.section, b.rule, b.key])).toEqual([['o1', 'version_line', 'o1.size.ver'], ['o2', 'version_line', 'o2.size.ver'], ['o3', 'version_line', 'o3.size.ver'], ['o4', 'version_line', 'o4.size.ver'], ['o7', 'version_line', 'o7.size.ver'], ['o9', 'version_line', 'o9.size.ver'], ['o10', 'version_line', 'o10.size.ver'], ['o11', 'version_line', 'o11.size.ver'], ['o12', 'version_line', 'o12.size.ver'], ['o13', 'version_line', 'o13.size.ver']]);
   });
   it('RED: the guard refuses data_date on table_version, version_line on resolved_at, version_line on parcels and a text rule on the source', () => {
     expect(() => pageBindings(pageWith({ role: 'size.panel.ver', field: 'f1', rule: 'data_date', key: 'k' }), fields(`${KIND}:table_version`))).toThrow(/data_date rule binds the column resolved_at only/);

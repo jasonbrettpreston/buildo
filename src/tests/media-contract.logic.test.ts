@@ -171,6 +171,16 @@ describe('media contract — request_schema and delete_schema', () => {
     expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
   });
 
+  const KEPT_O7: Record<string, string> = { 'o7/renovation_addition/back_and_up': 'o9', 'o7/renovation_expand': 'o10', 'o7/renovation_interior': 'o11', 'o7/renovation_basement_underpinned': 'o12', 'o7/renovation_basement_finish': 'o13' };
+  const placeProblems = (p: (typeof PICTURE_KEYS)[number]): string[] => {
+    const kept = p.key in KEPT_O7;
+    const lead = kept ? 'o7' : p.option;
+    const out: string[] = [];
+    if (kept && p.option !== KEPT_O7[p.key]) out.push('option');
+    if (p.key !== [lead, p.house_type, p.form, p.view].filter((x) => x !== null && x !== undefined).join('/')) out.push('key');
+    if (!p.words.startsWith(`Option ${lead.slice(1)} · `)) out.push('words');
+    return out;
+  };
   it('the picture place list joins both ways: option ids, house types and forms (RR-0991)', () => {
     const optionIds = REPORT_PAGE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
     const types = BUILDING_TYPES.rows.map((r) => r.id);
@@ -182,13 +192,21 @@ describe('media contract — request_schema and delete_schema', () => {
       if (!PENDING_TYPE.has(p.key)) expect(types, p.key).toContain(p.house_type);
       if (p.form !== null) expect(FORMS, p.key).toContain(p.form);
       // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b)): a From the side key is the main key's parts plus its view (o1/detached_house/pitched/side).
-      expect(p.key, p.key).toBe([p.option, p.house_type, p.form, p.view].filter((x) => x !== null && x !== undefined).join('/'));
-      expect(p.words.startsWith(`Option ${p.option.slice(1)} · `), p.key).toBe(true);
+      // task-138 (MF-141, dated 2026-12-20; plan 3.5, acceptance 1; RR-0991, RR-1049, RR-1225; ruling Sonnet-Route-138-C4): five places keep their stored o7/ key and "Option 7 · " words while their option is o9 to o13 (no stored picture, help text or enum is renamed); every other key still equals its own option.
+      expect(placeProblems(p), p.key).toEqual([]);
     }
     expect([...new Set(PICTURE_KEYS.map((p) => p.option))].sort()).toEqual(optionIds.slice().sort());
+    expect(PICTURE_KEYS.filter((p) => !p.key.startsWith(`${p.option}/`)).map((p) => p.key).sort()).toEqual(Object.keys(KEPT_O7).sort());
     expect(PICTURE_KEYS.filter((p) => p.house_type === 'detached_house_laneway_suite').map((p) => p.key).sort()).toEqual([...PENDING_TYPE].sort());
     // Options 3 and 8 share detached_houseplex; the option id leads every key, so they never share one (RR-0924, RR-0983).
     expect(new Set(PICTURE_KEYS.map((p) => p.key)).size).toBe(PICTURE_KEYS.length);
+  });
+  it('RED (planted): a key that leads with another option is refused unless it is one of the five kept o7 places with its own option', () => {
+    const kept = PICTURE_KEYS.find((p) => p.key === 'o7/renovation_expand')!;
+    expect(placeProblems(kept)).toEqual([]);
+    expect(placeProblems({ ...kept, option: 'o9' })).toContain('option');
+    expect(placeProblems({ ...PICTURE_KEYS[0]!, option: 'o9' })).toContain('key');
+    expect(placeProblems({ ...PICTURE_KEYS[0]!, words: 'Option 9 · Planted' })).toContain('words');
   });
 
   // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b); grounder Sonnet-C7-G525 ruling B): the From the side keys. Old-red: no key had a view before C7.

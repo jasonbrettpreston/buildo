@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReportRenderError, assertPage, buildPage, buildTree, pageViewOf } from '../../lib/surfaces/report/core';
 import { reportCtx } from '../../lib/surfaces/report/data';
-import { capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { applyIllustrative, capturePages, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture'; // task-138 (dated 2026-12-20): + applyIllustrative (T5 capture twin)
 import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
 import { bylawRowsOf, pageBindings, projectStoredPage, type BylawResultRow, type StoredRow } from '../../lib/report-projection/project';
 import bylawContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
@@ -59,13 +59,18 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
   'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16',
   // task-345 (MF-120; RR-0866, RR-0868), dated 2026-12-07: the elements the approved report (draft v3, RR-0794) draws that the page table lacks,
   // each placed as an owed entry with its section and task. Nothing is removed from this list (RR-0868: no row is retired).
+  // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): RR-0868 point 1 is about task-345's own step (draft v3 rows kept and marked not a gap; 'nothing retired by task-345; task-518 retires what he later rules'); it does not bar a card that builds the element from leaving the list, as E1 (task-484) and B16 (task-519) did. REN, REN-UB and RIMG leave under acceptance 9: the six renovation sections place them and P1 would otherwise fail; their remaining pieces are owed rows 9.9 and 9.10.
   'GAL', 'BP', 'VIEW-S', 'R+15', 'R+15.C', 'B9.21', 'B9.14.1', 'B9.22', 'RR.2', 'OS.1', 'F2.1',
-  'ROOF', 'SUITE', 'GS-HS', 'GS-SS', 'GS-SC', 'R+22', 'REN', 'REN-UB', 'RIMG', 'R+24', 'R+31'];
+  // task-138 (MF-141 C2, dated 2026-12-20; PLAN-138-v2 section 3.1; acceptance 9; RR-1225): REN, REN-UB and RIMG are retired: the six renovation option sections place the renovation
+  // scenarios (REN), the underpinning option o12 (REN-UB) and the gallery places (RIMG), and their owed entries are removed; prior list: ... 'R+22', 'REN',
+  // 'REN-UB', 'RIMG', 'R+24', 'R+31'.
+  'ROOF', 'SUITE', 'GS-HS', 'GS-SS', 'GS-SC', 'R+22', 'R+24', 'R+31'];
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
 // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the legal line moves before About this lot; prior order: lot_facts, legal, footer.
-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
+// task-138 (MF-141 C2, dated 2026-12-20; PLAN-138-v2 section 2): o7 and the five renovation sections o9 to o13 then the renovation ad section before o8; prior order: ... 'option' x6 after the ad, then 'legal'.
+const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'ad', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
@@ -207,7 +212,9 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // B13 to task-553); prior pin: + task-132.
 // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): task-553 leaves with its last tags (the four B13 and two note-1 owed
 // entries closed, the four pending steps parts built); prior pin: + task-553.
-const PINNED_OWNERS = ['task-135', 'task-138', 'task-262', 'task-276', 'task-277'];
+// task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 1): task-138 leaves (its owed entries REN, REN-UB and RIMG removed, R+24 to task-556, the o7 parts built) and the later cards
+// task-554 (the six B17 view entries) and task-556 (R+24) join; prior pin ['task-135', 'task-138', 'task-262', 'task-276', 'task-277'].
+const PINNED_OWNERS = ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
@@ -300,7 +307,9 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
 // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
 // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): the four B13 owed entries (o1 to o4) and the two B9 note-1 owed entries (o1, o2)
 // close, so 33 -> 27; prior title: 'TG4 task-345: the owed entries by section (33 after task-132 C3)'.
-describe('TG4 task-345: the owed entries by section (27 after task-553 C2)', () => {
+// task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 3 and 4): REN, REN-UB and RIMG leave o7 (R+24 stays, to task-556) and three B12 (task-276) and six B17 (task-554) entries
+// join, so 27 -> 33; prior title: 'TG4 task-345: the owed entries by section (27 after task-553 C2)'.
+describe('TG4 task-345: the owed entries by section (33 after task-138 C2)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
@@ -312,10 +321,11 @@ describe('TG4 task-345: the owed entries by section (27 after task-553 C2)', () 
   // re-tags move no count; prior pin: { o1: 4, o2: 3, o3: 9, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 42 entries.
   // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer G2 owed entry closes, so footer 1 -> 0 (the footer leaves the map); 34 -> 33; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 34 entries.
   // task-553 (MF-140 C2, dated 2026-12-20): o1 4 -> 2, o2 3 -> 1, o3 9 -> 8, o4 3 -> 2; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 }, 33 entries.
-  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 };
-  it('the owed list holds 27 entries, pinned by section', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20): o7 4 -> 3 (R+24, B12, B17), + o9 2, o10 2, o11 1, o12 1, o13 1; prior pin: { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 }, 27 entries.
+  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 };
+  it('the owed list holds 33 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(27); // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(33); // task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -408,7 +418,8 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
     const b = capturePages(ROOT);
     expect([...a.entries()]).toEqual([...b.entries()]);
     // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens; prior pin 32.
-    expect(a.size).toBe(36); // MF-19: v21 plus the three entry states on four targets; MF-83: plus the four lot-view states
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 5): + the four renovation page goldens (PAGE_STATES gains renovation); prior pin 36.
+    expect(a.size).toBe(40); // MF-19: v21 plus the three entry states on four targets; MF-83: plus the four lot-view states
     for (const [file, text] of a) expect(fs.readFileSync(path.join(GOLD, file), 'utf8')).toBe(text);
   });
   it('a pending part shows one of the two ruled texts and never a value', () => {
@@ -468,12 +479,14 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   });
   it('a hidden option is left out; the lot-size box follows the first SHOWN option; a scenario ad follows its own option (no fixed positions)', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
-    const rest = ['o4', 'o5', 'o6', 'o7', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 6): the patch replaces the v21 hidden list, so the six renovation options draw (no renovation creative in v21, so no ad_reno);
+    // prior list ['o4', 'o5', 'o6', 'o7', 'o8'].
+    const rest = ['o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
     const tail = [...rest, 'legal', 'lot', 'footer', 'sheet']; // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot; prior: lot, legal
     expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', ...tail]);
     expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'ad_o2', ...tail]);
     expect(order({ hidden: ['o1', 'o3'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', ...tail]);
-    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-132 C3: legal before lot
+    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-138 (MF-141 C2, dated 2026-12-20): + o9 to o13 (hidden patched); prior ... 'o7', 'o8', ... // task-132 C3: legal before lot
     const r = clone(response());
     r.values.ad_scenario_detached_house_flat_or_shallow_roof = null;
     r.hidden = ['o1'];
@@ -482,7 +495,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   it('MF-20 D-7 in the page path: no scenario ad beside a hidden or not_evaluated option', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     expect(order({ hidden: ['o2'] })).not.toContain('ad_o2');
-    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-132 C3: legal before lot
+    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-138 (MF-141 C2, dated 2026-12-20): the v21 response hides o7 and o9 to o13 (no stored renovation row); prior ... 'o6', 'o7', 'o8', ... // task-132 C3: legal before lot
     expect(order({ not_evaluated: ['o1'] })).toContain('ad_o2');
   });
   it('the shown-option lists are option ids in a list', () => {
@@ -607,8 +620,9 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
   });
   it('a hidden option has no item and is not counted', () => {
     const s = sum({ ...response(), hidden: ['o2'] });
-    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
-    expect(texts(s, 'heading')).toEqual(['7 options']);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 7 and 40): the patch replaces the v21 hidden list, so the six renovation options are listed; prior pins o1, o3 to o8 and '7 options'.
+    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
+    expect(texts(s, 'heading')).toEqual(['12 options']);
   });
   it('a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)', () => {
     const s = sum({ ...response(), not_evaluated: ['o2'] });
@@ -616,16 +630,18 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     expect(of('item.value').map((p) => p.text)).toEqual(['Not yet evaluated']); // task-552 (MF-139; RR-1198, RR-1018); prior pin 'Not yet estimated'
     expect(of('item.max')).toEqual([]);
     expect(of('item.unit')).toEqual([]);
-    expect(texts(s, 'heading')).toEqual(['8 options']);
+    expect(texts(s, 'heading')).toEqual(['7 options']); // task-138 (MF-141 C2, dated 2026-12-20; row 40): the six are hidden by the v21 fixture; prior pin '8 options'
   });
   it('with no drawn option the summary is left out (no empty "0 options" box)', () => {
     const planted = clone(reportCtx) as Json; // task-484: o5 to o8 are always drawn, so the empty case is proven on a table without them
-    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !['o5', 'o6', 'o7', 'o8'].includes(s.id));
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 8): + o9 to o13 in the planted drop list; prior list o5 to o8.
+    const DROP = ['o5', 'o6', 'o7', 'o8', 'o9', 'o10', 'o11', 'o12', 'o13'];
+    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !DROP.includes(s.id));
     const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;
-    sm.parts = (sm.parts as Json[]).filter((p) => !['o5', 'o6', 'o7', 'o8'].includes(p.option));
+    sm.parts = (sm.parts as Json[]).filter((p) => !DROP.includes(p.option));
     // task-506 (MF-110 stage 2), dated 2026-12-04: the v21 response now sends o5.nbr.answer and o7.nbr.answer, keys of the dropped sections, so the planted
     // response drops them too; prior: the v21 response as it is.
-    const values = Object.fromEntries(Object.entries(response().values as Json).filter(([k]) => !/^o[5-8]\./.test(k)));
+    const values = Object.fromEntries(Object.entries(response().values as Json).filter(([k]) => !/^o([5-9]|1[0-3])\./.test(k))); // task-138 (MF-141 C2, dated 2026-12-20): + o9 to o13; prior /^o[5-8]\./
     expect((buildPage({ ...response(), values, hidden: ['o1', 'o2', 'o3', 'o4'] }, planted as typeof reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
   });
   it('RED (planted): a ref to a role the option kind lacks, to an unknown option, a ref outside a summary, and a binding on a value part each throw RR-PAGE', () => {
@@ -633,7 +649,7 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     (a.sections as Json[]).find((s) => s.kind === 'summary')!.parts.push({ role: 'item.value', brief: 'A4', option: 'o1', ref: 'no.such.role' });
     expect(has(problemsOf(() => buildPage(response(), withPage(a))), 'RR-PAGE summary.item.value: ref no.such.role is not a role')).toBe(true);
     const b = T();
-    (b.sections as Json[]).find((s) => s.kind === 'summary')!.parts.push({ role: 'item.value', brief: 'A4', option: 'o9', ref: 'size.value' });
+    (b.sections as Json[]).find((s) => s.kind === 'summary')!.parts.push({ role: 'item.value', brief: 'A4', option: 'o14', ref: 'size.value' }); // task-138 (MF-141 C2, dated 2026-12-20): o9 is a section now; prior unknown option 'o9'
     expect(has(problemsOf(() => buildPage(response(), withPage(b))), 'RR-PAGE summary.item.value: a ref part names an option section id')).toBe(true);
     const c = T();
     (c.sections as Json[]).find((s) => s.id === 'o1')!.parts.push({ role: 'label', brief: 'B1', option: 'o1', ref: 'label' });
@@ -749,7 +765,8 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
       expect(u.key).toBe(`${s.id}.${pre}.unit`);
       n += 1;
     }
-    expect(n).toBe(6); // o1 size, o2 size, o3 size, o3 size per unit; task-484: o4 size; task-132 C2 (dated 2026-12-19): o4 Suite Size (flat arm first); prior pin 5
+    // task-138 (MF-141 C2, dated 2026-12-20): + the size of the six renovation options (o7, o9 to o13), each with its unit part; prior pin 6.
+    expect(n).toBe(12); // o1 size, o2 size, o3 size, o3 size per unit; task-484: o4 size; task-132 C2 (dated 2026-12-19): o4 Suite Size (flat arm first); prior pin 5
   });
   it('D-J: the producer sends the number and the unit as two server-formatted strings; the page shows each as sent', () => {
     const tree = buildPage(response(), reportCtx);
@@ -787,7 +804,8 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
     }
     // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).
     // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot_facts; prior: lot_facts, legal.
-    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 golden hides the six renovation options, so Options 1 to 6 and 8 draw; prior list held six options after the ad.
+    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
     for (const t of TARGETS as string[]) {
       const v = pageViewOf(golden(t).rendered_tree, { target: t }, reportCtx) as Json;
       const expanded = (reportCtx.layout as Json).targets[t].details === 'expanded';
@@ -819,9 +837,14 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
     expect((table().frames as Json[]).find((x) => x.brief === 'A4'), 'A4 frame').toBeDefined();
     expect(String((table().frames as Json[]).find((x) => x.brief === 'A0')?.why)).toContain('768 px');
   });
-  it('task-485: every option carries one number part right after its label, its text the option number, from the content key option.<id>.number', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 9; acceptance 4): the six renovation options carry no label and no number part (the mock has none); Option 8 keeps 8; prior title
+  // 'task-485: every option carries one number part right after its label, its text the option number, from the content key option.<id>.number'.
+  it('task-485: every option but the six renovation options carries one number part right after its label, its text the option number, from the content key option.<id>.number', () => {
     expect((table().kinds as Json).option).toContain('number');
-    for (const s of options()) {
+    const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+    expect(options().map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', ...RENO, 'o8']);
+    for (const s of options().filter((x) => RENO.includes(String(x.id)))) expect([s.id, (s.parts as Json[]).filter((p) => p.role === 'number' || p.role === 'label').length]).toEqual([s.id, 0]);
+    for (const s of options().filter((x) => !RENO.includes(String(x.id)))) {
       const ps = s.parts as Json[];
       const i = ps.findIndex((p) => p.role === 'number');
       expect([s.id, i, ps[i]?.content, ps.filter((p) => p.role === 'number').length]).toEqual([s.id, 1, `option.${s.id}.number`, 1]);
@@ -831,10 +854,15 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
   // task-485 output review round 1, out-code-review-p5#1 (grounder Sonnet-Out-G485, MED, dated 2026-12-10): the landing sample's cloned Options 4 to 8 carried
   // their source option's number part (option.o1.number or option.o3.number, text 1 or 3). The number is filled per cloned option in the sample's illustrative
   // input, as label and title are; a filled part carries its text and no content key, a built one keeps option.<id>.number.
-  it('task-485: the landing sample draws eight options, each with one number part whose text is its own number, never a cloned option\'s', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; RR-1227): the sample draws thirteen options; the six renovation options carry no number part; prior title 'task-485: the landing sample draws eight
+  // options, each with one number part whose text is its own number, never a cloned option\'s' and pin o1 to o8.
+  it('task-485: the landing sample draws thirteen options; each but the six renovation options has one number part whose text is its own number, never a cloned option\'s', () => {
     const sample = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
-    const opts = (sample.rendered_tree.sections as Json[]).filter((s) => s.kind === 'option');
-    expect(opts.map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+    const all = (sample.rendered_tree.sections as Json[]).filter((s) => s.kind === 'option');
+    expect(all.map((s) => s.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', ...RENO, 'o8']);
+    for (const s of all.filter((x) => RENO.includes(String(x.id)))) expect([s.id, (s.parts as Json[]).filter((p) => p.role === 'number').length]).toEqual([s.id, 0]);
+    const opts = all.filter((x) => !RENO.includes(String(x.id)));
     for (const s of opts) {
       const nums = (s.parts as Json[]).filter((p) => p.role === 'number');
       expect([s.id, nums.length, nums[0]?.text, nums[0]?.content ?? `option.${s.id}.number`]).toEqual([s.id, 1, s.id.slice(1), `option.${s.id}.number`]);
@@ -1398,7 +1426,8 @@ describe('task-497 the From above and From the side faces (T6)', () => {
       ...fs.readdirSync(path.join(GOLD, 'props')).filter((f) => f.startsWith('page_')).map((f) => path.join(GOLD, 'props', f))];
     // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens (PAGE_STATES gains gallery); prior pin 37.
     // task-525 (MF-135 C4, dated 2026-12-11): + the page_gallery props golden (MOBILE_PAGE_STATES gains page_gallery); prior pin 41.
-    expect(files).toHaveLength(42);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 10): + the four renovation page goldens and the page_renovation props golden; prior pin 42.
+    expect(files).toHaveLength(47);
     for (const f of files) {
       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
       const allNull = path.basename(f).startsWith('page_all_null');
@@ -1439,7 +1468,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, the pending text ava
       const r = clone(response());
       r.flags = { ...r.flags, ...nbrFlags(read) };
       const tree = buildPage(r, reportCtx);
-      for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) {
+      // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 12): the ids drawn in the v21 state (the six renovation options hidden); prior list o1 to o8.
+      for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8']) {
         const ans = opt(tree, id).filter((p) => p.role === 'nbr.answer');
         expect(ans, `${id} ${read}`).toHaveLength(1);
         const shown = read && FAMILY.includes(id) ? 'value' : 'pending';
@@ -1472,7 +1502,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, the pending text ava
     const tree = buildPage(response(), reportCtx);
     const big = (id: string): Json[] => opt(tree, id).filter((p) => p.role === 'bigger.answer');
     for (const id of ['o1', 'o2', 'o3']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['estimated']]);
-    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['available']]);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 13; RR-1222 item 2): o7 carries no Can you build bigger? part now; prior list o4 to o8.
+    for (const id of ['o4', 'o5', 'o6', 'o8']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['available']]);
   });
   it('every pending available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
     for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
@@ -1524,6 +1555,12 @@ describe('task-551 the chosen wording: seven option names and the lot heading', 
     'option.o5.title': 'Garden Suite + House',
     'option.o6.title': 'Laneway Suite + House',
     'option.o7.title': 'Addition Back',
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 14): + the five renovation titles (the phone mock v25 names).
+    'option.o9.title': 'Addition Back/Up',
+    'option.o10.title': 'Expand Envelope · Full',
+    'option.o11.title': 'Full Gut Job',
+    'option.o12.title': 'Basement Reno · With Underpinning',
+    'option.o13.title': 'Basement Reno · No Underpinning',
     'option.o8.title': 'Houseplex · 6 Units',
     'lot.h': 'Lot details',
   };
@@ -1618,9 +1655,9 @@ describe('task-521 the This lot box and the phone options sheet parts', () => {
   });
   it('"8 Possibilities", and "7 Possibilities" with o2 hidden; the hidden option is in neither list nor the count', () => {
     const heading = (s: Json): string => (s.parts as Json[]).find((p) => p.role === 'list.heading')?.text;
-    expect(heading(sum(response()))).toBe('8 Possibilities');
+    expect(heading(sum(response()))).toBe('7 Possibilities'); // task-138 (MF-141 C2, dated 2026-12-20): the v21 fixture hides the six renovation options; prior pin '8 Possibilities'
     const h = sum({ ...response(), hidden: ['o2'] });
-    expect(heading(h)).toBe('7 Possibilities');
+    expect(heading(h)).toBe('12 Possibilities'); // task-138 (MF-141 C2, dated 2026-12-20): the patch replaces the v21 hidden list, so the six renovation options draw (from the run); prior pin '7 Possibilities'
     expect((h.parts as Json[]).some((p) => p.option === 'o2')).toBe(false);
   });
   it('a lot with no stored lot size, frontage, depth or zone builds the dash for each box lot part, equal to About this lot', () => {
@@ -1847,13 +1884,15 @@ describe('task-552 the chosen wording: two tile labels, three Not yet evaluated 
     return out;
   };
   const all = (ids: string[], key: string): Record<string, string[]> => Object.fromEntries(ids.map((id) => [id, [key]]));
-  const O18 = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 16): the thirteen option ids; bigger.answer without o7 (removed, RR-1222 item 2); size.badge and size.value without o7 and o9 to
+  // o13 (bound); prior: O18 o1 to o8, bigger.answer o4 to o8 available, size.badge and size.value o5 to o8.
+  const O18 = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8'];
   const WANT = {
     'cost.value': all(O18, 'available'),
     'nbr.answer': all(O18, 'available'),
-    'bigger.answer': { ...all(['o1', 'o2', 'o3'], 'estimated'), ...all(['o4', 'o5', 'o6', 'o7', 'o8'], 'available') },
-    'size.badge': all(['o5', 'o6', 'o7', 'o8'], 'available'),
-    'size.value': all(['o5', 'o6', 'o7', 'o8'], 'available'),
+    'bigger.answer': { ...all(['o1', 'o2', 'o3'], 'estimated'), ...all(['o4', 'o5', 'o6', 'o8'], 'available') },
+    'size.badge': all(['o5', 'o6', 'o8'], 'available'),
+    'size.value': all(['o5', 'o6', 'o8'], 'available'),
     'unit.value': all(['o4'], 'available'),
     'B9.16': all(['o1', 'o2'], 'available'),
   };
@@ -1945,5 +1984,159 @@ describe('task-553 the Building bigger sheet and the best-fit note (MF-140)', ()
     const hits = (page: Record<string, string>): string[] => Object.keys(page).filter((k) => FLOOR.test(page[k]!));
     expect(hits(PRESENTATION.page as Record<string, string>)).toEqual([]);
     expect(hits({ ...(PRESENTATION.page as Record<string, string>), planted: 'The floor-area limit (0.6 × lot area) caps this house at 1,650 sq ft.' })).toEqual(['planted']);
+  });
+});
+
+// task-138 (MF-141; PLAN-138-v2 sections 2, 3.1 to 3.3 and 4.1 T1 to T6, T11, T16, T19; RR-1222, RR-1225, RR-1226, RR-1228): the six renovation option sections.
+// Each lock is a function returning its problem lines, so each planted twin is seen to fail.
+describe('task-138 the six renovation option sections (MF-141)', () => {
+  const SIX: Array<[string, string, string]> = [
+    ['o7', 'renovation_addition', 'reno_back_gfa_m2'], ['o9', 'renovation_addition', 'reno_addition_gfa_m2'], ['o10', 'renovation_expand', 'reno_expand_gain_m2'],
+    ['o11', 'renovation_interior', 'reno_existing_gfa_m2'], ['o12', 'renovation_basement_underpinned', 'reno_basement_underpinned_m2'], ['o13', 'renovation_basement_finish', 'reno_basement_finish_m2'],
+  ];
+  const IDS = SIX.map(([o]) => o);
+  const sec = (t: Json, id: string): Json => (t.sections as Json[]).find((x) => x.id === id) as Json;
+  // T1: the six in the order o7, o9 to o13 before o8, each an option with its scenario
+  const orderProblems = (t: Json): string[] => {
+    const opts = (t.sections as Json[]).filter((x) => x.kind === 'option').map((x) => x.id);
+    const out: string[] = [];
+    if (JSON.stringify(opts) !== JSON.stringify(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', ...IDS, 'o8'])) out.push(`option order ${opts.join(' ')}`);
+    for (const [o, scen] of SIX) if (sec(t, o)?.scenario !== scen) out.push(`${o}: scenario ${String(sec(t, o)?.scenario)}`);
+    return out;
+  };
+  it('T1: the six sections in the order o7, o9 to o13, before o8, each with its renovation scenario; planted: two swapped', () => {
+    expect(orderProblems(table())).toEqual([]);
+    const t = clone(table());
+    const i9 = (t.sections as Json[]).findIndex((x) => x.id === 'o9'), i10 = (t.sections as Json[]).findIndex((x) => x.id === 'o10');
+    [t.sections[i9], t.sections[i10]] = [t.sections[i10], t.sections[i9]];
+    expect(orderProblems(t)).toEqual([expect.stringMatching(/^option order /)]);
+  });
+  // T2: the role list of plan 3.1, in order, and the sheet, reason and exception flags declared for each
+  const ROLES = ['title', 'tag', 'gal.region', 'gal.concepts', 'gal.prev', 'gal.next', 'gal.dock', 'gal.slides',
+    'size.badge', 'size.label', 'size.sub', 'size.suffix', 'size.value', 'size.unit', 'size.m2', 'size.button', 'size.count',
+    'cost.label', 'cost.sub', 'cost.value', 'cost.button', 'cost.suffix',
+    'size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.notes', 'size.panel.all',
+    'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.panel.ver', 'size.panel.hide',
+    'cost.panel.h', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value',
+    'cost.panel.note', 'cost.panel.ver', 'cost.panel.hide', 'var_label', 'nbr.q', 'nbr.answer'];
+  const roleProblems = (t: Json): string[] => IDS.flatMap((o) => {
+    const want = o === 'o7' ? [...ROLES, 'nbr.answer'] : ROLES; // o7 keeps its bound neighbours answer and its fallback
+    const got = (sec(t, o).parts as Json[]).map((p) => p.role);
+    const flags = ['sheet_', 'reason_', 'exception_', 'most_space_', 'gal_'].filter((f) => !(t.flags as string[]).includes(`${f}${o}`));
+    return [...(JSON.stringify(got) === JSON.stringify(want) ? [] : [`${o}: roles ${got.join(',')}`]), ...flags.map((f) => `${o}: flag ${f}${o} not declared`)];
+  });
+  it('T2: each of the six carries the role list of plan 3.1 in order and declares its sheet, reason, exception, Most space and gallery flags; planted: o11 without cost.button', () => {
+    expect(roleProblems(table())).toEqual([]);
+    expect((table().kinds.option as string[]).filter((r) => r.endsWith('.suffix'))).toEqual(['size.suffix', 'cost.suffix']);
+    const t = clone(table());
+    sec(t, 'o11').parts = (sec(t, 'o11').parts as Json[]).filter((p) => p.role !== 'cost.button');
+    expect(roleProblems(t)).toEqual([expect.stringMatching(/^o11: roles /)]);
+  });
+  // T3: two sections on renovation_addition bind different size fields (the binding is by section and key)
+  const fieldProblems = (t: Json): string[] => SIX.flatMap(([o, , field]) => (sec(t, o).parts as Json[]).filter((p) => ['size.badge', 'size.value', 'size.unit', 'size.m2'].includes(p.role) || (p.role === 'size.row.value' && p.key === `${o}.row.max`))
+    .filter((p) => p.field !== field || p.key !== `${o}.${p.role === 'size.row.value' ? 'row.max' : p.role}`).map((p) => `${o}.${p.role}: ${String(p.field)} ${String(p.key)}`));
+  it('T3: o7 and o9 share renovation_addition and bind reno_back_gfa_m2 and reno_addition_gfa_m2 by section and key; planted: o9 pointed at reno_back_gfa_m2', () => {
+    expect(fieldProblems(table())).toEqual([]);
+    const b = pageBindings();
+    expect([b.find((x) => x.key === 'o7.size.value')?.field, b.find((x) => x.key === 'o9.size.value')?.field]).toEqual(['reno_back_gfa_m2', 'reno_addition_gfa_m2']);
+    const t = clone(table());
+    (sec(t, 'o9').parts as Json[]).find((p) => p.role === 'size.value')!.field = 'reno_back_gfa_m2';
+    expect(fieldProblems(t)).toEqual(['o9.size.value: reno_back_gfa_m2 o9.size.value']);
+  });
+  // T4: no Can you build bigger? part on the six (RR-1222 item 2); three owed entries tagged task-276 for o7, o9 and o10
+  const biggerProblems = (t: Json): string[] => [
+    ...IDS.flatMap((o) => (sec(t, o).parts as Json[]).filter((p) => String(p.role).startsWith('bigger.')).map((p) => `${o}: ${p.role}`)),
+    ...(JSON.stringify((t.owed as Json[]).filter((e) => e.brief === 'B12').map((e) => `${e.section} ${e.task}`)) === JSON.stringify(['o7 task-276', 'o9 task-276', 'o10 task-276']) ? [] : ['B12 owed entries']),
+  ];
+  it('T4: no bigger part on any of the six; the B12 owed entries are o7, o9 and o10, tagged task-276; planted: bigger.q on o10', () => {
+    expect(biggerProblems(table())).toEqual([]);
+    const t = clone(table());
+    (sec(t, 'o10').parts as Json[]).push({ role: 'bigger.q', brief: 'B12', content: 'q.bigger' });
+    expect(biggerProblems(t)).toEqual(['o10: bigger.q']);
+  });
+  // T5: by exact ids, a label and a number part on o1 to o6 and o8, none on the six; the two o7 texts are gone
+  const numberProblems = (t: Json, texts: Record<string, unknown>): string[] => [
+    ...(t.sections as Json[]).filter((x) => x.kind === 'option').flatMap((x) => {
+      const n = (x.parts as Json[]).filter((p) => p.role === 'label' || p.role === 'number').map((p) => p.role).join(',');
+      const want = IDS.includes(x.id) ? '' : 'label,number';
+      return n === want ? [] : [`${x.id}: ${n || 'none'}`];
+    }),
+    ...['option.o7.label', 'option.o7.number'].filter((k) => k in texts).map((k) => `text ${k}`),
+  ];
+  it('T5: a label and a number part on o1 to o6 and o8 only; no option.o7.label or option.o7.number text; planted: the o7 number restored; capture twin: an own section without size.unit stops the summary rebuild', () => {
+    expect(numberProblems(table(), pageTexts())).toEqual([]);
+    const t = clone(table());
+    (sec(t, 'o7').parts as Json[]).unshift({ role: 'label', brief: 'B1', content: 'option.o7.label' }, { role: 'number', brief: 'B1', content: 'option.o7.number' });
+    expect(numberProblems(t, { ...pageTexts(), 'option.o7.label': 'Option 7' })).toEqual(['o7: label,number', 'text option.o7.label']);
+    const sample = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
+    const tree = buildPage(sample.response_fixture, reportCtx);
+    const o7 = (tree.sections as Json[]).find((x) => x.id === 'o7') as Json;
+    o7.parts = (o7.parts as Json[]).filter((p) => p.role !== 'size.unit');
+    expect(() => applyIllustrative(tree, sample.illustrative)).toThrow(/o7 has no size.unit for the summary/);
+  });
+  // T6: the six owed entries tagged task-554 (From above, From the side), one per section
+  const viewProblems = (t: Json): string[] => {
+    const got = (t.owed as Json[]).filter((e) => e.task === 'task-554').map((e) => `${e.section} ${e.brief}`);
+    return JSON.stringify(got) === JSON.stringify(IDS.map((o) => `${o} B17`)) ? [] : [`task-554 entries: ${got.join(', ')}`];
+  };
+  it('T6: one B17 owed entry tagged task-554 per renovation section; planted: one removed', () => {
+    expect(viewProblems(table())).toEqual([]);
+    const t = clone(table());
+    t.owed = (t.owed as Json[]).filter((e) => !(e.task === 'task-554' && e.section === 'o12'));
+    expect(viewProblems(t)).toEqual([expect.stringMatching(/^task-554 entries: /)]);
+  });
+  // T11: one Sponsored slot after o13, the declared renovation_section, inside no option
+  it('T11: ad_reno follows o13 and binds renovation_section; planted: an undeclared field (RR-FIELD) and a declared non-slot field (RR-SLOT); page_no_ad holds no renovation_section value', () => {
+    const ids = (table().sections as Json[]).map((x) => x.id);
+    expect(ids.slice(ids.indexOf('o13'), ids.indexOf('o13') + 3)).toEqual(['o13', 'ad_reno', 'o8']);
+    expect(sec(table(), 'ad_reno')).toEqual({ kind: 'ad', id: 'ad_reno', field: 'renovation_section', brief: 'D1', parts: [] });
+    const plant = (field: string): string[] => {
+      const t = clone(table());
+      sec(t, 'ad_reno').field = field;
+      return problemsOf(() => buildPage(clone(response()), { ...reportCtx, page: t }));
+    };
+    expect(has(plant('renovation_section_x'), 'RR-FIELD renovation_section_x')).toBe(true);
+    expect(has(plant('reno_back_gfa_m2'), 'RR-SLOT reno_back_gfa_m2')).toBe(true);
+    const noAd = JSON.parse(fs.readFileSync(path.join(GOLD, 'props', 'page_no_ad.mobile.json'), 'utf8')) as Json;
+    expect(noAd.response_fixture.values.renovation_section ?? null).toBeNull();
+  });
+  // review#3 of Sonnet-Review-138 (dated 2026-12-20): the suffix branch reads its own roles only (Object.hasOwn); a part whose role is an inherited object key
+  // (constructor) is refused as an unknown role and never taken for a See details spoken name.
+  it('review#3: a planted part with role constructor is refused by its vocabulary only, never read as a tile suffix', () => {
+    const t = clone(table());
+    (sec(t, 'o1').parts as Json[]).push({ role: 'constructor', brief: 'B6', content: 'tile.cost.label' });
+    const ps = problemsOf(() => buildPage(clone(response()), { ...reportCtx, page: t }));
+    expect(has(ps, 'RR-PAGE o1.constructor: role not in the option vocabulary')).toBe(true);
+    expect(ps.filter((p) => p.includes('spoken name'))).toEqual([]);
+  });
+  // T16: the page-level dash case: a not_evaluated renovation row draws the dash on size.value and the waiting phrase on cost.value
+  it('T16: a not_evaluated Addition Back row draws the dash on the size and Not yet evaluated on the cost; planted: the same row computed draws the value', () => {
+    const page = (status: string, value: number | null): Json[] => {
+      const rows = [makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: 'renovation_addition', field_id: 'reno_back_gfa_m2', status, value, unit: 'm2', reason: status === 'computed' ? null : 'fit_inputs_missing' })];
+      const r = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: { lot_size_sqm: 300 } }, stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS }).response;
+      return (buildPage(r, reportCtx).sections as Json[]).find((x) => x.id === 'o7')?.parts as Json[];
+    };
+    const text = (ps: Json[], role: string): unknown => ps.find((p) => p.role === role)?.text;
+    const ne = page('not_evaluated', null);
+    expect([text(ne, 'size.value'), text(ne, 'size.badge'), text(ne, 'cost.value')]).toEqual([reportCtx.content.states.null_value, reportCtx.content.states.null_value, 'Not yet evaluated']);
+    expect(text(page('computed', 50.17), 'size.value')).toBe('540');
+  });
+  // T19: the nine existing page states hide the six as a real response does; the renovation state hides none
+  const NINE = ['v21', 'entry_off', 'entered', 'entered_used', 'lot_view_drawn', 'lot_view_shape', 'lot_view_edges', 'lot_view_unevaluated', 'gallery'];
+  const hiddenProblems = (fx: Record<string, Json>): string[] => Object.entries(fx).flatMap(([name, r]) => {
+    const want = name.startsWith('renovation.') ? [] : IDS;
+    const got = ((r.hidden ?? []) as string[]).filter((h) => IDS.includes(h));
+    return JSON.stringify(got) === JSON.stringify(want) ? [] : [`${name}: hidden ${got.join(',')}`];
+  });
+  it('T19: every response fixture of the nine existing page states lists exactly the six in hidden; renovation lists none; page_option_hidden hides the six and o1; planted: one removed', () => {
+    const fx: Record<string, Json> = {};
+    for (const st of [...NINE, 'renovation']) for (const tg of TARGETS as string[]) fx[`${st}.${tg}`] = JSON.parse(fs.readFileSync(path.join(GOLD, `${st}.${tg}.json`), 'utf8')).response_fixture;
+    expect(Object.keys(fx)).toHaveLength(40);
+    expect(hiddenProblems(fx)).toEqual([]);
+    const oh = JSON.parse(fs.readFileSync(path.join(GOLD, 'props', 'page_option_hidden.mobile.json'), 'utf8')) as Json;
+    expect(oh.response_fixture.hidden).toEqual([...IDS, 'o1']);
+    const planted = clone(fx);
+    planted['entered.web']!.hidden = (planted['entered.web']!.hidden as string[]).filter((h) => h !== 'o11');
+    expect(hiddenProblems(planted)).toEqual(['entered.web: hidden o7,o9,o10,o12,o13']);
   });
 });

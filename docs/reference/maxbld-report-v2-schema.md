@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.
+124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -143,15 +143,70 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o6 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
 | o6 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
 | o6 | Laneway suite face | Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; RR-1001 item 2 builds the states as the mock draws them; the laneway numbers stay held until MB-107 (task-300) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
-| o7 | Max build size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
-| o7 | Max build size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
-| o7 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277, task-138 |
-| o7 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+| o7 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o7 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o7 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o7 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o7 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o7 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o7 | Cost to build details | open item 24 | task-277 |
+| o7 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o7 | Renovation scenarios | Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets | task-138 |
-| o7 | Basement underpinning | Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed | task-138 |
-| o7 | Scenario pictures | Scenario pictures: the three pictures of each renovation scenario | task-138 |
-| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138 |
+| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c); the form and the before-details state are task-556, the entry route task-555 (RR-1226) | task-556 |
+| o7 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+| o7 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o9 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o9 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o9 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o9 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o9 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o9 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o9 | Cost to build details | open item 24 | task-277 |
+| o9 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+| o9 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+| o9 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+| o9 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o10 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o10 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o10 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o10 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o10 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o10 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o10 | Cost to build details | open item 24 | task-277 |
+| o10 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+| o10 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+| o10 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+| o10 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o11 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o11 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o11 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o11 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o11 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o11 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o11 | Cost to build details | open item 24 | task-277 |
+| o11 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+| o11 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+| o11 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o12 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o12 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o12 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o12 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o12 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o12 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o12 | Cost to build details | open item 24 | task-277 |
+| o12 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+| o12 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+| o12 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o13 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+| o13 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
+| o13 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
+| o13 | Area priced | MB-86 scenario cost line not on origin | task-277 |
+| o13 | Area based on | MB-86 scenario cost line not on origin | task-277 |
+| o13 | Not included | open item 24 (not checked against the MB-86 scope) | NO TASK (not a gap: drawn as the B10 note) |
+| o13 | Cost to build details | open item 24 | task-277 |
+| o13 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+| o13 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+| o13 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
 | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
