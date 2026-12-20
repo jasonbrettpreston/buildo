@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T18:12:59.108Z file_sha256=403fd44021c627326ff1171248a220213d0da21d5b1f59b0fc54ec2816d2fda2 prompt_sha256=79ec744504ea6d540a1d7dd1b06d845f234a576da5fd4e59f6bc340f6e68a3f5
+🔍 Lens review of docs/reports/reviews/task-138/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — PLAN-138-v1 §7 "The phone golden test with REPORT_PROPS_WRITE=1 (the only writer of the props member, trap 9)" and §5 row 10 "golden files | 42 (36 page, 6 props) | 47 (state renovation: 4 page files, 1 props)" — the card adds a fifth golden state and writes a props member, a rendered-tree golden on the phone, while the dated note of 2026-11-10 exempts only a render smoke (throws, non-empty, test ids, labels, host props) and a screen-behaviour test — state in the plan that T9 and T10 compare test ids, labels and host props under the 2026-11-10 note, or record the operator ruling that covers the props member.
+DEFER severity=LOW — Spec 98 §5 dated note 2026-11-29 "odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job." — PLAN-138-v1 §4.3 "The phone red is run in the pre-push form (npm --prefix mobile run test:ci, coverage off, the two file paths)" — the plan runs the phone suite and the mobile-tsconfig tsx check without naming the Node line the note requires — add one line in §7 naming Node 22 (or 24.3+) as the version the phone test:ci and the mobile tsx --check run under.
+DEFER severity=LOW — Spec 98 §2.1 "Target: Pixel 8 (API 34+)." and §2.2 Step 2 "npx expo run:android" — PLAN-138-v1 §8 "Estimated from character counts, not measured on a device; the look is acceptance 11." — the operator's phone look is left without the spec's target device and boot routine — name the Pixel 8 (API 34+) target and the §2.2 boot in the before-close list.
+MET — Spec 98 §4.1 §8.5 "every `create<*Store>(` in `mobile/src/store/*.ts` has a `.getState().reset()` call in `clearLocalSessionState`" — PLAN "the work changes the page table, page texts, the images table, the capture state lists, two drawing files, generated copies, tests and spec records" — no store is added or renamed, so the enumeration test finds the same set.
+MET — Spec 98 §3.1 "Every Maestro YAML file must explicitly define its state expectations using `clearState`" — PLAN "No new component, route, migration or section kind." — no Maestro YAML is added or edited, so no clearState clause is touched.
+MET — Spec 98 §3.2 "The following YAML flows must pass cleanly before any production release" — Files line "mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts" holds no Maestro path — none of auth, onboarding-leads, onboarding-tracking, scroll-feed, subscription-paywall covers the report page and none is removed.
+MET — Spec 98 §5 dated note 2026-11-24 (task-462) "the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests`" — PLAN §4.3 "The phone red is run in the pre-push form ... then the phone typecheck." — the phone tests and phone typecheck are run in the pre-push form and section 6 sends every commit through the real hooks.
+MET — Spec 98 §5 dated note 2026-11-24 (task-463) "there is no phone lint step" — Files line holds no mobile/package.json — no phone lint step or lint script is added.
+MET — Spec 98 §2.2 Step 3 "Do NOT point the local app at the live production database." — PLAN "Database: adds no table ... with no migration and no stored row." — the change moves the page table, texts, image rows and fixtures only, with no database connection.
+MET — Spec 98 §4 "Tool: Jest + jest-expo / Location: `mobile/__tests__/`" — PLAN §4.1 "T9 phone totality (mobile/__tests__/reportPage.behaviour.test.tsx)" — the phone tests this card adds or re-pins sit in mobile/__tests__ under the existing runner.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 0
+Rules met: none
+
+---
+⏱  27484ms (27.5s)
+📊 Tokens — total: 32569, input: 24525, output: 8044, reasoning: 7012

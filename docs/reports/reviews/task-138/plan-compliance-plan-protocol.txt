@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T18:12:59.109Z file_sha256=a634e3fe69aaf9afa4c23cc3762e14cb507637f9fc8dd2f63bc672be3b8ead9d prompt_sha256=12216bcba36913bd9a9dce53c7075046073aa1fdc4ed2176dff8c66343c9bfd2
+🔍 Lens review of docs/reports/reviews/task-138/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — dated note 2026-12-09 (RR-1022; PLAN-191-v3d) "This card depends on task-191." — PLAN-138-v1 section 0 "Order: task-138, task-554, task-555, task-556, then Card B. Never side by side." — the standing dependency on task-191 is named nowhere in the order, dependsOn, owed rows or section 12, although o7's size field reno_back_gfa_m2 comes from that note — add task-191 to the order and dependsOn, or record its completion with a cite
+DEFER severity=MED — AC #13 "Every pin of PLAN-138-v1 section 5 is re-pinned with the prior pin in a dated comment, and the roof-pair digest is taken from a run's Received value." — PLAN-138-v1 section 5 "`run` means the new value is copied from a run's Received, never by hand." — the prior value is a table column only, no step of C2 writes it as a dated comment in each re-pinned test — add to C2 that each re-pinned line keeps the prior pin in a dated comment
+DEFER severity=MED — plan-protocol section 0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — PLAN-138-v1 section 12 "Register task-554, task-555 and task-556 by the card tool first, so PINNED_OWNERS names existing cards." and 9.3 "(the entry's server side is task-555)" — task-555 is registered with no cited file:line source while 554 cites B17 and 556 cites R+24 — cite the house-details server-side source line for task-555 in section 0 or 12
+DEFER severity=LOW — AC #18 "The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are db tests, not run here." — NONE — sections 5, 7, 10 and 12 never name the canary file, it is left to the STOP rule — name the canary run in C2's related run or the section 7 checks
+DEFER severity=LOW — dated note 2026-12-20 (RR-1222 item 1) "This card builds task-137's words (task-137 is merged into this card, RR-1222 item 1): ... the chip words Back + up, Back, Envelope, Gut job, Basement, Underpinning, the tile suffixes" — PLAN-138-v1 3.4 "Not here: Addition and the reason words (task-554); the form and prompt words (task-556); chip words and counts (Card B); Locked and Unlocked (C2, task-537)." — the plan defers the chip words the same note puts on this card — acceptance #6 and the later sentence of the note both give the chip words to Card B, so confirm the split with the operator rather than change the plan
+DEFER severity=LOW — AC #8 "with stored rows each sends its size in feet and metres as the server formats it; both are pinned by tests with planted twins seen to fail." — T7 "with stored renovation rows each of the six sends its size in the tile's rule" — T7 names neither the unit part nor the two formatted values — pin size.unit and both units in T7
+
+MET — AC #1 — PLAN-138-v1 pin row 6 "..., o7, o9, o10, o11, o12, o13, ad_reno, o8, ..." and the section 2 table (o7 and o8 ids kept, no stored picture key renamed)
+MET — AC #3 — PLAN-138-v1 3.3 "Nothing is blurred and nothing is broken."
+MET — AC #4 — PLAN-138-v1 pin row 30 "option.o7.label and option.o7.number each used once | both rows removed"
+MET — AC #5 — PLAN-138-v1 3.1 "Three owed entries (brief B12) tagged task-276 for o7, o9, o10; o11 to o13 have none."
+MET — AC #6 — PLAN-138-v1 3.4 "option.o9.title to option.o13.title (the five names of section 2)" and the six tile.size.suffix.o7 to o13 keys
+MET — AC #9 — PLAN-138-v1 pin row 1 "task-135, 262, 276, 277, task-554, task-556" and row 4 "(minus REN, REN-UB, RIMG; plus three B12 and six B17)"
+MET — AC #10 — PLAN-138-v1 3.1 "| Ad slot | one `ad` section (id ad_reno) after o13 | The declared slot renovation_section"
+MET — AC #15 — PLAN-138-v1 3.8 "a new Spec 135 row FE-71 ...; Spec 126 gains one dated note (prior text kept); Spec 136, the rule map and rule-lists-by-kind.md are regenerated."
+
+REJECT — AC #1 — keeping o7 as the first renovation section instead of six new ids — AC #1 requires "o7 and o8 keep their ids, and no stored picture key, favourite or neighbours contract entry is renamed", so o7 plus o9 to o13 is the compliant reading
+REJECT — AC #5 — removing o7's bigger.q and bigger.answer parts as a user-visible loss — the card states "No Can you build bigger? block is built on the six now (RR-1222 item 2)" and the block lands on task-276 as an owed row, so removal is required
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 3
+Rules met: none
+
+---
+⏱  73700ms (73.7s)
+📊 Tokens — total: 46161, input: 23414, output: 22747, reasoning: 21430

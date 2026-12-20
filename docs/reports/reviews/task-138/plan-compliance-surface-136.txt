@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T18:12:59.111Z file_sha256=d7e5bfc7362a1323caecc80fc0bcb326271bcc612b46ce24f41a1820797b5de6 prompt_sha256=dec066291d1f64998cb314df1dea873bb0a7d74b376f952ce010fe1a6ca3068a
+🔍 Lens review of docs/reports/reviews/task-138/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1222 "2. I think this question is relevant for the back, back and up and expand envelope but not for the rest ... but I think we should wait on this for a future iteration" and fe.70 "How? (bigger.how) opens it." — plan section 5 row 16 "bigger.answer without o7; size.badge and size.value without o7 (bound) and without o9 to o13 (bound); How? list :1896 with o9 to o13" — the pin adds o9 to o13 (and does not remove o7) in the How? list at report-page.logic.test.ts:1896, which puts the How? part that opens the Building bigger sheet on the six renovation options, against section 3.1 "Can you build bigger? (bigger.q, bigger.answer, How?) | none", T4 "no bigger.* part on any of the six" and acceptance #5 — pin the How? list to o1 to o6 and o8 only, removing o7 and excluding o9 to o13.
+DEFER severity=MED — fe.39 "Size, status, reason and the CoA size come from Layer 3" and fe.18 "the schema references the field only (no old engine names, no older-rule text, no code)" — plan section 2 "size.value field (the cost line's own field, scripts/lib/parcel-cost.js:416-421)" — five of the six field names (reno_addition_gfa_m2, reno_expand_gain_m2, reno_existing_gfa_m2, reno_basement_underpinned_m2, reno_basement_finish_m2) are cited from a code file and not shown to be effective-ON Layer 3 catalogue rows under fe.30 — name the catalogue row and its switch state for each of the six before lock.
+DEFER severity=MED — RR-1048 "Choosing the main pictures of Option 7 and r1 to r5 once the user inputs are calculated is this card's (RR-1018): it binds Option 7's storeys, and task-485's reader serves the pictures." — plan 3.5 "No renovation section has that part in this card, so the fact is null and the place's default set is read. task-554 binds it for o7; task-556 brings the entered storeys for the other five." — the storeys binding the pasted ruling assigned to this card is moved to task-554 and task-556 with no pasted ruling naming the move, so the best-fit main picture cannot draw here — cite the split ruling (RR-1226) as the move or bind o7's storeys in this card.
+DEFER severity=LOW — fe.17 "one card per building type, variants[] inside" — plan section 2 "Two sections share the building type renovation_addition. The binding is by section and key (project.ts:266-275, :296), so this is allowed; test T3 pins it." — the plan raises two option sections on one building type without reconciling it to fe.17's one card per building type — state in the plan how o7 and o9 relate to fe.17.
+DEFER severity=LOW — plan 3.2 "A figure with no value yet is a pending part with `pending: available` ... a `task` tag and a `why`" — plan 3.2 "nbr.answer of o9 to o13: NO TASK, in the o6 and o8 form (:5084-5088)" — the waiting-part definition requires a task tag while five waiting parts are given NO TASK — reword 3.2 to state the NO TASK gap form as the exception it pins in PINNED_NO_TASK_GAPS.
+MET — fe.06 — plan 3.2 — "pending: available ('Not yet evaluated', page-text.json:184, RR-1198)" gives every waiting value on the six the one waiting phrase.
+MET — fe.56 — plan 4 — "Every new lock has a planted twin seen to fail" and T1 to T13 each name a twin.
+MET — fe.23 — plan 3.1 — "one `ad` section (id ad_reno) after o13" places the Sponsored slot outside the options.
+MET — fe.44 — acceptance 8 — "each sends its size in feet and metres as the server formats it" keeps metric stored and both units server-formatted.
+MET — fe.15 — acceptance 18 — "canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15)" puts the canaries in the acceptance criteria.
+MET — fe.63 — plan 3.1 — "Favourite heart | all six | host state; pageOptionIds grows from the table" keeps the heart on host state and grows the closed server list.
+MET — fe.41 — plan section 5 row 7 — "summary option refs | o1, o3, o4, o5, o6, o7, o8 | plus o9 to o13 in page order" keeps summary items as refs in page order.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 1
+Rules met: fe.05, fe.06, fe.07, fe.15, fe.23, fe.29, fe.31, fe.33, fe.34, fe.41, fe.44, fe.48, fe.54, fe.56, fe.63, fe.65, fe.69
+
+---
+⏱  111086ms (111.1s)
+📊 Tokens — total: 67258, input: 32548, output: 34710, reasoning: 33487

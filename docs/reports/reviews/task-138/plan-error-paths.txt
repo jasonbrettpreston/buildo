@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-20T18:12:59.119Z file_sha256=56af345c6e6a9fee6f7c2e4ddd71d94dd3bcf8dc72d929ea416e41dc5d926f7e prompt_sha256=3f2d3a97289bde8883e2b10515590899a69ef3649c8c0167b46de0ba39ec76ef
+🔍 Lens review of docs/reports/reviews/task-138/context-r2.md (model: deepseek-reasoner)
+
+DEFER severity=MED — PLAN-138-v1 4.1 T12 "Twin: an option with neither text throws." and src/lib/parcels/lookup-flow.ts ":174 labelOf calls pictureLabelOf, and :35 imports it; an empty label is refused by core.ts:477, so without this a renovation picture is dropped." — a picture row whose option id lacks both label and title now throws inside lookup-flow (the lookup route path) instead of the picture being dropped, and the plan does not state whether lookup-flow or the route catches that throw — catch it in lookup-flow and drop the one picture, or have pictureLabelOf return null so core.ts:477 drops only that picture, keeping the throw to the direct unit test.
+DEFER severity=MED — PLAN-138-v1 3.3 "RECORD_SHAPE_SHA (:475) moves and every stored report is recomputed on its next read, as at task-503 and task-132. No code of report-record.ts changes." — this card is the trigger that invalidates every stored report, and the plan names neither the stored-record key that makes a second or concurrent read-time recompute a no-op nor a test twin for it (report-record.ts cannot see) — name the upsert key (lot id plus option id plus table_version) and cite or add one double-read idempotency twin beside T7.
+DEFER severity=LOW — PLAN-138-v1 3.1 "Favourite heart | all six | host state; pageOptionIds grows from the table" and "the closed list is pageOptionIds, src/lib/parcels/tracked.ts:63" — the heart write on the five new ids (user_tracked_lots.favourite_scenario_key) is now reachable, and the failure-path block states no double-submit or dedup key for it — add a double-submit line stating the write is one row per (user, lot, favourite_scenario_key) so two taps or two tabs are a no-op.
+REJECT — PLAN-138-v1 Failure-path block "row absent: applies, 3.3 and T7: with no stored renovation rows the six options are not_evaluated and show Not yet evaluated." — six options with no stored row could send a size key or render a zero as a value — handled: T7 pins that no o7 or o9 to o13 size key is sent, its twin "a stored row whose status is not computed sends no key" proves it, and the waiting phrase and null dash are the RR-1198 state.
+
+VERDICT: PASS on error-path safety
+Paths walked: lookup-flow picture label throw, picture read failure/timeout/expired link, no stored renovation rows, not-computed size row, landing sample empty-text fill, scene skip of options without model, phone binding totality throw, stored report recompute after shape sha move, favourite heart repeat, Sponsored slot placement   Unguarded: 1
+
+---
+⏱  79653ms (79.7s)
+📊 Tokens — total: 64448, input: 42885, output: 21563, reasoning: 20935

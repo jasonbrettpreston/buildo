@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T18:12:59.102Z file_sha256=ff8de38e54ac5e7e56a892677c8b39fcf1e225d8a9c3191f471e512c2589df62 prompt_sha256=94717ca950de209eae78a9ba9a4d607b633d235f7d82e11332c6e3f2d85faf61
+🔍 Lens review of docs/reports/reviews/task-138/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1048 note (2026-12-09) "this card's (RR-1018): it binds Option 7's storeys, and task-485's reader serves the pictures" and "'We could have a default 2 stories here' is his proposal, not yet a build rule; this card's plan puts it to him." — plan 3.5 "No renovation section has that part in this card, so the fact is null and the place's default set is read. task-554 binds it for o7; task-556 brings the entered storeys for the other five." — the plan neither binds Option 7's `<o>.side.storeys` line (so, per the same note, "Option 7 and r1 to r5 are stored and not drawn by task-485") nor puts the 2-storey default to the operator anywhere in section 12 or acceptance 11 — add the o7 storeys binding to C2 (and T8) so the stored renovation keys are selected, or add the 2-storey default question to the before-launch list with a superseding dated note.
+BUG severity=MED — acceptance #18 "The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15)." — plan 6 "The station suite runs on C2 with a clean tree, before any review input." and no row of the section 5 pin table names that file — clause unmet: the plan names no step, pin or check for mcfront-proof.infra.test.ts — add a pin-table row ("checked by run") and name the file in the C2 station run.
+BUG severity=MED — acceptance #13 "Every pin of PLAN-138-v1 section 5 is re-pinned with the prior pin in a dated comment" — plan 6 "Every commit that stages a src, scripts or mobile path stages the card with one CLI dated note; the Files line is untouched." — clause unmet: the plan requires a card note only, no step puts the prior pin in a dated comment beside each re-pin in the test files — add to C2 that every section 5 re-pin carries a dated comment with the prior value.
+BUG severity=LOW — acceptance #8 "with stored rows each sends its size in feet and metres as the server formats it" — plan T7 "with stored renovation rows each of the six sends its size in the tile's rule" — T7 does not state that both units (fe.44) are asserted for each of the six — name the feet and metres assertion in T7.
+BUG severity=LOW — acceptance #16 "The owed rows of PLAN-138-v1 section 9 are each on an existing card before close (RR-1018)" — plan 9.5 "NONE found (grep "By-laws that apply" over open cards); the orchestrator names the card." (same for 9.6 and 9.7) — three owed rows still have no card, only a before-launch instruction — require the three cards to be named in the card tool output before launch, not only in item 6.
+DEFER severity=LOW — dated note 2026-12-20 "the plan states where they sit and the operator looks" on "the task-191 Back figure rows ... shown on the Back option (RR-1222 item 3 ...)" — plan 3.1 "Size sheet (heading, the size row, the reason note, hide) | all six | The Back figure rows join in A." — the Back figure rows are handed to task-554 without stating where they sit and are absent from the acceptance 11 operator look — state their place and add them to the operator look when task-554 lands.
+MET — acceptance #4 — plan 3.4 "Removed: option.o7.label, option.o7.number." with 3.6 "the gallery's {label} fill takes the title text when a section has no label part; a summary item of a section with no label part carries the name only".
+MET — acceptance #5 — plan 3.1 "The o7 bigger.q and bigger.answer parts (:5154-5163) are removed. Three owed entries (brief B12) tagged task-276 for o7, o9, o10; o11 to o13 have none." and T4.
+MET — acceptance #7 — plan 2 "only the `option` member of the five non-Back rows moves to its section id, `pick` becomes fixed, and `drawn_by: task-138` is removed on all six."
+MET — acceptance #9 — pin table row 1 "task-135, 262, 276, 277, task-554, task-556", row 4 "33 (minus REN, REN-UB, RIMG; plus three B12 and six B17)" and T6.
+MET — acceptance #10 — plan 3.1 "one `ad` section (id ad_reno) after o13" and T11 "ad_reno follows o13 and binds renovation_section".
+MET — acceptance #14 — plan 7 lists all ten writers, each with --check (seed-report-v2, report-schema, report-capture, report-page-capture, phone golden with REPORT_PROPS_WRITE=1, tracked-golden-capture, emit-mobile-surfaces, generate-surface-registry, rule-lists page, generate-surface-handbook).
+MET — acceptance #15 — plan 3.8 "a new Spec 135 row FE-71 ... Spec 126 gains one dated note (prior text kept); Spec 136, the rule map and rule-lists-by-kind.md are regenerated."
+MET — acceptance #6 — plan 3.4 "option.o9.title to option.o13.title" and "tile.size.suffix.o7, .o9, .o10, .o11, .o12, .o13", with 3.2 "pending: available ("Not yet evaluated", page-text.json:184, RR-1198)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 6
+Rules met: none
+
+---
+⏱  50856ms (50.9s)
+📊 Tokens — total: 37006, input: 21475, output: 15531, reasoning: 14201
