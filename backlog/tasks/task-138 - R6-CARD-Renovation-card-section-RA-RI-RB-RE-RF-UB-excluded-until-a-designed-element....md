@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno138'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T21:43:00Z'
+updated_date: '2026-12-20T21:52:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -648,4 +648,6 @@ Dated note 2026-12-20 (orchestrator; RR-1218, operator, verbatim: "These two tas
 2026-12-20 ruling Sonnet-Route-138-C4 (plan section 5 STOP; station run on f8e3855d0, three red files): (1) media-contract.logic.test.ts:185-186, the picture place lock gains a dated carve-out for the five kept o7/ keys of Options 9 to 13 (key and words unchanged, plan 3.5, acceptance 1; no stored picture, admin help or contract enum renamed) with a planted twin; (2) report-honest-k2.logic.test.ts:23, Q2 rules on the words "(by-law allows)" where a setting or estimate sits behind the figure, not on every sub text (RR-1181, the mock wording wins): the lock allows size.sub only on the six renovation tiles, content tile.reno.size.sub "(up to)", with a planted twin; (3) report-schema.logic.test.ts:329 re-pinned to 124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements, 49 not a gap, 173 rows (mechanical, pin row 29). The two lock paths join the Files line by the form of 29b5ba5cb and 73166b48d (basis RR-0570; RR-1229). Owed: the admin words of the five places still read Option 7 · Renovation · ...; they and the admin upload help change together on the card that first loads those pictures (task-126; task-554 the alternative), for the orchestrator's fold.
 
 2026-12-20 size stop 2 (lane mcreno138, MF-141): review diff measured 560,147 bytes / 559,719 characters at 490e1f3e8, 147 bytes over the 560,000 stop after the C3 and C4 route-ruling fixes (about 19,300 bytes); ruled by size-stop grounder Sonnet-Size-138-2 under RR-1229 and RR-1199: N = 570,000 bytes, one reviewer, four reading passes (pass 4 about 154,700, under the 200,000 ceiling of RR-0716), nothing cut.
+
+2026-12-20 output review round 1 (single form): the one separate reviewer Sonnet-Review-138 reviewed 7a95a329b; its file is saved unedited by save-report (dry run first; 6076 bytes, byte-identical) as docs/reports/lanes/2026-12-20/mcreno138/GROUNDER.md and committed before any fix: 3 findings (review#1 LOW, review#2 LOW, review#3 NIT), 3 dropped after verifying. A first issue of the file was refused by the save-report dry run on its header form (seven fields on one line); the reviewer re-issued it with the seven header lines and nothing else changed.
 <!-- SECTION:NOTES:END -->
