@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T02:09:00Z'
+updated_date: '2026-12-20T02:22:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -352,4 +352,6 @@ Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy -
 2026-12-20 ruling Sonnet-Route-553-C2 (plan 4.8 STOP): web-landing.logic.test.ts F12 (:142-143) exempts the exact ruled note 'Approval is not guaranteed.' (RR-1192 item 3, RR-1195, Spec 126 EI-D7 item 13), as LEGAL is exempt in claimsProblems; planted twins 'Approval is guaranteed.', the note with extra words, and 'Guaranteed approval.' still fail. The lock was a plan-level lane rule (aad56b804), no RR orders it; the report page has no claims check. The task-15 lawyer check of the How? steps stays before launch (Spec 126 11b.7 item 11). Twin red by a mutation run and the sample red: docs/reports/red-evidence/MF-140/c2-twins.txt.
 
 2026-12-20 ruling Sonnet-Route-553-C2 (Point 4; plan 4.8 STOP): the station (144064841) failed src/tests/report-roof-pair.logic.test.ts:162-182, task-132's digest of the o1, o2, o5, o6 and o7 parts of report-page.json, two cases (the pin and the planted-twin case, which compares to the pin). The only changes in those sections are this card's ruled parts (plan 2.2 and 2.3: five sheet parts and the best-fit note on o1 and o2); o5, o6 and o7 untouched (git diff 35126f89a 144064841). The file was off the Files line; the plan's readers list named it only as an importer of core.ts, and the folder line 'src/tests/: not changed' missed it (trap 7). Added to the Files line as a test-only path by the form of the task-485 decision of 2026-12-10 (29b5ba5cb; basis RR-0570); re-pinned with the prior pin 7fac95954259 in a dated comment.
+
+2026-12-20 task-553 review size: measured 172,529 characters (review-diff, single form, at 73166b48d), ruled up to 200,000 by grounder Sonnet-Route-553-C2 on the RR-1199 reading (a size overrun on a reviewed plan is ruled by a grounder), ceiling RR-0716, RR-0968 expand-first, this card's one size ruling (RR-0702); the plan's one lever (c2-green.txt cut to summary lines) was already used; orchestrator to log the raise. STATION PASS on 73166b48d came first; the three is-it-current checks pass.
 <!-- SECTION:NOTES:END -->

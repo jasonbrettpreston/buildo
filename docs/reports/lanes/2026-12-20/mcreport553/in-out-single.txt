@@ -1,0 +1,1922 @@
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 7b1e4109f5d1718b4ce542ae8fd0fcfe0bea5596..76b27c7d761ea574d43618cfde4218204559b893 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.
++75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+@@ -58,11 +58,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o1 | Cost to build details | open item 24 | task-277 |
+ | o1 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o1 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
+-| o1 | How? | open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132 | task-553 (RR-1192 item 3) |
+ | o1 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o1 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132. | task-553 |
+ | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+-| o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132. | task-553 |
+ | o1 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 "task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3"); its brief id stays placed through this entry, as B9.6 and B9.7 are. | NO TASK (not a gap: RR-0997 and RR-1016 remove the cost Confidence row on Options 1 to 3) |
+ | o2 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+@@ -76,11 +73,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o2 | Cost to build details | open item 24 | task-277 |
+ | o2 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o2 | Can you build bigger? | coa_status / coa_gfa_sqm: no report field declared (brief: undeclared) | task-262, task-276 (RR-1007 item 3) |
+-| o2 | How? | open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132 | task-553 (RR-1192 item 3) |
+ | o2 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+-| o2 | Size sheet notes | Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132. | task-553 |
+ | o2 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+-| o2 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132. | task-553 |
+ | o3 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Depth | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Rear | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+@@ -100,12 +94,10 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o3 | Cost to build details | open item 24 | task-277 |
+ | o3 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o3 | Can you build bigger? | CoA fields: no report field declared (brief: undeclared); open item 15 | task-262, task-276 (RR-1007 item 3) |
+-| o3 | How? | the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed) | task-553 (RR-1192 item 3, RR-1195) |
+ | o3 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o3 | ad after Option 3 | ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132. | NO TASK (owed: slot key not declared, open item 17) |
+ | o3 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; roof_form_headline and the flat and pitched rows; held by RR-0793 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277. | task-277 |
+ | o3 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+-| o3 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132. | task-553 |
+ | o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Basement row (draft v4 candidate 5 draws no such row). | NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868) |
+ | o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Bedrooms row (houseplex_bedrooms; draft v4 candidate 5 draws no such row). | NO TASK (not a gap: c5 draws no such row, RR-1070; stored rows stay, RR-0868) |
+ | o3 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the part is removed from the Option 3 size sheet; the Roof row (RR-0697 item 10 a, GAP-Q5 option a). | NO TASK (owed: RR-0697 10 a holds them out; the fields stay stored, payload_only) |
+@@ -133,11 +125,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o4 | Cost to build details | open item 24 | task-277 |
+ | o4 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o4 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+-| o4 | How? | the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed) | task-553 (RR-1192 item 3, RR-1195) |
+ | o4 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 task-132 (MF-119 C2, dated 2026-12-19): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277. | task-277 |
+ | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+-| o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C2, dated 2026-12-19): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132. | task-553 |
+ | o5 | Max build size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Max build size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+diff --git a/docs/reports/panels/MF-140.json b/docs/reports/panels/MF-140.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee97061399ec1ac1a51300484c06025fa8611d60
+--- /dev/null
++++ b/docs/reports/panels/MF-140.json
+@@ -0,0 +1,30 @@
++{
++  "task": "MF-140",
++  "item": "task-553: on Options 1 to 4, phone and web, How? opens the Building bigger sheet: the title \"Building bigger\", three numbered steps with their icons and the note \"Approval is not guaranteed.\" (draft v4 candidate 5), and the Options 1 and 2 size sheets show the best-fit sentence as a note. Six fixed page texts, page table parts that bind them, one small change in each of the two drawing files, four phone classes of existing tokens, with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-20",
++  "head": "prereg-MF-140-1 (round 280) and this record in commit 0 (records only); the red phone tests land in C1, the texts, parts, drawing code, web tests and the regenerated files in C2",
++  "cards": [
++    "Operator, verbatim (RR-1192): \"1 yes 2 yes 3 yes\"",
++    "Operator, verbatim (RR-1195): \"yes.\"",
++    "Operator, verbatim (RR-1198): \"2. Obvioulsy - the best fit? See mock and everything we have been working on.\"",
++    "Operator, verbatim (RR-1185): \"drop the floor-area sentence and keep the next sentence\"",
++    "Operator, verbatim (RR-1070): \"1 yes - only teh most recent approved.\""
++  ],
++  "plan": "The task-553 Implementation Plan (PLAN-553-v2), reviewed by the repo review tool on docs/reports/reviews/task-553/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-553/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-20/mcreport553/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "owed rows (i) to (iv) of plan section 9 for the orchestrator to place on an existing card: the two residuals (the phone dot reads '1.' and the glyph ends are square), the web sheet bar, the lawyer check of the steps (task-15), the How? link and sheet on Options 5 to 8"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-20/mcreport553/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-140/c1-red.txt b/docs/reports/red-evidence/MF-140/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e170473f5bfa41fcc458f4aae8d893382fa8f87e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-140/c1-red.txt
+@@ -0,0 +1,57 @@
++task-553 (MF-140) C1 red proof. Lane mcreport553, session 1, 2026-12-20.
++Method: (1) web: the edits of plan 4.1 to 4.4 to the four web test files were staged with the card only (stat below) and a commit attempted on the HEAD texts; the pre-commit related run refused it (exit 1, HEAD unchanged). A first attempt was refused earlier by the typecheck (a swap in plan 4.1 (b) under noUncheckedIndexedAccess); it was fixed in the test file and is not counted as the red. The web files were then unstaged and stay unstaged until C2 (no push between C1 and C2). (2) phone: the two phone test files of plan 4.6 and 4.7 were RUN on this C1 tree (the page texts, page table, goldens and props still hold the old parts): npm --prefix mobile run test:ci -- --coverage=false --silent __tests__/reportPage.behaviour.test.tsx __tests__/reportScreens.golden.test.ts. npm run typecheck and npm --prefix mobile run typecheck both passed on this tree, so every red below is an assertion failure, not a type or import error.
++HEAD: 7df8a779820313e546a6917b09cc27afa660672d
++
++## Web: staged for the refused attempt (git diff --cached --stat)
++...e-and-How-steps-regular-path-RR-1192-RR-1195.md |   4 +-
++ src/tests/report-schema.logic.test.ts              |  18 ++-
++ src/tests/surfaces/report-page.logic.test.ts       | 130 ++++++++++++++++++---
++ src/tests/surfaces/report-page.ui.test.tsx         |  26 +++++
++ src/tests/surfaces/web-landing.logic.test.ts       |  27 +++++
++ 5 files changed, 186 insertions(+), 19 deletions(-)
++
++## Web: the related run's failures (exit 1, the commit was refused)
++   × task-553 the landing sample Building bigger sheet (MF-140) > no common bigger.how.steps fill; all eight options read the sheet in order; the best-fit note on Option 2 only
++   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8
++   × TG4 task-345: the owed entries by section (27 after task-553 C2) > the owed list holds 27 entries, pinned by section
++   × task-522 commit 2 the Options 1 and 2 notes and counts > the table: the notes in the v3 order on both options; the chip and the heading are content parts with fill details and fill notes
++   × task-522 commit 2 the Options 1 and 2 notes and counts > the fill over the committed o1 and o2 sections: 17 rows; the chip 22 and Notes (5) with an exception number, 21 and Notes (4) without one; o2 reads its own figure
++   × task-522 commit 2 the Options 1 and 2 notes and counts > RED (planted): one extra lot row moves details only; one extra note part moves both
++   × task-522 commit 2 the Options 1 and 2 notes and counts > RED: the producer flags: sheet follows shown_as, exception needs a shown option and a number, width_o2 needs a stored wall width
++   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (a) the key-to-text table: the six page texts read the mock words
++   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (b) the part order: Options 1 to 4 carry How? then the title, three steps and the note, none pending or tagged; Options 5 to 8 carry none; planted twin
++   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (c) the title lock: the parts bound to how.h are four bigger.how.h parts, never the role title; planted twin
++   × task-553 the Building bigger sheet and the best-fit note (MF-140) > (d) the note cap in the table: no option has more than six notes beside the reason; planted twin: a seventh fails
++   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
++   × E-GAP the Report gaps by section table > RED (planted): a Size sheet notes owed row tagged task-553 re-added shows in the rows
++   × task-553 the Building bigger sheet on the web (MF-140) > mobile: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
++   × task-553 the Building bigger sheet on the web (MF-140) > web: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
++   × task-553 the Building bigger sheet on the web (MF-140) > admin: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
++   × task-553 the Building bigger sheet on the web (MF-140) > pdf: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block
++ Test Files  4 failed (4)
++      Tests  17 failed | 369 passed (386)
++Green both ways (not in the failure list): task-553 (d) the projection pin (sheet and reason never both true; the four cases verified with the producer on this tree), (e) no floor-area sentence (its planted text matches), the landing RED plant (a common bigger.how.steps fill overwrites the steps on all eight options). The E-GAP planted twin is red here only because the HEAD table still holds task-553 rows; it is green at C2.
++
++## Phone: run on the C1 tree (exit 1)
++Test Suites: 2 failed, 2 total
++Tests:       9 failed, 129 passed, 138 total
++● task-532 the phone report shell as B5 draws it (MF-131) › See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its sheet title
++● MF-48 behaviour (parity with the web ReportPageToggles) › See details opens its panel, the other panel of the option closes, the label flips, Hide details closes; o2 is not affected
++● MF-48 behaviour (parity with the web ReportPageToggles) › How? opens the Building bigger sheet: the bar reads Building bigger; the steps read 1. to 3. each before its step, then the note
++● MF-48 behaviour (parity with the web ReportPageToggles) › each step row holds its glyph Svg and its marker ref; planted twin: a row with no glyph fails
++● task-518 About this lot and the footer on the phone › 360 px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size
++● task-518 About this lot and the footer on the phone › 375 px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size
++● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the open o2 sheet: Notes (6), then markers 1. to 6. each before its note, the best-fit note first; the chip reads 23
++● task-522 commit 2 the Options 1 and 2 notes and count (phone) › the notes container carries the role list and each note row the role listitem
++● task-522 commit 2 the Options 1 and 2 notes and count (phone) › LOCK: no Text child of the open o1 and o2 size sheets is a string; the markers are the content refs note.marker.0 to N-1, whose six keys are in the slice
++Green both ways: the whole() planted twins (maxFontSizeMultiplier and allowFontScaling false refused).
++
++## Checklist drawn from the rules of plan section 1
++1. Every shown text of the sheet is a page-text ref (how.h, how.step.1 to 3, how.note, panel.note.best_fit); no literal in drawing code (fe.18, fe.33).
++2. The title part has the role bigger.how.h, never title (task-132 one-title lock).
++3. The note "Approval is not guaranteed." is a part of the same sheet and shows with the steps (fe.06).
++4. Web, phone, admin and PDF draw the same five parts (fe.07).
++5. No numeral in UI code: the web number is the browser list counter, the phone digit is the note.marker ref (fe.05).
++6. No new token, colour, flag, field or request; the new phone texts carry no fixed height and no font cap (RR-1185, fe.61).
++7. The floor-area sentence is built nowhere (RR-1185); Options 3 to 8 gain no best-fit note.
++8. Every lock has a planted twin seen to fail (fe.56).
+diff --git a/docs/reports/red-evidence/MF-140/c2-digest.txt b/docs/reports/red-evidence/MF-140/c2-digest.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..609f5f8135fcebadfa3c72f924b77839cc85c580
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-140/c2-digest.txt
+@@ -0,0 +1,34 @@
++task-553 (MF-140) the task-132 digest re-pin (route ruling Sonnet-Route-553-C2, Point 4). Lane mcreport553, 2026-12-20.
++Source: the station suite on 144064841 (C2), ~/Buildo-scratch/push-station/runs/144064841-20261219-205504/suite.log, the two failing cases of src/tests/report-roof-pair.logic.test.ts:162-182; the first case's Received value is the new pin.
++
++
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++
++ FAIL  src/tests/report-roof-pair.logic.test.ts > Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > the five sections hash to the pin
++AssertionError: expected '35deafe9d214c4ab3332d662575db61ba4a5e…' to be '7fac95954259e75ec2d7ac8e7262bfd07c19c…' // Object.is equality
++
++Expected: "7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b"
++Received: "35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b"
++
++ ❯ src/tests/report-roof-pair.logic.test.ts:171:28
++    169|   const PINNED = '7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab…
++    170|   it('the five sections hash to the pin', () => {
++    171|     expect(digest(PAGE())).toBe(PINNED);
++       |                            ^
++    172|   });
++    173|   it('a planted o2 change in a pinned member is red; a task-only chang…
++
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
++
++ FAIL  src/tests/report-roof-pair.logic.test.ts > Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > a planted o2 change in a pinned member is red; a task-only change is green
++AssertionError: expected '35deafe9d214c4ab3332d662575db61ba4a5e…' to be '7fac95954259e75ec2d7ac8e7262bfd07c19c…' // Object.is equality
++
++Expected: "7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b"
++Received: "35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b"
++
++ ❯ src/tests/report-roof-pair.logic.test.ts:180:27
++    178|     const p = ((green.sections as Json[]).find((s) => s.id === 'o2')!.…
++    179|     p.task = 'task-999 (planted)';
++    180|     expect(digest(green)).toBe(PINNED);
++
++Green: the pre-commit related run of the fix commit (lane folder fix-digest-commit.out), both cases.
+diff --git a/docs/reports/red-evidence/MF-140/c2-green.txt b/docs/reports/red-evidence/MF-140/c2-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..efeb44162a545865061372bc8f922983ce0b3ce9
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-140/c2-green.txt
+@@ -0,0 +1,20 @@
++task-553 (MF-140) C2 green proof. Lane mcreport553, session 1, 2026-12-20.
++Tree: C1 35126f89a plus the C2 work (the six page texts, the page table parts and owed entries, the landing fill, the web and phone drawing code, the four phone classes, every regenerated file, the Spec 135, 126 and 136 records, the web test edits held since C1).
++
++## Writers, in the Spec 137 order, each followed by --check (exit 0 each)
++- seed-report-v2 --write: report-presentation.json six new page lines; report-v2.decl.json the inputs hash only. --check 0.
++- report-schema --write: maxbld-report-v2-schema.md, the ten gap rows removed and the count sentence: '75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.' (the plan's expected figures). --check 0 (RS-0 to RS-11 PASS).
++- report-capture: 72 goldens written, 72 changed. --check 0 stale.
++- report-page-capture: 50 written, 43 changed. --check current. Landing sample: the five sheet parts on each of the eight options (the common bigger.how.steps fill removed), the best-fit note on Option 2 only (Notes (4) to Notes (5), chip 21 to 22) and the three input hashes; nothing else.
++- props writer (REPORT_PROPS_WRITE=1, reportScreens.golden.test.ts): 39 passed; then the two phone test files without it: 138 passed.
++- tracked-golden-capture --check: tracked goldens ok (8). emit-mobile-surfaces --check: surfaces ok (8 surfaces, 55 goldens). No write.
++- generate-surface-handbook --write then --check: up to date (70 rules); Spec 136 gains the fe.70 line and the two count lines; surface-rule-map.json gains fe.70 and FE-70.
++
++## Phone: the whole phone run on this tree (npm --prefix mobile run test:ci -- --coverage=false --silent)
++Test Suites: 85 passed, 85 total
++Tests:       1548 passed, 1548 total
++The nine cases red at C1 (c1-red.txt) pass, with their planted twins (a step row with no glyph; the untitled table heads with the question).
++npm --prefix mobile run typecheck: pass. npm run typecheck: pass.
++
++## Web: the four web files and the related tests
++The green run is the pre-commit related run of this C2 commit (its tail is saved in the lane folder as c2-commit.out and quoted in REPORT.md); the 17 cases refused at C1 (c1-red.txt) are expected green there.
+diff --git a/docs/reports/red-evidence/MF-140/c2-twins.txt b/docs/reports/red-evidence/MF-140/c2-twins.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5341b887f842d4c992f7610913d4d5a7c09e819a
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-140/c2-twins.txt
+@@ -0,0 +1,16 @@
++task-553 (MF-140) C2 ruling proof (Sonnet-Route-553-C2, points 1 and 2; test only). Lane mcreport553, 2026-12-20.
++HEAD: 35126f89a (C1), with the C2 work staged. Edits: report-page.ui.test.tsx:562 re-pinned ['21','22'] to ['22','23'] (prior pin in a dated comment); web-landing.logic.test.ts F12 exempts the exact ruled note 'Approval is not guaranteed.' as an exact string only, with planted twins ('Approval is guaranteed.', the note with extra words, 'Guaranteed approval.').
++
++## Red without the exemption (the sample): the C2 pre-commit related run before the ruling (lane folder c2-refusal.txt)
++   × T2 the claims lock > MF-76 OUTPUT compliance F12: the sample report texts carry no banned claim word
++   AssertionError: expected [ 'Approval is not guaranteed.', …(7) ] to deeply equal []  (eight copies, one per sample option)
++
++## The twin bites: a mutation run, the exemption loosened to a contains-check (!t.includes(HOW_NOTE)) in the working copy only, committed nowhere (the commit attempt was refused; the file restored byte for byte after, cmp clean)
++   × T2 the claims lock > MF-76 OUTPUT compliance F12: the sample report texts carry no banned claim word (the report keeps its ruled confidence words)
++AssertionError: expected [ 'Approval is guaranteed.', …(1) ] to deeply equal [ 'Approval is guaranteed.', …(2) ]
++   at web-landing.logic.test.ts:149 (the twin line); the sample line above it passed under the loosened exemption.
++ Test Files  1 failed | 21 passed (22)
++      Tests  1 failed | 776 passed (777)
++In the same run the re-pinned ui chip case passed (no other red).
++
++## Green: the pre-commit related run of the C2 commit (lane folder c2-commit.out).
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index 1d230020cab0dacfcb324b3cc36b245efe35d86d..6de44b3c0b564a6043e67b073af49a8a2ba374a1 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -1255,6 +1255,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ >     - **Kept on purpose from the o2 frame**, not drawn in draft v3: the confidence badge (fe.06), the m² subline (RR-0706, RR-0800), the cost sub, the lot notes and the Most space tag.
+ >
+ > Dated note 2026-12-19 (M-246, prior text kept, items 1 to 20 unchanged; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1198, operator, verbatim: "let's use one phrase for everything - even dahsed lines"; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the pending answer of item 19's empty case now reads "Not yet evaluated" (prior "Not yet available"; the pending text `available`, the Spec 135 FE-06 note of this date). The rule is unchanged: that answer gives no strip, no Most recent and no Swipe.
++>
++> Dated note 2026-12-20 (M-246, prior text kept, items 1 to 20 unchanged; MF-140 · McFrontend queue · lane mcreport553, task-553; RR-1192 item 3, operator, verbatim: "1 yes 2 yes 3 yes"; RR-1195, operator, verbatim: "yes."; RR-1198, operator, verbatim: "2. Obvioulsy - the best fit? See mock and everything we have been working on."; RR-1070, operator, verbatim: "1 yes - only teh most recent approved."): on Options 1 to 4 How? opens the Building bigger sheet: the title "Building bigger", three numbered steps with their icons and the note "Approval is not guaranteed." (draft v4 candidate 5), all fixed page texts (Spec 135, the row of this date). The Options 1 and 2 size sheets show "The drawings on the card show the house that best fits this lot, not the most the rules allow." as a note while the option is shown; the floor-area sentence is built nowhere (RR-1185). The lawyer check of the steps (item 11, MF-58, MF-72; task-15 holds the before-launch hand) stands. The Re-tags bullet of item 20 is closed by this note, its text kept.
+ 
+ ## 12. Phases
+ 
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index a9bc01ab3dabc2028a759f0c3b8329149b6b94e5..ecf0b0aeb27d06ba6fcd310497733c5bf8eb7444 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-70`. Dated note 2026-12-11 (M-246, prior text kept; MF-135 · McFrontend queue · lane mcreport525, task-525 C2; RR-1011 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-69" before this note; FE-69 (the concept gallery and See blueprint) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-69) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-70. Dated note 2026-12-11 (M-246, prior text kept; MF-125 · McFrontend queue · lane mcreport520, task-520 C1; RR-1068; Spec 135 rule 3 form): the line read "Next free id: FE-68" before this note; FE-68 (the bylaw_results source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-68) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-69. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-71`. Dated note 2026-12-20 (M-246, prior text kept; MF-140 · McFrontend queue · lane mcreport553, task-553 C2; RR-1192 item 3, RR-1195; Spec 135 rule 3 form): the line read "Next free id: FE-70" before this note; FE-70 (the Building bigger sheet) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-70) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-71. Dated note 2026-12-11 (M-246, prior text kept; MF-135 · McFrontend queue · lane mcreport525, task-525 C2; RR-1011 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-69" before this note; FE-69 (the concept gallery and See blueprint) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-69) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-70. Dated note 2026-12-11 (M-246, prior text kept; MF-125 · McFrontend queue · lane mcreport520, task-520 C1; RR-1068; Spec 135 rule 3 form): the line read "Next free id: FE-68" before this note; FE-68 (the bylaw_results source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-68) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-69. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -89,6 +89,7 @@
+ | FE-67 | The neighbours project cards of Options 1 to 4 (brief B15; draft v3) bind the coa_neighbours member `projects` with the format rule `neighbours_cards` (the contract `scripts/surfaces/_schema/coa-neighbours-contract.json` gains both; each rule pairs with that source only, neighbours_answer with the member answer and neighbours_cards with the member projects). The page table part is field-only (field `nbr_projects`, `projects: true`, `region` the strip-name content key); the producer never sends a value for its key: it sends the cards under the response key `projects` (`{ <option>: { region, cards } }`), checked by `validProjects` in `src/lib/surfaces/report/core.ts` in the validDrawing form (closed keys, the address and the decision content key required, every leaf a non-empty string; an invalid card is dropped whole, so no cost or link can travel). buildPage builds the strip name and every card's parts under brief B15.n; the page flag `nbr_cards_<o>` is true only when the answer is read and the validated list sent holds a card, so no card gives no strip, no Most recent and no Swipe (FE-41). Each variance line is labelled by the item's own decision ("<what> allowed" or "<what> asked") and formatted by the server in both units. | 126 item 9 and its dated note 2026-12-08 (item 19); FE-65; FE-41; FE-42; FE-34; FE-05 | D pass (one member, one rule, one response key), P pass (no user key; the cards are the read's own rows), F pass (no new statement; the existing neighbours read), S pass (the validDrawing form and the existing renderer pieces reused), H pass (no card, no strip; Not yet available keeps the sentence alone), E pass (phone and web draw the same strip from the same parts) | Operator, verbatim (2026-12-07, RR-0867, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599): "2. Approved new task s - add the McLane and rpiority and all above 3. scope - yes."; (2026-12-01, RR-0667, :3418): "ASK 2 : Approved - ensure we an existing component - if this is what is planned as opposed to creating one as per our policy" (card S, task-519). | RULED 2026-12-07 (RR-0867 item 2), lock landed with the task-519 C1 commit (red evidence `docs/reports/red-evidence/MF-122/projects-part-lock-red.txt`). Lock: `src/tests/surfaces/report-projects-part.logic.test.ts` |
+ | FE-68 | Sides on the Option 1 and 2 From above faces (brief B9.16) and the By-laws that apply list of their size sheets (brief B9.22; draft v4 candidate 5 :1105, :1176, :1821 and :1856) bind through one new source kind of the closed binding set, `bylaw_results` (resolver contract_id; its file `scripts/surfaces/_schema/bylaw-results-contract.json`: a member must be one of its targets, `"<structure>.<target>"`, each read from the one view the contract names for it, the class view `bylaw_resolution_results` or the option view `bylaw_resolution_option_results` with the option section's roof form; RS-1 reads the newest migration that creates each view, migrations/329 today, and fails a target that is no pair of its view and a contract column its view lacks). The page reads the lot's rows at page request by `parcels.id` and the option's class (the scenario before "/"), in one static statement in both readers (the admin preview on its own Queryable; the customer read on its own client under the existing neighbours statement time limit, only when it asks with `bylaws: true`; the Tracked Lots list reads none); a thrown or timed-out read is logged and gives zero rows. Sides binds the target `principal.side_setback_m` with the length rule `len_ft_m_paren`; no row, a gated lot or a row with no number sends no value (the null dash). The list is one field-only part per option (`bylaws: true`, the FE-67 form): the producer sends its rows under the response key `bylaws` (`{ <option>: [ { cat, label, clause, value } ] }`, closed keys, checked by a validator in `src/lib/surfaces/report/core.ts`; an invalid row is dropped whole), every value word written by the server (FE-05); buildPage builds the heading "By-laws that apply (N)", the chips All and the five closed categories (Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, data in the contract) and the group headings, each count the length of the surviving rows (brief B9.22.n); the chip choice is device state (FE-45); an empty or absent list gives no part (FE-41). | 126 5.0 and 11a.1; FE-18; FE-65; FE-67; FE-41; FE-42; FE-54; FE-45; FE-05 | D pass (one source, one contract file, one response key), P pass (no user key; the lot's stored by-law rows), F pass (one static statement, bounded by the contract targets and the existing time limit), S pass (the contract_id resolver and the FE-67 part form reused), H pass (no rows or a failed read: no list and the dash on Sides; the page still serves), E pass (phone and web draw the same parts) | Operator, verbatim (2026-12-10, RR-1068, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5712): "TASK 520 - yes, what is TASK 132 and is it still relevant - determine this first or can it be merged with 132 - ensure the most recent addition of the mock report is followed (do not I repeat do not use an ealier addition)"; (2026-12-07, RR-0871, :4607): "A lable the lane and priority aw aell as everything else and ensure it runs after the parent task." (card B, task-520). | RULED 2026-12-10 (RR-1068), lock landed with the task-520 C1 commit (red evidence `docs/reports/red-evidence/MF-125/c1-red.txt`). Lock: `src/tests/surfaces/report-bylaw-results-source.logic.test.ts` |
+ | FE-69 | The concept gallery behind each option's main picture and See blueprint (draft v4 candidate 5 :1093-:1101) travel as one new response key of the page, `concepts` (`{ <option>: [ { asset_id, alt, src, expires_at, blueprints: [ { asset_id, alt, src, expires_at } ] } ] }`, closed keys, every leaf a non-empty string, at most five blueprints (migration 341, `MAX_BLUEPRINTS`), checked by `validConcepts` in `src/lib/surfaces/report/core.ts`; an invalid concept is dropped whole, an option left with none has no gallery). The server reads the concept rows of the option's own picture key (role concept, chosen by selectConcepts) and their blueprints in position order in the one picture read, signs every link in the one batch under the one deadline, and sends them only on a page it builds; a failed concept or blueprint read gives no concepts and keeps the main pictures (fe.54). buildPage sets the page flag `gal_<o>` itself from the validated entry (the producer sends none) and builds the parts from one content-bound part per option (`gallery: true`, the FE-67 form): the fixed parts under brief GAL (region, See concepts, Previous, Next, the inset) and per slide, numbered by push lengths (FE-05), the spoken name, the caption chip and the counter under GAL.n, and See blueprint under BP.n on Options 1 to 4 and 8; a gallery or See blueprint part outside an option's picture box is refused. The shown slide is device state holding the slide id only. | 126 5.0, 11a.1 and 11a.7 (the MF-38 no-carousel line, answered for concepts); FE-42 (6)(b) and (6)(d); FE-67; FE-41; FE-54; FE-05; FE-45 | D pass (one response key, one validator), P pass (no user key; the operator library's pictures), F pass (one read, one sign batch, one deadline; at most five blueprints a concept), S pass (the FE-67 part form and the existing picture read reused), H pass (no rows, a failed read or an unsigned link: no slide and the main picture stays; the page still serves), E pass (phone and web draw the same parts) | Operator, verbatim (2026-12-09, RR-1011 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5370): "Look at the mock report and try it. It has an arrow to move to the concept images but there is an arrow to move back.  The main image becomes a small box in the top left corner as the user looks at the concept photos.  Some concept images may have a link to blueprints."; RR-1012 item 2: "we should use a existing component for the carousel"; RR-1079 item 2: "2, yees" (See blueprint opens the See details panel with its own address). | RULED 2026-12-09 (RR-1011), lock landed with the task-525 C2 commit (red evidence `docs/reports/red-evidence/MF-135/c1-red.txt`). Lock: `src/tests/surfaces/report-gallery.logic.test.ts` |
++| FE-70 | The Building bigger sheet of Options 1 to 4 (brief B13; draft v4 candidate 5 :1837-1841) is five content parts per option in table order: the title `bigger.how.h` (page text `how.h`), three `bigger.how.steps` parts (`how.step.1` to `how.step.3`) and the note `bigger.how.note` (`how.note`); How? (`bigger.how`) opens it. The title part never takes the role title. The web draws the title, the steps as an ordered list (each step a round glyph circle with a number dot from the browser counter) and the note inside the How? sheet, whose dialog is named by the title; the phone draws the steps in the notes row form, each with its glyph circle and the existing `note.marker.<index>` ref in the dot, the note under them, and the title as the See details bar heading (in the body when details are inline). On Options 1 and 2 the size sheet shows the page text `panel.note.best_fit` as a note under `sheet_o1` and `sheet_o2`. The floor-area sentence is built nowhere (RR-1185). Options 5 to 8 bind the same page texts when their cards build the link. The lawyer check of the steps stays owed (126 11b.7 item 11; task-15). | 126 11b.7; FE-43; FE-18; FE-05; FE-33; FE-07 | D pass (parts and page texts only), P pass (fixed text, no user key), F pass (no request and no value), S pass (the notes list and the details sheet reused), H pass (the note "Approval is not guaranteed." always shows with the steps), E pass (phone and web draw the same parts) | Operator, verbatim: RR-1192 item 3 "1 yes 2 yes 3 yes"; RR-1195 "yes."; RR-1198 "2. Obvioulsy - the best fit? See mock and everything we have been working on."; RR-1185 for the dropped floor-area sentence; RR-1070 "1 yes - only teh most recent approved." (candidate 5 is the approved mock). | RULED 2026-12-20 (RR-1192, RR-1195, RR-1198), lock landed with the task-553 work commit (red evidence `docs/reports/red-evidence/MF-140/c1-red.txt`). Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index da84d6db44bbba9256a900ca59cd51cc377339b6..6090cb58575998b7acbb8149e5554820ce5ddd8f 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 69 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 70 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 69**: 69 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 70**: 70 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -238,6 +238,9 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.69** The concept gallery behind each option's main picture and See blueprint (draft v4 candidate 5 :1093-:1101) travel as one new response key of the page, concepts ({ <option>: [ { asset_id, alt, src, expires_at, blueprints: [ { asset_id, alt, src, expires_at } ] } ] }, closed keys, every leaf a non-empty string, at most five blueprints (migration 341, MAX_BLUEPRINTS), checked by validConcepts in src/lib/surfaces/report/core.ts; an invalid concept is dropped whole, an option left with none has no gallery). The server reads the concept rows of the option's own picture key (role concept, chosen by selectConcepts) and their blueprints in position order in the one picture read, signs every link in the one batch under the one deadline, and sends them only on a page it builds; a failed concept or blueprint read gives no concepts and keeps the main pictures (fe.54). buildPage sets the page flag gal_<o> itself from the validated entry (the producer sends none) and builds the parts from one content-bound part per option (gallery: true, the FE-67 form): the fixed parts under brief GAL (region, See concepts, Previous, Next, the inset) and per slide, numbered by push lengths (FE-05), the spoken name, the caption chip and the counter under GAL.n, and See blueprint under BP.n on Options 1 to 4 and 8; a gallery or See blueprint part outside an option's picture box is refused. The shown slide is device state holding the slide id only.
+   Status: RULED 2026-12-09 · Enforced by: src/tests/surfaces/report-gallery.logic.test.ts
+ 
++- **fe.70** The Building bigger sheet of Options 1 to 4 (brief B13; draft v4 candidate 5 :1837-1841) is five content parts per option in table order: the title bigger.how.h (page text how.h), three bigger.how.steps parts (how.step.1 to how.step.3) and the note bigger.how.note (how.note); How? (bigger.how) opens it. The title part never takes the role title. The web draws the title, the steps as an ordered list (each step a round glyph circle with a number dot from the browser counter) and the note inside the How? sheet, whose dialog is named by the title; the phone draws the steps in the notes row form, each with its glyph circle and the existing note.marker.<index> ref in the dot, the note under them, and the title as the See details bar heading (in the body when details are inline). On Options 1 and 2 the size sheet shows the page text panel.note.best_fit as a note under sheet_o1 and sheet_o2. The floor-area sentence is built nowhere (RR-1185). Options 5 to 8 bind the same page texts when their cards build the link. The lawyer check of the steps stays owed (126 11b.7 item 11; task-15).
++  Status: RULED 2026-12-20 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 2cd006647d433ac40eb270450e007d46d9efe330..4e7f5be7f6f345f8c9cb8ca80fe0a8b0074a8a30 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -54,6 +54,22 @@ const LEGAL_LINE = ((rj('scripts/surfaces/_schema/report-presentation.json').pag
+ const show = (state: string) => render(<ReportPageHost view={view(state)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
+ const sheetIndex = (): unknown => screen.UNSAFE_getByType(BottomSheet).props.index;
+ const label = (id: string): string => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children)).join('|');
++// task-553 (MF-140, dated 2026-12-20): the Building bigger sheet words, as draft v4 candidate 5 holds them (:1840-1841).
++const HOW_STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
++const HOW_NOTE = 'Approval is not guaranteed.';
++const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
++const isPropsNode = (c: unknown): c is PropsNode => typeof c === 'object' && c !== null && 'component' in c;
++const propsNodes = (t: PropsNode): PropsNode[] => [t, ...t.children.filter(isPropsNode).flatMap(propsNodes)];
++/** task-553: each listitem row of the How? steps list holds, in its first child (the circle), a glyph Svg (key ending -glyph) and the marker ref note.marker.<index>. */
++const stepRowProblems = (detail: PropsNode): string[] => propsNodes(detail).filter((n) => n.props.role === 'listitem').flatMap((row, i) => {
++  const circle = row.children[0];
++  if (!isPropsNode(circle)) return [`${String(row.props.key)}: no circle`];
++  const inside = propsNodes(circle);
++  const out: string[] = [];
++  if (!inside.some((n) => n.component === 'Svg' && String(n.props.key).endsWith('-glyph'))) out.push(`${String(row.props.key)}: no glyph`);
++  if (!JSON.stringify(circle).includes(`{"content":"note.marker.${i}"}`)) out.push(`${String(row.props.key)}: no marker note.marker.${i}`);
++  return out;
++});
+ 
+ describe('MF-48 mobile REPORT render smoke (FE-33 mobile REPORT case)', () => {
+   it.each(['page_v21', 'page_option_hidden', 'page_not_evaluated', 'page_no_ad', 'page_all_null'])('%s renders through the host with the legal line and the lot-size box', (s) => {
+@@ -95,10 +111,11 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
+     show('page_v21');
+     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
+     // task-522 (MF-127 commit 2, dated 2026-12-07): the button carries the served count chip (17 rows and 4 notes on the v21 exception lot); prior pin 'See details'.
+-    expect(label('report-o1-size-open')).toBe('See details|21');
++    // task-553 (MF-140 C1, dated 2026-12-20; RR-1198 item 2): the o1 sheet gains the best-fit note (sheet_o1 is true on the v21 lot), so the chip reads 22; prior pin 'See details|21'.
++    expect(label('report-o1-size-open')).toBe('See details|22');
+     fireEvent.press(screen.getByTestId('report-o1-size-open'));
+     expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+-    expect(label('report-o1-size-open')).toBe('Hide details|21'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'
++    expect(label('report-o1-size-open')).toBe('Hide details|22'); // task-522 commit 2 (dated 2026-12-07): + the chip; prior pin 'Hide details'. task-553 (dated 2026-12-20): 21 to 22; prior pin 'Hide details|21'
+     expect(screen.getByTestId('report-o1-size-open').props.accessibilityState).toMatchObject({ expanded: true });
+     fireEvent.press(screen.getByTestId('report-o1-cost-open'));
+     expect(screen.queryByTestId('report-o1-size-panel')).toBeNull();
+@@ -121,6 +138,26 @@ describe('MF-48 behaviour (parity with the web ReportPageToggles)', () => {
+     fireEvent.press(screen.getByTestId('report-o1-how'));
+     expect(screen.queryByTestId('report-o1-how-steps')).toBeNull();
+   });
++  // task-553 (MF-140 C1, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841, RR-1070): How? opens the Building bigger sheet: the
++  // bar heads with the sheet title, and the body holds the three numbered steps (marker in the dot, then the step) and the note. Prior pin: the steps node
++  // only (one pending Text). Each step row holds its glyph Svg (by key) inside the circle and the marker ref note.marker.<index> in the dot.
++  it('How? opens the Building bigger sheet: the bar reads Building bigger; the steps read 1. to 3. each before its step, then the note', () => {
++    show('page_v21');
++    fireEvent.press(screen.getByTestId('report-o1-how'));
++    const t = within(screen.getByTestId('report-o1-how-steps')).getAllByText(/.+/).map((x) => String(x.props.children));
++    expect(t).toEqual(['1.', HOW_STEPS[0], '2.', HOW_STEPS[1], '3.', HOW_STEPS[2], HOW_NOTE]);
++    expect(within(screen.getByTestId('report-detail-bar')).getByText('Building bigger')).toBeTruthy();
++  });
++  it('each step row holds its glyph Svg and its marker ref; planted twin: a row with no glyph fails', () => {
++    const detail = reportProps(view('page_v21'), { panel: {}, how: { o1: true } }).detail!;
++    expect(propsNodes(detail).filter((n) => n.props.role === 'listitem')).toHaveLength(3);
++    expect(stepRowProblems(detail)).toEqual([]);
++    const planted = structuredClone(detail);
++    const row = propsNodes(planted).find((n) => n.props.role === 'listitem')!;
++    const circle = row.children[0] as PropsNode;
++    circle.children = circle.children.filter((c) => !(typeof c === 'object' && c !== null && 'component' in c && (c as PropsNode).component === 'Svg'));
++    expect(stepRowProblems(planted)).toEqual([`${String(row.props.key)}: no glyph`]);
++  });
+   it('Add lot size opens the sheet (index 0); Cancel closes it (index -1); the width and depth inputs are read-only and Recalculate, the link and the ft / m radios are disabled', () => {
+     show('page_v21');
+     expect(sheetIndex()).toBe(-1);
+@@ -450,13 +487,15 @@ describe('task-518 About this lot and the footer on the phone', () => {
+   // task-552 (MF-139; RR-1185 "smallest phone 360 x 667", "large text follows the phone's setting with no cap on the main figures"; RR-1200 "Large text
+   // handling 1 follow fully."), dated 2026-12-19: the two texts that grow are whole Text nodes with no font-scale cap, at 360 and 375 px. A static pin: the
+   // test runner does not lay out; the device look at 360 and 375 is the operator's (acceptance 10).
++  // task-553 (MF-140 C1, dated 2026-12-20): whole() lifted one scope up unchanged (prior place: inside the task-552 describe), so the Building bigger
++  // texts are held by the same fit lock.
++  const whole = (node: { props: Record<string, unknown> }, text: string): void => {
++    expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
++    expect(node.props.maxFontSizeMultiplier).toBeUndefined();
++    expect(node.props.allowFontScaling).not.toBe(false);
++  };
+   describe('task-552 fit at 360 and 375 px: Total build cost and View interactive report', () => {
+     const READY = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '..', '..'), 'src/tests/fixtures/report-page/props/ready.mobile.json'), 'utf8')) as Json;
+-    const whole = (node: { props: Record<string, unknown> }, text: string): void => {
+-      expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
+-      expect(node.props.maxFontSizeMultiplier).toBeUndefined();
+-      expect(node.props.allowFontScaling).not.toBe(false);
+-    };
+     for (const w of [360, 375]) {
+       it(`${w} px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size`, () => {
+         render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+@@ -476,6 +515,18 @@ describe('task-518 About this lot and the footer on the phone', () => {
+       expect(() => whole({ props: { children: [text], allowFontScaling: false } }, text)).toThrow();
+     });
+   });
++  // task-553 (MF-140 C1, dated 2026-12-20; RR-1185 the five responsive decisions, RR-1200 "Large text handling 1 follow fully."; acceptance 5): the three
++  // steps, the note and the best-fit note are each one whole Text with no font cap, so they follow the phone text size, at 360 and 375 px.
++  for (const w of [360, 375]) {
++    it(`${w} px: the How? steps, the note and the o2 best-fit note are whole Texts that follow the phone text size`, () => {
++      render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
++      fireEvent.press(screen.getByTestId('report-o1-how'));
++      for (const text of [...HOW_STEPS, HOW_NOTE]) whole(within(screen.getByTestId('report-o1-how-steps')).getByText(text), text);
++      fireEvent.press(screen.getByTestId('report-o1-how'));
++      fireEvent.press(screen.getByTestId('report-o2-size-open'));
++      whole(within(screen.getByTestId('report-o2-size-notes')).getByText(BEST_FIT), BEST_FIT);
++    });
++  }
+   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
+     const parsed = ReportPageViewSchema.parse(view('page_v21'));
+     const lot = parsed.sections.find((s) => s.id === 'lot');
+@@ -533,18 +584,20 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () =>
+     if (s) s.parts = f(s.parts);
+     return v;
+   };
+-  it('the open o2 sheet: Notes (5), then markers 1. to 5. each before its note, in the v3 order; the chip reads 22', () => {
++  // task-553 (MF-140 C1, dated 2026-12-20; RR-1198 item 2; draft v4 candidate 5 note 1): the best-fit note leads the o2 notes, before the narrowest note.
++  // Prior pin: 'Notes (5)', markers 1. to 5., the narrowest note first, the chip 22.
++  it('the open o2 sheet: Notes (6), then markers 1. to 6. each before its note, the best-fit note first; the chip reads 23', () => {
+     show('page_v21');
+-    expect(texts('report-o2-size-open')).toContain('22');
++    expect(texts('report-o2-size-open')).toContain('23');
+     fireEvent.press(screen.getByTestId('report-o2-size-open'));
+     const t = texts('report-o2-size-notes');
+-    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.']);
++    expect(t.filter((x, i) => i % 2 === 0)).toEqual(['1.', '2.', '3.', '4.', '5.', '6.']);
+     expect(t.filter((x, i) => i % 2 === 1)).toEqual([
+-      'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
++      BEST_FIT, 'The front and rear walls are taken at the narrowest width of the lot.', 'The front yard depth is estimated; a survey confirms it.',
+       'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.',
+       'This lot is in zoning exception area x604; some of its rules may replace the base rules.',
+     ]);
+-    expect(texts('report-o2-size-panel')).toContain('Notes (5)');
++    expect(texts('report-o2-size-panel')).toContain('Notes (6)');
+   });
+   it('the notes container carries the role list and each note row the role listitem', () => {
+     show('page_v21');
+@@ -552,7 +605,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () =>
+     const list = screen.getByTestId('report-o1-size-notes');
+     expect(list.props.role).toBe('list');
+     // round 1 fix (2026-12-08, out-code-review-p1#4; prior pin: at least 4): exactly 4, measured (one composite per note row; Notes (4) on the v21 o1 sheet).
+-    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(4);
++    // task-553 (MF-140 C1, dated 2026-12-20): 5, the best-fit note added (Notes (5) on the v21 o1 sheet); prior pin 4.
++    expect(list.findAll((n) => n.props.role === 'listitem' && typeof n.type !== 'string').length).toBe(5);
+   });
+   // task-522 round 1 fix (dated 2026-12-08; output grounder Sonnet-Rule-O522, out-code-review-p1#1 and deviation 8): the binding header (every shown
+   // text is a ref, never a string) and Spec 136 fe.33 hold on the open size sheets, the note markers included: each marker is the content ref
+@@ -566,9 +620,10 @@ describe('task-522 commit 2 the Options 1 and 2 notes and count (phone)', () =>
+     };
+     const strings = (x: PropsNode): unknown[] => (x.component === 'Text' ? (x.children as unknown[]).filter((c) => typeof c === 'string') : []);
+     const markers = (x: PropsNode): unknown[] => (x.children as unknown[]).flatMap((c) => (typeof c === 'object' && c !== null && 'content' in c && String((c as { content: string }).content).startsWith('note.marker.') ? [(c as { content: string }).content] : []));
++    // task-553 (MF-140 C1, dated 2026-12-20): each list gains one marker (the best-fit note); prior pins o1 note.marker.0 to .3, o2 note.marker.0 to .4.
+     const expected: Record<string, string[]> = {
+-      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3'],
+-      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
++      o1: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4'],
++      o2: ['note.marker.0', 'note.marker.1', 'note.marker.2', 'note.marker.3', 'note.marker.4', 'note.marker.5'],
+     };
+     for (const id of ['o1', 'o2']) {
+       const p = reportProps(v, { panel: { [id]: 'size' }, how: {} });
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index d8124d7a7cd92628d85f90dccbb56e42db616d15..279f2da9a03c67e9db6f01dbc1fde58ae80ddc8a 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -682,7 +682,7 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+     const src = v.sections.find((s) => s.kind === 'footer')!.parts.find((p) => p.role === 'sources')!;
+     expect(src.kind).not.toBe('pending');
+   });
+-  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its question', () => {
++  it('See details bar: a separate tree (back to close_detail spoken as detail.back, the option title part, the panel heading part); none while closed; How? heads with its sheet title', () => {
+     expect(r.detailBar).toBeNull();
+     const open = reportProps(v, { panel: { o1: 'size' }, how: {} });
+     const bar = open.detailBar!;
+@@ -694,7 +694,18 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
+     // the picker shows a part twice: the option title is in the bar and in the option card
+     const titleRef = refs(bar, 'part').find((x) => roleOf(v, x) === 'title');
+     expect(refs(open.page, 'part')).toContain(titleRef);
+-    expect(nodes(reportProps(v, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])).toEqual(['title', 'bigger.q']);
++    // task-553 (MF-140 C1, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1837 "Building bigger</h2>"): How? heads with its sheet title
++    // part bigger.how.h on Options 1 to 4; prior pin ['title', 'bigger.q'] on o1. The open How? detail tree passes the layout and text rules (the 375 px check).
++    for (const o of ['o1', 'o2', 'o3', 'o4']) {
++      const h = reportProps(v, { panel: {}, how: { [o]: true } });
++      expect([o, nodes(h.detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(v, n)[0])]).toEqual([o, ['title', 'bigger.how.h']]);
++      expect([o, reportLayoutProblems(h.detail!), textProblems(h.detail!, 'detail')]).toEqual([o, [], []]);
++    }
++    // planted: an option with How? and no title part still heads with its question (the bigger.q fallback stays for a later option binding the link alone).
++    const untitled = clone(v);
++    const o1 = untitled.sections.find((x) => x.id === 'o1')!;
++    o1.parts = o1.parts.filter((p) => p.role !== 'bigger.how.h');
++    expect(nodes(reportProps(untitled, { panel: {}, how: { o1: true } }).detailBar!).filter((n) => n.component === 'Text').map((n) => partRoles(untitled, n)[0])).toEqual(['title', 'bigger.q']);
+     expect([reportLayoutProblems(bar), textProblems(bar, 'detailBar')]).toEqual([[], []]);
+     const inline = { ...v, layout: { ...v.layout, details_view: 'inline' } };
+     expect(reportProps(inline, { panel: { o1: 'size' }, how: {} }).detailBar).toBeNull();
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index d84848de336bece1505bab05e2ccfd87610e5438..0ecf0973de2887ef3ae3e8706e5b4c5b95c19ec9 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -271,17 +271,33 @@ function faces(s: PageSection, P: ReturnType<typeof picker>, side?: PageSide): P
+  *  role list and one row per size.panel.notes part (role listitem): its marker, then the note's part. No part, no list. Round 1 fix (2026-12-08, output
+  *  grounder Sonnet-Rule-O522, out-code-review-p1#1; prior text: the marker was the note's place written as the length of the notes up to it, a string
+  *  cast to Ref): the marker is the content ref note.marker.<index> (1. to 6. in the screen content file; no numeral, no maths, FE-05), a key picked in
+- *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed). */
+-function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string): PropsNode[] {
+-  const all = P.at('size.panel.notes');
++ *  code as states.lifecycle is; a seventh note is an unknown content key and throws (fails closed).
++ *  task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1840, RR-1070): the role and the key tag default to the size sheet's, so its keys and
++ *  testIDs are unchanged; the How? steps reuse the list with role bigger.how.steps, tag how and their glyphs: each step row is the 36 round circle holding
++ *  the step's glyph (hidden from assistive tech) and the 17 dot with its marker, then the step text. */
++function notesList(s: PageSection, P: ReturnType<typeof picker>, id: string, role = 'size.panel.notes', tag = 'size', glyphs?: ReadonlyArray<(key: string) => PropsNode>): PropsNode[] {
++  const all = P.at(role);
+   if (all.length === 0) return [];
+-  return [node('View', { key: `${id}-size-notes`, testID: `report-${id}-size-notes`, role: 'list' }, all.map((p, i) => {
++  return [node('View', { key: `${id}-${tag}-notes`, testID: `report-${id}-${tag}-notes`, role: 'list' }, all.map((p, i) => {
+     P.used.add(p);
+     // the marker is the one text of the notes list that is not a part: a content ref keyed by the note's index (every shown text is a ref).
+     const marker: Ref = { content: `note.marker.${i}` };
+-    return node('View', { key: `${id}-size-note-${p}`, className: L.noteRow, role: 'listitem' }, [
+-      node('Text', { key: `${id}-size-note-${p}-n`, className: L.noteMarker }, [marker]),
+-      node('Text', { key: `${id}-size-note-${p}-t`, className: isPending(s.parts[p]) ? `${L.panelNotes} ${REPORT_PENDING}` : L.panelNotes }, [P.ref(p)]),
++    const k = `${id}-${tag}-note-${p}`;
++    const textCls = glyphs ? L.stepText : L.panelNotes;
++    const text = node('Text', { key: `${k}-t`, className: isPending(s.parts[p]) ? `${textCls} ${REPORT_PENDING}` : textCls }, [P.ref(p)]);
++    if (glyphs) {
++      const glyph = glyphs[i];
++      return node('View', { key: k, className: L.stepRow, role: 'listitem' }, [
++        node('View', { key: `${k}-c`, className: L.stepCircle }, [
++          ...(glyph ? [glyph(`${k}-glyph`)] : []),
++          node('View', { key: `${k}-dot`, className: L.stepDot }, [node('Text', { key: `${k}-n`, className: L.stepDotText }, [marker])]),
++        ]),
++        text,
++      ]);
++    }
++    return node('View', { key: k, className: L.noteRow, role: 'listitem' }, [
++      node('Text', { key: `${k}-n`, className: L.noteMarker }, [marker]),
++      text,
+     ]);
+   }))];
+ }
+@@ -569,7 +585,13 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+ 
+   const howOpen = expanded || ui.how[id] === true;
+   const how = P.part('bigger.how');
+-  const steps = how && howOpen ? node('View', { key: `${id}-how-steps`, testID: `report-${id}-how-steps` }, P.text('bigger.how.steps', `${id}-how-steps-text`, L.howSteps)) : null;
++  // task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841): the How? detail is the Building bigger sheet: the title (in the body only
++  // when details are inline; in sheet mode it heads the See details bar), the numbered steps with their glyphs and the note.
++  const steps = how && howOpen ? node('View', { key: `${id}-how-steps`, testID: `report-${id}-how-steps` }, [
++    ...(sheetMode ? [] : P.text('bigger.how.h', `${id}-how-h`, L.panelH, { role: 'header' })),
++    ...notesList(s, P, id, 'bigger.how.steps', 'how', STEP_GLYPHS),
++    ...P.text('bigger.how.note', `${id}-how-note`, L.howSteps),
++  ]) : null;
+   const qa: PropsNode[] = [node('View', { key: `${id}-bigger`, testID: `report-${id}-bigger`, className: L.qa }, [
+     ...P.text('bigger.q', `${id}-bigger-q`, L.qaQ, { role: 'header' }),
+     node('View', { key: `${id}-bigger-row`, className: L.qaRow }, [
+@@ -582,7 +604,10 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+     ...(steps && !sheetMode ? [steps] : []),
+   ])];
+   if (how && expanded) P.mark('bigger.how');
+-  if (how && !howOpen) P.mark('bigger.how.steps');
++  // task-553 (MF-140): while How? is closed every steps part, the title and the note are marked (prior: the first steps part only).
++  if (how && !howOpen) s.parts.forEach((p, i) => { if (p.role === 'bigger.how.steps' || p.role === 'bigger.how.h' || p.role === 'bigger.how.note') P.used.add(i); });
++  // the title is also marked whenever the body does not draw it (sheet mode: the bar draws it only while How? is the open detail).
++  if (how && sheetMode) P.mark('bigger.how.h');
+   // task-532 (MF-131; B5 :155 .qa + .qa): the neighbours question follows Can you build bigger?, so it carries the hairline between questions.
+   if (P.has('nbr.q')) qa.push(node('View', { key: `${id}-nbr`, testID: `report-${id}-nbr`, className: `${L.qa} ${L.qaNext}` }, [
+     ...P.text('nbr.q', `${id}-nbr-q`, L.qaQ, { role: 'header' }),
+@@ -643,7 +668,8 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
+   const detail = sheetMode ? (panels[0] ?? steps ?? gal?.sheet ?? null) : null;
+   // task-532 (MF-131; B5 :1810-1835 .ds-bar): the See details bar, a tree of its own the host draws above the scrolling body: Back (close_detail, spoken as
+   // detail.back), the option's title part (the picker shows a part twice) and the open panel's heading part (How? heads with its question).
+-  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : panels.length === 0 && steps === null && gal?.sheet ? 'bp.button' : 'bigger.q';
++  // task-553 (MF-140): How? heads with its sheet title (bigger.how.h) when the option has one, else with its question (prior: the question always).
++  const head = openPanel !== null && panels.length !== 0 ? `${openPanel}.panel.h` : panels.length === 0 && steps === null && gal?.sheet ? 'bp.button' : P.has('bigger.how.h') ? 'bigger.how.h' : 'bigger.q';
+   const detailBar = detail === null ? null : node('SafeAreaView', { key: `${id}-detail-top`, className: L.detailTop, edges: { top: 'additive' } }, [
+     node('View', { key: `${id}-detail-bar`, testID: 'report-detail-bar', className: L.detailBar }, [
+       backButton(`${id}-detail-back`, 'report-detail-back', 'close_detail', 'detail.back'),
+@@ -935,6 +961,24 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
+   node('SvgLine', { key: 'tick-b', x1: '9.5', y1: '17', x2: '19', y2: '7.5', stroke: H.ok, strokeWidth: '2.25' }),
+ ]);
+ 
++/** task-553 (MF-140; draft v4 candidate 5 :1840, the step glyphs: M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4, M4 5h16v10H9l-5 4zM8 9h8M8 12h5, M5 12l5 5L20 7):
++ *  the three How? step glyphs (document, speech bubble, check), 20 on a 24 grid in report amber-ink, drawn with the existing Svg kinds as the tick and the
++ *  miss document are (no Icon, no new component); the line ends are square (strokeLinecap is not a declared non-display key, bindings.json). */
++const stepSvg = (key: string, kids: PropsNode[]): PropsNode => node('Svg', { key, viewBox: '0 0 24 24', width: '20', height: '20', accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }, kids);
++const stepLine = (key: string, x1: string, y1: string, x2: string, y2: string): PropsNode => node('SvgLine', { key, x1, y1, x2, y2, stroke: H.amberInk, strokeWidth: '1.75' });
++const STEP_GLYPHS: ReadonlyArray<(key: string) => PropsNode> = [
++  (key) => stepSvg(key, [
++    node('SvgPolygon', { key: `${key}-page`, points: '7,3 14,3 19,8 19,21 7,21', fill: 'none', stroke: H.amberInk, strokeWidth: '1.75' }),
++    stepLine(`${key}-fold-a`, '14', '3', '14', '8'), stepLine(`${key}-fold-b`, '14', '8', '19', '8'),
++    stepLine(`${key}-line-a`, '10', '13', '16', '13'), stepLine(`${key}-line-b`, '10', '17', '14', '17'),
++  ]),
++  (key) => stepSvg(key, [
++    node('SvgPolygon', { key: `${key}-bubble`, points: '4,5 20,5 20,15 9,15 4,19', fill: 'none', stroke: H.amberInk, strokeWidth: '1.75' }),
++    stepLine(`${key}-line-a`, '8', '9', '16', '9'), stepLine(`${key}-line-b`, '8', '12', '13', '12'),
++  ]),
++  (key) => stepSvg(key, [stepLine(`${key}-a`, '5', '12', '10', '17'), stepLine(`${key}-b`, '10', '17', '20', '7')]),
++];
++
+ /** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
+  *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned
+  *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index ee2cbf59aaadb0881f69712a508fa4f06a218bc4..9767a0de4f2cf552605c3aee6f99f45ac8d26163 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -193,6 +193,15 @@ export const REPORT_PAGE_LAYOUT = {
+   picture: 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage',
+   pictureImage: 'absolute bottom-[18px] left-[4px] right-[4px] top-[6px]',
+   badge28: 'h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft',
++  // task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :640, :655, :1840, RR-1070): a How? step of the Building bigger sheet: the row (the circle,
++  // a 12 gap, the text), the 36 round amber-soft circle holding the glyph, the 17 amber-ink dot at its top left with its 2 px card ring, the dot's digit
++  // (11 on 17 bold, the note.marker ref) and the step text 8 px lower (NativeWind has no child selector, so the text offset is its own class). No fixed height
++  // or font cap on a text: the texts follow the phone text size (RR-1185).
++  stepRow: 'flex-row items-start gap-[12px] py-[2px]',
++  stepCircle: 'relative h-[36px] w-[36px] items-center justify-center rounded-full bg-report-amber-soft',
++  stepDot: 'absolute -left-[3px] -top-[3px] min-h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-report-card bg-report-amber-ink px-[4px]',
++  stepDotText: 'text-[11px] leading-[17px] font-bold text-report-card',
++  stepText: 'flex-1 pt-[8px] text-[14px] leading-[20px] font-normal text-report-ink',
+   // task-525 (MF-135; RR-1011 item 2; B5 :321-337, :464-466, :1092-1101 as a Reading): the concept gallery in the picture box, one slide at a time (D4: no
+   // swipe). The concept picture contained in the box; Previous and Next 44 round at top 62 % (B5:466); the 68 inset (radius 14) at the top left 12/12; the
+   // counter top right (40 + 12 from the edge); See concepts and See blueprint a 44 high Button at the bottom left (B5:331), the caption chip above it.
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-140-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-140-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aeb0986f63ae57553b4d7d2e389fad838d9392d4
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-140-1.json
+@@ -0,0 +1,119 @@
++{
++ "$comment": "Pre-registration, task MF-140 (task-553, the Building bigger sheet on Options 1 to 4: its title, the three How? steps and the note, and the best-fit note on the Options 1 and 2 size sheets; regular path; lane mcreport553; plan PLAN-553-v2), prereg 1, round 280 (claimed in ~/Buildo-scratch/ids/round-280 by the orchestrator for this lane, 2026-12-19), committed alone with the card file and the panel record (commit 0) before any surface path of task-553 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-140-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds six fixed page texts, page table parts that bind them, one small change in each of the two drawing files and four phone classes of existing tokens, with their generated copies, goldens, tests and spec records; no stored field, no response key, no migration and no stored row. Every CoA total is copied by script from prereg-MF-139-1.json (round 279, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the sheet rests on (FE-05, FE-07, FE-18, FE-43).",
++ "schema": "coa-round-prereg-v1",
++ "round": 280,
++ "task": "MF-140",
++ "rules": [
++  "FE-05",
++  "FE-07",
++  "FE-18",
++  "FE-43"
++ ],
++ "rulings": [
++  "RR-1192 (\"1 yes 2 yes 3 yes\"): item 3, the Options 1 and 2 wording rows move off task-132 to a later card (this card)",
++  "RR-1195 (\"yes.\"): the Options 3 and 4 Building bigger title and How? steps move to the same card",
++  "RR-1198 (\"2. Obvioulsy - the best fit? See mock and everything we have been working on.\"): item 2, the Options 1 and 2 size sheets show the best-fit sentence",
++  "RR-1185 (\"drop the floor-area sentence and keep the next sentence\"): the floor-area sentence is built nowhere; the five responsive decisions hold",
++  "RR-0960 (\"the build is of the actual mock\"): read with RR-1070",
++  "RR-1070 (\"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the approved mock",
++  "RR-1199 (\"why do you keep stopping for this stuff?\"): the measured size stop is ruled by a grounder, not asked"
++ ],
++ "plan_ref": "backlog task-553 Implementation Plan PLAN-553-v2, plan review round 1 ruled by docs/reports/reviews/task-553/GROUNDER-PLAN.md with TRIAGE-PLAN.md; texts ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html (sha256 e10b4adbfee6, 2269 lines)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "4.1 (C2, src/tests/surfaces/report-page.logic.test.ts): new describe for MF-140: (a) the key-to-text table of the six page texts, (b) the bigger.how part order on Options 1 to 4 and none on 5 to 8, (c) the title lock, (d) the note cap in the table and in the projection, (e) no floor-area sentence; each with a planted twin",
++  "4.1 (f) (C2, src/tests/surfaces/web-landing.logic.test.ts): no common bigger.how.steps fill; the sheet parts in order on all eight sample options; the best-fit note on Option 2 only; planted twin",
++  "4.2 (C2, report-page.logic.test.ts): PINNED_OWNERS loses task-553; the owed-by-section pin 33 to 27; the size sheet notes order, notes counts and chips re-pinned, each with its prior pin in a dated comment",
++  "4.3 (C2, src/tests/report-schema.logic.test.ts): the gap sentence, the row count and the task-553 rows re-pinned with planted twin",
++  "4.4 (C2, src/tests/surfaces/report-page.ui.test.tsx): the How? block holds the title, an ordered list of three steps with glyphs and the note; the sheet dialog is named Building bigger",
++  "4.5 (C2, src/tests/surfaces/surface-conformance.logic.test.ts): the ReportPage.tsx pin re-measured, re-pinned only if moved",
++  "4.6 (C1, mobile/__tests__/reportPage.behaviour.test.tsx): the How? detail texts, glyph and marker per step, the bar heading Building bigger, the best-fit note on Option 2, the fit pins; planted twins",
++  "4.7 (C1, mobile/__tests__/reportScreens.golden.test.ts): How? heads with its sheet title on Options 1 to 4, the bigger.q fallback, the layout checks on the open How? detail",
++  "self-check 1: every new shown text is a page-text ref, no literal in code (FE-33, FE-18)",
++  "self-check 2: the title part never takes the role title (task-132 one-title lock)",
++  "self-check 3: the note Approval is not guaranteed. always shows with the steps (FE-06 form, fe.06)",
++  "self-check 4: web, phone, admin and PDF draw the same parts (FE-07)",
++  "self-check 5: no numeral in UI code: the web counter is the browser list, the phone digits are note.marker refs (FE-05)",
++  "self-check 6: no new token, colour, flag, field or request; the new texts carry no font cap and no fixed height (RR-1185)"
++ ],
++ "expected_repin": [
++  "report-page.logic.test.ts owed by section 33 to 27 (C2)",
++  "report-schema.logic.test.ts gap rows 128 to 118 and the gap sentence (C2)",
++  "no golden count moves: 36 page, 72 report, 14 props"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; report-presentation.json (six new page lines) and report-v2.decl.json (inputs hash) by seed-report-v2, the ten gap rows and the count sentence of docs/reference/maxbld-report-v2-schema.md, the report goldens, the page goldens, the page props goldens, the landing sample (the sheet parts on eight options, the best-fit note on Option 2, three input hashes), and Spec 136 (one new register line and the count line) move as their writers rewrite them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 4d697dd32d81c3861b2dbd67118c0d48c2ec7c27..24142deb28e8b1b670f7c5fd204e30d4b5d487cf 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -117,48 +117,24 @@
+       "task": "NO TASK (owed: slot key not declared, open item 17)",
+       "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132."
+     },
+-    {
+-      "brief": "B9",
+-      "section": "o1",
+-      "task": "task-553",
+-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
+-    },
+     {
+       "brief": "R+15.C",
+       "section": "o1",
+       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
+     },
+-    {
+-      "brief": "B13",
+-      "section": "o1",
+-      "task": "task-553",
+-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
+-    },
+     {
+       "brief": "B10.5",
+       "section": "o1",
+       "task": "NO TASK (not a gap: RR-0997 and RR-1016 remove the cost Confidence row on Options 1 to 3)",
+       "why": "task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 \"task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3\"); its brief id stays placed through this entry, as B9.6 and B9.7 are."
+     },
+-    {
+-      "brief": "B9",
+-      "section": "o2",
+-      "task": "task-553",
+-      "why": "Size sheet notes: note 1, the floor-area limit sentence of draft v3 (B-current.html line 1810), is not built; no declared field or catalogue row holds it; the other notes are bound task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (note 1; RR-1185 drops the floor-area sentence it names); prior tag task-132."
+-    },
+     {
+       "brief": "R+15.C",
+       "section": "o2",
+       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
+     },
+-    {
+-      "brief": "B13",
+-      "section": "o2",
+-      "task": "task-553",
+-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132."
+-    },
+     {
+       "brief": "ROOF",
+       "section": "o3",
+@@ -171,12 +147,6 @@
+       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
+     },
+-    {
+-      "brief": "B13",
+-      "section": "o3",
+-      "task": "task-553",
+-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132."
+-    },
+     {
+       "brief": "B9.6",
+       "section": "o3",
+@@ -219,12 +189,6 @@
+       "task": "NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it)",
+       "why": "Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet"
+     },
+-    {
+-      "brief": "B13",
+-      "section": "o4",
+-      "task": "task-553",
+-      "why": "Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C2, dated 2026-12-19): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132."
+-    },
+     {
+       "brief": "GS-HS",
+       "section": "o5",
+@@ -374,7 +338,9 @@
+       "bigger.q",
+       "bigger.answer",
+       "bigger.how",
++      "bigger.how.h",
+       "bigger.how.steps",
++      "bigger.how.note",
+       "nbr.q",
+       "nbr.answer",
+       "nbr.recent",
+@@ -1301,6 +1267,12 @@
+           "key": "o1.panel.reason",
+           "when": "reason_o1"
+         },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.best_fit",
++          "when": "sheet_o1"
++        },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+@@ -1668,12 +1640,30 @@
+           "brief": "B13",
+           "content": "btn.how"
+         },
++        {
++          "role": "bigger.how.h",
++          "brief": "B13",
++          "content": "how.h"
++        },
+         {
+           "role": "bigger.how.steps",
+           "brief": "B13",
+-          "pending": "estimated",
+-          "task": "task-553 (RR-1192 item 3)",
+-          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
++          "content": "how.step.1"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.2"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.3"
++        },
++        {
++          "role": "bigger.how.note",
++          "brief": "B13",
++          "content": "how.note"
+         },
+         {
+           "role": "nbr.q",
+@@ -2196,6 +2186,12 @@
+           "key": "o2.panel.reason",
+           "when": "reason_o2"
+         },
++        {
++          "role": "size.panel.notes",
++          "brief": "B9",
++          "content": "panel.note.best_fit",
++          "when": "sheet_o2"
++        },
+         {
+           "role": "size.panel.notes",
+           "brief": "B9",
+@@ -2569,12 +2565,30 @@
+           "brief": "B13",
+           "content": "btn.how"
+         },
++        {
++          "role": "bigger.how.h",
++          "brief": "B13",
++          "content": "how.h"
++        },
+         {
+           "role": "bigger.how.steps",
+           "brief": "B13",
+-          "pending": "estimated",
+-          "task": "task-553 (RR-1192 item 3)",
+-          "why": "open item 19 (How? steps; lawyer check owed); task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3, prior tag task-132"
++          "content": "how.step.1"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.2"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.3"
++        },
++        {
++          "role": "bigger.how.note",
++          "brief": "B13",
++          "content": "how.note"
+         },
+         {
+           "role": "nbr.q",
+@@ -3648,12 +3662,30 @@
+           "brief": "B13",
+           "content": "btn.how"
+         },
++        {
++          "role": "bigger.how.h",
++          "brief": "B13",
++          "content": "how.h"
++        },
+         {
+           "role": "bigger.how.steps",
+           "brief": "B13",
+-          "pending": "estimated",
+-          "task": "task-553 (RR-1192 item 3, RR-1195)",
+-          "why": "the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed)"
++          "content": "how.step.1"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.2"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.3"
++        },
++        {
++          "role": "bigger.how.note",
++          "brief": "B13",
++          "content": "how.note"
+         },
+         {
+           "role": "nbr.q",
+@@ -4754,12 +4786,30 @@
+           "brief": "B13",
+           "content": "btn.how"
+         },
++        {
++          "role": "bigger.how.h",
++          "brief": "B13",
++          "content": "how.h"
++        },
+         {
+           "role": "bigger.how.steps",
+           "brief": "B13",
+-          "pending": "estimated",
+-          "task": "task-553 (RR-1192 item 3, RR-1195)",
+-          "why": "the Building bigger sheet steps of draft v4 candidate 5 (its title and How? steps) move to a later card with the Options 1 and 2 wording rows (RR-1192 item 3, RR-1195); open item 19 (lawyer check owed)"
++          "content": "how.step.1"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.2"
++        },
++        {
++          "role": "bigger.how.steps",
++          "brief": "B13",
++          "content": "how.step.3"
++        },
++        {
++          "role": "bigger.how.note",
++          "brief": "B13",
++          "content": "how.note"
+         },
+         {
+           "role": "nbr.q",
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 07fffd1c95be862cd59d70034e977829ffb94317..2c40c9fc92bc7aa78af4a738ce62ba29947eb09a 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -292,6 +292,7 @@
+     "panel.size.h": "Max build size details",
+     "panel.size.ver": "Calculated {date} · by-law data version {version}",
+     "panel.notes_h": "Notes ({count})",
++    "panel.note.best_fit": "The drawings on the card show the house that best fits this lot, not the most the rules allow.",
+     "panel.note.narrowest": "The front and rear walls are taken at the narrowest width of the lot.",
+     "panel.note.front_estimated": "The front yard depth is estimated; a survey confirms it.",
+     "panel.note.simple_box": "The house is worked out as a simple box on the lot.",
+@@ -326,6 +327,11 @@
+     "var.label": "By-law variances",
+     "q.bigger": "Can you build bigger?",
+     "btn.how": "How?",
++    "how.h": "Building bigger",
++    "how.step.1": "You apply to the City's Committee of Adjustment for a minor variance.",
++    "how.step.2": "Neighbours are notified and can comment at a public hearing.",
++    "how.step.3": "The Committee decides. Its decision can be appealed.",
++    "how.note": "Approval is not guaranteed.",
+     "q.neighbours": "Did the neighbours build bigger?",
+     "nbr.answer.some": "At least {approved} nearby applications to build bigger were approved within {reach}{since}, some with conditions. {refused} were refused.",
+     "nbr.answer.none_approved": "No nearby applications to build bigger were approved within {reach}{since}. {refused} were refused.",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 3a498a5fa394c7a03c228ceafab4fa5af32fa4a0..f148550b775518fea65d7ecc3afb004d3b9d4691 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -12,6 +12,7 @@
+     "panel.size.h": "Max build size details",
+     "panel.size.ver": "Calculated {date} · by-law data version {version}",
+     "panel.notes_h": "Notes ({count})",
++    "panel.note.best_fit": "The drawings on the card show the house that best fits this lot, not the most the rules allow.",
+     "panel.note.narrowest": "The front and rear walls are taken at the narrowest width of the lot.",
+     "panel.note.front_estimated": "The front yard depth is estimated; a survey confirms it.",
+     "panel.note.simple_box": "The house is worked out as a simple box on the lot.",
+@@ -46,6 +47,11 @@
+     "var.label": "By-law variances",
+     "q.bigger": "Can you build bigger?",
+     "btn.how": "How?",
++    "how.h": "Building bigger",
++    "how.step.1": "You apply to the City's Committee of Adjustment for a minor variance.",
++    "how.step.2": "Neighbours are notified and can comment at a public hearing.",
++    "how.step.3": "The Committee decides. Its decision can be appealed.",
++    "how.note": "Approval is not guaranteed.",
+     "q.neighbours": "Did the neighbours build bigger?",
+     "nbr.answer.some": "At least {approved} nearby applications to build bigger were approved within {reach}{since}, some with conditions. {refused} were refused.",
+     "nbr.answer.none_approved": "No nearby applications to build bigger were approved within {reach}{since}. {refused} were refused.",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 415fbeb440332417dd1fe0d26e72acb1437aedf4..7669851dc3d1143304fa95dc2a50b28fda1c9087 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "e757ac9f12e72228"
++    "inputs_sha256_16": "ba0029c8623a1246"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/_schema/surface-rule-map.json b/scripts/surfaces/_schema/surface-rule-map.json
+index f1c4f91d99361d479b7da4ba4b80af65f7400d9e..197dc84e9a8907b8afdd0cf626505b232866bd4f 100644
+--- a/scripts/surfaces/_schema/surface-rule-map.json
++++ b/scripts/surfaces/_schema/surface-rule-map.json
+@@ -303,6 +303,10 @@
+     {
+       "id": "fe.69",
+       "section": "rules"
++    },
++    {
++      "id": "fe.70",
++      "section": "rules"
+     }
+   ],
+   "rules": [
+@@ -1064,6 +1068,17 @@
+         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+         "anchor": "FE-69"
+       }
++    },
++    {
++      "id": "FE-70",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.70",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-70"
++      }
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 2f2b918db3593c48c92efdd78c585f9e9d9f49c6..24856e68f0803931d1814dee38d9f47a9db24f63 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -57,7 +57,6 @@
+       "cost.row.value#B10.6": "Land, permits, design fees and HST",
+       "cost.panel.note": "Construction cost only, at typical Toronto rates.",
+       "cost.panel.ver": "Rates as of November 2026.",
+-      "bigger.how.steps": "Apply to the Committee of Adjustment for a minor variance.",
+       "nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
+       "size.row.value#R+15": "No",
+       "size.row.value#B9.21": "19.1 ft (5.81 m)"
+@@ -2838,11 +2837,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -3417,7 +3445,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.count",
+-            "text": "21"
++            "text": "22"
+           },
+           {
+             "role": "cost.label",
+@@ -3465,7 +3493,14 @@
+             "brief": "B9",
+             "kind": "content",
+             "content": "panel.notes_h",
+-            "text": "Notes (4)"
++            "text": "Notes (5)"
++          },
++          {
++            "role": "size.panel.notes",
++            "brief": "B9",
++            "kind": "content",
++            "content": "panel.note.best_fit",
++            "text": "The drawings on the card show the house that best fits this lot, not the most the rules allow."
+           },
+           {
+             "role": "size.panel.notes",
+@@ -4672,11 +4707,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -5678,11 +5742,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -6649,11 +6742,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -7607,11 +7729,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -8247,11 +8398,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -8887,11 +9067,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -9558,11 +9767,40 @@
+             "content": "btn.how",
+             "text": "How?"
+           },
++          {
++            "role": "bigger.how.h",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.h",
++            "text": "Building bigger"
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.1",
++            "text": "You apply to the City's Committee of Adjustment for a minor variance."
++          },
+           {
+             "role": "bigger.how.steps",
+             "brief": "B13",
+             "kind": "content",
+-            "text": "Apply to the Committee of Adjustment for a minor variance."
++            "content": "how.step.2",
++            "text": "Neighbours are notified and can comment at a public hearing."
++          },
++          {
++            "role": "bigger.how.steps",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.step.3",
++            "text": "The Committee decides. Its decision can be appealed."
++          },
++          {
++            "role": "bigger.how.note",
++            "brief": "B13",
++            "kind": "content",
++            "content": "how.note",
++            "text": "Approval is not guaranteed."
+           },
+           {
+             "role": "nbr.q",
+@@ -9867,10 +10105,10 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+-      "scripts/surfaces/_schema/report-presentation.json": "349d6e14ca7c745c",
++      "scripts/surfaces/_schema/report-presentation.json": "384e8efcce009bb6",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "233a3a26267db135",
+-      "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
++      "scripts/surfaces/_schema/report-v2.decl.json": "fe24233ddcf49682",
++      "scripts/surfaces/_schema/report-page.json": "108a2628103bd00f",
+       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
+     }
+   }
+diff --git a/src/components/report/ReportPage.tsx b/src/components/report/ReportPage.tsx
+index adcc28544ff6dfdc994ad92e756486b2e61c0e5f..f0dd9cc44c635a08b0802d77d7796cc97c4e883c 100644
+--- a/src/components/report/ReportPage.tsx
++++ b/src/components/report/ReportPage.tsx
+@@ -94,6 +94,35 @@ const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
+     </ol>
+   );
+ 
++// task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :640, :655, :1840, RR-1070): the How? steps of the Building bigger sheet, every
++// bigger.how.steps part in table order, as an ordered list: each step a 36 px round amber-soft circle holding its glyph (document, speech bubble, check:
++// the mock's three paths, in step order) with a 17 px amber-ink dot at its top left whose number is the browser list counter (no numeral in code, fe.05),
++// then the step text 8 px lower. The circle is hidden from assistive tech; the list numbers the steps. No part, no list.
++const STEP_PATHS = ['M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', 'M4 5h16v10H9l-5 4zM8 9h8M8 12h5', 'M5 12l5 5L20 7'];
++const Steps = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
++  ps.length === 0 ? null : (
++    <ol data-steps className="m-0 grid list-none gap-3 p-0 [counter-reset:step]">
++      {ps.map((p, i) => (
++        <li key={`${p.brief}-${i}`} className="flex items-start gap-3 [counter-increment:step]">
++          <span aria-hidden="true" className="relative grid size-9 flex-none place-items-center rounded-full bg-report-amber-soft text-report-amber-ink">
++            <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={STEP_PATHS[i]} /></svg>
++            <span data-step-dot className="absolute -left-[3px] -top-[3px] h-[17px] min-w-[17px] rounded-full bg-report-amber-ink px-1 text-center text-[11px]/[17px] font-bold text-report-card ring-2 ring-report-card before:content-[counter(step)]" />
++          </span>
++          <T p={p} className="pt-2 text-[14px]/[20px] text-report-ink" />
++        </li>
++      ))}
++    </ol>
++  );
++// task-553 (MF-140): the Building bigger sheet body: the title (bigger.how.h, in the size sheet heading's class), the steps and the note (bigger.how.note,
++// in the class the steps line had). Each draws nothing for a missing part (T and Steps return null).
++const HowBody = ({ s, titleId }: { s: PageSection; titleId: string }): ReactElement => (
++  <div className="grid gap-3">
++    <T p={one(s, 'bigger.how.h')} as="h4" id={titleId} className="my-1 text-[14px]/[20px] font-semibold text-report-muted" />
++    <Steps ps={all(s, 'bigger.how.steps')} />
++    <T p={one(s, 'bigger.how.note')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" />
++  </div>
++);
++
+ const Badge = ({ p }: { p: Part }): ReactElement | null =>
+   p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
+ 
+@@ -538,7 +567,8 @@ const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: Page
+               </button>
+             ) : null}
+           </div>
+-          {how && sheet ? <Detail route={`#${s.id}/how`} optionId={s.id} title={id('q')} back={one(s, 'size.panel.hide')}><div id={id('how')} data-how><T p={one(s, 'bigger.how.steps')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" /></div></Detail> : how ? <div id={id('how')} hidden={!open} data-how><T p={one(s, 'bigger.how.steps')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" /></div> : <></>}
++          {/* task-553 (MF-140): the How? body is the Building bigger sheet; its dialog is named by the sheet title when the option has one, else by the question. */}
++          {how && sheet ? <Detail route={`#${s.id}/how`} optionId={s.id} title={one(s, 'bigger.how.h') ? id('how-h') : id('q')} back={one(s, 'size.panel.hide')}><div id={id('how')} data-how><HowBody s={s} titleId={id('how-h')} /></div></Detail> : how ? <div id={id('how')} hidden={!open} data-how><HowBody s={s} titleId={id('how-h')} /></div> : <></>}
+         </QA>
+         {one(s, 'nbr.q') ? (
+           <QA labelId={id('n')}>
+diff --git a/src/tests/report-roof-pair.logic.test.ts b/src/tests/report-roof-pair.logic.test.ts
+index a8cc2625683204cc852b460191b2c972e719ea7c..e73c13bc40ce70b8614a15c43849aa3afbd6f97e 100644
+--- a/src/tests/report-roof-pair.logic.test.ts
++++ b/src/tests/report-roof-pair.logic.test.ts
+@@ -166,7 +166,8 @@ describe('Digest of the sections this card does not change (MF-119, task-132 C1a
+     return [id, s.scenario ?? null, (s.parts as Json[]).map((p) => MEMBERS.map((m) => p[m] ?? null))];
+   }))).digest('hex');
+   // C1a (dated 2026-12-18): measured after the RR-1016 removal of the o1 and o2 cost badge, cost rate and B10.5 cost row value.
+-  const PINNED = '7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b';
++  // task-553 (MF-140 C2, dated 2026-12-20; the same kind of re-pin as task-132's own C1a one, ruled by Sonnet-Route-553-C2): the five sections now hold this card's ruled parts, five Building bigger sheet parts on o1 and o2 (replacing one pending part each) and the best-fit note on o1 and o2; o5, o6 and o7 are unchanged. prior pin 7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b (C1a, 2026-12-18).
++  const PINNED = '35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b';
+   it('the five sections hash to the pin', () => {
+     expect(digest(PAGE())).toBe(PINNED);
+   });
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 4e457d838a5149e0231bcfd4790b6799ad7c8643..de0495db98fcb2ffa6081cee82aff7751b2e384f 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -323,9 +323,12 @@ describe('E-GAP the Report gaps by section table', () => {
+     // rows.', 116 rows.
+     // task-132 C3 (dated 2026-12-19): the footer G2 owed entry closes (the Sources line is built, RR-1001 item 6), re-pinned from the regenerated table.
+     // Prior pin (C2): '86 gaps, 63 with a task, 23 NO TASK, 0 task-132 retirements and 43 not a gap, over 129 rows.', 129 rows.
+-    expect(text).toContain('85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.');
++    // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): the four B13 rows, the two Size sheet notes rows and the four pending
++    // How? steps rows close (the Building bigger sheet and the best-fit note are built), re-pinned from the regenerated table. Prior pin (task-132 C3):
++    // '85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.', 128 rows.
++    expect(text).toContain('75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.');
+     const rows = gapRows(text);
+-    expect(rows).toHaveLength(128); // task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
++    expect(rows).toHaveLength(118); // task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
+     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+@@ -333,7 +336,9 @@ describe('E-GAP the Report gaps by section table', () => {
+     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
+     // task-132 (MF-119 C1b, dated 2026-12-18; RR-1192 item 3): the o1 and o2 Size sheet notes rows move to the later card task-553; prior: both read task-132.
+-    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-553 \|$/), expect.stringMatching(/\| task-553 \|$/)]);
++    // task-553 (MF-140 C2, dated 2026-12-20): both rows close (the best-fit note is built, the floor-area sentence is built nowhere); prior pin: two rows reading task-553.
++    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([]);
++    expect(rows.filter((r) => r.includes('task-553'))).toEqual([]);
+     const taskCell = (r: string): string => /\| ([^|]*) \|$/.exec(r)?.[1] ?? '';
+     expect(rows.map(taskCell).filter((c) => c === '')).toEqual([]);
+     expect(rows.map(taskCell).filter((c) => /\btask-(187|216|502|78|137|289|188)\b/.test(c) || c.includes('data: task-214'))).toEqual([]);
+@@ -342,6 +347,13 @@ describe('E-GAP the Report gaps by section table', () => {
+     expect(rows.filter((r) => r.includes('| Concept gallery |') || r.includes('| See blueprint |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-525')).length).toBe(0);
+   });
++  // task-553 (MF-140 C2, dated 2026-12-20): planted twin of the task-553 row pins: a Size sheet notes owed row re-added renders a task-553 row.
++  it('RED (planted): a Size sheet notes owed row tagged task-553 re-added shows in the rows', () => {
++    const inp = fresh();
++    (inp.page.owed as Json[]).push({ brief: 'B9', section: 'o1', task: 'task-553', why: 'Size sheet notes: planted' });
++    const rows = gapRows(RS.render(inp, RS.evaluate(inp))['docs/reference/maxbld-report-v2-schema.md'] as string);
++    expect(rows.filter((r) => r.includes('task-553'))).toHaveLength(1);
++  });
+   it('an untagged waiting part makes render throw a named error', () => {
+     const inp = fresh();
+     const part = inp.page.sections.flatMap((x: Json) => x.parts).find((p: Json) => p.pending !== undefined);
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 219ea6fdb0db8397dfe9d8e43cc9020d853a26fd..1325c6d29238bd68dabfba21ee260ad4e73cb808 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -205,7 +205,9 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+ // task-132 (MF-119 C1b, dated 2026-12-18; RR-1192 item 3, RR-1195): the later card task-553 joins with the re-tagged Building bigger rows; prior pin without it.
+ // task-132 (MF-119 C2, dated 2026-12-19; plan section 4): task-132 leaves with its last tags (the o4 owed entries closed by the Option 4 body, ROOF to task-277,
+ // B13 to task-553); prior pin: + task-132.
+-const PINNED_OWNERS = ['task-135', 'task-138', 'task-262', 'task-276', 'task-277', 'task-553'];
++// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): task-553 leaves with its last tags (the four B13 and two note-1 owed
++// entries closed, the four pending steps parts built); prior pin: + task-553.
++const PINNED_OWNERS = ['task-135', 'task-138', 'task-262', 'task-276', 'task-277'];
+ 
+ describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+   const dir = path.join(ROOT, 'backlog/tasks');
+@@ -296,7 +298,9 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
+ // parts), so 65 -> 63, summary 3 -> 1; prior pin: { summary: 3, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 65 entries.
+ // task-485 (MF-130 page table, dated 2026-12-10; plan section 4 TG4): the A4 (summary tile pictures) and B4 (options picture) owed entries are closed
+ // (frames), so 63 -> 61 and summary and options leave the map; prior pin: { summary: 1, options: 1, o1: 7, o2: 7, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 63 entries.
+-describe('TG4 task-345: the owed entries by section (33 after task-132 C3)', () => {
++// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): the four B13 owed entries (o1 to o4) and the two B9 note-1 owed entries (o1, o2)
++// close, so 33 -> 27; prior title: 'TG4 task-345: the owed entries by section (33 after task-132 C3)'.
++describe('TG4 task-345: the owed entries by section (27 after task-553 C2)', () => {
+   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
+   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
+   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
+@@ -307,10 +311,11 @@ describe('TG4 task-345: the owed entries by section (33 after task-132 C3)', ()
+   // task-132 (MF-119 C2, dated 2026-12-19): o4 loses B17, B5, B6, B7, B9, B10, SUITE and B9.22 (built), so o4 11 -> 3 (ROOF, R+15.C, B13 stay); 42 -> 34;
+   // re-tags move no count; prior pin: { o1: 4, o2: 3, o3: 9, o4: 11, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 42 entries.
+   // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer G2 owed entry closes, so footer 1 -> 0 (the footer leaves the map); 34 -> 33; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 34 entries.
+-  const PINNED = { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 };
+-  it('the owed list holds 33 entries, pinned by section', () => {
++  // task-553 (MF-140 C2, dated 2026-12-20): o1 4 -> 2, o2 3 -> 1, o3 9 -> 8, o4 3 -> 2; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 }, 33 entries.
++  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 };
++  it('the owed list holds 27 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(33); // task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
++    expect((table().owed as Json[]).length).toBe(27); // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -1074,6 +1079,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
+   const rowsOf = (ps: Json[]): number => ps.filter((p) => p.role === 'size.row.label').length;
+   const FIXED = ['The front yard depth is estimated; a survey confirms it.', 'The house is worked out as a simple box on the lot.', 'Storeys are counted from the height and a minimum ceiling height.'];
+   const NARROW = 'The front and rear walls are taken at the narrowest width of the lot.';
++  // task-553 (MF-140 C2, dated 2026-12-20; RR-1198 item 2; draft v4 candidate 5 note 1): the best-fit note, first after the reason on both options.
++  const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
+   const exc = (n: string): string => `This lot is in zoning exception area x${n}; some of its rules may replace the base rules.`;
+   const withPage = (page: Json, texts?: Record<string, string>) => ({ ...reportCtx, page, content: { ...reportCtx.content, page: texts ?? pageTexts() } }) as typeof reportCtx;
+   const stored = (o: Record<string, number | null>): StoredRow[] => [
+@@ -1091,8 +1098,10 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
+     const sec = (id: string): Json[] => ((table().sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
+     for (const id of ['o1', 'o2']) {
+       const ns = sec(id).filter((p) => p.role === 'size.panel.notes').map((p) => [p.content ?? p.rule, p.when]);
++      // task-553 (MF-140 C2, dated 2026-12-20): + ['panel.note.best_fit', sheet flag] after the reason pair; prior pin without it.
+       expect(ns, id).toEqual([
+         ['reason_text', `reason_${id}`],
++        ['panel.note.best_fit', `sheet_${id}`],
+         ...(id === 'o2' ? [['panel.note.narrowest', 'width_o2']] : []),
+         ['panel.note.front_estimated', `sheet_${id}`], ['panel.note.simple_box', `sheet_${id}`], ['panel.note.storeys', `sheet_${id}`],
+         ['exception_note', `exception_${id}`],
+@@ -1104,30 +1113,34 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
+       ]);
+     }
+   });
+-  it('the fill over the committed o1 and o2 sections: 17 rows; the chip 21 and Notes (4) with an exception number, 20 and Notes (3) without one; o2 reads its own figure', () => {
++  // task-553 (MF-140 C2, dated 2026-12-20): each option gains the best-fit note first; prior pins: o1 '21', 'Notes (4)' (notes FIXED, exception); o2 '22',
++  // 'Notes (5)' (NARROW first); no exception '20', 'Notes (3)'. Prior title: '... the chip 21 and Notes (4) with an exception number, 20 and Notes (3) without one ...'.
++  it('the fill over the committed o1 and o2 sections: 17 rows; the chip 22 and Notes (5) with an exception number, 21 and Notes (4) without one; o2 reads its own figure', () => {
+     const tree = buildPage(clone(response()), reportCtx);
+     const o1 = secOf(tree, 'o1');
+     const o2 = secOf(tree, 'o2');
+-    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '21', 'Notes (4)']);
+-    expect(notesOf(o1)).toEqual([...FIXED, exc('604')]);
+-    expect([rowsOf(o2), textOf(o2, 'size.count'), textOf(o2, 'size.panel.notes_h')]).toEqual([17, '22', 'Notes (5)']);
+-    expect(notesOf(o2)).toEqual([NARROW, ...FIXED, exc('604')]); // the v3 order on Option 2
++    expect([rowsOf(o1), textOf(o1, 'size.count'), textOf(o1, 'size.panel.notes_h')]).toEqual([17, '22', 'Notes (5)']);
++    expect(notesOf(o1)).toEqual([BEST_FIT, ...FIXED, exc('604')]);
++    expect([rowsOf(o2), textOf(o2, 'size.count'), textOf(o2, 'size.panel.notes_h')]).toEqual([17, '23', 'Notes (6)']);
++    expect(notesOf(o2)).toEqual([BEST_FIT, NARROW, ...FIXED, exc('604')]); // the candidate 5 order on Option 2
+     const r = clone(response());
+     r.flags.exception_o1 = false;
+     const n1 = secOf(buildPage(r, reportCtx), 'o1');
+-    expect([textOf(n1, 'size.count'), textOf(n1, 'size.panel.notes_h')]).toEqual(['20', 'Notes (3)']);
++    expect([textOf(n1, 'size.count'), textOf(n1, 'size.panel.notes_h')]).toEqual(['21', 'Notes (4)']);
+   });
+   it('RED (planted): one extra lot row moves details only; one extra note part moves both', () => {
+     const row = clone(table());
+     const p1 = ((row.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
+     p1.splice(p1.findIndex((p) => p.role === 'size.panel.ver'), 0, { role: 'size.row.label', brief: 'B9.19', content: 'row.homes' }, { role: 'size.row.value', brief: 'B9.19', pending: 'estimated' });
+     const a = secOf(buildPage(clone(response()), withPage(row)), 'o1');
+-    expect([textOf(a, 'size.count'), textOf(a, 'size.panel.notes_h')]).toEqual(['22', 'Notes (4)']);
++    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note; prior pin ['22', 'Notes (4)'].
++    expect([textOf(a, 'size.count'), textOf(a, 'size.panel.notes_h')]).toEqual(['23', 'Notes (5)']);
+     const note = clone(table());
+     const p2 = ((note.sections as Json[]).find((s) => s.id === 'o1') as Json).parts as Json[];
+     p2.splice(p2.findIndex((p) => p.role === 'size.panel.all'), 0, { role: 'size.panel.notes', brief: 'B9', content: 'panel.note.storeys', when: 'sheet_o1' });
+     const b = secOf(buildPage(clone(response()), withPage(note)), 'o1');
+-    expect([textOf(b, 'size.count'), textOf(b, 'size.panel.notes_h')]).toEqual(['22', 'Notes (5)']);
++    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note; prior pin ['22', 'Notes (5)'].
++    expect([textOf(b, 'size.count'), textOf(b, 'size.panel.notes_h')]).toEqual(['23', 'Notes (6)']);
+   });
+   it('RED (planted): a fill on a non-content part, a fill that is not count, details or notes, and a fill text with no {count} fail assertPage', () => {
+     const tree = buildPage(clone(response()), reportCtx);
+@@ -1140,6 +1153,9 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
+     expect(has(problemsOf(() => assertPage(tree, withPage(b))), 'RR-PAGE o2.size.count: fill rows')).toBe(true);
+     expect(has(problemsOf(() => assertPage(tree, withPage(table(), { ...pageTexts(), 'tile.size.count': 'many' }))), 'RR-CONTENT o1.size.count: the fill text tile.size.count has no {count}')).toBe(true);
+   });
++  // task-553 (MF-140 C2, dated 2026-12-20; plan 4.1 (d)): this property sets sheet and reason freely, so with both true it builds seven notes by design (reason,
++  // best-fit, narrowest, three fixed, exception); the producer never sends sheet and reason together, and the phone's six markers are held by the projection pin
++  // of the task-553 describe (the phone notesList still throws on a seventh note).
+   it('a fast-check property: on generated option sections the chip is the built rows plus the built notes, and the heading the built notes (none at 0)', () => {
+     fc.assert(fc.property(fc.record({ sheet: fc.boolean(), reason: fc.boolean(), exception: fc.boolean(), width: fc.boolean(), extra: fc.nat({ max: 3 }) }), (g) => {
+       const t = clone(table());
+@@ -1173,10 +1189,12 @@ describe('task-522 commit 2 the Options 1 and 2 notes and counts', () => {
+     const shown = project({ front_rear_wall_width_m: 8 }, { exception_number: '604' });
+     expect([shown.flags.sheet_o1, shown.flags.sheet_o2, shown.flags.reason_o1, shown.flags.exception_o1, shown.flags.exception_o2, shown.flags.width_o2]).toEqual([true, true, false, true, true, true]);
+     expect(shown.values['o1.panel.exception']).toBe(exc('604'));
+-    expect(notesOf(secOf(buildPage(shown, reportCtx), 'o2'))[0]).toBe(NARROW);
++    // task-553 (MF-140 C2, dated 2026-12-20): the best-fit note now leads a shown option, so the narrowest note is second; prior pin: [0] toBe NARROW.
++    expect(notesOf(secOf(buildPage(shown, reportCtx), 'o2')).slice(0, 2)).toEqual([BEST_FIT, NARROW]);
+     const plain = project({ front_rear_wall_width_m: null }, { exception_number: '  ' });
+     expect([plain.flags.exception_o1, plain.flags.width_o2, Object.hasOwn(plain.values, 'o1.panel.exception')]).toEqual([false, false, false]);
+-    expect(notesOf(secOf(buildPage(plain, reportCtx), 'o2'))).toEqual(FIXED); // no stored wall width: no narrowest note on Option 2
++    // task-553 (MF-140 C2, dated 2026-12-20): + the best-fit note first (the option is shown); prior pin: toEqual(FIXED).
++    expect(notesOf(secOf(buildPage(plain, reportCtx), 'o2'))).toEqual([BEST_FIT, ...FIXED]); // no stored wall width: no narrowest note on Option 2
+   });
+   it('RED (planted): the exception_note rule on another field is refused', () => {
+     const t = clone(table());
+@@ -1847,3 +1865,85 @@ describe('task-552 the chosen wording: two tile labels, three Not yet evaluated
+     expect(pendingOf(planted)).not.toEqual(WANT);
+   });
+ });
++
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.7 (dated note 2026-12-20), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-70.
++// task-553 (MF-140, dated 2026-12-20; RR-1192 item 3 "1 yes 2 yes 3 yes", RR-1195 "yes.", RR-1198 item 2, RR-1185, RR-1070; draft v4 candidate 5 :1836-1841 and
++// note 1 of :1820): the Building bigger sheet of Options 1 to 4 (the title, three steps and the note, five content parts after How?, each bound to a new page
++// text) and the best-fit note of the Options 1 and 2 size sheets; the floor-area sentence is built nowhere. Each lock has a planted twin.
++describe('task-553 the Building bigger sheet and the best-fit note (MF-140)', () => {
++  const PRESENTATION = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as Json;
++  const KEYS = {
++    'how.h': 'Building bigger',
++    'how.step.1': "You apply to the City's Committee of Adjustment for a minor variance.",
++    'how.step.2': 'Neighbours are notified and can comment at a public hearing.',
++    'how.step.3': 'The Committee decides. Its decision can be appealed.',
++    'how.note': 'Approval is not guaranteed.',
++    'panel.note.best_fit': 'The drawings on the card show the house that best fits this lot, not the most the rules allow.',
++  };
++  const SHEET = [['bigger.how', 'btn.how'], ['bigger.how.h', 'how.h'], ['bigger.how.steps', 'how.step.1'], ['bigger.how.steps', 'how.step.2'], ['bigger.how.steps', 'how.step.3'], ['bigger.how.note', 'how.note']];
++  const sec = (t: Json, id: string): Json[] => ((t.sections as Json[]).find((s) => s.id === id) as Json).parts as Json[];
++  const howOf = (t: Json, id: string): unknown[][] => sec(t, id).filter((p) => String(p.role).startsWith('bigger.how')).map((p) => [p.role, p.content]);
++  it('(a) the key-to-text table: the six page texts read the mock words', () => {
++    const page = PRESENTATION.page as Record<string, string>;
++    expect(Object.fromEntries(Object.keys(KEYS).map((k) => [k, page[k]]))).toEqual(KEYS);
++  });
++  it('(b) the part order: Options 1 to 4 carry How? then the title, three steps and the note, none pending or tagged; Options 5 to 8 carry none; planted twin', () => {
++    const t = table();
++    for (const id of ['o1', 'o2', 'o3', 'o4']) {
++      expect([id, howOf(t, id)]).toEqual([id, SHEET]);
++      expect([id, sec(t, id).filter((p) => String(p.role).startsWith('bigger.how') && (p.pending !== undefined || p.task !== undefined))]).toEqual([id, []]);
++    }
++    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, howOf(t, id)]).toEqual([id, []]);
++    const planted = clone(t);
++    const ps = sec(planted, 'o1');
++    const i2 = ps.findIndex((p) => p.content === 'how.step.2');
++    const i3 = ps.findIndex((p) => p.content === 'how.step.3');
++    const [p2, p3] = [ps[i2]!, ps[i3]!];
++    ps.splice(i2, 1, p3);
++    ps.splice(i3, 1, p2);
++    expect(howOf(planted, 'o1')).not.toEqual(SHEET);
++  });
++  it('(c) the title lock: the parts bound to how.h are four bigger.how.h parts, never the role title; planted twin', () => {
++    const roles = (t: Json): string[] => parts(t).filter((p) => p.content === 'how.h').map((p) => String(p.role));
++    expect(roles(table())).toEqual(['bigger.how.h', 'bigger.how.h', 'bigger.how.h', 'bigger.how.h']);
++    const planted = clone(table());
++    parts(planted).find((p) => p.content === 'how.h')!.role = 'title';
++    expect(roles(planted)).not.toEqual(['bigger.how.h', 'bigger.how.h', 'bigger.how.h', 'bigger.how.h']);
++  });
++  // (d) the note cap: the phone draws at most six note markers (note.marker.0 to .5). The table: with the reason part left out (reason and sheet never hold
++  // together), no option carries more than six size.panel.notes parts. The projection: sheet_oN and reason_oN are never both true, for a shown option, the
++  // implausible lot, a lot with no engine rows and a hidden option.
++  const notesNoReason = (t: Json): Record<string, number> => Object.fromEntries((t.sections as Json[]).filter((s) => s.kind === 'option')
++    .map((s) => [s.id, (s.parts as Json[]).filter((p) => p.role === 'size.panel.notes' && p.rule !== 'reason_text').length]));
++  const capProblems = (t: Json): string[] => Object.entries(notesNoReason(t)).filter(([, n]) => n > 6).map(([id, n]) => `${id}: ${String(n)} notes`);
++  it('(d) the note cap in the table: no option has more than six notes beside the reason; planted twin: a seventh fails', () => {
++    expect(capProblems(table())).toEqual([]);
++    expect(notesNoReason(table()).o2).toBe(6);
++    const planted = clone(table());
++    const ps = sec(planted, 'o2');
++    ps.splice(ps.findIndex((p) => p.role === 'size.panel.all'), 0, { role: 'size.panel.notes', brief: 'B9', content: 'panel.note.storeys', when: 'sheet_o2' });
++    expect(capProblems(planted)).toEqual(['o2: 7 notes']);
++  });
++  it('(d) the note cap in the projection: sheet and reason are never both true (shown, implausible lot, no engine rows, hidden option)', () => {
++    const lot = (cols: Record<string, unknown>) => ({ id: 553, parcel_id: 'T553', address: null, zoning: null, columns: { lot_size_sqm: '300', ...cols } });
++    const run = (rows: StoredRow[], cols: Record<string, unknown> = {}) => projectStoredPage({ lot: lot(cols), stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS }).response;
++    const permitted = [makeStoredScenarioRow({ ...CURRENT_SEED_SHAS })];
++    const cases = {
++      shown: run(permitted, { exception_number: '604' }),
++      implausible: run(permitted, { lot_size_sqm: '10' }),
++      no_rows: run([]),
++      hidden: run([makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, status: 'not_permitted' })]),
++    };
++    const both = (f: Record<string, boolean>): boolean[] => ['o1', 'o2'].map((o) => f[`sheet_${o}`] === true && f[`reason_${o}`] === true);
++    for (const [name, r] of Object.entries(cases)) expect([name, both(r.flags as Record<string, boolean>)]).toEqual([name, [false, false]]);
++    // each case reaches the state it names: o1 shown, then not evaluated with a reason (twice), then hidden
++    expect(Object.values(cases).map((r) => [(r.flags as Record<string, boolean>).sheet_o1, (r.flags as Record<string, boolean>).reason_o1])).toEqual([[true, false], [false, true], [false, true], [false, false]]);
++    expect((cases.hidden as Json).hidden).toContain('o1');
++  });
++  it('(e) the floor-area sentence is built nowhere: no page text names it; planted twin', () => {
++    const FLOOR = /floor-area limit|caps this house/;
++    const hits = (page: Record<string, string>): string[] => Object.keys(page).filter((k) => FLOOR.test(page[k]!));
++    expect(hits(PRESENTATION.page as Record<string, string>)).toEqual([]);
++    expect(hits({ ...(PRESENTATION.page as Record<string, string>), planted: 'The floor-area limit (0.6 × lot area) caps this house at 1,650 sq ft.' })).toEqual(['planted']);
++  });
++});
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 3eff0d6d5978cb8db9ca5e151ffc45c23b191f3a..2404d1a228f5f019c4906ba1d90152912d589527 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -559,7 +559,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
+   it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
+     const { container } = mount('web');
+     const chips = [...container.querySelectorAll('[data-part="size.count"]')].map((e) => e.textContent);
+-    expect(chips.slice(0, 2)).toEqual(['21', '22']);
++    // task-553 (MF-140 C2, dated 2026-12-20; the same cause as the plan 4.2 re-pins, missed by plan 4.4): prior pin ['21', '22']; Options 1 and 2 each gain the best-fit note on this view (sheet_o1, sheet_o2), so the chips read 22 and 23.
++    expect(chips.slice(0, 2)).toEqual(['22', '23']);
+     const t = structuredClone(tree('web'));
+     for (const s of t.sections as Json[]) if (s.id === 'o1') s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h');
+     cleanup();
+@@ -1215,3 +1216,29 @@ describe('task-525 C7 the From the side labels on the web (MF-135)', () => {
+     expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
+   });
+ });
++
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.7 (dated note 2026-12-20), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-70.
++// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841, RR-1070): on every target the How? block of Options 1 to 4
++// holds the title, an ordered list whose three items each hold an aria-hidden glyph svg then the step text (the number is the browser counter on the dot, so
++// no numeral is pinned), and the note. On a sheet target the How? dialog is named by the title: its aria-labelledby resolves to one element, Building bigger.
++describe('task-553 the Building bigger sheet on the web (MF-140)', () => {
++  const STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
++  for (const target of TARGETS as string[]) {
++    it(`${target}: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block`, () => {
++      const { container } = mount(target);
++      for (const o of ['o1', 'o2', 'o3', 'o4']) {
++        const how = container.querySelector(`#${o} [data-how]`) as HTMLElement;
++        expect([o, how?.querySelector('[data-part="bigger.how.h"]')?.textContent]).toEqual([o, 'Building bigger']);
++        const items = [...(how?.querySelectorAll('ol > li') ?? [])] as HTMLElement[];
++        expect([o, items.map((li) => [li.querySelector('svg')?.closest('[aria-hidden="true"]') !== null && li.querySelector('svg') !== null, li.querySelector('[data-part="bigger.how.steps"]')?.textContent])]).toEqual([o, STEPS.map((t) => [true, t])]);
++        expect([o, how?.querySelector('[data-part="bigger.how.note"]')?.textContent]).toEqual([o, 'Approval is not guaranteed.']);
++        const sheet = L[target].details_view === 'sheet' && L[target].details !== 'expanded';
++        if (sheet) {
++          const d = container.querySelector(`dialog[data-route="#${o}/how"]`) as HTMLDialogElement;
++          const named = (d.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean).map((x) => container.querySelector(`[id="${x}"]`));
++          expect([o, named.length, named[0]?.textContent]).toEqual([o, 1, 'Building bigger']);
++        }
++      }
++    });
++  }
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index ff13638a07ccf6fd0fc4101678b86e8c9b6fea1e..77c1ab341d425b6bddfad0ffd4cb267d40cd1fe6 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -89,7 +89,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
+   // Report word): the title h1 holds the lead and the accent parts (an h1 around two part spans); the footer adds two parts through the shared footer tree.
+   // C2 left the counts unchanged (the Tile panel prop and the unit opener reuse the existing elements). Re-measured in the C3 pre-commit pin route:
+   // ReportPage C-2b 131 -> 130, C-8 294 -> 296; prior pin { ReportPage C-2b 131, C-8 294 }.
+-  'src/components/report/ReportPage.tsx': { 'C-2b': 130, 'C-8': 296 },
++  // task-553 (dated 2026-12-20; MF-140, plan 4.5; RR-1192 item 3, RR-1195): the How? body draws the Building bigger sheet (the title h4, the steps list with
++  // per step its li, circle span, svg, path and dot span, the note p and the body div). Re-measured in the C2 pre-commit pin route: ReportPage C-2b 130 -> 133,
++  // C-8 296 -> 307; prior pin { ReportPage C-2b 130, C-8 296 }.
++  'src/components/report/ReportPage.tsx': { 'C-2b': 133, 'C-8': 307 },
+   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
+   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
+ };
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index 84240ee0fed350dfe860b5714de522aa798faaee..1d8e094d41e3a13727aeed9568ef078f4a6e83b4 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -140,8 +140,13 @@ describe('T2 the claims lock', () => {
+     const texts = [...sample.matchAll(/"text": "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] as string);
+     expect(texts.length).toBeGreaterThan(20);
+     const banned = /\b(AI|satellite|aerial|every scenario|updated|latest|guarantee|guaranteed|more accurate than|ChatGPT|LLM)\b/i;
+-    expect(texts.filter((t) => banned.test(t))).toEqual([]);
++    // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, Spec 126 EI-D7 item 13): the ruled Building bigger note denies a guarantee, so it is exempt as an exact string only,
++    // as LEGAL is in claimsProblems; prior check: no exemption (the note was not in the sample). Any other text with the word, or the note with more words, still fails.
++    const HOW_NOTE = 'Approval is not guaranteed.';
++    const f12 = (ts: string[]): string[] => ts.filter((t) => t !== HOW_NOTE && banned.test(t));
++    expect(f12(texts)).toEqual([]);
+     expect(banned.test('AI estimate')).toBe(true);
++    expect(f12([HOW_NOTE, 'Approval is guaranteed.', `${HOW_NOTE} Approval is guaranteed.`, 'Guaranteed approval.'])).toEqual(['Approval is guaranteed.', `${HOW_NOTE} Approval is guaranteed.`, 'Guaranteed approval.']);
+   });
+   it('RED: "AI-powered", a typed 34, "Processing 1 of 5", a changed disclaimer losing its exemption', () => {
+     expect(claimsProblems({
+@@ -627,3 +632,30 @@ describe('task-519 the landing sample project strip', () => {
+     for (const o of ['o2', 'o3', 'o4']) expect(r.projects[o].cards, o).toEqual(r.projects.o1.cards);
+   });
+ });
++
++// task-553 (MF-140 C2, dated 2026-12-20; plan 4.1 (f); RR-1192 item 3, RR-1195, RR-1198 item 2): the landing sample draws the Building bigger sheet. The common
++// bigger.how.steps fill leaves the sample (the fill matches by role, so left in it would overwrite the three steps with one text and nothing throws); every
++// sample option reads the title, the three steps in order and the note after How?; only Option 2 (shown; Option 1 is not evaluated) draws the best-fit note.
++describe('task-553 the landing sample Building bigger sheet (MF-140)', () => {
++  const STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
++  const SHEET = [['bigger.how', 'How?'], ['bigger.how.h', 'Building bigger'], ...STEPS.map((t) => ['bigger.how.steps', t]), ['bigger.how.note', 'Approval is not guaranteed.']];
++  const BEST_FIT = 'The drawings on the card show the house that best fits this lot, not the most the rules allow.';
++  const sheetProblems = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => x.kind === 'option').flatMap((x) => {
++    const got = (x.parts as Json[]).filter((p) => String(p.role).startsWith('bigger.how')).map((p) => [p.role, p.text]);
++    return JSON.stringify(got) === JSON.stringify(SHEET) ? [] : [`${String(x.id)}: ${JSON.stringify(got)}`];
++  });
++  const bestFitOn = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => (x.parts as Json[]).some((p) => p.text === BEST_FIT)).map((x) => String(x.id));
++  it('no common bigger.how.steps fill; all eight options read the sheet in order; the best-fit note on Option 2 only', () => {
++    const s = rj(LANDING_SAMPLE);
++    expect(Object.keys(s.illustrative.common as Json)).not.toContain('bigger.how.steps');
++    expect(s.rendered_tree.sections.filter((x: Json) => x.kind === 'option')).toHaveLength(8);
++    expect(sheetProblems(s.rendered_tree)).toEqual([]);
++    expect(bestFitOn(s.rendered_tree)).toEqual(['o2']);
++  });
++  it('RED (planted): the common bigger.how.steps fill put back overwrites the steps and fails', () => {
++    const s = rj(LANDING_SAMPLE);
++    const ill = s.illustrative;
++    const planted = applyIllustrative(buildPage(s.response_fixture, reportCtx), { ...ill, common: { ...ill.common, 'bigger.how.steps': 'Apply to the Committee of Adjustment for a minor variance.' } });
++    expect(sheetProblems(planted as unknown as { sections: Json[] })).toHaveLength(8);
++  });
++});
