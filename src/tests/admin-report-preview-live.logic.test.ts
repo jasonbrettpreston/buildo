@@ -202,13 +202,15 @@ const unwritten = (bindings: Bindings, rows: StoredRow[]): { findings: string[];
 describe('B1: every number in an option section is a McBylaws row the engine writes for that section\'s building type (fe.05, fe.18)', () => {
   const k = KEY[0] as Json;
   // task-138 (MF-141 C2, dated 2026-12-20): prior title '(a) control: the committed page and seeds give no finding, over at least 17 checked pairs (non-vacuous)'.
-  it('(a) control: the committed page and seeds (with a house entry) give no finding, over at least 23 checked pairs (non-vacuous)', () => {
+  it('(a) control: the committed page and seeds (with a house entry) give no finding, over at least 71 checked pairs (non-vacuous)', () => {
     const rows = storedRowsWithEntryOf(k);
     const { findings, checked } = unwritten(pageBindings(), rows);
     expect(findings).toEqual([]);
     // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): the six renovation size pairs join (the permitted reason parts exempt), so the floor gains six;
     // the run reads 71 checked pairs. Prior floor 17.
-    expect(checked).toBeGreaterThanOrEqual(23);
+    // task-138 (MF-141 C3, dated 2026-12-20; size-stop ruling Sonnet-Size-138, RULING 5 (i)): prior floor 17; 23 set in 7adbb28c2 by hand, corrected to the run value 71
+    // (a floor of 23 would let 48 catalogue pairs disappear and stay green). Prior title '... over at least 23 checked pairs (non-vacuous)'.
+    expect(checked).toBeGreaterThanOrEqual(71);
   });
   // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): B1 reads the harness run with a house entry (storedRowsWithEntryOf); prior: storedRowsOf(k) in (a) to (d2).
   it('(a2) task-138: with no house entry the findings are exactly the six renovation size pairs (the permitted reason parts exempt); with the entry none', () => {

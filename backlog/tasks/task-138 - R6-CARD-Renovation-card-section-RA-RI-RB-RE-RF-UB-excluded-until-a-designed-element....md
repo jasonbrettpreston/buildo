@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno138'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T20:43:00Z'
+updated_date: '2026-12-20T20:56:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -640,4 +640,6 @@ Dated note 2026-12-20 (orchestrator; RR-1218, operator, verbatim: "These two tas
 2026-12-20 departure (plan 4.3, Node 22; ruled by Sonnet-Route-138-C2 F): the phone runs on this host are on Node 24.22, a supported line; Spec 98:128 reads "Expo SDK 58 tooling requires Node "22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job." No Node 22 is installed here (node@20, node@24, node@26 only); CI (.github/workflows/test.yml node-version 22) is the Node 22 check.
 
 2026-12-20 dependencies: TASK-191 added (plan section 12 before-launch item 3, missed at launch; task-191 is BUILT, its rows reno_back_* are in the catalogue and the cost lines, parcel-cost.js:416-421).
+
+2026-12-20 size stop (lane mcreno138, MF-141): review diff measured 540,806 bytes / 540,392 characters at 7adbb28c2 (goldens exempt), over the 380,000 bound; ruled by size-stop grounder Sonnet-Size-138 under RR-1229 and RR-1199: N = 560,000, one reviewer, four reading passes of at most 150,000, nothing cut; admin-report-preview-live B1 floor 23 corrected to the run value 71 (route ruling B4 said copy from the run).
 <!-- SECTION:NOTES:END -->
