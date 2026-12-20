@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.172Z file_sha256=c1eb0c8ebcc3d37b3e727faf7feb789c366fb50a61fe10a546a11989e062ec59 prompt_sha256=fa95dcafcfb6b2eb6f10d5741352810c28c3824955f3cb9e4a3a33eb225e551f
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+MET — Spec 99 §2.1 "Layer 4a (MMKV) is NEVER read directly outside Zustand `persist` middleware or TanStack `Persister`" — plan section 2.1 "Six page texts in scripts/surfaces/_schema/report-v2-seed/page-text.json, ASCII, byte for byte as the mock holds them" — no MMKV blob, no SecureStore item, no persisted field is added; the six new keys are fixed presentation texts, not device state.
+
+MET — Spec 99 §2.1 "Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror" — plan section 2.2 "the one pending bigger.how.steps part is replaced by five content parts, brief B13" — content parts carry no value key and no store field; nothing new is mirrored or hydrated.
+
+MET — Spec 99 §3 "Adding a field to the mobile app requires adding a row here" — plan section 2.1 "The keys are common to every option" — the change adds page-text keys and page-table roles, not a mobile state field; no §3 row is owed.
+
+MET — Spec 99 §5.1 "Other layouts ... MUST NOT have routing `useEffect`s" and §5.2 canonical-source reads — plan section 2.6 "The steps node (:572) keeps its key and testID (<option>-how-steps) and holds: the title Text ... the steps list; the note Text" — no router effect, no navigation, no routing decision is touched in ReportBinding.tsx.
+
+MET — Spec 99 §6.1 "BANNED — returns the WHOLE state on every render" — plan section 2.6 "notesList (:275-287) takes the role and a key tag, defaulting to size.panel.notes and size" — the edit widens an existing prop-driven list helper; no store read, whole or atomic, is introduced in mobile/src/components/**.
+
+MET — Spec 99 §6.5 "A render gate condition (`if (X) return <Loading/>`) MUST evaluate to the same value across consecutive renders" — plan section 2.3 "The How? parts carry no flag: they show wherever bigger.how shows" — the sheet is gated by the existing bigger.how part presence and the best-fit note by the existing sheet_o1/sheet_o2 flags, no isFetching and no new gate condition.
+
+REJECT — Spec 99 §3 "Adding a field to the mobile app requires adding a row here" — the change is accused of adding mobile fields without a matrix row — not a real issue: §3 rows govern Layer-3 store fields, and the six new keys are report surface page texts read from report-presentation.json, not Zustand state.
+
+REJECT — Spec 99 §4 "These are the **only** allowed cross-layer flows. A seventh pattern requires a spec amendment." — the change is accused of adding a cross-layer bridge — not a real issue: plan section 2 "no new component, class, colour, flag, field or request", and no Layer-2 to Layer-3 hydration or mutation hook is added.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 0
+Rules met: none
+
+---
+⏱  11034ms (11.0s)
+📊 Tokens — total: 37807, input: 34966, output: 2841, reasoning: 2125

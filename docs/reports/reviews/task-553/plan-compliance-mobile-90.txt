@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.161Z file_sha256=1d228b0faf716d817b838fd4b8edf05490ec81378dc84072e6ea3ecee40c1ca8 prompt_sha256=03058b04d18bf78b94ecee7e21f2fb10358d218233ee65f24bf460c942dd09bb
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0794 "the approved report design is draft v3" — PLAN-553-v1 "Design source: draft v4 candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html." — plan builds the sheet from candidate 5, not the approved draft v3 named in RR-0794 and RR-0960 (pub-v3/B-current.html); clause unmet — cite the operator ruling that candidate 5 supersedes RR-0794 or rebuild from the approved mock before plan-lock
+BUG severity=HIGH — RR-0960 "the build is of the actual mock" — PLAN-553-v1 §2.7 "Not drawn: the mock's three step icons and the round number badge (candidate 5 CSS :640, :655). Departure from candidate 5 (RR-0960), named" — plan knowingly omits two elements drawn in the mock and defers them to an owed row; clause unmet — build the icons and badge or obtain an operator ruling amending RR-0960 before plan-lock
+MET — RR-1192 item 3 "The Options 1 and 2 wording rows ... move off task-132 to a later card." — PLAN-553-v1 §2.2 — plan builds those rows on Options 1 to 4 only and leaves Options 5 to 8 without parts
+MET — RR-1195 "the Options 3 and 4 Building bigger title and How? steps move off task-132 to the same later card" — PLAN-553-v1 §2.2 — plan adds the same five parts on o3 and o4
+MET — RR-1198 item 2 "the best fit? See mock" — PLAN-553-v1 §2.2 — adds panel.note.best_fit on o1 and o2 under sheet_o1 and sheet_o2
+MET — RR-1185 "drop the floor-area sentence" — PLAN-553-v1 §4.1(e) — floor-area sentence is built nowhere and the test forbids it
+MET — Spec 90 §3 "MUST NOT perform complex data mutation" — PLAN-553-v1 §2.1 — fixed page texts only, no computation or mutation
+MET — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of 44px by 44px" — PLAN-553-v1 §1 — only the existing How? target is used, no new interactive element
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema" — PLAN-553-v1 §2.1 — no request or value key is added, the texts are compiled into the presentation
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 2
+Rules met: none
+
+---
+⏱  45707ms (45.7s)
+📊 Tokens — total: 36183, input: 21502, output: 14681, reasoning: 14058

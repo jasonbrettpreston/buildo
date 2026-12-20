@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.167Z file_sha256=6b5b0f9d4a7df21a56b45a739afc8f8df76b6eb70f2df1634ead85291cdf6f8f prompt_sha256=46e0835dae59be65d3ef468f66ea1f9e8b61923f18188dd61e63e6e339e9b4bd
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — RR-1185 "drop the '4 units share 4,680 sq ft' total and keep the words; keep 'From recent Toronto building costs' and drop the date" — plan 9 "the floor-area sentence (RR-1185, nowhere)" — the plan accounts for one of the three trims the ruling names; the total trim and the date trim appear nowhere in the plan, neither built nor listed as not built (cannot see where they are built) — add a step or a "Not built here" entry naming the card that builds those two trims.
+DEFER severity=LOW — Spec 98 §5 dated note 2026-11-24 (task-462) "the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh` (before the web suite, no coverage written)" — plan 5 "The phone red is a RUN of the two files with the package's test:ci script on the C1 tree, then the phone typecheck." — C1 commits the phone tests red and the plan never says when that commit is pushed past the hook's mobile-tests step, nor that test:ci writes no coverage — state that the C1 commit is pushed only with or after the green C2, and confirm test:ci writes no coverage.
+DEFER severity=LOW — acceptance #5 "reportPage.behaviour.test.tsx :115-123 and reportScreens.golden.test.ts :388-389 and :697 are re-pinned to the new parts" — plan 4.7 ":388-389 keep the key o1-how-steps" — the plan re-pins :697 only and does not say what :388-389 pin once the five new parts land — name the new expected value at :388-389, or state that the props/golden writer rewrites them.
+DEFER severity=NIT — acceptance #3 "the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment" — plan 4.3 "the sentence at :326 and the row count at :328 are re-pinned from the regenerated table" — 4.3 omits the dated prior-pin comment that 4.2 carries for report-page.logic.test.ts — add "each with its prior pin in a dated comment" to 4.3.
+REJECT — RR-0960 "the build is of the actual mock" — the plan not drawing candidate 5's three step icons and round number badge — acceptance #1 names only the title, the three steps and the note, and plan 2.7 states the departure with owed row (i) for the operator.
+MET — Spec 98 §4 dated note 2026-11-10 (MF-35) "a render smoke ... and a screen-behaviour test are not snapshots. React Native Testing Library is the tool Spec 90 names" — plan 4.6 — the phone checks are behaviour tests in the existing RNTL file and no new dependency is added.
+MET — Spec 98 §5 dated note 2026-11-24 (task-463) "there is no phone lint step" — plan 5 — only the phone typecheck and the phone tests run; no lint step is added.
+MET — Implementation Notes dated note 2026-12-18 "the two note-1 owed entries are removed and not rewritten as NO TASK" — plan 2.2 and 4.2 — the best-fit part is added on o1 and o2 under sheet_o1 and sheet_o2, the two note-1 entries removed, and PINNED_NO_TASK_GAPS stays at 22.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 0
+Rules met: none
+
+---
+⏱  125747ms (125.7s)
+📊 Tokens — total: 60833, input: 20316, output: 40517, reasoning: 39667

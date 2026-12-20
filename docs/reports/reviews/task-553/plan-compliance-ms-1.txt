@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.181Z file_sha256=086884636fc80078d38aee66e4719b637610d4420e23db7721ccad4609da2944 prompt_sha256=6c7a1042698703f0636a0696b30e1a9dcf580914fd67be4e6e8438fc2e274969
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0960 "every report task references the mock design (the approved report draft, RR-0794: pub-v3/B-current.html); the build is of the actual mock" — plan 2.7 "Not drawn: the mock's three step icons and the round number badge (candidate 5 CSS :640, :655). Departure from candidate 5 (RR-0960), named" and plan 9 "(ii) the mock's sheet bar on the web (the option name above the title and "Back to the report"): the web Detail dialog has no bar today" — the build departs from the mock in three visible places with no operator ruling on the departure — get an operator ruling on the icons, badge and web bar before plan-lock, or state them as named acceptance items the operator confirms at item 10.
+DEFER severity=MED — RR-0794 "the approved report design is draft v3 (names RR-0794)" — plan 1 "RR-0960: the build is of the mock, draft v4 candidate 5 (sha256 e10b4adbfee6, 2269 lines)" — the plan cites RR-0960 for draft v4 candidate 5 while the pasted RR-0960 names RR-0794: pub-v3/B-current.html and the pasted decision says the approved design is draft v3 — name in section 1 the ruling that supersedes RR-0794 for this sheet, or record that the candidate 5 wording is the card's own quoted text.
+BUG severity=HIGH — acceptance 3 "the owed-by-section pin (:310, :313) and the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment" — plan 4.3 "the sentence at :326 and the row count at :328 are re-pinned from the regenerated table" and ":336 becomes an empty list, and no row reads task-553" — clause unmet: 4.3 never requires the prior pin in a dated comment, unlike 4.2 and 4.5 which say it explicitly — add "each with its prior pin in a dated comment" to plan 4.3 for :326, :328 and :336.
+REJECT — acceptance 11 "as the first fixed size-sheet note" — plan 2.2 places panel.note.best_fit after the reason part on o1 and o2, not first in the table — not a real issue, plan 2.3 states reason and sheet flags are exclusive, so the sentence is the first note whenever the sheet is shown.
+REJECT — acceptance 7 "a new Spec 135 FE row records the Building bigger sheet" — plan 3 N1b also edits Spec 135 line 17 'Next free id' and adds a dated note — not a real issue, the Spec 136 generator requires the line to be the last row plus one (generate-surface-handbook.mjs:133) and Spec 135 is on the Files line.
+MET — acceptance 11 "under the same flag (sheet_o1, sheet_o2)" — plan 2.2 — the best-fit part is gated by when sheet_o1 / sheet_o2 and added on o1 and o2 only.
+MET — acceptance 11 "the sentence's key and text are pinned" — plan 4.1(a) — one toEqual of the six new keys against report-presentation.json page.
+MET — acceptance 3 "PINNED_NO_TASK_GAPS (:251) does not move" — plan 4.2 — states it and its 22 do not move.
+MET — acceptance 1 "the title part does not take the role title" — plan 2.2 and 4.1(c) — role bigger.how.h pinned four times, planted twin renamed to title.
+MET — acceptance 4 "the capture clones Options 5 to 7 from o1" — plan 2.4 — o1, o2 and the clones of o1 carry the best-fit note, o8 (clone of o3) does not.
+MET — acceptance 6 "docs/reference/maxbld-report-v2-schema.md changes only in the ten gap rows of items 3 and 11 and the count sentence" — plan 6 — the ten cited line numbers and the count sentence at :45 only.
+MET — acceptance 10 "this item stays open at BUILT" — plan 5 — "Acceptance 10 stays open at BUILT if the operator has not looked".
+MET — RR-1185 "large text follows the phone's setting with no cap on the main figures" — plan 7 and 4.6 — no fixed height and no font cap, with a Fit test and planted twins.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 1
+Rules met: none
+
+---
+⏱  57826ms (57.8s)
+📊 Tokens — total: 36069, input: 17439, output: 18630, reasoning: 17560

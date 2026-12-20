@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.173Z file_sha256=0a506ac9d0a6a24659ac8d8ee61a64315d30cd9187c41f6ea8ce1e9723091763 prompt_sha256=c521da0c3ae7dd5390ea509e382b6acbce5e3cb4c3c07e30ef7d635451cb0f89
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0960 "every report task references the mock design (the approved report draft, RR-0794: pub-v3/B-current.html); the build is of the actual mock" — PLAN-553-v1 2.7 "Not drawn: the mock's three step icons and the round number badge ... Departure from candidate 5 (RR-0960), named" — the plan explicitly omits two elements candidate 5 draws, so the actual-mock clause is unmet — build the three step icons and the round number badge in the sheet, or obtain an operator ruling that allows the departure before plan-lock
+BUG severity=HIGH — Acceptance #5 "reportPage.behaviour.test.tsx :115-123 and reportScreens.golden.test.ts :388-389 and :697 are re-pinned to the new parts" — PLAN-553-v1 4.7 "':388-389 keep the key o1-how-steps'." — the plan changes :697 only and does not re-pin :388-389 to the new parts — edit the :388-389 expected tree to include the title, the three steps and the note
+DEFER severity=LOW — Acceptance #3 "the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment" — PLAN-553-v1 4.3 "src/tests/report-schema.logic.test.ts: the sentence at :326 and the row count at :328 are re-pinned from the regenerated table ... :336 becomes an empty list" — the plan does not state the required dated comment carrying each prior pin — add the dated prior-pin comments for :326, :328 and :336 in 4.3
+MET — Acceptance #1 — PLAN-553-v1 2.2 "the one pending bigger.how.steps part is replaced by five content parts" — builds the title, three steps and note as content parts with role bigger.how.h, and 4.1 pins the key-to-text table and part order
+MET — Acceptance #4 — PLAN-553-v1 2.4 "the common fill bigger.how.steps (:60) is removed" — removes the illustrative fill and lets the capture rewrite the sample with the cloned option parts
+MET — Acceptance #7 — PLAN-553-v1 N1, N1b, N2 — adds the Spec 135 FE row, regenerates the Spec 136 line with the rule map, and adds the Spec 126 dated note
+MET — Acceptance #11 — PLAN-553-v1 2.2 "one part { role size.panel.notes, brief B9, content panel.note.best_fit, when sheet_o1 or sheet_o2 }" — adds the best-fit note on Options 1 and 2, removes the note-1 entries, and 4.2 re-pins them
+REJECT — Acceptance #2 — "In the page table Options 3 to 8 gain no best-fit note" — not a real issue because acceptance #4 states "the capture clones Options 5 to 7 from o1, so they carry the best-fit note and the sheet in the sample only, and the sample's content is illustrative."
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 3
+Rules met: none
+
+---
+⏱  72629ms (72.6s)
+📊 Tokens — total: 43103, input: 19205, output: 23898, reasoning: 23162

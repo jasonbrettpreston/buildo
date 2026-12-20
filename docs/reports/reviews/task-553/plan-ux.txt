@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-20T00:37:31.176Z file_sha256=be791c7d59d4840d6f159a3ac3bc92e565bc749f68e54d17eb095f77e5307857 prompt_sha256=903894f931d0aeed6854d8059b992e32670de5771e451e24d7cd82ef5718f959
+🔍 Lens review of docs/reports/reviews/task-553/context-r2.md (model: deepseek-reasoner)
+
+DEFER severity=MED — PLAN-553-v1 §2.7 "the mock's three step icons and the round number badge (candidate 5 CSS :640, :655). Departure from candidate 5 (RR-0960), named" vs ruling "the build is of the actual mock" — the person opens the Building bigger sheet and sees plain numbered rows where the mock draws an icon and a round number badge per step — this is a named departure already placed on an owed card (9(i)) and shown to the operator at acceptance 10; keep it visible there and confirm the list-form numbering reads as the mock's steps
+DEFER severity=LOW — PLAN-553-v1 §9(ii) "the mock's sheet bar on the web (the option name above the title and "Back to the report"): the web Detail dialog has no bar today" — on the web the sheet opens with no option name above the title and no "Back to the report" control, unlike the mock, so the person loses the "which house is this?" context the mock gives — named and owed to an existing card; accept at the operator look (acceptance 10) or keep the owed row open
+DEFER severity=LOW — PLAN-553-v1 §2.5 "and T as p for the note in the class the steps line has today (:541)" — "Approval is not guaranteed." is drawn in the same class as the step text, so the caution reads as ordinary body copy and the person may not register it; design text pasted here is silent on the note's styling — confirm against candidate 5 at acceptance 10 and treat any difference as the operator naming what differs
+REJECT — "the capture clones Options 5 to 7 from o1, so they carry the best-fit note and the sheet in the sample only, and the sample's content is illustrative." — the landing sample shows Options 5 to 8 with the sheet and the best-fit note the real report does not yet carry — matches acceptance 4 and the sample is explicitly illustrative, so the person is not shown these as report content
+
+VERDICT: PASS on the person's experience
+States checked: report first view Options 1 to 4 (web, phone), How? sheet open (web dialog, phone bottom sheet), phone inline details, not-evaluated option (reason shown, sheet flag false, no best-fit note), Options 3 to 4 size sheet, Options 5 to 8, landing sample, missing-part option, loading/error (unchanged), repeat visit (unchanged)   Dead ends found: 0
+
+---
+⏱  24662ms (24.7s)
+📊 Tokens — total: 41633, input: 34943, output: 6690, reasoning: 6142

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T00:37:31.171Z file_sha256=3017b7a9001d4af98cdada13ac3f6ce198432dbec1fe14b34f36c24c55f6d205 prompt_sha256=604c9a64b67b6804ee1a35c7871d29c1a611bea3641d7641b08deae289653fbb
+🔍 Lens review of docs/reports/reviews/task-553/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0960 "every report task references the mock design (the approved report draft, RR-0794: pub-v3/B-current.html); the build is of the actual mock" — plan 2.7 "Not drawn: the mock's three step icons and the round number badge (candidate 5 CSS :640, :655)" — the plan omits two elements candidate 5 draws and no pasted ruling grants the omission, only a new owed row — record an operator ruling for the departure (or draw the badge and icons from the existing Daylight tokens) before C2 and keep owed row (i)
+DEFER severity=LOW — acceptance #5 "reportScreens.golden.test.ts :388-389 and :697 are re-pinned to the new parts" — plan 4.7 ":388-389 keep the key o1-how-steps" — the plan says the :388-389 pin stays as it is and never says how it reflects the title, the three steps and the note — state the new expected value at :388-389, or record why the pin is unchanged (testID list only)
+DEFER severity=LOW — acceptance #3 "the owed-by-section pin (:310, :313) and the gap sentence, row count and notes-row pin in src/tests/report-schema.logic.test.ts (:326, :328, :336) are re-pinned, each with its prior pin in a dated comment" — plan 4.3 "the sentence at :326 and the row count at :328 are re-pinned from the regenerated table" — plan 4.3 names no dated comment carrying the prior pins, while plan 4.2 and 4.5 do — add the dated comment with the prior values for :326, :328 and :336 to plan 4.3
+MET — acceptance #1 "the title part does not take the role title" — plan 2.2 "The title part has the role bigger.how.h, never title" — title lock kept and pinned by the 4.1(c) test
+MET — acceptance #2 "The floor-area sentence is built nowhere (RR-1185)" — plan 2.1 — none of the six new keys or parts is it, and 4.1(e) pins the absence with a twin
+MET — acceptance #11 "under the same flag (sheet_o1, sheet_o2)" — plan 2.2 — the best-fit part carries sheet_o1 on o1 and sheet_o2 on o2, placed after the reason part and before narrowest
+MET — acceptance #4 "The common bigger.how.steps fill leaves web_landing.sample.json" — plan 2.4 "the common fill bigger.how.steps (:60) is removed" — removed before the capture rewrites, and the only other sample moves are the named parts, counts and input hashes
+MET — 2026-12-18 note "the two note-1 owed entries are removed and not rewritten as NO TASK" — plan 2.2 "the two B9 note-1 entries (:121, :145) are removed" — and 4.2 keeps PINNED_NO_TASK_GAPS at 22
+MET — RR-1192 item 3 "The Options 1 and 2 wording rows ... move off task-132 to a later card" — plan 2.2 — the parts are added only on o1 to o4 and 4.1(b) asserts "o5 to o8 have none"
+MET — RR-1198 "2. Obvioulsy - the best fit? See mock and everything we have been working on." — plan 2.1 "panel.note.best_fit 'The drawings on the card show the house that best fits this lot, not the most the rules allow.'" — text added verbatim to the page-text seed and pinned in 4.1(a)
+MET — acceptance #3 "task-553 leaves PINNED_OWNERS" — plan 4.2 "PINNED_OWNERS loses task-553" — with the pre-close grep confirming no other owner pin and the 33 to 27 sum matching the six removed owed entries
+REJECT — RR-0794 "the approved report design is draft v3" — the plan builds from draft v4 candidate 5 — the task card Description and acceptance #1 both name candidate 5 as the design source and the operator's words "obviously the current one" read on the current draft, so this is not a breach
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 0
+Rules met: none
+
+---
+⏱  95627ms (95.6s)
+📊 Tokens — total: 50943, input: 21189, output: 29754, reasoning: 28753
