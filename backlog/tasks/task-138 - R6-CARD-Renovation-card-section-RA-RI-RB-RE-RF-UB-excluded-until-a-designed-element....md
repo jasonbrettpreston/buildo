@@ -3,11 +3,11 @@ id: TASK-138
 title: >-
   R6-CARD Renovation card section (RA RI RB, RE RF; UB excluded until a designed
   element...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreno138'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T21:53:00Z'
+updated_date: '2026-12-20T22:13:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -54,6 +54,9 @@ references:
     compliance:inc-6c backlog/docs/increments/doc-9 -
     Increment-6c-requirements.md
   - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+  - docs/reports/lanes/2026-12-20/mcreno138/REPORT.md
+  - docs/reports/lanes/2026-12-20/mcreno138/GROUNDER.md
+  - docs/reports/lanes/2026-12-20/mcreno138/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -80,40 +83,40 @@ Files: backlog/tasks/task-138 - R6-CARD-Renovation-card-section-RA-RI-RB-RE-RF-U
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The page table holds six renovation option sections in the order o7, o9, o10, o11, o12, o13, before o8, each with its scenario and size field as PLAN-138-v2 section 2 lists them; o7 and o8 keep their ids, and no stored picture key, favourite or neighbours contract entry is renamed.
-- [ ] #2 Each of the six carries the standard option parts of PLAN-138-v2 section 3.1 in the standard order, on web and phone, with See details on both tiles and both sheets; each difference from Option 1 is one the plan names with its ruling or its owed row.
-- [ ] #3 No part of any renovation section is blurred on the web or the phone, and no renovation blur class is added (RR-1218, RR-1222 item 5).
-- [ ] #4 No renovation option shows an option number; the texts option.o7.label and option.o7.number are removed; the summary, the rail, the gallery and the favourite heart draw and name a section that has no number.
-- [ ] #5 No Can you build bigger? part is on any of the six; three owed entries tagged task-276 exist for o7, o9 and o10 (RR-1222 item 2).
-- [ ] #6 The words are page texts: the five new titles, the six tile suffixes as the spoken name inside each See details button (never drawn), and the renovation Size and (up to) tile texts; the one waiting phrase is Not yet evaluated (RR-1198).
-- [ ] #7 The six picture places of report-images.json are bound to their sections with pick fixed and no drawn_by task-138; mainKeyOf returns each section's key; a picture's label falls back to the title and never throws.
-- [ ] #8 With no stored renovation rows all six are in response.hidden and send no size key; a computed row shows the option with its size in feet and metres as the server formats it, a not_applicable row hides it and a not_evaluated row shows it waiting; each is pinned by a test with a planted twin seen to fail; the nine existing golden states hide the six as a real response does.
-- [ ] #9 The owed entries REN, REN-UB and RIMG are removed; R+24 is retagged to task-556; six view entries are tagged task-554; task-138 leaves PINNED_OWNERS in the same commit; no NO TASK gap is added.
-- [ ] #10 One Sponsored slot, the declared renovation_section, is placed after the sixth renovation option and inside no option; the no-ad golden state holds no value for it.
+- [x] #1 The page table holds six renovation option sections in the order o7, o9, o10, o11, o12, o13, before o8, each with its scenario and size field as PLAN-138-v2 section 2 lists them; o7 and o8 keep their ids, and no stored picture key, favourite or neighbours contract entry is renamed.
+- [x] #2 Each of the six carries the standard option parts of PLAN-138-v2 section 3.1 in the standard order, on web and phone, with See details on both tiles and both sheets; each difference from Option 1 is one the plan names with its ruling or its owed row.
+- [x] #3 No part of any renovation section is blurred on the web or the phone, and no renovation blur class is added (RR-1218, RR-1222 item 5).
+- [x] #4 No renovation option shows an option number; the texts option.o7.label and option.o7.number are removed; the summary, the rail, the gallery and the favourite heart draw and name a section that has no number.
+- [x] #5 No Can you build bigger? part is on any of the six; three owed entries tagged task-276 exist for o7, o9 and o10 (RR-1222 item 2).
+- [x] #6 The words are page texts: the five new titles, the six tile suffixes as the spoken name inside each See details button (never drawn), and the renovation Size and (up to) tile texts; the one waiting phrase is Not yet evaluated (RR-1198).
+- [x] #7 The six picture places of report-images.json are bound to their sections with pick fixed and no drawn_by task-138; mainKeyOf returns each section's key; a picture's label falls back to the title and never throws.
+- [x] #8 With no stored renovation rows all six are in response.hidden and send no size key; a computed row shows the option with its size in feet and metres as the server formats it, a not_applicable row hides it and a not_evaluated row shows it waiting; each is pinned by a test with a planted twin seen to fail; the nine existing golden states hide the six as a real response does.
+- [x] #9 The owed entries REN, REN-UB and RIMG are removed; R+24 is retagged to task-556; six view entries are tagged task-554; task-138 leaves PINNED_OWNERS in the same commit; no NO TASK gap is added.
+- [x] #10 One Sponsored slot, the declared renovation_section, is placed after the sixth renovation option and inside no option; the no-ad golden state holds no value for it.
 - [ ] #11 The operator looks, on the web first and on the phone (Pixel 8), using the new state for the six: the six options with titles and no number; the See details sheets of the six; the Back Size tile and sheet row; the tile labels Size (up to) and Total build cost (the cost label of Options 1 to 8, RR-1181, RR-1192); the size tile's dash where the mock draws the phrase (RR-1211); Option 8 keeping its number 8 after six unnumbered cards; the one Sponsored slot after the group; that the phone shows no renovation option before house details; and in the landing sample the thirteen options, the fold scale of the cover, the five cells drawing the existing house, o5, o6 and o8 as clones, and the authored o9 figures (920 sq ft, 85 m2, $644,000), for which the mock gives no figure.
-- [ ] #12 The landing sample shows the six renovation options as own sections with the mock v25 figures, holds no pending part, and its pins are re-pinned by exact ids; the dated line on RR-0609 is added with the prior text kept.
-- [ ] #13 Every pin of PLAN-138-v2 section 5 is re-pinned with the prior pin in a dated comment, each changed test title keeps its prior title in that comment, and the roof-pair digest covers o1, o2, o5 and o6 with its value from the C1 run.
-- [ ] #14 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, rule-lists page, the phone golden with its props written, tracked-golden-capture, emit-mobile-surfaces and generate-surface-registry.
-- [ ] #15 Spec records: a new Spec 135 row records the six renovation sections, the shown rule, Option 8's kept number and the removed Option 7 bigger parts; Spec 136 and the rule map are regenerated; Spec 126 gains one dated note (prior text kept).
-- [ ] #16 The owed rows of PLAN-138-v2 section 9 are each on an existing card before close, or in the form section 9 gives for a row with no open card (RR-1018).
-- [ ] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-141, the prereg and the panel record; the plan review and the output review run as for any regular card, the output review under the 380,000 bound (RR-1229).
-- [ ] #18 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are db tests, not run here.
-- [ ] #19 Tracked Lots names every option a favourite can hold: the F17 content has a name for o9 to o13, a favourite on any of them draws its option line, and the unknown-option cases use o14.
-- [ ] #20 Every stored report is recomputed on its next read because the record shape moves (eight types, 31 fields); the moved-shape tests stay unchanged and the count pin is re-pinned.
+- [x] #12 The landing sample shows the six renovation options as own sections with the mock v25 figures, holds no pending part, and its pins are re-pinned by exact ids; the dated line on RR-0609 is added with the prior text kept.
+- [x] #13 Every pin of PLAN-138-v2 section 5 is re-pinned with the prior pin in a dated comment, each changed test title keeps its prior title in that comment, and the roof-pair digest covers o1, o2, o5 and o6 with its value from the C1 run.
+- [x] #14 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, rule-lists page, the phone golden with its props written, tracked-golden-capture, emit-mobile-surfaces and generate-surface-registry.
+- [x] #15 Spec records: a new Spec 135 row records the six renovation sections, the shown rule, Option 8's kept number and the removed Option 7 bigger parts; Spec 136 and the rule map are regenerated; Spec 126 gains one dated note (prior text kept).
+- [x] #16 The owed rows of PLAN-138-v2 section 9 are each on an existing card before close, or in the form section 9 gives for a row with no open card (RR-1018).
+- [x] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-141, the prereg and the panel record; the plan review and the output review run as for any regular card, the output review under the 380,000 bound (RR-1229).
+- [x] #18 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are db tests, not run here.
+- [x] #19 Tracked Lots names every option a favourite can hold: the F17 content has a name for o9 to o13, a favourite on any of them draws its option line, and the unknown-option cases use o14.
+- [x] #20 Every stored report is recomputed on its next read because the record shape moves (eight types, 31 fields); the moved-shape tests stay unchanged and the count pin is re-pinned.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -653,3 +656,11 @@ Dated note 2026-12-20 (orchestrator; RR-1218, operator, verbatim: "These two tas
 
 2026-12-20 fix of the output review round 1 (Sonnet-Review-138; single form, Spec 08 section 7 note of task-540 (B): 'there is no second output round: a fix after the reviewed commit stands with a STATION.pass of the fix and a FIX-CHECK.md in which an agent that is not the lane confirms each fixed path on its newest commit'): review#1 src/tests/report-record.logic.test.ts the six renovation size fields by name beside the count 31; review#2 docs/reports/red-evidence/MF-141/c2-green.txt gains the C4 and C5 red and green lines, as the runs showed them; review#3 src/lib/surfaces/report/core.ts the suffix branch reads SUFFIX_ROLES through Object.hasOwn, with a planted test in report-page.logic.test.ts (a part with role constructor), red on the old line by a refused commit attempt.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-138 (MF-141), lane mcreno138, the six renovation options on the phone and the web (Addition Back and o9 to o13 before Option 8 in the standard option form, no number, shown only from a stored row of their own size field), built on PLAN-138-v2 with route rulings Sonnet-Route-138-C2, Sonnet-Route-138-C3 and Sonnet-Route-138-C4 and size rulings Sonnet-Size-138 and Sonnet-Size-138-2. Commits: C0 bd0bc6f4f; C1 f6da8333f (phone tests red by a run; web locks red by a refused attempt, 22 failing; c1-red.txt); C2 7adbb28c2 (the work: tables, texts, code, goldens, re-pins, the Spec 135 row, a Spec 126 note, Spec 136; related run 2394 passed); C3 04b9449eb (B1 floor 71, c2-green.txt); C4 f8e3855d0 (loader rows by option id, W4 and W4b); C5 490e1f3e8 (picture place and K2 locks narrowed, gap sentence; STATION PASS); inputs 7a95a329b (560,147 bytes within N 570,000); GROUNDER.md 6a1262ae0; fix a4d87f9f5 (review#1 to review#3; STATION PASS, STATION.pass d35349f99); FIX-CHECK.md 32d395dfb signed by the reviewer. Acceptance 11 (the operator's look) stays open at BUILT. Hooks real throughout; nothing pushed; no database touched.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-20/mcreno138/GROUNDER.md; triage docs/reports/lanes/2026-12-20/mcreno138/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
