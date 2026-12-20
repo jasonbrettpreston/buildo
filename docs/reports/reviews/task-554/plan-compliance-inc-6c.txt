@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.773Z file_sha256=db97c3f36c3d71c27701cc00af1cc32f15308074a8750d3fc8aec0ed91003e91 prompt_sha256=645dba31aec47b2b75b9039cee59012c028889e7d1a0fa89ee7ba3e651934d29
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — RR-0716 "item 5, 200,000 as the size-flag ceiling, 'yes to all'" — PLAN-554-v3 §11 "Stop bound for task-554: 300,000 characters, goldens exempt, set by Sonnet-Pre-554 (basis RR-1229, RR-1199)" — the plan raises the stop bound to 300,000 while its own rule quote keeps 200,000 as the ceiling and no operator lift is quoted — record in §11 that AC #14 supersedes RR-0716 for this card, else the lane may stop at 200,000
+DEFER severity=LOW — Implementation Notes "the status texts of the six Back reasons" — PLAN-554-v3 §3.11 "The other three words have no screen path; no text is added" — the board note names six Back reasons but the plan adds status texts for three only and leaves three unnamed — name the three omitted reasons in §3.11 so the deviation from the note is on record
+MET — AC #3 "Addition Back shows Addition, Width, Rear and Footprint under From above" — PLAN-554-v3 §3.2, §3.3 — the seven rows are bound to the seven named reno_back fields on the two faces and in the size sheet
+MET — AC #1 "Each of o7, o9, o10, o11, o12, o13 holds the From above and From the side parts in the form Option 1 holds" — PLAN-554-v3 §3.1, §5 row 7 — all six sections get the view parts and the six side flags, gallery pin re-pinned with dated comment and twin
+MET — AC #16 "shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth" — PLAN-554-v3 §3.11 — height-row rule sets not_evaluated with the reason, three status texts added, computed Back and o9 untouched
+MET — AC #11 "RECORD_FIELDS reads 38 with the seven names" — PLAN-554-v3 §3.8, §3.9 — RECORD_FIELDS 31 to 38 with the seven fields confirmed engine-written
+REJECT — RR-1225 "it is standard all options are the same" — o9 has stored Back figures yet gets waiting rows — AC #8 and the registered card rule o9 to o13 hold 35 pending parts, and PLAN-554-v3 §2.3 records the ruling
+REJECT — H0 "Cross-reference: Add lot size sheet (page, every scenario)" — this card is blamed for not building the lot size sheet on every scenario — H0 deliverers are 1.3, 6c.7, 6c.6, 1.1, not task-554, which only adds the seven Addition Back size rows for o7
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 0
+Rules met: H0, C2, R+24, R+25
+
+---
+⏱  112454ms (112.5s)
+📊 Tokens — total: 36395, input: 18484, output: 17911, reasoning: 17241

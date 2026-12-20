@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.778Z file_sha256=8ea5096776f4721cb458c4b9efad044c7375371a336f610d8025340c76ba71f3 prompt_sha256=e2f9f60d507f4944fddd043aca655fc9323da167c4f281294a5da3f6929e2890
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #13 "Every re-pinned lock has a dated comment with its prior value and ruling, a planted twin, and a red file under docs/reports/red-evidence/MF-142/, fix commits included." — plan PLAN-554-v3 §5 "New locks, each with a planted twin shown red: TA1 ... TA11", pin table rows 1, 2, 4, 8, 9, 10, 12 — the seven re-pins of count and name locks (BRIEF_IDS, PINNED_OWNERS, owed-by-section counts, RENO_FLAGS maps, RECORD_FIELDS 31 to 38, the ">= 71" floor, the schema census) name no planted twin, only §6 names twins for T2, T6, the gallery lock and report-pictures — name a planted twin per re-pinned lock in the pin table so all three parts of AC #13 can be checked
+DEFER severity=MED — Implementation Note "It also builds the words the task-138 note of 2026-12-09 owed: the mark for existing_depth_from_footprint_assumed and the status texts of the six Back reasons." — plan PLAN-554-v3 §3.11 "The other three words have no screen path; no text is added." — three of the six Back reason status texts the pasted note says this card builds are dropped from seed-report-v2.mjs and report-presentation.json — add the three remaining not_evaluated keys with the ruled phrase (RR-1198, "Not yet evaluated") or record the narrowing ruling and its quoted search in the card note
+DEFER severity=LOW — AC #11 "the bound-number lock passes with its floor re-pinned from the run." — plan PLAN-554-v3 §3.9 "Bound-number lock." names no test file and no line, and pin 10 "src/tests/admin-report-preview-live.logic.test.ts:213 '>= 71', title :205, list :217-220: from the run" is labelled only "admin-report-preview-live B1: a floor, raised." — the bound-number lock's file and floor line cannot be located from the plan — name the bound-number lock's test file and floor line in §3.9 and in the pin table
+DEFER severity=LOW — AC #5 "A figure whose stored row is not computed shows the dash" — plan PLAN-554-v3 failure-path block "null: applies, section 3.2 (a row not computed sends no key; project.ts:712-721)" and §3.7 "No edit expected ... both renderers" — no plan step or test says where the dash draws for the seven new o7 face and sheet rows when the stored row is not computed — add a case to TA2 and TA3 where an o7 stored row is not computed and both face and sheet row read the dash
+DEFER severity=LOW — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan PLAN-554-v3 §11 "Total: 182,100, about 182,000." — the estimate is neither tagged MEASURED nor GUESS, and carries no time figure — tag the estimate MEASURED or GUESS with its source
+DEFER severity=LOW — plan-protocol dated note 2026-11-20 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder" — plan PLAN-554-v3 §12 "OPEN 1 to 8 of v2 ruled by Sonnet-Pre-554" — the lane's Spec 08 section 7 lens set, its separate grounder and the close check are not named on the plan — name the lens set (scripts/analysis/rule-lists.mjs lensSet), the grounder and the close check on the plan
+MET — AC #3 — plan PLAN-554-v3 §3.2 — Addition, Width, Rear, Footprint under above and Storeys, Height, Main wall height under side, bound to reno_back_depth_fit_m, reno_back_width_m, reno_back_rear_yard_m, reno_back_footprint_fit_m2, reno_back_storeys, reno_back_height_m, reno_back_main_wall_m
+MET — AC #6 — plan PLAN-554-v3 §3.6 and §3.3 — est_o7 true on the depth-fit row's existing-depth-assumed word, sub part {brief B9.17.1, when est_o7} on the sheet Addition row only
+MET — AC #8 — plan PLAN-554-v3 §3.4 and TA11 — 35 pending parts tagged task-276, no number sent on a real report
+MET — AC #9 — plan PLAN-554-v3 §3.5 and pin 4 — six task-554 owed entries leave, owed count 33 to 27, NO TASK stays 22
+MET — AC #16 — plan PLAN-554-v3 §3.11 — height row not_applicable with back_below_min_depth or no_back_room gives not_evaluated with the reason and the two texts, computed Back and o9 unchanged
+MET — AC #7 — plan PLAN-554-v3 §3.7 and pin 11 — pictures.ts not edited, storeysOf reads the binding o7.side.storeys
+MET — AC #10 — plan PLAN-554-v3 §4 — landing sample carries 14 fills on o7 and 35 on the five
+MET — AC #2 — plan PLAN-554-v3 §3.1 and pin 7 — side_o7 and side_o9 to side_o13 join the flags list, gallery lock reads eleven sections and eleven flags with twin
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 0
+Rules met: none
+
+---
+⏱  135959ms (136.0s)
+📊 Tokens — total: 42743, input: 20423, output: 22320, reasoning: 21027

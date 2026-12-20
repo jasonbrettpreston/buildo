@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.771Z file_sha256=ecc308e0518205449e0bdbc15bdc641776ca351a08a9531b440d4e48668b9047 prompt_sha256=311e1b7642fc74a1f85ac74165329676d26f57fd69f3df3215c420f1e82fe3e5
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Description "no_back_room and fit_inputs_missing read Not yet evaluated" — plan 3.11 "its reason is in renovation.words.not_applicable_reasons of scripts/seeds/bylaw/building-types.json (:390-392: no_back_room, back_below_min_depth)" — clause unmet: the new shownAs arm fires on two reasons only, so a Back whose height row is not_applicable fit_inputs_missing keeps the present 0 sq ft shown result and the added "not_evaluated:fit_inputs_missing" text has no arm that ever sets that reason (OPEN 1 is not pasted, cannot see) — add fit_inputs_missing to the arm's reason list, or paste the OPEN 1 ruling verbatim, and add a TA10 case whose height row is fit_inputs_missing.
+
+DEFER severity=MED — AC #6 "(estimated)" in the size sheet only, "when the stored depth was assumed" — plan 3.6 "the engine sets it on every numeric row of five (renovation.js:112-114 ...), so it is true on every computed Addition. That is intended." — if the stored word is unconditional the mark stops signalling an assumed depth and shows on every computed Back, and the plan offers no lock that est_o7 is false on a computed row whose depth was not assumed — confirm renovation.js:112-114 at the lane base that the word is set only when depth is assumed, and if it is unconditional raise with the operator before C2.
+
+DEFER severity=LOW — AC #13 "Every re-pinned lock has a dated comment with its prior value and ruling" — plan 5 pin 7 "src/tests/surfaces/report-gallery.logic.test.ts:187-191: eleven sections and eleven flags" — the pin table states the new counts for pins 5, 6, 7, 10 and 12 with no prior counts, so the prior value in the dated comment can only come from a lane-base read the plan does not record — record the prior counts in the pin table (or mark them "from the run", as pins 5 and 10 do) before C2.
+
+REJECT — RR-1198 "let's use one phrase for everything - even dahsed lines" — the change shows two phrases on the renovation options, "Not yet evaluated" and "No Back fits" — not a real issue: RR-1025 and AC #16 rule "No Back fits" for back_below_min_depth specifically and the card Description repeats it.
+
+MET — Spec 99 §6.5 dated note 2026-12-04 "no gate reads isFetching" — plan 10 "mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, :33 reads the view of page_v21.mobile.json" — the change adds table data and a projection flag, no render gate and no store read.
+
+MET — Spec 99 §6.1 "Components MUST select only the primitives or stable references they need" — Files line lists no file under mobile/app/** or mobile/src/components/** — no whole-store read is added, so the §9.15 lint stays green.
+
+MET — AC #2 "the flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads eleven sections and eleven flags" — plan 3.1 "Flags side_o7, side_o9 to side_o13 join the flags list (:9-106)" and pin 7 — matches the criterion.
+
+MET — AC #9 "the owed count is 27; NO TASK stays 22" — plan 5 pin 4 "{o1:2,o2:1,o3:8,o4:2,o5:4,o6:1,o7:2,o8:5,o9:1,o10:1}, length 27" — sums to 27 after six task-554 entries leave and the NO TASK pin is unchanged at 22.
+
+MET — AC #16 "o9 is unchanged" — plan 3.11 "o9 is untouched: its rows are pending parts with no key, so it has no side.height binding" — the new arm cannot reach o9.
+
+MET — AC #7 "reads the fitted storeys from the binding o7.side.storeys, with no edit to pictures.ts" — plan 3.7 "storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814" — picture storeys come from the new o7.side.storeys binding with pictures.ts untouched.
+
+MET — AC #15 "the three dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator" — plan 9.1, 9.2, 9.3 give the three notes verbatim and keep the three card files off this card's Files line.
+
+MET — AC #14 "at or under 300,000 characters, goldens exempt" — plan 11 "Stop bound for task-554: 300,000 characters, goldens exempt" and checklist build 7 "above 300,000 is a STOP" — the stop bound and the measure step are present.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 1
+Rules met: none
+
+---
+⏱  48827ms (48.8s)
+📊 Tokens — total: 43120, input: 29023, output: 14097, reasoning: 12936

@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-20T23:01:10.775Z file_sha256=eddeb3d7600776bc244d9bc020e898c4c7d273c30100f3637c180a50f4e129f5 prompt_sha256=cd79258480e2b7428c1ee56b28002244daf812b16d0a1cdebf02c8c1ab6cb904
+🔍 Lens review of docs/reports/reviews/task-554/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-554-v3 §3.6 "so it is true on every computed Addition. That is intended." vs design "The Addition row of the size sheet carries (estimated) when the stored depth was assumed." — If built as written, every computed Addition row shows (estimated), even when the owner supplied the depth, so the mark no longer tells the person the depth was assumed. — Set est_o7 only when the stored depth-fit row actually carries the existing-depth-assumed word, and add a twin where the word is absent showing no (estimated).
+DEFER severity=MED — PLAN-554-v3 §3.11 "If that row's status is not_applicable and its reason is in renovation.words.not_applicable_reasons ... (:390-392: no_back_room, back_below_min_depth)" — The design says "no_back_room and fit_inputs_missing read Not yet evaluated", but the rule names only two reasons and the pasted material does not show the path for fit_inputs_missing, so that lot may stay shown with dashes — Include fit_inputs_missing in the rule or quote the existing path that already marks it not_evaluated.
+DEFER severity=LOW — PLAN-554-v3 §3.11 "The other three words have no screen path; no text is added." — The Implementation Notes say "the status texts of the six Back reasons", so a person hitting one of the other three may see a raw reason or no sentence — Confirm no screen path for those three or add their status texts.
+DEFER severity=LOW — Implementation Notes "Addition, Width, Rear, Footprint, Storeys, Height, Main wall height and Back Size" — The approved design lists seven figures without Back Size, so a reader may expect an eighth figure the person will not see — Reconcile the note with the seven-figure design or add Back Size only if approved.
+VERDICT: FAIL on the person's experience
+States checked: o7 computed, o7 back_below_min_depth, o7 no_back_room and fit_inputs_missing, o7 row not computed (dash), lot with no renovation row (option hidden), o9 to o13 waiting rows, landing sample, phone and web faces; loading and error not drawn. Dead ends found: 0
+
+---
+⏱  82956ms (83.0s)
+📊 Tokens — total: 59644, input: 35078, output: 24566, reasoning: 24077

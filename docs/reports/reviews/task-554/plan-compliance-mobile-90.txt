@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.764Z file_sha256=4fca32f965ec3edaa0d0ac7f0d365a3ab5c754d7224476c5a13c51d71160ec93 prompt_sha256=f7a2bdd96d074456157683296ae632f90148a26a104565f639e7c9cb183fbdfb
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — task Implementation Notes "the status texts of the six Back reasons" — plan 3.11 "The other three words have no screen path; no text is added." — plan builds three of the six named status texts (back_below_min_depth, no_back_room, fit_inputs_missing), leaving three unbuilt on its own no-screen-path claim; the other three reasons cannot be seen in this prompt — confirm against the engine reason list that no screen path reaches the other three, else add their texts (OPEN 1) — if any of the three can surface, See details would show a raw key/blank and this becomes HIGH.
+
+REJECT — Spec 90 §2 Theme Constraint "NativeWind dark: variants are required for all UI components" — plan adds report-table parts and a projection flag, no UI styling — the 2026-11-30 MF-103 note records the MaxBLD phone app is Daylight only and this requirement "does not hold for MaxBLD pages", and plan 3.7 makes no renderer edit.
+
+REJECT — Spec 90 §3 Dumb Glass "MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — plan adds the No Back fits rule and est_o7 — both live in src/lib/report-projection/project.ts (the Next.js backend), and plan 3.7 leaves both renderers unchanged, so the phone still renders precomputed JSON.
+
+MET — AC #9 — plan 3.5 "Owed count 33 to 27. NO TASK stays 22." and pin 4 (length 33 to 27) — owed count 27 with NO TASK 22; the six removed B17 entries tagged task-554 sum 33-27=6.
+
+MET — AC #16 — plan 3.11 "shownAs = 'not_evaluated' and options[o].reason = that word" plus "'not_evaluated:back_below_min_depth': 'No Back fits'" — the two not_applicable reasons fire the rule, o9's pending rows have no side.height binding, so o9 stays unchanged and a computed Back stays shown.
+
+MET — AC #14 — plan 11 "Stop bound for task-554: 300,000 characters, goldens exempt" and build step 7 "Measure the review diff by file; above 300,000 is a STOP." — the stop bound matches the clause.
+
+MET — AC #7 — plan 3.7 "src/lib/report-projection/pictures.ts (storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814)" with no edit — picture storeys read o7.side.storeys without touching pictures.ts.
+
+MET — AC #6 — plan 3.6 "true when the value o7.row.addition is sent and the stored depth-fit row's flags (StoredRow.flags, :54) hold the word" — est_o7 is a total function of the sent Addition row and the stored existing-depth-assumed word, sheet-only via size.row.sub/B9.17.1.
+
+MET — AC #11 — plan 3.8 "RECORD_FIELDS 31 to 38" and pin 9 "src/tests/report-record.logic.test.ts:141 31: 38" — 31+7=38 with the seven names.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 0
+Rules met: none
+
+---
+⏱  93566ms (93.6s)
+📊 Tokens — total: 50231, input: 22720, output: 27511, reasoning: 26764

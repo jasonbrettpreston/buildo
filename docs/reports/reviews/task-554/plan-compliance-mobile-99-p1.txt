@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.765Z file_sha256=bf8d8d3113dfe612fface3d2d8a2363a47997e75221db73a95e9d00af0189b00 prompt_sha256=b97a4029d6c96a56fdf5fe2b11373f1a72ab59250bfc5201b8c186cdf76bb8f8
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Description "no_back_room and fit_inputs_missing read Not yet evaluated" — PLAN-554-v3 3.11 "If that row's status is not_applicable and its reason is in renovation.words.not_applicable_reasons of scripts/seeds/bylaw/building-types.json (:390-392: no_back_room, back_below_min_depth)" — fit_inputs_missing is not in the trigger list, so the new arm cannot yield not_evaluated for it and the added not_evaluated:fit_inputs_missing text has no shown path; the OPEN 1 ruling it defers to is not pasted, cannot see — state in 3.11 the arm that produces fit_inputs_missing, or add it to the trigger list, so the clause has a shown path.
+DEFER severity=LOW — card Implementation Notes "Addition, Width, Rear, Footprint, Storeys, Height, Main wall height and Back Size, the rows task-191 stored" — PLAN-554-v3 3.3 "seven size.row.label/value pairs after the B9.1 row, briefs B9.17, B9.21, B9.15, B9.11, B9.2, B9.3, B9.18" — the named Back Size figure is neither one of the seven bound rows nor listed as owed — state which existing row or brief is Back Size, or record it as owed.
+DEFER severity=LOW — card Implementation Notes "the status texts of the six Back reasons" — PLAN-554-v3 3.11 "The other three words have no screen path; no text is added." — three of the six words are added and the other three are not named, so the six-reason clause cannot be checked from the plan — name the other three words and the line showing each reaches no screen.
+NIT — AC#7 "The picture set of Addition Back reads the fitted storeys from the binding o7.side.storeys, with no edit to pictures.ts" — PLAN-554-v3 3.7 "src/lib/report-projection/pictures.ts (storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814)" — the cite attaches project.ts line numbers to a function asserted for pictures.ts, so the no-edit claim on pictures.ts cannot be checked — correct the file:line where storeysOf lives.
+MET — AC#3 — PLAN-554-v3 3.2 "Addition: above.row.*, B9.17, reno_back_depth_fit_m" — the seven named figures are bound, four under above.row and three under side.row, in the order the clause lists.
+MET — AC#6 — PLAN-554-v3 3.6 "Sheet only; Addition row only" and 3.3 "Plus {role size.row.sub, brief B9.17.1, content row.estimated, when est_o7}" — the estimate mark is gated by est_o7 on the stored depth-fit row flag and renders in the sheet only.
+MET — AC#9 — PLAN-554-v3 3.5 "Owed count 33 to 27. NO TASK stays 22." — matches pin 4's new per-section map (sums to 27) and pin 12's 22 NO TASK.
+MET — AC#13 — PLAN-554-v3 7 "Every later commit that narrows or re-pins a lock, fix commits included, has its own cN-red.txt written first." — dated comment, planted twin and red file are required per re-pin, with docs/reports/red-evidence/MF-142/ on the Files line.
+MET — AC#14 — PLAN-554-v3 11 "Stop bound for task-554: 300,000 characters, goldens exempt" — the ceiling and the stop to a size-stop grounder above it are stated.
+MET — AC#16 — PLAN-554-v3 3.11 "then shownAs = 'not_evaluated' and options[o].reason = that word" and "o9 is untouched: its rows are pending parts with no key" — height-row not_applicable no_back_room or back_below_min_depth yields not_evaluated with the See details text, o9 untouched.
+MET — Spec 99 §2.1 — PLAN-554-v3 "Database: adds no table ... with no migration and no stored row" — no new store, no MMKV blob, no credential and no hydration bridge is added, so the layer hard rules are untouched.
+MET — Spec 99 §4 B1 — PLAN-554-v3 "request fails: not applicable, no request is added and the page read path is not changed" — no new server query is added, so the query-key registry gains no row.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 0
+Rules met: none
+
+---
+⏱  57500ms (57.5s)
+📊 Tokens — total: 50159, input: 33475, output: 16684, reasoning: 15622

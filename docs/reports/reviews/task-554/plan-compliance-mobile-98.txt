@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.764Z file_sha256=56fa7eb9ea3bea742bf3a935d30656933239e04efa15251cc416aada92250556 prompt_sha256=6be45a78788dc79fa0ec6bded0879c8493d782c432e4e87eff31def9bfbde6c0
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — card Description "no_back_room and fit_inputs_missing read Not yet evaluated" — PLAN-554-v3 3.11 "its reason is in renovation.words.not_applicable_reasons of scripts/seeds/bylaw/building-types.json (:390-392: no_back_room, back_below_min_depth)" — the new rule fires on two reasons only, so a lot whose Back height row is fit_inputs_missing leaves Addition Back shown with dashes rather than Not yet evaluated; reachability is deferred to OPEN 1 whose ruling is not pasted — fix: quote the OPEN 1 ruling inside 3.11 or add fit_inputs_missing to the reasons list
+DEFER severity=MED — AC #13 "Every re-pinned lock has a dated comment with its prior value and ruling, a planted twin, and a red file under docs/reports/red-evidence/MF-142/, fix commits included." — PLAN-554-v3 pin table "12. src/tests/report-schema.logic.test.ts:330 '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.' and :332 173: from the run" — no planted twin is named for pins 1, 2, 4, 8, 9, 10 and 12; section 6 names twins only for the four locks it calls stricter than the operator's words — fix: name a planted twin for each re-pin, or state which TA lock (TA1 to TA11) serves as its twin
+DEFER severity=LOW — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — PLAN-554-v3 section 10 "mobile/__tests__/reportScreens.golden.test.ts (TA8; :239 runs over 35 more pending parts)" — TA8's phone lock leans on a golden test file while §4 excludes snapshot testing and the MF-35 dated note carves out only a render smoke and a screen-behaviour test — fix: state that TA8 asserts ids, labels and host props structurally, or place the lock in reportPage.behaviour.test.tsx only
+DEFER severity=LOW — Implementation Notes "the status texts of the six Back reasons" — PLAN-554-v3 3.11 "The other three words have no screen path; no text is added." — three status_text keys are added against the six reasons the notes name — fix: cite the ruling that drops the other three, or record them on an owed row
+MET — AC #9 "No owed entry tagged task-554 remains; the owed count is 27; NO TASK stays 22." — PLAN-554-v3 3.5 and pin 4 — six task-554 B17 entries leave, 33 to 27, the new per-section map sums to 27, NO TASK pinned at 22
+MET — AC #11 "RECORD_FIELDS reads 38 with the seven names, and the bound-number lock passes with its floor re-pinned from the run." — PLAN-554-v3 3.8, 3.9, pin 9, checklist build step 5 — 31 to 38, seven names, lock floor taken from the run
+MET — AC #14 "The review diff is at or under 300,000 characters, goldens exempt; a stop above it goes to a size-stop grounder." — PLAN-554-v3 11 — estimate 182,100, realistic upper 290,000, stop bound 300,000 with a size-stop grounder above it
+MET — AC #16 "A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth." — PLAN-554-v3 3.11 and TA10 — height-row read sets shownAs not_evaluated with that reason, three status texts, o9 untouched, computed Back unchanged
+MET — AC #2 "The flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads eleven sections and eleven flags" — PLAN-554-v3 3.1 and pin 7 — six flags added, gallery re-pinned with prior text in a dated comment and a planted twin
+MET — AC #8 "o9 to o13 hold seven waiting label/value pairs each, 35 pending parts tagged task-276, no number invented." — PLAN-554-v3 3.4 and TA11 — 35 pending parts tagged task-276, twin: an untagged row is red
+MET — AC #12 "the page_renovation state and the web renovation state each have a lock for the six faces." — PLAN-554-v3 3.7, TA7, TA8 — no renderer edit, locks on both states from the one table
+MET — AC #15 "The three dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator on the board before launch." — PLAN-554-v3 9.1 to 9.3 and checklist before-launch step 8 — the three notes are drafted verbatim and gated on the orchestrator before launch
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 0
+Rules met: none
+
+---
+⏱  72287ms (72.3s)
+📊 Tokens — total: 43260, input: 21534, output: 21726, reasoning: 20543

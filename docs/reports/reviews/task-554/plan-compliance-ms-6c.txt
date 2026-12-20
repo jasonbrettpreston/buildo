@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.772Z file_sha256=8ddab96e21c950447eb9aca9fc190f6d455191e328332c8564c4c68c4b636856 prompt_sha256=d9888920f5105992f18407932fa51d504c3711f705651f1e6143da5069fcd385
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-ms-6c.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Implementation Notes "It also builds the words the task-138 note of 2026-12-09 owed: the mark for existing_depth_from_footprint_assumed and the status texts of the six Back reasons." — plan 3.11 "The other three words have no screen path; no text is added." — three of the six named status texts are dropped with no quoted ruling, while project.ts:677 reads STATUS_TEXT['not_evaluated:' + reason] by reason word — name the three omitted words and either add their not_evaluated texts or quote the ruling that they never reach that lookup.
+DEFER severity=LOW — Implementation Notes "Addition, Width, Rear, Footprint, Storeys, Height, Main wall height and Back Size, the rows task-191 stored." — plan 3.3 "seven size.row.label/value pairs after the B9.1 row" — the plan never says whether Back Size, named in the pasted note, is the existing B9.1 row, built here, or an owed row — state in 3.3 that B9.1 is Back Size or list Back Size as owed on its card.
+DEFER severity=LOW — acceptance #10 "The landing sample carries a fill for every figure it shows (14 on o7, 35 on the five) and nothing in it reads as pending." — section 4 "fills for the 14 o7 figures (v26 :5941 values), the 35 waiting figures" — no source is given for the 35 sample fills, unlike the 14 — name the source or the rule (RR-0602) the builder follows for those 35 values so none is invented ad hoc.
+DEFER severity=NIT — acceptance #5 "A figure whose stored row is not computed shows the dash" — failure-path block "null: applies, section 3.2 (a row not computed sends no key; project.ts:712-721)" — the plan never names the line that turns a missing key into the dash — add that cite in 3.2 so the dash half of #5 is not left to assumption.
+MET — acceptance #1 — plan 3.1 — "lotview.above (B17, content lotview.above.label, drawing true, the needs list of :1147), three lotview.note (B18), lotview.caption (B18), above.label (B17), side.label, view.picture (VIEW-S, side true, when side_<o>), in the form of Option 1 (:1147-1198, :1271-1282)" for the six ids o7, o9 to o13.
+MET — acceptance #2 — plan 3.1 and pin 7 — "Flags side_o7, side_o9 to side_o13 join the flags list (:9-106)." and "src/tests/surfaces/report-gallery.logic.test.ts:187-191: eleven sections and eleven flags." with the twin "side_o9 undeclared, are red".
+MET — acceptance #3 — plan 3.2 — "Addition: above.row.*, B9.17, reno_back_depth_fit_m" through "Main wall height: B9.18, reno_back_main_wall_m", the seven stored fields as named.
+MET — acceptance #7 — plan 3.7 — "src/lib/report-projection/pictures.ts (storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814)" with key o7.side.storeys at 3.2 and pin 11 "report-pictures.logic.test.ts:76, :83: o7 reads the fitted storeys."
+MET — acceptance #11 — plan 3.8 and pin 9 — "RECORD_FIELDS 31 to 38 and RECORD_SHAPE_SHA moves (project.ts:480-484)" and checklist build 5 "After C2 run the bound-number lock and write its numbers."
+MET — acceptance #13 — plan 7 and 12 — "C2 the one work commit (c2-red.txt showing every pin of section 5 and TA10, TA11 red; c2-green.txt)." and "Each re-pin carries a dated comment with the prior pin and the ruling."
+MET — acceptance #15 — plan 9 — "The orchestrator writes these three dated notes on the board before launch; the three card files stay off this card's Files line." with 9.1 task-276, 9.2 task-126, 9.3 task-288.
+MET — acceptance #16 — plan 3.11 — "If that row's status is not_applicable and its reason is in renovation.words.not_applicable_reasons of scripts/seeds/bylaw/building-types.json (:390-392: no_back_room, back_below_min_depth), then shownAs = 'not_evaluated' and options[o].reason = that word" and '"not_evaluated:back_below_min_depth": "No Back fits" (RR-1025).'
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 0
+Rules met: none
+
+---
+⏱  61563ms (61.6s)
+📊 Tokens — total: 37692, input: 18638, output: 19054, reasoning: 17942

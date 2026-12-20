@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-20T23:01:10.770Z file_sha256=acc99eba48bb331f6582914eac40743f91530cf205a1e249d99a8077730a13fb prompt_sha256=f119065d7b534da7ba29a36478762892a62cf772ce78617f3e1e78f9e99db49a
+🔍 Lens review of docs/reports/reviews/task-554/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.71 "is not evaluated with a not_evaluated row (no size key; the size draws the ruled dash, RR-1211), and is hidden with no row or a not_applicable row; its reason reads that same row" — PLAN-554-v3 §3.11 "Look up the field bound by the key `<o.id>.side.height` (a binding lookup like sizeFieldOf :316; no row id in code) and read its stored row" and "then shownAs = 'not_evaluated' and options[o].reason = that word" — clause unmet: the ruled shown rule keys the show, not-evaluated, hidden verdict and reason on the option's own size-field row, and the plan itself states "with no Back the size row reno_back_gfa_m2 is computed 0", so the height-row arm renders a verdict fe.71 does not carry while the Spec 126 note in §4 covers only the flag mark ("it records that Footprint and Rear carry the same flag and that B9.11.1 and B9.15.1 would extend the mark with no renderer edit") — fix: record the amended shown rule (bound side height row, reason reads that row) in the Spec 126 dated note and register FE-72, or route it as an operator ruling before build
+
+DEFER severity=MED — task-554 Acceptance #16 "A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth" — PLAN-554-v3 §3.11 "Only for a renovation option that the existing lines leave as shownAs 'shown' (so gated, hidden and implausible keep their present result and reason)" — risk: if reno_back_gfa_m2 is not_applicable rather than computed 0 for no_back_room, fe.71's hidden verdict stands and the option never shows Not yet evaluated, the plan states the size row is 0 only for "with no Back" without naming the word — fix: state from renovation.js that the size row is computed 0 for both words, or let the height-row arm also convert a size row that reads not_applicable
+
+DEFER severity=MED — task-554 Implementation Notes "the mark for existing_depth_from_footprint_assumed" and Acceptance #6 "when the stored depth-fit row carries the engine's existing-depth-assumed flag, through the flag est_o7" — PLAN-554-v3 §3.6 "the stored depth-fit row's flags (StoredRow.flags, :54) hold the word building-types.json:357 maps from existing_depth_assumed" and "so it is true on every computed Addition. That is intended." — risk: the note names existing_depth_from_footprint_assumed while the plan reads existing_depth_assumed and says it is true on every computed Addition, which makes "(estimated)" unconditional on every computed Addition Back — fix: cite the engine flag line and the stored word side by side (renovation.js and building-types.json:357) and show the lot where the flag is false
+
+DEFER severity=LOW — task-554 Implementation Notes "the status texts of the six Back reasons" — PLAN-554-v3 §3.11 "The other three words have no screen path; no text is added." — cannot verify: only three status texts are added and the three omitted words are never named; the plan leans on OPEN 1 of v2 (ruled by Sonnet-Pre-554, not pasted) for fit_inputs_missing — fix: name the three words and quote the ruling or the report-checks line that shows no screen path reaches them
+
+DEFER severity=LOW — plan §1 RR-0716 "200,000 as the size-flag ceiling" — PLAN-554-v3 §11 "Realistic upper: task-138 measured 1.66 times its estimate. (182,100 - 20,460) x 1.66 + 20,460 = 288,800, about 290,000." and "Stop bound for task-554: 300,000 characters, goldens exempt, set by Sonnet-Pre-554 (basis RR-1229, RR-1199)." — risk: the realistic upper and the stop bound exceed the pasted 200,000 ceiling and RR-1229/RR-1199 are cited without a number, while Acceptance #14 names 300,000 — fix: cite the ruling that lifts the 200,000 ceiling or set the stop at 200,000
+
+MET — fe.18 — PLAN-554-v3 §3.2 — every figure binds a catalogue field (reno_back_depth_fit_m, reno_back_width_m, reno_back_rear_yard_m, reno_back_footprint_fit_m2, reno_back_storeys, reno_back_height_m, reno_back_main_wall_m) and the one new label is a content field above.addition
+MET — fe.30 — PLAN-554-v3 §3.9 — each new binding reads an existing renovation_addition catalogue field, no retired-rows list and no new catalogue row
+MET — fe.34 — PLAN-554-v3 §3.4 — the five's rows are page-table pending parts "each value a pending part {pending: available, task: task-276, why: 'Back figure waits for the engine and the v27 look'}", same form as o3/o4
+MET — fe.41 — PLAN-554-v3 §3.11 — "the summary and size tile read Not yet evaluated ... no o7 figure is sent", so the not-evaluated option is listed with the text and no size
+MET — fe.42 — PLAN-554-v3 §3.1 — lotview parts are placed and "ReportBinding.tsx lotView :206-208 returns [] with no drawing", the drawing is left out when the response has none
+MET — fe.44 — PLAN-554-v3 §3.2 — the new bindings carry format rules len_ft_m_paren and area_sqft_m2_dot (server sends both units) and o7.side.storeys is int
+MET — fe.56 — PLAN-554-v3 §5 and §7 — each new lock and re-pin has a planted twin shown red and "Every later commit that narrows or re-pins a lock, fix commits included, has its own cN-red.txt written first"
+MET — fe.05 — PLAN-554-v3 §3.7 — "storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814", no renderer edit and no maths in the UI
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 87   Unmet: 2
+Rules met: fe.05, fe.06, fe.09, fe.10, fe.11, fe.13, fe.14, fe.18, fe.30, fe.31, fe.34, fe.41, fe.42, fe.44, fe.56
+
+---
+⏱  202514ms (202.5s)
+📊 Tokens — total: 62571, input: 30143, output: 32428, reasoning: 30893
