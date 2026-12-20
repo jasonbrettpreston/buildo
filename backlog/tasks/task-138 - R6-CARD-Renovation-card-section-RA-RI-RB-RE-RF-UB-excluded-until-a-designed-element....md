@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno138'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T19:39:00Z'
+updated_date: '2026-12-20T20:03:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -625,4 +625,6 @@ Dated note 2026-12-20 (orchestrator; RR-1218, operator, verbatim: "These two tas
 2026-12-20 taken on the board at lane launch (lane mcreno138, worktree /Users/brettpreston_macmini/Buildo-wt-mcreno138, branch wf2/mcreno138), RR-0240
 
 2026-12-20 session 1 (lane mcreno138): launched on plan PLAN-138-v2; commit 0 registers prereg-MF-141-1 (round 281, claimed in ~/Buildo-scratch/ids/round-281 by the orchestrator) and the panel record MF-141.json, with the launch review context docs/reports/reviews/task-138/context-r3.md; no surface path moves; no database touched. Owed rows 9.5 to 9.7 (plan section 12 before-launch item 6, met by section 9): 9.5 no open card (kept in section 9, no table entry); 9.6 task-276; 9.7 task-216.
+
+2026-12-20 session 1 C1 (lane mcreno138): the tests are written first (PLAN-138-v2 section 4). Web locks T1 to T8, T11 to T19 and the tracked re-pins are proven red by a refused commit attempt on the C0 texts (the related run's failures saved in docs/reports/red-evidence/MF-141/c1-red.txt) and stay unstaged until C2; the phone tests (T9, T14, T15, the 4.4 layout check, the tracked o9 to o13 names and o14) are committed red, shown by a run on this tree (Node 24.22, the pre-push form; no Node 22 is installed on this host). Owed rows 9.5 none, 9.6 task-276, 9.7 task-216.
 <!-- SECTION:NOTES:END -->

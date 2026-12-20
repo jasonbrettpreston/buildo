@@ -1,0 +1,73 @@
+task-138 (MF-141) C1 red proof. Lane mcreno138, session 1, 2026-12-20.
+Method: (1) web: the new locks of plan 4.1 (T1 to T8, T11 to T19 in report-page.logic, customer-report-read, report-pictures, report-page.ui, report-gallery, parcels-tracked.infra and web-landing.ui; T12 reads pictureLabelOf through a cast) were staged with the card only (stat below) and a commit attempted on the C0 texts; the pre-commit related run refused it (exit 1, HEAD unchanged). The web files were then unstaged (git restore --staged, the index only) and stay unstaged until C2 (no push between C1 and C2). (2) phone: the four phone test files were RUN on this C1 tree (the page table, texts, goldens and props still hold the old Option 7): npm --prefix mobile run test:ci -- --coverage=false with the four paths, under Node 24.22.0 (the pre-push form; Spec 98 names Node 22 for CI, which is not installed on this host; 24.3+ is a supported line). npm run typecheck and npm --prefix mobile run typecheck both passed on this tree, so every red below is an assertion or missing-golden failure, not a type error. A first phone run crashed the behaviour suite with an out-of-memory error (a found element pretty-printed by toEqual); the three assertions were changed to compare booleans and the two behaviour files run again; that second run is the one counted for them.
+HEAD: bd0bc6f4fcfd7f687e73ceaf089438859caf977a
+
+## Web: staged for the refused attempt (git diff --cached --stat)
+ ...E-RF-UB-excluded-until-a-designed-element....md |   4 +-
+ src/tests/customer-report-read.logic.test.ts       |  64 +++++++++
+ src/tests/parcels-tracked.infra.test.ts            |   6 +-
+ src/tests/report-pictures.logic.test.ts            |  36 +++++
+ src/tests/surfaces/report-gallery.logic.test.ts    |  22 +++
+ src/tests/surfaces/report-page.logic.test.ts       | 147 ++++++++++++++++++++-
+ src/tests/surfaces/report-page.ui.test.tsx         |  50 +++++++
+ src/tests/surfaces/web-landing.ui.test.tsx         |  18 ++-
+ 8 files changed, 342 insertions(+), 5 deletions(-)
+
+## Web: the related run's failures (exit 1, the commit was refused)
+   × task-138 T8: each renovation section reads its own fixed picture key > mainKeyOf of each of the six returns its key, also with a null storeys fact; the rows carry pick fixed and no drawn_by task-138; planted: an unknown option returns null
+   × task-138 T12: pictureLabelOf, the label a picture carries > Option 1 reads its label; each of the six reads its title; planted: an option with neither text returns the empty string and never throws
+   × task-138 T12: pictureLabelOf, the label a picture carries > a read of two options where one has no label text still returns the other option's picture
+   × N names lock > MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text
+   × T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field > (a) no rows, and a lot with full rows for the three drawn types: the six are hidden, send no size key and win no Most space; the summary counts seven; planted: a permitted row on renovation_addition keeps o7 and o9 hidden
+   × T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field > (b) a computed row shows its option with its size in feet and metres as the server formats it and joins Most space; the badge reads the stored confidence word or none; planted: a not_evaluated row sends none of the three, and a hand-set value is caught
+   × T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field > (c) a not_applicable row hides its option; planted: a computed row shows it
+   × T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field > (d) a not_evaluated row (the engine's comma-joined reason) is in not_evaluated with no size key, no reason sentence and no sentence asking for an entry; planted: a reason with a status text sends that sentence and reason_o7; a reason part bound to a size field fails at load
+   × task-138 T17: the gallery label falls back to the title only for a section with no label part and one title > zero label parts and one title: every gallery label of o7 reads Addition Back; planted: two label parts, and no label and no title, each push RR-PAGE
+   × task-138 the six renovation option sections (MF-141) > T1: the six sections in the order o7, o9 to o13, before o8, each with its renovation scenario; planted: two swapped
+   × task-138 the six renovation option sections (MF-141) > T2: each of the six carries the role list of plan 3.1 in order and declares its sheet, reason, exception, Most space and gallery flags; planted: o11 without cost.button
+   × task-138 the six renovation option sections (MF-141) > T3: o7 and o9 share renovation_addition and bind reno_back_gfa_m2 and reno_addition_gfa_m2 by section and key; planted: o9 pointed at reno_back_gfa_m2
+   × task-138 the six renovation option sections (MF-141) > T4: no bigger part on any of the six; the B12 owed entries are o7, o9 and o10, tagged task-276; planted: bigger.q on o10
+   × task-138 the six renovation option sections (MF-141) > T5: a label and a number part on o1 to o6 and o8 only; no option.o7.label or option.o7.number text; planted: the o7 number restored; capture twin: an own section without size.unit stops the summary rebuild
+   × task-138 the six renovation option sections (MF-141) > T6: one B17 owed entry tagged task-554 per renovation section; planted: one removed
+   × task-138 the six renovation option sections (MF-141) > T11: ad_reno follows o13 and binds renovation_section; planted: an undeclared field (RR-FIELD) and a declared non-slot field (RR-SLOT); page_no_ad holds no renovation_section value
+   × task-138 the six renovation option sections (MF-141) > T16: a not_evaluated Addition Back row draws the dash on the size and Not yet evaluated on the cost; planted: the same row computed draws the value
+   × task-138 the six renovation option sections (MF-141) > T19: every response fixture of the nine existing page states lists exactly the six in hidden; renovation lists none; page_option_hidden hides the six and o1; planted: one removed
+   × task-138 T13: the scene reads the summary by option id (MF-141) > o7 is built with label empty and name Addition Back, numbered 7; o9 has no model and is not built; o8 keeps 8; an item with no label is not merged into the one before it
+   × task-138 the six renovation options on the web (MF-141) > the six draw with their titles and no number; Option 8 keeps its number; no renovation frame on the v21 lot
+   × task-138 the six renovation options on the web (MF-141) > T14: the heart of a renovation frame is named by its title: Mark as favourite, Addition Back; planted: a frame with neither a label nor a title part is refused
+   × task-138 the six renovation options on the web (MF-141) > T15: both See details controls of each of the six carry the spoken name See details and the suffix in an sr-only span; the suffix is never drawn; planted: a visible suffix node fails
+ Test Files  7 failed (7)
+      Tests  22 failed | 574 passed (596)
+
+## Phone run 1 (golden and tracked golden files)
+FAIL __tests__/trackedScreens.golden.test.ts (11.303 s)
+FAIL __tests__/reportScreens.golden.test.ts (12.79 s)
+  ● MF-48 mobile REPORT props goldens › 15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and 6), the 3 lifecycle states and the 5 loading screen states
+  ● MF-48 mobile REPORT props goldens › T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role
+  ● MF-48 mobile REPORT props goldens › T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly
+  ● MF-48 mobile REPORT props goldens › T2: every pending part carries the pending style last, and no other part does (all goldens, every UI state)
+  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+  ● task-138 (MF-141) the six renovation options on the phone › 4.4 the 375 px layout check: the open size and cost sheets of the six and their bars pass the layout and text rules
+  ● task-138 (MF-141) the six renovation options on the phone › no number badge on the six: the title row holds the title (no line cap, no font cap) then the heart; Option 8 keeps its badge
+  ● task-138 (MF-141) the six renovation options on the phone › page_renovation holds thirteen option sections in page order, the six with no label or number part; the v21 page holds none of the six
+  ● task-138 (MF-141) the six renovation options on the phone › T14: the heart of a section with no label is named by its title; planted: a section with neither a label nor a title part is refused
+  ● task-138 (MF-141) the six renovation options on the phone › T15: each See details button of the six is spoken as See details and the option suffix, from its suffix part; the suffix is never drawn; planted: a drawn suffix fails
+  ● task-138 (MF-141) the six renovation options on the phone › T9 totality: every part of the six is placed or marked in the closed tree and with each sheet open; planted: an unplaced role throws
+  ● task-138 (MF-141) the six renovation options on the phone › the glance and the options sheet list thirteen items; the six items carry no label
+  ● task-138 (MF-141) the six renovation options on the phone › the tiles of the six: Size (up to) and Total build cost (estimate); Addition Back/Up waits with the dash and the waiting phrase
+  ● task-521 the summary box parts on the phone › every page state builds an options tree whose refs resolve, and the page tree places no box part
+  ● task-532 the phone report shell as B5 draws it (MF-131) › glance: three across on the page (31.5 %), no box; label, title on two lines over 32, max, then value and unit in one bold block; the options sheet keeps its rows
+  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)
+  ● the Tracked Lots rows: the white report box of option C (T3, task-531) › edge rows (frame state 3): Address not published, Not checked for this lot, None on record; Option 1 with no size; every favourite name
+
+## Phone run 2 (reportPage.behaviour and trackedPage.behaviour)
+FAIL __tests__/reportPage.behaviour.test.tsx
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       5 failed, 111 passed, 116 total
+  ● task-138 the six renovation options on the phone (MF-141) › T14: the heart of each of the six is named by its title: Mark as favourite, Addition Back; the favourite reads Your favourite
+  ● task-138 the six renovation options on the phone (MF-141) › T15: both See details buttons of each of the six are spoken as See details and the option suffix; the visible text stays See details
+  ● task-138 the six renovation options on the phone (MF-141) › the phone shows no renovation option before house details (the v21 lot); page_renovation draws the six with their titles and no number
+  ● task-138 the six renovation options on the phone (MF-141) › the size sheet of Addition Back holds the Max build size row; the cost sheet opens; the thirteen options are listed in the options sheet
+  ● task-521 the phone options sheet › the bar address is a button only on a drawn page; the press opens the sheet with the seven rows whose texts equal the summary
+
+trackedPage.behaviour passes on this tree: its o9 to o14 move re-points an unknown-option case that reads the same either way (row 53); the o14 lock is red in trackedScreens.golden (the fixture still names o9).

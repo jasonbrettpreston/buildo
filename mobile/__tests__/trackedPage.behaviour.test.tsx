@@ -134,7 +134,8 @@ describe('the Tracked Lots tab (T6)', () => {
   });
   it('an option id with no content name shows Not yet evaluated and no option line', () => {
     const one = listOf('lots');
-    mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o9' }], count: 1 }, isFetching: false, refetch: jest.fn() };
+    // task-138 (MF-141 C1, dated 2026-12-20; plan 3.8): o9 is now Addition Back/Up, a named option, so the unknown option is o14; prior id 'o9'.
+    mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o14' }], count: 1 }, isFetching: false, refetch: jest.fn() };
     render(<Tracked />);
     expect(screen.getByText('Max build Not yet evaluated')).toBeTruthy();
     expect(screen.queryByText(/Largest option|Your favourite|Option 1 ·/)).toBeNull();

@@ -24,7 +24,9 @@ const REPO = path.resolve(MOBILE, '..');
 const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
 const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
 // task-525 (MF-135 C4, dated 2026-12-11): + page_gallery (the v21 response with the gallery concepts); prior list the five below without it.
-const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_v21'];
+// task-138 (MF-141 C1, dated 2026-12-20; RR-1228): + page_renovation (the hand-authored response with the six renovation options shown and the house details
+// entered); prior list the six above without it.
+const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_renovation', 'page_v21'];
 // task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
 // module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
 // written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
@@ -118,7 +120,9 @@ const noActions = {} as unknown as SurfaceActions;
 const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}, page: v }, actions: noActions });
 
 describe('MF-48 mobile REPORT props goldens', () => {
-  it('14 committed goldens: 6 page states (task-525: + page_gallery; prior 13 and 5), the 3 lifecycle states and the 5 loading screen states', () => {
+  // task-138 (MF-141 C1, dated 2026-12-20): + page_renovation; prior title '14 committed goldens: 6 page states (task-525: + page_gallery; prior 13 and 5), the 3
+  // lifecycle states and the 5 loading screen states'.
+  it('15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and 6), the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
     // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
     expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
@@ -475,7 +479,9 @@ describe('T8 task-519 the neighbours project strip', () => {
       expect(row.children.map((c) => (c as PropsNode).props.testID)).toEqual(briefs.map((b) => `report-${id}-nbr-card-${b}`));
       for (const c of row.children as PropsNode[]) expect(String(c.props.className).split(' ')).toEqual(expect.arrayContaining(['w-[80vw]', 'max-w-[280px]']));
     }
-    for (const id of ['o5', 'o6', 'o7', 'o8']) expect([id, byTest(`report-${id}-nbr-strip`)]).toEqual([id, undefined]);
+    // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): Option 7 is hidden on a lot with no house details, so the v21 page holds o5, o6 and o8 after the strip
+    // options; prior list ['o5', 'o6', 'o7', 'o8'].
+    for (const id of ['o5', 'o6', 'o8']) expect([id, byTest(`report-${id}-nbr-strip`)]).toEqual([id, undefined]);
   });
   it('the description Text holds the raw City text, numberOfLines 3 and no added accessibilityLabel', () => {
     const descs = nodes(page).filter((n) => n.component === 'Text' && partOf(n.children[0])?.role === 'nbr.card.desc');
@@ -588,7 +594,8 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     expect(partRoles(v, heading)).toEqual(['heading']);
     expect(cls(list)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap', 'justify-between', 'gap-y-[12px]']));
     const items = kidNodes(list);
-    expect(items.length).toBe(8);
+    // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): the six renovation options are hidden on the v21 lot (no stored renovation row), so seven items; prior pin 8.
+    expect(items.length).toBe(7);
     for (const it of items) {
       expect([it.props.key, cls(it)]).toEqual([it.props.key, expect.arrayContaining(['w-[31.5%]'])]);
       expect(cls(it).some((c) => c === 'border' || c.startsWith('bg-'))).toBe(false);
@@ -603,7 +610,7 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
       for (const n of kidNodes(block)) expect(cls(n)).toEqual(expect.arrayContaining(['text-[14px]', 'leading-[18px]', 'font-bold', 'text-report-ink']));
     }
     const sheetItems = kidNodes(byKey(r.options!, 'options-list'));
-    expect(sheetItems.length).toBe(8);
+    expect(sheetItems.length).toBe(7); // task-138 (MF-141 C1, dated 2026-12-20): seven drawn options on the v21 lot; prior pin 8
     for (const it of sheetItems) {
       expect(cls(it)).toEqual(expect.arrayContaining(['border', 'rounded-[12px]', 'bg-report-card']));
       expect(cls(it)).not.toContain('w-[31.5%]');
@@ -722,5 +729,105 @@ describe('task-532 the phone report shell as B5 draws it (MF-131)', () => {
     })).toEqual(['o1: the title row is not the first child of the option', 'o1: the label or the title is drawn inside the picture']);
     expect(plant((t) => { const b = nodes(t).find((n) => n.props.testID === 'report-footer-help')!; b.props.className = String(b.props.className).replace('min-h-[44px]', 'min-h-[40px]'); })).toEqual(['report-footer-help: a footer link under 44 px']);
     expect(plant((t) => { const row = byKey(t, 'title')!; row.children.reverse(); })).toEqual(['the mark is not before the title in the title row']);
+  });
+});
+
+// task-138 (MF-141 C1; PLAN-138-v2 sections 3.1, 3.6, 4.1 T9, T14, T15 and 4.4; RR-1222, RR-1225, RR-1228): the six renovation options on the phone, read from
+// the page_renovation golden (the six shown with the house details entered; Addition Back/Up waits, as the mock's Back and up draws it).
+const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+const SUFFIX: Record<string, string> = { o7: ': Back', o9: ': Back and up', o10: ': Expand to the full envelope', o11: ': Gut job (envelope unchanged)', o12: ': Basement underpinning', o13: ': Basement renovation (no underpinning)' };
+/** T15: the problems of one tree: a Text node that draws a tile suffix part (the suffix is the spoken name inside See details, never drawn). */
+export function suffixDrawn(t: PropsNode, v: PageView): string[] {
+  return nodes(t).filter((n) => n.component === 'Text').flatMap((n) => partRoles(v, n).filter((r) => r === 'size.suffix' || r === 'cost.suffix').map((r) => `${String(n.props.key)}: draws ${r}`));
+}
+describe('task-138 (MF-141) the six renovation options on the phone', () => {
+  const v = (): PageView => viewOf('page_renovation');
+  const sec = (id: string) => v().sections.find((s) => s.id === id)!;
+  it('page_renovation holds thirteen option sections in page order, the six with no label or number part; the v21 page holds none of the six', () => {
+    expect(optionIds(v())).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
+    for (const id of SIX) expect([id, sec(id).parts.filter((p) => p.role === 'label' || p.role === 'number').length]).toEqual([id, 0]);
+    expect(optionIds(viewOf('page_v21')).filter((id) => SIX.includes(id))).toEqual([]);
+  });
+  it('T9 totality: every part of the six is placed or marked in the closed tree and with each sheet open; planted: an unplaced role throws', () => {
+    const one = (id: string, panel: 'size' | 'cost' | null): ReportUi => ({ panel: { [id]: panel }, how: {} });
+    for (const id of SIX) {
+      const shown = new Set([REPORT_UI_CLOSED, one(id, 'size'), one(id, 'cost')].flatMap((ui) => both(reportProps(v(), ui)).flatMap((t) => refs(t, 'part'))));
+      sec(id).parts.forEach((p, i) => {
+        const unshown = (UNSHOWN.option ?? []).some((u) => u.role === p.role && (!u.whenPending || p.kind === 'pending'));
+        expect([id, i, p.role, shown.has(`${id}.${i}.${p.role}`) || unshown]).toEqual([id, i, p.role, true]);
+      });
+    }
+    const planted = clone(v());
+    planted.sections.find((s) => s.id === 'o11')!.parts.push({ role: 'bigger.how.h', brief: 'B12', kind: 'content', text: 'x' });
+    expect(() => reportProps(planted)).toThrow(/part o11\.\d+\.bigger\.how\.h of a option section is not placed/);
+  });
+  it('no number badge on the six: the title row holds the title (no line cap, no font cap) then the heart; Option 8 keeps its badge', () => {
+    const heart: HeartState = { favourite: null, busy: false, failed: null, unloaded: false };
+    const t = reportProps(v(), REPORT_UI_CLOSED, heart).page;
+    for (const id of SIX) {
+      const row = byKey(t, `${id}-title-row`)!;
+      expect([id, byKey(t, `${id}-badge`)]).toEqual([id, undefined]);
+      const [text, ...rest] = kidNodes(row);
+      expect([id, kidNodes(text).map((n) => partRoles(v(), n)[0])]).toEqual([id, ['title']]);
+      const title = kidNodes(text)[0]!;
+      expect([id, title.props.numberOfLines, title.props.maxFontSizeMultiplier]).toEqual([id, undefined, undefined]);
+      expect([id, rest.map((n) => n.props.testID)]).toEqual([id, [`report-${id}-heart`]]);
+    }
+    expect(partRoles(v(), kidNodes(byKey(t, 'o8-badge'))[0])).toEqual(['number']);
+  });
+  it('T14: the heart of a section with no label is named by its title; planted: a section with neither a label nor a title part is refused', () => {
+    const heart: HeartState = { favourite: 'o9', busy: false, failed: null, unloaded: false };
+    const t = reportProps(v(), REPORT_UI_CLOSED, heart).page;
+    const name = (id: string) => byKey(t, `${id}-heart`)!.props.accessibilityLabel as { text: unknown; vars: { label: { part: string } } };
+    expect(name('o7').text).toEqual({ content: 'heart.mark' });
+    expect(roleOf(v(), name('o7').vars.label.part)).toBe('title');
+    expect(resolveValue(name('o7').vars.label, ctxOf(v()))).toBe('Addition Back');
+    expect(name('o9').text).toEqual({ content: 'heart.marked' });
+    expect(resolveValue(name('o13').vars.label, ctxOf(v()))).toBe('Basement Reno · No Underpinning');
+    expect(roleOf(v(), name('o1').vars.label.part)).toBe('label');
+    const planted = clone(v());
+    const o10 = planted.sections.find((s) => s.id === 'o10')!;
+    o10.parts = o10.parts.filter((p) => p.role !== 'title');
+    expect(() => reportProps(planted, REPORT_UI_CLOSED, heart)).toThrow(/o10.*neither a label nor a title part/);
+  });
+  it('T15: each See details button of the six is spoken as See details and the option suffix, from its suffix part; the suffix is never drawn; planted: a drawn suffix fails', () => {
+    const t = reportProps(v()).page;
+    for (const id of SIX) for (const pre of ['size', 'cost']) {
+      const b = byKey(t, `${id}-${pre}-open`)!;
+      const ref = (b.props.accessibilityLabel as { part: string }).part;
+      expect([id, pre, roleOf(v(), ref)]).toEqual([id, pre, `${pre}.suffix`]);
+      expect([id, pre, resolveValue({ part: ref }, ctxOf(v()))]).toEqual([id, pre, `See details${SUFFIX[id]}`]);
+    }
+    for (const ui of [REPORT_UI_CLOSED, uiAll(v(), 'size', false), uiAll(v(), 'cost', false)]) for (const tr of both(reportProps(v(), ui))) expect(suffixDrawn(tr, v())).toEqual([]);
+    expect(byKey(reportProps(viewOf('page_v21')).page, 'o1-size-open')!.props.accessibilityLabel).toBeUndefined();
+    const planted = clone(t);
+    const tile = byKey(planted, 'o7-size-tile')!;
+    const ref = (byKey(planted, 'o7-size-open')!.props.accessibilityLabel as { part: string }).part;
+    tile.children.push({ component: 'Text', props: { key: 'x' }, children: [{ part: ref } as unknown as PropsNode] });
+    expect(suffixDrawn(planted, v())).toEqual(['x: draws size.suffix']);
+  });
+  it('the tiles of the six: Size (up to) and Total build cost (estimate); Addition Back/Up waits with the dash and the waiting phrase', () => {
+    const t = reportProps(v()).page;
+    const text = (k: string) => { const n = byKey(t, k); return n ? resolveValue(n.children[0], ctxOf(v())) : undefined; };
+    for (const id of SIX) expect([id, text(`${id}-size-label`), text(`${id}-size-sub`), text(`${id}-cost-label`), text(`${id}-cost-sub`)]).toEqual([id, 'Size', '(up to)', 'Total build cost', '(estimate)']);
+    expect(text('o7-size-value')).toBe('540');
+    expect([text('o9-size-value'), text('o9-cost-value')]).toEqual(['—', 'Not yet evaluated']);
+  });
+  it('4.4 the 375 px layout check: the open size and cost sheets of the six and their bars pass the layout and text rules', () => {
+    for (const id of SIX) for (const panel of ['size', 'cost'] as const) {
+      const r = reportProps(v(), { panel: { [id]: panel }, how: {} });
+      expect([id, panel, reportLayoutProblems(r.detail!), textProblems(r.detail!, 'detail'), reportLayoutProblems(r.detailBar!), textProblems(r.detailBar!, 'bar')]).toEqual([id, panel, [], [], [], []]);
+    }
+    expect([reportLayoutProblems(reportProps(v()).page), shellProblems(reportProps(v()).page, v())]).toEqual([[], []]);
+  });
+  it('the glance and the options sheet list thirteen items; the six items carry no label', () => {
+    const r = reportProps(v());
+    const items = kidNodes(kidNodes(kidNodes(kidNodes(kidNodes(r.page)[0])[0])[3])[1]); // the column, the cover, the glance, its list (the task-532 glance test form)
+    expect(items.map((n) => n.props.testID)).toEqual(optionIds(v()).map((id) => `report-summary-${id}`));
+    for (const it of items) {
+      const id = String(it.props.testID).slice('report-summary-'.length);
+      expect([id, nodes(it).some((n) => partRoles(v(), n).includes('item.label'))]).toEqual([id, !SIX.includes(id)]);
+    }
+    expect(kidNodes(byKey(r.options!, 'options-list')).length).toBe(13);
   });
 });
