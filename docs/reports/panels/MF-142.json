@@ -1,0 +1,32 @@
+{
+  "task": "MF-142",
+  "item": "task-554: the From above and From the side views on the six renovation options (o7, o9 to o13) in the parts Option 1 uses; the seven Back figures of Addition Back (Addition, Width, Rear, Footprint, Storeys, Height, Main wall height) bound to stored renovation_addition fields on the faces and in the size sheet with the (estimated) mark on Addition; 35 waiting rows on o9 to o13; the No Back fits rule and six status texts; the landing sample fills; with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-20",
+  "head": "prereg-MF-142-1 (round 282) and this record in commit 0 (records only); the red phone tests land in C1, the tables, texts, code, web tests and the regenerated files in C2",
+  "cards": [
+    "Operator, verbatim (RR-1224): \"what are the back figures - we sill want the from the side and from the top views - is this the question?\"",
+    "Operator, verbatim (RR-1225): \"I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same\"",
+    "Operator, verbatim (RR-1226): \"great! splitting it is fine.. but you should just do it now\"",
+    "Operator, verbatim (RR-1025): \"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\"",
+    "Operator, verbatim (RR-1198): \"let's use one phrase for everything - even dahsed lines\"",
+    "Operator, verbatim (RR-0602): \"Yes, so the sample report should have all fakes number to illustrate what a real one would look like\"",
+    "Operator, verbatim (RR-1229): \"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\""
+  ],
+  "plan": "The task-554 Implementation Plan (PLAN-554-v4), reviewed by the repo review tool on docs/reports/reviews/task-554/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-554/GROUNDER-PLAN.md, TRIAGE-PLAN.md, GROUNDER-PLAN-2.md and FOLD-CHECK.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-20/mcreno554/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md, GROUNDER-PLAN-2.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owed rows 9.1 to 9.3 of plan section 9 on their cards (written by the orchestrator before launch): task-276 (the five figures, the computed-0 display, the missing_input and house row sentences), task-126 (the six side pictures, the view.label pills, the admin words), task-288 (the From above drawing producer)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-20/mcreno554/",
+  "notes": []
+}
