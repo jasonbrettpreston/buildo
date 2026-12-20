@@ -104,7 +104,9 @@ describe('the v21 page, four layout rows', () => {
     const { container } = mount('web');
     const pend = [...container.querySelectorAll('[data-pending="true"]')] as HTMLElement[];
     expect(pend.length).toBeGreaterThan(0);
-    for (const e of pend) expect(['not yet estimated', 'not yet classified', 'Not yet available']).toContain(e.textContent); // task-484: + Not yet available
+    // task-552 (MF-139; RR-1198): available and estimated both read Not yet evaluated; prior list ['not yet estimated', 'not yet classified', 'Not yet available']
+    // (task-484: + Not yet available).
+    for (const e of pend) expect(['Not yet evaluated', 'not yet classified']).toContain(e.textContent);
   });
   it('the component source holds no field name, no target literal and no hex colour (named theme colours only)', () => {
     const dir = path.join(process.cwd(), 'src/components/report');
@@ -329,6 +331,9 @@ describe('task-497 the two faces (T7)', () => {
   for (const target of TARGETS as string[]) {
     // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
     it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides the by-law side yard; (c) no drawing; (g) no fixed width`, () => {
+      // task-552 (MF-139; RR-1198): the no-waiting-word pattern names Not yet evaluated (prior /^(Not yet available|—|-)?$/); planted twin: it matches each waiting form.
+      const WAITING = /^(Not yet evaluated|—|-)?$/;
+      for (const w of ['Not yet evaluated', '—', '']) expect(w).toMatch(WAITING);
       const { container } = mount(target);
       expect(container.querySelector('[data-lotview]')).toBeNull();
       for (const id of ['o1', 'o2']) {
@@ -345,7 +350,7 @@ describe('task-497 the two faces (T7)', () => {
             // task-520 (MF-125 C1, dated 2026-12-11): Sides is a value (bylaw_results, 3.0 ft (0.90 m) in the fixture); prior pin: Sides pending, Not yet available.
             expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(false);
             if (sides) expect(d.textContent).toBe('3.0 ft (0.90 m)');
-            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
+            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(WAITING);
           });
           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
         }
@@ -364,7 +369,7 @@ describe('task-497 the two faces (T7)', () => {
 describe('T8 task-506: the neighbours answer wraps inside the question box at 375 px', () => {
   const NO_WRAP = /^(min-|max-)?w-(\d|\[)|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
   for (const target of TARGETS as string[]) {
-    it(`${target}: on each option the answer (or Not yet available) is inside its question box, and nothing on the way fixes a width or stops the wrap`, () => {
+    it(`${target}: on each option the answer (or the pending text) is inside its question box, and nothing on the way fixes a width or stops the wrap`, () => {
       const { container } = mount(target);
       for (const s of view(target).sections as Json[]) {
         if (s.kind !== 'option') continue;

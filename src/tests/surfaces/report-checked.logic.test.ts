@@ -76,7 +76,7 @@ describe('C1 the contract (FE-35)', () => {
     expect(tree.checked.groups[1].lines[2]).toEqual({ key: 'ravine_out', text: CHECKED.lines.lot.ravine_out, verb: CHECKED.verbs.lot.ravine_out, delay_ms: 700, done_ms: 800 });
     expect(tree.checked.groups[0].lines[1].verb).toBe('Pulling by-law results…'); // operator 2026-11-11: "I like pulling by-law results"
     expect(tree.checked.ready).toEqual({ text: 'The Building Possibilities Report for 1 Test Ave is ready.', at_ms: 1100 });
-    expect(tree.checked.open).toEqual({ text: 'View report' });
+    expect(tree.checked.open).toEqual({ text: 'View interactive report' }); // task-552 (MF-139; RR-1178); prior pin 'View report'
     expect(tree.checked.dates).toEqual({ text: `${CHECKED.dates.bylaw.replace('{value}', '2026-01-02')} ${CHECKED.dates.permits.replace('{value}', '2026-01-03')}`, delay_ms: 1000 });
     expect(tree.checked.skip).toEqual({ text: 'Skip', after_ms: 0 }); // "Skip" from the start (WCAG 2.2.2); no "Show report" mid-animation
     expect(tree.checked.summary).toBe('Your report is ready.'); // the one announcement (accessibility audit 2026-11-11; operator "Just your report is ready is sufficent")
@@ -206,7 +206,8 @@ const RULED = {
   ready: 'The Building Possibilities Report for {address} is ready.',
   summary: 'Your report is ready.',
   skip: 'Skip',
-  open: 'View report',
+  // task-552 (MF-139; RR-1178, RR-1181, RR-1192 item 1); prior ruled text 'View report' (MF-62)
+  open: 'View interactive report',
 };
 const CHECKED_WORD = /\bchecked\b/i;
 /** Every problem of one checked content block (labels only). */
@@ -389,7 +390,7 @@ describe('C3 the goldens', () => {
     expect(ch.skip.text).toBe('Skip');
     expect(ch.skip.after_ms).toBe(0);
     expect(ch.ready.text).toMatch(/^The Building Possibilities Report for .+ is ready\.$/);
-    expect(ch.open.text).toBe('View report');
+    expect(ch.open.text).toBe('View interactive report'); // task-552 (MF-139; RR-1178); prior pin 'View report'
     for (const g of ch.groups) for (const l of g.lines) expect(l.done_ms).toBeGreaterThan(l.delay_ms);
   });
   it('loading_checked_gated: an exception_not_authored lot carries the gated line and no limits count', () => {
@@ -451,7 +452,7 @@ describe('C4 the web render', () => {
     expect(ready.getAttribute('style')).toBe(`--ready:${tree.checked.ready.at_ms}ms`);
     const view = box.querySelector('a[data-block="checked-open"]') as HTMLAnchorElement;
     expect(view.getAttribute('href')).toBe('/report');
-    expect(view.textContent).toBe('View report');
+    expect(view.textContent).toBe('View interactive report'); // task-552 (MF-139; RR-1178); prior pin 'View report'
     expect(view.getAttribute('style')).toBe(`--ready:${tree.checked.ready.at_ms}ms`);
     expect(box.querySelectorAll('[role="status"]')).toHaveLength(0); // one announcement only: the app's (summary); the web adds no status region
     expect(box.innerHTML).not.toContain(tree.checked.summary);

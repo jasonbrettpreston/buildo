@@ -1,0 +1,1152 @@
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 6b9d56985f9622fba31041fa3b70390771a97eb1..7b1e4109f5d1718b4ce542ae8fd0fcfe0bea5596 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -46,7 +46,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+-| o1 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
++| o1 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o1 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o1 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o1 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
+@@ -64,7 +64,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o1 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o1 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C1b, dated 2026-12-18): re-tagged to the later card of RR-1192 item 3 (the Options 1 and 2 wording rows); prior tag task-132. | task-553 |
+ | o1 | task-132 (MF-119 C1b, dated 2026-12-18) | task-132 (MF-119 C1b, dated 2026-12-18): the cost Confidence row (B10.5) is removed on Options 1 to 3 (RR-0997 one cost form; RR-1016 "task-132 alone removes the cost badge, per sq ft row and Confidence row on Options 1 to 3"); its brief id stays placed through this entry, as B9.6 and B9.7 are. | NO TASK (not a gap: RR-0997 and RR-1016 remove the cost Confidence row on Options 1 to 3) |
+-| o2 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
++| o2 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o2 | Lot coverage | pct0 FE-05 FLAG, no field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o2 | Floor space index | fsi2 FE-05 FLAG, no per-option field; open item 5 | NO TASK (not a gap: v3 draws no such row) |
+ | o2 | Side setbacks | Sides in the size sheet: draft v4 candidate 5 does not draw this row (it draws Sides on the From above face, bound to bylaw_results by task-520, and the side yard row in the By-laws that apply list); kept and not a gap by RR-0868, and the row reading Not yet available while the face and the list carry a value is accepted; RR-0661 A2; MF-108 | NO TASK (not a gap: c5 draws Sides on the face only) |
+@@ -87,7 +87,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o3 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Main wall height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+-| o3 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
++| o3 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o3 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o3 | Footprint | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+@@ -117,7 +117,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o4 | Storeys | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o4 | Height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o4 | Main wall height | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+-| o4 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
++| o4 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+ | o4 | Suite Size | task-132 (MF-119): shown when no fitted set goes with the stored headline word (pitched B, RR-0741 (a)) or there is no word; the flat and pitched value parts beside it are bound | NO TASK (not a gap: the roof_none text beside a bound value, RR-0741 (a)) |
+@@ -138,33 +138,33 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o4 | Other roof form | Other roof form: the block with its title, picture, Size (up to), Cost and the two sheets; held by RR-0793 task-132 (MF-119 C2, dated 2026-12-19): re-tagged (RR-0793, RR-0631: the inner Other roof form block is later work); prior tag task-132, task-277. | task-277 |
+ | o4 | Size sheet Confidence | Size sheet Confidence: the Confidence line of the size sheet; RR-1001 item 3 removes it, the approved mock still draws it and no card removes it yet | NO TASK (owed: RR-1001 item 3 removes the size-sheet Confidence row; the mock still draws it; no card removes it) |
+ | o4 | Building bigger title | Building bigger title: the title of the Building bigger sheet; its wording is open item 19 task-132 (MF-119 C2, dated 2026-12-19): re-tagged to the later card of RR-1192 item 3 and RR-1195 (the Options 3 and 4 Building bigger title and How? steps move with the Options 1 and 2 rows); prior tag task-132. | task-553 |
+-| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
+-| o5 | Max Build Size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
+-| o5 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
++| o5 | Max build size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
++| o5 | Max build size | MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655) | task-135 (data: task-134, RR-1000 item 4) |
++| o5 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
+ | o5 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o5 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o5 | House Max Build Size | House Max Build Size: one of the four ruled tiles of the garden-suite face; the single size tile waits for a total the face does not show (RR-0655 item 4) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Garden suite Max Build Size | Garden suite Max Build Size: one of the four ruled tiles, with the house and garden-suite views; task-135 places it from the task-134 split outputs (RR-1000 item 4) | task-135 (data: task-134, RR-1000 item 4) |
+ | o5 | Garden suite Cost to Build | Garden suite Cost to Build: one of the four ruled tiles; no suite cost line is stored | task-135, task-277 |
+ | o5 | Adds a home line | Adds a home line: Adds a home, X m² less floor area in total, in See details | task-135 (data: task-134, RR-1000 item 4) |
+-| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
+-| o6 | Max Build Size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
+-| o6 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 (Option 6 laneway values wait for MB-107, task-300) |
++| o6 | Max build size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
++| o6 | Max build size | MB-107: the laneway suite increment is not built (RR-0654) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
++| o6 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 (Option 6 laneway values wait for MB-107, task-300) |
+ | o6 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o6 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
+ | o6 | Laneway suite face | Laneway suite face: the house and laneway-suite views, the suite tiles and the lane line; RR-1001 item 2 builds the states as the mock draws them; the laneway numbers stay held until MB-107 (task-300) | NO TASK (owed: RR-1001 item 2 lifts the hold on the Option 6 states; no card carries them; the laneway numbers stay held, RR-0060, task-300) |
+-| o7 | Max Build Size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
+-| o7 | Max Build Size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
+-| o7 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277, task-138 |
++| o7 | Max build size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
++| o7 | Max build size | The Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c); task-138 binds it | task-138 |
++| o7 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277, task-138 |
+ | o7 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o7 | Renovation scenarios | Renovation scenarios: the Shown line, the house view and the five scenario blocks with Size (up to), Cost and the two sheets | task-138 |
+ | o7 | Basement underpinning | Basement underpinning: the underpinning scenario block v3 draws; the task-138 title leaves it until designed | task-138 |
+ | o7 | Scenario pictures | Scenario pictures: the three pictures of each renovation scenario | task-138 |
+ | o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c) | task-138 |
+-| o8 | Max Build Size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+-| o8 | Max Build Size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+-| o8 | Cost to Build | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
++| o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
++| o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
++| o8 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
+ | o8 | Can you build bigger? | Can you build bigger: the answer is not built for this option (RR-0762 D2: Not yet available on Options 4 to 8); task-262 and task-276 produce the real answer (RR-1007 item 3) | task-262, task-276 (RR-1007 item 3) |
+ | o8 | Did the neighbours build bigger? | task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2) | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+ | o8 | CoA approval only badge | CoA approval only badge: the route badge in the card header; the route field is not stored (Increment 8) | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+diff --git a/docs/reports/panels/MF-139.json b/docs/reports/panels/MF-139.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..723dd19b0ac365ead03086763a2658cccd249a88
+--- /dev/null
++++ b/docs/reports/panels/MF-139.json
+@@ -0,0 +1,31 @@
++{
++  "task": "MF-139",
++  "item": "task-552: the report, the loading screen and the landing sample show the operator's chosen wording: the size and cost tile labels (Max build size, Total build cost), the three waiting texts all reading Not yet evaluated (pending.available, pending.estimated, summary.not_evaluated; RR-1198) and View interactive report (checked.open). Two seed text files change by words only, with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-19",
++  "head": "prereg-MF-139-1 (round 279) and this record in commit 0 (records only); the red phone tests land in C1, the texts, the web tests and the regenerated files in C2",
++  "cards": [
++    "Operator, verbatim (RR-1198): \"let's use one phrase for everything - even dahsed lines\"",
++    "Operator, verbatim (RR-1181): \"I like the Mock wording for the examples above\"",
++    "Operator, verbatim (RR-1192): \"1 yes 2 yes 3 yes\"",
++    "Operator, verbatim (RR-1178): \"I like the view the interactive report button text.\"",
++    "Operator, verbatim (RR-1018): \"When you say not in this card you ned to find an existing card and add - but yes to all\""
++  ],
++  "plan": "The task-552 Implementation Plan (PLAN-552-v2), reviewed by the repo review tool on docs/reports/reviews/task-552/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-552/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-19/mcphone552/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "owed rows for the orchestrator to place on an existing card: the View interactive report button look (RR-1200), the RR-1185 tablet column, the large text rule of RR-1198 (3) and RR-1200, tests/e2e/scenarios.json:899, and the Spec 136 fe.39 reading restated on a later day",
++    "the null dash of a waiting value is owed to a producer change (plan section 2a)"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-19/mcphone552/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-139/c1-red.txt b/docs/reports/red-evidence/MF-139/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce91efeefddc2b0da7865c6cb77f167d7f61a144
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-139/c1-red.txt
+@@ -0,0 +1,63 @@
++task-552 (MF-139) C1 red proof. Lane mcphone552, session 1, 2026-12-19.
++Method: (1) web: the edits of plan 4.1 to 4.5 to the four web test files were staged with the card only (stat below) and a commit attempted on the HEAD texts; the pre-commit related run refused it (exit 1, HEAD unchanged). The web files were then unstaged and stay unstaged until C2 (no push between C1 and C2). (2) phone: the three phone test files of plan 4.6 to 4.8 were RUN on this C1 tree (the seed texts, goldens and props still hold the old words): npm --prefix mobile run test:ci -- __tests__/reportPage.behaviour.test.tsx __tests__/trackedPage.behaviour.test.tsx __tests__/trackedScreens.golden.test.ts --coverage=false (and the same with --json for the per-test status). npm run typecheck and npm --prefix mobile run typecheck both passed on this tree, so every red below is an assertion failure, not a type or import error.
++HEAD: 59350d08b32ef29b3f1d188c24887557c9c046bb
++
++## Web: staged for the refused attempt (git diff --cached --stat)
++ ...-report-regular-path-RR-1181-RR-1192-RR-1018.md |   4 +-
++ src/tests/surfaces/report-checked.logic.test.ts    |   9 +-
++ src/tests/surfaces/report-page.logic.test.ts       | 104 ++++++++++++++++++---
++ src/tests/surfaces/report-page.ui.test.tsx         |  11 ++-
++ .../surfaces/report-shell-fields.logic.test.ts     |  18 ++--
++ 5 files changed, 116 insertions(+), 30 deletions(-)
++
++## Web: the related run's failures (exit 1, the commit was refused)
++   × S1 the field-table check on the committed shell > the pending text "available" reads "Not yet evaluated" (RR-1198; prior "Not yet available", RR-0661 A2)
++   × S1 the field-table check on the committed shell > the summary lists all eight options; Options 5 to 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)
++   × C1 the contract (FE-35) > a loading response with what_we_checked builds one message node and a root-only checked object of content texts
++   × C2 the claims lock (content and composed texts) > the committed content block is clean
++   × C3 the goldens > loading_checked carries the five citywide lines in order, the five lot lines, the dates and the skip
++   × C4 the web render > web: each paced line is its loading verb (hidden from assistive tech) then its fact; the ready line and "View report" at the ready time; no timer, no auto-open (plan-panel RG-2)
++   × P2 buildPage: the capture, the throw and Q-G4 a > a pending part shows one of the two ruled texts and never a value
++   × P3a MF-83 (FE-41) the summary: references to built option parts, never copies > a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)
++   × task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1) > (c) the size-sheet B9.16 row reads the pending text available on both options, NO TASK (not a gap, RR-0868); the version line is bound
++   × task-522 the Options 1 and 2 size sheet rows and words > the o1 and o2 tiles read Total build cost and (estimate)
++   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > the pair shows exactly one part on every option, read or unread
++   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > fail closed: a response with no neighbours flag shows no answer line on a family option (Options 6 and 8 keep their one pending part)
++   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > Can you build bigger? reads Not yet evaluated on all eight options; the pending key stays estimated on Options 1 to 3 and available on Options 4 to 8 (RR-0762 D2, RR-1198)
++   × task-552 the chosen wording: two tile labels, three Not yet evaluated texts and View interactive report (MF-139) > (a) the five page keys and states.checked.open read the six chosen texts
++   × the v21 page, four layout rows > a pending part shows the ruled text in its own slot, marked data-pending
++ Test Files  4 failed (4)
++      Tests  15 failed | 384 passed (399)
++Green both ways (not in the failure list; 384 passed): task-552 (b) pending_texts keeps three keys (planted twin fails), task-552 (c) each waiting part keeps its pending key by role and option (planted twin fails), report-page.ui task-497 the two faces (the WAITING pattern now names Not yet evaluated; planted twin: it matches 'Not yet evaluated', '—' and '').
++
++## Phone: run on the C1 tree (Tests: 5 failed, 119 passed, 124 total; exit 1)
++PASSED | trackedScreens.golden.test.ts | the Tracked Lots rows: the white report box of option C (T3, task-531) no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control
++PASSED | trackedPage.behaviour.test.tsx | the Tracked Lots tab (T6) the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone the footer reads "© MaxBLD", with no pending text
++FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
++FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
++FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
++FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
++FAILED | reportPage.behaviour.test.tsx | task-522 the Options 1 and 2 size sheet rows (phone) the tiles read Total build cost and (estimate)
++Failure messages: the four fit cases 'Unable to find an element with text: Total build cost' / 'View interactive report' (the testIDs report-o1-cost-tile and report-open were found); the tiles case 'expect(received).toEqual(expected)' (the tile reads Cost to Build).
++Green both ways (PASSED above, each with a planted twin in the same test that fails): the Neighbourhood row negative pin (not 'Not yet evaluated' and not of kind pending), the footer negative pin (no 'Not yet evaluated', no pending part), trackedPage :69 and :89 and trackedScreens :207 (the pattern /view.*report/i matches both 'View report' and 'View interactive report').
++
++## Self-skeptical checklist, walked against the planned diff (C1 tree plus the C2 plan)
++1. Spec 126 11a.7 (the golden is fixture plus rendered tree): no golden is hand-edited; C2 rewrites them only by their writers (report-capture, report-page-capture, the props writer). PASS (plan section 6; checked again at C2 by every --check).
++2. Spec 126 11a.7 MF-62 note: checked.open stays one content key read through the derived checked.open.text; the claims lock compares the new ruled text, which holds no digit and no banned word. PASS (report-checked.logic.test.ts RULED open edited; C2 green owed).
++3. Spec 126 11b.7 item 19: the empty neighbours answer still gives no strip, no Most recent and no Swipe; only its words change. PASS (no page-table or renderer change; the nbr.answer key pin stays available).
++4. Spec 135 FE-06: the three pending keys stay three keys; each waiting part keeps its key by role and option (task-552 (c), green both ways). PASS.
++5. Spec 135 FE-06 / Q-G4 a: a pending part never shows a value (report-page.logic P2 keeps its 'never a value' loop). PASS.
++6. Spec 135 FE-39: the FE-39 note goes before the Current reading, which stays last and unchanged; generate-surface-handbook --check is the gate. PASS at plan; verified at C2.
++7. Spec 137 7.1: the Files line is written once on the card and not edited; every file touched so far is on it (three phone tests, four web tests, card, red evidence). PASS.
++8. Spec 137 7.6 (traps): no count pin moves twice (only the pending text set, once, at C2); the phone tests are red by a run, not a read. PASS.
++9. No code file changes in C1 or C2 (no src/lib, src/components, mobile/src path). PASS.
++
++## Sibling list (WF3 form): the other places the same words live
++- Tests typed by literal: the seven files of plan 4.2 to 4.8 (edited); the green hits of plan 4.9 (own objects, another key, drift checks, read by key, comments) left as named.
++- Goldens: 72 report goldens, 36 page goldens, 14 props goldens: rewritten by their writers at C2.
++- Landing sample web_landing.sample.json: 16 tile-label lines, by report-page-capture at C2.
++- docs/reference/maxbld-report-v2-schema.md: 16 gap rows, by report-schema at C2; :146-148 stay (task-135).
++- McTest tests/e2e/scenarios.json:899: off the Files line; owed row (plan section 9 (iv)).
++- Spec notes: Spec 135 FE-06 and FE-39, Spec 126 11a.7 and 11b.7 at C2; the history notes of plan section 9 left as written.
+diff --git a/docs/reports/red-evidence/MF-139/c2-green.txt b/docs/reports/red-evidence/MF-139/c2-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ca185f1ce13107016d8d80029a1d150b7469290
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-139/c2-green.txt
+@@ -0,0 +1,39 @@
++task-552 (MF-139) C2 green proof. Lane mcphone552, session 1, 2026-12-19.
++Tree: C1 8c1f799f72a4ee7d21bb8da3baed8ff3eed922db plus the C2 work (the seed texts with their notes, every regenerated file, the Spec notes, the web test edits held since C1).
++
++## Writers, in the Spec 137 order, each followed by --check (exit 0 each)
++- seed-report-v2 --write: report-presentation.json at :142, :288, :290, :425, :429, :458; report-v2.decl.json :14 only. --check 0. report-v2.rulings.json and catalogue-fields.json unchanged.
++- report-schema --write: maxbld-report-v2-schema.md, 16 rows (size :141, :142, :150, :151, :156, :157, :165, :166; cost :49, :67, :90, :120, :143, :152, :158, :167); :146-148 unchanged; the other docs/reference files unchanged. --check 0 (RS-0 to RS-11 PASS).
++- report-capture: 72 goldens written, 72 changed. --check 0.
++- report-page-capture: 50 written, 48 changed (36 page goldens, 6 page props views, 5 checked props members, the landing sample). --check 0. Landing sample: 16 tile-label lines and the two input hashes only.
++- props writer (REPORT_PROPS_WRITE=1, reportScreens.golden.test.ts): 39 passed; then without the variable: 39 passed.
++- tracked-golden-capture --check: tracked goldens ok (8). emit-mobile-surfaces --check: surfaces ok (8 surfaces, 55 goldens). No write.
++- generate-surface-handbook --write then --check: up to date (69 rules); Spec 136 changes at :50 (+4 to +5) and :149 (+6 to +7) only; surface-rule-map.json unchanged.
++
++## Phone: the whole phone run on this tree (npm --prefix mobile run test:ci -- --coverage=false)
++Test Suites: 85 passed, 85 total
++Tests:       1543 passed, 1543 total
++PASSED | reportScreen.mount.behaviour.test.tsx | task-499 W the route and the story M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)
++PASSED | trackedScreens.golden.test.ts | the Tracked Lots rows: the white report box of option C (T3, task-531) no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control
++PASSED | trackedPage.behaviour.test.tsx | the Tracked Lots tab (T6) the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
++PASSED | reportScreens.golden.test.ts | MF-48 mobile REPORT props goldens task-480 item 13: the label and lines scroll; the end area is pinned after the scroll; the dates line only with View report, under it, at 10/14
++PASSED | buildAnimation.behaviour.test.tsx | task-492 C2 and task-499 F BuildAnimation BA10 the stage never draws a press: View report is the host's
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone the footer reads "© MaxBLD", with no pending text
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
++PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
++PASSED | reportPage.behaviour.test.tsx | task-522 the Options 1 and 2 size sheet rows (phone) the tiles read Total build cost and (estimate)
++PASSED | reportChecked.behaviour.test.tsx | C2 a report in at 5 s waits for the lines (RR-0176) no View report and no ready sentence before the minimum; then both; no auto-open; no Skip; a press opens the page
++PASSED | reportChecked.behaviour.test.tsx | C2b View report is pinned above the navigation bar; the lines scroll; the dates line sits under the button while the lines play nothing is pinned and no dates line shows; when ready, the pinned block holds the ready line, View report, then the dates line
++PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)
++PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W2 page during the cover (37 s): View report at 39.79 s and not before
++PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival
++PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms
++PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story
++Test correction before green (test file only, before any review): the C1 fit helper compared the Text children with toBe(string); the host Text holds its one string as a one-item array, so the four fit cases failed on that form alone (Received ["Total build cost"]). The helper now pins [children].flat() toEqual([text]); the C1 red (no such text at all on the old tree) is unchanged.
++npm --prefix mobile run typecheck: pass. npm run typecheck: pass.
++
++## Web: the four web files and the related tests
++The green run is the pre-commit related run of this C2 commit (its tail is saved in the lane folder as c2-commit.out and quoted in REPORT.md); the 15 cases refused at C1 (c1-red.txt) are expected green there.
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index 35fa44bb9392846d2ade32da3532cc93676fe7aa..1d230020cab0dacfcb324b3cc36b245efe35d86d 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -888,6 +888,8 @@ Render states (minimum): permitted, not_permitted, not_buildable, not_evaluated,
+ 
+ > Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side) follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it. The MF-38 note's "there is no carousel, no dots, no swipe" (operator "0-1 b") and RR-0920 (d), which moves the concept carousel to task-525, meet at the picture slot. This note settles neither; the open point is recorded at Spec 135 FE-42.
+ 
++> Dated note 2026-12-19 (M-246, prior text kept; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1178, operator, verbatim: "I like the view the interactive report button text."; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the `checked` object carries `open` "View interactive report" (prior "View report", the MF-62 follow-up note of 2026-11-11 above, kept as written). Only the words change: the reduce-motion and screen-reader path, the web link at the ready time and the timing stand as that note says. The button's look (RR-1200, operator, verbatim: "Report Button - 3 Minimalist branded."; in place of the colour of RR-1185 (3) and RR-1191 (4)) is not this note's.
++
+ ### 11a.8 Performance budget (REPORT only; other archetypes on conversion)
+ 
+ Operator verbatim, Q-MF5: "QMf5 a". Card answer: measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Spec 135 FE-04's lock stays OWED until the numbers are ruled.
+@@ -1251,6 +1253,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ >     - **Cost form.** Options 1 to 3 lose the cost badge, the per-sq-ft rate and the cost Confidence row (RR-0997, RR-1016); Option 4 is built without them.
+ >     - **Re-tags.** The Options 1 to 4 Building bigger title and How? steps move to the later card task-553 (RR-1192 item 3, RR-1195); the inner Other roof form block stays out (RR-0793, ROOF to task-277). Point A (the legal line, the footer Sources sentence and the amber Report word) is built at C3.
+ >     - **Kept on purpose from the o2 frame**, not drawn in draft v3: the confidence badge (fe.06), the m² subline (RR-0706, RR-0800), the cost sub, the lot notes and the Most space tag.
++>
++> Dated note 2026-12-19 (M-246, prior text kept, items 1 to 20 unchanged; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1198, operator, verbatim: "let's use one phrase for everything - even dahsed lines"; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the pending answer of item 19's empty case now reads "Not yet evaluated" (prior "Not yet available"; the pending text `available`, the Spec 135 FE-06 note of this date). The rule is unchanged: that answer gives no strip, no Most recent and no Swipe.
+ 
+ ## 12. Phases
+ 
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index b452a4c110a710c0849e083805649e53dec7433c..a9bc01ab3dabc2028a759f0c3b8329149b6b94e5 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -25,7 +25,7 @@
+ | FE-03 | P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside. | 126 0a; 127 S-gen, S-golden | P | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Proven, not reviewed (no errors): every declaration is checked against the live contracts and the McBylaws catalogue, with golden render states and both-directions locks; observability (usage and drift in-product, Spec 126 P6/P8) sits inside this." | RULED 2026-11-09, lock lands with this flip in the MF-42 code commit (McFrontend-Task: MF-42). Lock: `src/tests/surfaces/surface-validate.infra.test.ts` (planted bad descriptor: exit 1, clean: exit 0) Dated note 2026-11-09 (M-246, prior text kept; FE-03 flip, MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a: FE-03 and FE-31 flip in the same push; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions" and "Operator ruling 2026-11-09: Wave 1 decision batch"; Spec 135 rule 3): FE-03 reads RULED 2026-11-09; prior status: owed, same lock path. The flip lands in the same commit as its lock because arm C judges every id of the prereg rules list per commit against the parent register (cite-arms.mjs runFrontend), so a later flip-only commit that regenerates the rule map cannot pass. It is the same form the operator approved for MF-43 (batch real choice 10); there is no landed precedent. The lock runs the real gate on a temp tree holding four converted copies of live descriptors (FORM, LIST, SEARCH, STATIC): each clean copy exits 0 and one planted bad descriptor per archetype exits 1. The cell text above is kept. |
+ | FE-04 | P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5). | 126 11a.8; 128 rule 18 | F | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Fast: a performance budget per archetype (load, payload) for the user; for the team, a new field or scenario ships in hours." Operator verbatim, Q-MF5: "QMf5 a". Card answer: "Measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Load time stays PROSE-ONLY until there is an in-product measure. FE-04 stays OWED until the numbers are ruled." | OWED `src/tests/surfaces/budget.infra.test.ts` |
+ | FE-05 | P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI. | 126 P2; 128 rule 16 | S | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Single source: the front end may show more, never derive differently (Spec 126 P2); every number comes from McBylaws; no maths in the UI." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/report-no-maths.logic.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-05 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-05 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. Dated note 2026-11-30 (RR-0601, RR-0603; task-474): src/components/surfaces/web/LandingSampleAnimation.tsx is the one file the scan skips (EXEMPT, exact path, locked in report-no-maths.logic.test.ts); the landing sample animation is illustrative; the real report is unchanged. Dated note 2026-11-30 session 9 (RR-0608, RR-0609; task-474): the engine moved unchanged into src/components/surfaces/web/sampleScene.ts, the one web scene engine (task-481 imports it later); the exempt path is now exactly that file; LandingSampleAnimation.tsx is the thin wrapper, not exempt, locked at zero findings in the same test. Dated note 2026-12-04 (M-246, prior text kept; MF-114 · McFrontend queue · lane mcapp499, task-499 commit N; RR-0770, operator, verbatim: "The checklist on the animation no longer pulls any live infromation or search specific"; RR-0601 to RR-0603): a dated deviation. The phone loading story (BuildAnimation.tsx, buildFrame.ts, buildScene.ts) shows illustrative sample data, not McBylaws numbers: the fixed check list counts (BUILD_LIST) and the sample building sizes the counter rolls to when an option has no figure. Every figure that is this lot's is the report page's own text. BuildAnimation.tsx and the binding stay maths-free; report-no-maths stays at zero findings. |
+-| FE-06 | P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags. | 126 11a.3-5; 128 rule 17 | H | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Honest display: disclosures, confidence, \"at least\", not_evaluated and not_modelled always shown, never hidden; status words come from a closed list." | RULED 2026-11-08, lock landed 9f8e5d534 (MF-12). Lock: `src/tests/surfaces/report-honest.logic.test.ts` Dated note 2026-11-08 (M-246, prior text kept; MF-12): the lock `src/tests/surfaces/report-honest.logic.test.ts` lands (status closed list plus `none`, see FE-28). Dated note 2026-11-09 (M-246, prior text kept; FE-06 flip, lane R; operator, verbatim: "recommendations approved our decision: shall lane R flip FE-06, FE-18 and FE-30 to RULED by dated note, as one docs commit in push 5?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: FE status flips and MF-12 tranche 2"; Spec 135 rule 3): FE-06 reads RULED 2026-11-08; prior status: owed; the lock landed in 9f8e5d534 (MF-12) and is green. The cell text above is kept. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the closed status words gain one pending text, `available` ("Not yet available", RR-0661 A2), shown for a value whose stored field does not exist yet (the Options 5 to 8 summary lines and frames, every cost tile until the cost run, Backs onto a laneway); "Not yet evaluated" stays for a number with no row on a not-evaluated option. Never 0, never a sample number. Dated note 2026-12-09 (M-246, prior text kept; FE-06 · McFrontend queue · lane mcrecords536; RR-0996 item 3, operator, verbatim: "We dont need the confidence row eithe."; RR-0997, operator, verbatim: "for 3. approved"; RR-1001 item 3, operator, verbatim: "3. yes"; ruled 2026-12-09, written 2026-12-09): the headline's "confidence ... always shown" no longer covers the page rows. No option shows a confidence row on its size sheet or its cost sheet, and there is no cost badge. This note does not change the node field confidence or the closed status list. The cost form is FE-39, the 2026-12-09 note. |
++| FE-06 | P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags. | 126 11a.3-5; 128 rule 17 | H | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Honest display: disclosures, confidence, \"at least\", not_evaluated and not_modelled always shown, never hidden; status words come from a closed list." | RULED 2026-11-08, lock landed 9f8e5d534 (MF-12). Lock: `src/tests/surfaces/report-honest.logic.test.ts` Dated note 2026-11-08 (M-246, prior text kept; MF-12): the lock `src/tests/surfaces/report-honest.logic.test.ts` lands (status closed list plus `none`, see FE-28). Dated note 2026-11-09 (M-246, prior text kept; FE-06 flip, lane R; operator, verbatim: "recommendations approved our decision: shall lane R flip FE-06, FE-18 and FE-30 to RULED by dated note, as one docs commit in push 5?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: FE status flips and MF-12 tranche 2"; Spec 135 rule 3): FE-06 reads RULED 2026-11-08; prior status: owed; the lock landed in 9f8e5d534 (MF-12) and is green. The cell text above is kept. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the closed status words gain one pending text, `available` ("Not yet available", RR-0661 A2), shown for a value whose stored field does not exist yet (the Options 5 to 8 summary lines and frames, every cost tile until the cost run, Backs onto a laneway); "Not yet evaluated" stays for a number with no row on a not-evaluated option. Never 0, never a sample number. Dated note 2026-12-09 (M-246, prior text kept; FE-06 · McFrontend queue · lane mcrecords536; RR-0996 item 3, operator, verbatim: "We dont need the confidence row eithe."; RR-0997, operator, verbatim: "for 3. approved"; RR-1001 item 3, operator, verbatim: "3. yes"; ruled 2026-12-09, written 2026-12-09): the headline's "confidence ... always shown" no longer covers the page rows. No option shows a confidence row on its size sheet or its cost sheet, and there is no cost badge. This note does not change the node field confidence or the closed status list. The cost form is FE-39, the 2026-12-09 note. Dated note 2026-12-19 (M-246, prior text kept; FE-06 · McFrontend queue · lane mcphone552, task-552 (MF-139); RR-1198, operator, verbatim: "let's use one phrase for everything - even dahsed lines"; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"; RR-1018, operator, verbatim: "but yes to all" (task-532 plan item 10)): the pending texts `available` and `estimated`, and `summary.not_evaluated`, all read "Not yet evaluated" (prior "Not yet available", "not yet estimated" and "Not yet estimated"). The keys and the cases they cover are unchanged, so the words no longer tell the cases apart. SUPERSEDED in words only, prior text kept: "Not yet available" of RR-0661 A2 (the note of 2026-12-01 above), RR-0661 Q3, RR-0656 item 2 and RR-0762 D2; "not yet estimated" of Q-G4 a, whose rule that a pending part never shows a value stands; "Not yet estimated" of the MF-83 sign-off of 2026-11-14. The same old words stand as history in the FE-41 note of 2026-12-01, the FE-42 note of 2026-12-09 (item 5) and FE-44, kept as written; the FE-67 words "Not yet available keeps the sentence alone" are read under the new word. On Options 1 to 3 "Can you build bigger?" reads "Not yet evaluated", the wording RR-1023 carried from task-124 (closed as merged) through task-132. The null dash of a value with no stored number is not changed by this note. |
+ | FE-07 | P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. | 128 rule 15 | E | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Same everywhere: mobile, web, admin and PDF render the same declaration; parity is a test (Spec 128 Rule 15)." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/parity.golden.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-07 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-07 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. Dated note 2026-11-09 (M-246, prior text kept; McFrontend Phase 2, MF-41; operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs" and "1. confirmed 2. approved 4. D-7 yes Mb-86 yes if complaint and grounded 3. explain in more detail"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9" and "Operator rulings 2026-11-09: Part B confirmed, Spec 126 standard section, MF-20 D-7"; card v2.1 §2.4): widening. The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31, MF-42). This lock, its REPORT scope and its status are unchanged. Dated note 2026-11-22 (M-246, prior text kept; FE-07 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-09 of this row, not an operator word and not a ruling): Current reading: The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged. (from notes dated 2026-11-09). The cell text above is kept. |
+ | FE-08 | Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook. | doc set | n/a | Operator verbatim, doc-set answer 1: "yes"; confirmed by Q-MF1 a (FE-16). | RULED 2026-11-04. Lock: see FE-16. |
+ | FE-09 | A separate decisions spec, 124a/69a form, with a Lock column that resolves. | this spec | n/a | Operator verbatim, doc-set answer 2: "seperate decision spec". | RULED 2026-11-09, lock landed with this note (MF-43; same commit, its sha on the McFrontend queue heading). Lock: `src/tests/surfaces/register-locks-resolve.infra.test.ts` (rule 5 above) Dated note 2026-11-09 (M-246, prior text kept; FE-09 flip, MF-43; operator, verbatim: "approved except for 9 - the report should still show with the google street view photo if its not available - just the photo space should not show"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: Wave 1 decision batch", item 10; Spec 135 rule 3): FE-09 reads RULED 2026-11-09; prior status: owed; the lock lands in the same commit as this note (MF-43, the same-commit flip the operator approved) and is green. Rule 5 is checked for every row except its CI clause for db-type locks, which stays PROSE-ONLY until MF-25 (MF-43 D-4); one OWED row whose lock has landed waits on a shrink-only pending-flip list in the lock (FE-10 today). The cell text above is kept. |
+@@ -58,7 +58,7 @@
+ | FE-36 | Navigation is a route: a control that moves the user uses the platform router (web `<Link>`, `redirect()`, `router.push/replace` after an action; mobile expo-router with `canGoBack()` before `back()`); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses `window.location`. | 126 §0b item 11; 126 §5.3 item 5 | D pass, P pass, F n/a (no payload), S pass (one mechanism per platform), H n/a, E pass (web and mobile) | Operator, verbatim (2026-11-11): "with impeccable review - can we ensuring all novaigation buttons use actual components or router pushes rather than local state toggles" and "yes". Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`. | RULED 2026-11-11, lock landed (MF-75). Lock: `src/tests/surfaces/nav-by-route.logic.test.ts` |
+ | FE-37 | A STATIC page may read declared stored values on the server: its values are content templates with one `{value}` slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently. | 128 §4 (STATIC "no data fetch"); 126 §11b.2; FE-05; FE-35 | D pass (page table + content + declared reads), P pass (server formats, FE-05), F pass (each read named once), S pass (one template mechanism, the FE-35 pattern), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-11): "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y" (D-2 a, the MF-46 plan v3 decision list: "the static page contract ... filled on the server, with one Spec 128 §4 escalation"). Record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md`. | RULED 2026-11-11, lock lands with the MF-76 feature commit. Lock: `src/tests/surfaces/web-landing.logic.test.ts` |
+ | FE-38 | Legacy values are neither sent nor shown on the live app (EI-D1). `/api/parcels/lookup` sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; `CONSUMER_WITHHELD_LEGACY_COLS`): `opt_aor_*`, `opt_coa_*`, `max_buildable_gfa_sqm`, `max_build_fsi`, `max_build_stories`, `coa_fsi`, `max_newbuild_coa_gfa_sqm`. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. | 100 §2 items 2 and 4, §3.2, §4 sections 1-2 (suspended until MF-48 Stage B); 69a M-367 (R-1); the W-0 lock case 2 | D n/a (hand-coded screen until MF-48 Stage B), P pass (server lock + mobile behaviour locks, red first), F pass (smaller payload), S pass (one whitelist, server first), H pass (not_evaluated shown, never 0), E pass (installed and new apps alike) | Operator, verbatim (2026-11-12): "D all as recommended - please ensure this is addedd to the McFrontend decisions" (EI-D1 = plan D-1 (a), "Hide the legacy costs and legacy size headlines on the live app now, server first"). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4e, §8 R-1, §11 D-1. McBylaws queue MB-94 part (a). | RULED 2026-11-12, lock lands with the EI-D1 code commit (MB-94 part a; the FE-37 order: row first, then code). Lock: `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts` Dated note 2026-11-12 (M-246, prior text kept; MB-94 part (a); operator, verbatim: "1 b 2 a" (2026-11-12 ~10:46); record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the "1 b 2 a" entry under "Lot views v9 (2026-11-12)"): the scope widens. A hit with no evaluated option is not counted against the monthly allowance (1 b). `max_buildable_footprint_sqm`, `envelope_constrained`, `envelope_constraint_reason` and `compStats.neighbourhoodCostPremium` are sent as null too, and the screen shows no "Envelope constrained" note (2 a). Same lock, extended. Dated note 2026-11-22 (M-246, prior text kept; FE-38 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-12 of this row, not an operator word and not a ruling): Current reading: The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended. (from notes dated 2026-11-12). The cell text above is kept. |
+-| FE-39 | Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, `not_in_engine_population`). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). | 126 §11a.3 (R-2), §11b.7 item 9 (R-5); 69a M-71 (R-3), M-67 (R-4, R-7); 88 §2 (R-4, R-7); migration 309 header, MB-44 note, lock L1 (R-6) | D pass (fields declared, not coded), P pass (locks owed, below), F pass (stored headline, detail on demand), S pass (one producer per value), H pass (not_evaluated, never 0; reach printed), E pass (one declaration) | Operator, verbatim (2026-11-12): "D all as recommended - please ensure this is addedd to the McFrontend decisions" (plan D-2 (b), D-3 (a), D-4 (a), D-5 as measured, D-6 (a), D-7 as recommended, D-8 (a)). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4, §8, §10, §11. McBylaws queue MB-94 parts (b)-(f). | OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`<br>Dated note 2026-11-20 (M-246, prior text kept; Spec 135 FE-39 · McFrontend queue · lane BL-STN1, task-90 (ST.N1); operator, verbatim: "yes.  we need to run a panel on the tasks this impacts and how to set-it up properly per increment. I want to see this and the ruling - per increment and overall as the McStroage policy.  This needs to be updated and conflicting rulings removed." (2026-11-18, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-704, RR-0130) and, to land it, "the McStroage policy was recently updated with the new direction - I just want to ensure the rules were updated as well. I dont want to be bound with stale McStorage" and "yes to McStorage and 1,2,3 yes as recommended" (2026-11-20, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1296-1297); policy `backlog/docs/doc-16 - McStorage-policy-v2.md`, amendment A-FE39 without its cost sentence; the amendment text below is policy text of doc-16, not operator words, except the operator words quoted verbatim (the operator's "yes to McStorage" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1297) approves the landing as a whole, not each clause); late write: ruled 2026-11-18, written 2026-11-20 (Spec 137 rule 4 asks for the same day); the lane STORAGE-POLICY held every repo file until push 6 and the operator's read (doc-16 header, as drafted), and the operator asked for the landing on 2026-11-20): "one stored headline per lot and option ... The detail is computed on demand" reads "one record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed; the values of the main page and See details are in the record (metric numbers and codes)". SUPERSEDED, prior text kept above: those two sentences as written. The cost sentence of this row ("cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8)") is NOT amended here: the draft wording (lineCost at each open on the record's size) waits for open point 3 of doc-16 section 7. ENGINE-INPUTS-PLAN section 4.0 and ~/Buildo-scratch/mcbylaws/McSTORAGE-ALIGNMENT.md:157 (scratch, read-only to this lane) are owed the same change (not done). The panel cell of this row ("F pass (stored headline, detail on demand)") is prior text, kept. The rest of the row stands. ST-5 as amended is the Spec 69a note of this date.<br>Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · C5; operator, verbatim: "4 a" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0322), to the table the orchestrator put at :1398 (table text, not his words), whose option (b) read testers only first with a Preview banner per FE-39): this row says engine values show before MB-38 only in the admin preview and a tester-only preview with a Preview banner and no charge (EI-D2). The operator ruled option (a): when the web live switch flips, engine numbers go to every paying user at once, as built. The EI-D2 sentence is prior text, kept, and is overturned for the flip by this ruling. Spec 100 carries the matching note.<br>Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): a value with no stored field (not a number with no row) shows "Not yet available" (RR-0661 A2; FE-06 note), not "Not yet evaluated"; the cost tiles show it until the cost run (RR-0656 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352).<br>Dated note 2026-12-08 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0934, operator, verbatim: "yes - ground this and update the spec in this card with the direction P9's and update the spec itself as well.  Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions"; RR-0939, operator, verbatim: "get the update to the spec I dont care which card"; policy doc-16 amendment A-FE39 cost sentence, policy text, not operator words; ruled 2026-12-08, written 2026-12-09): the cost sentence "cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8)" reads "cost comes from Spec 88's lineCost on the record's size and the current Spec 88 rates, computed on the server at each open and joined by (parcel, option); no price is stored (M-67 kept)". SUPERSEDED, prior text kept: that sentence as written; the 2026-11-20 statement that the cost sentence is NOT amended and waits for open point 3; and the sentence of the 2026-11-22 Current reading "The cost sentence is not amended; it waits for open point 3 of doc-16 section 7." The reading is restated by the next note.<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords536; RR-0996 item 3, operator, verbatim: "3. All options should have the same cost parts for each option or scenario within it.  I dont hink we need them - we need a standardized approach - it says estimate before the build cost. We dont need the confidence row eithe."; RR-0997, operator, verbatim: "for 3. approved"; RR-1000 item 3 (task-277 widened into the one standard cost card), operator, verbatim: "3 y"; RR-1001 item 3 (the size-sheet Confidence row goes too), operator, verbatim: "3. yes"; RR-0937 item 1, operator, verbatim: "There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report.  The total cost of the house + Garden suite does not have a home yet on the report."; RR-0940, operator, verbatim: "We should inlcude option 7 as well because the increment creating it is complete.  Option 8 should wait."; RR-0934, operator, verbatim: "Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions"; RR-0943, operator, verbatim: "We don't need this test or testing right now - validate later?"; RR-0762 D2 (Not yet available on Options 4 to 8 for the neighbours answer, task-506), operator, verbatim: "D2 yes"; RR-1007, operator, verbatim: "standard forms for the costs, main image, side view, top view, blueprints, bylaw variances" and "yes to all" (the Can you build bigger rows go to tasks 262 and 276; the How? steps go to task-132); RR-0964, operator, verbatim: "All report tasks should be following the schema and the mock - do make up werid stuff not connected to either."; ruled 2026-12-09, written 2026-12-09): THE COST FORM: every option, and every scenario and every building within an option, shows one cost form, as the mock draws it (RR-0964): the label "Cost to Build", then "(estimate)", the value, and See details opening the cost sheet; it says estimate before the build cost (RR-0996). There is no cost badge, no cost per sq ft line on the tile and no confidence row on any option, Option 2 included (RR-0997); the size sheet carries no Confidence row either (RR-1001 item 3). A house with a suite shows two boxes, "House: Cost to Build" and "Garden suite: Cost to Build" (Option 6: "Laneway Suite: Cost to Build", RR-0938); their total has no home yet on the report (RR-0937). Cost is computed on the server at each open on the current Spec 88 rates and is never stored (the 2026-12-08 note above; RR-0934). Option 7 is priced now and Option 8's cost waits (RR-0940). The sameness check against a stored capture is deferred, not dropped (RR-0943). THE BY-LAW VARIANCES FORM: each option shows the block "By-law variances" with "Can you build bigger?" and its How? steps, and "Did the neighbours build bigger?" with the project cards (FE-65, FE-67). An answer not built shows pending words, never a number. Build-bigger is never a promise of approval, and the cost-scope line in See details stays on the lawyer list (EI-D7). Open, not ruled, recorded as open and not as rules; a later dated note records each answer: (a) whether the cost sheet keeps its "Cost per sq ft" row, the mock drawing it on all eight sheets (PLAN-277 Q1); (b) whether Option 7's By-law variances block reads "Not yet available" or waits for the best fit work (RR-1001 item 4, operator, verbatim: "4. I have a question about this because we need best fit here as well - expand envelope is the same as a new build, gut job - doesnt change any bylaws, back - the max distance back needs to be calculated and a best fit made - same for back and up.  Basement and basement underpinning required no bylaw work - whatever the existing house is."), and how that best fit meets the renovation CoA rule (Spec 131 LC-49); (c) which pending words each option shows: "Not yet evaluated" (EI-D4, Option 1 of the mock) against "Not yet available" (Option 7 of the mock, and RR-0762 D2 for the neighbours answer on Options 4 to 8). The "By-laws that apply" list is task-520's row (RR-0871), not this note. SUPERSEDED, prior text kept: the sentence "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2)." of the 2026-12-09 reading that follows this note; that reading stays as written until a later card restates it.<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-20, 2026-12-01, 2026-12-08 of this row, not an operator word and not a ruling): Current reading: One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended). Cost is never stored: it is computed on the server at each open by Spec 88's lineCost on the record's size and the current Spec 88 rates (premium 1) and joined by (parcel, option); M-67 is kept. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2). The amendment texts are policy text of doc-16, not operator words. (from notes dated 2026-11-20, 2026-12-01, 2026-12-08). The cell text above is kept. |
++| FE-39 | Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, `not_in_engine_population`). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). | 126 §11a.3 (R-2), §11b.7 item 9 (R-5); 69a M-71 (R-3), M-67 (R-4, R-7); 88 §2 (R-4, R-7); migration 309 header, MB-44 note, lock L1 (R-6) | D pass (fields declared, not coded), P pass (locks owed, below), F pass (stored headline, detail on demand), S pass (one producer per value), H pass (not_evaluated, never 0; reach printed), E pass (one declaration) | Operator, verbatim (2026-11-12): "D all as recommended - please ensure this is addedd to the McFrontend decisions" (plan D-2 (b), D-3 (a), D-4 (a), D-5 as measured, D-6 (a), D-7 as recommended, D-8 (a)). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"; plan `~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md` v2 §4, §8, §10, §11. McBylaws queue MB-94 parts (b)-(f). | OWED `src/tests/surfaces/engine-inputs-bind.logic.test.ts`<br>Dated note 2026-11-20 (M-246, prior text kept; Spec 135 FE-39 · McFrontend queue · lane BL-STN1, task-90 (ST.N1); operator, verbatim: "yes.  we need to run a panel on the tasks this impacts and how to set-it up properly per increment. I want to see this and the ruling - per increment and overall as the McStroage policy.  This needs to be updated and conflicting rulings removed." (2026-11-18, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-704, RR-0130) and, to land it, "the McStroage policy was recently updated with the new direction - I just want to ensure the rules were updated as well. I dont want to be bound with stale McStorage" and "yes to McStorage and 1,2,3 yes as recommended" (2026-11-20, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1296-1297); policy `backlog/docs/doc-16 - McStorage-policy-v2.md`, amendment A-FE39 without its cost sentence; the amendment text below is policy text of doc-16, not operator words, except the operator words quoted verbatim (the operator's "yes to McStorage" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1297) approves the landing as a whole, not each clause); late write: ruled 2026-11-18, written 2026-11-20 (Spec 137 rule 4 asks for the same day); the lane STORAGE-POLICY held every repo file until push 6 and the operator's read (doc-16 header, as drafted), and the operator asked for the landing on 2026-11-20): "one stored headline per lot and option ... The detail is computed on demand" reads "one record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed; the values of the main page and See details are in the record (metric numbers and codes)". SUPERSEDED, prior text kept above: those two sentences as written. The cost sentence of this row ("cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8)") is NOT amended here: the draft wording (lineCost at each open on the record's size) waits for open point 3 of doc-16 section 7. ENGINE-INPUTS-PLAN section 4.0 and ~/Buildo-scratch/mcbylaws/McSTORAGE-ALIGNMENT.md:157 (scratch, read-only to this lane) are owed the same change (not done). The panel cell of this row ("F pass (stored headline, detail on demand)") is prior text, kept. The rest of the row stands. ST-5 as amended is the Spec 69a note of this date.<br>Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · C5; operator, verbatim: "4 a" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0322), to the table the orchestrator put at :1398 (table text, not his words), whose option (b) read testers only first with a Preview banner per FE-39): this row says engine values show before MB-38 only in the admin preview and a tester-only preview with a Preview banner and no charge (EI-D2). The operator ruled option (a): when the web live switch flips, engine numbers go to every paying user at once, as built. The EI-D2 sentence is prior text, kept, and is overturned for the flip by this ruling. Spec 100 carries the matching note.<br>Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): a value with no stored field (not a number with no row) shows "Not yet available" (RR-0661 A2; FE-06 note), not "Not yet evaluated"; the cost tiles show it until the cost run (RR-0656 item 2, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352).<br>Dated note 2026-12-08 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0934, operator, verbatim: "yes - ground this and update the spec in this card with the direction P9's and update the spec itself as well.  Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions"; RR-0939, operator, verbatim: "get the update to the spec I dont care which card"; policy doc-16 amendment A-FE39 cost sentence, policy text, not operator words; ruled 2026-12-08, written 2026-12-09): the cost sentence "cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8)" reads "cost comes from Spec 88's lineCost on the record's size and the current Spec 88 rates, computed on the server at each open and joined by (parcel, option); no price is stored (M-67 kept)". SUPERSEDED, prior text kept: that sentence as written; the 2026-11-20 statement that the cost sentence is NOT amended and waits for open point 3; and the sentence of the 2026-11-22 Current reading "The cost sentence is not amended; it waits for open point 3 of doc-16 section 7." The reading is restated by the next note.<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords536; RR-0996 item 3, operator, verbatim: "3. All options should have the same cost parts for each option or scenario within it.  I dont hink we need them - we need a standardized approach - it says estimate before the build cost. We dont need the confidence row eithe."; RR-0997, operator, verbatim: "for 3. approved"; RR-1000 item 3 (task-277 widened into the one standard cost card), operator, verbatim: "3 y"; RR-1001 item 3 (the size-sheet Confidence row goes too), operator, verbatim: "3. yes"; RR-0937 item 1, operator, verbatim: "There is a box - house cost to build and a box for GArden suite cost to build - you need to validate the right field names here from the report.  The total cost of the house + Garden suite does not have a home yet on the report."; RR-0940, operator, verbatim: "We should inlcude option 7 as well because the increment creating it is complete.  Option 8 should wait."; RR-0934, operator, verbatim: "Just ensure we are using the most up to date cost table (we had a previous one) - we have had issues before using older versions"; RR-0943, operator, verbatim: "We don't need this test or testing right now - validate later?"; RR-0762 D2 (Not yet available on Options 4 to 8 for the neighbours answer, task-506), operator, verbatim: "D2 yes"; RR-1007, operator, verbatim: "standard forms for the costs, main image, side view, top view, blueprints, bylaw variances" and "yes to all" (the Can you build bigger rows go to tasks 262 and 276; the How? steps go to task-132); RR-0964, operator, verbatim: "All report tasks should be following the schema and the mock - do make up werid stuff not connected to either."; ruled 2026-12-09, written 2026-12-09): THE COST FORM: every option, and every scenario and every building within an option, shows one cost form, as the mock draws it (RR-0964): the label "Cost to Build", then "(estimate)", the value, and See details opening the cost sheet; it says estimate before the build cost (RR-0996). There is no cost badge, no cost per sq ft line on the tile and no confidence row on any option, Option 2 included (RR-0997); the size sheet carries no Confidence row either (RR-1001 item 3). A house with a suite shows two boxes, "House: Cost to Build" and "Garden suite: Cost to Build" (Option 6: "Laneway Suite: Cost to Build", RR-0938); their total has no home yet on the report (RR-0937). Cost is computed on the server at each open on the current Spec 88 rates and is never stored (the 2026-12-08 note above; RR-0934). Option 7 is priced now and Option 8's cost waits (RR-0940). The sameness check against a stored capture is deferred, not dropped (RR-0943). THE BY-LAW VARIANCES FORM: each option shows the block "By-law variances" with "Can you build bigger?" and its How? steps, and "Did the neighbours build bigger?" with the project cards (FE-65, FE-67). An answer not built shows pending words, never a number. Build-bigger is never a promise of approval, and the cost-scope line in See details stays on the lawyer list (EI-D7). Open, not ruled, recorded as open and not as rules; a later dated note records each answer: (a) whether the cost sheet keeps its "Cost per sq ft" row, the mock drawing it on all eight sheets (PLAN-277 Q1); (b) whether Option 7's By-law variances block reads "Not yet available" or waits for the best fit work (RR-1001 item 4, operator, verbatim: "4. I have a question about this because we need best fit here as well - expand envelope is the same as a new build, gut job - doesnt change any bylaws, back - the max distance back needs to be calculated and a best fit made - same for back and up.  Basement and basement underpinning required no bylaw work - whatever the existing house is."), and how that best fit meets the renovation CoA rule (Spec 131 LC-49); (c) which pending words each option shows: "Not yet evaluated" (EI-D4, Option 1 of the mock) against "Not yet available" (Option 7 of the mock, and RR-0762 D2 for the neighbours answer on Options 4 to 8). The "By-laws that apply" list is task-520's row (RR-0871), not this note. SUPERSEDED, prior text kept: the sentence "A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2)." of the 2026-12-09 reading that follows this note; that reading stays as written until a later card restates it.<br>Dated note 2026-12-19 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcphone552, task-552 (MF-139); RR-1198, operator, verbatim: "let's use one phrase for everything - even dahsed lines"; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the cost form label reads "Total build cost", then "(estimate)" (prior "Cost to Build", the 2026-12-09 cost-form note above). Open item (c) of that note is settled: every option shows one pending word, "Not yet evaluated" (RR-1198); the pending keys still tell the cases apart (FE-06, the note of this date). SUPERSEDED in words only, prior text kept: the words of the 2026-12-01 note above that a value with no stored field shows "Not yet available", not "Not yet evaluated"; RR-0762 D2 for the neighbours answer on Options 4 to 8; and the sentence of the 2026-12-09 reading that follows this note on "Not yet available", already superseded by the cost-form note above. That reading stays last and as written, and the Spec 136 fe.39 line keeps printing it, until a later card restates it on a later day (a reading cannot cite a note of its own date). The label "Total build cost" sits over a pending value on every option; Options 5 and 6 show no house-only figure under it until task-135 places the house plus suite total, which has no home on the report yet (RR-0937, operator, verbatim: "The total cost of the house + Garden suite does not have a home yet on the report."). The suite-box words ("House: Cost to Build", "Garden suite: Cost to Build", "Laneway Suite: Cost to Build") are not changed by this note; task-135, which builds the suite boxes, owns them.<br>Dated note 2026-12-09 (M-246, prior text kept; FE-39 · McFrontend queue · lane mcrecords526; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-20, 2026-12-01, 2026-12-08 of this row, not an operator word and not a ruling): Current reading: One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended). Cost is never stored: it is computed on the server at each open by Spec 88's lineCost on the record's size and the current Spec 88 rates (premium 1) and joined by (parcel, option); M-67 is kept. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2). The amendment texts are policy text of doc-16, not operator words. (from notes dated 2026-11-20, 2026-12-01, 2026-12-08). The cell text above is kept. |
+ | FE-40 | McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, `tests/e2e/scenarios.json` (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed. | 126 §0b item 10; 34 §3; FE-15 | D pass (the catalogue is data), P pass (each checker proven both ways), F n/a (no payload), S pass (one catalogue, one results page), H pass (WAITS and gate-only shown, a missing limit is not_evaluated), E pass (API, web; phone with MF-82) | Operator, verbatim (2026-11-11): "push complete. go OPERATOR-GO MB35-COHORT. 1 y" (the plan go); (2026-11-12): "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's" (DECISIONS D-1..D-14 all (a)); "latency 1" (S-DETAIL-LATENCY p95 at most 1 s, an admin setting). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "McTest + MF-46 rulings (2026-11-12)"; plan `~/Buildo-scratch/mctest/PLAN.md`, `scenarios.yaml`, `DECISIONS.md`. | RULED 2026-11-12, lock lands with the MF-78 feature commit. Lock: `src/tests/mctest/catalogue.infra.test.ts` |
+ | FE-41 | The REPORT page table gains the section kind `summary` (options at a glance, Daylight B): no data of its own; every item is a reference (`ref`, FE-18, FE-32 `part` kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row. | 128 §4 (closed kind list, dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-18, FE-32, FE-34, FE-05, FE-06 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-4: summary at the top on every target; the wide-web rail is not in this row. | RULED 2026-11-14, lock lands with the MF-83 group 1 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the summary lists eight items, one per option section o1 to o8, each a reference to its option's label, title and size parts; the Options 5 to 8 size parts are the pending text "Not yet available" until their stored field lands (Option 5 total: MF-107; RR-0655 item 4). Dated note 2026-12-07 (M-246, prior text kept; MF-127 · McFrontend queue · lane mcreport522, task-522 commit 2; card Scope 3; RR-0794 and RR-0867 item 3 "scope - yes", cited as a Reading that scope is what draft v3 draws, and v3 draws the size tile count chip and the "Notes" heading, B-current.html:1810 and :1845): the `fill` mechanism of the summary heading (`fill: count`) is widened to the Options 1 and 2 size sheets: the tile count chip `size.count` (content tile.size.count "{count}", `fill: details`: the number of the section's built size.row.label parts and size.panel.notes parts, the length of the two lists joined) and the heading `size.panel.notes_h` (content panel.notes_h "Notes ({count})", `fill: notes`: the number of its built size.panel.notes parts; a count of 0 leaves the heading out), counted per section from the BUILT parts, never sent as a value. No new id. Dated note 2026-12-08 (M-246, prior text kept; MF-126 · McFrontend queue · lane mcreport521, task-521 C1; operator, verbatim: RR-0867 item 3 "3. scope - yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4599, given on the page "Report gaps and the task that owns each", generated from the owed list that held RR.2 This lot box and OS.1 Phone options sheet) and RR-0794 "obviously the current one - which we worked on and perfected ... it also has all the fields" (MORNING-DECISIONS.md:4171, draft v3 pub-v3/B-current.html)): the wide-web rail was left out of this row on 2026-11-14 as recommendation (a) now and (b) later; these later rulings put the rail (the This lot box, v3 :270-278 and :1585-1595) and the phone options sheet (v3 :2079-2085) in scope. The summary gains the parts they draw: list.heading ("{count} Possibilities", `fill: count`), lot.heading, lot.all and close, and eight lot reference parts (`from: lot`, `ref` row.label or row.value, no option): buildPage fills each from the ONE built About this lot part with that role and its own element id, and assertPage refuses a lot reference whose text differs (no copied value, FE-18). The one departure from D-4 (b), one render of the section, is the lane's reading, not an operator word: the box draws the same summary parts a second time beside the top summary, as draft v3 does (:1087 keeps the cover summary at 1100), because a summary moved by CSS carries neither the This lot block nor the 8 Possibilities heading. The lock stays src/tests/surfaces/report-page.logic.test.ts. No new id. |
+ | FE-42 | The REPORT page table gains the part kind `drawing` (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, `react-native-svg` on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: `drawn`, `outline_shape`, `outline_edges`, `outline_unevaluated`; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, `derived` ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row. | 128 §4 (dated note 2026-11-14); 126 §11a.7 (dated note 2026-11-14); FE-05, FE-06, FE-18 | D pass (page table + closed vocabulary), P pass (goldens, planted faults), F pass (server-built, shown as sent), S pass (one mechanism), H pass (absent data leaves the part out), E pass (web and mobile) | Operator, verbatim (2026-11-14): "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" and "this is only after teh reality/check and grounding provide a recommendation" (the seat file `~/Buildo-scratch/mcfrontend/MF-83/reality-check-1114.md`); plan `~/Buildo-scratch/mcfrontend/MF-83/plan.md`, section "Ruled 2026-11-14 under the operator's acceptance". D-6: one caption for drawn and outline-only; D-7: one stored rectangularity number, lot-view shape setting 0.80 provisional, convexity tolerance 0.995, ten settings, the two proposed fallback lines accepted; D-8: a McBylaws/pipeline lane owns the stored read, the panel fails closed until it exists, the envelope waits on MB-44. | RULED 2026-11-14, lock lands with the MF-83 group 2 commit. Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-09 (M-246, prior text kept; FE-42 · McFrontend queue · lane mcrecords536; RR-1006, operator, verbatim: "We need to record this stadnardization policy as well.  This should be held in McFrotnend or McReport as our standard and the Mcokc report should note this as well - so there is no confusion"; RR-1005, operator, verbatim: "Well let's stick with the side view images and then get the picture tuner and use the picture tuner to create them now."; RR-1002 item 3, operator, verbatim: "3. we need a standard approach for drawing and storing the main image, the top view and the side view - how does that work for all the other options."; RR-1007, operator, verbatim: "We have a number of things for the handbook - standard forms for the costs, main image, side view, top view, blueprints, bylaw variances. We need to ensure the McFront-end handbook reflects the mock report design.  Also the search and others . yes to all"; RR-0991, operator, verbatim: "we need the option and house type (roof type) in some options - so we can properly sort them. We need the housetype as well we have the renovation picutes as well and the corner lot images for the main image vs interior lot."; RR-0995, operator, verbatim: "sorry both roof types are used in most options - review the mock report"; RR-0877, operator, verbatim: "Corner lot would come first." and "If a corner lot report is selected the main image corner lot main images will be used with th right stories."; RR-0632, operator, verbatim: "just state the total nbr of stories and it should match the main image" and "the see blueprints are only for the concept drawings in the main image. Remove all of these for the COA."; RR-0986 item 3 (phones show the phone-frame picture), operator, verbatim: "3. yes"; RR-0874, operator, verbatim: "The three images are the main image (generated from the picture tuner - creating now), 3D concepts - which will be professional photos and then the blueprints which may go with some of these 3D concepts. May have more than one blueprint with a #D concept photo or none. Maximum five"; RR-0920 (d), operator, verbatim: "yes picture card concept carousel and see blueprint can move to a new card"; RR-0964, operator, verbatim: "All report tasks should be following the schema and the mock - do make up werid stuff not connected to either."; R-IMG1 and R-IMG2 of 2026-11-12 (record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1140-1149; his remark before R-IMG1, verbatim: "Overall the image accuracy and quality is becoming degraded"; R-IMG2 is the record's ruling text, not verbatim); ruled 2026-12-09, written 2026-12-09): THE PICTURES AND VIEWS STANDARD, one copy, for every option. This row covered the From above drawing only; this note records beside it the standard for all the pictures and views of an option. (1) Main image: a saved picture made in the picture tuner, never drawn for the lot (RR-0874, R-IMG2). It is filed by option and, where an option has more than one roof form, by house type (roof form) (RR-0991, RR-0995). Within that it is chosen by the list already built (corner lot, storeys, frontage band; Spec 126 section 11a.7, the 2026-12-07 note), and phones show the phone-frame picture (RR-0986 item 3). The order between house type and that list is not ruled; see (6). The storeys line states the total number of storeys and matches the picture (RR-0632, RR-0986 item 2). (2) From above: drawn from the lot's real outline by the drawing part of this row (server-built, the page only draws it, fail closed). (3) From the side: a saved picture made in the picture tuner on every option (RR-1005), one per scenario (R-IMG2), not drawn by code; its storeys follow the fitted building as the mock draws it (RR-0964). (4) Concept pictures and blueprints: there are three kinds of picture, the main image, the 3D concept photos and the blueprints (RR-0874). Concepts are chosen by corner lot, then storeys, then lot size, with styling as the variation among them (RR-0877). A concept has none, one or up to five blueprints (RR-0874). See blueprint shows only on a concept that has one (RR-0873) and never on a CoA card (RR-0632). The concept carousel and See blueprint are built by task-525 (RR-0920 d). (5) Figures (depth, width, storeys, height and the like) come from the stored fields for this lot, never worked out on the page (FE-05, FE-39). A missing main image leaves its box empty (the ruled empty state, Spec 126:875); a missing figure reads "Not yet available"; an option not evaluated reads "Not yet evaluated" (FE-06, FE-39). (6) Open, not ruled, recorded as open and not as rules; a later dated note records each answer: (a) whether the main image is chosen first by option and roof form, then corner lot, then storeys, then frame, with the frontage band last, and whether the frontage band stays a selector at all; (b) whether the MF-38 "there is no carousel, no dots, no swipe" (operator "0-1 b") stops applying to the concept pictures, given RR-0920 (d) and the mock's "1 / 4"; (c) whether the figures of each view sit as rows beside it or are printed on it; (d) whether a missing side picture, concept or blueprint also leaves an empty box; (e) whether From above is live on every option (the lot-outline table, task-255); (f) whether Option 7's rear-yard and cut-away pictures take their scenario's key; (g) whether every option gets a stored storeys figure for its picture; (h) whether this standard, the confidence change (FE-06) and the footer change (FE-64) are to show on the handbook's own lines, which needs a small separate code card. The mock report notes this standard by pointing here. The lock of this row is unchanged. The picture parts have no lock yet; each build card names its own (Spec 135 rule 2); until then this is a recorded standard, and this note changes neither the lock nor the status. Dated note 2026-12-11 (M-246, prior text kept; FE-42 · McFrontend queue · lane mcreport525, task-525 C2): open item (6)(b) is answered by RR-1011 item 2 ("It has an arrow to move to the concept images but there is an arrow to move back") and RR-1012 item 2 ("we should use a existing component for the carousel"): the MF-38 "no carousel" line stops applying to the concept pictures (FE-69); (6)(d) is answered for concepts by FE-41: a missing concept or blueprint is no slide and no See blueprint, never an empty box. The side pictures of (6)(d) stay open here. The lock and the status of this row are unchanged. |
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 83dca1eeb2da5565e8904d3060b14f14458d94ca..da84d6db44bbba9256a900ca59cd51cc377339b6 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -47,7 +47,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +4 dated notes
+ 
+ - **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+-  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +4 dated notes
++  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +5 dated notes
+ 
+ - **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+   Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+@@ -146,7 +146,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+ 
+ - **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20, 2026-12-01, 2026-12-08): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended). Cost is never stored: it is computed on the server at each open by Spec 88's lineCost on the record's size and the current Spec 88 rates (premium 1) and joined by (parcel, option); M-67 is kept. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2). The amendment texts are policy text of doc-16, not operator words.
+-  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +6 dated notes
++  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +7 dated notes
+ 
+ - **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+   Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 20bddf4ff3920d08b455a8caace9b1b4c51f5c40..a2f0c004013a15a3616a288aa58c499765770a7f 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -415,7 +415,11 @@ describe('task-518 About this lot and the footer on the phone', () => {
+     let at = texts.indexOf(label);
+     expect(at).toBeGreaterThanOrEqual(0);
+     expect(texts[at + 1]).toBe(partText('page_v21', 'F16', 'row.value'));
+-    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet available');
++    // task-552 (MF-139; RR-1198): the negative pin names Not yet evaluated (prior 'Not yet available') and the part is not of kind pending; planted twin below.
++    expect(partText('page_v21', 'F16', 'row.value')).not.toBe('Not yet evaluated');
++    const notPending = (p: { kind?: unknown } | undefined): void => expect(p?.kind).not.toBe('pending');
++    notPending(view('page_v21').sections.find((x) => x.id === 'lot')?.parts.find((p) => p.brief === 'F16' && p.role === 'row.value'));
++    expect(() => notPending({ kind: 'pending' })).toThrow();
+     screen.unmount();
+     show('page_all_null');
+     texts = lotTexts();
+@@ -427,7 +431,11 @@ describe('task-518 About this lot and the footer on the phone', () => {
+     show('page_v21');
+     const footer = within(screen.getByTestId('report-footer')).getAllByText(/.+/).map((n) => String(n.props.children));
+     expect(footer).toContain('© MaxBLD');
+-    expect(footer).not.toContain('Not yet available');
++    // task-552 (MF-139; RR-1198): the negative pin names Not yet evaluated (prior 'Not yet available') and no footer part is of kind pending; planted twin below.
++    expect(footer).not.toContain('Not yet evaluated');
++    const pendingOf = (ps: { kind?: unknown }[]): unknown[] => ps.filter((p) => p.kind === 'pending');
++    expect(pendingOf(view('page_v21').sections.filter((x) => x.kind === 'footer').flatMap((x) => x.parts))).toEqual([]);
++    expect(() => expect(pendingOf([{ kind: 'pending' }])).toEqual([])).toThrow();
+   });
+   it('375 px: the lot row holds "City lot record" inside the About this lot section', () => {
+     render(<View style={{ width: 375 }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
+@@ -439,6 +447,28 @@ describe('task-518 About this lot and the footer on the phone', () => {
+     expect(column).toBeTruthy();
+     expect(within(column as never).getByText(partText('page_v21', 'F2', 'row.value'))).toBeTruthy();
+   });
++  // task-552 (MF-139; RR-1185 "smallest phone 360 x 667", "large text follows the phone's setting with no cap on the main figures"; RR-1200 "Large text
++  // handling 1 follow fully."), dated 2026-12-19: the two texts that grow are whole Text nodes with no font-scale cap, at 360 and 375 px. A static pin: the
++  // test runner does not lay out; the device look at 360 and 375 is the operator's (acceptance 10).
++  describe('task-552 fit at 360 and 375 px: Total build cost and View interactive report', () => {
++    const READY = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '..', '..'), 'src/tests/fixtures/report-page/props/ready.mobile.json'), 'utf8')) as Json;
++    const whole = (node: { props: Record<string, unknown> }, text: string): void => {
++      expect([node.props.children].flat()).toEqual([text]); // one string child (the host Text holds it as a one-item array)
++      expect(node.props.maxFontSizeMultiplier).toBeUndefined();
++      expect(node.props.allowFontScaling).not.toBe(false);
++    };
++    for (const w of [360, 375]) {
++      it(`${w} px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size`, () => {
++        render(<View style={{ width: w }}><ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} /></View>);
++        whole(within(screen.getByTestId('report-o1-cost-tile')).getByText('Total build cost'), 'Total build cost');
++      });
++      it(`${w} px: the checked screen button "View interactive report" is one whole Text that follows the phone text size`, () => {
++        render(<View style={{ width: w }}><ReportPageHost view={null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} screen="ready"
++          checked={READY.checked as Parameters<typeof ReportPageHost>[0]['checked']} /></View>);
++        whole(within(screen.getByTestId('report-open')).getByText('View interactive report'), 'View interactive report');
++      });
++    }
++  });
+   it('ReportPageViewSchema.parse keeps F2.1 with its role and brief', () => {
+     const parsed = ReportPageViewSchema.parse(view('page_v21'));
+     const lot = parsed.sections.find((s) => s.id === 'lot');
+@@ -448,13 +478,13 @@ describe('task-518 About this lot and the footer on the phone', () => {
+ 
+ // task-522 (MF-127 commit 1, dated 2026-12-07; RR-0867 item 3 and RR-0794 as a Reading of draft v3): the Options 1 and 2 size sheet on the phone. The
+ // "(estimated)" sub part sits under the Front yard value in the same row (joined by brief only); the k-th label keeps the k-th value; the tiles read
+-// "Cost to Build" and "(estimate)"; a closed panel with a sub part builds without throwing (the totality walk).
++// "Total build cost" and "(estimate)" (task-552, MF-139; prior "Cost to Build"); a closed panel with a sub part builds without throwing (the totality walk).
+ describe('task-522 the Options 1 and 2 size sheet rows (phone)', () => {
+   const texts = (id: string): string[] => within(screen.getByTestId(id)).getAllByText(/.+/).map((t) => String(t.props.children));
+-  it('the tiles read Cost to Build and (estimate)', () => {
++  it('the tiles read Total build cost and (estimate)', () => {
+     show('page_v21');
+     // the pending cost badge is drawn first; the label and its sub-line follow it
+-    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Cost to Build'); expect(t.slice(i, i + 2)).toEqual(['Cost to Build', '(estimate)']); }
++    for (const o of ['o1', 'o2']) { const t = texts(`report-${o}-cost-tile`); const i = t.indexOf('Total build cost'); expect(t.slice(i, i + 2)).toEqual(['Total build cost', '(estimate)']); }
+   });
+   it('the open sheet: the three lot rows first, Front yard then (estimated), Buildable width after Footprint, no Front setback, the version line', () => {
+     show('page_v21');
+diff --git a/mobile/__tests__/trackedPage.behaviour.test.tsx b/mobile/__tests__/trackedPage.behaviour.test.tsx
+index 6a02776f93b0cd620ffeca12502765b716b58c56..c0c36a0d1158647939914d6d7ad0003c3117131c 100644
+--- a/mobile/__tests__/trackedPage.behaviour.test.tsx
++++ b/mobile/__tests__/trackedPage.behaviour.test.tsx
+@@ -66,7 +66,10 @@ describe('the Tracked Lots tab (T6)', () => {
+     read(order);
+     // plant twin (task-531 route ruling R531 item 2 (i)): the same reader against a wrong text (the retired Largest option line) must fail
+     expect(() => read(order.map((t) => (t.startsWith('Your favourite') ? 'Largest option: Detached House · Pitched Roof' : t)))).toThrow();
+-    expect(row.queryByText('View report')).toBeNull();
++    // task-552 (MF-139; RR-1178): any View report control is refused by pattern (the button now reads View interactive report); prior literal 'View report'.
++    const VIEW_REPORT = /\bview\b.*\breport\b/i;
++    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(VIEW_REPORT); // planted twin: the pattern catches both texts
++    expect(row.queryByText(VIEW_REPORT)).toBeNull();
+     expect(row.queryByText(/Max CoA build|Largest option/)).toBeNull();
+     expect(within(screen.getByTestId('parcel-tracked-row-1')).getByText('Option 1 · Detached House · Pitched Roof')).toBeTruthy();
+     const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
+@@ -86,7 +89,9 @@ describe('the Tracked Lots tab (T6)', () => {
+     expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
+     fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
+     expect(screen.getAllByText('The Building Possibilities Report™').length).toBe(3);
+-    expect(screen.queryByText('View report')).toBeNull();
++    // task-552 (MF-139; RR-1178): by pattern, prior literal 'View report'; planted twin as above.
++    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(/\bview\b.*\breport\b/i);
++    expect(screen.queryByText(/\bview\b.*\breport\b/i)).toBeNull();
+   });
+   it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
+     mockRemove.mockResolvedValue(undefined);
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+index f86ea94cf4089cc8310fefcab3ace9ffbbcb4ce0..c23edf8592076934bd0840d4ba80606a86be45e4 100644
+--- a/mobile/__tests__/trackedScreens.golden.test.ts
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -201,10 +201,13 @@ describe('the Tracked Lots rows: the white report box of option C (T3, task-531)
+     const s = situation('unknown_option');
+     expect(rowLines(trackedProps(s), 0, s)).toEqual([T, '48 Larchmere Avenue', 'Max build Not yet evaluated', 'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026']);
+   });
+-  it('no drawn text in any golden or named case contains Max CoA build, Largest option or View report', () => {
++  // task-552 (MF-139; RR-1178): View report is refused by pattern, so View interactive report is refused too; prior pattern /Max CoA build|Largest option|View report/.
++  it('no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control', () => {
++    const BANNED = /Max CoA build|Largest option|\bview\b.*\breport\b/i;
++    for (const w of ['View report', 'View interactive report']) expect(w).toMatch(BANNED); // planted twin
+     for (const k of ALL) {
+       const s = situation(k);
+-      expect([k, /Max CoA build|Largest option|View report/.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
++      expect([k, BANNED.test(textOf(trackedProps(s), s))]).toEqual([k, false]);
+     }
+   });
+   it('manage: plain rows in the new order with Remove; no report line, mark or chevron; Done, the Removed notice and Dismiss', () => {
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-139-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-139-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e963b20797c1bfedf4cba1aaa54a65612baf7119
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-139-1.json
+@@ -0,0 +1,120 @@
++{
++ "$comment": "Pre-registration, task MF-139 (task-552, the operator's chosen wording on the report, the loading screen and the landing sample: the two tile labels, the three waiting texts all reading Not yet evaluated and View interactive report; regular path; lane mcphone552; plan PLAN-552-v2), prereg 1, round 279 (claimed in ~/Buildo-scratch/ids/round-279 by the orchestrator for this lane, 2026-12-19), committed alone with the card file and the panel record (commit 0) before any surface path of task-552 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-139-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes two seed text files by words only, their generated copies, goldens, tests and spec notes; no key, token, flag, layout, colour or code file; no migration and no stored row. Every CoA total is copied by script from prereg-MF-119-1.json (round 278, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the words rest on (FE-06, FE-07, FE-18, FE-35).",
++ "schema": "coa-round-prereg-v1",
++ "round": 279,
++ "task": "MF-139",
++ "rules": [
++  "FE-06",
++  "FE-07",
++  "FE-18",
++  "FE-35"
++ ],
++ "rulings": [
++  "RR-1198 (\"let's use one phrase for everything - even dahsed lines\"): pending.available, pending.estimated and summary.not_evaluated all read Not yet evaluated; the keys stay three",
++  "RR-1181 (\"I like the Mock wording for the examples above\"): the texts from the frozen v19 labels file",
++  "RR-1192 (\"1 yes 2 yes 3 yes\"): item 1, one regular-path card for the six wordings the light path refused",
++  "RR-1018 (\"When you say not in this card you ned to find an existing card and add - but yes to all\"): summary.not_evaluated, task-532 plan item 10",
++  "RR-1178 (\"I like the view the interactive report button text.\"): checked.open",
++  "RR-1185 (\"smallest phone 360 x 667\"): the fit widths 360 and 375",
++  "RR-1200 (\"Large text handling 1 follow fully.\"): the two texts follow the phone text size",
++  "RR-1194 (\"1 yes 2 yes as long as it doesnt slow down TASK 132\"): the size ruling, 200,000 characters in up to three parts",
++  "RR-1023 (\"TASK-124 - CLOSE it\"): the Options 1 to 3 Can you build bigger? wording carried through task-132",
++  "RR-1188 (\"Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"): this card runs"
++ ],
++ "plan_ref": "backlog task-552 Implementation Plan PLAN-552-v2, plan review round 1 ruled by docs/reports/reviews/task-552/GROUNDER-PLAN.md with TRIAGE-PLAN.md; texts ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "T1 (C2 red at C1 run, src/tests/surfaces/report-page.logic.test.ts): the key-to-text table pins tile.size.label, tile.cost.label, pending.available, pending.estimated, summary.not_evaluated and states.checked.open to the six new texts; pending_texts key to content key and the pending key by role and option, each with a planted twin",
++  "T2 (C2, report-page.logic.test.ts): the pending text set, the summary word, the B9.16 row, the cost tile pair, the neighbours answer and Can you build bigger? re-pinned to Not yet evaluated and Total build cost, with the pending key pinned beside each",
++  "T3 (C2, src/tests/surfaces/report-page.ui.test.tsx): the allowed pending texts and the no-waiting-word pattern re-pointed with a planted twin",
++  "T4 (C2, src/tests/surfaces/report-shell-fields.logic.test.ts): the laneway row and the Options 5 to 8 size value read Not yet evaluated, pending key available",
++  "T5 (C2, src/tests/surfaces/report-checked.logic.test.ts): checked.open and the ruled text of the claims lock read View interactive report",
++  "T6 (C1, mobile/__tests__/reportPage.behaviour.test.tsx): the cost tile pair reads Total build cost and (estimate); two negative pins re-pointed with a kind check and planted twins; the fit pins at 360 and 375 px",
++  "T7 (C1, mobile/__tests__/trackedPage.behaviour.test.tsx and mobile/__tests__/trackedScreens.golden.test.ts): no View report control, by pattern, with planted twins",
++  "T8 (C2, mobile/__tests__/reportScreens.golden.test.ts): run as the props writer and then without it; not edited",
++  "self-check 1: no page-table key, token or flag moves; report-page.json unchanged (FE-18)",
++  "self-check 2: a pending part never shows a value and carries its pending key (FE-06)",
++  "self-check 3: web, phone, admin and PDF read the same texts from one presentation (FE-07)",
++  "self-check 4: the waiting words are one phrase; the three keys still tell the cases apart (FE-06, RR-1198)",
++  "self-check 5: the Current reading of the FE-39 row stays last and unchanged"
++ ],
++ "expected_repin": [
++  "report-page.logic.test.ts the pending text set three to two (C2)",
++  "no golden count moves: 36 page, 72 report, 14 props"
++ ],
++ "expected_other_moves": [
++  "no engine value moves on any golden lot; report-presentation.json and report-v2.decl.json by seed-report-v2, the 16 tile-label gap rows of docs/reference/maxbld-report-v2-schema.md, the report goldens, the page goldens, the page props goldens, the checked members of the checked props goldens, the 16 tile-label lines and input hashes of the landing sample, and Spec 136 (fe.06 and fe.39 note counts) move as their writers rewrite them"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index 9b963c66a4c671bd5f084aad349f40784e9c9105..07fffd1c95be862cd59d70034e977829ffb94317 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -139,7 +139,7 @@
+       },
+       "skip": "Skip",
+       "ready": "The Building Possibilities Report for {address} is ready.",
+-      "open": "View report",
++      "open": "View interactive report",
+       "summary": "Your report is ready."
+     },
+     "view": {
+@@ -285,9 +285,9 @@
+     "page.title.lead": "The Building Possibilities ",
+     "page.title.accent": "Report",
+     "spec.label": "By-law specifications",
+-    "tile.size.label": "Max Build Size",
++    "tile.size.label": "Max build size",
+     "btn.see_details": "See details",
+-    "tile.cost.label": "Cost to Build",
++    "tile.cost.label": "Total build cost",
+     "tile.cost.sub": "(estimate)",
+     "panel.size.h": "Max build size details",
+     "panel.size.ver": "Calculated {date} · by-law data version {version}",
+@@ -422,11 +422,11 @@
+     "sheet.err_dims_area_sqft": "Those numbers give a lot size of {area}, outside {lo} to {hi} sq ft. Check the numbers and the unit.",
+     "sheet.err_dims_area_m2": "Those numbers give a lot size of {area}, outside {lo} to {hi} m². Check the numbers and the unit.",
+     "sheet.err_ratio": "This is far from the City lot record of {city}. Check the number and the unit.",
+-    "pending.estimated": "not yet estimated",
++    "pending.estimated": "Not yet evaluated",
+     "pending.classified": "not yet classified",
+     "summary.heading": "{count} options",
+     "summary.max": "Max build:",
+-    "summary.not_evaluated": "Not yet estimated",
++    "summary.not_evaluated": "Not yet evaluated",
+     "summary.possibilities": "{count} Possibilities",
+     "summary.lot_h": "This lot",
+     "summary.lot_all": "All lot details",
+@@ -455,7 +455,7 @@
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+     "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details",
+-    "pending.available": "Not yet available",
++    "pending.available": "Not yet evaluated",
+     "option.o1.label": "Option 1",
+     "option.o1.number": "1",
+     "option.o1.title": "Detached House · Pitched Roof",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/checked-text.json b/scripts/surfaces/_schema/report-v2-seed/checked-text.json
+index 1e4f57832c069e0a2fb5fdd33fb99e2b48058658..688954c1ee6357b527b4459e8630dc7b3cf7b3e0 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/checked-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/checked-text.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-62 · authored INPUT of seed-report-v2.mjs: the labels of the report loading state \"What we checked\" (operator 2026-11-11: D-1 a \"What we checked\"; the five trust lines \"496,536 lots scanned\", \"4,356 by-law rules searched\", \"427,077 buildings measured\", \"194,110 builds examined\", \"27,759 map areas checked\" with the numbers removed, \"looks good we should be able to change these as we go\", \"id like to keep builds for now\"; D-4 a the five per-lot lines; X-2 a \"Heritage designated\" / \"Not heritage designated\"; X-3 a \"By-law limits not yet evaluated\"; mock small-pages-v4/what-we-checked.html). Labels only: every number comes from the server as a formatted value filling {value} (FE-05, FE-35); the claims lock src/tests/surfaces/report-checked.logic.test.ts reads the generated copy. Generated into report-presentation.json states.checked; never read from here at run time. N-1 (operator 2026-11-11, verbatim \"b just keep the bigger number for now and we can revisit\"): the limits line names the house types it counts across ({types} from data). Accessibility (WCAG 2.2 SC 2.2.1 / 4.1.3, audit 2026-11-11): `summary` is the one announcement the app makes (AccessibilityInfo.announceForAccessibility) when a screen reader or reduce motion is on; the report then does not open by itself. Operator 2026-11-11 (verbatim): \"it shouldn't say why we checked -- thts dumb - it doesnt need a title... it should be processing\": the screen carries no title and no section labels (the \"What we checked\" heading, \"Across Toronto\" and \"Your lot\" are removed); the ruled resolved lines stay. The animated sequence is a later follow-up once the operator approves its mock. MF-62 follow-up, operator 2026-11-11 (verbatim, \"Processing demo + choose-lot\"): \"the show report button shows before the animation is complete - also why do we need that button - after the each fact runs - we need to paude and then have somet the possibilities report for the address is ready and then transisiton.  Let's slow it down and make it more compelling.\" and (verbatim) \"1. I like pulling by-law results.  2. Just your report is ready is sufficent\"; Landing v9 R1 (verbatim \"1. y\"): the name \"The Building Possibilities Report\". So: `skip` is the quiet \"Skip\" from the start (WCAG 2.2.2); `ready` is the line after the last fact ({address} from data, server-formatted); `open` is the reduce-motion / screen-reader action \"View report\" (nothing opens by itself on that path); `summary` is the one announcement \"Your report is ready.\"; `verbs` holds one stored-data loading verb per line key (\"Loading / Pulling / Matching …\", the v7 demo words, \"Measuring\" replaced: nothing is measured while the screen runs). The claims lock allows a loading verb only here.",
++  "$comment": "MF-62 · authored INPUT of seed-report-v2.mjs: the labels of the report loading state \"What we checked\" (operator 2026-11-11: D-1 a \"What we checked\"; the five trust lines \"496,536 lots scanned\", \"4,356 by-law rules searched\", \"427,077 buildings measured\", \"194,110 builds examined\", \"27,759 map areas checked\" with the numbers removed, \"looks good we should be able to change these as we go\", \"id like to keep builds for now\"; D-4 a the five per-lot lines; X-2 a \"Heritage designated\" / \"Not heritage designated\"; X-3 a \"By-law limits not yet evaluated\"; mock small-pages-v4/what-we-checked.html). Labels only: every number comes from the server as a formatted value filling {value} (FE-05, FE-35); the claims lock src/tests/surfaces/report-checked.logic.test.ts reads the generated copy. Generated into report-presentation.json states.checked; never read from here at run time. N-1 (operator 2026-11-11, verbatim \"b just keep the bigger number for now and we can revisit\"): the limits line names the house types it counts across ({types} from data). Accessibility (WCAG 2.2 SC 2.2.1 / 4.1.3, audit 2026-11-11): `summary` is the one announcement the app makes (AccessibilityInfo.announceForAccessibility) when a screen reader or reduce motion is on; the report then does not open by itself. Operator 2026-11-11 (verbatim): \"it shouldn't say why we checked -- thts dumb - it doesnt need a title... it should be processing\": the screen carries no title and no section labels (the \"What we checked\" heading, \"Across Toronto\" and \"Your lot\" are removed); the ruled resolved lines stay. The animated sequence is a later follow-up once the operator approves its mock. MF-62 follow-up, operator 2026-11-11 (verbatim, \"Processing demo + choose-lot\"): \"the show report button shows before the animation is complete - also why do we need that button - after the each fact runs - we need to paude and then have somet the possibilities report for the address is ready and then transisiton.  Let's slow it down and make it more compelling.\" and (verbatim) \"1. I like pulling by-law results.  2. Just your report is ready is sufficent\"; Landing v9 R1 (verbatim \"1. y\"): the name \"The Building Possibilities Report\". So: `skip` is the quiet \"Skip\" from the start (WCAG 2.2.2); `ready` is the line after the last fact ({address} from data, server-formatted); `open` is the reduce-motion / screen-reader action \"View report\" (nothing opens by itself on that path); `summary` is the one announcement \"Your report is ready.\"; `verbs` holds one stored-data loading verb per line key (\"Loading / Pulling / Matching …\", the v7 demo words, \"Measuring\" replaced: nothing is measured while the screen runs). The claims lock allows a loading verb only here. Dated note 2026-12-19 (task-552, MF-139; regular path; prior text kept): `open` reads \"View interactive report\" (prior \"View report\", the MF-62 follow-up of 2026-11-11 above, kept as written), the operator's chosen button text (RR-1178 \"I like the view the interactive report button text.\"; RR-1181 \"I like the Mock wording for the examples above\"; RR-1192 item 1 \"1 yes 2 yes 3 yes\"), read from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631). Only the words change; the reduce-motion and screen-reader path is as above, and the claims lock compares the new text. The button's look (RR-1200 \"Report Button - 3 Minimalist branded.\", in place of the colour of RR-1185 (3) and RR-1191 (4)) is not this card's.",
+   "checked": {
+     "lines": {
+       "citywide": {
+@@ -49,7 +49,7 @@
+     },
+     "skip": "Skip",
+     "ready": "The Building Possibilities Report for {address} is ready.",
+-    "open": "View report",
++    "open": "View interactive report",
+     "summary": "Your report is ready."
+   }
+ }
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 600ee6ff7a76099822a0a6754fcd981043ea0f6b..3a498a5fa394c7a03c228ceafab4fa5af32fa4a0 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -1,13 +1,13 @@
+ {
+-  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts). Dated note 2026-12-11 (MF-125, task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1076): the By-laws that apply texts (bylaw.*): the heading, the chip and group labels, the target labels bylaw.target.<target>, the value words and the overlay words; the bylaw_results contract names each key. The FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, the list only shrinks) keeps every digit out of these texts: the roof slope label reads second storey (c5 draws 2nd), and the exception clause form 900.2.10({number}) is contract data, not a page text. Dated note 2026-12-11 (task-520 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A); RR-0796, RR-1070, RR-0839): the roof slope label is restored to the c5 words Roof slope above the 2nd storey, its ordinal explained by a kind-position entry of the digit audit (prior text: Roof slope above the second storey). Dated note 2026-12-11 (task-525, MF-135 C2; RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; RR-1070 draft v4 candidate 5 as a Reading of what it draws): the concept gallery and See blueprint texts, each verbatim from candidate 5: gal.region (:1093), gal.concepts (:1094), gal.prev and gal.next (:1100), gal.dock (:1099), gal.caption (:1095), gal.count (:1101), gal.slide.first and gal.slide (:1094-1095; the first slide number is filled as {i} like every other, so no digit is a page text, fe.05), bp.button (:1095); {label} is filled by buildPage from the option's built label part, {i} and {n} from push lengths (FE-05). The blueprint sheet is the existing See details sheet and adds no text. Dated note 2026-12-11 (task-525, MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3 \"3. No TASK 525 - yes\"; card Q5; grounders Sonnet-Labels-G525, Sonnet-C7-G525 follow-up and Sonnet-PhoneLabel-G525; prior text kept): view.storeys \"storeys\", the word after the bold storeys number of the From the side Storeys label, verbatim from candidate 5 (:1106, \"<b>3</b> storeys\"); no digit (the number is the lot's own value). Height and Main wall height reuse row.height and side.walls. Dated note 2026-12-18 (task-551, MF-138; light path, Spec 137 7.1; prior text kept): the operator's chosen wording, the phone report mock's (RR-1181 \"I like the Mock wording for the examples above\"; RR-1188, RR-1189 the light path), from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a). option.o1.title \"Detached House · Pitched Roof\" (prior \"Detached House (Pitched Roof)\"); option.o2.title \"Detached House · Flat Roof\" (prior \"Detached House (Flat Roof)\"); option.o4.title \"House + Secondary Suite\" (prior \"House with a Secondary Suite\"); option.o5.title \"Garden Suite + House\" (prior \"Garden Suite + Detached House\"); option.o6.title \"Laneway Suite + House\" (prior \"Laneway Suite + Detached House\"); option.o8.title \"Houseplex · 6 Units\" (prior \"Houseplex (6 Units)\"); lot.h \"Lot details\" (prior \"About this lot\"). option.o7.title \"Addition Back\" (prior \"Renovation (Expand Envelope)\") rests on RR-0950 (\"Option 7 is back\") and RR-1136 item 13 (\"(1) Addition Back\"), not on RR-1181. The loader copies (F02 build.option.*.title) and the Tracked Lots names (F17 tracked.option_name_o*) move with them; Option 3, the tile labels, the not-yet words and checked.open are not on this card.",
++  "$comment": "MF-57 · authored INPUT of seed-report-v2.mjs: the fixed texts of the approved v21 report page (fields/REPORT-LAYOUT-BRIEF-v4.md, display-rules-v4.json `content`, verbatim) and the two ruled pending texts (Q-G4 a: \"not yet estimated\", \"not yet classified\"). A text named by an operator open item of the brief is NOT here: its part is pending (scripts/surfaces/_schema/report-page.json). Generated into report-presentation.json `page`; never read from here at run time. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): the after-entry line (C2) texts, D-5 neutral wording \"from a survey\" (the mock read \"from your survey\"), the recalculated sentence shown only when the stored results used the entry, and the three server message templates of the sheet (D-2 range in the typed unit, display rules lot_range_error / lot_range_error_m2; D-3 City ratio), filled and sent by the server (src/lib/parcels/lot-size-entry.ts), never formatted on screen. Dated note 2026-11-14 (MF-83; operator, verbatim: \"1 y 2. yes, now 3. yes\", plan.md): the MF-83 wording is signed off: summary.heading \"{count} options\", summary.max \"Max build:\", summary.not_evaluated \"Not yet estimated\" (the page's existing wording), lotview.above \"From above\", lotview.caption \"Not from a survey. Illustrative.\". The three lot-view fallback lines (lotview.note.*) were accepted earlier under D-7. Dated note 2026-12-01 (task-484, MF-106; RR-0661 A2 \"A2 yes\", Q4 \"Fixed\"; RR-0652, RR-0654, RR-0655; RR-0634 the frozen round 4 mock): the shell texts: pending.available \"Not yet available\" (a value with no stored field; never a sample number), the fixed position label and the title of each of the eight options (the unit count and the roof form belong to the option cards, so Options 3 and 8 both read Houseplex until their cards land), the space between the street number and name and the city after the address, the \" × \" between frontage and depth (the separators are page texts, so a renderer only joins parts), the laneway row label and the Most space tag. Dated note 2026-12-01 (task-484, MF-106, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; the round 4 mock footer \"Data as of\"): footer.data_as_of \"Data as of {date}\", filled by the server (the producer) with the lot's by-law results date; the renderer never formats it. Dated note 2026-12-01 (task-484, MF-106; RR-0674, operator verbatim \"Option 8 name: Houseplex (6 Units)\"; RR-0676 \"1 belongs to the decision above\"): option.o8.title reads \"Houseplex (6 Units)\", the ruled name (the digits lock lists it as kind ruled_name); Option 3 stays \"Houseplex\" until its card lands. Dated note 2026-12-03 (task-491, MF-108; RR-0663 \"Absolutely  - approved Recommendation: the fitted house\"; the approved report B.html size sheet): row.wall_storeys \"Storeys below the main walls\", the Option 1 and 2 size-sheet row that reads the stored wall_storeys_fit. Dated note 2026-12-06 (task-503, MF-113; prior text kept; RR-0777 operator verbatim \"task 503 a) yes b) what is the all the numbers sheet - it should show them all amoung other numbers c.No\"; RR-0772 \"yes Question: shall Option 6 become\"; RR-0732 \"4. Titles shoudl eb Garden Suite + Detached House and Laneway Suite + Detached House.\"; RR-0794 \"obviously the current one\" and RR-0797 \"Go\", the approved draft v3 B-current.html:1105, :1176): option.o5.title \"Garden Suite + Detached House\" (capital H; prior \"Garden Suite + Detached house\"), option.o6.title \"Laneway Suite + Detached House\" (prior \"Laneway Suite\"), and side.walls \"Main wall height\" (prior \"Walls\"), the From the side label of the walls row Options 1 and 2 share. The landing sample keeps its own names (RR-0777 c). Dated note 2026-12-07 (task-518, MF-121; RR-0867 item 1; prior text kept): footer.copyright \"© MaxBLD\", the report footer's G4 copyright on the phone: the shared web footer's own words (SEARCH_CONTENT through pickFooterText, src/components/surfaces/web/footerNode.ts), and a test holds the two equal so they cannot drift. The City lot record words (F2.1) reuse the existing sheet.now; the Neighbourhood label reuses lot.neighbourhood. Dated note 2026-12-07 (task-522, MF-127 commit 1; RR-0794, draft v3 B-current.html:1806 and :1812; RR-0867 item 3 Reading; open-questions.md:1087 \"Final: cost tile keeps its \"Cost to Build (estimate)\" label\"; prior text kept): row.front_setback \"Front setback\" is replaced by row.front_yard \"Front yard\" with row.estimated \"(estimated)\" after the value; row.buildable_width \"Buildable width\"; tile.cost.sub \"(estimate)\"; panel.size.ver \"Calculated {date} · by-law data version {version}\", filled by the producer (the footer.data_as_of form). Dated note 2026-12-07 (task-522, MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845, the fixed notes; RR-0867 item 3 Reading; prior text kept): the size sheet notes panel.note.front_estimated, panel.note.simple_box and panel.note.storeys (every shown Option 1 and 2), panel.note.narrowest (Option 2 when it shows a wall width) and panel.note.exception \"This lot is in zoning exception area x{number}; some of its rules may replace the base rules.\" (v3 wording, the default pending RR-0742 item 3; the producer fills {number}); panel.notes_h \"Notes ({count})\" and tile.size.count \"{count}\" (the bare number v3 draws on the chip), filled by the page build from the built parts (fill notes, fill details). Dated note 2026-12-08 (MF-122, task-519 C1; RR-0867 item 2, RR-0794 draft v3, RR-0655 item 2, RR-0657; prior text kept): the neighbours project cards add their texts after row.most_recent: the strip name nbr.region (the producer fills {label} with the option label), the decision words, the words Swipe (touch) and Scroll (pointer) of draft v3, the variance line forms nbr.var.allowed and nbr.var.asked (the producer fills {what} with the item target word), the arrow and its screen-reader word, the permit floor-area label, and one nbr.target.<target> word for each of the 22 targets of scripts/lib/coa-notices/target-map.json (content keys, for the walk). pending.classified has no user on the page after this card. Dated note 2026-12-08 (MF-126, task-521 C1; RR-0867 item 3, RR-0794: draft v3 B-current.html:1587 and :2082 \"8 Possibilities\", :1590 \"This lot\", :1594 \"All lot details\", :2084 \"Close\"; prior text kept): summary.possibilities \"{count} Possibilities\" (filled by the page build with the summary count, fill count), summary.lot_h \"This lot\", summary.lot_all \"All lot details\" and summary.close \"Close\", the This lot box on wide web and the phone options sheet. Dated note 2026-12-10 (task-485, MF-130; RR-0989 the approved mock candidate 5, B5:93 and B5:96; RR-1018 item 3; departure ruling 5, grounder Sonnet-Depart-G485; prior text kept): picture.caption \"Not from a survey. Illustrative.\" (the caption chip of every option main picture; lotview.caption keeps the same words for the lot view) and option.o1.number .. option.o8.number \"1\" .. \"8\" (the option number badge of the title row; the label part stays the spoken \"Option N\"). The fe.05 digits lock lists the eight number texts as kind position (admin-report-preview-live.logic.test.ts). Dated note 2026-12-11 (MF-125, task-520 C2; RR-1068, RR-1070 draft v4 candidate 5 :1821 and :1856; RR-1076): the By-laws that apply texts (bylaw.*): the heading, the chip and group labels, the target labels bylaw.target.<target>, the value words and the overlay words; the bylaw_results contract names each key. The FE-05 digit audit (admin-report-preview-live.logic.test.ts B2, the list only shrinks) keeps every digit out of these texts: the roof slope label reads second storey (c5 draws 2nd), and the exception clause form 900.2.10({number}) is contract data, not a page text. Dated note 2026-12-11 (task-520 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A); RR-0796, RR-1070, RR-0839): the roof slope label is restored to the c5 words Roof slope above the 2nd storey, its ordinal explained by a kind-position entry of the digit audit (prior text: Roof slope above the second storey). Dated note 2026-12-11 (task-525, MF-135 C2; RR-1011 item 2, RR-1012 item 2, RR-1079 item 2; RR-1070 draft v4 candidate 5 as a Reading of what it draws): the concept gallery and See blueprint texts, each verbatim from candidate 5: gal.region (:1093), gal.concepts (:1094), gal.prev and gal.next (:1100), gal.dock (:1099), gal.caption (:1095), gal.count (:1101), gal.slide.first and gal.slide (:1094-1095; the first slide number is filled as {i} like every other, so no digit is a page text, fe.05), bp.button (:1095); {label} is filled by buildPage from the option's built label part, {i} and {n} from push lengths (FE-05). The blueprint sheet is the existing See details sheet and adds no text. Dated note 2026-12-11 (task-525, MF-135 C7, the label commit; plan C7 (c); RR-1081 item 3 \"3. No TASK 525 - yes\"; card Q5; grounders Sonnet-Labels-G525, Sonnet-C7-G525 follow-up and Sonnet-PhoneLabel-G525; prior text kept): view.storeys \"storeys\", the word after the bold storeys number of the From the side Storeys label, verbatim from candidate 5 (:1106, \"<b>3</b> storeys\"); no digit (the number is the lot's own value). Height and Main wall height reuse row.height and side.walls. Dated note 2026-12-18 (task-551, MF-138; light path, Spec 137 7.1; prior text kept): the operator's chosen wording, the phone report mock's (RR-1181 \"I like the Mock wording for the examples above\"; RR-1188, RR-1189 the light path), from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a). option.o1.title \"Detached House · Pitched Roof\" (prior \"Detached House (Pitched Roof)\"); option.o2.title \"Detached House · Flat Roof\" (prior \"Detached House (Flat Roof)\"); option.o4.title \"House + Secondary Suite\" (prior \"House with a Secondary Suite\"); option.o5.title \"Garden Suite + House\" (prior \"Garden Suite + Detached House\"); option.o6.title \"Laneway Suite + House\" (prior \"Laneway Suite + Detached House\"); option.o8.title \"Houseplex · 6 Units\" (prior \"Houseplex (6 Units)\"); lot.h \"Lot details\" (prior \"About this lot\"). option.o7.title \"Addition Back\" (prior \"Renovation (Expand Envelope)\") rests on RR-0950 (\"Option 7 is back\") and RR-1136 item 13 (\"(1) Addition Back\"), not on RR-1181. The loader copies (F02 build.option.*.title) and the Tracked Lots names (F17 tracked.option_name_o*) move with them; Option 3, the tile labels, the not-yet words and checked.open are not on this card. Dated note 2026-12-19 (task-552, MF-139; regular path; prior text kept): one phrase for every waiting text, and the chosen tile labels, from the phone report mock (RR-1198, operator, verbatim: \"let's use one phrase for everything - even dahsed lines\"; RR-1181 \"I like the Mock wording for the examples above\"; RR-1192 item 1 \"1 yes 2 yes 3 yes\"), read from the frozen generator output labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631). tile.size.label \"Max build size\" (prior \"Max Build Size\"); tile.cost.label \"Total build cost\" (prior \"Cost to Build\"; the words \"Final: cost tile keeps its Cost to Build (estimate) label\" of the 2026-12-07 task-522 note above are superseded in words). pending.available \"Not yet evaluated\" (prior \"Not yet available\": RR-0661 A2 and Q3, RR-0656 item 2, RR-0762 D2); pending.estimated \"Not yet evaluated\" (prior \"not yet estimated\", Q-G4 a, whose rule that a pending part never shows a value stands); summary.not_evaluated \"Not yet evaluated\" (prior \"Not yet estimated\", the MF-83 sign-off of 2026-11-14; RR-1018 \"but yes to all\", task-532 plan item 10; the word RR-0542 gave Tracked Lots), not in the frozen file. RR-1198 replaces those earlier wordings in words only; the cases they name are kept. The three pending keys stay three keys and still tell the cases apart; the words no longer do. No key, token or code changes. checked.open is the note of checked-text.json.",
+   "texts": {
+     "page.title": "The Building Possibilities Report",
+     "page.title.lead": "The Building Possibilities ",
+     "page.title.accent": "Report",
+     "spec.label": "By-law specifications",
+-    "tile.size.label": "Max Build Size",
++    "tile.size.label": "Max build size",
+     "btn.see_details": "See details",
+-    "tile.cost.label": "Cost to Build",
++    "tile.cost.label": "Total build cost",
+     "tile.cost.sub": "(estimate)",
+     "panel.size.h": "Max build size details",
+     "panel.size.ver": "Calculated {date} · by-law data version {version}",
+@@ -142,11 +142,11 @@
+     "sheet.err_dims_area_sqft": "Those numbers give a lot size of {area}, outside {lo} to {hi} sq ft. Check the numbers and the unit.",
+     "sheet.err_dims_area_m2": "Those numbers give a lot size of {area}, outside {lo} to {hi} m². Check the numbers and the unit.",
+     "sheet.err_ratio": "This is far from the City lot record of {city}. Check the number and the unit.",
+-    "pending.estimated": "not yet estimated",
++    "pending.estimated": "Not yet evaluated",
+     "pending.classified": "not yet classified",
+     "summary.heading": "{count} options",
+     "summary.max": "Max build:",
+-    "summary.not_evaluated": "Not yet estimated",
++    "summary.not_evaluated": "Not yet evaluated",
+     "summary.possibilities": "{count} Possibilities",
+     "summary.lot_h": "This lot",
+     "summary.lot_all": "All lot details",
+@@ -175,7 +175,7 @@
+     "lotview.note.shape": "Irregular lot: setbacks listed in details",
+     "lotview.note.edges": "Lot edges unclear: setbacks listed in details",
+     "lotview.note.unevaluated": "Some setbacks not worked out yet: listed in details",
+-    "pending.available": "Not yet available",
++    "pending.available": "Not yet evaluated",
+     "option.o1.label": "Option 1",
+     "option.o1.number": "1",
+     "option.o1.title": "Detached House · Pitched Roof",
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index 075ceaff75fdf65e7f0234c985c983d125377b44..415fbeb440332417dd1fe0d26e72acb1437aedf4 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "e8c992f45d936da0"
++    "inputs_sha256_16": "e757ac9f12e72228"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 93b10888354085ecf70d21f67e3a8cd446e94449..2f2b918db3593c48c92efdd78c585f9e9d9f49c6 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -1608,7 +1608,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -1647,7 +1647,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -3379,7 +3379,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -3424,7 +3424,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -5213,7 +5213,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -5251,7 +5251,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -6203,7 +6203,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -6241,7 +6241,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -7173,7 +7173,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -7212,7 +7212,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -7813,7 +7813,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -7852,7 +7852,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -8453,7 +8453,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -8492,7 +8492,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -9093,7 +9093,7 @@
+             "brief": "B6",
+             "kind": "content",
+             "content": "tile.size.label",
+-            "text": "Max Build Size"
++            "text": "Max build size"
+           },
+           {
+             "role": "size.value",
+@@ -9131,7 +9131,7 @@
+             "brief": "B7",
+             "kind": "content",
+             "content": "tile.cost.label",
+-            "text": "Cost to Build"
++            "text": "Total build cost"
+           },
+           {
+             "role": "cost.sub",
+@@ -9867,9 +9867,9 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+-      "scripts/surfaces/_schema/report-presentation.json": "994e26393e2f3af5",
++      "scripts/surfaces/_schema/report-presentation.json": "349d6e14ca7c745c",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "ae287d0a041ab355",
++      "scripts/surfaces/_schema/report-v2.decl.json": "233a3a26267db135",
+       "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
+       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
+     }
+diff --git a/src/tests/surfaces/report-checked.logic.test.ts b/src/tests/surfaces/report-checked.logic.test.ts
+index a75a32f2878ae9de1f2733c6a81156e36b27f9fd..290c83dab0a1d97d02339f1bbf0e1226b9dc5307 100644
+--- a/src/tests/surfaces/report-checked.logic.test.ts
++++ b/src/tests/surfaces/report-checked.logic.test.ts
+@@ -76,7 +76,7 @@ describe('C1 the contract (FE-35)', () => {
+     expect(tree.checked.groups[1].lines[2]).toEqual({ key: 'ravine_out', text: CHECKED.lines.lot.ravine_out, verb: CHECKED.verbs.lot.ravine_out, delay_ms: 700, done_ms: 800 });
+     expect(tree.checked.groups[0].lines[1].verb).toBe('Pulling by-law results…'); // operator 2026-11-11: "I like pulling by-law results"
+     expect(tree.checked.ready).toEqual({ text: 'The Building Possibilities Report for 1 Test Ave is ready.', at_ms: 1100 });
+-    expect(tree.checked.open).toEqual({ text: 'View report' });
++    expect(tree.checked.open).toEqual({ text: 'View interactive report' }); // task-552 (MF-139; RR-1178); prior pin 'View report'
+     expect(tree.checked.dates).toEqual({ text: `${CHECKED.dates.bylaw.replace('{value}', '2026-01-02')} ${CHECKED.dates.permits.replace('{value}', '2026-01-03')}`, delay_ms: 1000 });
+     expect(tree.checked.skip).toEqual({ text: 'Skip', after_ms: 0 }); // "Skip" from the start (WCAG 2.2.2); no "Show report" mid-animation
+     expect(tree.checked.summary).toBe('Your report is ready.'); // the one announcement (accessibility audit 2026-11-11; operator "Just your report is ready is sufficent")
+@@ -206,7 +206,8 @@ const RULED = {
+   ready: 'The Building Possibilities Report for {address} is ready.',
+   summary: 'Your report is ready.',
+   skip: 'Skip',
+-  open: 'View report',
++  // task-552 (MF-139; RR-1178, RR-1181, RR-1192 item 1); prior ruled text 'View report' (MF-62)
++  open: 'View interactive report',
+ };
+ const CHECKED_WORD = /\bchecked\b/i;
+ /** Every problem of one checked content block (labels only). */
+@@ -389,7 +390,7 @@ describe('C3 the goldens', () => {
+     expect(ch.skip.text).toBe('Skip');
+     expect(ch.skip.after_ms).toBe(0);
+     expect(ch.ready.text).toMatch(/^The Building Possibilities Report for .+ is ready\.$/);
+-    expect(ch.open.text).toBe('View report');
++    expect(ch.open.text).toBe('View interactive report'); // task-552 (MF-139; RR-1178); prior pin 'View report'
+     for (const g of ch.groups) for (const l of g.lines) expect(l.done_ms).toBeGreaterThan(l.delay_ms);
+   });
+   it('loading_checked_gated: an exception_not_authored lot carries the gated line and no limits count', () => {
+@@ -451,7 +452,7 @@ describe('C4 the web render', () => {
+     expect(ready.getAttribute('style')).toBe(`--ready:${tree.checked.ready.at_ms}ms`);
+     const view = box.querySelector('a[data-block="checked-open"]') as HTMLAnchorElement;
+     expect(view.getAttribute('href')).toBe('/report');
+-    expect(view.textContent).toBe('View report');
++    expect(view.textContent).toBe('View interactive report'); // task-552 (MF-139; RR-1178); prior pin 'View report'
+     expect(view.getAttribute('style')).toBe(`--ready:${tree.checked.ready.at_ms}ms`);
+     expect(box.querySelectorAll('[role="status"]')).toHaveLength(0); // one announcement only: the app's (summary); the web adds no status region
+     expect(box.innerHTML).not.toContain(tree.checked.summary);
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 6776ecbff0965dc6ea10c92366c151323fc3c533..219ea6fdb0db8397dfe9d8e43cc9020d853a26fd 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -408,7 +408,9 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
+   });
+   it('a pending part shows one of the two ruled texts and never a value', () => {
+     const texts = new Set(Object.values(reportCtx.page.pending_texts as Json).map((k) => reportCtx.content.page[k as string]));
+-    expect([...texts].sort()).toEqual(['Not yet available', 'not yet classified', 'not yet estimated']); // task-484: + "Not yet available" (RR-0661 A2)
++    // task-552 (MF-139; RR-1198): available and estimated both read Not yet evaluated; prior pin: the three texts
++    // ['Not yet available', 'not yet classified', 'not yet estimated'] (task-484: + "Not yet available", RR-0661 A2).
++    expect([...texts].sort()).toEqual(['Not yet evaluated', 'not yet classified']);
+     const tree = buildPage(response(), reportCtx);
+     const pend = parts(tree).filter((p) => p.kind === 'pending');
+     expect(pend.length).toBeGreaterThan(0);
+@@ -606,7 +608,7 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
+   it('a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)', () => {
+     const s = sum({ ...response(), not_evaluated: ['o2'] });
+     const of = (role: string): Json[] => (s.parts as Json[]).filter((p) => p.option === 'o2' && p.role === role);
+-    expect(of('item.value').map((p) => p.text)).toEqual(['Not yet estimated']);
++    expect(of('item.value').map((p) => p.text)).toEqual(['Not yet evaluated']); // task-552 (MF-139; RR-1198, RR-1018); prior pin 'Not yet estimated'
+     expect(of('item.max')).toEqual([]);
+     expect(of('item.unit')).toEqual([]);
+     expect(texts(s, 'heading')).toEqual(['8 options']);
+@@ -954,7 +956,7 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
+   // task-520. Prior test: B9.16 and the version line both read Not yet available.
+   // task-520 (MF-125 C1, dated 2026-12-11; RR-0868): the size-sheet B9.16 row is NO TASK (not a gap: c5 draws Sides on the face and in the list only), not a
+   // task-520 gap; it stays Not yet available. Prior title: (c) B9.16 reads Not yet available on both options (task-520).
+-  it('(c) the size-sheet B9.16 row reads Not yet available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
++  it('(c) the size-sheet B9.16 row reads the pending text available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
+     for (const id of ['o1', 'o2']) {
+       const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
+       expect(ps.map((p) => p.pending), id).toEqual(['available']);
+@@ -962,7 +964,7 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
+       const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
+       expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
+     }
+-    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
++    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet evaluated'); // task-552 (MF-139; RR-1198); prior pin 'Not yet available'
+   });
+   it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
+     const a = clone(table());
+@@ -1013,12 +1015,12 @@ describe('task-522 the Options 1 and 2 size sheet rows and words', () => {
+       expect(() => assertPage(planted, reportCtx), bad).toThrow(/RR-SCHEMA/);
+     }
+   });
+-  it('the o1 and o2 tiles read Cost to Build and (estimate)', () => {
++  it('the o1 and o2 tiles read Total build cost and (estimate)', () => {
+     for (const id of ['o1', 'o2']) {
+       const ps = sec(table(), id);
+       expect([ps.find((p) => p.role === 'cost.label')?.content, ps.find((p) => p.role === 'cost.sub')?.content]).toEqual(['tile.cost.label', 'tile.cost.sub']);
+     }
+-    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Cost to Build', '(estimate)']);
++    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Total build cost', '(estimate)']); // task-552 (MF-139; RR-1181); prior pin 'Cost to Build'
+   });
+   it('the version line reads the exact string on a built tree, and is the last part of the o1 and o2 sheets before the hide button', () => {
+     const tree = buildPage(clone(response()), reportCtx);
+@@ -1392,11 +1394,11 @@ describe('task-497 the From above and From the side faces (T6)', () => {
+ });
+ 
+ // task-506 (MF-110 stage 2; RR-0667 ASK 1 and DEFAULTS, RR-0661 A2, RR-0762 D2): the answer to "Did the neighbours build bigger?" on every option.
+-describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, and Can you build bigger? on Options 4 to 8', () => {
++describe('T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8', () => {
+   const FAMILY = ['o1', 'o2', 'o3', 'o4', 'o5', 'o7'];
+   const opt = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
+   const nbrFlags = (read: boolean): Record<string, boolean> => Object.fromEntries(FAMILY.flatMap((o) => [[`nbr_read_${o}`, read], [`nbr_unread_${o}`, !read]]));
+-  it('the page table: o1 to o5 and o7 carry the nbr.answer pair (a value part on nbr_read_<o>, Not yet available on nbr_unread_<o>); o6 and o8 one Not yet available part', () => {
++  it('the page table: o1 to o5 and o7 carry the nbr.answer pair (a value part on nbr_read_<o>, the pending text available on nbr_unread_<o>); o6 and o8 one pending text available part', () => {
+     for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
+       const ans = (s.parts as Json[]).filter((p) => p.role === 'nbr.answer');
+       if (FAMILY.includes(s.id)) {
+@@ -1424,7 +1426,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+         expect(ans, `${id} ${read}`).toHaveLength(1);
+         const shown = read && FAMILY.includes(id) ? 'value' : 'pending';
+         expect(ans[0]?.kind, `${id} ${read}`).toBe(shown);
+-        if (shown === 'pending') expect(ans[0]?.text).toBe('Not yet available');
++        // task-552 (MF-139; RR-1198): the text reads Not yet evaluated and the key stays available; prior pin text 'Not yet available'.
++        if (shown === 'pending') expect([ans[0]?.text, ans[0]?.pending]).toEqual(['Not yet evaluated', 'available']);
+       }
+     }
+   });
+@@ -1433,20 +1436,27 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
+     r.flags = Object.fromEntries(Object.entries(r.flags as Json).filter(([k]) => !k.startsWith('nbr_')));
+     const tree = buildPage(r, reportCtx);
+     for (const id of FAMILY) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer'), id).toEqual([]);
+-    for (const id of ['o6', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.text), id).toEqual(['Not yet available']);
++    // task-552 (MF-139; RR-1198): text Not yet evaluated, key available; prior pin text ['Not yet available'].
++    for (const id of ['o6', 'o8']) {
++      expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.text), id).toEqual(['Not yet evaluated']);
++      expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.pending), id).toEqual(['available']);
++    }
+   });
+-  it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
++  it('the projection always sends the pair: with no neighbours read every family option is unread, so the pending text available shows', () => {
+     const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
+     // task-519 (MF-122 C1, dated 2026-12-08): + the four strip flags, false with no read; prior pin: nbrFlags(false) alone.
+     expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual({ ...nbrFlags(false), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
+     expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
+   });
+-  it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
++  // task-552 (MF-139; RR-1198, RR-1023): prior title "Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated
++  // on Options 1 to 3"; prior pins text ['not yet estimated'] on o1 to o3 and ['Not yet available'] on o4 to o8.
++  it('Can you build bigger? reads Not yet evaluated on all eight options; the pending key stays estimated on Options 1 to 3 and available on Options 4 to 8 (RR-0762 D2, RR-1198)', () => {
+     const tree = buildPage(response(), reportCtx);
+-    for (const id of ['o1', 'o2', 'o3']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['not yet estimated']);
+-    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['Not yet available']);
++    const big = (id: string): Json[] => opt(tree, id).filter((p) => p.role === 'bigger.answer');
++    for (const id of ['o1', 'o2', 'o3']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['estimated']]);
++    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['available']]);
+   });
+-  it('every Not yet available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
++  it('every pending available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
+     for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
+       for (const p of (s.parts as Json[]).filter((q) => (q.role === 'nbr.answer' || q.role === 'bigger.answer') && q.pending === 'available')) expect(String(p.why), `${s.id} ${p.role}`).toMatch(/task-\d+/);
+     }
+@@ -1773,3 +1783,67 @@ describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
+     expect(projectStoredPage({ lot: LOT, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: [] }).response.bylaws).toBeUndefined();
+   });
+ });
++
++// task-552 (MF-139; regular path; RR-1198 "let's use one phrase for everything - even dahsed lines", RR-1181 "I like the Mock wording for the examples above",
++// RR-1192 item 1 "1 yes 2 yes 3 yes", RR-1018 "but yes to all" for summary.not_evaluated (task-532 plan item 10), RR-1178 "I like the view the interactive
++// report button text." for checked.open), dated 2026-12-19: the two tile labels, the three waiting texts and the button text, read from
++// report-presentation.json (the seed's output, which every target renders). The three pending keys stay three keys and still tell the cases apart.
++describe('task-552 the chosen wording: two tile labels, three Not yet evaluated texts and View interactive report (MF-139)', () => {
++  const PRESENTATION = path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json');
++  const pres = (): Json => JSON.parse(fs.readFileSync(PRESENTATION, 'utf8')) as Json;
++  it('(a) the five page keys and states.checked.open read the six chosen texts', () => {
++    const p = pres();
++    expect({
++      'tile.size.label': p.page['tile.size.label'],
++      'tile.cost.label': p.page['tile.cost.label'],
++      'pending.available': p.page['pending.available'],
++      'pending.estimated': p.page['pending.estimated'],
++      'summary.not_evaluated': p.page['summary.not_evaluated'],
++      'checked.open': p.states?.checked?.open,
++    }).toEqual({
++      'tile.size.label': 'Max build size',
++      'tile.cost.label': 'Total build cost',
++      'pending.available': 'Not yet evaluated',
++      'pending.estimated': 'Not yet evaluated',
++      'summary.not_evaluated': 'Not yet evaluated',
++      'checked.open': 'View interactive report',
++    });
++  });
++  const KEYS = { estimated: 'pending.estimated', classified: 'pending.classified', available: 'pending.available' };
++  it('(b) pending_texts keeps three keys, each to its own content key; a planted twin pointing available at pending.estimated does not equal', () => {
++    expect(table().pending_texts).toEqual(KEYS);
++    const planted = { ...clone(table().pending_texts as Json), available: 'pending.estimated' };
++    expect(planted).not.toEqual(KEYS);
++  });
++  const ROLES = ['cost.value', 'nbr.answer', 'bigger.answer', 'size.badge', 'size.value', 'unit.value'];
++  const pendingOf = (t: Json): Record<string, Record<string, string[]>> => {
++    const out: Record<string, Record<string, string[]>> = {};
++    for (const s of (t.sections as Json[]).filter((x) => x.kind === 'option')) {
++      for (const p of s.parts as Json[]) {
++        const role = p.role === 'size.row.value' && p.brief === 'B9.16' ? 'B9.16' : String(p.role);
++        if (!p.pending || !(ROLES.includes(role) || role === 'B9.16')) continue;
++        ((out[role] ??= {})[s.id] ??= []).push(String(p.pending));
++      }
++    }
++    for (const r of Object.values(out)) for (const id of Object.keys(r)) r[id] = [...new Set(r[id])].sort();
++    return out;
++  };
++  const all = (ids: string[], key: string): Record<string, string[]> => Object.fromEntries(ids.map((id) => [id, [key]]));
++  const O18 = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
++  const WANT = {
++    'cost.value': all(O18, 'available'),
++    'nbr.answer': all(O18, 'available'),
++    'bigger.answer': { ...all(['o1', 'o2', 'o3'], 'estimated'), ...all(['o4', 'o5', 'o6', 'o7', 'o8'], 'available') },
++    'size.badge': all(['o5', 'o6', 'o7', 'o8'], 'available'),
++    'size.value': all(['o5', 'o6', 'o7', 'o8'], 'available'),
++    'unit.value': all(['o4'], 'available'),
++    'B9.16': all(['o1', 'o2'], 'available'),
++  };
++  it('(c) each waiting part keeps its pending key by role and option; a planted twin with o5 cost.value on estimated does not equal', () => {
++    expect(pendingOf(table())).toEqual(WANT);
++    const planted = clone(table());
++    const o5 = (planted.sections as Json[]).find((s) => s.id === 'o5') as Json;
++    for (const p of (o5.parts as Json[]).filter((q) => q.role === 'cost.value' && q.pending)) p.pending = 'estimated';
++    expect(pendingOf(planted)).not.toEqual(WANT);
++  });
++});
+diff --git a/src/tests/surfaces/report-page.ui.test.tsx b/src/tests/surfaces/report-page.ui.test.tsx
+index 4d24c53379f9fd42c22bc6b7a4df0b088bc0588e..3eff0d6d5978cb8db9ca5e151ffc45c23b191f3a 100644
+--- a/src/tests/surfaces/report-page.ui.test.tsx
++++ b/src/tests/surfaces/report-page.ui.test.tsx
+@@ -104,7 +104,9 @@ describe('the v21 page, four layout rows', () => {
+     const { container } = mount('web');
+     const pend = [...container.querySelectorAll('[data-pending="true"]')] as HTMLElement[];
+     expect(pend.length).toBeGreaterThan(0);
+-    for (const e of pend) expect(['not yet estimated', 'not yet classified', 'Not yet available']).toContain(e.textContent); // task-484: + Not yet available
++    // task-552 (MF-139; RR-1198): available and estimated both read Not yet evaluated; prior list ['not yet estimated', 'not yet classified', 'Not yet available']
++    // (task-484: + Not yet available).
++    for (const e of pend) expect(['Not yet evaluated', 'not yet classified']).toContain(e.textContent);
+   });
+   it('the component source holds no field name, no target literal and no hex colour (named theme colours only)', () => {
+     const dir = path.join(process.cwd(), 'src/components/report');
+@@ -329,6 +331,9 @@ describe('task-497 the two faces (T7)', () => {
+   for (const target of TARGETS as string[]) {
+     // task-503 T6 (MF-113; RR-0777 b), dated 2026-12-06, prior (b): every Option 1 value was pending. Option 1 now shows its values; Sides alone waits.
+     it(`${target}: (a) both faces in Options 1 and 2, rows in the face order; (b) Options 1 and 2 show values, Sides the by-law side yard; (c) no drawing; (g) no fixed width`, () => {
++      // task-552 (MF-139; RR-1198): the no-waiting-word pattern names Not yet evaluated (prior /^(Not yet available|—|-)?$/); planted twin: it matches each waiting form.
++      const WAITING = /^(Not yet evaluated|—|-)?$/;
++      for (const w of ['Not yet evaluated', '—', '']) expect(w).toMatch(WAITING);
+       const { container } = mount(target);
+       expect(container.querySelector('[data-lotview]')).toBeNull();
+       for (const id of ['o1', 'o2']) {
+@@ -345,7 +350,7 @@ describe('task-497 the two faces (T7)', () => {
+             // task-520 (MF-125 C1, dated 2026-12-11): Sides is a value (bylaw_results, 3.0 ft (0.90 m) in the fixture); prior pin: Sides pending, Not yet available.
+             expect(d.dataset.pending === 'true', `${target} ${id} ${view} ${i}`).toBe(false);
+             if (sides) expect(d.textContent).toBe('3.0 ft (0.90 m)');
+-            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(/^(Not yet available|—|-)?$/);
++            else expect(d.textContent, `${target} ${id} ${view} ${i}`).not.toMatch(WAITING);
+           });
+           for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${view}`).not.toMatch(/(^|\s)(w-\[|min-w-|md:)/);
+         }
+@@ -364,7 +369,7 @@ describe('task-497 the two faces (T7)', () => {
+ describe('T8 task-506: the neighbours answer wraps inside the question box at 375 px', () => {
+   const NO_WRAP = /^(min-|max-)?w-(\d|\[)|^whitespace-nowrap$|^truncate$|^overflow-x-|^text-nowrap$/;
+   for (const target of TARGETS as string[]) {
+-    it(`${target}: on each option the answer (or Not yet available) is inside its question box, and nothing on the way fixes a width or stops the wrap`, () => {
++    it(`${target}: on each option the answer (or the pending text) is inside its question box, and nothing on the way fixes a width or stops the wrap`, () => {
+       const { container } = mount(target);
+       for (const s of view(target).sections as Json[]) {
+         if (s.kind !== 'option') continue;
+diff --git a/src/tests/surfaces/report-shell-fields.logic.test.ts b/src/tests/surfaces/report-shell-fields.logic.test.ts
+index d6b945aff49d3761704c7327d0217fba7a43bb2e..505309d56671716a7ac14956fe2f7a0ebc936f41 100644
+--- a/src/tests/surfaces/report-shell-fields.logic.test.ts
++++ b/src/tests/surfaces/report-shell-fields.logic.test.ts
+@@ -65,11 +65,12 @@ const TEXTS = (): Record<string, string> => reportCtx.content.page as Record<str
+ const RESPONSE = (): Json => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/tests/fixtures/report-page/v21.web.json'), 'utf8')).response_fixture as Json;
+ 
+ describe('S1 the field-table check on the committed shell', () => {
+-  it('every shell part is a stored field, a content text, a summary ref or "Not yet available" with its owner task', () => {
++  it('every shell part is a stored field, a content text, a summary ref or a pending text with its owner task', () => {
+     expect(shellProblems(T(), reportCtx.decl as Json, TEXTS())).toEqual([]);
+   });
+-  it('the pending text "available" reads "Not yet available" (RR-0661 A2)', () => {
+-    expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet available');
++  // task-552 (MF-139; RR-1198), dated 2026-12-19: prior title 'the pending text "available" reads "Not yet available" (RR-0661 A2)', prior pin 'Not yet available'.
++  it('the pending text "available" reads "Not yet evaluated" (RR-1198; prior "Not yet available", RR-0661 A2)', () => {
++    expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet evaluated');
+   });
+   it('eight option sections in the fixed order, each with its position label and a title (RR-0661 Q4: fixed numbers)', () => {
+     const opts = (T().sections as Json[]).filter((s) => s.kind === 'option');
+@@ -89,20 +90,23 @@ describe('S1 the field-table check on the committed shell', () => {
+     const title = (id: string): string | undefined => TEXTS()[(T().sections as Json[]).find((s) => s.id === id)!.parts.find((p: Json) => p.role === 'title').content];
+     expect([title('o3'), title('o8')]).toEqual(['Houseplex · 2–4 Units', 'Houseplex · 6 Units']);
+   });
+-  it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
++  // task-552 (MF-139; RR-1198), dated 2026-12-19: prior title and pin "Not yet available"; the referenced size.value part keeps the pending key available.
++  it('the summary lists all eight options; Options 5 to 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)', () => {
+     const tree = buildPage(RESPONSE(), reportCtx);
+     const sum = (tree.sections as Json[]).find((s) => s.kind === 'summary')!;
+     expect([...new Set((sum.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(OPTION_IDS);
+     for (const o of ['o5', 'o6', 'o7', 'o8']) {
+-      expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet available']);
++      expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet evaluated']);
++      const opt = (tree.sections as Json[]).find((x) => x.id === o)!;
++      expect((opt.parts as Json[]).filter((p) => p.role === 'size.value').map((p) => p.pending), o).toEqual(['available']);
+     }
+   });
+-  it('every cost tile reads "Not yet available" until the cost run (RR-0656 item 2)', () => {
++  it('every cost tile reads the pending text available until the cost run (RR-0656 item 2)', () => {
+     for (const s of (T().sections as Json[]).filter((x) => x.kind === 'option')) {
+       expect((s.parts as Json[]).find((p) => p.role === 'cost.value')!.pending, s.id).toBe('available');
+     }
+   });
+-  it('the address, frontage, depth and zone bind their parcels columns; the laneway row reads "Not yet available" (RR-0661 Q3)', () => {
++  it('the address, frontage, depth and zone bind their parcels columns; the laneway row reads the pending text available (RR-0661 Q3)', () => {
+     const t = T();
+     const sec = (id: string): Json[] => (t.sections as Json[]).find((s) => s.id === id)!.parts as Json[];
+     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);

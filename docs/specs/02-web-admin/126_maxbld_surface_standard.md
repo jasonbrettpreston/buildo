@@ -888,6 +888,8 @@ Render states (minimum): permitted, not_permitted, not_buildable, not_evaluated,
 
 > Dated note 2026-12-09 (M-246, prior text kept; lane mcrecords536; RR-1006, RR-1007, RR-0874, RR-0920 d): the pictures and views of an option (main image, concept pictures, blueprints, From above, From the side) follow the one standard recorded at Spec 135 FE-42, the 2026-12-09 note. This note copies none of it. The MF-38 note's "there is no carousel, no dots, no swipe" (operator "0-1 b") and RR-0920 (d), which moves the concept carousel to task-525, meet at the picture slot. This note settles neither; the open point is recorded at Spec 135 FE-42.
 
+> Dated note 2026-12-19 (M-246, prior text kept; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1178, operator, verbatim: "I like the view the interactive report button text."; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the `checked` object carries `open` "View interactive report" (prior "View report", the MF-62 follow-up note of 2026-11-11 above, kept as written). Only the words change: the reduce-motion and screen-reader path, the web link at the ready time and the timing stand as that note says. The button's look (RR-1200, operator, verbatim: "Report Button - 3 Minimalist branded."; in place of the colour of RR-1185 (3) and RR-1191 (4)) is not this note's.
+
 ### 11a.8 Performance budget (REPORT only; other archetypes on conversion)
 
 Operator verbatim, Q-MF5: "QMf5 a". Card answer: measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Spec 135 FE-04's lock stays OWED until the numbers are ruled.
@@ -1251,6 +1253,8 @@ Reading (record, same section): A = the report detail is the expanded card; B = 
 >     - **Cost form.** Options 1 to 3 lose the cost badge, the per-sq-ft rate and the cost Confidence row (RR-0997, RR-1016); Option 4 is built without them.
 >     - **Re-tags.** The Options 1 to 4 Building bigger title and How? steps move to the later card task-553 (RR-1192 item 3, RR-1195); the inner Other roof form block stays out (RR-0793, ROOF to task-277). Point A (the legal line, the footer Sources sentence and the amber Report word) is built at C3.
 >     - **Kept on purpose from the o2 frame**, not drawn in draft v3: the confidence badge (fe.06), the m² subline (RR-0706, RR-0800), the cost sub, the lot notes and the Most space tag.
+>
+> Dated note 2026-12-19 (M-246, prior text kept, items 1 to 20 unchanged; MF-139 · McFrontend queue · lane mcphone552, task-552; RR-1198, operator, verbatim: "let's use one phrase for everything - even dahsed lines"; RR-1181, operator, verbatim: "I like the Mock wording for the examples above"; RR-1192 item 1, operator, verbatim: "1 yes 2 yes 3 yes"): the pending answer of item 19's empty case now reads "Not yet evaluated" (prior "Not yet available"; the pending text `available`, the Spec 135 FE-06 note of this date). The rule is unchanged: that answer gives no strip, no Most recent and no Swipe.
 
 ## 12. Phases
 

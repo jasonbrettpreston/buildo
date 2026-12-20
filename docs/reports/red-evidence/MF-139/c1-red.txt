@@ -1,0 +1,63 @@
+task-552 (MF-139) C1 red proof. Lane mcphone552, session 1, 2026-12-19.
+Method: (1) web: the edits of plan 4.1 to 4.5 to the four web test files were staged with the card only (stat below) and a commit attempted on the HEAD texts; the pre-commit related run refused it (exit 1, HEAD unchanged). The web files were then unstaged and stay unstaged until C2 (no push between C1 and C2). (2) phone: the three phone test files of plan 4.6 to 4.8 were RUN on this C1 tree (the seed texts, goldens and props still hold the old words): npm --prefix mobile run test:ci -- __tests__/reportPage.behaviour.test.tsx __tests__/trackedPage.behaviour.test.tsx __tests__/trackedScreens.golden.test.ts --coverage=false (and the same with --json for the per-test status). npm run typecheck and npm --prefix mobile run typecheck both passed on this tree, so every red below is an assertion failure, not a type or import error.
+HEAD: 59350d08b32ef29b3f1d188c24887557c9c046bb
+
+## Web: staged for the refused attempt (git diff --cached --stat)
+ ...-report-regular-path-RR-1181-RR-1192-RR-1018.md |   4 +-
+ src/tests/surfaces/report-checked.logic.test.ts    |   9 +-
+ src/tests/surfaces/report-page.logic.test.ts       | 104 ++++++++++++++++++---
+ src/tests/surfaces/report-page.ui.test.tsx         |  11 ++-
+ .../surfaces/report-shell-fields.logic.test.ts     |  18 ++--
+ 5 files changed, 116 insertions(+), 30 deletions(-)
+
+## Web: the related run's failures (exit 1, the commit was refused)
+   × S1 the field-table check on the committed shell > the pending text "available" reads "Not yet evaluated" (RR-1198; prior "Not yet available", RR-0661 A2)
+   × S1 the field-table check on the committed shell > the summary lists all eight options; Options 5 to 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)
+   × C1 the contract (FE-35) > a loading response with what_we_checked builds one message node and a root-only checked object of content texts
+   × C2 the claims lock (content and composed texts) > the committed content block is clean
+   × C3 the goldens > loading_checked carries the five citywide lines in order, the five lot lines, the dates and the skip
+   × C4 the web render > web: each paced line is its loading verb (hidden from assistive tech) then its fact; the ready line and "View report" at the ready time; no timer, no auto-open (plan-panel RG-2)
+   × P2 buildPage: the capture, the throw and Q-G4 a > a pending part shows one of the two ruled texts and never a value
+   × P3a MF-83 (FE-41) the summary: references to built option parts, never copies > a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)
+   × task-491 size sheet: Options 1 and 2 read the stored field the field table names (AC #1) > (c) the size-sheet B9.16 row reads the pending text available on both options, NO TASK (not a gap, RR-0868); the version line is bound
+   × task-522 the Options 1 and 2 size sheet rows and words > the o1 and o2 tiles read Total build cost and (estimate)
+   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > the pair shows exactly one part on every option, read or unread
+   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > fail closed: a response with no neighbours flag shows no answer line on a family option (Options 6 and 8 keep their one pending part)
+   × T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8 > Can you build bigger? reads Not yet evaluated on all eight options; the pending key stays estimated on Options 1 to 3 and available on Options 4 to 8 (RR-0762 D2, RR-1198)
+   × task-552 the chosen wording: two tile labels, three Not yet evaluated texts and View interactive report (MF-139) > (a) the five page keys and states.checked.open read the six chosen texts
+   × the v21 page, four layout rows > a pending part shows the ruled text in its own slot, marked data-pending
+ Test Files  4 failed (4)
+      Tests  15 failed | 384 passed (399)
+Green both ways (not in the failure list; 384 passed): task-552 (b) pending_texts keeps three keys (planted twin fails), task-552 (c) each waiting part keeps its pending key by role and option (planted twin fails), report-page.ui task-497 the two faces (the WAITING pattern now names Not yet evaluated; planted twin: it matches 'Not yet evaluated', '—' and '').
+
+## Phone: run on the C1 tree (Tests: 5 failed, 119 passed, 124 total; exit 1)
+PASSED | trackedScreens.golden.test.ts | the Tracked Lots rows: the white report box of option C (T3, task-531) no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control
+PASSED | trackedPage.behaviour.test.tsx | the Tracked Lots tab (T6) the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone the footer reads "© MaxBLD", with no pending text
+FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+FAILED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+FAILED | reportPage.behaviour.test.tsx | task-522 the Options 1 and 2 size sheet rows (phone) the tiles read Total build cost and (estimate)
+Failure messages: the four fit cases 'Unable to find an element with text: Total build cost' / 'View interactive report' (the testIDs report-o1-cost-tile and report-open were found); the tiles case 'expect(received).toEqual(expected)' (the tile reads Cost to Build).
+Green both ways (PASSED above, each with a planted twin in the same test that fails): the Neighbourhood row negative pin (not 'Not yet evaluated' and not of kind pending), the footer negative pin (no 'Not yet evaluated', no pending part), trackedPage :69 and :89 and trackedScreens :207 (the pattern /view.*report/i matches both 'View report' and 'View interactive report').
+
+## Self-skeptical checklist, walked against the planned diff (C1 tree plus the C2 plan)
+1. Spec 126 11a.7 (the golden is fixture plus rendered tree): no golden is hand-edited; C2 rewrites them only by their writers (report-capture, report-page-capture, the props writer). PASS (plan section 6; checked again at C2 by every --check).
+2. Spec 126 11a.7 MF-62 note: checked.open stays one content key read through the derived checked.open.text; the claims lock compares the new ruled text, which holds no digit and no banned word. PASS (report-checked.logic.test.ts RULED open edited; C2 green owed).
+3. Spec 126 11b.7 item 19: the empty neighbours answer still gives no strip, no Most recent and no Swipe; only its words change. PASS (no page-table or renderer change; the nbr.answer key pin stays available).
+4. Spec 135 FE-06: the three pending keys stay three keys; each waiting part keeps its key by role and option (task-552 (c), green both ways). PASS.
+5. Spec 135 FE-06 / Q-G4 a: a pending part never shows a value (report-page.logic P2 keeps its 'never a value' loop). PASS.
+6. Spec 135 FE-39: the FE-39 note goes before the Current reading, which stays last and unchanged; generate-surface-handbook --check is the gate. PASS at plan; verified at C2.
+7. Spec 137 7.1: the Files line is written once on the card and not edited; every file touched so far is on it (three phone tests, four web tests, card, red evidence). PASS.
+8. Spec 137 7.6 (traps): no count pin moves twice (only the pending text set, once, at C2); the phone tests are red by a run, not a read. PASS.
+9. No code file changes in C1 or C2 (no src/lib, src/components, mobile/src path). PASS.
+
+## Sibling list (WF3 form): the other places the same words live
+- Tests typed by literal: the seven files of plan 4.2 to 4.8 (edited); the green hits of plan 4.9 (own objects, another key, drift checks, read by key, comments) left as named.
+- Goldens: 72 report goldens, 36 page goldens, 14 props goldens: rewritten by their writers at C2.
+- Landing sample web_landing.sample.json: 16 tile-label lines, by report-page-capture at C2.
+- docs/reference/maxbld-report-v2-schema.md: 16 gap rows, by report-schema at C2; :146-148 stay (task-135).
+- McTest tests/e2e/scenarios.json:899: off the Files line; owed row (plan section 9 (iv)).
+- Spec notes: Spec 135 FE-06 and FE-39, Spec 126 11a.7 and 11b.7 at C2; the history notes of plan section 9 left as written.

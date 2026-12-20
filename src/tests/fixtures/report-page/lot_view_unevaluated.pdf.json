@@ -865,7 +865,7 @@
             "kind": "ref",
             "option": "o5",
             "ref": "size.value",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "item.label",
@@ -897,7 +897,7 @@
             "kind": "ref",
             "option": "o6",
             "ref": "size.value",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "item.label",
@@ -929,7 +929,7 @@
             "kind": "ref",
             "option": "o7",
             "ref": "size.value",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "item.label",
@@ -961,7 +961,7 @@
             "kind": "ref",
             "option": "o8",
             "ref": "size.value",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "list.heading",
@@ -1366,7 +1366,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -1414,7 +1414,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -1428,7 +1428,7 @@
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.button",
@@ -1642,7 +1642,7 @@
             "brief": "B9.12",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -1656,7 +1656,7 @@
             "brief": "B9.13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -1709,7 +1709,7 @@
             "brief": "B9.16",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -2590,7 +2590,7 @@
             "brief": "B10.1",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -2604,7 +2604,7 @@
             "brief": "B10.2",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -2618,7 +2618,7 @@
             "brief": "B10.3",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -2632,7 +2632,7 @@
             "brief": "B10.4",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -2646,21 +2646,21 @@
             "brief": "B10.6",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.hide",
@@ -2688,7 +2688,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "bigger.how",
@@ -2702,7 +2702,7 @@
             "brief": "B13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -2716,7 +2716,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -2968,7 +2968,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -3016,7 +3016,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -3030,7 +3030,7 @@
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.button",
@@ -3251,7 +3251,7 @@
             "brief": "B9.12",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -3265,7 +3265,7 @@
             "brief": "B9.13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -3318,7 +3318,7 @@
             "brief": "B9.16",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.row.label",
@@ -4199,7 +4199,7 @@
             "brief": "B10.1",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4213,7 +4213,7 @@
             "brief": "B10.2",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4227,7 +4227,7 @@
             "brief": "B10.3",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4241,7 +4241,7 @@
             "brief": "B10.4",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4255,21 +4255,21 @@
             "brief": "B10.6",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.hide",
@@ -4297,7 +4297,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "bigger.how",
@@ -4311,7 +4311,7 @@
             "brief": "B13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -4325,7 +4325,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -4565,7 +4565,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -4613,7 +4613,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -4627,7 +4627,7 @@
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.button",
@@ -4964,7 +4964,7 @@
             "brief": "B10.1",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4978,7 +4978,7 @@
             "brief": "B10.2",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -4992,7 +4992,7 @@
             "brief": "B10.3",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5006,7 +5006,7 @@
             "brief": "B10.4",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5020,21 +5020,21 @@
             "brief": "B10.6",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.hide",
@@ -5062,7 +5062,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "bigger.how",
@@ -5076,7 +5076,7 @@
             "brief": "B13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -5090,7 +5090,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -5315,7 +5315,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
@@ -5363,7 +5363,7 @@
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.sub",
@@ -5377,7 +5377,7 @@
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.button",
@@ -5691,7 +5691,7 @@
             "brief": "B10.1",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5705,7 +5705,7 @@
             "brief": "B10.2",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5719,7 +5719,7 @@
             "brief": "B10.3",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5733,7 +5733,7 @@
             "brief": "B10.4",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.row.label",
@@ -5747,21 +5747,21 @@
             "brief": "B10.6",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.panel.hide",
@@ -5789,7 +5789,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "bigger.how",
@@ -5803,7 +5803,7 @@
             "brief": "B13",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -5817,7 +5817,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -5851,35 +5851,35 @@
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.label",
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "var_label",
@@ -5900,7 +5900,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -5914,7 +5914,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -5948,35 +5948,35 @@
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.label",
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "var_label",
@@ -5997,7 +5997,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -6011,7 +6011,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -6045,35 +6045,35 @@
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.label",
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "var_label",
@@ -6094,7 +6094,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -6108,7 +6108,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -6142,35 +6142,35 @@
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.label",
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.label",
-            "text": "Max Build Size"
+            "text": "Max build size"
           },
           {
             "role": "size.value",
             "brief": "B6",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "cost.label",
             "brief": "B7",
             "kind": "content",
             "content": "tile.cost.label",
-            "text": "Cost to Build"
+            "text": "Total build cost"
           },
           {
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "var_label",
@@ -6191,7 +6191,7 @@
             "brief": "B12",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "nbr.q",
@@ -6205,7 +6205,7 @@
             "brief": "B14",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           }
         ]
       },
@@ -6364,7 +6364,7 @@
             "brief": "F8",
             "kind": "pending",
             "pending": "available",
-            "text": "Not yet available"
+            "text": "Not yet evaluated"
           },
           {
             "role": "row.label",
@@ -6620,7 +6620,7 @@
             "brief": "H0",
             "kind": "pending",
             "pending": "estimated",
-            "text": "not yet estimated"
+            "text": "Not yet evaluated"
           },
           {
             "role": "link",
@@ -6659,9 +6659,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "994e26393e2f3af5",
+      "scripts/surfaces/_schema/report-presentation.json": "349d6e14ca7c745c",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "ae287d0a041ab355",
+      "scripts/surfaces/_schema/report-v2.decl.json": "233a3a26267db135",
       "scripts/surfaces/_schema/report-page.json": "2ac2b6e7627aaf90",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }

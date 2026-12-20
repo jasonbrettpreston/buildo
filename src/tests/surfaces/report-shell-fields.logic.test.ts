@@ -65,11 +65,12 @@ const TEXTS = (): Record<string, string> => reportCtx.content.page as Record<str
 const RESPONSE = (): Json => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/tests/fixtures/report-page/v21.web.json'), 'utf8')).response_fixture as Json;
 
 describe('S1 the field-table check on the committed shell', () => {
-  it('every shell part is a stored field, a content text, a summary ref or "Not yet available" with its owner task', () => {
+  it('every shell part is a stored field, a content text, a summary ref or a pending text with its owner task', () => {
     expect(shellProblems(T(), reportCtx.decl as Json, TEXTS())).toEqual([]);
   });
-  it('the pending text "available" reads "Not yet available" (RR-0661 A2)', () => {
-    expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet available');
+  // task-552 (MF-139; RR-1198), dated 2026-12-19: prior title 'the pending text "available" reads "Not yet available" (RR-0661 A2)', prior pin 'Not yet available'.
+  it('the pending text "available" reads "Not yet evaluated" (RR-1198; prior "Not yet available", RR-0661 A2)', () => {
+    expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet evaluated');
   });
   it('eight option sections in the fixed order, each with its position label and a title (RR-0661 Q4: fixed numbers)', () => {
     const opts = (T().sections as Json[]).filter((s) => s.kind === 'option');
@@ -89,20 +90,23 @@ describe('S1 the field-table check on the committed shell', () => {
     const title = (id: string): string | undefined => TEXTS()[(T().sections as Json[]).find((s) => s.id === id)!.parts.find((p: Json) => p.role === 'title').content];
     expect([title('o3'), title('o8')]).toEqual(['Houseplex · 2–4 Units', 'Houseplex · 6 Units']);
   });
-  it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
+  // task-552 (MF-139; RR-1198), dated 2026-12-19: prior title and pin "Not yet available"; the referenced size.value part keeps the pending key available.
+  it('the summary lists all eight options; Options 5 to 8 read "Not yet evaluated" (no stored total, RR-0655; no rows)', () => {
     const tree = buildPage(RESPONSE(), reportCtx);
     const sum = (tree.sections as Json[]).find((s) => s.kind === 'summary')!;
     expect([...new Set((sum.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(OPTION_IDS);
     for (const o of ['o5', 'o6', 'o7', 'o8']) {
-      expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet available']);
+      expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet evaluated']);
+      const opt = (tree.sections as Json[]).find((x) => x.id === o)!;
+      expect((opt.parts as Json[]).filter((p) => p.role === 'size.value').map((p) => p.pending), o).toEqual(['available']);
     }
   });
-  it('every cost tile reads "Not yet available" until the cost run (RR-0656 item 2)', () => {
+  it('every cost tile reads the pending text available until the cost run (RR-0656 item 2)', () => {
     for (const s of (T().sections as Json[]).filter((x) => x.kind === 'option')) {
       expect((s.parts as Json[]).find((p) => p.role === 'cost.value')!.pending, s.id).toBe('available');
     }
   });
-  it('the address, frontage, depth and zone bind their parcels columns; the laneway row reads "Not yet available" (RR-0661 Q3)', () => {
+  it('the address, frontage, depth and zone bind their parcels columns; the laneway row reads the pending text available (RR-0661 Q3)', () => {
     const t = T();
     const sec = (id: string): Json[] => (t.sections as Json[]).find((s) => s.id === id)!.parts as Json[];
     expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);

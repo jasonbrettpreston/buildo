@@ -408,7 +408,9 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   });
   it('a pending part shows one of the two ruled texts and never a value', () => {
     const texts = new Set(Object.values(reportCtx.page.pending_texts as Json).map((k) => reportCtx.content.page[k as string]));
-    expect([...texts].sort()).toEqual(['Not yet available', 'not yet classified', 'not yet estimated']); // task-484: + "Not yet available" (RR-0661 A2)
+    // task-552 (MF-139; RR-1198): available and estimated both read Not yet evaluated; prior pin: the three texts
+    // ['Not yet available', 'not yet classified', 'not yet estimated'] (task-484: + "Not yet available", RR-0661 A2).
+    expect([...texts].sort()).toEqual(['Not yet evaluated', 'not yet classified']);
     const tree = buildPage(response(), reportCtx);
     const pend = parts(tree).filter((p) => p.kind === 'pending');
     expect(pend.length).toBeGreaterThan(0);
@@ -606,7 +608,7 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
   it('a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)', () => {
     const s = sum({ ...response(), not_evaluated: ['o2'] });
     const of = (role: string): Json[] => (s.parts as Json[]).filter((p) => p.option === 'o2' && p.role === role);
-    expect(of('item.value').map((p) => p.text)).toEqual(['Not yet estimated']);
+    expect(of('item.value').map((p) => p.text)).toEqual(['Not yet evaluated']); // task-552 (MF-139; RR-1198, RR-1018); prior pin 'Not yet estimated'
     expect(of('item.max')).toEqual([]);
     expect(of('item.unit')).toEqual([]);
     expect(texts(s, 'heading')).toEqual(['8 options']);
@@ -954,7 +956,7 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
   // task-520. Prior test: B9.16 and the version line both read Not yet available.
   // task-520 (MF-125 C1, dated 2026-12-11; RR-0868): the size-sheet B9.16 row is NO TASK (not a gap: c5 draws Sides on the face and in the list only), not a
   // task-520 gap; it stays Not yet available. Prior title: (c) B9.16 reads Not yet available on both options (task-520).
-  it('(c) the size-sheet B9.16 row reads Not yet available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
+  it('(c) the size-sheet B9.16 row reads the pending text available on both options, NO TASK (not a gap, RR-0868); the version line is bound', () => {
     for (const id of ['o1', 'o2']) {
       const ps = sec(table(), id).filter((p) => p.role === 'size.row.value' && p.brief === 'B9.16');
       expect(ps.map((p) => p.pending), id).toEqual(['available']);
@@ -962,7 +964,7 @@ describe('task-491 size sheet: Options 1 and 2 read the stored field the field t
       const ver = sec(table(), id).find((p) => p.role === 'size.panel.ver') as Json;
       expect([ver.field, ver.rule, ver.key, ver.pending], id).toEqual(['bylaw_version', 'version_line', `${id}.size.ver`, undefined]);
     }
-    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet available');
+    expect(reportCtx.content.page[(table().pending_texts as Json).available]).toBe('Not yet evaluated'); // task-552 (MF-139; RR-1198); prior pin 'Not yet available'
   });
   it('(d) RED (planted): a copy binding Option 1 Storeys to storeys_fit, or Option 2 Storeys to storeys_max, is refused', () => {
     const a = clone(table());
@@ -1013,12 +1015,12 @@ describe('task-522 the Options 1 and 2 size sheet rows and words', () => {
       expect(() => assertPage(planted, reportCtx), bad).toThrow(/RR-SCHEMA/);
     }
   });
-  it('the o1 and o2 tiles read Cost to Build and (estimate)', () => {
+  it('the o1 and o2 tiles read Total build cost and (estimate)', () => {
     for (const id of ['o1', 'o2']) {
       const ps = sec(table(), id);
       expect([ps.find((p) => p.role === 'cost.label')?.content, ps.find((p) => p.role === 'cost.sub')?.content]).toEqual(['tile.cost.label', 'tile.cost.sub']);
     }
-    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Cost to Build', '(estimate)']);
+    expect([pageTexts()['tile.cost.label'], pageTexts()['tile.cost.sub']]).toEqual(['Total build cost', '(estimate)']); // task-552 (MF-139; RR-1181); prior pin 'Cost to Build'
   });
   it('the version line reads the exact string on a built tree, and is the last part of the o1 and o2 sheets before the hide button', () => {
     const tree = buildPage(clone(response()), reportCtx);
@@ -1392,11 +1394,11 @@ describe('task-497 the From above and From the side faces (T6)', () => {
 });
 
 // task-506 (MF-110 stage 2; RR-0667 ASK 1 and DEFAULTS, RR-0661 A2, RR-0762 D2): the answer to "Did the neighbours build bigger?" on every option.
-describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, and Can you build bigger? on Options 4 to 8', () => {
+describe('T8 task-506 the neighbours answer: the flag pair, the pending text available, and Can you build bigger? on Options 4 to 8', () => {
   const FAMILY = ['o1', 'o2', 'o3', 'o4', 'o5', 'o7'];
   const opt = (tree: Json, id: string): Json[] => ((tree.sections as Json[]).find((x) => x.id === id)?.parts ?? []) as Json[];
   const nbrFlags = (read: boolean): Record<string, boolean> => Object.fromEntries(FAMILY.flatMap((o) => [[`nbr_read_${o}`, read], [`nbr_unread_${o}`, !read]]));
-  it('the page table: o1 to o5 and o7 carry the nbr.answer pair (a value part on nbr_read_<o>, Not yet available on nbr_unread_<o>); o6 and o8 one Not yet available part', () => {
+  it('the page table: o1 to o5 and o7 carry the nbr.answer pair (a value part on nbr_read_<o>, the pending text available on nbr_unread_<o>); o6 and o8 one pending text available part', () => {
     for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
       const ans = (s.parts as Json[]).filter((p) => p.role === 'nbr.answer');
       if (FAMILY.includes(s.id)) {
@@ -1424,7 +1426,8 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
         expect(ans, `${id} ${read}`).toHaveLength(1);
         const shown = read && FAMILY.includes(id) ? 'value' : 'pending';
         expect(ans[0]?.kind, `${id} ${read}`).toBe(shown);
-        if (shown === 'pending') expect(ans[0]?.text).toBe('Not yet available');
+        // task-552 (MF-139; RR-1198): the text reads Not yet evaluated and the key stays available; prior pin text 'Not yet available'.
+        if (shown === 'pending') expect([ans[0]?.text, ans[0]?.pending]).toEqual(['Not yet evaluated', 'available']);
       }
     }
   });
@@ -1433,20 +1436,27 @@ describe('T8 task-506 the neighbours answer: the flag pair, Not yet available, a
     r.flags = Object.fromEntries(Object.entries(r.flags as Json).filter(([k]) => !k.startsWith('nbr_')));
     const tree = buildPage(r, reportCtx);
     for (const id of FAMILY) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer'), id).toEqual([]);
-    for (const id of ['o6', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.text), id).toEqual(['Not yet available']);
+    // task-552 (MF-139; RR-1198): text Not yet evaluated, key available; prior pin text ['Not yet available'].
+    for (const id of ['o6', 'o8']) {
+      expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.text), id).toEqual(['Not yet evaluated']);
+      expect(opt(tree, id).filter((p) => p.role === 'nbr.answer').map((p) => p.pending), id).toEqual(['available']);
+    }
   });
-  it('the projection always sends the pair: with no neighbours read every family option is unread, so Not yet available shows', () => {
+  it('the projection always sends the pair: with no neighbours read every family option is unread, so the pending text available shows', () => {
     const { response: pr } = projectStoredPage({ lot: { id: 1, parcel_id: 'P', address: null, zoning: null, columns: {} }, stamp: makeLotStamp(), rows: [], current: CURRENT_SEED_SHAS });
     // task-519 (MF-122 C1, dated 2026-12-08): + the four strip flags, false with no read; prior pin: nbrFlags(false) alone.
     expect(Object.fromEntries(Object.entries(pr.flags).filter(([k]) => k.startsWith('nbr_')))).toEqual({ ...nbrFlags(false), nbr_cards_o1: false, nbr_cards_o2: false, nbr_cards_o3: false, nbr_cards_o4: false });
     expect(Object.keys(pr.values).filter((k) => k.endsWith('.nbr.answer'))).toEqual([]);
   });
-  it('Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated on Options 1 to 3', () => {
+  // task-552 (MF-139; RR-1198, RR-1023): prior title "Can you build bigger? reads Not yet available on Options 4 to 8 (RR-0762 D2) and not yet estimated
+  // on Options 1 to 3"; prior pins text ['not yet estimated'] on o1 to o3 and ['Not yet available'] on o4 to o8.
+  it('Can you build bigger? reads Not yet evaluated on all eight options; the pending key stays estimated on Options 1 to 3 and available on Options 4 to 8 (RR-0762 D2, RR-1198)', () => {
     const tree = buildPage(response(), reportCtx);
-    for (const id of ['o1', 'o2', 'o3']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['not yet estimated']);
-    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect(opt(tree, id).filter((p) => p.role === 'bigger.answer').map((p) => p.text), id).toEqual(['Not yet available']);
+    const big = (id: string): Json[] => opt(tree, id).filter((p) => p.role === 'bigger.answer');
+    for (const id of ['o1', 'o2', 'o3']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['estimated']]);
+    for (const id of ['o4', 'o5', 'o6', 'o7', 'o8']) expect([big(id).map((p) => p.text), big(id).map((p) => p.pending)], id).toEqual([['Not yet evaluated'], ['available']]);
   });
-  it('every Not yet available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
+  it('every pending available part of the neighbours and of Can you build bigger? names its owner task in why', () => {
     for (const s of (table().sections as Json[]).filter((x) => x.kind === 'option')) {
       for (const p of (s.parts as Json[]).filter((q) => (q.role === 'nbr.answer' || q.role === 'bigger.answer') && q.pending === 'available')) expect(String(p.why), `${s.id} ${p.role}`).toMatch(/task-\d+/);
     }
@@ -1771,5 +1781,69 @@ describe('task-520 C2 the By-laws that apply list (AC #2 to #5)', () => {
     expect(out.bylaws?.o2?.map((x) => x.value).slice(0, 2)).toEqual(['32.8 ft (10.00 m)', '3.0 ft (0.90 m) each']);
     expect(Object.keys(out.bylaws ?? {})).toEqual(['o1', 'o2']);
     expect(projectStoredPage({ lot: LOT, stamp: makeLotStamp(), current: CURRENT_SEED_SHAS, rows: [makeStoredScenarioRow()], bylaws: [] }).response.bylaws).toBeUndefined();
+  });
+});
+
+// task-552 (MF-139; regular path; RR-1198 "let's use one phrase for everything - even dahsed lines", RR-1181 "I like the Mock wording for the examples above",
+// RR-1192 item 1 "1 yes 2 yes 3 yes", RR-1018 "but yes to all" for summary.not_evaluated (task-532 plan item 10), RR-1178 "I like the view the interactive
+// report button text." for checked.open), dated 2026-12-19: the two tile labels, the three waiting texts and the button text, read from
+// report-presentation.json (the seed's output, which every target renders). The three pending keys stay three keys and still tell the cases apart.
+describe('task-552 the chosen wording: two tile labels, three Not yet evaluated texts and View interactive report (MF-139)', () => {
+  const PRESENTATION = path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json');
+  const pres = (): Json => JSON.parse(fs.readFileSync(PRESENTATION, 'utf8')) as Json;
+  it('(a) the five page keys and states.checked.open read the six chosen texts', () => {
+    const p = pres();
+    expect({
+      'tile.size.label': p.page['tile.size.label'],
+      'tile.cost.label': p.page['tile.cost.label'],
+      'pending.available': p.page['pending.available'],
+      'pending.estimated': p.page['pending.estimated'],
+      'summary.not_evaluated': p.page['summary.not_evaluated'],
+      'checked.open': p.states?.checked?.open,
+    }).toEqual({
+      'tile.size.label': 'Max build size',
+      'tile.cost.label': 'Total build cost',
+      'pending.available': 'Not yet evaluated',
+      'pending.estimated': 'Not yet evaluated',
+      'summary.not_evaluated': 'Not yet evaluated',
+      'checked.open': 'View interactive report',
+    });
+  });
+  const KEYS = { estimated: 'pending.estimated', classified: 'pending.classified', available: 'pending.available' };
+  it('(b) pending_texts keeps three keys, each to its own content key; a planted twin pointing available at pending.estimated does not equal', () => {
+    expect(table().pending_texts).toEqual(KEYS);
+    const planted = { ...clone(table().pending_texts as Json), available: 'pending.estimated' };
+    expect(planted).not.toEqual(KEYS);
+  });
+  const ROLES = ['cost.value', 'nbr.answer', 'bigger.answer', 'size.badge', 'size.value', 'unit.value'];
+  const pendingOf = (t: Json): Record<string, Record<string, string[]>> => {
+    const out: Record<string, Record<string, string[]>> = {};
+    for (const s of (t.sections as Json[]).filter((x) => x.kind === 'option')) {
+      for (const p of s.parts as Json[]) {
+        const role = p.role === 'size.row.value' && p.brief === 'B9.16' ? 'B9.16' : String(p.role);
+        if (!p.pending || !(ROLES.includes(role) || role === 'B9.16')) continue;
+        ((out[role] ??= {})[s.id] ??= []).push(String(p.pending));
+      }
+    }
+    for (const r of Object.values(out)) for (const id of Object.keys(r)) r[id] = [...new Set(r[id])].sort();
+    return out;
+  };
+  const all = (ids: string[], key: string): Record<string, string[]> => Object.fromEntries(ids.map((id) => [id, [key]]));
+  const O18 = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+  const WANT = {
+    'cost.value': all(O18, 'available'),
+    'nbr.answer': all(O18, 'available'),
+    'bigger.answer': { ...all(['o1', 'o2', 'o3'], 'estimated'), ...all(['o4', 'o5', 'o6', 'o7', 'o8'], 'available') },
+    'size.badge': all(['o5', 'o6', 'o7', 'o8'], 'available'),
+    'size.value': all(['o5', 'o6', 'o7', 'o8'], 'available'),
+    'unit.value': all(['o4'], 'available'),
+    'B9.16': all(['o1', 'o2'], 'available'),
+  };
+  it('(c) each waiting part keeps its pending key by role and option; a planted twin with o5 cost.value on estimated does not equal', () => {
+    expect(pendingOf(table())).toEqual(WANT);
+    const planted = clone(table());
+    const o5 = (planted.sections as Json[]).find((s) => s.id === 'o5') as Json;
+    for (const p of (o5.parts as Json[]).filter((q) => q.role === 'cost.value' && q.pending)) p.pending = 'estimated';
+    expect(pendingOf(planted)).not.toEqual(WANT);
   });
 });

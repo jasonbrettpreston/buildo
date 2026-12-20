@@ -1,0 +1,39 @@
+task-552 (MF-139) C2 green proof. Lane mcphone552, session 1, 2026-12-19.
+Tree: C1 8c1f799f72a4ee7d21bb8da3baed8ff3eed922db plus the C2 work (the seed texts with their notes, every regenerated file, the Spec notes, the web test edits held since C1).
+
+## Writers, in the Spec 137 order, each followed by --check (exit 0 each)
+- seed-report-v2 --write: report-presentation.json at :142, :288, :290, :425, :429, :458; report-v2.decl.json :14 only. --check 0. report-v2.rulings.json and catalogue-fields.json unchanged.
+- report-schema --write: maxbld-report-v2-schema.md, 16 rows (size :141, :142, :150, :151, :156, :157, :165, :166; cost :49, :67, :90, :120, :143, :152, :158, :167); :146-148 unchanged; the other docs/reference files unchanged. --check 0 (RS-0 to RS-11 PASS).
+- report-capture: 72 goldens written, 72 changed. --check 0.
+- report-page-capture: 50 written, 48 changed (36 page goldens, 6 page props views, 5 checked props members, the landing sample). --check 0. Landing sample: 16 tile-label lines and the two input hashes only.
+- props writer (REPORT_PROPS_WRITE=1, reportScreens.golden.test.ts): 39 passed; then without the variable: 39 passed.
+- tracked-golden-capture --check: tracked goldens ok (8). emit-mobile-surfaces --check: surfaces ok (8 surfaces, 55 goldens). No write.
+- generate-surface-handbook --write then --check: up to date (69 rules); Spec 136 changes at :50 (+4 to +5) and :149 (+6 to +7) only; surface-rule-map.json unchanged.
+
+## Phone: the whole phone run on this tree (npm --prefix mobile run test:ci -- --coverage=false)
+Test Suites: 85 passed, 85 total
+Tests:       1543 passed, 1543 total
+PASSED | reportScreen.mount.behaviour.test.tsx | task-499 W the route and the story M2 the lines done and the page in, but the story not done: no View report (storyDone reaches reportScreenState)
+PASSED | trackedScreens.golden.test.ts | the Tracked Lots rows: the white report box of option C (T3, task-531) no drawn text in any golden or named case contains Max CoA build, Largest option or a View report control
+PASSED | trackedPage.behaviour.test.tsx | the Tracked Lots tab (T6) the row reads the report line, the address as a heading, then the lines in order, and no View report; the mark is hidden from the screen reader
+PASSED | reportScreens.golden.test.ts | MF-48 mobile REPORT props goldens task-480 item 13: the label and lines scroll; the end area is pinned after the scroll; the dates line only with View report, under it, at 10/14
+PASSED | buildAnimation.behaviour.test.tsx | task-492 C2 and task-499 F BuildAnimation BA10 the stage never draws a press: View report is the host's
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone page_v21: the Neighbourhood row shows the stored name; page_all_null: it shows the dash
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone the footer reads "© MaxBLD", with no pending text
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 360 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the o1 cost tile label "Total build cost" is one whole Text that follows the phone text size
+PASSED | reportPage.behaviour.test.tsx | task-518 About this lot and the footer on the phone task-552 fit at 360 and 375 px: Total build cost and View interactive report 375 px: the checked screen button "View interactive report" is one whole Text that follows the phone text size
+PASSED | reportPage.behaviour.test.tsx | task-522 the Options 1 and 2 size sheet rows (phone) the tiles read Total build cost and (estimate)
+PASSED | reportChecked.behaviour.test.tsx | C2 a report in at 5 s waits for the lines (RR-0176) no View report and no ready sentence before the minimum; then both; no auto-open; no Skip; a press opens the page
+PASSED | reportChecked.behaviour.test.tsx | C2b View report is pinned above the navigation bar; the lines scroll; the dates line sits under the button while the lines play nothing is pinned and no dates line shows; when ready, the pinned block holds the ready line, View report, then the dates line
+PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)
+PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W2 page during the cover (37 s): View report at 39.79 s and not before
+PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival
+PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms
+PASSED | reportChecked.behaviour.test.tsx | task-499 W the story on the report screen W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story
+Test correction before green (test file only, before any review): the C1 fit helper compared the Text children with toBe(string); the host Text holds its one string as a one-item array, so the four fit cases failed on that form alone (Received ["Total build cost"]). The helper now pins [children].flat() toEqual([text]); the C1 red (no such text at all on the old tree) is unchanged.
+npm --prefix mobile run typecheck: pass. npm run typecheck: pass.
+
+## Web: the four web files and the related tests
+The green run is the pre-commit related run of this C2 commit (its tail is saved in the lane folder as c2-commit.out and quoted in REPORT.md); the 15 cases refused at C1 (c1-red.txt) are expected green there.

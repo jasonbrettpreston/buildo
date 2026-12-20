@@ -1,0 +1,120 @@
+{
+ "$comment": "Pre-registration, task MF-139 (task-552, the operator's chosen wording on the report, the loading screen and the landing sample: the two tile labels, the three waiting texts all reading Not yet evaluated and View interactive report; regular path; lane mcphone552; plan PLAN-552-v2), prereg 1, round 279 (claimed in ~/Buildo-scratch/ids/round-279 by the orchestrator for this lane, 2026-12-19), committed alone with the card file and the panel record (commit 0) before any surface path of task-552 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-139-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes two seed text files by words only, their generated copies, goldens, tests and spec notes; no key, token, flag, layout, colour or code file; no migration and no stored row. Every CoA total is copied by script from prereg-MF-119-1.json (round 278, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the words rest on (FE-06, FE-07, FE-18, FE-35).",
+ "schema": "coa-round-prereg-v1",
+ "round": 279,
+ "task": "MF-139",
+ "rules": [
+  "FE-06",
+  "FE-07",
+  "FE-18",
+  "FE-35"
+ ],
+ "rulings": [
+  "RR-1198 (\"let's use one phrase for everything - even dahsed lines\"): pending.available, pending.estimated and summary.not_evaluated all read Not yet evaluated; the keys stay three",
+  "RR-1181 (\"I like the Mock wording for the examples above\"): the texts from the frozen v19 labels file",
+  "RR-1192 (\"1 yes 2 yes 3 yes\"): item 1, one regular-path card for the six wordings the light path refused",
+  "RR-1018 (\"When you say not in this card you ned to find an existing card and add - but yes to all\"): summary.not_evaluated, task-532 plan item 10",
+  "RR-1178 (\"I like the view the interactive report button text.\"): checked.open",
+  "RR-1185 (\"smallest phone 360 x 667\"): the fit widths 360 and 375",
+  "RR-1200 (\"Large text handling 1 follow fully.\"): the two texts follow the phone text size",
+  "RR-1194 (\"1 yes 2 yes as long as it doesnt slow down TASK 132\"): the size ruling, 200,000 characters in up to three parts",
+  "RR-1023 (\"TASK-124 - CLOSE it\"): the Options 1 to 3 Can you build bigger? wording carried through task-132",
+  "RR-1188 (\"Ensure you follow protocol McLane and avoid all teh issues you have had closing.\"): this card runs"
+ ],
+ "plan_ref": "backlog task-552 Implementation Plan PLAN-552-v2, plan review round 1 ruled by docs/reports/reviews/task-552/GROUNDER-PLAN.md with TRIAGE-PLAN.md; texts ~/Buildo-scratch/lanes-20261217/mock-phone-report-v19/labels/out/labels-app-changes.json (sha256 f8c0767e9e5e9e2a2c74fb8d829ac50f86344a88a9a9ed1cf75f1968421b9631)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 (C2 red at C1 run, src/tests/surfaces/report-page.logic.test.ts): the key-to-text table pins tile.size.label, tile.cost.label, pending.available, pending.estimated, summary.not_evaluated and states.checked.open to the six new texts; pending_texts key to content key and the pending key by role and option, each with a planted twin",
+  "T2 (C2, report-page.logic.test.ts): the pending text set, the summary word, the B9.16 row, the cost tile pair, the neighbours answer and Can you build bigger? re-pinned to Not yet evaluated and Total build cost, with the pending key pinned beside each",
+  "T3 (C2, src/tests/surfaces/report-page.ui.test.tsx): the allowed pending texts and the no-waiting-word pattern re-pointed with a planted twin",
+  "T4 (C2, src/tests/surfaces/report-shell-fields.logic.test.ts): the laneway row and the Options 5 to 8 size value read Not yet evaluated, pending key available",
+  "T5 (C2, src/tests/surfaces/report-checked.logic.test.ts): checked.open and the ruled text of the claims lock read View interactive report",
+  "T6 (C1, mobile/__tests__/reportPage.behaviour.test.tsx): the cost tile pair reads Total build cost and (estimate); two negative pins re-pointed with a kind check and planted twins; the fit pins at 360 and 375 px",
+  "T7 (C1, mobile/__tests__/trackedPage.behaviour.test.tsx and mobile/__tests__/trackedScreens.golden.test.ts): no View report control, by pattern, with planted twins",
+  "T8 (C2, mobile/__tests__/reportScreens.golden.test.ts): run as the props writer and then without it; not edited",
+  "self-check 1: no page-table key, token or flag moves; report-page.json unchanged (FE-18)",
+  "self-check 2: a pending part never shows a value and carries its pending key (FE-06)",
+  "self-check 3: web, phone, admin and PDF read the same texts from one presentation (FE-07)",
+  "self-check 4: the waiting words are one phrase; the three keys still tell the cases apart (FE-06, RR-1198)",
+  "self-check 5: the Current reading of the FE-39 row stays last and unchanged"
+ ],
+ "expected_repin": [
+  "report-page.logic.test.ts the pending text set three to two (C2)",
+  "no golden count moves: 36 page, 72 report, 14 props"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; report-presentation.json and report-v2.decl.json by seed-report-v2, the 16 tile-label gap rows of docs/reference/maxbld-report-v2-schema.md, the report goldens, the page goldens, the page props goldens, the checked members of the checked props goldens, the 16 tile-label lines and input hashes of the landing sample, and Spec 136 (fe.06 and fe.39 note counts) move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
