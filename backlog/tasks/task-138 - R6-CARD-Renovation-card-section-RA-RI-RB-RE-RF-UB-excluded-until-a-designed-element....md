@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno138'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T21:52:00Z'
+updated_date: '2026-12-20T21:53:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -650,4 +650,6 @@ Dated note 2026-12-20 (orchestrator; RR-1218, operator, verbatim: "These two tas
 2026-12-20 size stop 2 (lane mcreno138, MF-141): review diff measured 560,147 bytes / 559,719 characters at 490e1f3e8, 147 bytes over the 560,000 stop after the C3 and C4 route-ruling fixes (about 19,300 bytes); ruled by size-stop grounder Sonnet-Size-138-2 under RR-1229 and RR-1199: N = 570,000 bytes, one reviewer, four reading passes (pass 4 about 154,700, under the 200,000 ceiling of RR-0716), nothing cut.
 
 2026-12-20 output review round 1 (single form): the one separate reviewer Sonnet-Review-138 reviewed 7a95a329b; its file is saved unedited by save-report (dry run first; 6076 bytes, byte-identical) as docs/reports/lanes/2026-12-20/mcreno138/GROUNDER.md and committed before any fix: 3 findings (review#1 LOW, review#2 LOW, review#3 NIT), 3 dropped after verifying. A first issue of the file was refused by the save-report dry run on its header form (seven fields on one line); the reviewer re-issued it with the seven header lines and nothing else changed.
+
+2026-12-20 fix of the output review round 1 (Sonnet-Review-138; single form, Spec 08 section 7 note of task-540 (B): 'there is no second output round: a fix after the reviewed commit stands with a STATION.pass of the fix and a FIX-CHECK.md in which an agent that is not the lane confirms each fixed path on its newest commit'): review#1 src/tests/report-record.logic.test.ts the six renovation size fields by name beside the count 31; review#2 docs/reports/red-evidence/MF-141/c2-green.txt gains the C4 and C5 red and green lines, as the runs showed them; review#3 src/lib/surfaces/report/core.ts the suffix branch reads SUFFIX_ROLES through Object.hasOwn, with a planted test in report-page.logic.test.ts (a part with role constructor), red on the old line by a refused commit attempt.
 <!-- SECTION:NOTES:END -->

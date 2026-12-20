@@ -2100,6 +2100,15 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     const noAd = JSON.parse(fs.readFileSync(path.join(GOLD, 'props', 'page_no_ad.mobile.json'), 'utf8')) as Json;
     expect(noAd.response_fixture.values.renovation_section ?? null).toBeNull();
   });
+  // review#3 of Sonnet-Review-138 (dated 2026-12-20): the suffix branch reads its own roles only (Object.hasOwn); a part whose role is an inherited object key
+  // (constructor) is refused as an unknown role and never taken for a See details spoken name.
+  it('review#3: a planted part with role constructor is refused by its vocabulary only, never read as a tile suffix', () => {
+    const t = clone(table());
+    (sec(t, 'o1').parts as Json[]).push({ role: 'constructor', brief: 'B6', content: 'tile.cost.label' });
+    const ps = problemsOf(() => buildPage(clone(response()), { ...reportCtx, page: t }));
+    expect(has(ps, 'RR-PAGE o1.constructor: role not in the option vocabulary')).toBe(true);
+    expect(ps.filter((p) => p.includes('spoken name'))).toEqual([]);
+  });
   // T16: the page-level dash case: a not_evaluated renovation row draws the dash on size.value and the waiting phrase on cost.value
   it('T16: a not_evaluated Addition Back row draws the dash on the size and Not yet evaluated on the cost; planted: the same row computed draws the value', () => {
     const page = (status: string, value: number | null): Json[] => {

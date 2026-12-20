@@ -871,7 +871,8 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
         return [{ ...p, text: String(p.text).replace('{label}', String(own[0]?.text)) }];
       }
       // task-138 (MF-141): a tile suffix part carries the spoken name of its tile's See details button, filled from the built button part.
-      const see = SUFFIX_ROLES[String(p.role)];
+      // review#3 of Sonnet-Review-138 (dated 2026-12-20): own keys only, so an inherited object key (constructor) is never read as a suffix role; prior form: SUFFIX_ROLES[String(p.role)].
+      const see = Object.hasOwn(SUFFIX_ROLES, String(p.role)) ? SUFFIX_ROLES[String(p.role)] : undefined;
       if (see !== undefined) {
         const btn = xs.filter((q) => q.role === see);
         const named = texts[SEE_NAMED_TEXT];

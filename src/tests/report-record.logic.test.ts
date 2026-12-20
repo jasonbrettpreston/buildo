@@ -139,6 +139,8 @@ describe('P3 the stored set is the page table\'s own', () => {
     // task-132 (MF-119 C2, dated 2026-12-19; RR-0632), prior pin 23: Option 4 binds suite_interior_sqm and suite_interior_pitched_sqm (the Suite Size box), 23 -> 25.
     // task-138 (MF-141 C2, dated 2026-12-20): + the six renovation size fields, 25 -> 31; prior pin 25.
     expect(RECORD_FIELDS.length).toBe(31);
+    // task-138 (review#1 of Sonnet-Review-138, dated 2026-12-20): the six renovation size fields by name beside the count; prior form: the count 31 alone.
+    for (const f of ['reno_back_gfa_m2', 'reno_addition_gfa_m2', 'reno_expand_gain_m2', 'reno_existing_gfa_m2', 'reno_basement_underpinned_m2', 'reno_basement_finish_m2']) expect(RECORD_FIELDS).toContain(f);
     for (const f of ['suite_interior_sqm', 'suite_interior_pitched_sqm']) expect(RECORD_FIELDS).toContain(f);
     for (const f of ['storeys_fit_pitched', 'wall_storeys_fit_pitched', 'footprint_fit_pitched_m2', 'depth_fit_pitched_m', 'height_fit_pitched_m', 'rear_yard_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect(RECORD_FIELDS).toContain(f);
     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');
