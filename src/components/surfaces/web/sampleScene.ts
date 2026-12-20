@@ -2,6 +2,8 @@
 //            the no-maths scan, src/tests/surfaces/report-no-maths.logic.test.ts EXEMPT), docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.3
 //            (web_landing).
 //
+// task-138 (MF-141, dated 2026-12-20; RR-1227 supersedes RR-0609 for the sample report's listed options only, thirteen, prior eight; RR-0609 stands for the
+// eight animated models and the phone loader): the scene reads the summary by option id and numbers an option by the number in its id.
 // task-474 (RR-0601, RR-0602, RR-0603, RR-0604; session 9: RR-0608, RR-0609): the ONE web scene engine, a neutral module (no React). The landing
 // sample box (LandingSampleAnimation.tsx, the thin wrapper) starts it today; the web loading animation (task-481) imports it later; no second engine
 // is written. It is the approved Lot Intelligence artifact's engine (~/Buildo-scratch/mcfrontend/landing-v11/index.html :690-1335, wire.js
@@ -17,25 +19,29 @@ export type SceneWords = { max: string; unit: string };
 export type Seg = { t: string; num?: boolean | undefined; bold?: boolean | undefined };
 export type Step = { active: string; done: Seg[] };
 
-/** The sample's option rows (the server's trimmed summary of the committed sample): each option's label, name and size; only an option with a size
- * is built by the scene (the artifact's W-1: "only options with an engine size are built"), numbered by its place in the report. */
+/** task-138 (MF-141): an option's number is the number in its id (o9 is 9), not its place in the report (prior: its place, i + 1). */
+const idNumber = (id: string): number => parseInt(id.replace(/[^0-9]/g, ''), 10);
+/** task-138: whether option n has a model in the scene (specsAll: the existing house at 0, then the eight animated options, RR-0609). */
+let modelCount: number | null = null;
+const hasModel = (n: number): boolean => { modelCount ??= specsAll().length; return n >= 1 && n < modelCount; };
+/** The sample's option rows (the server's trimmed summary of the committed sample): each option's label, name and size. Dated 2026-12-20 (task-138, MF-141;
+ * prior text: "only an option with a size is built by the scene (the artifact's W-1: "only options with an engine size are built"), numbered by its place in
+ * the report"): the items are grouped by their option id (a renovation item has no label), each is numbered by its id, and only an option that has a size
+ * AND a model in specsAll is built (the eight of today; the five renovation options o9 to o13 have no model, task-537). */
 export function sceneOptionsOf(view: PageView | undefined): { options: SceneOption[]; words: SceneWords } {
   const parts = view?.sections.find((s) => s.kind === 'summary')?.parts ?? [];
-  const items: Array<typeof parts> = [];
-  for (const p of parts) {
-    if (p.role === 'item.label') items.push([]);
-    items.at(-1)?.push(p);
-  }
+  const ids = [...new Set(parts.flatMap((p) => (p.option ? [p.option] : [])))];
   const words: SceneWords = { max: '', unit: '' };
   const options: SceneOption[] = [];
-  items.forEach((it, i) => {
+  for (const id of ids) {
+    const it = parts.filter((p) => p.option === id);
     const text = (role: string): string => it.find((p) => p.role === role)?.text ?? '';
     const value = it.find((p) => p.role === 'item.value' && p.kind === 'ref' && p.text !== '');
-    if (value === undefined) return;
+    if (value === undefined || !hasModel(idNumber(id))) continue;
     words.max = words.max || text('item.max');
     words.unit = words.unit || text('item.unit');
-    options.push({ n: i + 1, label: text('item.label'), name: text('item.title'), size: parseInt(value.text.replace(/[^0-9]/g, ''), 10) });
-  });
+    options.push({ n: idNumber(id), label: text('item.label'), name: text('item.title'), size: parseInt(value.text.replace(/[^0-9]/g, ''), 10) });
+  }
   return { options, words };
 }
 
@@ -49,9 +55,9 @@ export function sceneCoverOf(view: PageView | undefined): SceneCover {
   const textOf = (kind: string, role: string): string => sec(kind)?.parts.find((p) => p.role === role)?.text ?? '';
   const parts = sec('summary')?.parts ?? [];
   const ids = [...new Set(parts.flatMap((p) => (p.option ? [p.option] : [])))];
-  const cells = ids.map((id, i) => {
+  const cells = ids.map((id) => {
     const at = (role: string): string => parts.find((p) => p.option === id && p.role === role)?.text ?? '';
-    return { id, n: i + 1, label: at('item.label'), name: at('item.title'), max: at('item.max'), value: at('item.value'), unit: at('item.unit') };
+    return { id, n: idNumber(id), label: at('item.label'), name: at('item.title'), max: at('item.max'), value: at('item.value'), unit: at('item.unit') }; // task-138: n is the id's number; prior i + 1
   });
   // task-132 (MF-119 C3; RR-1018): the report title is two parts now (title, the lead, and title.accent, the amber word), joined in table order.
   const title = `${textOf('title', 'title')}${textOf('title', 'title.accent')}`, sp = title.lastIndexOf(' ');
@@ -461,8 +467,8 @@ export function thumbSVG(n: number): string {
  * ids[n - 1]): each empty slot naming an option ([data-thumb-option], the step 2 rows and the alert card row) and each option card of #sample
  * (a picture layer in its picture box, index.html:567 .ropt .pic .model). Drawn once; a card already pictured is left. */
 export function fillThumbs(scope: ParentNode, ids: readonly string[]): void {
-  ids.forEach((id, i) => {
-    const svg = thumbSVG(i + 1);
+  ids.forEach((id) => {
+    const svg = thumbSVG(hasModel(idNumber(id)) ? idNumber(id) : 0); // task-138 (MF-141): by the id's number, an option with no model draws the existing house; prior thumbSVG(i + 1)
     scope.querySelectorAll<HTMLElement>(`[data-thumb-option="${id}"]`).forEach((e) => { e.innerHTML = svg; });
     const box = scope.querySelector<HTMLElement>(`#sample article[data-section="option"][id="${id}"] [data-picture]`);
     if (box === null || box.querySelector('.lsa-pic') !== null) return;
@@ -603,9 +609,10 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   city.innerHTML = cityLayer();
   // the cover pictures (index.html:1156-1181): each cell's option drawn by the engine; THUMB holds where the camera target sits in each picture
   const THUMB = cells.map((c) => {
-    const n = thumbN(c), th = c.querySelector<HTMLElement>('[data-thumb]');
+    // task-138 (MF-141): a cell of an option with no model (o9 to o13) draws the existing house, thumbSVG(0), which every renovation starts from.
+    const n0 = thumbN(c), n = hasModel(n0) ? n0 : 0, th = c.querySelector<HTMLElement>('[data-thumb]');
     if (th) th.innerHTML = thumbSVG(n);
-    setTheta(ix(ISO_TH, n - 1, THETA_CITY)); const fr = optFrame(0, 0.6, n);
+    setTheta(ix(ISO_TH, n - 1, THETA_CITY)); const fr = optFrame(0, 0.6, n || undefined);
     return { x0: ISO_VB[0], y0: ISO_VB[1], w: ISO_VB[2], h: ISO_VB[3], p: [fr.cx, fr.cy] as P2 };
   });
   // by-law rows

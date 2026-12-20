@@ -588,6 +588,10 @@ export const galleryFlagOf = (option: string): string => `gal_${option}`;
 export const GALLERY_TEXTS = { first: 'gal.slide.first', slide: 'gal.slide', caption: 'gal.caption', count: 'gal.count', blueprint: 'bp.button' } as const;
 /** The option roles that may hold the section's own label ({label}, filled from the section's BUILT label part: FE-18, no copied value). */
 export const GALLERY_LABEL_ROLES: readonly string[] = ['gal.region', 'gal.prev', 'gal.next', 'gal.dock'];
+/** task-138 (MF-141; PLAN-138-v2 sections 3.1 and 3.4): the two tile suffix roles of a renovation option and the page text of the spoken name they carry: the
+ *  built part's text is that text with {see} the section's built See details part of the tile and {suffix} the suffix's own page text (FE-05: filled here). */
+export const SUFFIX_ROLES: Readonly<Record<string, string>> = Object.freeze({ 'size.suffix': 'size.button', 'cost.suffix': 'cost.button' });
+export const SEE_NAMED_TEXT = 'tile.see_named';
 /** task-525: the built slide parts of one option's gallery. The slide list starts with slide 1 (the main picture) and each concept is pushed; a slide's
  *  number is the length push returns and N the list length, so no number is computed (FE-05, report-no-maths). Slide i is brief GAL.i (its spoken name and
  *  its counter; a concept slide also its caption chip). */
@@ -856,11 +860,24 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     const labels = xs.filter((p) => p.role === FILL_ROW);
     const counts: Record<string, number> = { notes: notes.length, details: [...labels, ...notes].length };
     // task-525 (MF-135): a gallery part's {label} is the text of the section's one BUILT label part (FE-18: never a copied value).
-    const own = xs.filter((p) => p.role === 'label');
+    // task-138 (MF-141; PLAN-138-v2 section 3.6; dated 2026-12-20): a section whose table holds no label part and exactly one built title part (the six
+    // renovation options) takes its title; two labels, or no label and no title, still refuse. Prior form: the built label parts only.
+    const labelParts = xs.filter((p) => p.role === 'label');
+    const titles = xs.filter((p) => p.role === 'title');
+    const own = labelParts.length === 0 && !tp.some((q) => q.role === 'label') && titles.length === 1 ? titles : labelParts;
     b[1] = { ...x, parts: xs.flatMap((p): Json[] => {
       if (GALLERY_LABEL_ROLES.includes(String(p.role))) {
         if (own.length !== 1) { out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: ${own.length} built label parts (one is required for {label})`); return [p]; }
         return [{ ...p, text: String(p.text).replace('{label}', String(own[0]?.text)) }];
+      }
+      // task-138 (MF-141): a tile suffix part carries the spoken name of its tile's See details button, filled from the built button part.
+      const see = SUFFIX_ROLES[String(p.role)];
+      if (see !== undefined) {
+        const btn = xs.filter((q) => q.role === see);
+        const named = texts[SEE_NAMED_TEXT];
+        if (btn.length !== 1) { out.push(`RR-PAGE ${String(t.id)}.${String(p.role)}: ${btn.length} built ${see} parts (one is required for its spoken name)`); return [p]; }
+        if (typeof named !== 'string' || named === '') { out.push(`RR-CONTENT ${SEE_NAMED_TEXT}: no page text`); return [p]; }
+        return [{ ...p, text: named.replace('{see}', () => String(btn[0]?.text)).replace('{suffix}', () => String(p.text)) }];
       }
       const spec = tp.find((q) => q.role === p.role && q.content !== undefined && q.content === p.content && q.fill !== undefined);
       if (!spec) return [p];

@@ -35,6 +35,7 @@ import { readPreviewSwitch, storedPageResponse, PREVIEW_SWITCH_KEY, type Queryab
 import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { logError, logInfo } from '@/lib/logger';
+import { makeOwnerInput } from './factories'; // task-138 (MF-141 C2, dated 2026-12-20): the B1 harness run with a house entry
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped CommonJS module surface and fixture JSON
 const ROOT = process.cwd();
@@ -96,6 +97,14 @@ const storedRowsOf = (k: Json): StoredRow[] => {
   const hp = (S.buildParcelRows(parcelInput(line, k.parcel_id, true), SEEDS, META) as Json[]).filter((r) => r.building_type === 'detached_houseplex');
   // pg returns NUMERIC as a string: store the value the way the read returns it
   return [...house, ...hp].map((r) => ({ ...r, value: r.value === null ? null : String(r.value) }) as StoredRow);
+};
+// task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 and 5; route ruling Sonnet-Route-138-C2): the same harness run with a house entry, so the engine writes the renovation rows
+// (renovation.js:17, ST-4: no entry, no renovation row); storedRowsOf stays the no-entry run the other cases read.
+const RENO_TYPES: readonly string[] = ((SEEDS.buildingTypes as Json).renovation as { ids: string[] }).ids; // building-types.json renovation.ids
+const storedRowsWithEntryOf = (k: Json): StoredRow[] => {
+  const line = CASES.find((c) => c.case === k.case) as Json;
+  const reno = (S.buildParcelRows({ ...parcelInput(line, k.parcel_id, false), owner_input: makeOwnerInput() }, SEEDS, META) as Json[]).filter((r) => RENO_TYPES.includes(r.building_type));
+  return [...storedRowsOf(k), ...reno.map((r) => ({ ...r, value: r.value === null ? null : String(r.value) }) as StoredRow)];
 };
 const lotOf = (k: Json) => {
   const p = PARCELS.find((x) => Number(x.id) === Number(k.parcel_id)) as Json;
@@ -173,6 +182,11 @@ const unwritten = (bindings: Bindings, rows: StoredRow[]): { findings: string[];
   const pairs = new Map<string, { field_id: string; building_type: string }>();
   for (const b of bindings) {
     if (b.building_type === null || b.source.kind !== 'catalogue') continue;
+    // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3, RR-1228; route ruling Sonnet-Route-138-C2): a reason_text part of a renovation section stays on field permitted (project.ts:264) but a
+    // renovation type stores no permitted row (layer3-catalogue.json lists three types); the sentence is read from the stored row of the section's own size field (project.ts reasonField),
+    // which this lock checks through the section's size.value binding. The exemption needs both: the rule reason_text on a renovation type AND a size.value catalogue binding in the same section.
+    // Prior form: every catalogue pair was checked.
+    if (b.rule === 'reason_text' && RENO_TYPES.includes(b.building_type) && bindings.some((x) => x.section === b.section && x.key === `${b.section}.size.value` && x.source.kind === 'catalogue')) continue;
     pairs.set(`${b.section} ${b.source.field_id} ${b.building_type}`, { field_id: b.source.field_id, building_type: b.building_type });
   }
   const findings: string[] = [];
@@ -187,14 +201,34 @@ const unwritten = (bindings: Bindings, rows: StoredRow[]): { findings: string[];
 
 describe('B1: every number in an option section is a McBylaws row the engine writes for that section\'s building type (fe.05, fe.18)', () => {
   const k = KEY[0] as Json;
-  it('(a) control: the committed page and seeds give no finding, over at least 17 checked pairs (non-vacuous)', () => {
-    const rows = storedRowsOf(k);
+  // task-138 (MF-141 C2, dated 2026-12-20): prior title '(a) control: the committed page and seeds give no finding, over at least 17 checked pairs (non-vacuous)'.
+  it('(a) control: the committed page and seeds (with a house entry) give no finding, over at least 23 checked pairs (non-vacuous)', () => {
+    const rows = storedRowsWithEntryOf(k);
     const { findings, checked } = unwritten(pageBindings(), rows);
     expect(findings).toEqual([]);
-    expect(checked).toBeGreaterThanOrEqual(17);
+    // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): the six renovation size pairs join (the permitted reason parts exempt), so the floor gains six;
+    // the run reads 71 checked pairs. Prior floor 17.
+    expect(checked).toBeGreaterThanOrEqual(23);
+  });
+  // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): B1 reads the harness run with a house entry (storedRowsWithEntryOf); prior: storedRowsOf(k) in (a) to (d2).
+  it('(a2) task-138: with no house entry the findings are exactly the six renovation size pairs (the permitted reason parts exempt); with the entry none', () => {
+    expect(unwritten(pageBindings(), storedRowsOf(k)).findings).toEqual([
+      'o7 reno_back_gfa_m2 renovation_addition', 'o9 reno_addition_gfa_m2 renovation_addition', 'o10 reno_expand_gain_m2 renovation_expand',
+      'o11 reno_existing_gfa_m2 renovation_interior', 'o12 reno_basement_underpinned_m2 renovation_basement_underpinned', 'o13 reno_basement_finish_m2 renovation_basement_finish',
+    ]);
+    expect(unwritten(pageBindings(), storedRowsWithEntryOf(k)).findings).toEqual([]);
+  });
+  it('(e1) (e2) (e3) task-138 planted: the exemption needs the size.value binding, the reason_text rule and a renovation type', () => {
+    const rows = storedRowsWithEntryOf(k);
+    const noSize = pageBindings().filter((b) => b.key !== 'o7.size.value');
+    expect(unwritten(noSize, rows).findings.filter((x) => x.startsWith('o7 '))).toEqual(['o7 permitted renovation_addition']);
+    const numberRule = pageBindings().map((b) => (b.section === 'o7' && b.rule === 'reason_text' ? { ...b, rule: 'area_m2' } : b));
+    expect(unwritten(numberRule, rows).findings).toEqual(['o7 permitted renovation_addition']);
+    const noO1 = rows.filter((r) => !(r.building_type === 'detached_house' && r.field_id === 'permitted'));
+    expect(unwritten(pageBindings(), noO1).findings.filter((x) => x.includes(' permitted ') && x.startsWith('o1 '))).toEqual(['o1 permitted detached_house']);
   });
   it('(b) a copy of the rows without the gfa_max_m2 row of detached_houseplex gives exactly one finding, in o3', () => {
-    const rows = storedRowsOf(k).filter((r) => !(r.building_type === 'detached_houseplex' && r.field_id === 'gfa_max_m2'));
+    const rows = storedRowsWithEntryOf(k).filter((r) => !(r.building_type === 'detached_houseplex' && r.field_id === 'gfa_max_m2'));
     expect(unwritten(pageBindings(), rows).findings).toEqual(['o3 gfa_max_m2 detached_houseplex']);
   });
   // task-491 (MF-108; RR-0663, RR-0703 item 3), dated 2026-12-03, prior form: storeys_max of detached_house switched off gave ['o1 storeys_max detached_house',
@@ -202,12 +236,12 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
   // task-132 (MF-119 C2, dated 2026-12-19; plan section 4): since C1b no section binds storeys_max at all (o3 reads the fitted storeys pair, RR-0663); prior
   // comment clause: "o3 binds it on detached_houseplex".
   it('(c) a copy of the rows whose storeys_fit row of detached_house is switched off gives a finding for o2', () => {
-    const rows = storedRowsOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_fit' } : r));
+    const rows = storedRowsWithEntryOf(k).map((r) => (r.building_type === 'detached_house' && r.field_id === 'storeys_fit' ? { ...r, status: 'not_evaluated', value: null, reason: 'switched_off:formula:storeys_fit' } : r));
     expect(unwritten(pageBindings(), rows).findings).toEqual(['o2 storeys_fit detached_house']);
   });
   it('(d) a copy of the rows without any detached_houseplex row gives one finding per o3 pair', () => {
     const o3Pairs = new Set(pageBindings().flatMap((b) => (b.section === 'o3' && b.source.kind === 'catalogue' ? [b.source.field_id] : []))).size;
-    const rows = storedRowsOf(k).filter((r) => r.building_type !== 'detached_houseplex');
+    const rows = storedRowsWithEntryOf(k).filter((r) => r.building_type !== 'detached_houseplex');
     const { findings } = unwritten(pageBindings(), rows);
     expect(o3Pairs).toBeGreaterThanOrEqual(1);
     expect(findings).toHaveLength(o3Pairs);
@@ -216,7 +250,7 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
   // task-132 (MF-119 C2, dated 2026-12-19; plan section 4 test (d) "re-pinned with o4 pairs"): the same for Option 4 and the house with a secondary suite.
   it('(d2) a copy of the rows without any house_with_secondary_suite row gives one finding per o4 pair', () => {
     const o4Pairs = new Set(pageBindings().flatMap((b) => (b.section === 'o4' && b.source.kind === 'catalogue' ? [b.source.field_id] : []))).size;
-    const rows = storedRowsOf(k).filter((r) => r.building_type !== 'house_with_secondary_suite');
+    const rows = storedRowsWithEntryOf(k).filter((r) => r.building_type !== 'house_with_secondary_suite');
     const { findings } = unwritten(pageBindings(), rows);
     expect(o4Pairs).toBeGreaterThanOrEqual(1);
     expect(findings).toHaveLength(o4Pairs);
@@ -248,7 +282,7 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o4.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 4" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o5.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 5" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o6.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 6" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
-  { key: 'option.o7.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 7" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 30 and 47; acceptance 4): the option.o7.label and option.o7.number texts are removed (no renovation option carries a number; the list only shrinks); prior entry: { key: 'option.o7.label', count: 1, kind: 'position', why: '...
   { key: 'option.o8.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 8" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   // Dated note 2026-12-11 (task-520, MF-125 round 1; grounder Sonnet-Out-G520R1 follow-up ruling on departure 16 (A), route (i)): the list gains the by-law
   // label "Roof slope above the 2nd storey" as draft v4 candidate 5 :1821 draws it, a kind position (an ordinal of the storey, not a value of the lot).
@@ -259,7 +293,7 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'option.o4.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 4 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o5.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 5 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o6.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 6 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
-  { key: 'option.o7.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 7 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 30 and 47; acceptance 4): the option.o7.label and option.o7.number texts are removed (no renovation option carries a number; the list only shrinks); prior entry: { key: 'option.o7.number', count: 1, kind: 'position', why: ...
   { key: 'option.o8.number', count: 1, kind: 'position', why: 'task-485: the option number badge text 8 (RR-1018 item 3, RR-1004); the visible form of the fixed position label; an ordinal, not a value of the lot' },
   { key: 'option.o8.title', count: 1, kind: 'ruled_name', why: 'task-484: the operator-ruled name "Houseplex (6 Units)" (RR-0674; kind ruled_name by RR-0676); a fixed title, not a value of the lot' },
   // Dated note 2026-12-18 (task-132, MF-119 C1b; RR-1181, RR-1107, RR-1192 item 1): the list gains the three Option 3 titles (plain, flat, pitched), kind
@@ -300,8 +334,9 @@ describe('B2: no number reaches the page through a content text, except the list
   });
   // task-484 (MF-106), dated 2026-12-01: + the eight fixed position labels "Option N" (kind position, RR-0661 Q4 "Fixed"); still no exception.
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
-  it('(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the four ruled names, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 47): seven position labels and seven badge numbers (o7 has neither); prior title '(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the four ruled names, ...' and prior lists 1 to 8.
+  it('(c) the list holds exactly the three entries, the seven position labels, the seven badge numbers and the four ruled names, none of kind exception, each with a why (the list only shrinks)', () => {
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -492,6 +527,13 @@ describe('INV: cross-field invariants of the stored values on the 25 (fold 7)', 
 });
 
 describe('L4 and ST: the payload contract and the option states', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): a renovation option with no stored row of its own size field is hidden (no reason), so the not_evaluated lists are the non-renovation options and
+  // the hidden lists carry the six; the lists are built from the table.
+  const RENO_IDS = pageOptions().filter((o) => RENO_TYPES.includes(o.building_type)).map((o) => o.id);
+  const NEW_BUILD = pageOptions().filter((o) => !RENO_TYPES.includes(o.building_type)).map((o) => o.id);
+  it('task-138: the renovation options of the table are o7 and o9 to o13', () => {
+    expect(RENO_IDS).toEqual(['o7', 'o9', 'o10', 'o11', 'o12', 'o13']);
+  });
   const k = KEY[0] as Json;
   const base = (): StoredRow[] => storedRowsOf(k);
   const run = (rows: StoredRow[] | null, stamp: LotStamp | null = STAMP) => projectStoredPage({ lot: lotOf(k), stamp, rows, current: CURRENT_SEED_SHAS });
@@ -509,8 +551,9 @@ describe('L4 and ST: the payload contract and the option states', () => {
   });
   it('the table absent: every option not evaluated, only the lot size sent, verdict not stored', () => {
     const { response, lineage } = run(null);
-    expect(response.not_evaluated).toEqual(pageOptions().map((o) => o.id));
-    expect(response.hidden).toEqual([]);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pins not_evaluated = every pageOptions() id, hidden [].
+    expect(response.not_evaluated).toEqual(NEW_BUILD);
+    expect(response.hidden).toEqual(RENO_IDS);
     // named re-pin (MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 R-2): was ['lot.size', 'sheet.record']; each option now also sends its reason sentence (See details), "Not yet evaluated"
     // task-132 (MF-119 C2, dated 2026-12-19; regression#8, re-pinned by name): Option 4 now carries its size sheet notes, so it sends its reason sentence too; prior: o1 to o3.
     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason', 'o4.panel.reason', 'sheet.record']);
@@ -532,8 +575,10 @@ describe('L4 and ST: the payload contract and the option states', () => {
     ];
     it.each(noRowLots)('%s: every option carries the reason and its sentence; no number is sent', (_n, rows, stamp) => {
       const { response, lineage } = run(rows, stamp);
-      expect(response.not_evaluated).toEqual(pageOptions().map((o) => o.id));
-      for (const o of pageOptions()) expect(lineage.options[o.id]).toMatchObject({ shown_as: 'not_evaluated', reason: 'not_in_engine_population' });
+      // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pins not_evaluated = every pageOptions() id, each with the reason; the six are hidden with no reason.
+      expect(response.not_evaluated).toEqual(NEW_BUILD);
+      for (const o of NEW_BUILD) expect(lineage.options[o]).toMatchObject({ shown_as: 'not_evaluated', reason: 'not_in_engine_population' });
+      for (const o of RENO_IDS) expect(lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
       for (const key of reasonKeys) expect(response.values[key]).toBe(SENTENCE);
       expect(Object.keys(response.values).filter((x) => !reasonKeys.includes(x)).sort()).toEqual(['lot.size', 'sheet.record']);
       expect(() => buildPage(response, reportCtx)).not.toThrow();
@@ -560,7 +605,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
   it('a hidden status hides the card and sends none of its numbers', () => {
     for (const status of ['not_permitted', 'not_applicable', 'not_buildable']) {
       const { response } = run(withPermitted('detached_houseplex', status));
-      expect(response.hidden).toEqual(['o3']);
+      expect(response.hidden).toEqual(['o3', ...RENO_IDS]); // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pin ['o3']
       expect(optionKeys('o3', response.values)).toEqual([]);
       expect(() => buildPage(response, reportCtx)).not.toThrow();
     }

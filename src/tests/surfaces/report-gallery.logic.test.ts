@@ -46,8 +46,10 @@ describe('FE-69 the concepts response key', () => {
 });
 
 describe('FE-69 the gal_<o> flag is buildPage\'s own', () => {
-  it('the table declares gal_o1 to gal_o5 and gal_o8, and no gal flag for o6 or o7', () => {
-    expect((table().flags as string[]).filter((f) => f.startsWith('gal_'))).toEqual(['gal_o1', 'gal_o2', 'gal_o3', 'gal_o4', 'gal_o5', 'gal_o8']);
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 23): the six renovation sections carry the gallery places (RIMG), so gal_o7 and gal_o9 to gal_o13 are declared; none for o6;
+  // prior title 'the table declares gal_o1 to gal_o5 and gal_o8, and no gal flag for o6 or o7', prior list gal_o1 to gal_o5 and gal_o8.
+  it('the table declares gal_o1 to gal_o5, gal_o7, gal_o9 to gal_o13 and gal_o8, and no gal flag for o6', () => {
+    expect((table().flags as string[]).filter((f) => f.startsWith('gal_'))).toEqual(['gal_o1', 'gal_o2', 'gal_o3', 'gal_o4', 'gal_o5', 'gal_o7', 'gal_o9', 'gal_o10', 'gal_o11', 'gal_o12', 'gal_o13', 'gal_o8']);
   });
   it('with no concepts key, a sent gal flag true reads false and no gallery part is built', () => {
     const r = clone(gallery()); delete r.concepts;
@@ -105,8 +107,9 @@ describe('FE-69 the gallery and See blueprint parts', () => {
     expect(galParts(t, 'o5').filter((p) => p.role.startsWith('bp.'))).toEqual([]);
     expect(galParts(buildPage({ ...gallery(), concepts: { o2: gallery().concepts.o2 } }, reportCtx), 'o1')).toEqual([]);
   });
-  it('the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 9 states', () => {
-    expect(PAGE_STATES).toHaveLength(9);
+  // task-138 (MF-141 C2, dated 2026-12-20; plan 3.6, rows 5 and 10; route ruling Sonnet-Route-138-C2): PAGE_STATES gains renovation; prior title '... the page family holds 9 states' and prior pin 9.
+  it('the committed gallery page goldens are buildPage(response_fixture) and pass assertPage; the page family holds 10 states', () => {
+    expect(PAGE_STATES).toHaveLength(10);
     expect(PAGE_STATES).toContain('gallery');
     const g = golden('gallery');
     expect(buildPage(g.response_fixture, reportCtx)).toEqual(g.rendered_tree);
@@ -268,5 +271,27 @@ describe('task-525 C7 the From the side label parts', () => {
     const t2 = clone(table());
     (t2.sections as Json[]).find((x) => x.kind === 'summary')!.parts.push({ role: 'heading', brief: 'A1', content: 'view.storeys', label: 'storeys' });
     expect(problemsOf(() => buildPage(gallery(), { ...reportCtx, page: t2 } as never)).some((p) => p.includes('a label part is only in an option section'))).toBe(true);
+  });
+});
+
+// task-138 (MF-141; PLAN-138-v2 section 3.6 core.ts and 4.1 T17): a renovation section has no label part, so its gallery {label} takes its one built title.
+describe('task-138 T17: the gallery label falls back to the title only for a section with no label part and one title', () => {
+  const withO7 = (): Json => {
+    const r = clone(gallery());
+    r.concepts = { ...r.concepts, o7: clone(r.concepts.o1) };
+    r.hidden = ((r.hidden ?? []) as string[]).filter((h) => h !== 'o7');
+    return r;
+  };
+  const labelled = (t: Json): string[] => (section(t, 'o7').parts as Json[]).filter((p) => ['gal.region', 'gal.prev', 'gal.next', 'gal.dock'].includes(String(p.role))).map((p) => String(p.text));
+  it('zero label parts and one title: every gallery label of o7 reads Addition Back; planted: two label parts, and no label and no title, each push RR-PAGE', () => {
+    const texts = labelled(buildPage(withO7(), reportCtx));
+    expect(texts.length).toBe(4);
+    for (const t of texts) expect([t, t.includes('Addition Back'), t.includes('{label}')]).toEqual([t, true, false]);
+    const two = clone(table());
+    (section(two, 'o7').parts as Json[]).unshift({ role: 'label', brief: 'B1', content: 'option.o1.label' }, { role: 'label', brief: 'B1', content: 'option.o2.label' });
+    expect(problemsOf(() => buildPage(withO7(), { ...reportCtx, page: two })).some((p) => /^RR-PAGE o7\.gal\.region: 2 built label parts/.test(p))).toBe(true);
+    const none = clone(table());
+    section(none, 'o7').parts = (section(none, 'o7').parts as Json[]).filter((p) => p.role !== 'title');
+    expect(problemsOf(() => buildPage(withO7(), { ...reportCtx, page: none })).some((p) => /^RR-PAGE o7\.gal\.region: 0 built label parts/.test(p))).toBe(true);
   });
 });

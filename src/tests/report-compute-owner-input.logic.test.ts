@@ -16,6 +16,8 @@
 //                   the real core output carries the four close counts
 //   O9 read     (p4#2, p4#3) an owner basement or lawfully-existing word outside its set, and a non-finite lot area, throw at the read
 //   O8 record       for a house entry the planted lot's record rows differ from the unplanted run only by the input_stamp column
+//                   (task-138, MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2: on the three shared types; the planted lot also records the five
+//                   renovation types, pinned by name)
 import path from 'node:path';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -241,7 +243,17 @@ describe('O8 the record of a house entry', () => {
     expect(a).not.toBeNull();
     expect(b?.options.map((o) => o.input_stamp)).toEqual(b?.options.map(() => STAMP_T1));
     const strip = (o: Json): Json => { const { input_stamp: _s, ...rest } = o; return rest; };
-    expect(b?.options.map(strip)).toEqual(a?.options.map(strip));
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 39, acceptance 20; route ruling Sonnet-Route-138-C2): the record holds eight types now, and a
+    // lot with a house entry records the five renovation types a lot with no entry cannot (renovation.js:17, ST-4). The three shared types still differ only by
+    // input_stamp. Prior pin: expect(b?.options.map(strip)).toEqual(a?.options.map(strip)) over three rows each.
+    const aKeys = a!.options.map((o) => o.option_key);
+    expect(aKeys).toHaveLength(3);
+    expect(b!.options.filter((o) => aKeys.includes(o.option_key)).map(strip)).toEqual(a!.options.map(strip));
+    expect(b!.options.filter((o) => !aKeys.includes(o.option_key)).map((o) => o.option_key).sort()).toEqual(
+      ['renovation_addition', 'renovation_basement_finish', 'renovation_basement_underpinned', 'renovation_expand', 'renovation_interior']);
+    // twin: a changed value in one shared row is seen
+    const tw = b!.options.filter((o) => aKeys.includes(o.option_key)).map(strip); (tw[0] as Json).catalogue_sha = 'planted';
+    expect(tw).not.toEqual(a!.options.map(strip));
   }, SLOW);
 });
 

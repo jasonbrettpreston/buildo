@@ -121,8 +121,11 @@ describe('P2 the pending record (pure)', () => {
 });
 
 describe('P3 the stored set is the page table\'s own', () => {
-  it('the three drawn types (detached house, detached houseplex, house with secondary suite) and permitted plus the bound catalogue fields (twenty-six of them)', () => {
-    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite']); // task-484: Option 4 joins the drawn types
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 39, acceptance 20): the five renovation types join (o7 and o9 to o13 bind their size fields), eight types and 31 fields; RECORD_SHAPE_SHA
+  // moves, so every stored report is recomputed on its next read. Prior title 'the three drawn types (detached house, detached houseplex, house with secondary
+  // suite) and permitted plus the bound catalogue fields (twenty-six of them)'; prior pins three types and 25 fields.
+  it('the eight types (the three drawn new-build types and the five renovation types) and permitted plus the bound catalogue fields (thirty-one of them)', () => {
+    expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite', 'renovation_addition', 'renovation_expand', 'renovation_interior', 'renovation_basement_underpinned', 'renovation_basement_finish']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
     // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
     // (only o1 and o2 bound it), storeys_max stays (o3 binds it), and eight fitted fields join (storeys_fit, wall_storeys_fit, height_fit_m, footprint_fit_m2,
@@ -134,7 +137,8 @@ describe('P3 the stored set is the page table\'s own', () => {
     // task-132 (MF-119 C1b, dated 2026-12-18; RR-0697 10 a, RR-0663, RR-1070), prior pin 26: Option 3 stops binding units_flat (payload_only), storeys_max
     // (the fitted storeys pair replaces it) and houseplex_bedrooms (c5 draws no Bedrooms row), so 26 -> 23; C2 adds the two suite fields (25).
     // task-132 (MF-119 C2, dated 2026-12-19; RR-0632), prior pin 23: Option 4 binds suite_interior_sqm and suite_interior_pitched_sqm (the Suite Size box), 23 -> 25.
-    expect(RECORD_FIELDS.length).toBe(25);
+    // task-138 (MF-141 C2, dated 2026-12-20): + the six renovation size fields, 25 -> 31; prior pin 25.
+    expect(RECORD_FIELDS.length).toBe(31);
     for (const f of ['suite_interior_sqm', 'suite_interior_pitched_sqm']) expect(RECORD_FIELDS).toContain(f);
     for (const f of ['storeys_fit_pitched', 'wall_storeys_fit_pitched', 'footprint_fit_pitched_m2', 'depth_fit_pitched_m', 'height_fit_pitched_m', 'rear_yard_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect(RECORD_FIELDS).toContain(f);
     expect(RECORD_FIELDS).not.toContain('footprint_max_m2');

@@ -43,7 +43,8 @@ describe('MF-106 the heart row lock (task-484 commit 5)', () => {
   it('(b) web: no host prop draws no heart; with it, one per option section, outside the picture, named from the phone page texts', () => {
     const v = view('web');
     const ids = optionIds(v);
-    expect(ids.length).toBe(8);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 state hides the six renovation options (response.hidden), so seven sections and seven hearts; prior pin: expect(ids.length).toBe(8).
+    expect(ids).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8']);
     const none = renderToStaticMarkup(createElement(ReportPage, { view: v, footer: FOOTER }));
     expect(none.includes('data-heart')).toBe(false);
     const html = renderToStaticMarkup(createElement(ReportPage, {

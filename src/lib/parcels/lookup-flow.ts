@@ -32,7 +32,7 @@ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
 import { buildTree, viewOf } from '@/lib/surfaces/report/core';
 import { pool } from '@/lib/db/client';
-import { readOptionPictureSet, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
+import { pictureLabelOf, readOptionPictureSet, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
@@ -171,7 +171,7 @@ export async function runLookupFlow(input: {
       // so buildPage sees the concepts key; the page is built from a request-scoped copy, and lot.response, the stored record and the pending record are never
       // mutated. With no concepts the page is task-485's, byte for byte.
       const set = pageResponse !== null && fast === undefined && pictureFacts !== undefined
-        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pageText(`option.${o}.label`), now: Date.now })
+        ? await readOptionPictureSet(pool, pictureFacts, REPORT_SIGNER, { caption: pageText('picture.caption'), labelOf: (o) => pictureLabelOf(o, (reportCtx.content as { page: Record<string, unknown> }).page), now: Date.now })
         : null;
       // task-525 (MF-135; plan C7 (b)): + sides, the From the side pictures, in the concepts form (in the copy only when not empty; on the page beside images).
       const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;

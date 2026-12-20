@@ -400,8 +400,11 @@ function heartButton(s: PageSection, P: ReturnType<typeof picker>, heart: HeartS
   if (heart === null || heart.unloaded) return [];
   const id = s.id;
   const on = heart.favourite === id;
-  const li = P.one('label');
-  const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' } : { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };
+  // task-138 (MF-141; PLAN-138-v2 section 3.6, T14; dated 2026-12-20): the name takes the label part, else the title part (a renovation option has no label:
+  // "Mark as favourite, Addition Back"); a section with neither is refused. Prior form: the label part, else the content text alone.
+  const li = P.one('label') ?? P.one('title');
+  if (li === undefined) throw new Error(`ReportBinding: option ${id} has neither a label nor a title part for its heart`);
+  const name = { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };
   return [node('Button', {
     key: `${id}-heart`, testID: `report-${id}-heart`, className: heart.busy ? L.heartBusy : L.heart, accessibilityRole: 'button', accessibilityLabel: name,
     accessibilityState: { selected: on, busy: heart.busy, disabled: heart.busy }, disabled: heart.busy,
@@ -521,14 +524,18 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   /** The tile's See details button: closed label `<pre>.button`, open label `<pre>.panel.hide`; the count chip unless its count is pending. */
   const opener = (pre: PanelName): PropsNode[] => {
     if (!P.has(`${pre}.button`)) return []; // task-484 (MF-106): no details panel on this option (Options 4 to 8 draw the frame only), so no opener
-    if (expanded) { P.mark(`${pre}.button`); if (pre === 'size') P.mark('size.count'); return []; } // OUTPUT fold CR MED-1: no opener, no count chip (web parity)
+    if (expanded) { P.mark(`${pre}.button`); P.mark(`${pre}.suffix`); if (pre === 'size') P.mark('size.count'); return []; } // OUTPUT fold CR MED-1: no opener, no count chip (web parity); task-138: nor its spoken suffix
     const open = openPanel === pre;
     const label = open ? `${pre}.panel.hide` : `${pre}.button`;
     P.mark(open ? `${pre}.button` : `${pre}.panel.hide`); // the other label of the same opener
     const count = pre === 'size' ? P.part('size.count') : undefined;
+    // task-138 (MF-141; PLAN-138-v2 section 3.1, T15): a renovation tile's See details is spoken by its suffix part, whose text the server built as the button
+    // words and the option's suffix ("See details: Back"); the suffix is never drawn.
+    const sfx = P.one(`${pre}.suffix`);
+    if (sfx !== undefined) P.used.add(sfx);
     return [node('Button', {
       key: `${id}-${pre}-open`, testID: `report-${id}-${pre}-open`, className: open ? `${L.pill} ${L.pillOpen}` : L.pill, accessibilityRole: 'button',
-      accessibilityState: { expanded: open }, onPress: { action: 'toggle_panel', option: id, panel: pre },
+      accessibilityState: { expanded: open }, onPress: { action: 'toggle_panel', option: id, panel: pre }, ...(sfx === undefined || open ? {} : { accessibilityLabel: P.ref(sfx) }), // task-138 (dated 2026-12-20; route ruling Sonnet-Route-138-C2): the suffix names the closed button only (the open label is Hide details)
     }, [
       ...P.text(label, `${id}-${pre}-open-label`, L.pillText),
       ...(count && !isPending(count) ? P.text('size.count', `${id}-size-count`, L.count) : []),

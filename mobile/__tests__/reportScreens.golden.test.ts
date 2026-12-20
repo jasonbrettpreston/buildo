@@ -800,6 +800,11 @@ describe('task-138 (MF-141) the six renovation options on the phone', () => {
     }
     for (const ui of [REPORT_UI_CLOSED, uiAll(v(), 'size', false), uiAll(v(), 'cost', false)]) for (const tr of both(reportProps(v(), ui))) expect(suffixDrawn(tr, v())).toEqual([]);
     expect(byKey(reportProps(viewOf('page_v21')).page, 'o1-size-open')!.props.accessibilityLabel).toBeUndefined();
+    // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2, correction 1): the open button reads its visible Hide details, so it carries no suffix label; the part stays placed.
+    for (const id of SIX) for (const pre of ['size', 'cost'] as const) {
+      const open = reportProps(v(), { panel: { [id]: pre }, how: {} }).page;
+      expect([id, pre, byKey(open, `${id}-${pre}-open`)!.props.accessibilityLabel]).toEqual([id, pre, undefined]);
+    }
     const planted = clone(t);
     const tile = byKey(planted, 'o7-size-tile')!;
     const ref = (byKey(planted, 'o7-size-open')!.props.accessibilityLabel as { part: string }).part;

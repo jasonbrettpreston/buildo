@@ -1,5 +1,5 @@
 {
-  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them. Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 4; RR-0974 option C, RR-0967 \"A lot with no favorite is option 1\"; prior rows kept in git history): the rows are re-pointed to frame option C of tracked-lots.html: lots is state 1 (P-48 the favourite o1, P-17 and P-9 Option 1); edge_rows is state 3 plus Option 1 with no size and the favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used; every non-favourite row carries optionId o1 (the unknown_option case keeps its o9); one_lot is state 7.",
+  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them. Dated 2026-12-09 (task-531 C2, PLAN-531-v3 section 4; RR-0974 option C, RR-0967 \"A lot with no favorite is option 1\"; prior rows kept in git history): the rows are re-pointed to frame option C of tracked-lots.html: lots is state 1 (P-48 the favourite o1, P-17 and P-9 Option 1); edge_rows is state 3 plus Option 1 with no size and the favourites o2, o3 (4 units), o4 and o5 to o8, so every name key stays used; every non-favourite row carries optionId o1 (the unknown_option case keeps its o9); one_lot is state 7. Dated 2026-12-20 (task-138 C2, MF-141; PLAN-138-v2 section 3.8): edge_rows gains the favourites o9 to o13 (29 to 33 Brindle Court), so each of the five new name keys has a golden row; the unknown_option case names o14 (o9 is now Addition Back/Up); prior: eleven edge rows and o9.",
   "goldens": {
     "loading": {
       "state": "loading",
@@ -258,9 +258,79 @@
               "date": null
             },
             "favourite": "o8"
+          },
+          {
+            "parcelId": "P-29",
+            "address": "29 Brindle Court",
+            "optionId": "o9",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o9"
+          },
+          {
+            "parcelId": "P-30",
+            "address": "30 Brindle Court",
+            "optionId": "o10",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o10"
+          },
+          {
+            "parcelId": "P-31",
+            "address": "31 Brindle Court",
+            "optionId": "o11",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o11"
+          },
+          {
+            "parcelId": "P-32",
+            "address": "32 Brindle Court",
+            "optionId": "o12",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o12"
+          },
+          {
+            "parcelId": "P-33",
+            "address": "33 Brindle Court",
+            "optionId": "o13",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o13"
           }
         ],
-        "count": 11,
+        "count": 16,
         "jurisdiction": "Toronto, ON"
       },
       "manage": false,
@@ -443,7 +513,7 @@
           {
             "parcelId": "P-48",
             "address": "48 Larchmere Avenue",
-            "optionId": "o9",
+            "optionId": "o14",
             "optionUnits": null,
             "maxBuild": "2,670 sq ft · 248 m²",
             "maxCoaBuild": null,

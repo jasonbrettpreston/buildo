@@ -781,7 +781,8 @@ describe('task-521 the phone options sheet', () => {
     expect(refs(t.page).map(role).filter((r) => r.startsWith('lot.') && !r.startsWith('lot.h')).length).toBe(0);
     expect(refs(t.page).filter((r) => r.startsWith('summary.')).map(role).some((r) => ['list.heading', 'close'].includes(r) || r.startsWith('lot.'))).toBe(false);
     const o = refs(t.options as PropsNode).map(role);
-    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 8]);
+    // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 lot has no stored renovation row, so Option 7 is hidden and seven items are listed (from the run); prior pin 8.
+    expect([o[0], o.at(-1), o.filter((r) => r === 'item.title').length]).toEqual(['list.heading', 'close', 7]);
   });
 });
 
@@ -1212,7 +1213,7 @@ describe('task-138 the six renovation options on the phone (MF-141)', () => {
       expect([id, screen.queryByTestId(`report-${id}-badge`) === null]).toEqual([id, true]);
       expect([id, within(card).queryByText(SUFFIX[id] as string) === null]).toEqual([id, true]);
     }
-    expect(within(screen.getByTestId('report-o8-badge')).getByText('8')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o8-badge')).getByText('8', { includeHiddenElements: true })).toBeTruthy(); // the number is aria-hidden (the label is its spoken name)
   });
   it('T14: the heart of each of the six is named by its title: Mark as favourite, Addition Back; the favourite reads Your favourite', () => {
     render(<ReportPageHost view={view('page_renovation')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={heart('o12')} />);

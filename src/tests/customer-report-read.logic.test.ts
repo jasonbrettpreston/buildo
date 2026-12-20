@@ -169,6 +169,11 @@ const NBR_UNREAD: Record<string, boolean> = { ...Object.fromEntries(['o1', 'o2',
 // task-132 (MF-119 C1a, dated 2026-12-18): the twelve roof and title flags of Options 3 and 4 (both not evaluated in these rows, so no word: roof_none and
 // title_plain) and the eight size-sheet flags of Options 3 and 4 (neither shown; no Front yard value). Prior pins without them.
 const ROOF_PLAIN = { roof_flat_o3: false, roof_pitched_o3: false, roof_none_o3: true, title_flat_o3: false, title_pitched_o3: false, title_plain_o3: true, roof_flat_o4: false, roof_pitched_o4: false, roof_none_o4: true, title_flat_o4: false, title_pitched_o4: false, title_plain_o4: true };
+// task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): the six renovation options are hidden on these lots (no stored renovation row); each still gets its declared flags (false) and the two lot facts
+// its size sheet carries (Corner lot and the version line), as every option section does. Prior pins: hidden [], and none of these keys.
+const RENO6 = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+const RENO_FLAGS: Record<string, boolean> = Object.fromEntries(RENO6.flatMap((o) => [[`most_space_${o}`, false], [`sheet_${o}`, false], [`reason_${o}`, false], [`exception_${o}`, false]]));
+const RENO_LOT: Record<string, string> = Object.fromEntries(RENO6.flatMap((o) => [[`${o}.row.corner`, 'No'], [`${o}.size.ver`, 'Calculated 11 Nov 2026 · by-law data version ab12cd34']]));
 const EXPECTED_CURRENT = {
   page: 'v21',
   values: {
@@ -213,10 +218,11 @@ const EXPECTED_CURRENT = {
     'o4.row.corner': 'No', 'o4.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34',
     // task-522 (MF-127 commit 2, dated 2026-12-07; prior pin without these keys): the size sheet exception note of both options from the planted exception number.
     'o1.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.', 'o2.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.',
+    ...RENO_LOT, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228)
   },
-  hidden: [],
+  hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
-  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -230,10 +236,11 @@ const EXPECTED_GATED = {
     'lot.neighbourhood.value': 'Annex (95)', // task-518 (MF-121), dated 2026-12-07: the stored name as stored (rule text); prior pin without it
     // task-522 (MF-127 commit 1, dated 2026-12-07; prior pin without these keys): the lot rows and the version line are lot facts, sent on a gated lot too.
     'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o3.row.corner': 'No', 'o3.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', /* task-132 C1b (dated 2026-12-18): + the Option 3 lot rows; prior pin without them */ 'o4.row.corner': 'No', 'o4.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', /* task-132 C2 (dated 2026-12-19): + the Option 4 lot rows; prior pin without them */ 'footer.date': 'Data as of 11 Nov 2026',
+    ...RENO_LOT, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228)
   },
-  hidden: [],
+  hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
-  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -397,7 +404,8 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     // task-522 (MF-127 commit 1, dated 2026-12-07): the size-sheet lot rows (Heritage, Ravine, Corner) and the version line are lot facts, sent on a gated or
     // not-evaluated option too (no option number); prior filter: every option key but the reason.
-    expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 18): two-digit option ids (o10 to o13); prior regex /^o\d\./.
+    expect(Object.keys(r.values).filter((k) => /^o\d+\./.test(k) && !k.endsWith('.panel.reason') && !/\.(row\.(heritage|ravine|corner)|size\.ver)$/.test(k))).toEqual([]);
   });
   it('no record row on a gated lot serves the same page', async () => {
     use({ ...GATED_LOT, present: false, rows: [] });
@@ -814,5 +822,69 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
     // with its table prefix; prior pin: the parcels and by-law results columns only.
     expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name'].sort());
     expect(lot?.columns['neighbourhoods.name']).toBe('Annex (95)');
+  });
+});
+
+// task-138 (MF-141; PLAN-138-v2 section 3.3 and 4.1 T7; RR-1228): a renovation option is shown only from the stored row of its own size field. Four cases
+// built from rows in the shape the engine writes (scripts/lib/compute/maxbld/renovation.js: one row per renovation field, metric value, the not_evaluated
+// reason one comma-joined string), each with its planted twin.
+describe('T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field', () => {
+  const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const LOT = { id: 9, parcel_id: 'P-9', address: null, zoning: null, columns: { lot_size_sqm: 300 } };
+  const rr = (bt: string, field: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
+    makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: bt, field_id: field, status, value, unit: 'm2', reason: null, switches: [], ...extra });
+  const proj = (rows: StoredRow[]) => projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS });
+  const sizeKeys = (o: string): string[] => [`${o}.size.value`, `${o}.size.unit`, `${o}.size.m2`];
+  /** The rows of the three drawn new-build types: permitted and a computed size of each option they draw (o1 to o4). */
+  const drawnRows = (): StoredRow[] => pageBindings().filter((b) => ['o1', 'o2', 'o3', 'o4'].includes(b.section) && b.key === `${b.section}.size.value` && b.source.kind === 'catalogue')
+    .flatMap((b) => [rr(b.building_type as string, 'permitted', 'permitted', null), rr(b.building_type as string, (b.source as { field_id: string }).field_id, 'computed', '200')]);
+  const headingOf = (resp: unknown): unknown => ((buildPage(resp as Record<string, unknown>, reportCtx).sections as Array<{ kind: string; parts: Array<{ role: string; text: string }> }>).find((x) => x.kind === 'summary')?.parts.find((p) => p.role === 'heading')?.text);
+  const hiddenProblems = (r: ReturnType<typeof proj>): string[] => SIX.flatMap((o) => [
+    ...(r.response.hidden.includes(o) ? [] : [`${o} not hidden`]),
+    ...(r.lineage.options[o]?.shown_as === 'hidden' && r.lineage.options[o]?.reason === null ? [] : [`${o} lineage ${String(r.lineage.options[o]?.shown_as)}`]),
+    ...sizeKeys(o).filter((k) => r.response.values[k] !== undefined).map((k) => `${k} sent`),
+    ...(r.response.flags[`most_space_${o}`] === true ? [`most_space_${o} true`] : []),
+  ]);
+  it('(a) no rows, and a lot with full rows for the three drawn types: the six are hidden, send no size key and win no Most space; the summary counts seven; planted: a permitted row on renovation_addition keeps o7 and o9 hidden', () => {
+    expect(hiddenProblems(proj([]))).toEqual([]);
+    expect(headingOf(proj([]).response)).toBe('7 options');
+    const full = proj(drawnRows());
+    expect(hiddenProblems(full)).toEqual([]);
+    expect(SIX.some((o) => full.response.not_evaluated.includes(o))).toBe(false);
+    const planted = proj([...drawnRows(), rr('renovation_addition', 'permitted', 'permitted', null)]);
+    expect(hiddenProblems(planted)).toEqual([]);
+  });
+  it('(b) a computed row shows its option with its size in feet and metres as the server formats it and joins Most space; the badge reads the stored confidence word or none; planted: a not_evaluated row sends none of the three, and a hand-set value is caught', () => {
+    const r = proj([rr('renovation_addition', 'reno_back_gfa_m2', 'computed', '50.17', { switches: [{ confidence: 'medium' }] })]);
+    expect([r.response.hidden.includes('o7'), r.response.not_evaluated.includes('o7'), r.lineage.options.o7?.shown_as]).toEqual([false, false, 'shown']);
+    const sizeOf = (v: Record<string, string>): string[] => sizeKeys('o7').map((k) => v[k] ?? '');
+    expect(sizeOf(r.response.values)).toEqual(['540', 'sq ft', '50 m²']);
+    expect(r.response.flags.most_space_o7).toBe(true);
+    expect(r.response.values['o7.size.badge']).toBe('Medium confidence');
+    expect(proj([rr('renovation_addition', 'reno_back_gfa_m2', 'computed', '50.17')]).response.values['o7.size.badge']).toBeUndefined();
+    const ne = proj([rr('renovation_addition', 'reno_back_gfa_m2', 'not_evaluated', null, { reason: 'fit_inputs_missing' })]);
+    expect(sizeKeys('o7').map((k) => ne.response.values[k])).toEqual([undefined, undefined, undefined]);
+    expect(sizeOf({ ...r.response.values, 'o7.size.value': '541' })).not.toEqual(['540', 'sq ft', '50 m²']);
+    // o9 shares the building type and reads its own field: a computed Back row does not show Back and up
+    expect(r.response.hidden.includes('o9')).toBe(true);
+  });
+  it('(c) a not_applicable row hides its option; planted: a computed row shows it', () => {
+    const na = proj([rr('renovation_interior', 'reno_existing_gfa_m2', 'not_applicable', null, { reason: 'no_coa_form' })]);
+    expect([na.response.hidden.includes('o11'), na.lineage.options.o11?.shown_as]).toEqual([true, 'hidden']);
+    const shown = proj([rr('renovation_interior', 'reno_existing_gfa_m2', 'computed', '120')]);
+    expect([shown.response.hidden.includes('o11'), shown.lineage.options.o11?.shown_as]).toEqual([false, 'shown']);
+  });
+  it('(d) a not_evaluated row (the engine\'s comma-joined reason) is in not_evaluated with no size key, no reason sentence and no sentence asking for an entry; planted: a reason with a status text sends that sentence and reason_o7; a reason part bound to a size field fails at load', () => {
+    const ne = proj([rr('renovation_addition', 'reno_back_gfa_m2', 'not_evaluated', null, { reason: 'existing_depth_beyond_lot,fit_inputs_missing' })]);
+    expect([ne.response.not_evaluated.includes('o7'), ne.response.hidden.includes('o7')]).toEqual([true, false]);
+    expect(sizeKeys('o7').map((k) => ne.response.values[k])).toEqual([undefined, undefined, undefined]);
+    expect([ne.response.values['o7.panel.reason'], ne.response.flags.reason_o7]).toEqual([undefined, false]);
+    expect(Object.values(ne.response.values).some((v) => /house details|enter/i.test(String(v)))).toBe(false);
+    const twin = proj([rr('renovation_addition', 'reno_back_gfa_m2', 'not_evaluated', null, { reason: 'no_existing_house' })]);
+    const sentence = (JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as { status_text: Record<string, string> }).status_text['not_evaluated:no_existing_house'];
+    expect([twin.response.values['o7.panel.reason'], twin.response.flags.reason_o7]).toEqual([sentence, true]);
+    const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-page.json'), 'utf8')) as { sections: Array<{ id: string; parts: Array<Record<string, unknown>> }> };
+    page.sections.find((x) => x.id === 'o7')!.parts.find((p) => p.rule === 'reason_text')!.field = 'reno_back_gfa_m2';
+    expect(() => pageBindings(page)).toThrow('the reason_text rule binds the permitted field only (reno_back_gfa_m2)');
   });
 });

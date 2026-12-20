@@ -406,7 +406,9 @@ describe('N names lock', () => {
   });
   it('MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text', () => {
     const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
-    expect(pageOptionIds()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    // task-138 (MF-141 C1, dated 2026-12-20; plan 3.8, T18): the five renovation sections o9 to o13 follow o7 before o8, so a favourite can name thirteen ids; prior
+    // pin ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'].
+    expect(pageOptionIds()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
     for (const id of pageOptionIds()) expect([id, typeof content[`tracked.option_name_${id}`]]).toEqual([id, 'string']);
     // task-531 C2 (dated 2026-12-09; RR-0974 option C: the value is its own bold Text, frame .m b; prior pin 'Your favourite: {v}'): the label is the lead
     expect(content['tracked.favourite']).toBe('Your favourite: '); // RR-0539 Q-A
@@ -575,7 +577,7 @@ describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-48
     ['an unknown key', { parcel_id: 'P-1', favourite: 'o1', user_id: 'x' }],
     ['a missing favourite', { parcel_id: 'P-1' }],
     ['a missing parcel id', { favourite: 'o1' }],
-    ['an option outside the closed list', { parcel_id: 'P-1', favourite: 'o9' }],
+    ['an option outside the closed list', { parcel_id: 'P-1', favourite: 'o14' }], // task-138 (MF-141 C1, dated 2026-12-20): o9 is now a page option (Addition Back/Up); prior id 'o9'
     ['a scenario key, not a page option id', { parcel_id: 'P-1', favourite: 'detached_house' }],
     ['a number', { parcel_id: 'P-1', favourite: 1 }],
     ['an over-length id', { parcel_id: 'P'.repeat(21), favourite: 'o1' }],

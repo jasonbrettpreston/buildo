@@ -137,7 +137,8 @@ const LOT_SIZE_COLUMN = 'lot_size_sqm';
 const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
 
 /** task-506 (MF-110 stage 2): the coa_neighbours contract (scripts/surfaces/_schema/coa-neighbours-contract.json): its members and the family each option
- *  answers (o1 to o5 and o7; Options 6 and 8 have none, PLAN-487-v1 Q6 under RR-0667 DEFAULTS). */
+ *  answers (o1 to o5 and o7; Options 6 and 8 have none, PLAN-487-v1 Q6 under RR-0667 DEFAULTS). task-138 (MF-141, dated 2026-12-20): o7 is Addition Back and
+ *  keeps its family; the five renovation sections o9 to o13 have none (their answer is pending, owed to task-276). */
 const NEIGHBOUR_CONTRACT = neighboursContract as unknown as { members: string[]; options: Record<string, string> };
 const NEIGHBOUR_MEMBERS: readonly string[] = NEIGHBOUR_CONTRACT.members;
 /** task-520 (MF-125, FE-68): the bylaw_results contract (scripts/surfaces/_schema/bylaw-results-contract.json): each target ("<structure>.<target>") and the
@@ -308,6 +309,14 @@ export function pageOptionIds(): string[] {
 /** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
 const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
 const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
+/** task-138 (MF-141; PLAN-138-v2 section 3.3; RR-1228): the renovation building types (building-types.json renovation.ids). They store only their size rows,
+ *  never a permitted row (layer3-catalogue.json), so an option of one of them is shown, hidden or not evaluated by the stored row of its own size field. */
+const RENOVATION_TYPES: ReadonlySet<string> = new Set((buildingTypes as unknown as { renovation: { ids: string[] } }).renovation.ids);
+/** task-138: the field id of an option's own size value (the catalogue binding of its o<n>.size.value key; the lookup the Most space block makes). */
+const sizeFieldOf = (section: string): string | null => {
+  const b = BINDINGS.find((x) => x.section === section && x.key === `${section}.size.value` && x.source.kind === 'catalogue');
+  return b && b.source.kind === 'catalogue' ? b.source.field_id : null;
+};
 /** task-132 (MF-119; RR-0758, task-508): the types the houseplex unit floor applies to (more units than the pinned houseplex_min_units, the bt_units test of
  *  the gfa_max_m2 floor): a hidden state on their stored headline row hides the option whole (Option 3), as a hidden permitted row does. */
 const HOUSEPLEX_MIN_UNITS: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'houseplex_min_units');
@@ -598,10 +607,15 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const options: Lineage['options'] = {};
   const shownPermitted = new Set<string>();
   for (const o of OPTIONS) {
-    const status = rowOf(o.building_type, PERMITTED_FIELD)?.status ?? null;
+    // task-138 (MF-141; PLAN-138-v2 section 3.3; RR-1228): a renovation option reads the stored row of its own size field in place of the permitted row, and
+    // computed plays the part permitted plays; with no such row (no house details entered) it is hidden whatever the lot's gate.
+    const reno = RENOVATION_TYPES.has(o.building_type);
+    const own = reno ? sizeFieldOf(o.id) : null;
+    const status = (reno ? (own === null ? undefined : rowOf(o.building_type, own)) : rowOf(o.building_type, PERMITTED_FIELD))?.status ?? null;
     let shownAs: 'shown' | 'hidden' | 'not_evaluated' = 'not_evaluated';
-    if (!gated && status !== null && HIDDEN_STATES.includes(status)) shownAs = 'hidden';
-    else if (!gated && status === PERMITTED) shownAs = 'shown';
+    if (reno && status === null) shownAs = 'hidden';
+    else if (!gated && status !== null && HIDDEN_STATES.includes(status)) shownAs = 'hidden';
+    else if (!gated && status === (reno ? COMPUTED : PERMITTED)) shownAs = 'shown';
     // task-132 (MF-119): a below-floor houseplex stores its headline row in a hidden state (no word); the option is hidden whole by the same path.
     const headlineStatus = HEADLINE_PAIRING && FLOOR_TYPES.has(o.building_type) ? rowOf(o.building_type, HEADLINE_PAIRING.row)?.status ?? null : null;
     if (shownAs === 'shown' && headlineStatus !== null && HIDDEN_STATES.includes(headlineStatus)) shownAs = 'hidden';
@@ -650,7 +664,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
     if (b.rule === 'reason_text') {
       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
-      const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
+      // task-138 (MF-141; PLAN-138-v2 section 3.3): the part stays on field permitted (the load guard above); a renovation option reads the stored row of its
+      // own size field (a renovation type stores no permitted row).
+      const reasonField = b.building_type !== null && RENOVATION_TYPES.has(b.building_type) ? sizeFieldOf(b.section) ?? b.field : b.field;
+      const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, reasonField) : undefined;
       const reason = options[b.section]?.reason ?? (r && r.status === NOT_EVALUATED ? r.reason : null); // MB-94 (c): the producer's own reason first (no stored rows at all), else the stored row's
       const sentence = reason ? STATUS_TEXT[`not_evaluated:${reason}`] : undefined;
       if (typeof sentence === 'string' && sentence !== '') values[b.key] = sentence;

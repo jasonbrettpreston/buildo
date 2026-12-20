@@ -28,7 +28,10 @@ export const PAGE_FP_FILES = [...(FP_FILES as string[]), 'scripts/surfaces/_sche
 // MF-83 group 2 (FE-42): + one state per closed lot-view state (the data-absent state is v21, which sends no drawings).
 // task-525 (MF-135; plan section 6; grounder ruling A on 7(15)): + gallery, a hand-authored response holding the concepts key (o1 three concepts, blueprints on
 // two; o2 one), so its four page goldens are written here (the old tree family's states.json is unchanged).
-export const PAGE_STATES = ['v21', 'entry_off', 'entered', 'entered_used', 'lot_view_drawn', 'lot_view_shape', 'lot_view_edges', 'lot_view_unevaluated', 'gallery'] as const;
+// task-138 (MF-141; PLAN-138-v2 sections 3.3 and 3.6; RR-1228): + renovation, a hand-authored response with the six renovation options shown (the house details
+// entered; Addition Back/Up not evaluated), so its four page goldens are written here. The nine states before it hide the six as a real response for a lot
+// with no stored renovation row does (their response fixtures list them in hidden, by hand; this capture never writes a fixture).
+export const PAGE_STATES = ['v21', 'entry_off', 'entered', 'entered_used', 'lot_view_drawn', 'lot_view_shape', 'lot_view_edges', 'lot_view_unevaluated', 'gallery', 'renovation'] as const;
 
 export const capturePages = (root: string): Map<string, string> => {
   const files: Record<string, string> = {};
@@ -56,7 +59,10 @@ export const capturePages = (root: string): Map<string, string> => {
 export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json';
 // task-474 RR-0602 (operator 2026-11-30, "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603):
 // the sample's own `illustrative` field (landing-only data) fills the sample so it reads as a real report. Session 9 (RR-0604 "The report should be
-// the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"): the field holds the eight options in order. An option
+// the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"): the field holds the eight options in order. Dated line 2026-12-20
+// (task-138, MF-141; RR-1227 "The land page sample report is just a reflection of the actual report - the report is the approved gold version"; prior text kept):
+// RR-1227 supersedes RR-0609 for the sample report's listed options only (thirteen: o1 to o6, o7 and the five renovation options o9 to o13, then o8; prior
+// eight); RR-0609 stands for the eight animated models and the phone loader. o7 and o9 to o13 are own sections (no from), o5, o6 and o8 stay clones. An option
 // with `from` is a new section cloned from that built option (its value keys renamed, its scenario set) and every cloned value part must be
 // refilled; a part is filled from the option's own key `<role>#<brief>` or `<role>`, else the fills shared by every option (`common`).
 // `sections` fills a named section the same way; `drop` leaves sections out (the coming-soon list). The summary items are rebuilt from the
@@ -122,23 +128,26 @@ export const applyIllustrative = (tree: Json, ill: Json): Json => {
     if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined && !byId.has(o.id)).map(clone));
   }
   // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
+  // task-138 (MF-141; PLAN-138-v2 section 3.6; dated 2026-12-20): the items are grouped by their option id (a renovation item has no label part), and the label
+  // ref is skipped for an option whose built section holds no label part; every other missing ref still throws. Prior form: an item began at each item.label.
   // task-521 (MF-126; plan finding F7): the parts after the items (the This lot box and the phone options sheet: list.heading, lot.*, close) are dropped here on
   // purpose: the landing sample draws neither the box nor the sheet, so its view and its option rows are unchanged.
   const opts = out.filter((x) => x.kind === 'option');
   const sections = out.map((x) => {
     if (x.kind !== 'summary') return x;
     const ps = x.parts as Json[];
-    const items: Json[][] = [];
-    for (const p of ps) { if (p.role === 'item.label') items.push([]); items.at(-1)?.push(p); }
-    const shape = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref'));
+    const ids = [...new Set(ps.flatMap((p) => (typeof p.option === 'string' ? [p.option] : [])))];
+    const items: Json[][] = ids.map((id) => ps.filter((p) => p.option === id));
+    const shape = items.find((it) => it.some((p) => p.role === 'item.label') && it.some((p) => p.role === 'item.value' && p.kind === 'ref'));
     if (shape === undefined) throw new Error('landing sample: the summary has no sized item to rebuild from');
-    const head = ps.slice(0, ps.findIndex((p) => p.role === 'item.label'));
-    const rebuilt = opts.flatMap((o) => shape.map((p) => {
-      if (p.kind !== 'ref') return { ...p, option: o.id };
+    const head = ps.slice(0, ps.findIndex((p) => typeof p.option === 'string'));
+    const rebuilt = opts.flatMap((o) => shape.flatMap((p) => {
+      if (p.kind !== 'ref') return [{ ...p, option: o.id }];
       const ref = String(p.ref);
       const part = (o.parts as Json[]).find((q) => q.role === ref);
+      if (part === undefined && ref === 'label') return [];
       if (part === undefined) throw new Error(`landing sample: ${String(o.id)} has no ${ref} for the summary`);
-      return { ...p, option: o.id, text: part.text };
+      return [{ ...p, option: o.id, text: part.text }];
     }));
     return { ...x, parts: [...head, ...rebuilt] };
   });
@@ -170,12 +179,17 @@ export const captureLandingSample = (root: string): string => {
 
 // MF-48 · the mobile props goldens: one per page variant (built from the v21 mobile response by buildPage, never by hand) and one per lifecycle state.
 export const MOBILE_PROPS_DIR = `${PAGE_GOLDEN_DIR}/props`;
-const AD_PREFIX = 'ad_';
+/** task-138 (MF-141): the declared ad slot fields of the page table's ad sections (prior: the prefix ad_ of a value key). */
+const AD_FIELDS: string[] = ((reportCtx.page as Json).sections as Json[]).flatMap((x) => (x.kind === 'ad' && typeof x.field === 'string' ? [x.field] : []));
 export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   page_v21: (r) => r,
-  page_option_hidden: (r) => ({ ...r, hidden: ['o1'] }),
+  // task-138 (MF-141, dated 2026-12-20; RR-1228): the v21 response hides the six renovation options (no stored renovation row), and the variant keeps them hidden;
+  // prior form: hidden: ['o1'].
+  page_option_hidden: (r) => ({ ...r, hidden: [...((r.hidden ?? []) as string[]), 'o1'] }),
   page_not_evaluated: (r) => ({ ...r, not_evaluated: ['o2'] }),
-  page_no_ad: (r) => ({ ...r, values: Object.fromEntries(Object.entries(r.values as Json).map(([k, v]) => [k, k.startsWith(AD_PREFIX) ? null : v])) }),
+  // task-138 (MF-141, dated 2026-12-20): every declared ad slot field of the table's ad sections is nulled (the slot renovation_section has no ad_ prefix);
+  // prior form: the value keys starting ad_.
+  page_no_ad: (r) => ({ ...r, values: Object.fromEntries(Object.entries(r.values as Json).map(([k, v]) => [k, AD_FIELDS.includes(k) ? null : v])) }),
   // task-519 (MF-122; dated 2026-12-08): every value null also sends no project cards and the strip flags false (a card is a value too); prior form: the values only.
   page_all_null: (r) => {
     const rest: Json = { ...r };
@@ -194,6 +208,9 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
     // task-525 C7 label commit (dated 2026-12-11): and the values of the label keys the gallery response carries (o<n>.view.*), so the labels are built; prior form: concepts and sides.
     return { ...r, values: { ...(r.values as Json), ...(g.values as Json) }, concepts: g.concepts, sides: g.sides };
   },
+  // task-138 (MF-141; PLAN-138-v2 section 3.6; RR-1228): the renovation page state's own response (the six shown, the house details entered), read as
+  // page_gallery reads gallery.mobile.json.
+  page_renovation: () => (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'renovation.mobile.json')) as Json).response_fixture as Json,
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 11.5; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the loading screen states. Each golden carries the

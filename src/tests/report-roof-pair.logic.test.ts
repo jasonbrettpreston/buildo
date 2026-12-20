@@ -132,13 +132,13 @@ describe('R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a))', 
   });
   it('a below-floor houseplex (gfa_max_m2 not_buildable, no word; planted in the shape of lot 12389) hides Option 3 whole; Option 4 stays shown', () => {
     const { response, lineage } = project([permitted(HP), permitted(SS), headline(HP, null, 'not_buildable'), headline(SS, ['headline:gfa_flat_m2'])]);
-    expect(response.hidden).toEqual(['o3']);
+    expect(response.hidden).toEqual(['o3', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']); // task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin ['o3']
     expect(lineage.options.o3?.shown_as).toBe('hidden');
     expect(arms(response.flags, 'o3')).toEqual(['roof_none', 'title_plain']);
     expect(lineage.options.o4?.shown_as).toBe('shown');
     // Option 4 is unchanged: a not_buildable headline on the suite house does not hide it
     const { response: r4 } = project([permitted(HP), permitted(SS), headline(HP, ['headline:gfa_flat_m2']), headline(SS, null, 'not_buildable')]);
-    expect(r4.hidden).toEqual([]);
+    expect(r4.hidden).toEqual(['o7', 'o9', 'o10', 'o11', 'o12', 'o13']); // task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin []
   });
 });
 
@@ -161,14 +161,17 @@ describe('R7 the picture facts of Options 3 and 4 (MF-119, task-132; RR-0632)', 
 
 describe('Digest of the sections this card does not change (MF-119, task-132 C1a to C3)', () => {
   const MEMBERS = ['role', 'brief', 'field', 'rule', 'key', 'content', 'when'] as const;
-  const digest = (page: Json): string => crypto.createHash('sha256').update(JSON.stringify(['o1', 'o2', 'o5', 'o6', 'o7'].map((id) => {
+  const digest = (page: Json): string => crypto.createHash('sha256').update(JSON.stringify(['o1', 'o2', 'o5', 'o6'].map((id) => {
     const s = (page.sections as Json[]).find((x) => x.id === id) as Json;
     return [id, s.scenario ?? null, (s.parts as Json[]).map((p) => MEMBERS.map((m) => p[m] ?? null))];
   }))).digest('hex');
   // C1a (dated 2026-12-18): measured after the RR-1016 removal of the o1 and o2 cost badge, cost rate and B10.5 cost row value.
   // task-553 (MF-140 C2, dated 2026-12-20; the same kind of re-pin as task-132's own C1a one, ruled by Sonnet-Route-553-C2): the five sections now hold this card's ruled parts, five Building bigger sheet parts on o1 and o2 (replacing one pending part each) and the best-fit note on o1 and o2; o5, o6 and o7 are unchanged. prior pin 7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b (C1a, 2026-12-18).
-  const PINNED = '35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b';
-  it('the five sections hash to the pin', () => {
+  // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 28 and 58; route ruling Sonnet-Route-138-C2, E): o7 is rebuilt as Addition Back (locked by T1, T2 and T5), so the digest drops
+  // it and covers o1, o2, o5 and o6; the value was computed on the C1 tree f6da8333f and is unchanged by C2. Prior list o1, o2, o5, o6, o7; prior pin
+  // 35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b; prior title 'the five sections hash to the pin'.
+  const PINNED = '8304972f98c64557bf607fa5c2e9593f4080846abd937059a61a926473a40270';
+  it('the four sections hash to the pin', () => {
     expect(digest(PAGE())).toBe(PINNED);
   });
   it('a planted o2 change in a pinned member is red; a task-only change is green', () => {

@@ -1,5 +1,5 @@
 {
-  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). task-485 (MF-130; RR-0991 'we need the option and house type (roof type) in some options'; RR-0986 (3); RR-1047 item 2): `frames` is the closed frame list, a filter and not a selector (a main set naming another frame is dropped; a set naming none serves every frame); `storey_sets` is the closed list of declared storey sets (the nearest-set step compares a best-fit fact with its lowest and highest); `picture_keys` is THE closed picture place list: each key is option id / house type / form (the option id leads because Options 3 and 8 share detached_houseplex), with how the option picks its main key (fixed, roof = the headline roof word, suite = the suite storeys, null = not a main key), the card that draws it, the picture tuner row it comes from, and the admin words; `admin_words` holds the words the admin list builds on the server (kind of picture, set, place, what a delete removes; server display strings, not surface content keys). The media contract scenario_key enum equals this list both ways (src/tests/media-contract.logic.test.ts). Read by src/lib/surfaces/report-images/select.ts, src/lib/media/list.ts and src/lib/report-projection/pictures.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts. Dated note 2026-12-11 (task-525, MF-135; RR-0874 \"Maximum five\"; migration 341 blueprint position CHECK 1 to 5; prior text kept): max_blueprints is the most blueprints one concept holds; core.ts MAX_BLUEPRINTS reads it (FE-05: the report directories hold no number but 0 and 1). Dated note 2026-12-11 (task-525, MF-135 C7; plan C7 (b), RR-1018, RR-1049, RR-1047 item 2; grounder Sonnet-C7-G525 rulings A and B; prior text kept): picture_keys gains the eight From the side keys of Options 1 to 5 (key = the main key + /side), each with view: side, its own side_row (the picture tuner's side 1, 2, 3, 4, 5 and 5b) and no tuner_row (scripts/surfaces/report-pictures.ts matches main rows by tuner_row only), drawn_by task-525, the main key's pick (fixed, roof or suite) and the admin words of the main key followed by the report's own face words (lotview.side.label). A key with view side is never a main key: mainKeyOf reads only keys with no view, sideKeyOf only keys with view side; the same storeys selector picks a side picture at the nearest declared set.",
+  "$comment": "MF-38 · THE one home of the report image selection data (Spec 126 11a.7 dated note 2026-11-11; operator 2026-11-09 'targeted scenario images'; O-1 b 2026-11-11: single image per option). `selectors` is the closed MAIN selector list in RULED precedence order (corner > storeys > frontage band), RR-0877 'Corner lot would come first' (MF-124, task-502; the MF-38 order was storeys > corner > frontage band); each `member` is a binding member resolved by the RS-1 resolvers. `concept_selectors` is the closed CONCEPT list in the order RR-0877 rules ('corner lot, X stories, this size and then styling'): corner > storeys > lot-size band; it never names frontage. The storeys member is the fitted storeys (RR-0628): the caller passes storeys_fit, or storeys_fit_pitched (`member_pitched`) for the pitched scenario key. The rule column of a media_assets row carries a set's dimensions and scenario_key carries the option and its roof form, so a concept for pitched needs one set per scenario key. Styling is not a selector (RR-0877): a chosen concept set may hold several pictures that differ in style and selectConcepts returns all of them; no style field is stored. `bands.frontage` names the band ids and the two logic_variables KEY NAMES of the edges; `bands.lot_size` names the six IMG-1 b band ids and the five edge KEY NAMES (migration 341; the values are logic_variables rows in m², injected at call time). `deferred` selectors are named and refused until their resolver lands (design group; income band, images only, pending a human-rights review; style). task-485 (MF-130; RR-0991 'we need the option and house type (roof type) in some options'; RR-0986 (3); RR-1047 item 2): `frames` is the closed frame list, a filter and not a selector (a main set naming another frame is dropped; a set naming none serves every frame); `storey_sets` is the closed list of declared storey sets (the nearest-set step compares a best-fit fact with its lowest and highest); `picture_keys` is THE closed picture place list: each key is option id / house type / form (the option id leads because Options 3 and 8 share detached_houseplex), with how the option picks its main key (fixed, roof = the headline roof word, suite = the suite storeys, null = not a main key), the card that draws it, the picture tuner row it comes from, and the admin words; `admin_words` holds the words the admin list builds on the server (kind of picture, set, place, what a delete removes; server display strings, not surface content keys). The media contract scenario_key enum equals this list both ways (src/tests/media-contract.logic.test.ts). Read by src/lib/surfaces/report-images/select.ts, src/lib/media/list.ts and src/lib/report-projection/pictures.ts; locked by src/tests/surfaces/report-image-select.logic.test.ts. Dated note 2026-12-11 (task-525, MF-135; RR-0874 \"Maximum five\"; migration 341 blueprint position CHECK 1 to 5; prior text kept): max_blueprints is the most blueprints one concept holds; core.ts MAX_BLUEPRINTS reads it (FE-05: the report directories hold no number but 0 and 1). Dated note 2026-12-11 (task-525, MF-135 C7; plan C7 (b), RR-1018, RR-1049, RR-1047 item 2; grounder Sonnet-C7-G525 rulings A and B; prior text kept): picture_keys gains the eight From the side keys of Options 1 to 5 (key = the main key + /side), each with view: side, its own side_row (the picture tuner's side 1, 2, 3, 4, 5 and 5b) and no tuner_row (scripts/surfaces/report-pictures.ts matches main rows by tuner_row only), drawn_by task-525, the main key's pick (fixed, roof or suite) and the admin words of the main key followed by the report's own face words (lotview.side.label). A key with view side is never a main key: mainKeyOf reads only keys with no view, sideKeyOf only keys with view side; the same storeys selector picks a side picture at the nearest declared set. Dated note 2026-12-20 (task-138, MF-141; PLAN-138-v2 section 3.5; RR-1049, RR-1163, RR-1225; prior text kept): the six renovation picture places are bound to their own option sections: o7 (Addition Back) keeps o7/renovation_addition/back, and the option member of the five others moves to its section (o9 back_and_up, o10 expand, o11 interior, o12 basement underpinned, o13 basement finish); every pick is fixed and drawn_by task-138 is removed. No key string, tuner_row or words member changes, so no stored picture is renamed. mainKeyOf returns each section's fixed key.",
   "version": 1,
   "selectors": [
     {
@@ -180,57 +180,51 @@
       "house_type": "renovation_addition",
       "form": "back",
       "pick": "fixed",
-      "drawn_by": "task-138",
       "tuner_row": "7",
       "words": "Option 7 · Renovation · Back"
     },
     {
       "key": "o7/renovation_addition/back_and_up",
-      "option": "o7",
+      "option": "o9",
       "house_type": "renovation_addition",
       "form": "back_and_up",
-      "pick": null,
-      "drawn_by": "task-138",
+      "pick": "fixed",
       "tuner_row": "r5",
       "words": "Option 7 · Renovation · Back and up"
     },
     {
       "key": "o7/renovation_expand",
-      "option": "o7",
+      "option": "o10",
       "house_type": "renovation_expand",
       "form": null,
-      "pick": null,
-      "drawn_by": "task-138",
+      "pick": "fixed",
       "tuner_row": "r4",
       "words": "Option 7 · Renovation · Expand"
     },
     {
       "key": "o7/renovation_interior",
-      "option": "o7",
+      "option": "o11",
       "house_type": "renovation_interior",
       "form": null,
-      "pick": null,
-      "drawn_by": "task-138",
+      "pick": "fixed",
       "tuner_row": "r3",
       "words": "Option 7 · Renovation · Interior"
     },
     {
       "key": "o7/renovation_basement_underpinned",
-      "option": "o7",
+      "option": "o12",
       "house_type": "renovation_basement_underpinned",
       "form": null,
-      "pick": null,
-      "drawn_by": "task-138",
+      "pick": "fixed",
       "tuner_row": "r2",
       "words": "Option 7 · Renovation · Basement underpinned"
     },
     {
       "key": "o7/renovation_basement_finish",
-      "option": "o7",
+      "option": "o13",
       "house_type": "renovation_basement_finish",
       "form": null,
-      "pick": null,
-      "drawn_by": "task-138",
+      "pick": "fixed",
       "tuner_row": "r1",
       "words": "Option 7 · Renovation · Basement finish"
     },

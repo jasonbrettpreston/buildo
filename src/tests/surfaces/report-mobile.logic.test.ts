@@ -77,6 +77,8 @@ describe('MF-48 the mobile props goldens: the root half', () => {
     const r = { ...rj(`${PAGE_GOLDEN_DIR}/v21.mobile.json`).response_fixture, hidden: ['o1', 'o2', 'o3', 'o4'] };
     const ids = (buildPage(r, reportCtx).sections as Json[]).map((s) => s.id);
     // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the legal line moves before About this lot; prior pin: ..., 'lot', 'legal', 'footer', 'sheet'.
-    expect(ids).toEqual(['title', 'address', 'summary', 'o5', 'lot_size', 'o6', 'o7', 'o8', 'legal', 'lot', 'footer', 'sheet']);
+    // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 20): the patch replaces the v21 hidden list, so the six renovation options draw (no renovation creative in v21, so no ad_reno); prior
+    // list ... 'o6', 'o7', 'o8', ...
+    expect(ids).toEqual(['title', 'address', 'summary', 'o5', 'lot_size', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet']);
   });
 });
