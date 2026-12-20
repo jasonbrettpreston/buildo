@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T16:32:00Z'
+updated_date: '2026-12-20T22:52:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -111,4 +111,6 @@ Dated note 2026-12-09 (orchestrator; RR-1018 MD:5409, RR-1023, RR-0762 D2 MD:396
 Dated note 2026-12-19 (orchestrator, records only; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; RR-0544, larger cards; RR-1192 item 3 and RR-1195; owed row iv of task-553; RR-1007 item 3, RR-0762 D2; placed by the route grounder Sonnet-Route-Owed-553): task-553 builds the How? link and the Building bigger sheet on Options 1 to 4 only. The page table has no How? part on Options 5 to 8, and the page texts (how.h, how.step.1 to how.step.3, how.note) are common keys. When this card connects the real "Can you build bigger?" answer to Options 5 to 8, it also adds the How? link and the sheet there from those same keys, and no new wording is needed. Until the answer is real those options keep their waiting text and no How? link. This note adds no new card.
 
 Dated note 2026-12-20 (orchestrator; RR-1222 item 2, operator, verbatim: "I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent"; RR-1018; RR-0544; the earlier notes are kept): one more item joins this card with the renovation CoA row of LC-49 of the note of 2026-12-09. The Can you build bigger? block on the renovation options is for Back, Back and up and Expand envelope only; Gut job and the two basement options keep the stored status not_applicable with reason no_coa_form and draw no block. It is a future iteration and not urgent. task-138 builds the six renovation sections without the block and retags its owed entry to this card.
+
+Dated note 2026-12-20 (orchestrator; RR-1018; RR-1222 item 2; RR-1224; RR-1225; plan ruling Sonnet-Pre-554): the future iteration of the renovation sections (B12 on o7, o9, o10) also carries the From above and From the side figure rows of o9 to o13, built by task-554 as waiting rows tagged task-276; their binding waits for the engine rows of the five types and for the operator's look at mock v27 (RR-1233). o9's four from-above figures (Addition, Width, Rear, Footprint) are stored today under renovation_addition and wait only for that look.
 <!-- SECTION:NOTES:END -->
