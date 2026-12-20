@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-12-20T02:31:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -89,4 +89,6 @@ who (plan text): lane
 Dated note 2026-11-19 (M-246, prior text kept; RR-0299 · task-15 · Backlog; operator, verbatim: "C12 - is a fake email address until launch")
 
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): moved to the last increment (launch gate) by the operator's ruling on the Increment 1-C plan.
+
+Dated note 2026-12-19 (orchestrator, records only; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; RR-0544, larger cards; owed row iii of task-553, RR-1192 item 3 and RR-1195; placed by the route grounder Sonnet-Route-Owed-553): the wording the lawyer is to check on the How? sheet is now fixed and built on Options 1 to 4 by task-553. The title is "Building bigger". The three steps are "You apply to the City's Committee of Adjustment for a minor variance.", "Neighbours are notified and can comment at a public hearing." and "The Committee decides. Its decision can be appealed." The note is "Approval is not guaranteed." The check of these words before launch stays on this card (the How? steps part of its title). It adds no new card and changes no other item.
 <!-- SECTION:NOTES:END -->
