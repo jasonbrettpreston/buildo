@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T01:19:00Z'
+updated_date: '2026-12-20T01:22:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -338,4 +338,6 @@ regression#2 MED folded flags.sheet_o1 and f
 Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy - the best fit? See mock and everything we have been working on."): yes, the Options 1 and 2 size sheets show the best-fit sentence. The acceptance item added today is in the words the card's grounder gave for a yes. The Description's paragraph "What it does not build" and acceptance item 2 are read under this ruling: the sentence IS built, the two note-1 owed entries are removed and not rewritten as NO TASK. The floor-area sentence is still built nowhere (RR-1185).
 
 2026-12-20 taken on the board at lane launch (lane mcreport553, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport553, branch wf2/mcreport553), RR-0240
+
+2026-12-20 session 1 (lane mcreport553): launched on plan PLAN-553-v2; commit 0 registers prereg-MF-140-1 (round 280, claimed in ~/Buildo-scratch/ids/round-280 by the orchestrator) and the panel record MF-140.json, with the launch review context docs/reports/reviews/task-553/context-r3.md; no surface path moves; no database touched.
 <!-- SECTION:NOTES:END -->
