@@ -474,11 +474,43 @@ describe('task-499 W the story on the report screen', () => {
     await tick(45500 - STORY_MS);
     expect(screen.getByTestId('report-open')).toBeTruthy();
   });
-  it('W4 the stage rows are the page summary items: the number text, the unit, and a pending option as pending', () => {
+  it('W4 the stage rows are the page summary items by option id, one per loader option: the number text, the unit, and a pending option as pending', () => {
+    // task-138 (MF-141, dated 2026-12-20; route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): the rows are the loader's eight slots, o1 to o8 by id. Prior title:
+    // "the stage rows are the page summary items: the number text, the unit, and a pending option as pending"; the prior pins (length 8, rows[0], null page) are
+    // kept. The station run on 04b9449eb read 7 rows because the v21 view hides o7, and the cover then showed Option 8's row under Option 7.
     const rows = storyRowsOf(VIEW as never);
     expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(frameLib.coverCellsOf(rows).length);
     expect(rows?.[0]).toEqual({ value: '2,670', unit: 'sq ft', pending: false });
     expect(storyRowsOf(null)).toBeNull();
+    expect(rows?.[6]).toEqual({ value: null, unit: null, pending: true });                       // o7 is not in this view: its own slot, pending
+    expect(frameLib.coverCellsOf(rows)[6]).toEqual({ kind: 'notEvaluated' });                     // the existing "Not yet evaluated", never Loading…
+    expect(rows?.[7]).toEqual({ value: 'Not yet evaluated', unit: null, pending: false });       // o8 keeps its own row (the v21 text)
+  });
+  it('W4b planted twin: a hidden option leaves its own cell without a figure and no other cell takes its row (by id, not by place)', () => {
+    // task-138 (MF-141, dated 2026-12-20): the lock of W4 against the position match that C3 had (rows[i] over the loader's eight options).
+    const plant = (edit: (parts: Json[]) => Json[]): never => {
+      const v = JSON.parse(JSON.stringify(VIEW)) as Json;
+      const s = (v.sections as Json[]).find((x) => x.kind === 'summary') as Json;
+      s.parts = edit(s.parts as Json[]);
+      return v as never;
+    };
+    const base = storyRowsOf(VIEW as never);
+    // (a) o7 absent and o8 with a figure: slot 7 has no figure, slot 8 is o8's figure
+    const a = frameLib.coverCellsOf(storyRowsOf(plant((ps) => ps.map((p) => (p.option === 'o8' && p.role === 'item.value' ? { ...p, text: '5,420' } : p)))));
+    expect(a[6]).toEqual({ kind: 'notEvaluated' });
+    expect(a[7]).toEqual({ kind: 'value', text: '5,420', unit: null });
+    // (b) o3 hidden: slot 3 has no figure, and o4 to o8 stay on their own slots
+    const b = storyRowsOf(plant((ps) => ps.filter((p) => p.option !== 'o3')));
+    expect(b?.[2]).toEqual({ value: null, unit: null, pending: true });
+    expect([b?.[0], b?.[1], b?.[3], b?.[4], b?.[5], b?.[6], b?.[7]]).toEqual([base?.[0], base?.[1], base?.[3], base?.[4], base?.[5], base?.[6], base?.[7]]);
+    // (c) the renovation state: o9 to o13 are not loader slots; o7 and o8 are on their own slots
+    const view = rj('src/tests/fixtures/report-page/props/page_renovation.mobile.json').view as Json;
+    const parts = ((view.sections as Json[]).find((x) => x.kind === 'summary') as Json).parts as Json[];
+    const own = (o: string): unknown => parts.find((p) => p.option === o && p.role === 'item.value')?.text;
+    const c = storyRowsOf(view as never);
+    expect(c).toHaveLength(8);
+    expect([c?.[6]?.value, c?.[7]?.value]).toEqual([own('o7'), own('o8')]);
   });
   it('W9 a semi lot (and a lot with no lotForm) gets no stage: the server lines play as landed', async () => {
     fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: false } }));

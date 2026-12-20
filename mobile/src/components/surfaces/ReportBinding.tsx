@@ -1090,6 +1090,9 @@ export function backProps(title = false, track: TrackState | null = null, option
 // The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
 // value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
 const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
+// task-138 (MF-141, dated 2026-12-20; route ruling Sonnet-Route-138-C3; RR-0609 eight animated models, RR-1228): the page's option id of each loader slot,
+// in STORY_OPTION_KEYS' order, written here as data (no maths in this module). Prior: the stage's rows were the summary's items in the summary's order.
+const STORY_OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'] as const;
 const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
 // task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
@@ -1116,13 +1119,16 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
   };
   return { options, texts, a11y: c('build.a11y'), words };
 }
-/** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items, in the summary's order: the
- *  value part's text (null when it is pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). */
+/** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items. task-138 (MF-141, dated 2026-12-20;
+ *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (STORY_OPTION_IDS), never by the item's place in the
+ *  summary: the page draws no item for an option it hides (Option 7 with no stored row, an option the server hides), and that option's slot is a pending row,
+ *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
+ *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
+ *  the summary's order". */
 export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
   const s = page?.sections.find((x) => x.kind === 'summary');
   if (!s) return null;
-  const ids = [...new Set(s.parts.flatMap((p) => (p.option === undefined ? [] : [p.option])))];
-  return ids.map((o) => {
+  return STORY_OPTION_IDS.map((o): StoryRow => {
     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
     const pending = v === undefined || isPending(v);
