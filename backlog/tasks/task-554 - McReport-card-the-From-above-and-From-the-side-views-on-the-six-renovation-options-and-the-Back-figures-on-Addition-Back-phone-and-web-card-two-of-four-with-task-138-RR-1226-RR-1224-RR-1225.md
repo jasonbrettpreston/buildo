@@ -4,10 +4,11 @@ title: >-
   McReport card: the From above and From the side views on the six renovation
   options and the Back figures on Addition Back, phone and web (card two of four
   with task-138; RR-1226, RR-1224, RR-1225)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-20T23:38:00Z'
+updated_date: '2026-12-20T23:41:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -23,6 +24,16 @@ references:
   - docs/reports/reviews/task-554/seat-integration-1.md
   - docs/reports/reviews/task-554/seat-reality-check-1.md
   - docs/reports/reviews/task-554/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 priority: high
 type: build
 ordinal: 225210
@@ -458,4 +469,6 @@ regression#2 MED folded Six VIEW-S owed entr
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitting it is fine.. but you should just do it now"; RR-1222, operator, verbatim: "1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes."; RR-1224, operator, verbatim: "what are the back figures - we sill want the from the side and from the top views - is this the question?"; RR-1225, operator, verbatim: "I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same"; the orchestrator's decision of 2026-12-20 to cut each half once more at its inner seam, nothing dropped): this card is registered as card two of four. task-138's scope is built as four cards in a row, never side by side: task-138 (the six renovation sections and task-137's words), this card (the views and the Back figures), task-555 (the house-details server side) and task-556 (the house-details page). This card builds the From above and From the side views on each of the six renovation options, in the parts Option 1 uses, and the Back figures on Addition Back: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height and Back Size, the rows task-191 stored. Where a figure is not stored the view shows and the figure reads Not yet evaluated; the fitted figures of the other five options, renovation side pictures and a producer for the From above drawing are owed rows. It also builds the words the task-138 note of 2026-12-09 owed: the mark for existing_depth_from_footprint_assumed and the status texts of the six Back reasons. The phone mock v24 leaves the views off the renovation options in error (RR-1225); the design is the built Option 1 and candidate 5's Option 7 labels. It depends on TASK-138 and TASK-191. The plan is PLAN-554-v1.
+
+2026-12-20 taken on the board at lane launch (lane mcreno554, worktree /Users/brettpreston_macmini/Buildo-wt-mcreno554, branch wf2/mcreno554), RR-0240
 <!-- SECTION:NOTES:END -->
