@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T22:52:00Z'
+updated_date: '2026-12-20T23:33:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -113,4 +113,6 @@ Dated note 2026-12-19 (orchestrator, records only; RR-1018, operator, verbatim: 
 Dated note 2026-12-20 (orchestrator; RR-1222 item 2, operator, verbatim: "I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent"; RR-1018; RR-0544; the earlier notes are kept): one more item joins this card with the renovation CoA row of LC-49 of the note of 2026-12-09. The Can you build bigger? block on the renovation options is for Back, Back and up and Expand envelope only; Gut job and the two basement options keep the stored status not_applicable with reason no_coa_form and draw no block. It is a future iteration and not urgent. task-138 builds the six renovation sections without the block and retags its owed entry to this card.
 
 Dated note 2026-12-20 (orchestrator; RR-1018; RR-1222 item 2; RR-1224; RR-1225; plan ruling Sonnet-Pre-554): the future iteration of the renovation sections (B12 on o7, o9, o10) also carries the From above and From the side figure rows of o9 to o13, built by task-554 as waiting rows tagged task-276; their binding waits for the engine rows of the five types and for the operator's look at mock v27 (RR-1233). o9's four from-above figures (Addition, Width, Rear, Footprint) are stored today under renovation_addition and wait only for that look.
+
+Dated note 2026-12-20 (orchestrator; RR-1018; RR-1025; RR-1229; plan ruling Sonnet-Plan-554, round 1, reality-check#1, reality-check#2 and reality-check#6): added to the note above. The row set of o10 to o13 is a placeholder pending the operator's answer (item 1). A no changes only the table: the pending rows of o10 to o13 become what he names, as words and parts only; no code changes. o9 and o10 with a computed 0 (no up part and no Back; no gain) show 0 sq ft today; their Not yet evaluated rule is owed here. Also owed here: the See details sentence for the missing_input and house row reasons, which have no status text today.
 <!-- SECTION:NOTES:END -->

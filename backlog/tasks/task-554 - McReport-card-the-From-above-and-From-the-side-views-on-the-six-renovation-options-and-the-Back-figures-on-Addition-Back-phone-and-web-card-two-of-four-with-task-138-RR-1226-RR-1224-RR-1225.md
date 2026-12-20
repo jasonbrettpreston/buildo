@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-20T22:57:00Z'
+updated_date: '2026-12-20T23:33:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -25,7 +25,7 @@ ordinal: 225210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-McReport card two of four (with task-138, RR-1226). The six renovation options carry the standard From above and From the side views as every other option does (RR-1224, RR-1225). Addition Back shows its seven Back figures (Addition, Width, Rear, Footprint, Storeys, Height, Main wall height) on the two views and in the size sheet, each bound to a stored field of building type renovation_addition. The five other options carry the views with seven waiting rows each reading Not yet evaluated. A Back that cannot fit (back_below_min_depth) reads No Back fits in See details and the option reads Not yet evaluated on the tile (RR-1025); no_back_room and fit_inputs_missing read Not yet evaluated. The Addition row of the size sheet carries (estimated) when the stored depth was assumed. Owed rows: the five's figures (task-276), the drawing producer (task-288), side pictures, pills and the admin words (task-126). Phone and web. Plan: PLAN-554-v3; head b49730d09.
+McReport card two of four (with task-138, RR-1226). The six renovation options carry the standard From above and From the side views as every other option does (RR-1224, RR-1225). Addition Back shows its seven Back figures (Addition, Width, Rear, Footprint, Storeys, Height, Main wall height) on the two views and in the size sheet, each bound to a stored field of building type renovation_addition; Back Size is the existing size row. The five other options carry the views with seven waiting rows each reading Not yet evaluated; the row set of the last four is a placeholder until the operator answers. A Back that cannot fit (back_below_min_depth) reads No Back fits in See details and the option reads Not yet evaluated on the tile (RR-1025); the other five Back reason words read Not yet evaluated. The Addition row of the size sheet carries (estimated) when the stored depth was assumed. Owed entries stay in the table: the drawing producer (task-288) and the side pictures (task-126); the five's figures and the computed-0 display on Back/Up and Expand Envelope are owed to task-276; pills and the admin words to task-126. Phone and web. Plan: PLAN-554-v4; head 6f5190aeb.
 
 Files: backlog/tasks/task-554 - McReport-card-the-From-above-and-From-the-side-views-on-the-six-renovation-options-and-the-Back-figures-on-Addition-Back-phone-and-web-card-two-of-four-with-task-138-RR-1226-RR-1224-RR-1225.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-142-1.json, docs/reports/panels/MF-142.json, docs/reports/red-evidence/MF-142/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/report-page-capture.ts, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/lib/report-projection/project.ts, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/
 <!-- SECTION:DESCRIPTION:END -->
@@ -33,21 +33,25 @@ Files: backlog/tasks/task-554 - McReport-card-the-From-above-and-From-the-side-v
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Each of o7, o9, o10, o11, o12, o13 holds the From above and From the side parts in the form Option 1 holds.
-- [ ] #2 The flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads eleven sections and eleven flags, with its prior text in a dated comment and a planted twin shown red.
+- [ ] #2 The flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads view.picture on exactly o1 to o5 and o7, o9 to o13 with the matching flags, with its prior text in a dated comment and planted twins shown red.
 - [ ] #3 Addition Back shows Addition, Width, Rear and Footprint under From above and Storeys, Height and Main wall height under From the side, bound to reno_back_depth_fit_m, reno_back_width_m, reno_back_rear_yard_m, reno_back_footprint_fit_m2, reno_back_storeys, reno_back_height_m and reno_back_main_wall_m.
-- [ ] #4 The same seven figures are rows of the Addition Back size sheet.
-- [ ] #5 A figure whose stored row is not computed shows the dash; a lot with no stored renovation row shows no renovation option, as task-138 left it.
+- [ ] #4 The same seven figures are rows of the Addition Back size sheet; Back Size stays the existing B9.1 row.
+- [ ] #5 A figure whose stored row is not computed shows the dash and the rows after it keep their own figures; a lot with no stored renovation row shows no renovation option, as task-138 left it.
 - [ ] #6 The Addition row carries "(estimated)" in the size sheet only, when the stored depth-fit row carries the engine's existing-depth-assumed flag, through the flag est_o7.
 - [ ] #7 The picture set of Addition Back reads the fitted storeys from the binding o7.side.storeys, with no edit to pictures.ts.
 - [ ] #8 o9 to o13 hold seven waiting label/value pairs each, 35 pending parts tagged task-276, no number invented.
-- [ ] #9 No owed entry tagged task-554 remains; the owed count is 27; NO TASK stays 22.
+- [ ] #9 No owed entry tagged task-554 remains; the six B17 entries are tagged task-288 and the six VIEW-S entries task-126; the owed count is 39; NO TASK stays 22.
 - [ ] #10 The landing sample carries a fill for every figure it shows (14 on o7, 35 on the five) and nothing in it reads as pending.
 - [ ] #11 RECORD_FIELDS reads 38 with the seven names, and the bound-number lock passes with its floor re-pinned from the run.
-- [ ] #12 Phone and web draw the same rows from the same table with no renderer edit; the page_renovation state and the web renovation state each have a lock for the six faces.
+- [ ] #12 Phone and web draw the same rows from the same table with no renderer edit; the page_renovation state and the web renovation state each have a lock for the six faces, and the web lock has the 375 px class case.
 - [ ] #13 Every re-pinned lock has a dated comment with its prior value and ruling, a planted twin, and a red file under docs/reports/red-evidence/MF-142/, fix commits included.
-- [ ] #14 The review diff is at or under 300,000 characters, goldens exempt; a stop above it goes to a size-stop grounder.
-- [ ] #15 The three dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator on the board before launch.
-- [ ] #16 A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth. A computed Back is unchanged. o9 is unchanged.
+- [ ] #14 The review diff is at or under 400,000 bytes (notice, RR-1229; estimate about 210,000 GUESS, realistic upper about 350,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
+- [ ] #15 The dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator on the board before launch, the second task-276 note included.
+- [ ] #16 A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth. A computed Back is unchanged. o9 is unchanged. (the computed-0 display on o9 and o10 is owed to task-276, section 9.1)
+- [ ] #17 The six Back reason words each have a status text: No Back fits for back_below_min_depth and Not yet evaluated for the other five.
+- [ ] #18 An Addition Back that reads Not yet evaluated sends no cost, size or figure value, and a Tracked Lots favourite on it shows the name with no size.
+- [ ] #19 The sample figures of Addition Back agree with each other: footprint times storeys equals the size tile and Addition times Width equals the footprint, within rounding.
+- [ ] #20 The FE-71 row carries the dated note that FE-72 amends its shown rule, and the handbook is regenerated with it.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,10 +71,10 @@ Files: backlog/tasks/task-554 - McReport-card-the-From-above-and-From-the-side-v
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-554-v3 (planner, 2026-12-20; folds the rulings of Sonnet-Pre-554)
+PLAN-554-v4 (planner, 2026-12-20; folds the rulings of Sonnet-Pre-554 and round 1 of Sonnet-Plan-554)
 
 0. Head, order, ids
-- Head read: b49730d09 "docs(137_mcqueue): queue row MF-141 status line set to BUILT after the task-138 fold". Every path:line was read at that head. The builder re-reads each at the lane base (trap 4).
+- Head read: 6f5190aeb "docs(08_agents): plan review evidence for task-554, round 1". Code cites were read at b49730d09; since then only review records and card files changed, so they stand. The builder re-reads each at the lane base (trap 4).
 - Order: card two of four. task-138 is BUILT and folded (251d42263). task-554 is built before task-556. Dependencies: TASK-138, TASK-191.
 - Ids: MF-142 (.cursor/MCFRONTEND-QUEUE.md:5), FE-72 (docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17; Next free id becomes FE-73), prereg-MF-142-1.json. The loop round number is taken from the ledger at launch.
 - Mock: v27 is being built (RR-1233); this plan reads v26, /Users/brettpreston_macmini/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v26.html, lines :2896, :5937-5938, :5941, :6717, :6727. The v25 lines :2858, :5850-5856, :5858 are Earlier.
@@ -93,7 +97,7 @@ PLAN-554-v3 (planner, 2026-12-20; folds the rulings of Sonnet-Pre-554)
 - RR-1230 (:6674) and RR-1231 (:6679) are no longer open for this card (ruling 5).
 
 2. Scope
-2.1 In: each of the six renovation sections of scripts/surfaces/_schema/report-page.json (ids at o7 :5297, o9 :5640, o10 :5974, o11 :6308, o12 :6642, o13 :6976) carries the Option 1 view parts. o7 carries its seven Back figures bound, on the face and in the size sheet. The five others carry the same seven rows as waiting label/value pairs. The No Back fits rule and three status texts. One new page text, one new flag, six side flags, the landing sample, goldens, generated copies, tests, spec records.
+2.1 In: each of the six renovation sections of scripts/surfaces/_schema/report-page.json (ids at o7 :5297, o9 :5640, o10 :5974, o11 :6308, o12 :6642, o13 :6976) carries the Option 1 view parts. o7 carries its seven Back figures bound, on the face and in the size sheet. The five others carry the same seven rows as waiting label/value pairs. The No Back fits rule and six status texts. One new page text, one new flag, six side flags, the landing sample, goldens, generated copies, tests, spec records.
 2.2 Not in, each an owed row (section 9): a From above drawing producer (task-288); renovation side pictures, the view.label pills and the admin words (task-126); the five's real figures (task-276); the Build-it view, key dimensions and plan sheets (mock stage).
 2.3 o9, stated plainly: o9 (Back and up) has scenario renovation_addition (:5641), the same building type as o7 (:5298), so its Back figures are stored today. It is still built as waiting rows (ruling 1): the registered card says so, the side figures would describe only the Back part, and the up part's height is not computed. Its four from-above figures wait only for the operator's look at mock v27. For o10 to o13 the engine computes no view figure (only renovation_addition gets the fit rows: scripts/lib/compute/maxbld/renovation.js:202; catalogue rows :355-365 of scripts/seeds/bylaw/layer3-catalogue.json).
 2.4 Nothing in the acceptance waits for v26 or v27 (ruling 5). Settled by RR-1224, RR-1225 and RR-1232 (1). Still moving and not built here: the v27 renovation top view and circle numbers, the Build-it From above, labels on pictures, any drawing or pill, the five's final figure set, whether Back and up binds the stored Back rows. If v27 changes row words, a words-only edit follows.
@@ -101,99 +105,121 @@ PLAN-554-v3 (planner, 2026-12-20; folds the rulings of Sonnet-Pre-554)
 
 3. What is built
 3.1 Table, all six: lotview.above (B17, content lotview.above.label, drawing true, the needs list of :1147), three lotview.note (B18), lotview.caption (B18), above.label (B17), side.label, view.picture (VIEW-S, side true, when side_<o>), in the form of Option 1 (:1147-1198, :1271-1282). Flags side_o7, side_o9 to side_o13 join the flags list (:9-106). No producer sends a renovation drawing or side picture (src/lib/parcels/lot-view.ts:5 "NOT WIRED into any response"; src/lib/report-projection/pictures.ts:93-96), so on a real lot the picture and drawing do not draw; the headings and rows do (ReportBinding.tsx lotView :206-208 returns [] with no drawing; faces :257).
-3.2 Table, o7 face rows (label then value, adjacent, one role#brief each):
+3.2 Table, o7 face rows (label then value, adjacent, one role#brief each). Rules are read from Option 1's rows:
  - Addition: above.row.*, B9.17, reno_back_depth_fit_m, len_ft_m_paren, key o7.above.addition, content above.addition (new text "Addition").
- - Width: B17, reno_back_width_m, o7.above.width, content above.width (page-text.json:172).
- - Rear: B9.15, reno_back_rear_yard_m, o7.above.rear, content above.rear (:175).
- - Footprint: B9.11, reno_back_footprint_fit_m2, area_sqft_m2_dot, o7.above.footprint, content row.footprint (:37).
+ - Width: B17, reno_back_width_m, len_ft_m_paren, o7.above.width, content above.width (page-text.json:172).
+ - Rear: B9.15, reno_back_rear_yard_m, len_ft_m_paren, o7.above.rear, content above.rear (:175).
+ - Footprint: B9.11, reno_back_footprint_fit_m2, area_sqft_m2_dot on the face and area_sqft_m2_paren on the sheet, o7.above.footprint, content row.footprint (:37).
  - Storeys: side.row.*, B9.2, reno_back_storeys, int, o7.side.storeys, content row.storeys (:34).
- - Height: B9.3, reno_back_height_m, o7.side.height, content row.height (:36).
- - Main wall height: B9.18, reno_back_main_wall_m, o7.side.walls, content side.walls (:176).
-3.3 Table, o7 size sheet: seven size.row.label/value pairs after the B9.1 row, briefs B9.17, B9.21, B9.15, B9.11, B9.2, B9.3, B9.18, keys o7.row.addition, .width, .rear, .footprint, .storeys, .height, .wall. Plus {role size.row.sub, brief B9.17.1, content row.estimated, when est_o7} (page-text.json:42).
-3.4 Table, the five (o9 to o13): the standard parts of 3.1 plus the seven rows of 3.2 as label/value pairs, each value a pending part {pending: available, task: task-276, why: 'Back figure waits for the engine and the v27 look'}; 35 rows. Precedent: o3 and o4 hold pending above.row.value and side.row.value parts today (:3017-3314, :4107-4346). No number is invented on a real report; each reads "Not yet evaluated" (report-presentation.json:473).
-3.5 All six B17 owed entries tagged task-554 (:276-309) leave. Owed count 33 to 27. NO TASK stays 22.
-3.6 Projection flag est_o7 (src/lib/report-projection/project.ts): true when the value o7.row.addition is sent and the stored depth-fit row's flags (StoredRow.flags, :54) hold the word building-types.json:357 maps from existing_depth_assumed. Sheet only; Addition row only; Footprint and Rear carry the same engine flag and are not marked here (ruling 3). The flag is a total function of the sent o7.row.addition value and the stored word. Source and when it holds (trap 8): the engine sets it on every numeric row of five (renovation.js:112-114: ex_depth, back_distance_max, back_depth_fit, back_footprint_fit, back_rear_yard), so it is true on every computed Addition. That is intended.
-3.7 No edit expected: src/lib/surfaces/report/core.ts, src/lib/report-projection/pictures.ts (storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814), both renderers (sub joined by brief: ReportPage.tsx:48; ReportBinding.tsx:125), the fields of report-v2.decl.json.
-3.8 RECORD_FIELDS 31 to 38 and RECORD_SHAPE_SHA moves (project.ts:480-484); every stored report is recomputed once.
-3.9 Bound-number lock. Each new binding reads a stored field of building type renovation_addition that the engine writes when an owner entry exists (renovation.js:16-20): reno_back_depth_fit_m (catalogue :402, switchboard :215), reno_back_width_m (:403, :216), reno_back_footprint_fit_m2 (:404, :217), reno_back_rear_yard_m (:405, :218), reno_back_height_m (:406, :219), reno_back_main_wall_m (:407, :220), reno_back_storeys (:347, :160). A refused row is still written. Confirmed from text, not a run.
+ - Height: B9.3, reno_back_height_m, len_ft_m_paren, o7.side.height, content row.height (:36).
+ - Main wall height: B9.18, reno_back_main_wall_m, len_ft_m_paren, o7.side.walls, content side.walls (:176).
+ The same rule on face and sheet except Footprint.
+ A value part with no sent key reads the dash (core.ts:818); the part is kept, so label and value lists stay paired.
+3.3 Table, o7 size sheet: seven size.row.label/value pairs after the B9.1 row and before size.panel.ver, briefs B9.17, B9.21, B9.15, B9.11, B9.2, B9.3, B9.18, keys o7.row.addition, .width, .rear, .footprint, .storeys, .height, .wall, with the rules of 3.2 (Footprint area_sqft_m2_paren). Plus {role size.row.sub, brief B9.17.1, content row.estimated, when est_o7} (page-text.json:42), placed after the B9.17 value. Back Size is the existing B9.1 row of the o7 size sheet (field reno_back_gfa_m2, fe.71's own size field), built by task-138 and not rebuilt here; the card note's 'Back Size' is that row, so the seven rows are the others.
+3.4 Table, the five (o9 to o13): the standard parts of 3.1 plus the seven rows of 3.2 as label/value pairs, each value a pending part {pending: available, task: task-276, why: 'Back figure waits for the engine and the v27 look'}; 35 rows. Precedent: o3 and o4 hold pending above.row.value and side.row.value parts today (:3017-3314, :4107-4346). No number is invented on a real report; each reads "Not yet evaluated" (report-presentation.json:473). The row set of o10 to o13 is a placeholder pending the operator's answer (item 1). A no changes only the table: the pending rows of o10 to o13 become what he names, as words and parts only; AC8's 35, TA11's count and pin 12's counts move; no code changes. For o9 the seven rows stay as ruled.
+3.5 The six B17 owed entries tagged task-554 are re-tagged task-288 with a why that reads: the From above drawing producer is not wired (lot-view.ts:5); the lotview.above part is placed and draws nothing until task-288 wires it. Six VIEW-S owed entries tagged task-126 are added, one per section, why: the renovation side picture has no key (pictures.ts sideKeyOf); the view.picture part is placed and draws nothing until task-126 adds the key. No entry is tagged task-554. Owed count 33 to 39. NO TASK stays 22.
+3.6 Projection flag est_o7 (src/lib/report-projection/project.ts): true when the value o7.row.addition is sent and the stored depth-fit row's flags (StoredRow.flags, :54) hold the word building-types.json:357 maps from existing_depth_assumed. Sheet only; Addition row only; Footprint and Rear carry the same engine flag and are not marked here (ruling 3). The flag is a total function of the sent o7.row.addition value and the stored word. Source and when it holds (trap 8): the engine sets it on every numeric row of five (renovation.js:112-114, the engine key existing_depth_assumed at :113: ex_depth, back_distance_max, back_depth_fit, back_footprint_fit, back_rear_yard), so it is true on every computed Addition, because the existing depth is never entered: the engine always takes it as the footprint over the wall width (renovation.js:69). The engine word is existing_depth_from_footprint_assumed (building-types.json, flag.existing_depth_assumed). est_o7 is false when the stored word is absent (TA5). The mark's condition, the stored depth was assumed, is therefore met by every computed Back; that is intended (RR-1022 Q2, assumption shown).
+3.7 No edit expected: src/lib/surfaces/report/core.ts, src/lib/report-projection/pictures.ts (storeysOf reads the binding `<o>.side.storeys`, project.ts:809-814), both renderers (sub joined by brief: ReportPage.tsx:48; ReportBinding.tsx:125), the fields of report-v2.decl.json. o7.side.storeys becoming non-null changes which picture o7 chooses: chooseFrames (pictures.ts:199) and the concept read use clampStoreys(f.storeys) with o7's fixed key, so o7's main picture and concepts follow the Back's storeys. This is AC7 and is intended; the landing sample and the gallery send no sides or concepts and are unaffected. Before launch the builder checks at the lane base whether any media row of key o7/renovation_addition/back carries a storeys rule (a database read; if none the choice does not change).
+3.8 RECORD_FIELDS 31 to 38 and RECORD_SHAPE_SHA moves (project.ts:480-484); a stored report is recomputed when its lot's report is next opened; until then Tracked Lots shows no size for that lot and names Option 1 (tracked.ts:203; pinned by parcels-tracked.infra.test.ts:689, no edit).
+3.9 Bound-number lock. Each new binding reads a stored field of building type renovation_addition that the engine writes when an owner entry exists (renovation.js:16-20): reno_back_depth_fit_m (catalogue :402, switchboard :215), reno_back_width_m (:403, :216), reno_back_footprint_fit_m2 (:404, :217), reno_back_rear_yard_m (:405, :218), reno_back_height_m (:406, :219), reno_back_main_wall_m (:407, :220), reno_back_storeys (:347, :160). A refused row is still written. Confirmed from text, not a run. The bound-number lock is src/tests/admin-report-preview-live.logic.test.ts B1 (a): the floor at :213 (at least 71), its title :205, and the exact list (a2) at :217-220; all three are re-pinned from the run in C2 (pin 10).
 3.10 Layout (trap 12): 375 px and tablet as Option 1; existing row components only.
-3.11 The No Back fits rule (ruling 4; RR-1025). Defect at head: with no Back the size row reno_back_gfa_m2 is computed 0 (catalogue :348; renovation.js:62-63; increment6c-best-fit.logic.test.ts:351 "Back reads 0"), the shown rule reads only that row (project.ts:612-618), so Addition Back shows 0 sq ft. Rule, in project.ts terms, inside the options loop (:609-628):
+3.11 The No Back fits rule (ruling 4; RR-1025). Defect at head: with no Back the size row reno_back_gfa_m2 is computed 0 (catalogue :348; increment6c-best-fit.logic.test.ts:351 "Back reads 0"), the shown rule reads only that row (project.ts:612-618), so Addition Back shows 0 sq ft. The size row is computed 0 for both no_back_room and back_below_min_depth (renovation.js:87, noBack at :102), so fe.71's hide rule never fires on them and the height-row arm is the only route; locked by increment6c-best-fit.logic.test.ts:351. Rule, in project.ts terms, inside the options loop (:609-628):
  - Only for a renovation option that the existing lines leave as shownAs 'shown' (so gated, hidden and implausible keep their present result and reason).
  - Look up the field bound by the key `<o.id>.side.height` (a binding lookup like sizeFieldOf :316; no row id in code) and read its stored row.
  - If that row's status is not_applicable and its reason is in renovation.words.not_applicable_reasons of scripts/seeds/bylaw/building-types.json (:390-392: no_back_room, back_below_min_depth), then shownAs = 'not_evaluated' and options[o].reason = that word (line :626 gains this arm after the implausible and no-rows arms).
  - An absent height row, or any other status, leaves the option as it is. So every present test that plants only the size row is unchanged.
- - The existing reason path does the rest: :676 reads options[section].reason first, :677 reads STATUS_TEXT['not_evaluated:' + reason], and the o7 reason note already exists (when reason_o7, report-page.json:5451).
+ - The existing reason path does the rest: :671 reads options[section].reason first, :672 reads STATUS_TEXT['not_evaluated:' + reason], and the o7 reason note already exists (when reason_o7, report-page.json:5451).
  - o9 is untouched: its rows are pending parts with no key, so it has no side.height binding.
- Effect: the summary and size tile read Not yet evaluated, See details reads the status text, no o7 figure is sent, est_o7 is false, the picture storeys fact is null.
+ This is the one place a stored row's own word enters lineage.options[o].reason. The comment at project.ts:81-82 changes, with a dated note and its prior text kept, to say that reason is also set, for a renovation option, from the stored no_back_room or back_below_min_depth word of its height row (task-554). The lineage type is unchanged. TA10 adds a lock that a stored reason on any other option still gives reason null (the twin of admin-report-preview-live.logic.test.ts:591-594, on the Files line), and that this arm is the only route.
+ Effect: the summary and size tile read Not yet evaluated, See details reads the status text, est_o7 is false, the picture storeys fact is null. The cost tile and the cost sheet follow the same path: values are sent only for options in shownPermitted (project.ts:714), so a not_evaluated o7 sends no cost, size or figure key.
+ Other cases, stated:
+ - A Back above 0 whose Height or Main wall height is not_evaluated (fitted_height_above_max, fitted_main_wall_above_max) stays shown with a dash on that row (RR-1211: the dash for a value with nothing stored); the size tile keeps its figure.
+ - The words missing_input:* and house_row_* have no status text today; their See details sentence stays as it is. It is owed on task-276 (section 9.1).
+ - no_back_room stays Not yet evaluated (registered AC16, RR-1198); only back_below_min_depth reads No Back fits (RR-1025).
  Status texts (seed-report-v2.mjs block :644-657, then report-presentation.json :15-29 by the generator):
  - "not_evaluated:back_below_min_depth": "No Back fits" (RR-1025).
  - "not_evaluated:no_back_room": "Not yet evaluated" (registered acceptance 6; RR-1198).
- - "not_evaluated:fit_inputs_missing": "Not yet evaluated". It shows only when that word is the whole stored reason (see OPEN 1).
- The other three words have no screen path; no text is added.
+ - "not_evaluated:fit_inputs_missing": "Not yet evaluated". fit_inputs_missing arrives on the size row, not on the height row. When a fit input is missing and the capped Back is not 0, renovation.js:83 sets the size row to that not_evaluated row, so the existing path makes the option not_evaluated and reads the size row's reason (project.ts:618, :671); this arm is not involved. When the capped Back is 0 the height row reads no_back_room even if the divisor is missing (renovation.js:102-103), which also reads Not yet evaluated. The arm has no fit_inputs_missing case. no_back_room on the height row can also mean the fit inputs were missing with a capped Back of 0; the sentence is Not yet evaluated either way, so the rule must not claim no_back_room means no room. TA10 adds: a size row not_evaluated fit_inputs_missing reads Not yet evaluated, with its twin (a computed height row stays shown).
+ The other three words are existing_depth_beyond_lot (the Rear and existing-depth rows, renovation.js:95 and :101), fitted_height_above_max (the Height row, :107) and fitted_main_wall_above_max (the Main wall row, :109). They sit on rows other than the size row, so no screen reads them today (project.ts:669-671 reads the size row only; the new arm reads only no_back_room and back_below_min_depth). Their texts are added all the same, each Not yet evaluated (RR-1198 one phrase), because the card note names the status texts of the six Back reasons and RR-1221 says nothing is cut or deferred.
 
 4. Per-file changes
 - scripts/surfaces/_schema/report-page.json: 3.1 to 3.5. No note on line 2 (ruling 6).
 - scripts/surfaces/_schema/report-v2-seed/page-text.json: + above.addition. No note on line 2 (ruling 6).
-- src/lib/report-projection/project.ts: est_o7 and the No Back fits rule.
-- scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json: required: three status_text keys. The presentation hash moves in 72 files under src/tests/fixtures/surfaces/report/, all 40 under src/tests/fixtures/report-page/, and the landing sample; all regenerated.
+- src/lib/report-projection/project.ts: est_o7, the No Back fits rule, the comment at :81-82.
+- scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json: required: six status_text keys: the three above plus not_evaluated:back_below_min_depth, not_evaluated:no_back_room, not_evaluated:fit_inputs_missing. The presentation hash moves in 72 files under src/tests/fixtures/surfaces/report/, all 40 under src/tests/fixtures/report-page/, and the landing sample.
 - scripts/surfaces/_schema/report-v2.decl.json, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md: generated, by their generators (trap 2).
-- scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json: fills for the 14 o7 figures (v26 :5941 values), the 35 waiting figures, and est_o7 true on o7.
-- src/tests/fixtures/report-page/: renovation.*.json response_fixture is hand-authored (new o7 keys, est_o7); props regenerated.
+- Regeneration order (also Build step 5), each with its check form where it has one: (1) seed-report-v2.mjs with its write flag (presentation and decl provenance); (2) npx tsx scripts/surfaces/report-capture.ts (72 tree goldens; --check); (3) npx tsx scripts/surfaces/report-page-capture.ts (page goldens, props carried over, the landing sample capture; --check); (4) the phone golden test with REPORT_PROPS_WRITE=1 (rewrites the props member only; mobile/__tests__/reportScreens.golden.test.ts:33); (5) report-schema.mjs, rule-lists.mjs, the rule-map and handbook generators; then each check form. A red from any 'is it current' test means the order was wrong, not that a golden is hand-edited. The builder confirms each script's flags from its header at the lane base. report-capture.ts is run, not edited, so no Files entry.
+- scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json: fills for the 14 o7 figures, the 35 waiting figures, and est_o7 true on o7. The 49 fills are lane-written illustrative values. Source: RR-0602, operator, verbatim: 'the sample report should have all fakes number to illustrate what a real one would look like'. RR-1227 Reading (the orchestrator's reading, not a ruling): the lane writes the six options' illustrative figures and names them in the operator's look item. The o7 set replaces the v26 :5941 values with a set consistent with the engine: Storeys 2; Footprint 270 sq ft (25.1 m²), so 540 sq ft (50 m²) matches the tile; Width 19.1 ft (5.81 m); Addition 14.2 ft (4.32 m); Height 18.2 ft (5.54 m); Main wall height 17.2 ft (5.24 m); Rear lot depth minus front setback minus existing depth minus Addition, with the sum shown in the TA9 comment. These are derived from the engine formulas (renovation.js:104-109), not from an operator ruling. The change from the mock is named in the look item. The five's 35 fills follow the same rule against each option's own size tile and are named in the look item.
+- Own fills override the four common keys: above.row.value#B17, above.row.value#B9.15, size.row.value#B9.15 and size.row.value#B9.21 on o7, and above.row.value#B17 and #B9.15 on each of o9 to o13; the other briefs (B9.17, B9.11, B9.2, B9.3, B9.18) are not in common and are filled as own keys (common block at sample :41-63; capture rule report-page-capture.ts:85). Fill counts do not change.
+- src/tests/fixtures/report-page/: renovation.*.json response_fixture is hand-authored (new o7 keys, est_o7); props by step (4) above.
 - scripts/surfaces/report-page-capture.ts: no edit expected; on the Files line as a precaution.
-- docs/specs/02-web-admin/135_mcfrontend_decisions_register.md: row FE-72; line 17 changes only for the id (FE-73) with the minimal dated note. docs/specs/02-web-admin/126_maxbld_surface_standard.md: one dated note (it records that Footprint and Rear carry the same flag and that B9.11.1 and B9.15.1 would extend the mark with no renderer edit, and that the stale task-554 sentence on the table's line 2 is covered here).
+- docs/specs/02-web-admin/135_mcfrontend_decisions_register.md: row FE-72; line 17 changes only for the id (FE-73) with the minimal dated note; and a dated note on the FE-71 row (prior text kept, M-246 form): FE-72 amends the shown rule of fe.71 (RR-1228): a renovation option whose size row is computed and whose bound height row (key <o>.side.height) is not_applicable with reason no_back_room or back_below_min_depth reads not_evaluated, and its reason reads that height row's word (RR-1025). For every other case fe.71 stands: its reason reads the option's own size row. The handbook is regenerated so fe.71 carries it.
+- docs/specs/02-web-admin/126_maxbld_surface_standard.md: one dated note. It carries the same FE-72 amendment sentence; it records that Footprint and Rear carry the same flag and that B9.11.1 and B9.15.1 would extend the mark with no renderer edit; and that the stale task-554 sentence on the table's line 2 is covered here.
 - Tests: section 5.
 
 5. Tests first, and the pin table
-New locks, each with a planted twin shown red: TA1 the six hold the view parts and flags (by section id and role); TA2 the o7 bindings; TA3 the sheet sub part; TA4, TA5 est_o7 true and false; TA6 o7 picture storeys; TA7 web faces on the renovation state; TA8 phone placement on page_renovation; TA9 sample fills; TA10 No Back fits: a height row not_applicable with a computed size gives not_evaluated with that reason, the sentence and reason_o7 true (twin: a computed height row stays shown; twin: o9 with the same rows stays shown; a lineage check for o7; the three status texts by key); TA11 o9 to o13 hold 35 pending rows tagged task-276, by section id and role (twin: a row with no tag is red).
-Pin table (prior, then new or "from the run"):
-1. src/tests/surfaces/report-page.logic.test.ts:49-58 BRIEF_IDS: + 'B9.17.1'.
-2. :217 PINNED_OWNERS ['task-135','task-262','task-276','task-277','task-554','task-556']: ['task-135','task-262','task-276','task-277','task-556'].
+Every planted row of TA1 to TA11 and of the twins is built with makeStoredScenarioRow (factories.ts:872), as the helper at customer-report-read.logic.test.ts:105 does; factories.ts is not changed.
+New locks, each with a planted twin shown red:
+- TA1 the six hold the view parts and flags (by section id and role).
+- TA2 the o7 face bindings; and an o7 stored row that is not computed sends no key, and the face row reads the dash with the following label and value pairs still aligned (the value part is kept, core.ts:818): with o7's Rear row not computed, Rear reads the dash and the Storeys, Height and Main wall height labels still sit beside their own figures (face and sheet, phone and web), with a twin that drops the value part (red).
+- TA3 the sheet rows and the sub part, with the same not-computed case on the sheet.
+- TA4, TA5 est_o7 true and false.
+- TA6 o7 picture storeys (see pin 11).
+- TA7 web faces on the renovation state; plus a 375 px class case in the form of report-page.ui.test.tsx:327 and :368-370 (jsdom draws no layout, so the class is asserted): the o7 face rows and the o7 size-sheet rows carry no fixed or minimum width and no breakpoint class.
+- TA8 phone placement on page_renovation.
+- TA9 sample fills: every new figure has a fill; TA9 asserts footprint x storeys equals the size tile and Addition x Width equals the footprint within rounding; and that o7's face Width and Rear fills differ from Option 1's.
+- TA10 No Back fits: a height row not_applicable with a computed size gives not_evaluated with that reason, the sentence and reason_o7 true. Twins: a computed height row stays shown; o9 with the same rows stays shown. A lineage check for o7. The six status texts by key. A size row not_evaluated fit_inputs_missing reads Not yet evaluated. o7 with a not_applicable height row sends no o7 key of any kind (cost, size, figure). A stored reason on any other option still gives reason null. In src/tests/customer-report-read.logic.test.ts: pickRowOption (exported, tracked.ts:173) on an o7 favourite whose height row is not_applicable gives optionId o7 with maxBuild null.
+- TA11 o9 to o13 hold 35 pending rows tagged task-276, by section id and role (twin: a row with no tag is red).
+Pin table (prior, then new or "from the run"; each pin has a dated comment with its prior value and a twin). Each twin has its red recorded in cN-red.txt. TA lock names serve as twins only where the table says so.
+1. src/tests/surfaces/report-page.logic.test.ts:49-58 BRIEF_IDS: + 'B9.17.1'. Twin: pin 1 a part with brief B9.17.2 is red.
+2. :217 PINNED_OWNERS ['task-135','task-262','task-276','task-277','task-554','task-556']: ['task-126','task-135','task-262','task-276','task-277','task-288','task-556'] (both cards are open; TG3 accepts LATER and WAITS). The title at :222 changes to the new count: the owners are exactly the pinned 7. Twin: an owed entry tagged task-554 or an unknown id is red (TG3).
 3. :260-281 PINNED_NO_TASK_GAPS 22: 22, not changed.
-4. :325 owed by section {o1:2,o2:1,o3:8,o4:2,o5:4,o6:1,o7:3,o8:5,o9:2,o10:2,o11:1,o12:1,o13:1}, :328 length 33, title :311: {o1:2,o2:1,o3:8,o4:2,o5:4,o6:1,o7:2,o8:5,o9:1,o10:1}, length 27.
-5. :2015-2033 T2 exact role list: from the run.
-6. :2077-2087 T6: inverted, prior text in a dated comment.
-7. src/tests/surfaces/report-gallery.logic.test.ts:187-191: eleven sections and eleven flags.
-8. src/tests/customer-report-read.logic.test.ts:174 RENO_FLAGS and maps :225, :243: + est_o7 false.
-9. src/tests/report-record.logic.test.ts:141 31: 38; :143 + seven names; title :124.
-10. src/tests/admin-report-preview-live.logic.test.ts:213 ">= 71", title :205, list :217-220: from the run.
-11. src/tests/report-pictures.logic.test.ts:76, :83: o7 reads the fitted storeys.
-12. src/tests/report-schema.logic.test.ts:330 '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.' and :332 173: from the run (expected 153 gaps, 131 with a task, 22 NO TASK, 202 rows if each pending part is one row).
-13. Goldens: regenerated; counts 47 (report-page.logic :1430) and 40 (:2134) not changed.
+4. :325 owed by section {o1:2,o2:1,o3:8,o4:2,o5:4,o6:1,o7:3,o8:5,o9:2,o10:2,o11:1,o12:1,o13:1}, :328 length 33, title :311: {o1:2,o2:1,o3:8,o4:2,o5:4,o6:1,o7:4,o8:5,o9:3,o10:3,o11:2,o12:2,o13:2}, length 39. Twin: one extra owed entry on o11, or one removed, is red.
+5. :2015-2033 T2 exact role list; pin 5 (T2) prior: ROLES for the five and ROLES plus nbr.answer for o7. New: the lists are written by hand from 3.2 and 3.3: o7 and the five get separate lists (the single ROLES constant splits); label then value adjacent, size.row.sub after the B9.17 value, the seven size pairs after B9.1 and before size.panel.ver. Twins: an extra role is red; the sub placed before its value is red.
+6. :2077-2087 T6; prior: viewProblems filters e.task === 'task-554' and expects six B17 entries. New: T6 asserts no owed entry tagged task-554 on any section; the six B17 entries are tagged task-288 and the six VIEW-S entries task-126; each of the six sections holds lotview.above, above.label, side.label and view.picture (by reference to TA1). Twins: a B17 entry on o7 tagged task-554 is red; the same entry tagged task-126 (wrong owner) is red.
+7. src/tests/surfaces/report-gallery.logic.test.ts:187-191; prior: view.picture on o1 to o5 only, flags side_o1 to side_o5 only, owed VIEW-S empty. New: view.picture on exactly o1 to o5 and o7, o9 to o13; side_ flags exactly side_o1 to side_o5, side_o7, side_o9 to side_o13; owed VIEW-S on exactly the six renovation sections, each tagged task-126. Twins: view.picture on o8 is red; side_o8 declared is red; a missing VIEW-S owed entry on one of the six is red.
+8. src/tests/customer-report-read.logic.test.ts:174 RENO_FLAGS and maps :225, :243: + est_o7 false. Twin: est_o7:true planted on o9 is red.
+9. src/tests/report-record.logic.test.ts:141 31: 38; :143 + seven names; title :124. Twin: one of the seven names dropped is red.
+10. src/tests/admin-report-preview-live.logic.test.ts; prior: floor 71 (:213), list of exactly six pairs (:217-220), title :205. New: from the run. Twin: one o7 binding removed is red (below the floor and list changed).
+11. src/tests/report-pictures.logic.test.ts :76 and :83 are not edited: o7 stays in both null lists. TA6 is a new case with renovation rows planted: o7 reads the fitted storeys. Twins: no reno_back_storeys row reads null; a not_applicable height row (o7 not_evaluated) reads null; a not-shown o7 reads null. The picture-choice effect of 3.7 applies.
+12. src/tests/report-schema.logic.test.ts:330 '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.' and :332 173: expected 165 gaps, 143 with a task, 22 NO TASK, 214 rows (derived: 124 + 35 + 6; the run confirms). Twin: one pending part deleted is red (one row short).
+13. Goldens: regenerated in the order of section 4; counts 47 (report-page.logic :1430) and 40 (:2134) not changed.
 14. A pin two commits move is re-pinned in both (trap 1).
 Any red not in this table is a STOP (H 4.4): the builder stops, writes the red to the lane record and asks for a route ruling; it does not re-pin on its own.
 
 6. Locks stricter than the operator's words
-- report-gallery :187-191 encodes task-525's scope, no operator sentence; RR-1225 widens it; re-pinned. Twin: view.picture on o8, and side_o9 undeclared, are red.
-- report-page.logic T6 :2077-2087 encodes task-138's hand-over; inverted. Twin: a planted B17 owed entry on o7 is red.
-- T2 :2015-2033 encodes task-138's plan; re-pinned, kept exact. Twin: an extra role is red.
-- customer-report-read (c) :871-876 "a not_applicable row hides its option" encodes task-138's rule on the size row. Not narrowed: the new rule reads the height row and gives not_evaluated, not hidden; RR-1025 says "reads".
+- report-gallery :187-191 encodes task-525's scope, no operator sentence; RR-1225 widens it; re-pinned (pin 7).
+- report-page.logic T6 :2077-2087 encodes task-138's hand-over; rewritten (pin 6).
+- T2 :2015-2033 encodes task-138's plan; re-pinned by hand, kept exact (pin 5).
+- customer-report-read (c) :871-876 "a not_applicable row hides its option" encodes task-138's rule on the size row. Not narrowed: the new rule reads the height row and gives not_evaluated, not hidden; RR-1025 says "reads". fe.71 is amended on record (section 4).
 - The tree and page goldens carrying the presentation hash: regenerated, not hand-edited.
 - web-landing.logic :403-411 encodes RR-0602; reached, not narrowed.
 - PINNED_NO_TASK_GAPS with TG3 :223-228 encodes RR-1018; reached, not narrowed.
-- admin-report-preview-live B1: a floor, raised.
-- report-pictures :76: re-pinned. Twin: no reno_back_storeys row reads null.
+- admin-report-preview-live B1: a floor, raised (pin 10); :591-594 (a stored reason stays out of options.reason) is kept and gains its twin in TA10.
+- report-pictures :76 and :83: not edited (pin 11).
 
 7. Commits
-- C0 records. C1 phone tests red then green (docs/reports/red-evidence/MF-142/c1-red.txt). C2 the one work commit (c2-red.txt showing every pin of section 5 and TA10, TA11 red; c2-green.txt).
+- C0 records. C1 phone tests red then green (docs/reports/red-evidence/MF-142/c1-red.txt). C2 the one work commit (c2-red.txt showing every pin of section 5, every twin, and TA10, TA11 red; c2-green.txt).
+- In C2, before the wide run: the related-tests command of CLAUDE.md Allowed Commands, run on src/lib/report-projection/project.ts and on src/lib/parcels/report-compute.ts.
 - Every later commit that narrows or re-pins a lock, fix commits included, has its own cN-red.txt written first.
 - Then the wide related run, the measured size stop, the station.
 
-9. Owed rows (RR-1018). The orchestrator writes these three dated notes on the board before launch; the three card files stay off this card's Files line.
-9.1 task-276: "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1222 item 2; RR-1224; RR-1225; plan ruling Sonnet-Pre-554): the future iteration of the renovation sections (B12 on o7, o9, o10) also carries the From above and From the side figure rows of o9 to o13, built by task-554 as waiting rows tagged task-276; their binding waits for the engine rows of the five types and for the operator's look at mock v27 (RR-1233). o9's four from-above figures (Addition, Width, Rear, Footprint) are stored today under renovation_addition and wait only for that look."
-9.2 task-126: "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554): item 3 also covers the six renovation sections o7, o9 to o13: a side picture place and key for each (pictures.ts sideKeyOf has none for them) and the view.label pills on the pictures; task-554 places the view.picture parts and the flags side_o7, side_o9 to side_o13, which draw nothing until a key exists. The admin words 'Option 7 · Renovation · ...' for the five picture places change here with the help text (RR-1231 task-138 C4 ruling)."
-9.3 task-288: "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554): the drawing builder for lotview.above also serves the six renovation option sections (o7, o9 to o13), reading the existing footprint and the new part from the stored rows; task-554 places the lotview parts on them and they draw nothing until the builder is wired."
+9. Owed rows (RR-1018). The orchestrator writes these dated notes on the board before launch; the three card files stay off this card's Files line.
+9.1 task-276, first note (on the card): "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1222 item 2; RR-1224; RR-1225; plan ruling Sonnet-Pre-554): the future iteration of the renovation sections (B12 on o7, o9, o10) also carries the From above and From the side figure rows of o9 to o13, built by task-554 as waiting rows tagged task-276; their binding waits for the engine rows of the five types and for the operator's look at mock v27 (RR-1233). o9's four from-above figures (Addition, Width, Rear, Footprint) are stored today under renovation_addition and wait only for that look." Second note, to append (plan ruling Sonnet-Plan-554): the row set of o10 to o13 is a placeholder pending the operator's answer (item 1); o9 and o10 with a computed 0 (no up part and no Back; no gain) show 0 sq ft today; their Not yet evaluated rule is owed here; and the See details sentence for the missing_input and house row reasons.
+9.2 task-126: "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554): item 3 also covers the six renovation sections o7, o9 to o13: a side picture place and key for each (pictures.ts sideKeyOf has none for them) and the view.label pills on the pictures; task-554 places the view.picture parts and the flags side_o7, side_o9 to side_o13, which draw nothing until a key exists. The admin words 'Option 7 · Renovation · ...' for the five picture places change here with the help text (RR-1231 task-138 C4 ruling)." The six VIEW-S owed entries of 3.5 carry this tag.
+9.3 task-288: "Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554): the drawing builder for lotview.above also serves the six renovation option sections (o7, o9 to o13), reading the existing footprint and the new part from the stored rows; task-554 places the lotview parts on them and they draw nothing until the builder is wired." The six B17 owed entries of 3.5 carry this tag.
 9.4 view.label pills: with 9.2.
 9.5 Admin words: stay on task-126 (ruling 7).
 9.6 o7 R+24 (task-556) and B12 o7/o9/o10 (task-276): unchanged.
 Checked: task-288 WAITS, task-126 LATER (item 3 "The side pictures", card :48), task-276 WAITS; task-544 has Files "none" (:45) and takes nothing.
 
-10. Readers, one path per line (list from the plan-prep readers refusal; every line read at b49730d09)
+10. Readers, one path per line (list from the plan-prep readers refusal; every line read at b49730d09 and unchanged at 6f5190aeb)
 Position: no test holds a literal index into o7 or o9 to o13. Renderers pair the k-th label with the k-th value in a role group (ReportPage.tsx:66-88; ReportBinding.tsx:128-144), so each label is added with its value. Sub texts join by brief; sample fills by role#brief.
-Moved, on the Files line (not repeated in the form below): src/tests/surfaces/report-page.logic.test.ts (pins 1 to 6, TA1 to TA3, TA11); src/tests/surfaces/report-gallery.logic.test.ts (pin 7); src/tests/customer-report-read.logic.test.ts (pin 8, TA4, TA5, TA10); src/tests/report-record.logic.test.ts (pin 9); src/tests/admin-report-preview-live.logic.test.ts (pin 10); src/tests/report-pictures.logic.test.ts (pin 11, TA6); src/tests/report-schema.logic.test.ts (pin 12); src/tests/surfaces/web-landing.logic.test.ts (TA9); src/tests/surfaces/web-landing.ui.test.tsx (sample lock); src/tests/surfaces/report-page.ui.test.tsx (TA7); src/tests/surfaces/surface-validate.logic.test.ts (:294-296 re-run on regenerated goldens); mobile/__tests__/reportScreens.golden.test.ts (TA8; :239 runs over 35 more pending parts); mobile/__tests__/reportPage.behaviour.test.tsx (TA8).
+Moved, on the Files line (not repeated in the form below): src/tests/surfaces/report-page.logic.test.ts (pins 1 to 6, TA1 to TA3, TA11); src/tests/surfaces/report-gallery.logic.test.ts (pin 7); src/tests/customer-report-read.logic.test.ts (pin 8, TA4, TA5, TA10 with the pickRowOption twin); src/tests/report-record.logic.test.ts (pin 9); src/tests/admin-report-preview-live.logic.test.ts (pin 10, the TA10 reason twin); src/tests/report-pictures.logic.test.ts (TA6 as a new case; :76 and :83 not edited); src/tests/report-schema.logic.test.ts (pin 12); src/tests/surfaces/web-landing.logic.test.ts (TA9); src/tests/surfaces/web-landing.ui.test.tsx (sample lock); src/tests/surfaces/report-page.ui.test.tsx (TA7); src/tests/surfaces/surface-validate.logic.test.ts (:294-296 re-run on regenerated goldens); mobile/__tests__/reportScreens.golden.test.ts (TA8; :239 runs over 35 more pending parts; the props write of section 4); mobile/__tests__/reportPage.behaviour.test.tsx (TA8).
 Importers:
 - scripts/analysis/gates/rule-map.mjs: not changed, :24 names the rule map file it writes; it is run in C2 as the generator and its code is not edited
 - scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, :22 and :262 name the queue path and the MF prefix only; the MF-142 row is written by the orchestrator in the row form
-- scripts/analysis/report-schema.mjs: not changed, :39 names the declaration; run in C2 as the generator; RS-4 :313-326 checks top-level registry keys only, so three more status texts raise no finding
+- scripts/analysis/report-schema.mjs: not changed, :39 names the declaration; run in C2 as the generator; RS-4 :313-326 checks top-level registry keys only, so six more status texts raise no finding
 - scripts/analysis/rule-lists.mjs: not changed, :898 names the generated page it writes; it is run in C2 and its code is not edited
 - scripts/surfaces/emit-mobile-surfaces.mjs: not changed, :21 and :123 read only the states.lifecycle texts of the presentation file; no lifecycle text changes, so no phone generated file moves
 - scripts/surfaces/generate-surface-handbook.mjs: not changed, :35 names the register it reads; it is run in C2 after the FE-72 row and its code is not edited
@@ -207,7 +233,7 @@ Importers:
 - src/lib/parcels/lot-view-rule.ts: not changed, :14 and :42-43 read drawing.states and drawing.classes of the table only; neither list is edited
 - src/lib/parcels/report-compute.ts: not changed, :34 calls projectStoredPage and passes its result on; the new flag and rule arrive through that call with no edit here
 - src/lib/parcels/report-record.ts: not changed, :28, :102-103 and :133 read RECORD_FIELDS and RECORD_SHAPE_SHA by name; the seven more fields are stored with no edit (plan 3.8)
-- src/lib/parcels/tracked.ts: not changed, :49 and :127-132 read the binding of key <id>.size.value and the option ids; neither changes on this card
+- src/lib/parcels/tracked.ts: not changed, :49 and :127-132 read the binding of key <id>.size.value and the option ids; its code is unchanged and its input moves: the record shape, and for a favourite on o7 with no Back the shown_as, now not_evaluated, so the favourite gives the name only (tracked.ts:158) where it gave 0 sq ft
 - src/lib/parcels/what-we-checked.ts: not changed, :29 imports the constant LOT_SIZE_PLAUSIBLE_M2 only, which this card does not edit
 - src/lib/placements/contract.ts: not changed, :14 and :27 read the ad_placements block of the presentation file only; no placement is edited
 - src/lib/placements/preview.ts: not changed, :12 and :40 read the response_fixture of ad_slot_present.web.json; only that golden's input hashes move
@@ -217,9 +243,9 @@ Importers:
 Tests and count or pin readers:
 - src/tests/customer-report-compute.logic.test.ts: not changed, :58 imports the projection; :302 asserts a no-row lot sends no option value key, and the new keys are sent only when computed
 - src/tests/db/coa-neighbours.db.test.ts: not changed, :16 imports the type LotFacts only, which this card does not edit
-- src/tests/factories.ts: not changed, :869 imports the types StoredRow and LotStamp only; StoredRow already has flags (project.ts:54)
+- src/tests/factories.ts: not changed, :869 imports the types StoredRow and LotStamp only; makeStoredScenarioRow :872 is used by the new tests and not edited
 - src/tests/format.logic.test.ts: not changed, :19 imports the constant SQFT_PER_M2 only; :270 checks format words, none edited
-- src/tests/parcels-tracked.infra.test.ts: not changed, :84 and :113 use RECORD_SHAPE_SHA by name with no literal; :546 reads option ids only
+- src/tests/parcels-tracked.infra.test.ts: not changed, :84 and :113 use RECORD_SHAPE_SHA by name with no literal; :546 reads option ids only; :689 already pins the earlier-shape case (no size, Option 1)
 - src/tests/property/report-card-format.property.test.ts: not changed, :15 imports the constant SQFT_PER_M2 only, which this card does not edit
 - src/tests/property/report-length.property.test.ts: not changed, :17 imports the constant SQFT_PER_M2 only, which this card does not edit
 - src/tests/property/report-most-space.property.test.ts: not changed, :7 imports mostSpaceOption only; that function is not edited by this card
@@ -292,7 +318,6 @@ Tests and count or pin readers:
 - src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, :89-92 read the entered.source and entered.recalc page texts only; neither is edited
 Other tests opened earlier (not in the refusal; kept for the record):
 - src/tests/surfaces/report-render.logic.test.ts: not changed, :55-57, :112-113 and :230 read tree nodes and the not_modelled text by key; no key is removed
-- src/tests/surfaces/report-footer-date.logic.test.ts: not changed, covered by its line above (footer section and version lines only)
 - src/tests/surfaces/parity.golden.test.ts: not changed, :37 holds the status field name as a constant only
 - src/tests/surfaces/new-row-zero-code.golden.test.ts: not changed, :53-56 use planted status_text field cases on a planted context
 - src/tests/report-compute-owner-input.logic.test.ts: not changed, :235-256 read option keys and three shared types; :199 is the engine's row count
@@ -339,20 +364,22 @@ Fixture folders this card does not touch (none holds the presentation hash or an
 - src/tests/fixtures/surfaces/web_plans/: not changed, web screen goldens of the plans page, built from its own content file
 - src/tests/fixtures/surfaces/web_privacy/: not changed, web screen golden of the privacy page, built from its own content file
 - src/tests/fixtures/surfaces/web_terms/: not changed, web screen golden of the terms page, built from its own content file
-Scripts that read the status text key list, none edited: scripts/surfaces/report-checks.mjs:58 and :82 (a not_evaluated reason must have a text; three are added, none removed); src/lib/surfaces/report/core.ts:75.
+Scripts that read the status text key list, none edited: scripts/surfaces/report-checks.mjs:58 and :82 (a not_evaluated reason must have a text; six are added, none removed); src/lib/surfaces/report/core.ts:75.
 
 11. Size (ruling 8), by group
+As ruled at v3:
 - report-page.json: o7 face 3,795 + o7 sheet 2,400 + five x view parts 7,800 + 35 waiting rows x 360 = 12,600 + flags 200 + six owed removals 1,500 = 28,295; + 10 % context = 31,100. No line-2 note.
 - page-text.json: 100.
 - Landing sample: 49 fills 2,900 + rendered parts 22,900 + response values 2,500 + line-7 reprint 2,800 = 31,100; + 10 % = 34,200.
 - Tests: 53,200 + 3,000 for the No Back fits locks = 56,200.
-- Code and generated: project.ts 3,800; schema md 8,200; rule map 400; decl 600; capture 1,500; presentation and seed 1,500 = 16,000.
+- Code and generated: project.ts 3,800; schema md 8,200; rule map 400; decl 600; capture 1,500; presentation and seed 1,800 (1,500 + 300 for the three more texts) = 16,300.
 - Spec records: Spec 135 row 3,000 + line 17 reprint 2 x 10,230 + 500 = 24,000; Spec 136 3,000; Spec 126 2,000 = 29,000.
 - Records: 15,500.
-- Total: 182,100, about 182,000. Under the 200,000 ceiling (RR-0716).
-- Realistic upper: task-138 measured 1.66 times its estimate. (182,100 - 20,460) x 1.66 + 20,460 = 288,800, about 290,000.
-- Stop bound for task-554: 300,000 characters, goldens exempt, set by Sonnet-Pre-554 (basis RR-1229, RR-1199). Above it the lane stops and a size-stop grounder rules.
-- Notice for the card note, no question: "task-554 is estimated at about 182,000 characters; realistic upper about 290,000; stop bound set at 300,000, goldens exempt."
+- Total: about 210,000 characters. GUESS, by reading at v4 (report-page.json 34,800; page-text 100; sample 34,200; tests 64,200; code and generated 20,100; spec records 38,800; records 17,500; sum 209,700); only the two reprinted lines (register line 17 about 10,200 and the FE-71 row about 3,600, each printed twice) are MEASURED; over the 200,000 flag of RR-0716, the raise read as covered by RR-1229 (not a ruling for this card).
+- Realistic upper: about 350,000 characters, a projection on task-138 measured group factors (tests 2.65, report-page.json 1.31, code 1.50, sample 0.93, other 1.58; the two reprints fixed): 170,300 + 45,500 + 32,000 + 30,300 + 100 + 45,300 + 27,700 = 351,200; the uniform 1.66 form gives about 330,000 and understates a test-heavy card.
+- Stop bound for task-554: 400,000 bytes (wc -c of the saved review diff), goldens exempt, one reviewer, up to four reading passes of at most 150,000 cut at file boundaries; it is a grounder setting with notice, not an operator number; basis RR-1229, operator, verbatim: 'yes and stop asking - just move forward and if there is an issue let me know' (his ruled yes is for task-138; read as covering this card, and if he objects he says so), RR-1199 (a size overrun on a reviewed plan is a grounder ruling with notice, no question), RR-1221 (nothing cut or deferred) and task-138's two size-stop rulings (N 560,000, then 570,000, notice only); Spec 137 7.1: a size ruling is made once per card, and this is it; above 400,000 the lane stops once, a separate size-stop grounder rules the new N under RR-1229 and RR-1199, the orchestrator logs it and tells the operator without asking, and nothing is cut or moved.
+- Notice for the card note, no question: task-554 is estimated at about 210,000 characters (GUESS); realistic upper about 350,000; stop bound 400,000 bytes, goldens exempt, notice only, a size-stop grounder above it.
+Re-derived at v4 after the round 1 folds (by reading, GUESS; size ruled by Sonnet-Size-554): report-page.json 34,800 (the six B17 entries are re-tagged, not removed, 3,300; six VIEW-S entries 1,500); page-text 100; sample 34,200; tests 64,200 (twins for seven pins, the dash cases, the 375 px case, the TA10 additions, the hand-written T2 lists); code and generated 20,100 (project.ts 4,200; schema md 11,600 for 41 rows; rule map 400; decl 600; capture 1,500; presentation and seed 1,800); spec records 38,800 (Spec 135 24,000 plus the FE-71 row reprint 2 x 3,609 + 600; Spec 136 4,500; Spec 126 2,500); records 17,500.
 
 12. Checklists
 Before launch:
@@ -360,21 +387,24 @@ Before launch:
 2. Point 1: re-run the reader greps of section 10; any new reader gets a line and, if moved, a place on the Files line.
 3. Point 2: confirm no literal part index into the six sections.
 4. Point 3: the section 6 rulings are quoted in each re-pin comment.
-5. Point 4: the estimate, the upper figure and the 300,000 bound with notice are on the card.
+5. Point 4: the estimate, the upper figure and the 400,000 bound with notice are on the card.
 6. Point 5: the seven lines of 3.9 re-read.
 7. Point 6: docs/reports/red-evidence/MF-142/ is on the Files line.
-8. OPEN 1 to 8 of v2 ruled by Sonnet-Pre-554; the three owed notes of 9.1 to 9.3 are on their cards.
+8. OPEN 1 to 8 of v2 ruled by Sonnet-Pre-554; round 1 ruled by Sonnet-Plan-554; the owed notes of 9.1 to 9.3 are on their cards, the second task-276 note included.
+9. The media-row read of 3.7 (does any o7/renovation_addition/back row carry a storeys rule) is done and written down.
 Build:
+0. Before the wide run: the 5-10 item self-skeptical checklist from Spec 136 fe.71 and fe.39 and Spec 126, PASS or FAIL per item against the diff (standards :288), and the sibling list (standards :289, applied because 3.11 is a fix): o9's stored Back rows, o10's computed 0, the Tracked Lots favourite, the admin preview lineage, the cost tile.
 1. Tests first; a red file before each work commit, fix commits included.
 2. Each re-pin carries a dated comment with the prior pin and the ruling.
 3. Each planted twin shown red.
 4. Each label added with its value, adjacent.
-5. After C2 run the bound-number lock and write its numbers.
-6. Wide related run; a red outside the pin table is a STOP.
-7. Measure the review diff by file; above 300,000 is a STOP.
+5. Regenerate in the order of section 4, then each check form.
+6. After C2 run the bound-number lock and write its numbers.
+7. The related-tests command on project.ts and report-compute.ts, then the wide related run; a red outside the pin table is a STOP.
+8. Measure the review diff by file; above 400,000 bytes is a STOP.
 
 Failure-path block:
-null: applies, section 3.2 (a row not computed sends no key; project.ts:712-721) and 3.11 (an absent height row changes nothing).
+null: applies, section 3.2 (a row not computed sends no key and the part reads the dash; project.ts:714-716, core.ts:818) and 3.11 (an absent height row changes nothing).
 link expired: not applicable, this card adds no link and no stored address of any kind, so no cached link can lapse later.
 request fails: not applicable, no request is added and the page read path is not changed.
 row absent: applies, section 3.9 (no owner entry, no renovation row, option hidden; project.ts:616).
@@ -382,24 +412,24 @@ user not entitled: not applicable, entitlement is decided before projection and 
 Reduce Motion: not applicable, no motion is added; the rows and labels are static text parts.
 read error: not applicable, the stored-row read and its error path are unchanged by this card.
 
-Database: adds no table, the work changes the page table, one page text, three status texts, the projection (one flag, one shown rule arm), the landing sample, generated copies, goldens, tests and spec records, with no migration and no stored row; the record shape value moves, so stored reports are recomputed once.
+Database: adds no table, the work changes the page table, one page text, six status texts, the projection (one flag, one shown rule arm), the landing sample, generated copies, goldens, tests and spec records, with no migration and no stored row; the record shape value moves, so a stored report is recomputed when its lot's report is next opened.
 Ids claimed: MF-142, FE-72
 
 Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
 Known traps block:
 1: applies, section 5 row 14
-2: applies, section 4 (generated files with their generators)
+2: applies, section 4 (generated files with their generators and the regeneration order)
 3: applies, section 7 (commit messages name rows in words)
 4: applies, section 0 and checklist step 1
 5: applies, section 4 (response fixtures, page goldens, sample fills)
 6: not applicable, no new file is added under a component glob by this card
 7: applies, sections 5 and 10
 8: applies, sections 3.6 and 3.11
-9: applies, section 4 (renovation.*.json response_fixture hand-authored; props regenerated)
+9: applies, section 4 (renovation.*.json response_fixture hand-authored; props written by the phone golden test)
 10: applies, the Description block
 11: applies, section 0 (the loop round is written once, last)
-12: applies, section 3.10
-13: applies, section 3.11 (no sentence is invented: three status texts use words ruled in RR-1025 and RR-1198)
+12: applies, section 3.10 and TA7
+13: applies, section 3.11 (no sentence is invented: six status texts use words ruled in RR-1025 and RR-1198)
 14: applies, section 9 (items task-138's fold carried)
 <!-- SECTION:PLAN:END -->
 
