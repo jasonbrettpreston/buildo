@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T19:25:00Z'
+updated_date: '2026-12-20T19:26:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -38,6 +38,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/6/BUILD-PASS.md#L1
     sha256=1f885a4c8126
+  - docs/reports/reviews/task-138/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-138/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-138/seat-integration-1.md
+  - docs/reports/reviews/task-138/seat-reality-check-1.md
+  - docs/reports/reviews/task-138/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-9 - Increment-6c-requirements.md
 priority: high
@@ -531,6 +536,59 @@ Known traps block:
 12: applies, section 8 and 4.4: 360, 375, the tablet, the web and the landing cover.
 13: applies, 3.2 and 3.3: the one waiting phrase Not yet evaluated (RR-1198, page-text.json:184); the ruled dash for a bound size or badge with nothing stored (RR-1211); no sentence that asks for an entry.
 14: applies, section 9: every item of the card's notes that is not built here has its row and its card.
+
+Plan review round 1: 82 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-138/GROUNDER-PLAN.md; triage docs/reports/reviews/task-138/TRIAGE-PLAN.md
+plan-compliance-inc-6c#1 MED folded The two-storey defau
+plan-compliance-inc-6c#3 MED folded Every re-pin lands i
+plan-compliance-inc-6c#6 MED folded Back Size is the o7
+plan-compliance-mobile-90#1 MED folded with a dated comment
+plan-compliance-mobile-90#2 MED folded No renovation sectio
+plan-compliance-mobile-90#3 MED folded The seven other rows
+plan-compliance-mobile-99-p1#1 MED folded T8 pins that with a
+plan-compliance-mobile-99-p1#2 MED folded a not_evaluated row
+plan-compliance-mobile-99-p1#4 MED folded every test title tha
+plan-compliance-mobile-99-p1#5 MED folded each cell with no mo
+plan-compliance-mobile-99-p2#2 MED folded the dated comment ho
+plan-compliance-mobile-99-p2#3 MED folded by the area rules of
+plan-compliance-ms-6c#2 MED folded task-554 binds o7's
+plan-compliance-ms-6c#3 MED folded as rows of its size
+plan-compliance-plan-protocol#2 MED folded Every re-pin lands i
+plan-compliance-surface-136#3 MED folded task-556 brings the
+plan-engineering-eng-all#1 MED folded Boundary (Engineerin
+plan-error-paths#1 MED folded returns the label te
+plan-ux#1 MED folded no sentence asks for
+plan-ux#2 MED folded draws thumbSVG(0), t
+integration#1 CRITICAL folded computed plays the p
+integration#2 HIGH folded no stored row for th
+integration#3 CRITICAL folded the label ref is ski
+integration#4 HIGH folded move the unknown_opt
+integration#5 HIGH folded the o7 case compares
+integration#6 HIGH folded REPORT_RENDERER_PIN
+integration#7 MED folded so the spoken name i
+integration#8 MED folded read as (P as Record
+reality-check#1 CRITICAL folded renovation types hol
+reality-check#2 HIGH folded which has no such ga
+reality-check#3 HIGH folded o7 loses from and sc
+reality-check#4 HIGH folded The six carry the fu
+reality-check#5 MED folded the spoken name insi
+reality-check#6 MED folded only o9's size and c
+reality-check#7 MED folded no taller stage, no
+reality-check#8 MED folded the F17 content file
+reality-check#9 MED folded page_no_ad also null
+reality-check#10 MED folded Design sources: mock
+reality-check#12 MED folded Total about 338,000
+regression#1 HIGH folded a bound size with no
+regression#2 HIGH folded o9 to o13 are own se
+regression#3 MED folded every other missing
+regression#4 HIGH folded MAXBLD_WEB_LIVE (max
+regression#5 MED folded not_applicable (task
+regression#6 MED folded a read of two option
+regression#7 MED folded only when the table
+regression#8 MED folded the digest drops o7
+regression#9 MED folded nbr.answer of o9 to
+regression#10 MED folded 9.9 REN's Shown line
+regression#11 MED folded sheetProblems is run
+regression#12 MED folded supersedes RR-0609 f
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
