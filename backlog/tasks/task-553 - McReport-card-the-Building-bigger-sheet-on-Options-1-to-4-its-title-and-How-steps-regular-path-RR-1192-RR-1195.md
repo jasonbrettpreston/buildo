@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T02:22:00Z'
+updated_date: '2026-12-20T02:28:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -354,4 +354,6 @@ Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy -
 2026-12-20 ruling Sonnet-Route-553-C2 (Point 4; plan 4.8 STOP): the station (144064841) failed src/tests/report-roof-pair.logic.test.ts:162-182, task-132's digest of the o1, o2, o5, o6 and o7 parts of report-page.json, two cases (the pin and the planted-twin case, which compares to the pin). The only changes in those sections are this card's ruled parts (plan 2.2 and 2.3: five sheet parts and the best-fit note on o1 and o2); o5, o6 and o7 untouched (git diff 35126f89a 144064841). The file was off the Files line; the plan's readers list named it only as an importer of core.ts, and the folder line 'src/tests/: not changed' missed it (trap 7). Added to the Files line as a test-only path by the form of the task-485 decision of 2026-12-10 (29b5ba5cb; basis RR-0570); re-pinned with the prior pin 7fac95954259 in a dated comment.
 
 2026-12-20 task-553 review size: measured 172,529 characters (review-diff, single form, at 73166b48d), ruled up to 200,000 by grounder Sonnet-Route-553-C2 on the RR-1199 reading (a size overrun on a reviewed plan is ruled by a grounder), ceiling RR-0716, RR-0968 expand-first, this card's one size ruling (RR-0702); the plan's one lever (c2-green.txt cut to summary lines) was already used; orchestrator to log the raise. STATION PASS on 73166b48d came first; the three is-it-current checks pass.
+
+2026-12-20 output review round 1 (lane mcreport553): the separate reviewer's file (Sonnet-Review-553, single form, Reviewed 3d8bb7f9d) saved unedited by save-report as docs/reports/lanes/2026-12-20/mcreport553/GROUNDER.md: 0 findings, 4 dropped after verifying, 0 CONFLICT; no fix is owed.
 <!-- SECTION:NOTES:END -->
