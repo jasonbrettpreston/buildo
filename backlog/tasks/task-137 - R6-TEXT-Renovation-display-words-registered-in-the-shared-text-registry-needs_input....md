@@ -3,11 +3,11 @@ id: TASK-137
 title: >-
   R6-TEXT Renovation display words registered in the shared text registry:
   needs_input,...
-status: WAITS
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T22:20:00Z'
+updated_date: '2026-12-20T16:32:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -54,6 +54,7 @@ Plan text at the snapshot: WAITING on inc1-2:T1 and 6c.6
 landingPush: push 7
 slicePart: (4) display text
 who (plan text): lane
+merged-into: task-138
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -86,4 +87,6 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (orchestrator; operator ruling RR-0960, verbatim: "Also all the report tasks should be referencing the mock design not that other weird built code you assemebled - we need to build the actual mock"; RR-0794): the design this card builds is the approved mock report, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html (draft v3, 2026-11-30, built by build.mjs beside it). The planner starts from that file and names the frames and elements of it this card builds. The built-page render of 2026-12-08 (lanes-20261208/report-current-1208) is not a design reference for any card. A v4 candidate with the titles ruled since 2026-11-30 exists at ~/Buildo-scratch/lanes-20261208/report-draft-v4/B-draft-v4-candidate.html and is not approved; it replaces nothing until the operator approves it.
+
+Dated note 2026-12-20 (orchestrator; RR-1222, operator, verbatim: "1 yes", answering "Fold task-137 into task-138, then Card B?"; RR-1219, operator, verbatim: "Look at task 137,138 and card B together and determine the optimal path."; RR-1218; RR-0544 larger cards; RR-1018; the earlier notes are kept): DROPPED, merged into task-138. Nothing was built here. The words this card named are built on task-138, which the operator ruled larger (RR-1222). They are the six renovation names as the phone mock v24 spells them (Addition Back, Addition Back/Up, Expand Envelope · Full, Full Gut Job, Basement Reno · With Underpinning, Basement Reno · No Underpinning), the chip words, the tile suffixes, the house question and form words, "Existing house", "Add details", the field and error words, and "Not yet evaluated" for a waiting renovation value (one phrase, RR-1198). The separate needs_input and update_pending words of this card are not built: the mock draws neither, and the waiting is the form. The not_applicable reason no_coa_form stays as the stored status of the three renovation options that will have no Can you build bigger? block (Gut job and the two basement options). The source for the drop is RR-1222 item 1, the plan of ~/Buildo-scratch/plan-phone-adoption-20261216, and the grounder Sonnet-Ground-Reno-Mock. The Description gets the line merged-into: task-138 and the status is DROPPED (the form of 13b5921e2), and task-138 loses TASK-137 from its dependencies, by the card tool, in one board commit that is followed by the station.
 <!-- SECTION:NOTES:END -->

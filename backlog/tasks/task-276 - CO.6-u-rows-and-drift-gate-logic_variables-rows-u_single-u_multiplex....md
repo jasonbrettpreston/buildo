@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T02:32:00Z'
+updated_date: '2026-12-20T16:32:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -109,4 +109,6 @@ Dated note 2026-12-09 (orchestrator; operator RR-1023; joined from task-124, clo
 Dated note 2026-12-09 (orchestrator; RR-1018 MD:5409, RR-1023, RR-0762 D2 MD:3968; grounder Sonnet-Rule-P191 RULING 3): two items join this card. (1) The renovation CoA row of LC-49 (131_lot_configuration_policy.md:77; 78:1254, :1261; renovation rows coa_status not_applicable:no_coa_form) stays owed; task-191 does not build it; Option 7's "Can you build bigger?" reads "Not yet available" (RR-0762 D2) until this card answers it. LC-49's text is not amended. (2) The semi renovation CoA line SL-COA-S56 joins here and waits on the semi type (task-160).
 
 Dated note 2026-12-19 (orchestrator, records only; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; RR-0544, larger cards; RR-1192 item 3 and RR-1195; owed row iv of task-553; RR-1007 item 3, RR-0762 D2; placed by the route grounder Sonnet-Route-Owed-553): task-553 builds the How? link and the Building bigger sheet on Options 1 to 4 only. The page table has no How? part on Options 5 to 8, and the page texts (how.h, how.step.1 to how.step.3, how.note) are common keys. When this card connects the real "Can you build bigger?" answer to Options 5 to 8, it also adds the How? link and the sheet there from those same keys, and no new wording is needed. Until the answer is real those options keep their waiting text and no How? link. This note adds no new card.
+
+Dated note 2026-12-20 (orchestrator; RR-1222 item 2, operator, verbatim: "I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent"; RR-1018; RR-0544; the earlier notes are kept): one more item joins this card with the renovation CoA row of LC-49 of the note of 2026-12-09. The Can you build bigger? block on the renovation options is for Back, Back and up and Expand envelope only; Gut job and the two basement options keep the stored status not_applicable with reason no_coa_form and draw no block. It is a future iteration and not urgent. task-138 builds the six renovation sections without the block and retags its owed entry to this card.
 <!-- SECTION:NOTES:END -->
