@@ -3,10 +3,11 @@ id: TASK-553
 title: >-
   McReport card: the Building bigger sheet on Options 1 to 4, its title and How?
   steps (regular path, RR-1192, RR-1195)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport553'
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T01:13:00Z'
+updated_date: '2026-12-20T01:19:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -19,6 +20,16 @@ references:
   - docs/reports/reviews/task-553/seat-integration-1.md
   - docs/reports/reviews/task-553/seat-reality-check-1.md
   - docs/reports/reviews/task-553/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 224210
@@ -325,4 +336,6 @@ regression#2 MED folded flags.sheet_o1 and f
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-18 (orchestrator; RR-1198, operator verbatim: "2. Obvioulsy - the best fit? See mock and everything we have been working on."): yes, the Options 1 and 2 size sheets show the best-fit sentence. The acceptance item added today is in the words the card's grounder gave for a yes. The Description's paragraph "What it does not build" and acceptance item 2 are read under this ruling: the sentence IS built, the two note-1 owed entries are removed and not rewritten as NO TASK. The floor-area sentence is still built nowhere (RR-1185).
+
+2026-12-20 taken on the board at lane launch (lane mcreport553, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport553, branch wf2/mcreport553), RR-0240
 <!-- SECTION:NOTES:END -->
