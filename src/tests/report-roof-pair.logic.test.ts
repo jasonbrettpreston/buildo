@@ -166,7 +166,8 @@ describe('Digest of the sections this card does not change (MF-119, task-132 C1a
     return [id, s.scenario ?? null, (s.parts as Json[]).map((p) => MEMBERS.map((m) => p[m] ?? null))];
   }))).digest('hex');
   // C1a (dated 2026-12-18): measured after the RR-1016 removal of the o1 and o2 cost badge, cost rate and B10.5 cost row value.
-  const PINNED = '7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b';
+  // task-553 (MF-140 C2, dated 2026-12-20; the same kind of re-pin as task-132's own C1a one, ruled by Sonnet-Route-553-C2): the five sections now hold this card's ruled parts, five Building bigger sheet parts on o1 and o2 (replacing one pending part each) and the best-fit note on o1 and o2; o5, o6 and o7 are unchanged. prior pin 7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b (C1a, 2026-12-18).
+  const PINNED = '35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b';
   it('the five sections hash to the pin', () => {
     expect(digest(PAGE())).toBe(PINNED);
   });

@@ -1,0 +1,34 @@
+task-553 (MF-140) the task-132 digest re-pin (route ruling Sonnet-Route-553-C2, Point 4). Lane mcreport553, 2026-12-20.
+Source: the station suite on 144064841 (C2), ~/Buildo-scratch/push-station/runs/144064841-20261219-205504/suite.log, the two failing cases of src/tests/report-roof-pair.logic.test.ts:162-182; the first case's Received value is the new pin.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tests/report-roof-pair.logic.test.ts > Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > the five sections hash to the pin
+AssertionError: expected '35deafe9d214c4ab3332d662575db61ba4a5e…' to be '7fac95954259e75ec2d7ac8e7262bfd07c19c…' // Object.is equality
+
+Expected: "7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b"
+Received: "35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b"
+
+ ❯ src/tests/report-roof-pair.logic.test.ts:171:28
+    169|   const PINNED = '7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab…
+    170|   it('the five sections hash to the pin', () => {
+    171|     expect(digest(PAGE())).toBe(PINNED);
+       |                            ^
+    172|   });
+    173|   it('a planted o2 change in a pinned member is red; a task-only chang…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/tests/report-roof-pair.logic.test.ts > Digest of the sections this card does not change (MF-119, task-132 C1a to C3) > a planted o2 change in a pinned member is red; a task-only change is green
+AssertionError: expected '35deafe9d214c4ab3332d662575db61ba4a5e…' to be '7fac95954259e75ec2d7ac8e7262bfd07c19c…' // Object.is equality
+
+Expected: "7fac95954259e75ec2d7ac8e7262bfd07c19ce52202c27c4c9ab6c8595f4051b"
+Received: "35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b"
+
+ ❯ src/tests/report-roof-pair.logic.test.ts:180:27
+    178|     const p = ((green.sections as Json[]).find((s) => s.id === 'o2')!.…
+    179|     p.task = 'task-999 (planted)';
+    180|     expect(digest(green)).toBe(PINNED);
+
+Green: the pre-commit related run of the fix commit (lane folder fix-digest-commit.out), both cases.
