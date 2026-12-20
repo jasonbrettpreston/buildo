@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-18T20:58:00Z'
-updated_date: '2026-12-20T01:12:00Z'
+updated_date: '2026-12-20T01:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies:
   - TASK-132
+references:
+  - docs/reports/reviews/task-553/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-553/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-553/seat-integration-1.md
+  - docs/reports/reviews/task-553/seat-reality-check-1.md
+  - docs/reports/reviews/task-553/seat-regression-1.md
 priority: high
 type: build
 ordinal: 224210
@@ -297,6 +303,22 @@ Readers of the Files line that the work does not change:
 - src/lib/surfaces/report/data.ts: not changed, it loads the declaration, presentation and page table by path; their content is pinned by the page tests.
 - mobile/__tests__/: not changed, except the two phone tests on the Files line; the other phone tests and fixtures read content, goldens and props by path or key and pin none of the moved texts or counts (grep of section 4).
 - src/tests/: not changed, except the tests and the two golden folders on the Files line; the other tests read the table, texts, goldens, register or handbook by path or key and pin none of the moved texts or counts (grep of section 4); any red is a STOP under trap 7.
+
+Plan review round 1: 38 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-553/GROUNDER-PLAN.md; triage docs/reports/reviews/task-553/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded Drawn as candidate 5
+plan-compliance-mobile-90#1 MED folded read with RR-1070 (c
+plan-compliance-mobile-90#2 MED folded three glyph helpers
+plan-compliance-ms-1#1 MED folded the web sheet withou
+plan-compliance-ms-1#2 MED folded RR-1070, operator, v
+plan-compliance-plan-protocol#1 MED folded a 36 px round amber-
+plan-engineering-eng-all#1 MED folded Boundary (Engineerin
+plan-ux#1 MED folded the step icons, the
+integration#1 MED folded so only Option 2 gai
+reality-check#1 MED folded Options 1 and 5 to 7
+reality-check#2 MED folded RR-1070 (:5722-5725)
+reality-check#3 MED folded No new component kin
+regression#1 MED folded fillOf (report-page-
+regression#2 MED folded flags.sheet_o1 and f
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
