@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-20T22:54:00Z'
+updated_date: '2026-12-20T22:57:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -187,90 +187,159 @@ Any red not in this table is a STOP (H 4.4): the builder stops, writes the red t
 9.6 o7 R+24 (task-556) and B12 o7/o9/o10 (task-276): unchanged.
 Checked: task-288 WAITS, task-126 LATER (item 3 "The side pictures", card :48), task-276 WAITS; task-544 has Files "none" (:45) and takes nothing.
 
-10. Readers, one path per line (grep re-run after the folds)
-Position: no test holds a literal index into o7 or o9 to o13. Renderers pair the k-th label with the k-th value in a role group (ReportPage.tsx:66-88; ReportBinding.tsx:128-144), so each label is added with its value. Sub texts join by brief; sample fills by role#brief. Each test below reads by id unless said.
-Moved (on the Files line):
-src/tests/surfaces/report-page.logic.test.ts - pins 1 to 6, TA1 to TA3, TA11
-src/tests/surfaces/report-gallery.logic.test.ts - pin 7
-src/tests/customer-report-read.logic.test.ts - pin 8, TA4, TA5, TA10; (c) :871-876 and (d) :877-887 unchanged
-src/tests/report-record.logic.test.ts - pin 9
-src/tests/admin-report-preview-live.logic.test.ts - pin 10; B2 :264-267 scans the page block only, status texts are outside it
-src/tests/report-pictures.logic.test.ts - pin 11, TA6
-src/tests/report-schema.logic.test.ts - pin 12
-src/tests/surfaces/web-landing.logic.test.ts - TA9; :403-411 unchanged rule
-src/tests/surfaces/web-landing.ui.test.tsx - new sample lock
-src/tests/surfaces/report-page.ui.test.tsx - TA7, the No Back note on web
-src/tests/surfaces/surface-validate.logic.test.ts - :294-296 status text check re-run on regenerated goldens; edited only if the run is red
-mobile/__tests__/reportScreens.golden.test.ts - TA8; :239 pendingProblems now runs over 35 more pending parts; :257 pins o1 indexes by position, o1 not changed
-mobile/__tests__/reportPage.behaviour.test.tsx - TA8; :1199-1242 reads the six by id
-Not changed:
-src/tests/report-lot-size-rule.logic.test.ts - :80-81, :183, :244 read three existing keys by name; fullRows :69-70 are all computed so the new rule does not fire
-src/tests/surfaces/report-render.logic.test.ts - :55-57, :112-113, :230 read tree nodes and not_modelled by key; no key is removed
-src/tests/surfaces/engine-inputs-bind.logic.test.ts - :42 reads one existing key; the seven fields are catalogue fields outside LEGACY :24
-src/tests/surfaces/report-golden-parity.logic.test.ts - :64-68 compares each golden node with the registry, both regenerated together
-src/tests/surfaces/report-checked.logic.test.ts - :71 first node field name only
-src/tests/surfaces/parity.golden.test.ts - :37 the field name constant only
-src/tests/surfaces/new-row-zero-code.golden.test.ts - :53-56 planted status_text field cases
-src/tests/surfaces/report-honest.logic.test.ts - :45, :74 planted nodes only
-src/tests/surfaces/mcfront-proof.infra.test.ts - :273-279 planted edits of core.ts text; core.ts is not edited
-src/tests/backlog/check-task-files.logic.test.ts - :184-186 path names in a planted board
-src/tests/backlog/rule-lists.logic.test.ts - :489 reads the generated page, regenerated in C2
-src/tests/report-roof-pair.logic.test.ts - digest covers o1, o2, o5, o6 (:160-176); :133 plants no height row so the rule does not fire
-src/tests/surfaces/surface-conformance.logic.test.ts - :343 pins 715 screen content strings, :597 182 descriptors; no screen content file changes
-src/tests/surfaces/report-honest-k2.logic.test.ts - :23-34 locks role size.sub, never size.row.sub
-src/tests/media-contract.logic.test.ts - :170-200 picture keys and option ids; no place is added
-src/tests/surfaces/report-footer-date.logic.test.ts - :130 version lines only
-src/tests/surfaces/report-favourite.logic.test.ts - :46-47 v21 option ids only
-src/tests/report-compute-owner-input.logic.test.ts - :235-256 option keys and three shared types
-src/tests/report-most-space.logic.test.ts - :47, :52 size fields and most_space flags only
-src/tests/customer-report-compute.logic.test.ts - :302 a no-row lot sends no option value key; new keys are sent only when computed
-src/tests/parcels-lookup-page.logic.test.ts - :303 view.picture is built only where sides exist
-src/tests/parcels-tracked.infra.test.ts - :84, :113 import RECORD_SHAPE_SHA by name; :546 option ids
-src/tests/report-record.infra.test.ts - :49 imports RECORD_SHAPE_SHA by name, no literal
-src/tests/surfaces/report-mobile.logic.test.ts - :82 section id list; no section is added
-src/tests/surfaces/report-shell-fields.logic.test.ts - :23, :25 option ids; :107-109 size parts only
-src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts - :245 reads fitted_family rows; reno_back fields are outside it
-src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts - engine rows only; the engine is not edited
-src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts - engine rows only; the engine is not edited
-src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts - catalogue rows only; the catalogue is not edited
-src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts - switchboard rows only; not edited by this card
-src/tests/parcel-cost-scenario.logic.test.ts - :380-405 no new field has the cost menu source
-src/tests/surfaces/report-generator-fields.logic.test.ts - :83-87 catalogue fields of the declaration; none added
-src/tests/surfaces/report-pictures-render.logic.test.ts - :180-181 admin upload words, owed on task-126
-src/tests/surfaces/build-animation-content.logic.test.ts - :64 option labels and names; none changes
-src/tests/surfaces/ad-slot.golden.test.ts - tree goldens and ad slots, regenerated together
-src/tests/surfaces/ad-targeting-keys.logic.test.ts - :27-28 ad contract joins only
-src/tests/placements-preview.logic.test.ts - :52 tree goldens by name, regenerated
-src/tests/placements-contract.logic.test.ts - :39 placement joins only
-src/tests/admin-placements-seed.logic.test.ts - :28 the ad_placements block only
-src/tests/db/admin-placements.db.test.ts - :37 the ad_placements block only
-src/tests/report-checked-producer.logic.test.ts - the what-we-checked producer only
-src/tests/parcel-lookup-gate.infra.test.ts - :106 v21 response fixture; :523 checked fixture
-src/tests/parcel-lot-form.logic.test.ts - :24 lot form texts only
-src/tests/parcel-lot-view.logic.test.ts - :27 drawing states and classes; none added
-src/tests/backlog/backlog-fold.logic.test.ts - :83-97 path names in a planted board
-src/tests/backlog/check-lane-close.logic.test.ts - :741-745, :2058 planted paths
-src/tests/backlog/plan-readers.logic.test.ts - :59, :87 tool output over present readers
-src/tests/backlog/rule-lists-table.logic.test.ts - :152-170 path kinds only
-src/tests/spec-notes-1b.logic.test.ts - :21-22 dated-note form; the new notes follow it
-src/tests/surfaces/handbook-rule-map.logic.test.ts - :490-491 generated pair, regenerated in C2
-src/tests/surfaces/contract-binding.logic.test.ts - :147 register rows; FE-72 follows the row form
-src/tests/mcbylaws-frontend.logic.test.ts - :279-439 planted register text
-src/tests/mcbylaws-gate.logic.test.ts - :566 planted register text
-src/tests/format.logic.test.ts - :19 one constant import; :270 format words only
-src/tests/report-projection-settings.logic.test.ts - :13 two constant imports only
-src/tests/factories.ts - :869 type imports only
-src/tests/db/coa-neighbours.db.test.ts - :16 a type import only
-src/tests/property/report-card-format.property.test.ts - :15 one constant import
-src/tests/property/report-length.property.test.ts - :17 one constant import
-src/tests/property/report-most-space.property.test.ts - :7 mostSpaceOption only
-src/tests/property/report-neighbours.property.test.ts - :12 neighboursSentence only
-src/tests/property/report-sqft-rounding.property.test.ts - :13 one constant import
-mobile/__tests__/reportChecked.behaviour.test.tsx - W4 :477-483 and W4b :490-512 read summary items by option id; none added
-mobile/__tests__/buildAnimation.behaviour.test.tsx - :185, :355 count four waiting texts among loader rows; the loader is not changed
-mobile/__tests__/reportScreen.mount.behaviour.test.tsx - :54 v21 props, :273 ready props
-mobile/__tests__/pageTable.logic.test.ts - generic cases on planted tables
-Scripts that read the status text key list: scripts/surfaces/report-checks.mjs:58, :82 (a not_evaluated reason must have a text; three texts are added, none removed); scripts/analysis/report-schema.mjs:573; src/lib/surfaces/report/core.ts:75. None edited.
+10. Readers, one path per line (list from the plan-prep readers refusal; every line read at b49730d09)
+Position: no test holds a literal index into o7 or o9 to o13. Renderers pair the k-th label with the k-th value in a role group (ReportPage.tsx:66-88; ReportBinding.tsx:128-144), so each label is added with its value. Sub texts join by brief; sample fills by role#brief.
+Moved, on the Files line (not repeated in the form below): src/tests/surfaces/report-page.logic.test.ts (pins 1 to 6, TA1 to TA3, TA11); src/tests/surfaces/report-gallery.logic.test.ts (pin 7); src/tests/customer-report-read.logic.test.ts (pin 8, TA4, TA5, TA10); src/tests/report-record.logic.test.ts (pin 9); src/tests/admin-report-preview-live.logic.test.ts (pin 10); src/tests/report-pictures.logic.test.ts (pin 11, TA6); src/tests/report-schema.logic.test.ts (pin 12); src/tests/surfaces/web-landing.logic.test.ts (TA9); src/tests/surfaces/web-landing.ui.test.tsx (sample lock); src/tests/surfaces/report-page.ui.test.tsx (TA7); src/tests/surfaces/surface-validate.logic.test.ts (:294-296 re-run on regenerated goldens); mobile/__tests__/reportScreens.golden.test.ts (TA8; :239 runs over 35 more pending parts); mobile/__tests__/reportPage.behaviour.test.tsx (TA8).
+Importers:
+- scripts/analysis/gates/rule-map.mjs: not changed, :24 names the rule map file it writes; it is run in C2 as the generator and its code is not edited
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, :22 and :262 name the queue path and the MF prefix only; the MF-142 row is written by the orchestrator in the row form
+- scripts/analysis/report-schema.mjs: not changed, :39 names the declaration; run in C2 as the generator; RS-4 :313-326 checks top-level registry keys only, so three more status texts raise no finding
+- scripts/analysis/rule-lists.mjs: not changed, :898 names the generated page it writes; it is run in C2 and its code is not edited
+- scripts/surfaces/emit-mobile-surfaces.mjs: not changed, :21 and :123 read only the states.lifecycle texts of the presentation file; no lifecycle text changes, so no phone generated file moves
+- scripts/surfaces/generate-surface-handbook.mjs: not changed, :35 names the register it reads; it is run in C2 after the FE-72 row and its code is not edited
+- scripts/violations/generate-surface-registry.mjs: not changed, :92 holds the Spec 126 path and :939, :1308 only print it in a link line; the spec text is not parsed
+- src/app/admin/report-preview/goldens.ts: not changed, :5-10 import tree goldens by file name; no golden file is added, removed or renamed by this card
+- src/components/report/ReportView.tsx: not changed, :10 and :13 read the states.view labels of the presentation file only; those labels are not edited
+- src/components/surfaces/web/StaticBinding.tsx: not changed, :86 and :126 read the states.checked citywide keys only; no checked text is edited
+- src/lib/admin/report-preview-live/stored-page.ts: not changed, :18 imports the types Lineage and PageResponse only; flags is already Record<string, boolean> (project.ts:101)
+- src/lib/parcels/consumer-lookup.ts: not changed, :27 imports the constant LOT_SIZE_PLAUSIBLE_M2 only, which this card does not edit
+- src/lib/parcels/lot-size-entry.ts: not changed, :23, :27 and :127 read page texts by their own keys; one key is added and none is changed or removed
+- src/lib/parcels/lot-view-rule.ts: not changed, :14 and :42-43 read drawing.states and drawing.classes of the table only; neither list is edited
+- src/lib/parcels/report-compute.ts: not changed, :34 calls projectStoredPage and passes its result on; the new flag and rule arrive through that call with no edit here
+- src/lib/parcels/report-record.ts: not changed, :28, :102-103 and :133 read RECORD_FIELDS and RECORD_SHAPE_SHA by name; the seven more fields are stored with no edit (plan 3.8)
+- src/lib/parcels/tracked.ts: not changed, :49 and :127-132 read the binding of key <id>.size.value and the option ids; neither changes on this card
+- src/lib/parcels/what-we-checked.ts: not changed, :29 imports the constant LOT_SIZE_PLAUSIBLE_M2 only, which this card does not edit
+- src/lib/placements/contract.ts: not changed, :14 and :27 read the ad_placements block of the presentation file only; no placement is edited
+- src/lib/placements/preview.ts: not changed, :12 and :40 read the response_fixture of ad_slot_present.web.json; only that golden's input hashes move
+- src/lib/report-projection/read-stored.ts: not changed, :29, :39-45, :155 and :355 build column lists from parcels, resolution and neighbourhood bindings; the seven new bindings are catalogue kind
+- src/lib/surfaces/maxbld-landing.ts: not changed, :35, :74-75 and :179-185 read sample.address and the illustrative bigger and nearby texts; none of the three is edited
+- src/lib/surfaces/report/data.ts: not changed, :7-17 gathers the committed files into reportCtx and passes them through; it names no key or count
+Tests and count or pin readers:
+- src/tests/customer-report-compute.logic.test.ts: not changed, :58 imports the projection; :302 asserts a no-row lot sends no option value key, and the new keys are sent only when computed
+- src/tests/db/coa-neighbours.db.test.ts: not changed, :16 imports the type LotFacts only, which this card does not edit
+- src/tests/factories.ts: not changed, :869 imports the types StoredRow and LotStamp only; StoredRow already has flags (project.ts:54)
+- src/tests/format.logic.test.ts: not changed, :19 imports the constant SQFT_PER_M2 only; :270 checks format words, none edited
+- src/tests/parcels-tracked.infra.test.ts: not changed, :84 and :113 use RECORD_SHAPE_SHA by name with no literal; :546 reads option ids only
+- src/tests/property/report-card-format.property.test.ts: not changed, :15 imports the constant SQFT_PER_M2 only, which this card does not edit
+- src/tests/property/report-length.property.test.ts: not changed, :17 imports the constant SQFT_PER_M2 only, which this card does not edit
+- src/tests/property/report-most-space.property.test.ts: not changed, :7 imports mostSpaceOption only; that function is not edited by this card
+- src/tests/property/report-neighbours.property.test.ts: not changed, :12 imports neighboursSentence only; that function is not edited by this card
+- src/tests/property/report-sqft-rounding.property.test.ts: not changed, :13 imports the constant SQFT_PER_M2 only, which this card does not edit
+- src/tests/report-lot-size-rule.logic.test.ts: not changed, :28 and :42; :80-81, :183 and :244 read three existing status texts by key; fullRows :69-70 are all computed so the No Back rule does not fire
+- src/tests/report-most-space.logic.test.ts: not changed, :9, :22 and :26 read size bindings and plant every RECORD_FIELDS row as computed, so the height row is computed and o7 stays shown
+- src/tests/report-projection-settings.logic.test.ts: not changed, :13 imports two constants; :29 scans project.ts text for settings literals, and this card adds none
+- src/tests/report-record.infra.test.ts: not changed, :49 imports RECORD_SHAPE_SHA by name and types; it holds no literal of the value
+- src/tests/report-roof-pair.logic.test.ts: not changed, :17 and :28; the digest covers o1, o2, o5, o6 (:160-176); :133 plants no height row so the hidden list stands
+- src/tests/surfaces/engine-inputs-bind.logic.test.ts: not changed, :14 and :42 read one existing status text; the seven new fields are catalogue fields that do not match LEGACY :24
+- src/tests/surfaces/report-bylaw-results-source.logic.test.ts: not changed, :20 and :91 filter bindings of kind bylaw_results only; no such binding is added
+- src/tests/surfaces/report-favourite.logic.test.ts: not changed, :22, :31 read the v21 page golden (the six are hidden there) and :36 scans four files for a word list; :46-47 are v21 ids
+- src/tests/surfaces/report-footer-date.logic.test.ts: not changed, :20 and :75 read the footer section and version lines (:130) only; the footer is not edited
+- src/tests/surfaces/report-honest-k2b.logic.test.ts: not changed, :12, :17 and :30-65 read the lot section's yes_no bindings and the o1, o2 lot rows only
+- src/tests/surfaces/report-mobile.logic.test.ts: not changed, :16 and :23 read lifecycle texts and the capture's state lists; :82 pins section ids and no section is added
+- src/tests/surfaces/report-neighbourhood-source.logic.test.ts: not changed, :23, :46 and :107-138 read bindings of the neighbourhoods kind and one declared field only
+- src/tests/surfaces/report-neighbours-source.logic.test.ts: not changed, :16, :197-200 pin ten coa_neighbours bindings and :212 reads neighbour texts; no such binding or text is added
+- src/tests/surfaces/report-sheet-a11y.ui.test.tsx: not changed, :22 and :26 draw the v21 web page golden, in which the six renovation options are hidden
+- src/tests/surfaces/site-footer-route.ui.test.tsx: not changed, :28 and :31 draw the v21 page goldens for the footer only; the footer is not edited
+- src/tests/surfaces/site-footer.ui.test.tsx: not changed, :27 and :33 draw the v21 page goldens for the footer only; the footer is not edited
+- mobile/__tests__/reportChecked.behaviour.test.tsx: not changed, :52 reads the checked block of ready.mobile.json; W4 :477-483 and W4b :490-512 read summary items by option id and none is added
+- mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, :33 reads the view of page_v21.mobile.json, in which the six renovation options are hidden
+- mobile/__tests__/reportScreen.mount.behaviour.test.tsx: not changed, :54 reads the v21 props view and :273 the ready props; the six are hidden in v21
+- mobile/__tests__/useParcelLookup.test.ts: not changed, :177 reads the view of page_v21.mobile.json, in which the six renovation options are hidden
+- src/tests/admin-placements-seed.logic.test.ts: not changed, :28 reads the ad_placements block of the presentation file only; no placement is edited
+- src/tests/backlog/backlog-brief.logic.test.ts: not changed, :467 holds two path names as a planted Files text; it opens neither file
+- src/tests/backlog/backlog-fold.logic.test.ts: not changed, :83-97 hold path names used in a planted board; no real file content is read
+- src/tests/backlog/check-lane-close.logic.test.ts: not changed, :741-745 and :2058 hold planted paths in a scenario board; no real file content is read
+- src/tests/backlog/check-task-files.logic.test.ts: not changed, :184-186 hold three path names for a planted board; no real file content is read
+- src/tests/backlog/plan-readers.logic.test.ts: not changed, :59 and :87 assert the tool's output over readers that exist today; none is removed
+- src/tests/backlog/rule-lists-table.logic.test.ts: not changed, :152-170 map path kinds to owners; no path kind is added by this card
+- src/tests/backlog/rule-lists.logic.test.ts: not changed, :382 lists path kinds and :489 reads the generated page, which is regenerated in C2 by its own generator
+- src/tests/db/admin-placements.db.test.ts: not changed, :37 reads the ad_placements block of the presentation file only; no placement is edited
+- src/tests/hooks-composition.infra.test.ts: not changed, :715 maps a golden's path name to its pin test; no path or pin row is added
+- src/tests/mcbylaws-frontend.logic.test.ts: not changed, :28 names the queue path and :279-439 write planted register text into a test repo
+- src/tests/mcbylaws-gate.logic.test.ts: not changed, :566 writes planted register text into a test repo; the real register is not read
+- src/tests/mcbylaws-id-ledger.logic.test.ts: not changed, :16 names the queue path for the id ledger check; MF-142 is the next free id (queue :5)
+- src/tests/mctest/sweep.logic.test.ts: not changed, :35 names page_v21.mobile.json as a sweep input; the six are hidden in v21
+- src/tests/media-contract.logic.test.ts: not changed, :37 and :185 read the option section ids; :170-200 picture keys; no section or place is added
+- src/tests/parcel-cost-scenario.logic.test.ts: not changed, :380-405 refuse a part bound to a cost-menu source; the seven new fields have catalogue sources
+- src/tests/parcel-lot-view.logic.test.ts: not changed, :27 reads drawing.states and drawing.classes only; neither list is edited
+- src/tests/parcels-lookup-page.logic.test.ts: not changed, :71 reads the v21 props golden; :303 view.picture is built only where sides exist
+- src/tests/placements-preview.logic.test.ts: not changed, :52-55 compare response keys with ad_slot_present.web.json; no response key is added to that fixture
+- src/tests/report-page-expiry-floor.logic.test.ts: not changed, :63-74 refuse an early expires_at in the page goldens; regeneration keeps the fixtures' far-future values
+- src/tests/spec-notes-1b.logic.test.ts: not changed, :21-22 check the dated-note form of Specs 126 and 135; the new notes follow that form
+- src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts: not changed, :24 and :245 check parts bound to fitted_family rows; the reno_back fields are outside that family
+- src/tests/surfaces/auth-class-parity.infra.test.ts: not changed, :103 reads the queue file for its own row text; the MF-142 row does not touch that row
+- src/tests/surfaces/build-animation-content.logic.test.ts: not changed, :30 and :64 compare option labels and names with page texts; none of those texts is edited
+- src/tests/surfaces/contract-binding.logic.test.ts: not changed, :147 parses the register rows for lock names; FE-72 follows the row form
+- src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, :490-491 name the rule map and handbook pair, both regenerated in C2 by their generators
+- src/tests/surfaces/lot-map-help-link.logic.test.ts: not changed, :144 reads the queue file for its own row text; the MF-142 row does not touch that row
+- src/tests/surfaces/mcfront-proof.infra.test.ts: not changed, :52 lists paths and :273-279 plant edits of core.ts text; core.ts is not edited by this card
+- src/tests/surfaces/mcfrontend-queue.infra.test.ts: not changed, :15 checks the queue file's row form; the MF-142 row is written in the form of MF-141
+- src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, :13 names Spec 126 for its status table; this card adds one dated note only
+- src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, :18 resolves each lock a register row names; FE-72 names tests that exist after C2
+- src/tests/surfaces/render-smoke.logic.test.ts: not changed, :161 parses register rows for status and locks; :78 pins 17 of another list; FE-72 follows the row form
+- src/tests/surfaces/report-binding.logic.test.ts: not changed, :39 lists the seed script among scanned files; :57-94 check source kinds, and no source kind is added
+- src/tests/surfaces/report-checked.logic.test.ts: not changed, :364-380 scan the presentation and page texts for the old report name; no new text holds it
+- src/tests/surfaces/report-golden-parity.logic.test.ts: not changed, :52 and :64-68 compare each golden node with the registry; both are regenerated together in C2
+- src/tests/surfaces/report-honest-k2.logic.test.ts: not changed, :15 and :26-34 lock the role size.sub and the words "by-law allows"; this card adds size.row.sub and no such words
+- src/tests/surfaces/report-honest.logic.test.ts: not changed, :20 and :24 read the disclosure_texts codes only; :45, :74 use planted nodes
+- src/tests/surfaces/report-projects-part.logic.test.ts: not changed, :27 clones the v21 web response fixture for the projects part; that fixture is hand-kept
+- src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, :68 reads the v21 response; :23, :25 option ids; :107-109 size parts only
+- src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, :17 reads Spec 126 for its accessibility notes; this card adds one dated note elsewhere
+- src/tests/surfaces/screen-fixture.ts: not changed, :48 holds the Spec 126 path as a fixture value for screen descriptors; the file is not opened
+- src/tests/surfaces/search-follow-ups.logic.test.ts: not changed, :123 reads the queue file for its own row text; the MF-142 row does not touch that row
+- src/tests/surfaces/spec-paths.infra.test.ts: not changed, :13 checks that the spec paths exist; no spec file is moved or renamed
+- src/tests/surfaces/surface-conformance.logic.test.ts: not changed, :343 pins 715 screen content strings, :351 names the queue path, :597 pins 182 descriptors; no screen content file changes
+- src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, :89-92 read the entered.source and entered.recalc page texts only; neither is edited
+Other tests opened earlier (not in the refusal; kept for the record):
+- src/tests/surfaces/report-render.logic.test.ts: not changed, :55-57, :112-113 and :230 read tree nodes and the not_modelled text by key; no key is removed
+- src/tests/surfaces/report-footer-date.logic.test.ts: not changed, covered by its line above (footer section and version lines only)
+- src/tests/surfaces/parity.golden.test.ts: not changed, :37 holds the status field name as a constant only
+- src/tests/surfaces/new-row-zero-code.golden.test.ts: not changed, :53-56 use planted status_text field cases on a planted context
+- src/tests/report-compute-owner-input.logic.test.ts: not changed, :235-256 read option keys and three shared types; :199 is the engine's row count
+- src/tests/surfaces/report-generator-fields.logic.test.ts: not changed, :83-87 check the declaration's catalogue fields; none is added
+- src/tests/surfaces/report-pictures-render.logic.test.ts: not changed, :180-181 pin admin upload words, which stay owed on task-126
+- src/tests/surfaces/ad-slot.golden.test.ts: not changed, :17-23 read tree goldens and ad slots, regenerated together in C2
+- src/tests/surfaces/ad-targeting-keys.logic.test.ts: not changed, :27-28 join the ad contract with the presentation's placements only
+- src/tests/placements-contract.logic.test.ts: not changed, :39 joins placements with the ad contract only; no placement is edited
+- src/tests/report-checked-producer.logic.test.ts: not changed, :28-29 build the what-we-checked tree only; no checked text is edited
+- src/tests/parcel-lookup-gate.infra.test.ts: not changed, :106 reads the v21 props response and :523 the checked fixture; the six are hidden in v21
+- src/tests/parcel-lot-form.logic.test.ts: not changed, :24 reads the lot form texts of the presentation file only; none is edited
+- src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts: not changed, it checks engine rows only and the engine is not edited by this card
+- mobile/__tests__/buildAnimation.behaviour.test.tsx: not changed, :185 and :355 count four waiting texts among loader rows; :256 reads props by state name
+- mobile/__tests__/pageTable.logic.test.ts: not changed, it runs generic page-table cases on planted tables, not on the report table
+Fixture folders this card does not touch (none holds the presentation hash or any moved text, by grep at head; task-138's fold moved none of them except where said):
+- mobile/__tests__/fixtures/: not changed, the four situation files (account, lotMap, parcelSearch, wall) are hand-kept inputs of other screens' tests
+- mobile/__tests__/fixtures/surfaces/: not changed, written by emit-mobile-surfaces.mjs (:115) from the screen goldens of other surfaces; no input of it changes here
+- src/tests/fixtures/cost/: not changed, cost engine expected values; this card edits no engine file, setting or catalogue row
+- src/tests/fixtures/layer3/golden-25/: not changed, engine inputs and expected rows of the 25 golden lots; this card edits no engine file or catalogue row
+- src/tests/fixtures/mcbylaws-gate/: not changed, one test-only driver script for the gate; it reads no file this card moves
+- src/tests/fixtures/surfaces/admin_advertiser_entry/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_lot_size_revert/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_media_delete/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_media_upload/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_media/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_offers/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/admin_placements/: not changed, screen goldens of an admin surface built from its own descriptor and content file
+- src/tests/fixtures/surfaces/mobile_parcel_account/: not changed, phone screen goldens written by account-golden-capture.ts from that screen's own content
+- src/tests/fixtures/surfaces/mobile_parcel_disambiguation_map/: not changed, phone screen goldens of the lot map screen, built from its own content file
+- src/tests/fixtures/surfaces/mobile_parcel_opening/: not changed, phone screen goldens written by opening-golden-capture.ts from that screen's own content
+- src/tests/fixtures/surfaces/mobile_parcel_search/: not changed, phone screen goldens of the search screen, built from its own content file
+- src/tests/fixtures/surfaces/mobile_parcel_semi_question/: not changed, phone screen goldens of the semi question screen, built from its own content file
+- src/tests/fixtures/surfaces/mobile_parcel_wall/: not changed, phone screen goldens of the wall screen, built from its own content file
+- src/tests/fixtures/surfaces/mobile_tracked_lots/: not changed, tracked-lots goldens; task-138 moved them through its own content file, and this card edits no tracked-lots text
+- src/tests/fixtures/surfaces/report_lot_size_entry_area/: not changed, lot size entry goldens; they hold no presentation hash and read only their own entered texts
+- src/tests/fixtures/surfaces/report_lot_size_entry/: not changed, lot size entry goldens; they hold no presentation hash and read only their own entered texts
+- src/tests/fixtures/surfaces/web_account_delete/: not changed, web screen goldens of the account delete page, built from its own content file
+- src/tests/fixtures/surfaces/web_account/: not changed, web screen goldens of the account page, built from its own content file
+- src/tests/fixtures/surfaces/web_checkout_cancel/: not changed, web screen golden of the checkout cancel page, built from its own content file
+- src/tests/fixtures/surfaces/web_checkout_success/: not changed, web screen goldens of the checkout success page, built from its own content file
+- src/tests/fixtures/surfaces/web_help/: not changed, web screen golden of the help page, built from its own content file
+- src/tests/fixtures/surfaces/web_landing/: not changed, the two landing screen goldens hold the landing's own texts and not the sample report (no o7 or view text in them)
+- src/tests/fixtures/surfaces/web_maxbld_error/: not changed, web screen goldens of the error page, built from its own content file
+- src/tests/fixtures/surfaces/web_plans/: not changed, web screen goldens of the plans page, built from its own content file
+- src/tests/fixtures/surfaces/web_privacy/: not changed, web screen golden of the privacy page, built from its own content file
+- src/tests/fixtures/surfaces/web_terms/: not changed, web screen golden of the terms page, built from its own content file
+Scripts that read the status text key list, none edited: scripts/surfaces/report-checks.mjs:58 and :82 (a not_evaluated reason must have a text; three are added, none removed); src/lib/surfaces/report/core.ts:75.
 
 11. Size (ruling 8), by group
 - report-page.json: o7 face 3,795 + o7 sheet 2,400 + five x view parts 7,800 + 35 waiting rows x 360 = 12,600 + flags 200 + six owed removals 1,500 = 28,295; + 10 % context = 31,100. No line-2 note.
