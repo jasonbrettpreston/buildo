@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T18:10:00Z'
+updated_date: '2026-12-20T19:25:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -49,39 +49,41 @@ ordinal: 1080
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Full title: R6-CARD The six renovation options in the report, on the phone and the web: Addition Back, Addition Back/Up, Expand Envelope · Full, Full Gut Job, Basement Reno · With Underpinning, Basement Reno · No Underpinning, each built from the standard option parts, with task-137's words, the picture places and the landing sample (card one of four, RR-1226)
+Full title: R6-CARD The six renovation options in the report, on the phone and the web: Addition Back, Addition Back/Up, Expand Envelope · Full, Full Gut Job, Basement Reno · With Underpinning, Basement Reno · No Underpinning, each built in the full standard option form, with task-137's words, the picture places and the landing sample (card one of four, RR-1226)
 
-What it builds: Option 7 becomes Addition Back and five new option sections follow it, before Option 8. Each has the standard parts in the standard order (RR-1225): the title, the Most space tag, the main picture and concept gallery, the Size and Cost tiles with See details, the By-law variances heading and the neighbours question. No option number (the mock has none). No Can you build bigger? block now (RR-1222 item 2; owed to task-276). Where a value waits it reads Not yet evaluated (RR-1198). Nothing is blurred, on the phone or the web (RR-1218, RR-1222 item 5). The words are the five new names and the six tile suffixes. The six picture places are bound to their sections; no stored picture key is renamed. One Sponsored slot is placed after the group. The landing sample follows the six.
+What it builds: Option 7 becomes Addition Back and five new option sections follow it, before Option 8. Each has the standard parts in the standard order (RR-1225): the title, the Most space tag, the main picture and concept gallery, the Size and Cost tiles with See details and their two sheets, the By-law variances heading and the neighbours question. No option number (the mock has none). No Can you build bigger? block now (RR-1222 item 2; owed to task-276). A renovation option is shown only when the lot has a stored row for it; a cost reads Not yet evaluated (RR-1198) until the cost run exists. Nothing is blurred, on the phone or the web (RR-1218, RR-1222 item 5). The words are the five new names, the six tile suffixes (the spoken name inside each See details button) and the renovation Size and (up to) tile texts. The six picture places are bound to their sections; no stored picture key is renamed. One Sponsored slot is placed after the group. The landing sample follows the report and shows the six (RR-1227). Tracked Lots gains the five new option names.
 
-Not on this card: the From above and From the side views and the Back figures (task-554, built next); the house-details route and stored entry (task-555); the form, the flags and the before-details state (task-556); category chips, counts and the locked flag (Card B); Locked and Unlocked chips and the renovation loader (C2, task-537); the report layout (Card D).
+Not on this card: the From above and From the side views and the seven Back rows (task-554, built next); the house-details route and stored entry (task-555); the form, the flags and the before-details state (task-556); category chips, counts and the locked flag (Card B); Locked and Unlocked chips, the renovation loader and its models (C2, task-537); the report layout (Card D).
 
-Design sources: for the names and tile words, the phone mock v24, ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html; for the web, candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html (RR-1070). Mock numbers are illustrative.
+Design sources: the phone mock v25, ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html (names, suffixes and figures; v25 has the views corrected, RR-1225). For the web, the six are the standard option form of RR-1225 with the phone mock's names; candidate 5, ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html, draws one renovation option only (RR-1070). Mock numbers are illustrative.
 
-After this card alone a user sees six renovation options, each reading Not yet evaluated on its size and cost until house details can be entered.
+After this card alone no lot shows a renovation option: the six stay hidden until a lot has stored house details (RR-1228), so the page, the summary and the rail are today's report without the old Option 7; the goldens, the new renovation state and the landing sample show the six with their data.
 
-Files: backlog/tasks/task-138 - R6-CARD-Renovation-card-section-RA-RI-RB-RE-RF-UB-excluded-until-a-designed-element....md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-141-1.json, docs/reports/panels/MF-141.json, docs/reports/red-evidence/MF-141/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/report-page-capture.ts, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, src/lib/surfaces/report/core.ts, src/lib/report-projection/project.ts, src/lib/report-projection/pictures.ts, src/lib/parcels/lookup-flow.ts, src/components/report/ReportPage.tsx, src/components/surfaces/web/sampleScene.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, src/components/surfaces/web/landing-sample.css, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-roof-pair.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/parcels-tracked.infra.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/
+Files: backlog/tasks/task-138 - R6-CARD-Renovation-card-section-RA-RI-RB-RE-RF-UB-excluded-until-a-designed-element....md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-141-1.json, docs/reports/panels/MF-141.json, docs/reports/red-evidence/MF-141/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/report-page-capture.ts, docs/reference/maxbld-report-v2-schema.md, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/reports/generated/rule-lists-by-kind.md, src/lib/surfaces/report/core.ts, src/lib/report-projection/project.ts, src/lib/report-projection/pictures.ts, src/lib/parcels/lookup-flow.ts, src/components/report/ReportPage.tsx, src/components/surfaces/web/sampleScene.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/generated/surfaces/mobile_tracked_lots.json, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/report-roof-pair.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/parcels-tracked.infra.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/trackedPage.behaviour.test.tsx, mobile/__tests__/trackedScreens.golden.test.ts, mobile/__tests__/fixtures/tracked.situations.json, mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/mobile_tracked_lots/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The page table holds six renovation option sections in the order o7, o9, o10, o11, o12, o13, before o8, each with its scenario and size field as PLAN-138-v1 section 2 lists them; o7 and o8 keep their ids, and no stored picture key, favourite or neighbours contract entry is renamed.
-- [ ] #2 Each of the six carries the standard option parts of PLAN-138-v1 section 3.1 in the standard order, on web and phone; each difference from Option 1 is one the table names with its ruling or its owed row.
+- [ ] #1 The page table holds six renovation option sections in the order o7, o9, o10, o11, o12, o13, before o8, each with its scenario and size field as PLAN-138-v2 section 2 lists them; o7 and o8 keep their ids, and no stored picture key, favourite or neighbours contract entry is renamed.
+- [ ] #2 Each of the six carries the standard option parts of PLAN-138-v2 section 3.1 in the standard order, on web and phone, with See details on both tiles and both sheets; each difference from Option 1 is one the plan names with its ruling or its owed row.
 - [ ] #3 No part of any renovation section is blurred on the web or the phone, and no renovation blur class is added (RR-1218, RR-1222 item 5).
-- [ ] #4 No renovation option shows an option number; the texts option.o7.label and option.o7.number are removed; the summary, the rail and the gallery draw a section that has no number.
+- [ ] #4 No renovation option shows an option number; the texts option.o7.label and option.o7.number are removed; the summary, the rail, the gallery and the favourite heart draw and name a section that has no number.
 - [ ] #5 No Can you build bigger? part is on any of the six; three owed entries tagged task-276 exist for o7, o9 and o10 (RR-1222 item 2).
-- [ ] #6 The words are page texts: the five new titles and the six tile suffixes; the one waiting phrase is Not yet evaluated (RR-1198).
-- [ ] #7 The six picture places of report-images.json are bound to their sections with pick fixed and no drawn_by task-138; mainKeyOf returns each section's key.
-- [ ] #8 With no stored renovation rows all six options are not evaluated and send no size key; with stored rows each sends its size in feet and metres as the server formats it; both are pinned by tests with planted twins seen to fail.
-- [ ] #9 The owed entries REN, REN-UB and RIMG are removed; R+24 is retagged to task-556; six view entries are tagged task-554; task-138 leaves PINNED_OWNERS in the same commit.
-- [ ] #10 One Sponsored slot, the declared renovation_section, is placed after the sixth renovation option and inside no option.
-- [ ] #11 The operator looks at the six options on the phone and the web: the titles without a number, the tile suffixes, the waiting phrase, and the one Sponsored slot after the group.
-- [ ] #12 The landing sample shows the six renovation options with illustrative figures, and its pins are re-pinned.
-- [ ] #13 Every pin of PLAN-138-v1 section 5 is re-pinned with the prior pin in a dated comment, and the roof-pair digest is taken from a run's Received value.
-- [ ] #14 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, the phone golden with its props written, tracked-golden-capture, emit-mobile-surfaces, generate-surface-registry and rule-lists page.
-- [ ] #15 Spec records: a new Spec 135 row records the six renovation sections; Spec 136 and the rule map are regenerated; Spec 126 gains one dated note (prior text kept).
-- [ ] #16 The owed rows of PLAN-138-v1 section 9 are each on an existing card before close (RR-1018).
-- [ ] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-141, the prereg and the panel record; the plan review and the output review run as for any regular card.
+- [ ] #6 The words are page texts: the five new titles, the six tile suffixes as the spoken name inside each See details button (never drawn), and the renovation Size and (up to) tile texts; the one waiting phrase is Not yet evaluated (RR-1198).
+- [ ] #7 The six picture places of report-images.json are bound to their sections with pick fixed and no drawn_by task-138; mainKeyOf returns each section's key; a picture's label falls back to the title and never throws.
+- [ ] #8 With no stored renovation rows all six are in response.hidden and send no size key; a computed row shows the option with its size in feet and metres as the server formats it, a not_applicable row hides it and a not_evaluated row shows it waiting; each is pinned by a test with a planted twin seen to fail; the nine existing golden states hide the six as a real response does.
+- [ ] #9 The owed entries REN, REN-UB and RIMG are removed; R+24 is retagged to task-556; six view entries are tagged task-554; task-138 leaves PINNED_OWNERS in the same commit; no NO TASK gap is added.
+- [ ] #10 One Sponsored slot, the declared renovation_section, is placed after the sixth renovation option and inside no option; the no-ad golden state holds no value for it.
+- [ ] #11 The operator looks, on the web first and on the phone (Pixel 8), using the new state for the six: the six options with titles and no number; the See details sheets of the six; the Back Size tile and sheet row; the tile labels Size (up to) and Total build cost (the cost label of Options 1 to 8, RR-1181, RR-1192); the size tile's dash where the mock draws the phrase (RR-1211); Option 8 keeping its number 8 after six unnumbered cards; the one Sponsored slot after the group; that the phone shows no renovation option before house details; and in the landing sample the thirteen options, the fold scale of the cover, the five cells drawing the existing house, o5, o6 and o8 as clones, and the authored o9 figures (920 sq ft, 85 m2, $644,000), for which the mock gives no figure.
+- [ ] #12 The landing sample shows the six renovation options as own sections with the mock v25 figures, holds no pending part, and its pins are re-pinned by exact ids; the dated line on RR-0609 is added with the prior text kept.
+- [ ] #13 Every pin of PLAN-138-v2 section 5 is re-pinned with the prior pin in a dated comment, each changed test title keeps its prior title in that comment, and the roof-pair digest covers o1, o2, o5 and o6 with its value from the C1 run.
+- [ ] #14 Every writer's --check passes: seed-report-v2, report-schema, report-capture, report-page-capture, the surface handbook generator, rule-lists page, the phone golden with its props written, tracked-golden-capture, emit-mobile-surfaces and generate-surface-registry.
+- [ ] #15 Spec records: a new Spec 135 row records the six renovation sections, the shown rule, Option 8's kept number and the removed Option 7 bigger parts; Spec 136 and the rule map are regenerated; Spec 126 gains one dated note (prior text kept).
+- [ ] #16 The owed rows of PLAN-138-v2 section 9 are each on an existing card before close, or in the form section 9 gives for a row with no open card (RR-1018).
+- [ ] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-141, the prereg and the panel record; the plan review and the output review run as for any regular card, the output review under the 380,000 bound (RR-1229).
 - [ ] #18 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are db tests, not run here.
+- [ ] #19 Tracked Lots names every option a favourite can hold: the F17 content has a name for o9 to o13, a favourite on any of them draws its option line, and the unknown-option cases use o14.
+- [ ] #20 Every stored report is recomputed on its next read because the record shape moves (eight types, 31 fields); the moved-shape tests stay unchanged and the count pin is re-pinned.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -101,18 +103,20 @@ Files: backlog/tasks/task-138 - R6-CARD-Renovation-card-section-RA-RI-RB-RE-RF-U
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-138-v1
-task-138 (MF-141), regular path, card one of four built in a row (RR-1226). Option 7 becomes six renovation option sections on the phone and the web, built from the standard option parts in the standard order (RR-1225), with task-137's words, the picture places, the landing sample and the owed-entry changes. The From above and From the side views and the Back figures are task-554. The house-details server side is task-555. The form, the flags and the before-details state are task-556. No new component, route, migration or section kind.
+PLAN-138-v2
+task-138 (MF-141), regular path, card one of four built in a row (RR-1226). Option 7 becomes six renovation option sections on the phone and the web, each in the full standard option form (RR-1225) with See details on both tiles and both sheets, with task-137's words, the picture places, the landing sample and the owed-entry changes. A renovation option is shown only when the lot has a stored row for it (RR-1228); with no house details the six are hidden. The From above and From the side views and the Back figures are task-554. The house-details server side is task-555. The form, the flags and the before-details state are task-556. No new component, route, migration or section kind. This version folds the round 1 ruling (GROUNDER-PLAN.md, RULINGS 1 to 7) and the ten rulings on its open points.
 
 Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
 
 0. Head, order, ids
-- Head: fd2528b20 (wf2/board). Every cite below was read there. Trap 4: the mock v25 lane writes in ~/Buildo-scratch only; no repo file cited here is under a live lane (re-check at launch).
-- Order: task-138, task-554, task-555, task-556, then Card B. Never side by side.
-- Ids: MF-141 (queue line 5 reads Next free id MF-141; ~/Buildo-scratch/ids has no MF-141 folder), FE-71 (Spec 135 :17 reads Next free id FE-71), prereg round 281 (the ledger holds round-280). The orchestrator claims each by mkdir before commit 0. The plan claims MF-141 and FE-71.
-- The other three cards take MF-142 to MF-144, FE-72 to FE-74, rounds 282 to 284; task-555 also takes migration 347 and two census S refs.
+- Head: 488c5264c (wf2/board). The code cites were read at fd2528b20 and re-read where this version changes them; no src, scripts or mobile path changed since fd2528b20 (the commits between are records only).
+- Trap 4: the mock lanes write in ~/Buildo-scratch only; no repo file cited here is under a live lane (re-check at launch).
+- Order: task-138, task-554, task-555, task-556, then Card B. Never side by side. A card whose plan review is done is built before another card's plan work (RR-1229).
+- Ids: MF-141, FE-71, prereg round 281, claimed in the ledger. The plan claims MF-141 and FE-71.
+- The other three cards hold MF-142 to MF-144, FE-72 to FE-74, rounds 282 to 284; task-555 also holds migration 347 and census ref S-103.
 - The queue row is the orchestrator's, written at launch and at fold. The lane does not edit .cursor/MCFRONTEND-QUEUE.md.
-- The three new cards are registered before this card launches, because this card's page table names task-554 and task-556 as owners (section 5 row 1).
+- task-554, task-555 and task-556 are registered, so the page table may name task-554 and task-556 as owners (section 5 row 1).
+- task-191 is BUILT (its rows reno_back_* are in the catalogue and in the cost lines, parcel-cost.js:416-421); the card's dependencies line gains TASK-191 by the card tool.
 
 1. Rules quoted first
 Ruling: RR-1222 "1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes."
@@ -121,236 +125,335 @@ Ruling: RR-1226 "great! splitting it is fine.. but you should just do it now"
 Ruling: RR-1218 "These two tasks need to be updated in light of the new mock - there are no blurred lines and how do these fit with the current options in the mock?"
 Ruling: RR-1220 "My preference is preplanned checklists and gathering all the files in advance to get the process right."
 Ruling: RR-1223 "Please begin and follow the process and avoid errors - dont miss a step"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html "Addition Back/Up"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html "Expand Envelope · Full"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html "Full Gut Job"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html "Basement Reno · With Underpinning"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v24.html "Basement Reno · No Underpinning"
-- Rules served: fe.05 (no maths in the UI), fe.06 (not_evaluated always shown), fe.07 (same on every target), fe.18 (every field binds a declared source), fe.24 (a catalogue row reaches every target with no front-end code), fe.41 (summary items are references), fe.44 (metric stored, both units sent), fe.48 (a mock is a design input), fe.56 (locks proven red).
+Ruling: RR-1227 "The land page sample report is just a reflection of the actual report - the report is the approved gold version"
+Ruling: RR-1228 "The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data"
+Ruling: RR-1229 "yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Addition Back/Up"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Expand Envelope · Full"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Full Gut Job"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Basement Reno · With Underpinning"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Basement Reno · No Underpinning"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Size<span>(up to)"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v25.html "Total build cost"
+- Design sources: mock v25 (names, suffixes and figures equal v24; v25 has the views corrected, RR-1225). Candidate 5 draws one renovation option (Option 7 Renovation (Back)), so the six web sections are the standard option form of RR-1225 with the phone mock's names; the web look is the first item of acceptance 11.
+- Rules served: fe.05 (no maths in the UI), fe.06 (not_evaluated always shown), fe.07 (same on every target), fe.15 (the proof canaries), fe.18 (every field binds a declared source), fe.24 (a catalogue row reaches every target with no front-end code), fe.41 (summary items are references), fe.44 (metric stored, both units sent), fe.48 (a mock is a design input), fe.56 (locks proven red).
+- Boundary (Engineering Standards 10.2): the scripts/ paths of the Files line are surface seed data and a prereg record, not pipeline scripts or migrations; no script or lib file is edited except the capture's state lists and its sample rules (3.6), the generators and capture are run; the same reading as tasks 551 to 553.
 
 2. The ids (settled)
 - Decision: o7 stays and becomes Addition Back; five new section ids o9, o10, o11, o12, o13 follow it in table order, before o8. Page order: o1 to o6, o7, o9 to o13, o8.
 
-| id | Name | scenario (building type) | size.value field (the cost line's own field, scripts/lib/parcel-cost.js:416-421) | stored picture key (unchanged) |
-|---|---|---|---|---|
-| o7 | Addition Back (exists, page-text.json:209) | renovation_addition | reno_back_gfa_m2 | o7/renovation_addition/back |
-| o9 | Addition Back/Up | renovation_addition | reno_addition_gfa_m2 | o7/renovation_addition/back_and_up |
-| o10 | Expand Envelope · Full | renovation_expand | reno_expand_gain_m2 | o7/renovation_expand |
-| o11 | Full Gut Job | renovation_interior | reno_existing_gfa_m2 | o7/renovation_interior |
-| o12 | Basement Reno · With Underpinning | renovation_basement_underpinned | reno_basement_underpinned_m2 | o7/renovation_basement_underpinned |
-| o13 | Basement Reno · No Underpinning | renovation_basement_finish | reno_basement_finish_m2 | o7/renovation_basement_finish |
+| id | Name | scenario (building type) | size.value field | catalogue row (layer3-catalogue.json line) | stored picture key (unchanged) |
+|---|---|---|---|---|---|
+| o7 | Addition Back (exists, page-text.json:209) | renovation_addition | reno_back_gfa_m2 | 348 | o7/renovation_addition/back |
+| o9 | Addition Back/Up | renovation_addition | reno_addition_gfa_m2 | 353 | o7/renovation_addition/back_and_up |
+| o10 | Expand Envelope · Full | renovation_expand | reno_expand_gain_m2 | 355 | o7/renovation_expand |
+| o11 | Full Gut Job | renovation_interior | reno_existing_gfa_m2 | 345 | o7/renovation_interior |
+| o12 | Basement Reno · With Underpinning | renovation_basement_underpinned | reno_basement_underpinned_m2 | 365 | o7/renovation_basement_underpinned |
+| o13 | Basement Reno · No Underpinning | renovation_basement_finish | reno_basement_finish_m2 | 364 | o7/renovation_basement_finish |
 
+- The table has a column naming each size field's catalogue row; each field is declared once in report-v2.decl.json; a missing row is a STOP (RR-FIELD at the first build). The same fields are the cost lines' own (scripts/lib/parcel-cost.js:416-421).
 - Why this breaks least: o7 is held by stored things a rename would orphan.
-  - The six picture keys "o7/..." are media_assets.scenario_key values (src/lib/report-projection/pictures.ts PICTURES_SQL) and are listed in scripts/surfaces/_schema/media-contract.json:91-96.
+  - The six picture keys are media_assets.scenario_key values (pictures.ts PICTURES_SQL), listed in scripts/surfaces/_schema/media-contract.json:91-96.
   - The neighbours contract names o7 (scripts/surfaces/_schema/coa-neighbours-contract.json:70).
-  - A stored favourite may name o7 (user_tracked_lots.favourite_scenario_key is free text, migrations/335:25; the closed list is pageOptionIds, src/lib/parcels/tracked.ts:63).
-  - mobile/__tests__/fixtures/tracked.situations.json:237, :246 name o7.
-- Retiring o7 for six new ids would move all of those and the same pins. Keeping it moves no stored value.
+  - A stored favourite may name o7 (user_tracked_lots.favourite_scenario_key, migrations/335:25; the closed list is pageOptionIds, src/lib/parcels/tracked.ts:64).
 - The picture key strings do not change. In report-images.json :183-233 only the `option` member of the five non-Back rows moves to its section id, `pick` becomes fixed, and `drawn_by: task-138` is removed on all six.
-- Two sections share the building type renovation_addition. The binding is by section and key (project.ts:266-275, :296), so this is allowed; test T3 pins it.
-- Cost of two-digit ids: regex pins that assume one digit are widened to one or more digits (section 5 rows 18 and 26).
+- Two sections share the building type renovation_addition, as o1 and o2 share detached_house. The binding is by section and key (project.ts:266-275, :296); test T3 pins it.
+- Two-digit ids: regex pins that assume one digit are widened to one or more digits (section 5 rows 18, 26 and 55).
 
 3. What is built
-3.1 The standard-parts table (RR-1225), compared part by part with o1 (report-page.json :869-1717) and o5 (:4867-5003). "A" means task-554 builds it; until then it is an owed entry tagged task-554.
+3.1 The part list of each of the six sections (RULING 2; RR-1225). The six carry the full standard form of Option 1 for the roles that have data or a waiting value. The roles below are the one list, in the order of kinds.option, and T2 reads it:
+1. title; tag (the Most space tag, flag most_space_oN). No label and no number (acceptance 4).
+2. the concept gallery gal.region, gal.concepts, gal.prev, gal.next, gal.dock, gal.slides (flags gal_o7, gal_o9 to gal_o13). The main picture is the frame the response images draw; it is not a part.
+3. Size tile: size.badge (bound to the option's size field, rule confidence, as o1; it reads the stored computed row's switches (project.ts:462, :689); a row whose switches carry no confidence word sends no key and draws the dash), size.label, size.sub, size.suffix (new), size.value (bound to the field of section 2), size.unit, size.m2, size.button (See details), size.count. The server sends the three keys o.size.value, o.size.unit and o.size.m2 (sq ft, its unit and metres, by the area rules of the declared field, metric stored).
+4. Cost tile: cost.label, cost.sub, cost.value (pending, task-277), cost.button (See details), cost.suffix (new).
+5. Size sheet (flags sheet_oN, reason_oN, exception_oN declared for the six): size.panel.h, size.panel.why, size.panel.notes_h, size.panel.notes for the reason (rule reason_text, field permitted, as o1) and for the exception note (rule exception_note on parcels exception_number, as o1); sheet_oN, reason_oN and exception_oN are declared in the table's flag list and set by the loop at project.ts:733-737 with no code change there; size.panel.all, rows Heritage, Ravine protection area, Corner lot and Max build size (size.row.label and size.row.value, the o1 bindings, the Max build size row on the size field), size.panel.ver, size.panel.hide. The o1 rows that describe a fitted new building (Storeys, Height, Footprint, setbacks, Homes and the like) are not carried: no value is stored for a renovation.
+6. Cost sheet: cost.panel.h, the five cost.row pairs (pending, task-277), cost.panel.note, cost.panel.ver, cost.panel.hide, as o1.
+7. var_label, nbr.q, nbr.answer (o7 keeps its bound pair and its flags; o9 to o13 carry the one pending part of the o6 and o8 form, tagged task-276).
+- The tile suffix. size.suffix and cost.suffix are the two new roles: the spoken name inside the See details button of each tile, never drawn. Named reason: the mock puts the option's name inside both See details buttons as visually hidden text, and no existing role carries a button's spoken name. Each is a content part of the text tile.size.suffix.<o>.
+  - Web: PanelButton and PanelLink (ReportPage.tsx:129, :143) render the part as an sr-only span after the See details text (the class the page already uses at :379, :422, :519).
+  - Phone: the Button gets an accessibilityLabel built from the two parts in the form the heart's name is built (ReportBinding.tsx:404, a text with vars), through one new page text tile.see_named, "{see}{suffix}", which has no digit.
+- Back rows. Back Size is the o7 tile and the o7 sheet's Max build size row (built here). The seven other rows (Addition, Width, Rear, Footprint, Storeys, Height, Main wall height) sit on the From above and From the side views of o7 and as rows of its size sheet, built by task-554 (its acceptance 2).
+- Not carried here, each on its card:
+  - lotview.*, above.*, side.* and view.picture (From above, From the side, the Back rows): task-554 (six owed entries, brief B17, in the form of the o8 B17 entry).
+  - the Existing house heading, the prompt and the form: task-556. The entry route: task-555.
+  - bp.* (See blueprint): owed 9.4, task-126.
+  - bigger.* (Can you build bigger?): task-276 (RR-1222 item 2). The o7 bigger.q and bigger.answer parts (:5154-5163) are removed; three owed entries (brief B12) tagged task-276 for o7, o9, o10.
+  - nbr.recent, nbr.swipe, nbr.scroll and nbr.projects (the strip): owed 9.6, task-276.
+  - the By-laws that apply list (bylaws.*) on the six sheets: owed 9.5.
+  - a Sponsored line inside every option: owed 9.7.
+  - the renovation animation models of the cover: task-537.
+- The o7 label and number parts and their two texts are removed.
+- Ad slot: one `ad` section (id ad_reno) after o13, in the ad_o2 form (:2645-2650), binding the declared slot renovation_section (report-v2.decl.json :2489-2494; ad-contract.json :4). The projection sends no ad value today. ad_reno has no scenario and no after_option, so with the six hidden a creative would draw between o6 and o8: the serving rule (a renovation_section creative only with at least one shown renovation option) joins owed row 9.7 with the ad serving.
+- Favourite heart: on all six (host state); pageOptionIds grows from the table. Its spoken name is in 3.6.
+- Tile labels (RR-1181: the mock's wording wins; RR-0960). The six carry size.label "Size" with size.sub "(up to)" (two new page texts without digits: tile.reno.size.label, tile.reno.size.sub; the mock v25 renovation tiles read Size<span>(up to) and its LABELS table holds "tile.size":"Size" and "tile.up":"(up to)"). The cost tile reuses tile.cost.label "Total build cost" and tile.cost.sub "(estimate)": the mock's LABELS table gives "tile.cost.label" mock "Total build cost" (app "Cost to Build"), the wording RR-1181 and RR-1192 item 1 chose. Options 1 to 8 are unchanged. Named at acceptance 11.
+- The size.sub role exists (kinds.option, report-page.json:309) and both targets draw it (ReportPage.tsx:173, ReportBinding.tsx:191), so the tile texts need no renderer edit.
 
-| Standard part | The six after this card | Difference and its ruling |
-|---|---|---|
-| label, number (B1) | none | No option number: the card note of 2026-12-20 ("no number such as Option 7"; the mock has none). The o7 label and number parts and their two texts are removed. |
-| title (B2) | all six | none |
-| Most space tag (B3) | all six | none; flags most_space_o9 to o13 come from the table (project.ts:716) |
-| main picture (the B4 frame) | all six | none; the place is the row of report-images.json |
-| concept gallery (GAL: gal.region, gal.concepts, gal.prev, gal.next, gal.dock, gal.slides) | all six, flags gal_o7 and gal_o9 to gal_o13 | none; it draws when concepts are stored (none today; RR-1170 item 1bc says later) |
-| See blueprint (BP) | none | As o5: no renovation blueprint place exists. Owed row 9.4. |
-| From above and From the side (headings, drawing, picture, figure rows) | A | Built next by task-554; six owed entries (brief B17) tagged task-554, in the form of the o8 B17 entry |
-| Size tile (size.badge, size.label, size.suffix, size.value, size.unit, size.button) | all six, value bound to the field of section 2 | The suffix is new (3.4) |
-| Size sheet (heading, the size row, the reason note, hide) | all six | The Back figure rows join in A. The By-laws that apply list is not built: no renovation class in the by-law results contract (owed row 9.5). |
-| Cost tile (cost.label, cost.value, cost.sub) | all six, value waiting | As o5 to o8 today: no scenario cost run (task-277) |
-| By-law variances heading, neighbours question | all six | none |
-| Neighbours answer | o7 keeps its bound pair; o9 to o13 waiting | The contract has one renovation family, on o7 (as o6 and o8 have none). Owed row 9.6. |
-| Can you build bigger? (bigger.q, bigger.answer, How?) | none | RR-1222 item 2: not now. The o7 bigger.q and bigger.answer parts (:5154-5163) are removed. Three owed entries (brief B12) tagged task-276 for o7, o9, o10; o11 to o13 have none. |
-| Ad slot | one `ad` section (id ad_reno) after o13 | The declared slot renovation_section (report-v2.decl.json :2489-2494; ad-contract.json :4) is placed once for the group, in the ad_o2 form (:2645-2650). A Sponsored line inside every option is owed (row 9.7). |
-| Favourite heart | all six | host state; pageOptionIds grows from the table |
+3.2 Waiting parts. A figure with no value yet is a pending part with `pending: available` (Not yet evaluated, page-text.json:184, RR-1198), a `task` tag and a `why`; a bound size with no stored value draws the dash (RR-1211).
+- cost.value and the five cost.row values on all six: task-277 (the o7 tag "task-277, task-138" loses task-138).
+- nbr.answer of o9 to o13: task-276, in the o6 and o8 form (:5084-5088), the renovation neighbours families being its nearest owner (9.6).
+- The dash arises in one state only (RULING 4): a row exists with status not_evaluated (house details entered, a figure the engine cannot give; the mock's Back and up). Then size.value is a bound part with no key and draws the ruled dash (core.ts:814), the cost draws the waiting phrase and the badge, a bound part with no key, draws the dash (core.ts:814), and the summary item reads the not_evaluated text. The mock draws the phrase on that size tile; the departure is named at acceptance 11 and is the RR-1211 owed producer change (telling waiting from none), an owed row with no card until the operator asks. Option 7's size tile changes from the phrase to the dash for that state. No lot reaches it before task-556.
 
-3.2 Waiting parts. A figure with no value yet is a pending part with `pending: available` ("Not yet evaluated", page-text.json:184, RR-1198), a `task` tag and a `why`:
-- cost.value on all six: task-277 (the o7 tag "task-277, task-138" loses task-138).
-- nbr.answer of o9 to o13: NO TASK, in the o6 and o8 form (:5084-5088).
-
-3.3 What a user sees after this card alone
-- MAXBLD_WEB_LIVE is false (src/lib/surfaces/maxbld-web.ts:22), so no live lot serves the page today; the states below are what the page draws when it does, and what the goldens and the landing sample show.
-- A lot with no stored renovation rows (every lot, because nothing can write house details until task-555 and task-556): six renovation options are listed, each with its title, picture place, tiles and variances, and Not yet evaluated on its size and cost. That is the projection's existing not_evaluated state for an option with a scenario and no stored permitted row (project.ts:600-614). Option 7 shows the same phrase on its size today (:5118-5134).
-- The six have no From above or From the side yet. Options 6, 7 and 8 have none today, so nothing a user has is removed; the views arrive with task-554.
-- A lot with stored rows (the new golden state only): each of the six shows its size.
+3.3 When a renovation option is shown, hidden or not evaluated (RULING 1), and what a user sees
+- MAXBLD_WEB_LIVE (maxbld-web.ts:22) guards the web page route only (page.tsx:18). The phone reads the same projection through route.ts:117, which has no such gate, so the states below are what a phone user sees.
+- The rule uses the existing mechanisms only (the hidden list, HIDDEN_STATES, the stored status of the option's own size row), in the shown_as loop of project.ts:600-614. For an option whose building_type is in building-types.json renovation.ids, the status read is that of the stored row of the option's own size field (the field_id of its o.size.value catalogue binding, the lookup the Most space block already makes at :709) in place of the permitted row, and computed plays the part permitted plays. Reason for the rule: renovation types hold only their size rows, never a permitted row (layer3-catalogue.json:238 lists three types), so by today's code no renovation option could ever be shown.
+  - no stored row for that field (every lot with no house details): hidden. It is in response.hidden, sends no size key and no flag, and core.ts drops it from the page, the summary count, the rail and the heart list; reason null.
+  - computed: shown. It joins shownPermitted: its size is sent in feet and metres, it competes for Most space, and it is a valid favourite.
+  - not_applicable (task-191: no_back_room, back_below_min_depth): hidden, by HIDDEN_STATES as today.
+  - not_evaluated: shown as not evaluated, in response.not_evaluated, no size key, the reason from the stored row through the existing status texts (seed-report-v2.mjs:644-657) by its reason_text part. The six reason_text parts stay on field permitted (project.ts:264 and report-honest-k2b.logic.test.ts:111, :126-129 stay unchanged); the reader at :651-657 takes, for an option whose building_type is in renovation.ids, the stored row of the option's own size field in place of the part's field.
+  - a gated lot keeps its guard (a gated lot with a renovation row is not_evaluated, with no row hidden); an out-of-window lot with a computed row is not_evaluated by the existing :607 line.
+- After this card alone: no lot has a renovation row until task-555 and task-556 write one (scripts/lib/compute/maxbld/renovation.js:16-20: no owner entry, no renovation row). So the six are hidden for every lot, and the report is today's report without the old Option 7: the page and the summary count 7 options. This changes today's phone page (Option 7 with its waiting tiles leaves) and is exactly RR-1228.
+- The See details reason of a shown renovation option is the stored reason of its own size row through the existing status texts; no sentence asks for an entry (RR-1228). The two needs_user_input sentences cannot show for an entered house: task-555 requires all three fields.
+- The goldens: the new renovation state and the landing sample carry authored responses with the six shown and the data entered. Each of the nine existing page states (PAGE_STATES: v21, entry_off, entered, entered_used, lot_view_drawn, lot_view_shape, lot_view_edges, lot_view_unevaluated, gallery) gains by hand, in the response_fixture member of each of its four target files, hidden: ["o7","o9","o10","o11","o12","o13"], because a real response for a lot with no stored renovation rows sends exactly that (RULING 1, RR-1228). The capture never writes response_fixture (report-page-capture.ts:4-5, :39-45). Precedent: b372fd220 added flags by hand. Those states draw seven options; renovation draws thirteen. The goldens, the mobile views, the props and the fingerprints are regenerated and each --check passes.
+- Option 7's tiles, sheets and neighbours answer, drawn in the nine existing states today, are covered by the renovation state from this card on.
+- Stored reports: Option 7 has no scenario today. With the six scenarios and their bound fields, RECORD_TYPES (project.ts:471) grows from three to eight and RECORD_FIELDS (:473) from 25 to 31, so RECORD_SHAPE_SHA (:475) moves and every stored report is recomputed on its next read, as at task-503 and task-132. No code of report-record.ts changes.
 - Nothing is blurred and nothing is broken.
-- Stored reports: Option 7 has no scenario today. With the six scenarios and size fields, RECORD_TYPES (project.ts:471) grows from three to eight and RECORD_FIELDS (:473) from 25 to 31, so RECORD_SHAPE_SHA (:475) moves and every stored report is recomputed on its next read, as at task-503 and task-132. No code of report-record.ts changes.
-- The See details reason of a renovation option reads the stored status of its row through the existing status texts (seed-report-v2.mjs:644-657). The lane confirms at its first edit which reason a lot with no house details returns; a sentence that asks for an entry before task-556 is a STOP for a grounder.
 
 3.4 Words (task-137's, built here). New page-text.json keys:
 - option.o9.title to option.o13.title (the five names of section 2).
-- tile.size.suffix.o7, .o9, .o10, .o11, .o12, .o13: ": Back", ": Back and up", ": Expand to the full envelope", ": Gut job (envelope unchanged)", ": Basement underpinning", ": Basement renovation (no underpinning)". Each is a content part of the new role size.suffix after size.label.
+- tile.size.suffix.o7, .o9, .o10, .o11, .o12, .o13: ": Back", ": Back and up", ": Expand to the full envelope", ": Gut job (envelope unchanged)", ": Basement underpinning", ": Basement renovation (no underpinning)". Each is the content of two parts, size.suffix and cost.suffix, the spoken name inside the See details button of each tile, never drawn.
+- tile.see_named; tile.reno.size.label "Size", tile.reno.size.sub "(up to)" (3.1).
 - Removed: option.o7.label, option.o7.number.
+- task-137's other items: the needs_input and update_pending words are retired by its note (the mock draws neither), and no_coa_form stays the stored CoA status (task-276).
 - Not here: Addition and the reason words (task-554); the form and prompt words (task-556); chip words and counts (Card B); Locked and Unlocked (C2, task-537).
-- No mobile content.json key changes: the phone reads these words as page parts. emit-mobile-surfaces is check only.
+- One mobile content file moves: F17 mobile_tracked_lots gains five option names; emit-mobile-surfaces and tracked-golden-capture are run with --write, then --check.
 
 3.5 Pictures (RR-1049, RR-1163)
-- mainKeyOf (pictures.ts:74-83) returns the fixed key of each section once the rows carry the section id. Its header comment (:71-72, "never a renovation scenario (task-138)") is rewritten.
-- The storeys fact that picks the set is the stored value of the option's own `<o>.side.storeys` part (project.ts:787-801). No renovation section has that part in this card, so the fact is null and the place's default set is read. task-554 binds it for o7; task-556 brings the entered storeys for the other five.
+- mainKeyOf (pictures.ts:74-83) returns the fixed key of each section once the rows carry the section id. Its header comment (:71-72) is rewritten.
+- No renovation section has the side.storeys part in this card; the part belongs to From the side (task-554 binds o7's fitted reno_back_storeys, its acceptance 7; task-556 brings the entered storeys of the other five). The two-storey default is the operator's proposal, not a rule (card note of 2026-12-20) and is not built: no renovation option is shown before the house details exist, and the six read their fixed picture keys, which draw the empty stage where no picture is stored. T8 pins that with a null storeys fact each of the six reads its fixed key.
+- Whether pictures follow RR-1039's half-storey rule (1.5 picks 2, 2.5 picks 3) is built where entered storeys first reach the picture facts: task-556 (pictures.ts wholeOrNull reads a half step as null today; its Files line holds pictures.ts and report-pictures.logic.test.ts). This card changes neither.
+- pictureLabelOf (new pure export of pictures.ts) returns the label text, else the title text, else the empty string, and never throws. core.ts:477 drops the single picture with an empty label and the other options' pictures still draw. A throw would land in the catch at pictures.ts:310 and drop every picture of the lot.
 
 3.6 Code
-- src/lib/surfaces/report/core.ts: kinds.option gains size.suffix; the gallery's {label} fill takes the title text when a section has no label part; a summary item of a section with no label part carries the name only. The gal flags come from the table (:666 already loops the declared flags).
-- src/lib/report-projection/project.ts: the comment at :140 only, unless a named red test shows more (the option lists come from the table).
-- src/lib/report-projection/pictures.ts: the comment at :71-72, and a new pure export pictureLabelOf(page texts, option id): the option's label text, or its title text when it has no label.
-- src/components/report/ReportPage.tsx: Option and Tile draw a section with no label or number part, and the size.suffix part.
-- mobile/src/components/surfaces/ReportBinding.tsx: option() places size.suffix and tolerates no label or number. :1085 STORY_OPTION_KEYS is the loader's and stays.
-- mobile/src/constants/reportPage.ts: one class for the suffix, from existing tokens.
-- scripts/surfaces/report-page-capture.ts: PAGE_STATES (:31) gains `renovation` and MOBILE_PAGE_STATES (:174) gains page_renovation, each from its own authored response fixture.
-- src/lib/parcels/lookup-flow.ts: :174 labelOf calls pictureLabelOf, and :35 imports it; an empty label is refused by core.ts:477, so without this a renovation picture is dropped.
-- src/components/surfaces/web/sampleScene.ts: sceneOptionsOf (:22-40) groups the summary's parts by their option id, not at each item.label; an option's number is the number in its id, not its place (:37, :54); only an option that has a size and a model in specsAll is built (the eight of today); fillThumbs (:463-470), the angle and model lookups (:454, :499, :505, :608) and optFrame (:553-559) take that number and skip an option with no model.
-- src/components/surfaces/web/LandingSampleAnimation.tsx: :73 draws the label span only when the cell has a label.
-- src/components/surfaces/web/landing-sample.css: only if the cover's thirteen cells do not fit its three-column grid (:rc-gl); the rule strings pinned at web-landing.ui.test.tsx:711-717 are re-pinned in the same commit.
-- No new component (existing: Text, View, Image, Svg and Button in SurfaceRenderer.tsx:36; the web Tile, Gallery and Frames).
+- src/lib/report-projection/project.ts: the rule of 3.3 in the shown_as loop (:600-614); the reason read at :651-657 takes the option's own size field for a renovation type (the part stays on permitted, so the guard at :264 stands); the comment at :140.
+- src/lib/surfaces/report/core.ts:
+  - kinds.option gains size.suffix and cost.suffix.
+  - The gallery {label} fill takes the title text only when the table section has zero label parts and exactly one built title part; two labels, or no label and no title, still push RR-PAGE (:862).
+  - A summary item of a section with no label part carries the name only.
+  - The gal flags come from the table (:666 already loops the declared flags).
+- src/lib/report-projection/pictures.ts: the comment at :71-72 and pictureLabelOf.
+- src/lib/parcels/lookup-flow.ts: :174 labelOf calls pictureLabelOf and :35 imports it.
+- src/components/report/ReportPage.tsx:
+  - Option and Tile draw a section with no label or number part.
+  - PanelButton and PanelLink draw the suffix as an sr-only span.
+  - The rail and the summary draw one SummaryItem (:599-): with no item.label it draws title, max, value and unit.
+  - Heart takes the label part, else the title part.
+- mobile/src/components/surfaces/ReportBinding.tsx: option() tolerates no label or number; the two See details buttons take the spoken name; heartButton (:403-404) takes the label part, else the title part, so the spoken name is Mark as favourite, Addition Back. :1085 STORY_OPTION_KEYS is the loader's and stays. No class is added: the suffix is not drawn and size.sub and cost.sub draw through the existing sub place (:191).
+- scripts/surfaces/report-page-capture.ts:
+  - PAGE_STATES (:31) gains `renovation` and MOBILE_PAGE_STATES (:174) gains page_renovation, which reads renovation.mobile.json as page_gallery reads gallery.mobile.json. The new state's four goldens are hand-authored files before the capture.
+  - MOBILE_PAGE_STATES.page_option_hidden (:176) keeps the six hidden: hidden: [...(r.hidden), 'o1'], with a dated comment holding the prior form hidden: ['o1'].
+  - The summary rebuild (:134-141): the label ref is skipped when the option's built section holds no label part; every other missing ref still throws.
+  - page_no_ad (:178): page_no_ad also nulls every declared ad slot field read from the table's ad sections, not by a hand list (the slot renovation_section has no ad_ prefix).
+  - The dated RR-0609 line at :59 (3.7).
+- src/components/surfaces/web/sampleScene.ts:
+  - sceneOptionsOf (:22-40) groups the summary's parts by their option id, not at each item.label.
+  - An option's number is the number in its id, not its place (:37, :54).
+  - Only an option that has a size and a model in specsAll is built (the eight of today); :19-20 states this discriminator in the dated form.
+  - fillThumbs (:463-470), the angle and model lookups (:454, :499, :505, :608) and optFrame (:553-559) take that number.
+  - :607: a cell of an option with no model (o9 to o13) draws thumbSVG(0), the existing house (specsAll()[0]), which every renovation starts from.
+  - :501-502: LAST_CELL finds the last built option by its id number, which stays 8. :497 unchanged.
+- src/components/surfaces/web/LandingSampleAnimation.tsx: :73 draws the rc-go span only when a label exists; the dated line at :6.
+- No new component (existing: Text, View, Image (expo-image), Svg and Button in SurfaceRenderer.tsx:36; the web Tile, Gallery and Frames).
 
-3.7 Landing sample (trap 5). web_landing.sample.json carries the six sections, because the sample is built from the table by report-page-capture. The sample holds no pending part, no "not yet" text and no empty text (web-landing.logic.test.ts:406-408, RR-0604), so every waiting part of the six takes an illustrative fill: the size of each, the cost of each, and the neighbours answer of o9 to o13. Its authored fills (:11, :240-246, :1346-1378, :8453-8460): the summary heading "8 options" becomes "13 options"; the o7 fill "Renovation (Rear Addition)" 640 becomes Addition Back with the mock's illustrative 540; o10 1,180; o11 1,650; o12 780; o13 780; o9's size and the six costs are authored illustrations with no source in the mock and are named for the operator's look (acceptance 11). The scene builds the eight options that have a model; the cover lists thirteen cells, five with no drawing. Illustrative only (fe.05).
+3.7 Landing sample (RULING 3; RR-1227, RR-1228; trap 5)
+- Own sections: o7 loses from and scenario; o9 to o13 are own sections; none is a clone of o1. o5, o6 and o8 stay the clones they are (a standing difference of the sample from the table, named for the look). The six carry the parts of 3.1, so no label, number, bigger.* or view part.
+- The sample holds no pending part, no "not yet" text and no empty text (web-landing.logic.test.ts:406-408, RR-0604), so every waiting part of the six takes an illustrative fill.
+- The figures, from mock v25 (sizes in sq ft, costs in the sample's money form): o7 540 and $378,000; o10 1,180 and $690,000; o11 1,650 and $495,000; o12 780 and $172,000; o13 780 and $86,000; the m2 parts 50, 110, 153, 72 and 72. For o9, only o9's size and cost are authored (the mock draws Not yet evaluated for Back and up): 920 sq ft, 85 m2 and $644,000, named at acceptance 11 with the sentence that the mock gives no figure.
+- The fills are the real keys the first capture run names (the capture refuses every pending part and dash and names it). Expected: size.value, size.m2, size.badge, the Max build size row value, cost.value, the cost.row values B10.1 to B10.3, and nbr.answer on o9 to o13; the other cost and size.panel parts take the common fills. The summary heading fill (:11) becomes "13 options". The sample's response_fixture carries no concepts, so no gallery draws; it carries a renovation_section creative.
+- The cover and the scene: thirteen cells in the fixed stage. The existing fit (sampleScene.ts:697) scales the cover to the stage during the fold (about 0.33 at 340 px, 0.28 at 300 px, from the CSS, not measured in a browser); no taller stage, no second pass and no landing-sample.css edit (the rule strings at web-landing.ui.test.tsx:711-717 stay). The settled state is the readable one and the fold scale is an acceptance 11 look item.
+- The scene builds the eight options that have a model; the cover lists thirteen cells, five drawing the existing house. In the report part of the sample all six show with figures, and each cell with no model draws the existing house.
+- RR-0609 beside thirteen. A dated line is appended, prior text kept: RR-1227 (2026-12-20) supersedes RR-0609 for the sample report's listed options only (thirteen, prior eight); RR-0609 stands for the eight animated models and the phone loader. It is added to illustrative.why (web_landing.sample.json:7), to the comments citing RR-0609 (web-landing.logic.test.ts:384, web-landing.ui.test.tsx:571, :628, :649, :664, report-page-capture.ts:59, sampleScene.ts:5 and :19-20, LandingSampleAnimation.tsx:6), and to the FE-71 row. StaticBinding.tsx:1217 is a session 9 note on what that line did then and is not edited.
+- Illustrative only (fe.05).
 
-3.8 Spec records: a new Spec 135 row FE-71 (the six renovation sections: ids, scenarios, size fields, the parts table, the removed number); the Next free id line (:17) moves to FE-72 by dated note; Spec 126 gains one dated note (prior text kept); Spec 136, the rule map and rule-lists-by-kind.md are regenerated.
+3.8 Tracked Lots (RULING 5 item 1)
+- tracked.ts:64 grows to thirteen ids with no edit. TrackedBinding.tsx:72 drops a favourite's option line with no name, so the F17 content file gains tracked.option_name_o9 to o13: Addition Back/Up, Expand Envelope · Full, Full Gut Job, Basement Reno · With Underpinning, Basement Reno · No Underpinning.
+- The unknown-option cases used o9: move the unknown_option id and the :578 case to o14 (parcels-tracked.infra.test.ts:578, tracked.situations.json:446, trackedPage.behaviour.test.tsx:137, trackedScreens.golden.test.ts:201).
+- The edge_rows situation is extended with favourites o9 to o13, so each new name has a golden row (screen-checks.mjs:404 refuses an orphan content key).
+- The descriptor prose "(o1 to o8)" in contract_parcels_tracked_favourite.descriptor.json is untouched.
+
+3.9 Spec records
+- A new Spec 135 row FE-71: the six renovation sections (ids, scenarios, size fields, the role list, the removed number, the shown rule of 3.3, the RR-0609 dated line). It records that Option 8 keeps its number (RR-0661 Q4 stands) and that o7's bigger.q and bigger.answer, RR-0762 D2, are removed by RR-1222 item 2 and owed to task-276.
+- The Next free id line (:17) moves to FE-72 by a dated note in the FE-70 note's form.
+- Spec 126 gains one dated note saying the same (prior text kept). Spec 136, the rule map and rule-lists-by-kind.md are regenerated.
 
 4. Tests first. Every new lock has a planted twin seen to fail (fe.56).
 4.1 New locks, in src/tests/surfaces/report-page.logic.test.ts unless named:
-- T1 the six sections exist in the order o7, o9 to o13 before o8, each kind option with its scenario of section 2. Twin: swap two, expect red.
-- T2 the standard-parts table of 3.1 as data: for each of the six the role list equals the expected list. Twin: drop cost.label from o11.
+- T1 the six sections exist in the order o7, o9 to o13 before o8, each kind option with its scenario of section 2. Twin: swap two.
+- T2 the role list of 3.1 as data: for each of the six the role list equals the list, and the flags sheet_, reason_ and exception_ are declared for each. Twin: drop cost.button from o11.
 - T3 two sections on renovation_addition bind different size fields. Twin: point o9 at reno_back_gfa_m2.
 - T4 no bigger.* part on any of the six; the three task-276 owed entries exist. Twin: add bigger.q to o10.
-- T5 no label or number part on the six, and no text key option.o7.label or option.o7.number. Twin: restore the part.
+- T5 by exact ids: a label and a number part on o1 to o6 and o8, none on o7 and o9 to o13; no text key option.o7.label or option.o7.number. Twin: restore the part. Capture twin: delete size.unit from an own section's built parts and the summary rebuild throws.
 - T6 the six owed entries tagged task-554 exist, one per section. Twin: remove one.
-- T7 projection (src/tests/customer-report-read.logic.test.ts): with stored renovation rows each of the six sends its size in the tile's rule; with no rows all six are in not_evaluated and no o7 or o9 to o13 size key is sent. Twin: a stored row whose status is not computed sends no key.
-- T8 pictures (src/tests/report-pictures.logic.test.ts): mainKeyOf of each of the six returns its key of section 2. Twin: an unknown option returns null.
-- T9 phone totality (mobile/__tests__/reportPage.behaviour.test.tsx): every part of the six is placed or marked in the closed tree and the open tree; the binding throws on an unplaced part. Twin: a planted unplaced role throws.
-- T10 web and phone parity: the new golden state renders the same parts on the four targets (src/tests/surfaces/report-golden-parity, re-run, not edited).
-- T11 the ad section: ad_reno follows o13 and binds renovation_section. Twin: bind it to an undeclared slot, expect the RR-PAGE refusal.
-- T12 pictureLabelOf (src/tests/report-pictures.logic.test.ts): Option 1 reads its label; each of the six reads its title; never the empty string. Twin: an option with neither text throws.
-- T13 the scene (src/tests/surfaces/web-landing.ui.test.tsx): sceneOptionsOf returns the eight modelled options, o7 with label '' and name Addition Back, o8 numbered 8; no option of the six but o7 is built. Twin: a summary item with no item.label is not merged into the item before it.
-4.2 Existing pins: section 5.
-4.3 Red evidence: docs/reports/red-evidence/MF-141/c1-red.txt holds the HEAD sha and the failing names. The phone red is run in the pre-push form (npm --prefix mobile run test:ci, coverage off, the two file paths), then the phone typecheck. The web red is a refused commit whose hook output is saved, the edits then unstaged (the mcphone552 form, PLAN-553 section 5).
+- T7 projection (src/tests/customer-report-read.logic.test.ts), four cases built from the engine's real rows:
+  - (a) no rows, and a lot with full rows for the three drawn types: the six in response.hidden, lineage shown_as hidden, no size key, no most_space flag true for them; the summary count drops by six. Twin: plant a permitted row on renovation_addition; the option must stay hidden.
+  - (b) a computed row: shown, the three size keys sent with both unit strings, joins the Most space comparison. It also pins the badge both ways: planted switches [{confidence:'medium'}] send the word, switches [] send none. Twins: a not_evaluated row sends none of the three; a computed row with a hand-set value key fails.
+  - (c) a not_applicable row: hidden. Twin: a planted computed row shows it.
+  - (d) a not_evaluated row (reason as the engine writes it, one comma-joined string): in not_evaluated, no size key, no reason sentence, no sentence that asks for an entry. Twin: a row with a stored reason that has a status text sends that sentence and reason_oN true. Second twin: change the part's field to a size field, expect the load throw of project.ts:264.
+  - The helper fullRows of src/tests/report-lot-size-rule.logic.test.ts is corrected to the same real shape.
+- T8 pictures (src/tests/report-pictures.logic.test.ts): mainKeyOf of each of the six returns its key of section 2, also with a null storeys fact. Twin: an unknown option returns null.
+- T9 phone totality (mobile/__tests__/reportPage.behaviour.test.tsx): every part of the six is placed or marked in the closed tree and the open tree, both sheets included, on page_renovation. Twin: a planted unplaced role throws.
+- T10 web and phone parity: the new golden state renders the same parts on the four targets (re-run, not edited).
+- T11 the ad section: ad_reno follows o13 and binds renovation_section. Twins: bind it to an undeclared field, expect RR-FIELD; bind it to a declared non-slot field, expect RR-SLOT. The page_no_ad state holds no renovation_section value.
+- T12 pictureLabelOf (report-pictures.logic.test.ts), read as (P as Record<string, unknown>).pictureLabelOf so the type check passes before the export exists: Option 1 reads its label; each of the six reads its title. Twin: an option with neither text returns the empty string, and a read of two options still returns the other option's picture; core.ts keeps its test that an empty label is refused.
+- T13 the scene (src/tests/surfaces/web-landing.ui.test.tsx): sceneOptionsOf returns the eight modelled options, o7 with label '' and name Addition Back, o8 numbered 8; the five cells with no model draw thumbSVG(0). Twin: a summary item with no item.label is not merged into the item before it.
+- T14 the heart's name, web (report-page.ui.test.tsx) and phone (reportPage.behaviour.test.tsx): Mark as favourite, Addition Back. Twin: a section with neither a label nor a title part is a refusal.
+- T15 the See details spoken name on both tiles of each of the six, web (the sr-only span) and phone (the accessibilityLabel); the suffix is never a visible text. Twin: a visible suffix node fails.
+- T16 the page-level dash case, beside :1268: a not_evaluated renovation row draws the dash on size.value and the phrase on cost.value. Twin: the same row computed draws the value.
+- T17 the gallery label fallback (src/tests/surfaces/report-gallery.logic.test.ts): zero labels and one title takes the title. Twins: two labels push RR-PAGE; no label and no title push RR-PAGE.
+- T18 Tracked Lots: every id of pageOptionIds has a name (parcels-tracked.infra.test.ts:405-410); a favourite on o9 to o13 draws its option line; o14 is the unknown option.
+- T19 the fixtures: every response_fixture of the nine existing page states lists exactly o7, o9, o10, o11, o12, o13 in hidden; the renovation state lists none. Twin: remove one of the six from a copy, expect the lock red. The page_option_hidden props state hides the six and o1.
+4.2 Existing pins: section 5. src/tests/surfaces/mcfront-proof.infra.test.ts canaries a to d run in the C2 related run and the station and are expected green with no edit; e and f are db locks, not run here.
+4.3 Red evidence: docs/reports/red-evidence/MF-141/c1-red.txt holds the HEAD sha and the failing names.
+- The phone red is run in the pre-push form (npm --prefix mobile run test:ci, coverage off, the phone file paths), then the phone typecheck. The phone test:ci and the mobile tsx check are run under Node 22 (Spec 98 note of 2026-11-29).
+- The web red is a refused commit. The hook runs the type check before any test (.husky/pre-commit-checks.sh:47), so T12 reads the export through the cast above; c1-red.txt lists the failing test names from the related run's output of that same refused commit. The edits are then unstaged.
+- The roof-pair digest's new value is computed in this C1 red run (row 28).
+4.4 Layout check: reportLayoutProblems and textProblems (mobile/__tests__/reportScreens.golden.test.ts:93) also run on the new state's open tree and the six sheets as the 375 px layout check, and reportPage.behaviour.test.tsx pins no numberOfLines and no font cap on the six titles.
 
-5. Pin table (this card). "run" means the new value is copied from a run's Received, never by hand. "SHARED" means a later card moves it again; the shared table gives each card's value.
+5. Pin table. "run" means the new value is copied from a run's Received, never by hand. "SHARED" means a later card moves it again. Every re-pin lands in the same commit with a dated comment holding the prior value (the form of surface-conformance.logic.test.ts:43-88), and every test title that states a count or a rule that changes is rewritten with the prior title in that comment. For row 39 the new title names eight types and 31 fields, the comment chain keeps 25, and the moved-shape recompute cases of report-record.logic.test.ts stay unchanged. Three kinds of test read differently: a test that patches hidden replaces the fixture's list and so draws the six on purpose (rows 6, 7, 20 and 40 at :611); a test that reads a golden state reads seven options in each of the nine existing states and thirteen in renovation (rows 17, 32, 33, 40 at :619, 41); a test that reads the table or the landing sample reads thirteen. A row not named per state whose test builds from the v21 fixture takes its value from a run.
 
 | # | File:line | Pins today | This card pins | New value from |
 |---|---|---|---|---|
-| 1 | src/tests/surfaces/report-page.logic.test.ts:210 PINNED_OWNERS | task-135, 138, 262, 276, 277 | task-135, 262, 276, 277, task-554, task-556 | table (order by run); SHARED |
-| 2 | :272 PINNED_NO_TASK_GAPS | 22 | 22 plus the new NO TASK gap strings of the five neighbours answers | run; SHARED |
-| 3 | :315 PINNED owed by section | o7: 4 | o7: 3 (R+24 to task-556, B12, B17), o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 | arithmetic, confirmed by run; SHARED |
+| 1 | src/tests/surfaces/report-page.logic.test.ts:210 PINNED_OWNERS | task-135, 138, 262, 276, 277 | task-135, 262, 276, 277, task-554, task-556 | table; SHARED |
+| 2 | :272 PINNED_NO_TASK_GAPS | 22 | unchanged, 22 (no NO TASK gap is added) | checked by run |
+| 3 | :315 owed by section | o7: 4 | o7: 3 (R+24 to task-556, B12, B17), o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 | arithmetic, confirmed by run; SHARED |
 | 4 | :318 owed length | 27 | 33 (minus REN, REN-UB, RIMG; plus three B12 and six B17) | run; SHARED |
-| 5 | :411 pending set and count | 36 | run | run; SHARED |
-| 6 | :471, :476, :485 section order | ..., o7, o8, ... | ..., o7, o9, o10, o11, o12, o13, ad_reno, o8, ... | table; SHARED |
-| 7 | :610 summary option refs | o1, o3, o4, o5, o6, o7, o8 | plus o9 to o13 in page order | table |
+| 5 | :411 | 36 | 40: report-page.logic.test.ts:411 is the capture file count, 36 page goldens, 40 after (not a pending set) | count; SHARED |
+| 6 | :471, :476, :485 section order | ..., o7, o8, ... | ..., o7, o9, o10, o11, o12, o13, ad_reno, o8, ... (hidden patched; the :471 comment on scenarios rewritten) | table; SHARED |
+| 7 | :610 summary option refs | o1, o3 to o8 | plus o9 to o13 in page order (hidden patched) | table |
 | 8 | :623, :625 planted drop list | o5 to o8 | plus o9 to o13 | table |
 | 9 | :834-841 option ids and number parts | o1 to o8, each with one number part | the thirteen ids in page order; one number part on o1 to o6 and o8, none on the six | table |
 | 10 | :1401 golden files | 42 (36 page, 6 props) | 47 (state renovation: 4 page files, 1 props) | count; SHARED |
 | 11 | :1416 FAMILY, :1435 nbr flags 16 | o1 to o5, o7; 16 | unchanged (no family added) | checked by run |
-| 12 | :1442, :1458 neighbours answer per id | eight ids; o6, o8 pending | thirteen ids; o6, o8, o9 to o13 pending | table |
-| 13 | :1475 bigger answer available | o4, o5, o6, o7, o8 | o4, o5, o6, o8 | table |
+| 12 | :1442, :1458 neighbours answer per id | eight ids; o6, o8 pending | by run: the ids drawn in the state the test reads; o6, o8 and, where drawn, o9 to o13 pending | run |
+| 13 | :1475 bigger answer available | o4 to o8 | o4, o5, o6, o8 | table |
 | 14 | :1526 title map | option.o7.title | plus the five titles | texts |
 | 15 | :1555 strip, :1567 targets 22 | o5 to o8; 22 | plus o9 to o13; run | run |
-| 16 | :1850-1856 maps, :1896 | O18; bigger.answer, size.badge, size.value maps | thirteen ids; bigger.answer without o7; size.badge and size.value without o7 (bound) and without o9 to o13 (bound); How? list :1896 with o9 to o13 | table |
-| 17 | src/tests/surfaces/report-page.ui.test.tsx:225, :660 | eight hrefs | thirteen | table |
+| 16 | :1850-1856 maps, :1896 | O18; the three maps; the no-How? list | thirteen ids; the list of options that carry no How? (:1896) gains o9 to o13; bigger.answer without o7 (:1854); size.badge and size.value without o7 and o9 to o13 (bound) | table |
+| 17 | src/tests/surfaces/report-page.ui.test.tsx:225, :660 | eight hrefs | seven hrefs (o1 to o6, o8) in each existing state, thirteen in renovation | run |
 | 18 | src/tests/customer-report-read.logic.test.ts:400 and src/tests/customer-report-compute.logic.test.ts:301 | /^o\d\./ | /^o\d+\./ | by hand (regex) |
-| 19 | src/tests/customer-report-read.logic.test.ts:168, :219, :236, :426-436 | flag maps to o8 | plus most_space_o9 to o13 | run; SHARED |
-| 20 | src/tests/surfaces/report-mobile.logic.test.ts:80 | ..., o6, o7, o8, ... | with the five and ad_reno | table; SHARED |
-| 21 | src/tests/surfaces/report-shell-fields.logic.test.ts:22, :98 | eight ids; o5 to o8 | thirteen; the shell list as the test's own rule gives | run |
+| 19 | src/tests/customer-report-read.logic.test.ts:168, :219, :236, :426-436 | flag maps to o8 | plus the flags of the six where the test lists every declared flag | by hand and run (the capture never writes flags; an absent flag is false and not required, core.ts:675); SHARED |
+| 20 | src/tests/surfaces/report-mobile.logic.test.ts:80 | ..., o6, o7, o8, ... | with the five and ad_reno (hidden patched) | table; SHARED |
+| 21 | src/tests/surfaces/report-shell-fields.logic.test.ts:22, :98 | eight ids; o5 to o8 | thirteen in the table list; the summary list at :94-98 as the state it reads gives | run |
 | 22 | src/tests/report-most-space.logic.test.ts:49 | eight flags | thirteen | table |
 | 23 | src/tests/surfaces/report-gallery.logic.test.ts:49 | "no gal flag for o6 or o7" | gal_o7 and gal_o9 to gal_o13 declared; none for o6 | table |
-| 24 | src/tests/report-pictures.logic.test.ts:75, :82, :129-132, :485 | o7 reads its fixed key; lists to o8 | six fixed keys; lists of thirteen | table; SHARED (the storeys facts) |
-| 25 | src/tests/surfaces/report-pictures-render.logic.test.ts:180-181 | scenario_key and words of the tuner rows | unchanged (keys and `words` do not move) | checked by run |
-| 26 | src/tests/surfaces/web-landing.ui.test.tsx:131, :576, :709, :798; regexes :705, :783, :785 | eight; "Option 7 ... 640"; (o\d) | thirteen; the six fills of 3.7; (o\d+) | sample; regex by hand; SHARED |
-| 27 | src/tests/surfaces/web-landing.logic.test.ts:388, :402, :623; F12 :138-145 | names; eight ids | the six names; thirteen; F12 unchanged | sample |
-| 28 | src/tests/report-roof-pair.logic.test.ts:164-169 digest of o1, o2, o5, o6, o7 | current sha | new sha | run Received; SHARED |
+| 24 | src/tests/report-pictures.logic.test.ts:75, :82, :129-132, :485 | o7 reads its fixed key; lists to o8 | six fixed keys; lists of thirteen | table; SHARED |
+| 25 | src/tests/surfaces/report-pictures-render.logic.test.ts:180-181 | scenario_key and words of the tuner rows | unchanged | checked by run |
+| 26 | src/tests/surfaces/web-landing.ui.test.tsx:131, :576, :709, :798; regexes :783, :785 | eight; "Option 7 ... 640"; (o\d) | thirteen; the fills of 3.7; (o\d+) | sample; regex by hand; SHARED |
+| 27 | src/tests/surfaces/web-landing.logic.test.ts:388, :402, :623; F12 :138-145 | names; eight ids | the thirteen names written out; thirteen; F12 unchanged | sample |
+| 28 | src/tests/report-roof-pair.logic.test.ts:164-169 digest | sha over o1, o2, o5, o6, o7 | the digest drops o7 and covers o1, o2, o5 and o6; the new value is computed at the parent (the C1 red run) and stays unchanged through C2; the dated comment holds the prior pin 35deafe9d214c4ab3332d662575db61ba4a5ea231c942b22a00350770203542b; o7 is locked by T1, T2 and T5 | C1 run; SHARED |
 | 29 | src/tests/report-schema.logic.test.ts:316-324 gap sentence and rows | current counts | regenerated | report-schema.mjs output; SHARED |
-| 30 | src/tests/admin-report-preview-live.logic.test.ts:251, :262 | option.o7.label and option.o7.number each used once | both rows removed | by hand |
+| 30 | src/tests/admin-report-preview-live.logic.test.ts:251, :262 | option.o7.label and option.o7.number rows | both rows removed | by hand |
 | 31 | src/tests/parcels-tracked.infra.test.ts:409 | eight ids | thirteen | table |
-| 32 | mobile/__tests__/reportPage.behaviour.test.tsx:701; :98-118 chip | eight ids; "Hide details\|22" | thirteen; chip unchanged expected | table; run; SHARED |
-| 33 | mobile/__tests__/reportScreens.golden.test.ts:478; :247-279 part indexes; :361 regex | o5 to o8; o1 indexes; /^o[0-9]+-/ | plus o9 to o13; o1 unchanged; the regex already takes two digits | run; SHARED |
-| 34 | src/tests/surfaces/surface-validate.logic.test.ts:113 stdout | "18 states x 4; owed 13 states / 52 files" and the string count | run | run; SHARED |
-| 35 | src/tests/surfaces/ad-slot.golden.test.ts:54, :123-124, :192; src/tests/surfaces/ad-targeting-keys.logic.test.ts:70-78 | the tree's slot list; the placement's targeting | unchanged: they pin the report tree and the placements, not the page table | checked by run |
-| 36 | src/tests/surfaces/surface-conformance.logic.test.ts:593 | 182 descriptors | unchanged (no descriptor) | checked; SHARED (task-555) |
-| 37 | src/tests/surfaces/report-page.ui.test.tsx:562 chips | ['22','23'] | unchanged (Options 1 and 2 only) | checked by run |
-| 38 | docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17 Next free id | FE-71 | FE-72 | by hand; SHARED |
-| 39 | src/tests/report-record.logic.test.ts:125, :137 | three record types; 25 fields | eight types; 31 fields | table, confirmed by run; SHARED (task-554 adds seven fields) |
-| 40 | src/tests/surfaces/report-page.logic.test.ts:611, :619 | '7 options'; '8 options' | '12 options'; '13 options' | table |
-| 41 | src/tests/surfaces/report-page.ui.test.tsx:227, :678, :865, :879 | '8 options'; 8 rail links; 8 items; 8 rows | '13 options'; 13 each | table |
+| 32 | mobile/__tests__/reportPage.behaviour.test.tsx:696-701; :98-118 chip | eight ids and "8 Possibilities" | seven ids and "7 Possibilities" in page_v21, thirteen in page_renovation; chip unchanged expected | run; SHARED |
+| 33 | mobile/__tests__/reportScreens.golden.test.ts:478; :247-279; :361 | o5 to o8; o1 indexes; /^o[0-9]+-/ | plus o9 to o13 in page_renovation only; o5, o6 and o8 in the existing states; o1 unchanged; regex already takes two digits | run; SHARED |
+| 34 | src/tests/surfaces/surface-validate.logic.test.ts:113 stdout | the states line and the string count | run (the F17 names move the string count) | run; SHARED |
+| 35 | src/tests/surfaces/ad-slot.golden.test.ts:54, :123-124, :192; ad-targeting-keys.logic.test.ts:70-78 | the tree's slot list; the placement's targeting | unchanged | checked by run |
+| 36 | src/tests/surfaces/surface-conformance.logic.test.ts:593 | 182 descriptors | unchanged | checked; SHARED (task-555) |
+| 37 | src/tests/surfaces/report-page.ui.test.tsx:562 chips | ['22','23'] | unchanged | checked by run |
+| 38 | docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17 | FE-71 | FE-72 | by hand; SHARED |
+| 39 | src/tests/report-record.logic.test.ts:125, :137 | three record types; 25 fields | eight types; 31 fields | table, confirmed by run; SHARED (task-554) |
+| 40 | src/tests/surfaces/report-page.logic.test.ts:611, :619 | '7 options' (:611); '8 options' (:619) | '12 options' (:611, hidden patched); '7 options' (:619, the six hidden by the fixture) | run |
+| 41 | src/tests/surfaces/report-page.ui.test.tsx:227, :678, :865, :879 | '8 options'; 8 rail links; 8 items; 8 rows | '7 options'; 7 each for the nine existing states and '13 options'; 13 each for renovation; by exact ids the six have no item.label | run |
 | 42 | src/tests/surfaces/report-shell-fields.logic.test.ts:75-80 | every option's label reads Option i+1 | the label on o1 to o6 and o8 by its own number; none on the six | table |
 | 43 | src/tests/surfaces/web-landing.logic.test.ts:392, :393, :396, :397 | '8 options'; eight labels; eight sizes; eight "Max build:" | '13 options'; seven labels; thirteen sizes; thirteen | sample |
-| 44 | src/tests/surfaces/web-landing.logic.test.ts:399-410, :623-626, :651, :659 | o1 to o8; nothing pending; 8 sections; every option reads the bigger sheet | thirteen; nothing pending (unchanged rule); 13; the sheet check on the options that carry it | sample |
-| 45 | src/tests/surfaces/web-landing.ui.test.tsx:570-579 | eight built options by place; times 26200, 27450, 29250 | eight built; o7 label '' name Addition Back 540; times unchanged | run |
-| 46 | src/tests/surfaces/web-landing.ui.test.tsx:704, :724-726, :793-801, :811 | aria-label "8 options"; 8 thumbs by place; 8 cards each pictured | "13 options"; 13 cells, 8 drawn by id number; 13 cards, 8 pictured | run |
+| 44 | src/tests/surfaces/web-landing.logic.test.ts:399-410, :623-626, :651 | o1 to o8; nothing pending; 8 sections | the thirteen ids written out; nothing pending (unchanged rule); 13 | sample |
+| 45 | src/tests/surfaces/web-landing.ui.test.tsx:570-579 | eight built options by place; times 26200, 27450, 29250 | eight built by id number; o7 label '' name Addition Back 540; times unchanged; the title reads numbered by id | run |
+| 46 | src/tests/surfaces/web-landing.ui.test.tsx:704, :724-726, :793-801, :811 | "8 options"; 8 thumbs by place; 8 cards each pictured | "13 options"; thirteen cells, eight pictured by their id number and five drawing thumbSVG(0); 13 cards | run |
 | 47 | src/tests/admin-report-preview-live.logic.test.ts:303 | eight labels and eight numbers | seven and seven | by hand |
-| 48 | src/tests/parcels-lookup-page.logic.test.ts:212-213; src/tests/customer-report-read.logic.test.ts:743 | two import lines of lookup-flow.ts; the importer list | unchanged (the pictures import line at :35 is not pinned) | checked by run |
+| 48 | src/tests/parcels-lookup-page.logic.test.ts:212-213; customer-report-read.logic.test.ts:743 | two import lines of lookup-flow.ts; the importer list | unchanged | checked by run |
+| 49 | src/tests/report-lot-size-rule.logic.test.ts:162-190 | not_in_engine_population for every option from no rows; fullRows with a permitted row per type | the seven non-renovation options only for the two reasons; the six hidden with reason null on no rows | run |
+| 50 | src/tests/surfaces/surface-conformance.logic.test.ts:42 | REPORT_RENDERER_PIN of ReportPage.tsx {C-2b, C-8} | re-measured in the C2 pre-commit run | run |
+| 51 | src/tests/surfaces/surface-conformance.logic.test.ts:340 | string count | run (five F17 names) | run |
+| 52 | src/tests/parcels-tracked.infra.test.ts:405-410, :578 | a name for eight ids; unknown option o9 | thirteen names; unknown option o14 | table |
+| 53 | mobile/__tests__/fixtures/tracked.situations.json:446; trackedPage.behaviour.test.tsx:137; trackedScreens.golden.test.ts:201 | unknown option o9 | o14; edge_rows gains favourites o9 to o13 | by hand; goldens by the capture |
+| 54 | src/tests/surfaces/build-animation-content.logic.test.ts:66 | label and title of each loader option equal the page's | the o7 case compares the title only, with a dated comment: the loader's label stays Option 7 until task-537 (prior pin kept) | by hand |
+| 55 | src/tests/surfaces/web-landing.ui.test.tsx:705 | data-thumb (\d); rc-go span required | (\d+); the rc-go span optional | by hand |
+| 56 | src/tests/surfaces/report-colours.logic.test.ts; report-no-maths.logic.test.ts | colour and maths counts of ReportPage.tsx | unchanged expected; if either reds, that file joins the Files line by the card tool with a dated note (the 29b5ba5cb form) | checked by run |
+| 57 | src/tests/surfaces/web-landing.logic.test.ts:643-659 | sheetProblems over every option; twin count 8 | sheetProblems is run over o1 to o6 and o8 only; a second check asserts o7 and o9 to o13 hold no bigger.* part; the :659 twin count from a run; a twin that deletes the sheet from o4 expects one problem; best-fit note on o2 only | run |
+| 58 | src/tests/report-roof-pair.logic.test.ts:164 | the id list o1, o2, o5, o6, o7 | o1, o2, o5, o6 (row 28) | by hand |
 
-Any red not in this table is a STOP (H 4.4): the lane reports, a route grounder rules, the one path joins the Files line by the card tool with a dated note in the form of 29b5ba5cb.
+Any red not in this table is a STOP (H 4.4): the lane reports, a route grounder rules, the one path joins the Files line by the card tool with a dated note in the form of 29b5ba5cb. Other suites load the v21 fixture (report-colours, report-roof-pair, customer-report-compute, web-daylight and others); a red among them from the hidden six takes this route.
 
 6. Commits, each through the real hooks, each with Task: task-138, McFrontend-Task: MF-141 and the Operator-Ruling lines; no FE-n, M-n, LC-n, R-XX, INV-n or BOOT-1 token in a message (trap 3). Every commit that stages a src, scripts or mobile path stages the card with one CLI dated note; the Files line is untouched.
-- C0 records: prereg-MF-141-1.json and docs/reports/panels/MF-141.json with the card, before any surface path moves (copy 7df8a7798, task-553's C0). The prereg: rules fe.05, fe.07, fe.18, fe.24; no by-law moves; expected_tests the test files of section 5; expected_other_moves the generated files of section 7; plan_ref PLAN-138-v1.
-- C1 phone tests red: the two phone test files, c1-red.txt and the card. The web red is the refused-commit form (4.3). No push between C1 and C2 green.
-- C2, ONE work commit: report-page.json, page-text.json, report-images.json, the sample fills, the capture state lists; core.ts, ReportPage.tsx, ReportBinding.tsx, reportPage.ts and the two comment edits; every web test re-pin of section 5; every regenerated file of section 7 with the new golden state; the Spec 135 row, the Spec 126 note, Spec 136 and the rule map; c2-green.txt cut to its summary lines; the card. It is one commit because the phone binding throws on an unplaced part and the hook's related run covers every reader of the table.
-- C2 also carries lookup-flow.ts, sampleScene.ts, LandingSampleAnimation.tsx (and landing-sample.css if it moves) and the report-record re-pin: the sample is rebuilt from the table in the same commit, so the scene cannot land later.
+- C0 records: prereg-MF-141-1.json and docs/reports/panels/MF-141.json with the card, before any surface path moves (copy 7df8a7798, task-553's C0). The prereg: rules fe.05, fe.07, fe.15, fe.18, fe.24; no by-law moves; expected_tests the test files of section 5; expected_other_moves the generated files of section 7; plan_ref PLAN-138-v2.
+- C1 phone tests red: the phone test files, c1-red.txt and the card. The web red is the refused-commit form (4.3). No push between C1 and C2 green.
+- C2, ONE work commit:
+  - the tables and texts: report-page.json, page-text.json, report-images.json, the F17 content file, the sample's authored fills and own sections, the new state's hand-authored goldens, the hidden list in the response_fixture of the nine existing states;
+  - the code of 3.6;
+  - every test re-pin of section 5 and the new locks of 4.1;
+  - every regenerated file of section 7;
+  - the Spec 135 row, the Spec 126 note, Spec 136 and the rule map;
+  - c2-green.txt cut to its summary lines; the card.
+- It is one commit because the phone binding throws on an unplaced part, the sample is rebuilt from the table, and the hook's related run covers every reader of the table.
 - The wide related run at the first edit of C2 (H 4.3): the reader tests of section 10, before staging.
-- Measured stop after C2: node scripts/hooks/check-lane-close.mjs --review-diff task-138, counted in characters. Over the bound in force: STOP before the station; section 11.
+- Measured stop after C2: node scripts/hooks/check-lane-close.mjs --review-diff task-138, counted in characters (section 11).
+- Before the station run the lane writes the Pre-Review Self-Checklist (Engineering Standards 11, 5 to 10 items from section 3, PASS or FAIL against the diff) in the C2 card note.
 - The station suite runs on C2 with a clean tree, before any review input. Then one records-only commit with in-out-single.txt; one separate reviewer; GROUNDER.md saved by save-report and committed before any fix.
 - A fix is a new work commit with the card note, then the station again; no path is edited after its confirmation.
 - Close: one records-only commit, status BUILT by the CLI.
 
 7. Regeneration, in the order of Spec 137 7.1 (:211), each writer followed by its --check:
-- node scripts/surfaces/_schema/seed-report-v2.mjs --write: report-presentation.json (the page lines) and report-v2.decl.json.
-- node scripts/analysis/report-schema.mjs --write: docs/reference/maxbld-report-v2-schema.md (the gap rows and the count sentence).
+- node scripts/surfaces/_schema/seed-report-v2.mjs --write: report-presentation.json and report-v2.decl.json.
+- node scripts/analysis/report-schema.mjs --write: docs/reference/maxbld-report-v2-schema.md.
 - npx tsx scripts/surfaces/report-capture.ts: src/tests/fixtures/surfaces/report/.
 - npx tsx scripts/surfaces/report-page-capture.ts: src/tests/fixtures/report-page/ (every page golden and the new state) and web_landing.sample.json.
 - The phone golden test with REPORT_PROPS_WRITE=1 (the only writer of the props member, trap 9), then the same without the variable.
-- Check only: node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check; node scripts/surfaces/emit-mobile-surfaces.mjs --check; node scripts/violations/generate-surface-registry.mjs --check; node scripts/analysis/rule-lists.mjs page --check.
-- node scripts/surfaces/generate-surface-handbook.mjs --write, then --check (Spec 136, the rule map, docs/reports/generated/rule-lists-by-kind.md).
-- Response fixtures (trap 5): the new state's fixture carries the six size value keys; each existing fixture gains the most_space_o9 to o13 flags where the capture writes flags.
+- node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --write, then --check; node scripts/surfaces/emit-mobile-surfaces.mjs --write, then --check (the F17 goldens and the generated slice).
+- Check only: node scripts/violations/generate-surface-registry.mjs --check.
+- node scripts/surfaces/generate-surface-handbook.mjs --write, then --check (Spec 136 and the rule map).
+- node scripts/analysis/rule-lists.mjs page --write after the handbook --write, then page --check (the hook runs page --check at every commit).
+- Response fixtures (trap 5): the new state's fixture carries the six size keys with their units, the flags of the six and a renovation_section creative, written by hand (the capture never writes flags; an absent flag is false and not required, core.ts:675). The nine existing states carry no creative for the slot (a section draws only with a creative, core.ts:713) and list the six in hidden (3.3).
+- The canaries of 4.2 run in the C2 related run and the station.
 
 8. Layout (trap 12)
-- Phone at 360 and 375: each renovation option is the existing option card in the existing order: the title row (no number badge), the picture or gallery, the two tiles side by side, the variances. The longest title, "Basement Reno · With Underpinning" (33 characters), wraps to two lines at 360 in the title class. The longest suffix, ": Basement renovation (no underpinning)", wraps under the tile label. No fixed text height, line cap or font cap is added (RR-1198 item 3, RR-1200).
+- Phone at 360 and 375: each renovation option is the existing option card in the existing order: the title row (no number badge), the picture or gallery, the two tiles side by side each with its See details button, the variances. The longest title, "Basement Reno · With Underpinning" (33 characters), wraps to two lines at 360 in the title class. The suffix is not drawn, so it takes no room. No fixed text height, line cap or font cap is added (RR-1198 item 3, RR-1200).
+- The two sheets are the existing size and cost sheets with fewer rows.
 - Tablet: the phone column stays capped at 430 px and centred (mobile/src/constants/reportPage.ts:66).
-- Web: as Option 5 at each width (frame A0); the rail and the This lot box list thirteen items.
-- Estimated from character counts, not measured on a device; the look is acceptance 11.
+- Web: the standard option form at each width; the rail and the This lot box list up to thirteen items.
+- The landing cover: thirteen cells at the existing fit (3.7).
+- Estimated from character counts and the CSS, not measured on a device; the static check is 4.4 and the look is acceptance 11.
 
 Failure-path block:
 null: applies, 3.2 and T7: a size not computed sends no key and draws the null dash; a figure with no value yet draws the waiting phrase.
 link expired: applies, 3.5: the six main pictures and galleries are signed links read through the existing picture path, whose expiry handling is unchanged; a cached link that lapses later drops the picture as on Options 1 to 5.
 request fails: not applicable, this card adds no request; the six sections arrive in the one page response already made.
-row absent: applies, 3.3 and T7: with no stored renovation rows the six options are not_evaluated and show Not yet evaluated.
+row absent: applies, 3.3 and T7: with no stored renovation rows the six options are hidden and none is drawn or counted.
 user not entitled: not applicable, the entitlement gate runs before any page is built and this card adds no route or gate.
 Reduce Motion: not applicable, this card adds no motion; the gallery keeps its existing reduced-motion behaviour unchanged.
 read error: applies, 3.5: a failed or timed-out picture read sends no picture and the empty stage is drawn, as today; a failed report read keeps its own screen.
 
-Database: adds no table, the work changes the page table, page texts, the images table, the capture state lists, two drawing files, generated copies, tests and spec records, with no migration and no stored row.
+Database: adds no table, the work changes the page table, page texts, the images table, one phone content file, the capture, the projection's shown rule, drawing files, generated copies, tests and spec records, with no migration and no stored row.
 Ids claimed: MF-141, FE-71
 
 9. Owed rows (RR-1018), each on an existing card before close
 - 9.1 Can you build bigger? on Back, Back and up and Expand envelope: task-276 (its note of 2026-12-20). Three owed entries tagged task-276.
-- 9.2 The From above and From the side views on the six and the Back figures: task-554 (six owed entries).
+- 9.2 The From above and From the side views on the six and the seven Back rows: task-554 (six owed entries).
 - 9.3 Add house details (R+24): task-556 (the entry's server side is task-555).
 - 9.4 Renovation blueprints: task-126 (GAP.2, the report image files, LATER).
-- 9.5 By-laws that apply on the renovation size sheets: NONE found (grep "By-laws that apply" over open cards); the orchestrator names the card.
-- 9.6 Neighbours families of the five new options: NONE found (grep coa_neighbours, "neighbours famil"); the orchestrator names the card. task-276 holds the renovation CoA row and is the nearest.
-- 9.7 A Sponsored line inside every option (the mock, RR-1108): NONE found (grep Sponsored, ad_scenario, "open item 17"); it joins the existing o3 D2 gap, which is NO TASK today.
-- 9.8 Card B: category chips, counts, the lock flag. C2 and task-537: Locked and Unlocked, the loader. Card D: the layout.
+- 9.5 By-laws that apply on the renovation size sheets: no open card (below).
+- 9.6 Neighbours families and the strip of the five new options: task-276 (its note of 2026-12-20 carries the renovation CoA row; the five pending nbr.answer parts are tagged task-276).
+- 9.7 A Sponsored line inside every option (the mock, RR-1108), and the serving rule of the renovation_section slot (3.1): task-216 (LINK.MF-61, serve offers into reports: ad slots; open, LATER, labels unverified and dead from the 2026-11-19 import; RR-1018, RR-0544). If the orchestrator holds task-216 dead, the row takes the ledger form of 9.5.
+- For 9.5: no open card by grep (the cards on By-laws that apply, task-520, task-518, task-522 and task-536, are BUILT); the row stays in section 9 with the grep result and the owed ledger entry of the o8 B5 form (report-page.json:270-275, "NO TASK (owed: ...)"). For 9.7: task-216. The before-launch step 12.6 records the three names in one dated card note before C0.
+- 9.8 Card B: category chips, counts, the lock flag. C2 and task-537: Locked and Unlocked, the loader, the renovation models of the landing cover, and the loader's Option 7 label (it has no report source once the report has no number, RR-1163 item 2). Card D: the layout.
+- 9.9 REN's Shown line and house view: task-556 (its Existing house heading and prompt).
+- 9.10 RR-1048 (a) o7 storeys: task-554; the five: task-556. RIMG's three concept pictures per renovation: the gallery places are built here, the files are task-126 (GAP.2). REN-UB is lifted by RR-0944 and the note of 2026-12-20, o12 being its element.
+- 9.11 The size tile's dash where the mock draws the phrase (3.2): the RR-1211 producer change, no card and no date until the operator asks.
 
-10. Readers of the Files line that the work does not change (from node scripts/analysis/plan-readers.mjs --task task-138 at 292e3ada3; each importer was opened at its reading line; one path per line)
-- src/tests/: not changed, except the tests on the Files line; the others read the table through core.ts or the goldens and hold no pin on option ids, counts, labels or record shape, and are in the wide related run.
-- mobile/__tests__/: not changed, except the two phone tests on the Files line; the others read the binding's exports, whose names stay, or the loader's own option keys.
+10. Readers of the Files line that the work does not change (from node scripts/analysis/plan-readers.mjs --files with the Files line of this version, at 488c5264c; one path per line)
+- src/tests/: not changed, except the tests on the Files line (among them report-lot-size-rule, surface-conformance and build-animation-content); the others read the table through core.ts or the goldens and are in the wide related run.
+- mobile/__tests__/: not changed, except the phone tests and fixtures on the Files line; the others read the binding's exports, whose names stay, or the loader's own option keys.
 - mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it imports REPORT_SLICE and reportScreenState only and passes hearts by whatever option id the page carries.
 - mobile/src/components/surfaces/ReportPageHost.tsx: not changed, it draws the trees the binding returns and keys on no role or option id.
-- mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads class names of reportPage.ts by key; one key is added and none is changed.
-- mobile/src/components/surfaces/SearchBinding.tsx: not changed, it imports REPORT_HEX only, the colour table, which this card leaves as it is.
+- mobile/src/components/surfaces/TrackedBinding.tsx: not changed, optionNameKey (:68-72) looks a name up by key in the generated slice, so the five new names draw with no edit.
 - mobile/src/hooks/useTrackedLots.ts: not changed, it imports the HeartState type only and its optionId is any non-empty string, not a closed list.
 - scripts/analysis/gates/rule-map.mjs: not changed, it holds the paths of the rule map and the handbook, both regenerated by their writers.
 - scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads queue rows and register rows in their standing form; MF-141 and FE-71 are written in that form.
 - scripts/analysis/report-schema.mjs: not changed, it walks sections and parts of any id and holds no one-digit id pattern; it is run with its write and check forms.
-- scripts/analysis/rule-lists.mjs: not changed, it names the generated rule-lists page as its own output path and is run in its check form.
-- scripts/surfaces/emit-mobile-surfaces.mjs: not changed, it reads states.lifecycle of report-presentation.json only, which this card does not move.
+- scripts/analysis/rule-lists.mjs: not changed, it is the writer of the generated rule-lists page and is run with page --write and page --check.
+- scripts/surfaces/emit-mobile-surfaces.mjs: not changed, it is the writer of the generated phone slices and is run with --write and --check.
 - scripts/surfaces/generate-surface-handbook.mjs: not changed, it reads the register's rows to write Spec 136 and is run with its write and check forms.
 - scripts/surfaces/report-capture.ts: not changed, it builds the report tree states of states.json through buildTree, not the page table's sections.
 - scripts/surfaces/report-pictures.ts: not changed, it reads key, form, tuner_row and words of each picture row; this card moves option, pick and drawn_by only.
+- scripts/surfaces/tracked-golden-capture.ts: not changed, it is the writer of the Tracked Lots goldens from the situations file and is run with --write and --check.
 - scripts/surfaces/_schema/seed-report-v2.mjs: not changed, it writes report-presentation.json from the authored texts and is run with its write and check forms.
 - scripts/violations/generate-surface-registry.mjs: not changed, it holds the Spec 126 path as a constant and reads no dated note of that spec.
 - src/app/admin/placements-preview/page.tsx: not changed, it imports the ReportRenderError class only, which this card does not touch.
@@ -358,7 +461,7 @@ Ids claimed: MF-141, FE-71
 - src/app/admin/report-preview/page.tsx: not changed, it passes the v21 golden through pageViewOf to ReportPage, which draws whatever sections the golden holds.
 - src/app/api/parcels/lookup/route.ts: not changed, it calls runLookupFlow, whose name, arguments and answer stay as they are.
 - src/components/report/ReportView.tsx: not changed, it draws the older report tree and reads states.view of the presentation file, neither moved here.
-- src/components/surfaces/web/StaticBinding.tsx: not changed, it mounts ReportPage and LandingSampleAnimation by name and reads states.checked keys only.
+- src/components/surfaces/web/StaticBinding.tsx: not changed, it draws the report and the landing sample through ReportPage and LandingSampleAnimation, whose props and exports stay as they are.
 - src/lib/admin/report-preview-live/stored-page.ts: not changed, it imports the Lineage and PageResponse types only, whose shapes this card leaves alone.
 - src/lib/media/list.ts: not changed, it reads key and words of each picture row for the admin list; neither member moves.
 - src/lib/parcels/consumer-lookup.ts: not changed, it imports the constant LOT_SIZE_PLAUSIBLE_M2 only, which this card does not touch.
@@ -374,54 +477,59 @@ Ids claimed: MF-141, FE-71
 - src/lib/report-projection/read-stored.ts: not changed, it takes pageBindings, pageOptions and projectStoredPage as exported and reads owner input as before.
 - src/lib/surfaces/maxbld-landing.ts: not changed, it passes the sample's rendered tree to pageViewOf and trims the summary to the first three options, o1 to o3.
 - src/lib/surfaces/report/data.ts: not changed, it imports the table, the declaration and the presentation file whole and holds no logic of its own.
+- src/components/surfaces/web/landing-sample.css: not changed, the cover uses the existing fit and the rule strings pinned at web-landing.ui.test.tsx:711-717 stay.
+- mobile/src/constants/reportPage.ts: not changed, the suffix is not drawn and the tile sub texts use the existing sub class, so no class is added.
+- src/tests/surfaces/report-honest-k2b.logic.test.ts: not changed, the six reason_text parts stay on field permitted, so its lock at :111 and :126-129 holds as written.
 - scripts/surfaces/_schema/media-contract.json: not changed, the six picture key strings it lists are not renamed.
 - scripts/surfaces/_schema/coa-neighbours-contract.json: not changed, o7 keeps its family and no family is added.
 - scripts/surfaces/_schema/report-page.schema.json: not changed, no section kind or part member is added; the role lists live in the table's kinds.
 - scripts/surfaces/_schema/ad-contract.json: not changed, the slot renovation_section is already declared in it.
 - scripts/surfaces/_schema/placements-contract.json: not changed, the slot renovation_section is already declared in it.
-- scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json: not changed, its renovation keys (:54-55) are the loader's and no report word is a screen-content key.
+- scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json: not changed, its loader keys (:54-55) keep Option 7 until task-537; row 54 exempts the o7 label case.
+- scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json: not changed, its prose "(o1 to o8)" is left as it is by the ruling.
 
 11. Size, by file, goldens and props exempt (estimated, not measured)
-- report-page.json about 48,000 (six sections of about 35 parts, the owed moves, the ad section).
-- web_landing.sample.json about 30,000 (six built sections and the fills).
-- tests about 42,000 (section 5 and the eleven new locks).
-- Spec 135 about 28,000 (the new row and line 17 whole), Spec 126 about 4,000, Spec 136 and the rule map about 4,000.
+- report-page.json about 80,000 (six sections of about 56 parts at about 230 characters, the owed moves, the flags, the ad section).
+- web_landing.sample.json about 76,000 (six own sections of about 8,200; o7's old clone of about 14,700 removed; five more summary items; the fills).
+- tests about 74,000 (section 5, the nineteen locks, T7's four cases, the lot-size test, the tracked tests and fixtures, the exact-id sample pins, the per-state pins).
+- Spec 135, Spec 126, Spec 136 and the rule map about 36,000.
 - records and red evidence about 20,000, with c2-green.txt cut to summary lines.
-- the schema md about 9,000; page-text, presentation, decl and the images table about 7,000; code and the capture lists about 12,000.
-- Total about 195,000 (range 175,000 to 215,000). Comparables: task-553 measured 172,529 for five parts on four options; task-552 191,587; task-132 437,620.
-- This is over the 160,000 of Spec 137 7.1 and at the 200,000 ceiling (RR-0716). The single form has no size flag; the measure is taken after C2. Between 160,000 and 200,000 a grounder rules the raise with --max-chars N --ruling RR-NNNN (the RR-1199 reading; the task-553 precedent). Over 200,000 is the operator's.
-- No further honest seam exists inside this card: the table, both drawing files, the sample and the pins must move in one commit.
-- added by the readers check: sampleScene.ts and LandingSampleAnimation.tsx about 7,000, lookup-flow.ts and pictureLabelOf about 1,000, the added re-pins and two tests about 7,000; the total is about 210,000, over the 200,000 ceiling, so the raise is the operator's (RR-0716).
+- the schema md about 12,000; page-text, presentation, decl and the images table about 8,000.
+- code about 32,000: the capture, the scene, project.ts, core.ts, the two drawing files, lookup-flow.ts, pictures.ts and the F17 content.
+- The hidden lists added to the nine existing states' fixtures are in golden files, which are exempt.
+- Total about 338,000 (range 300,000 to 370,000); the raise above 200,000 is approved (RR-1229); the bound is 380,000 under RR-1229. Comparables: task-553 measured 172,529; task-552 191,587; task-132 437,620.
+- The card stays one card: the sheets and tiles are the Description's promise, the sample and the table must move in one commit (RR-1227), and pageOptionIds and the Tracked Lots names grow with the table. Over 200,000 is approved for this card (RR-1229).
+- The output review runs with --max-chars 380000 --ruling RR-1229. At the measured stop the lane does not ask: it records the figure in one dated card note and, at or under 380,000, goes on to the station. Over 380,000 it stops once, a separate size-stop grounder (the RR-1199 form) rules the new N under RR-1229, and the orchestrator reports the figure to the operator without asking.
 
 12. Before launch (orchestrator) and before close (lane)
 Before launch:
-1. Register task-554, task-555 and task-556 by the card tool first, so PINNED_OWNERS names existing cards.
-2. Claim ids/MF-141, ids/FE-71 and round-281 by mkdir; read each owner file; run node ~/Buildo-scratch/ids/check.mjs ~/Buildo-wt-board.
-3. Put this plan on the card as text through the card tool once; no note or edit after the plan review binds it (H 0.5, 0.6).
+1. task-554, task-555 and task-556 are registered. The source of task-555 is RR-1226 and RR-1222, and the gap renovation.js:16-20 (no owner entry, no renovation row).
+2. MF-141, FE-71 and round-281 are claimed; read each owner file; run node ~/Buildo-scratch/ids/check.mjs ~/Buildo-wt-board.
+3. Put this plan on the card as text through the card tool once; add TASK-191 to the dependencies; no note or edit after the plan review binds it (H 0.5, 0.6).
 4. Grep the Files line for "(" and for the two commit 0 paths. Run plan-readers.
-5. Lens calls bare, one per part; a plan over 120,000 characters uses --max-chars N --ruling RR-0710 for that round (H 2.1). Three seats. The grounder, then the fold checker.
-6. Name the existing cards for owed rows 9.5, 9.6 and 9.7.
+5. Lens calls bare, one per part, with --max-chars N --ruling RR-0710 for the round (H 2.1). Three seats. The grounder, then the fold checker.
+6. Record the cards for owed rows 9.5, 9.6 and 9.7 in one dated card note before C0 (9.5 none, 9.6 task-276, 9.7 task-216).
 7. Dry-run the launch on the current board; scan the brief with guard.mjs (H 3.1). The queue row at launch in the form of the last row. Both node_modules links.
 Before close:
 1. The wide related run at the first edit; every --check of section 7 green; the measured stop.
 2. grep src/tests, mobile/__tests__ and scripts/tests for task-138 named as an open card. PINNED_OWNERS :210 is the one place and C2 removes it; the example open card planted near :227 must not be task-138.
 3. The station on the last work commit, then the inputs. The panel record is updated in a work commit, never the closing commit.
-4. Owed rows 9.1 to 9.7 are on their cards. Acceptance 11 stays open at BUILT unless the operator has looked.
+4. Owed rows 9.1 to 9.11 are on their cards or in the form of 9.5. Acceptance 11 stays open at BUILT unless the operator has looked; the phone look is on the Pixel 8 (API 34+) emulator boot of Spec 98 section 2.2.
 
 Known traps block:
-1: not applicable, every count this card moves is moved once, in C2; the later cards' second moves are in the shared pin table.
+1: not applicable, every count this card moves is moved once, in C2; the later cards' second moves are marked SHARED.
 2: applies, section 7 and the Files line: each generated file with its writer.
 3: applies, section 6: no register or rule token in a message; the register row is named in words.
-4: applies, section 0: head fd2528b20; no cited repo file is under a live lane.
-5: applies, 3.7 and section 7: every page golden, the new state's response fixture and the landing fills move with the table keys.
+4: applies, section 0: head 488c5264c; no cited repo file is under a live lane.
+5: applies, 3.3, 3.7 and section 7: every page golden, the nine existing fixtures' hidden lists, the new state's response fixture and the landing fills move with the table keys.
 6: not applicable, no new file is added under a chk3 component glob; the only new files are records and goldens.
-7: applies, section 5: every pin found by grep of path strings and ids is in the table; any other red is a stop.
-8: applies, 3.3 and 3.5: a size reads the stored parcel_maxbld_scenarios row of the section's building type when its status is computed; the gal flags are buildPage's own, from the validated response.
+7: applies, section 5: rows 1 to 58; any other red is a stop.
+8: applies, 3.3: an option is shown from the stored parcel_maxbld_scenarios row of its own size field when its status is computed, and is hidden when no row exists; the gal flags are buildPage's own, from the validated response.
 9: applies, section 7: REPORT_PROPS_WRITE=1 is the named writer of the props member of the page goldens.
 10: applies, the Files line is written once, in the Description; this plan refers to it.
 11: applies, section 6: reviewer and grounder files are written once with save-report; the card status moves once, at close.
-12: applies, section 8: 360, 375, the tablet and the web.
-13: applies, 3.2 and 3.3: the one waiting phrase Not yet evaluated (RR-1198, page-text.json:184); the null dash for a size not computed.
+12: applies, section 8 and 4.4: 360, 375, the tablet, the web and the landing cover.
+13: applies, 3.2 and 3.3: the one waiting phrase Not yet evaluated (RR-1198, page-text.json:184); the ruled dash for a bound size or badge with nothing stored (RR-1211); no sentence that asks for an entry.
 14: applies, section 9: every item of the card's notes that is not built here has its row and its card.
 <!-- SECTION:PLAN:END -->
 
