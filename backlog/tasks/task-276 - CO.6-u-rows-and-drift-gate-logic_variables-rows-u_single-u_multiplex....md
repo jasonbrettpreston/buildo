@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T17:46:00Z'
+updated_date: '2026-12-20T02:32:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -107,4 +107,6 @@ DATED NOTE 2026-12-07 (board record by the orchestrator; the O1 line of PLAN-188
 Dated note 2026-12-09 (orchestrator; operator RR-1023; joined from task-124, closed MERGED): this card registers, in the same commit that connects the CoA answer to the Can you build bigger? line, the status words for not_evaluated:coa_factor_unfitted:single, :multiplex, :single_suite and :suite (ruled word Not yet evaluated, element R+7; the renderer refuses a not_evaluated status with no text, src/lib/surfaces/report/core.ts:345), the filled copy EI-D7 (Possibly. Similar homes nearby were approved by the Committee of Adjustment for up to about {size}. Approval is not guaranteed.) and the estimate, needs a minor variance label. Source: ~/Buildo-scratch/lanes-20261209/plan124/PLAN-124-and-engine-queue-handback.txt and the planner's second hand-back on task-124.
 
 Dated note 2026-12-09 (orchestrator; RR-1018 MD:5409, RR-1023, RR-0762 D2 MD:3968; grounder Sonnet-Rule-P191 RULING 3): two items join this card. (1) The renovation CoA row of LC-49 (131_lot_configuration_policy.md:77; 78:1254, :1261; renovation rows coa_status not_applicable:no_coa_form) stays owed; task-191 does not build it; Option 7's "Can you build bigger?" reads "Not yet available" (RR-0762 D2) until this card answers it. LC-49's text is not amended. (2) The semi renovation CoA line SL-COA-S56 joins here and waits on the semi type (task-160).
+
+Dated note 2026-12-19 (orchestrator, records only; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; RR-0544, larger cards; RR-1192 item 3 and RR-1195; owed row iv of task-553; RR-1007 item 3, RR-0762 D2; placed by the route grounder Sonnet-Route-Owed-553): task-553 builds the How? link and the Building bigger sheet on Options 1 to 4 only. The page table has no How? part on Options 5 to 8, and the page texts (how.h, how.step.1 to how.step.3, how.note) are common keys. When this card connects the real "Can you build bigger?" answer to Options 5 to 8, it also adds the How? link and the sheet there from those same keys, and no new wording is needed. Until the answer is real those options keep their waiting text and no How? link. This note adds no new card.
 <!-- SECTION:NOTES:END -->
