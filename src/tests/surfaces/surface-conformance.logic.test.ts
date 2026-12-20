@@ -89,7 +89,10 @@ export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8
   // Report word): the title h1 holds the lead and the accent parts (an h1 around two part spans); the footer adds two parts through the shared footer tree.
   // C2 left the counts unchanged (the Tile panel prop and the unit opener reuse the existing elements). Re-measured in the C3 pre-commit pin route:
   // ReportPage C-2b 131 -> 130, C-8 294 -> 296; prior pin { ReportPage C-2b 131, C-8 294 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 130, 'C-8': 296 },
+  // task-553 (dated 2026-12-20; MF-140, plan 4.5; RR-1192 item 3, RR-1195): the How? body draws the Building bigger sheet (the title h4, the steps list with
+  // per step its li, circle span, svg, path and dot span, the note p and the body div). Re-measured in the C2 pre-commit pin route: ReportPage C-2b 130 -> 133,
+  // C-8 296 -> 307; prior pin { ReportPage C-2b 130, C-8 296 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 133, 'C-8': 307 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 8, 'C-8': 10 },
 };

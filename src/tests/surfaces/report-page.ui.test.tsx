@@ -559,7 +559,8 @@ describe('task-522 commit 2 the Options 1 and 2 notes list and count', () => {
   it('a chip is drawn with its bare number on the collapsed web row; an option with no notes draws no list', () => {
     const { container } = mount('web');
     const chips = [...container.querySelectorAll('[data-part="size.count"]')].map((e) => e.textContent);
-    expect(chips.slice(0, 2)).toEqual(['21', '22']);
+    // task-553 (MF-140 C2, dated 2026-12-20; the same cause as the plan 4.2 re-pins, missed by plan 4.4): prior pin ['21', '22']; Options 1 and 2 each gain the best-fit note on this view (sheet_o1, sheet_o2), so the chips read 22 and 23.
+    expect(chips.slice(0, 2)).toEqual(['22', '23']);
     const t = structuredClone(tree('web'));
     for (const s of t.sections as Json[]) if (s.id === 'o1') s.parts = (s.parts as Json[]).filter((p) => p.role !== 'size.panel.notes' && p.role !== 'size.panel.notes_h');
     cleanup();
@@ -1214,4 +1215,30 @@ describe('task-525 C7 the From the side labels on the web (MF-135)', () => {
     const stripped = { ...v, sections: v.sections.map((x) => ({ ...x, parts: x.parts.filter((p) => !/^view\.(label|word)\./.test(p.role)) })) };
     expect(render(<ReportPage view={stripped} footer={FOOTER} />).container.querySelector('[data-side-label]')).toBeNull();
   });
+});
+
+// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.7 (dated note 2026-12-20), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-70.
+// task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195; draft v4 candidate 5 :1836-1841, RR-1070): on every target the How? block of Options 1 to 4
+// holds the title, an ordered list whose three items each hold an aria-hidden glyph svg then the step text (the number is the browser counter on the dot, so
+// no numeral is pinned), and the note. On a sheet target the How? dialog is named by the title: its aria-labelledby resolves to one element, Building bigger.
+describe('task-553 the Building bigger sheet on the web (MF-140)', () => {
+  const STEPS = ["You apply to the City's Committee of Adjustment for a minor variance.", 'Neighbours are notified and can comment at a public hearing.', 'The Committee decides. Its decision can be appealed.'];
+  for (const target of TARGETS as string[]) {
+    it(`${target}: Options 1 to 4 draw the title, three glyph steps in order and the note in the How? block`, () => {
+      const { container } = mount(target);
+      for (const o of ['o1', 'o2', 'o3', 'o4']) {
+        const how = container.querySelector(`#${o} [data-how]`) as HTMLElement;
+        expect([o, how?.querySelector('[data-part="bigger.how.h"]')?.textContent]).toEqual([o, 'Building bigger']);
+        const items = [...(how?.querySelectorAll('ol > li') ?? [])] as HTMLElement[];
+        expect([o, items.map((li) => [li.querySelector('svg')?.closest('[aria-hidden="true"]') !== null && li.querySelector('svg') !== null, li.querySelector('[data-part="bigger.how.steps"]')?.textContent])]).toEqual([o, STEPS.map((t) => [true, t])]);
+        expect([o, how?.querySelector('[data-part="bigger.how.note"]')?.textContent]).toEqual([o, 'Approval is not guaranteed.']);
+        const sheet = L[target].details_view === 'sheet' && L[target].details !== 'expanded';
+        if (sheet) {
+          const d = container.querySelector(`dialog[data-route="#${o}/how"]`) as HTMLDialogElement;
+          const named = (d.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean).map((x) => container.querySelector(`[id="${x}"]`));
+          expect([o, named.length, named[0]?.textContent]).toEqual([o, 1, 'Building bigger']);
+        }
+      }
+    });
+  }
 });

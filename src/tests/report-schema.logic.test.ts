@@ -323,9 +323,12 @@ describe('E-GAP the Report gaps by section table', () => {
     // rows.', 116 rows.
     // task-132 C3 (dated 2026-12-19): the footer G2 owed entry closes (the Sources line is built, RR-1001 item 6), re-pinned from the regenerated table.
     // Prior pin (C2): '86 gaps, 63 with a task, 23 NO TASK, 0 task-132 retirements and 43 not a gap, over 129 rows.', 129 rows.
-    expect(text).toContain('85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.');
+    // task-553 (MF-140 C2, dated 2026-12-20; RR-1192 item 3, RR-1195, RR-1198 item 2): the four B13 rows, the two Size sheet notes rows and the four pending
+    // How? steps rows close (the Building bigger sheet and the best-fit note are built), re-pinned from the regenerated table. Prior pin (task-132 C3):
+    // '85 gaps, 63 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 128 rows.', 128 rows.
+    expect(text).toContain('75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.');
     const rows = gapRows(text);
-    expect(rows).toHaveLength(128); // task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
+    expect(rows).toHaveLength(118); // task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
@@ -333,7 +336,9 @@ describe('E-GAP the Report gaps by section table', () => {
     expect(rows.filter((r) => r.includes('| Neighbourhood |') || r.includes('| City lot record |') || r.includes('| G4 copyright |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-518'))).toEqual([]);
     // task-132 (MF-119 C1b, dated 2026-12-18; RR-1192 item 3): the o1 and o2 Size sheet notes rows move to the later card task-553; prior: both read task-132.
-    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([expect.stringMatching(/\| task-553 \|$/), expect.stringMatching(/\| task-553 \|$/)]);
+    // task-553 (MF-140 C2, dated 2026-12-20): both rows close (the best-fit note is built, the floor-area sentence is built nowhere); prior pin: two rows reading task-553.
+    expect(rows.filter((r) => /^\| o[12] \| Size sheet notes \|/.test(r))).toEqual([]);
+    expect(rows.filter((r) => r.includes('task-553'))).toEqual([]);
     const taskCell = (r: string): string => /\| ([^|]*) \|$/.exec(r)?.[1] ?? '';
     expect(rows.map(taskCell).filter((c) => c === '')).toEqual([]);
     expect(rows.map(taskCell).filter((c) => /\btask-(187|216|502|78|137|289|188)\b/.test(c) || c.includes('data: task-214'))).toEqual([]);
@@ -341,6 +346,13 @@ describe('E-GAP the Report gaps by section table', () => {
     // task-525 (MF-135 C2): no Concept gallery or See blueprint row is left. C7 (dated 2026-12-11): no row reads task-525 (AC 7); prior pin: 5 (the Side picture rows).
     expect(rows.filter((r) => r.includes('| Concept gallery |') || r.includes('| See blueprint |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-525')).length).toBe(0);
+  });
+  // task-553 (MF-140 C2, dated 2026-12-20): planted twin of the task-553 row pins: a Size sheet notes owed row re-added renders a task-553 row.
+  it('RED (planted): a Size sheet notes owed row tagged task-553 re-added shows in the rows', () => {
+    const inp = fresh();
+    (inp.page.owed as Json[]).push({ brief: 'B9', section: 'o1', task: 'task-553', why: 'Size sheet notes: planted' });
+    const rows = gapRows(RS.render(inp, RS.evaluate(inp))['docs/reference/maxbld-report-v2-schema.md'] as string);
+    expect(rows.filter((r) => r.includes('task-553'))).toHaveLength(1);
   });
   it('an untagged waiting part makes render throw a named error', () => {
     const inp = fresh();

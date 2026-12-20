@@ -1,0 +1,20 @@
+task-553 (MF-140) C2 green proof. Lane mcreport553, session 1, 2026-12-20.
+Tree: C1 35126f89a plus the C2 work (the six page texts, the page table parts and owed entries, the landing fill, the web and phone drawing code, the four phone classes, every regenerated file, the Spec 135, 126 and 136 records, the web test edits held since C1).
+
+## Writers, in the Spec 137 order, each followed by --check (exit 0 each)
+- seed-report-v2 --write: report-presentation.json six new page lines; report-v2.decl.json the inputs hash only. --check 0.
+- report-schema --write: maxbld-report-v2-schema.md, the ten gap rows removed and the count sentence: '75 gaps, 53 with a task, 22 NO TASK, 0 task-132 retirements and 43 not a gap, over 118 rows.' (the plan's expected figures). --check 0 (RS-0 to RS-11 PASS).
+- report-capture: 72 goldens written, 72 changed. --check 0 stale.
+- report-page-capture: 50 written, 43 changed. --check current. Landing sample: the five sheet parts on each of the eight options (the common bigger.how.steps fill removed), the best-fit note on Option 2 only (Notes (4) to Notes (5), chip 21 to 22) and the three input hashes; nothing else.
+- props writer (REPORT_PROPS_WRITE=1, reportScreens.golden.test.ts): 39 passed; then the two phone test files without it: 138 passed.
+- tracked-golden-capture --check: tracked goldens ok (8). emit-mobile-surfaces --check: surfaces ok (8 surfaces, 55 goldens). No write.
+- generate-surface-handbook --write then --check: up to date (70 rules); Spec 136 gains the fe.70 line and the two count lines; surface-rule-map.json gains fe.70 and FE-70.
+
+## Phone: the whole phone run on this tree (npm --prefix mobile run test:ci -- --coverage=false --silent)
+Test Suites: 85 passed, 85 total
+Tests:       1548 passed, 1548 total
+The nine cases red at C1 (c1-red.txt) pass, with their planted twins (a step row with no glyph; the untitled table heads with the question).
+npm --prefix mobile run typecheck: pass. npm run typecheck: pass.
+
+## Web: the four web files and the related tests
+The green run is the pre-commit related run of this C2 commit (its tail is saved in the lane folder as c2-commit.out and quoted in REPORT.md); the 17 cases refused at C1 (c1-red.txt) are expected green there.

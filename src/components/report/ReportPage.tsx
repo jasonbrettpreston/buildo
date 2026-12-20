@@ -94,6 +94,35 @@ const Notes = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
     </ol>
   );
 
+// task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :640, :655, :1840, RR-1070): the How? steps of the Building bigger sheet, every
+// bigger.how.steps part in table order, as an ordered list: each step a 36 px round amber-soft circle holding its glyph (document, speech bubble, check:
+// the mock's three paths, in step order) with a 17 px amber-ink dot at its top left whose number is the browser list counter (no numeral in code, fe.05),
+// then the step text 8 px lower. The circle is hidden from assistive tech; the list numbers the steps. No part, no list.
+const STEP_PATHS = ['M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', 'M4 5h16v10H9l-5 4zM8 9h8M8 12h5', 'M5 12l5 5L20 7'];
+const Steps = ({ ps }: { ps: PagePart[] }): ReactElement | null =>
+  ps.length === 0 ? null : (
+    <ol data-steps className="m-0 grid list-none gap-3 p-0 [counter-reset:step]">
+      {ps.map((p, i) => (
+        <li key={`${p.brief}-${i}`} className="flex items-start gap-3 [counter-increment:step]">
+          <span aria-hidden="true" className="relative grid size-9 flex-none place-items-center rounded-full bg-report-amber-soft text-report-amber-ink">
+            <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={STEP_PATHS[i]} /></svg>
+            <span data-step-dot className="absolute -left-[3px] -top-[3px] h-[17px] min-w-[17px] rounded-full bg-report-amber-ink px-1 text-center text-[11px]/[17px] font-bold text-report-card ring-2 ring-report-card before:content-[counter(step)]" />
+          </span>
+          <T p={p} className="pt-2 text-[14px]/[20px] text-report-ink" />
+        </li>
+      ))}
+    </ol>
+  );
+// task-553 (MF-140): the Building bigger sheet body: the title (bigger.how.h, in the size sheet heading's class), the steps and the note (bigger.how.note,
+// in the class the steps line had). Each draws nothing for a missing part (T and Steps return null).
+const HowBody = ({ s, titleId }: { s: PageSection; titleId: string }): ReactElement => (
+  <div className="grid gap-3">
+    <T p={one(s, 'bigger.how.h')} as="h4" id={titleId} className="my-1 text-[14px]/[20px] font-semibold text-report-muted" />
+    <Steps ps={all(s, 'bigger.how.steps')} />
+    <T p={one(s, 'bigger.how.note')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" />
+  </div>
+);
+
 const Badge = ({ p }: { p: Part }): ReactElement | null =>
   p ? <T p={p} className="absolute -top-[11px] left-1/2 -translate-x-1/2 whitespace-nowrap md:left-4 md:translate-x-0 rounded-full bg-report-tile px-2 py-[2px] text-[11px]/[16px] font-semibold text-report-dim shadow-[0_0_0_1px_var(--color-report-line)]" /> : null;
 
@@ -538,7 +567,8 @@ const Option = ({ s, open, image, now, sheet, heart, concepts, side }: { s: Page
               </button>
             ) : null}
           </div>
-          {how && sheet ? <Detail route={`#${s.id}/how`} optionId={s.id} title={id('q')} back={one(s, 'size.panel.hide')}><div id={id('how')} data-how><T p={one(s, 'bigger.how.steps')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" /></div></Detail> : how ? <div id={id('how')} hidden={!open} data-how><T p={one(s, 'bigger.how.steps')} as="p" className="m-0 text-[14px]/[20px] text-report-muted" /></div> : <></>}
+          {/* task-553 (MF-140): the How? body is the Building bigger sheet; its dialog is named by the sheet title when the option has one, else by the question. */}
+          {how && sheet ? <Detail route={`#${s.id}/how`} optionId={s.id} title={one(s, 'bigger.how.h') ? id('how-h') : id('q')} back={one(s, 'size.panel.hide')}><div id={id('how')} data-how><HowBody s={s} titleId={id('how-h')} /></div></Detail> : how ? <div id={id('how')} hidden={!open} data-how><HowBody s={s} titleId={id('how-h')} /></div> : <></>}
         </QA>
         {one(s, 'nbr.q') ? (
           <QA labelId={id('n')}>

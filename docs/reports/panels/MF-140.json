@@ -1,0 +1,30 @@
+{
+  "task": "MF-140",
+  "item": "task-553: on Options 1 to 4, phone and web, How? opens the Building bigger sheet: the title \"Building bigger\", three numbered steps with their icons and the note \"Approval is not guaranteed.\" (draft v4 candidate 5), and the Options 1 and 2 size sheets show the best-fit sentence as a note. Six fixed page texts, page table parts that bind them, one small change in each of the two drawing files, four phone classes of existing tokens, with their generated copies, goldens, tests and the Spec 135, 126 and 136 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-20",
+  "head": "prereg-MF-140-1 (round 280) and this record in commit 0 (records only); the red phone tests land in C1, the texts, parts, drawing code, web tests and the regenerated files in C2",
+  "cards": [
+    "Operator, verbatim (RR-1192): \"1 yes 2 yes 3 yes\"",
+    "Operator, verbatim (RR-1195): \"yes.\"",
+    "Operator, verbatim (RR-1198): \"2. Obvioulsy - the best fit? See mock and everything we have been working on.\"",
+    "Operator, verbatim (RR-1185): \"drop the floor-area sentence and keep the next sentence\"",
+    "Operator, verbatim (RR-1070): \"1 yes - only teh most recent approved.\""
+  ],
+  "plan": "The task-553 Implementation Plan (PLAN-553-v2), reviewed by the repo review tool on docs/reports/reviews/task-553/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-553/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff); its text saved as GROUNDER.md in docs/reports/lanes/2026-12-20/mcreport553/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owed rows (i) to (iv) of plan section 9 for the orchestrator to place on an existing card: the two residuals (the phone dot reads '1.' and the glyph ends are square), the web sheet bar, the lawyer check of the steps (task-15), the How? link and sheet on Options 5 to 8"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-20/mcreport553/",
+  "notes": []
+}

@@ -1,0 +1,119 @@
+{
+ "$comment": "Pre-registration, task MF-140 (task-553, the Building bigger sheet on Options 1 to 4: its title, the three How? steps and the note, and the best-fit note on the Options 1 and 2 size sheets; regular path; lane mcreport553; plan PLAN-553-v2), prereg 1, round 280 (claimed in ~/Buildo-scratch/ids/round-280 by the orchestrator for this lane, 2026-12-19), committed alone with the card file and the panel record (commit 0) before any surface path of task-553 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-140-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds six fixed page texts, page table parts that bind them, one small change in each of the two drawing files and four phone classes of existing tokens, with their generated copies, goldens, tests and spec records; no stored field, no response key, no migration and no stored row. Every CoA total is copied by script from prereg-MF-139-1.json (round 279, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the sheet rests on (FE-05, FE-07, FE-18, FE-43).",
+ "schema": "coa-round-prereg-v1",
+ "round": 280,
+ "task": "MF-140",
+ "rules": [
+  "FE-05",
+  "FE-07",
+  "FE-18",
+  "FE-43"
+ ],
+ "rulings": [
+  "RR-1192 (\"1 yes 2 yes 3 yes\"): item 3, the Options 1 and 2 wording rows move off task-132 to a later card (this card)",
+  "RR-1195 (\"yes.\"): the Options 3 and 4 Building bigger title and How? steps move to the same card",
+  "RR-1198 (\"2. Obvioulsy - the best fit? See mock and everything we have been working on.\"): item 2, the Options 1 and 2 size sheets show the best-fit sentence",
+  "RR-1185 (\"drop the floor-area sentence and keep the next sentence\"): the floor-area sentence is built nowhere; the five responsive decisions hold",
+  "RR-0960 (\"the build is of the actual mock\"): read with RR-1070",
+  "RR-1070 (\"1 yes - only teh most recent approved.\"): draft v4 candidate 5 is the approved mock",
+  "RR-1199 (\"why do you keep stopping for this stuff?\"): the measured size stop is ruled by a grounder, not asked"
+ ],
+ "plan_ref": "backlog task-553 Implementation Plan PLAN-553-v2, plan review round 1 ruled by docs/reports/reviews/task-553/GROUNDER-PLAN.md with TRIAGE-PLAN.md; texts ~/Buildo-scratch/lanes-20261208/report-draft-v4-c3/B-draft-v4-candidate-5.html (sha256 e10b4adbfee6, 2269 lines)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "4.1 (C2, src/tests/surfaces/report-page.logic.test.ts): new describe for MF-140: (a) the key-to-text table of the six page texts, (b) the bigger.how part order on Options 1 to 4 and none on 5 to 8, (c) the title lock, (d) the note cap in the table and in the projection, (e) no floor-area sentence; each with a planted twin",
+  "4.1 (f) (C2, src/tests/surfaces/web-landing.logic.test.ts): no common bigger.how.steps fill; the sheet parts in order on all eight sample options; the best-fit note on Option 2 only; planted twin",
+  "4.2 (C2, report-page.logic.test.ts): PINNED_OWNERS loses task-553; the owed-by-section pin 33 to 27; the size sheet notes order, notes counts and chips re-pinned, each with its prior pin in a dated comment",
+  "4.3 (C2, src/tests/report-schema.logic.test.ts): the gap sentence, the row count and the task-553 rows re-pinned with planted twin",
+  "4.4 (C2, src/tests/surfaces/report-page.ui.test.tsx): the How? block holds the title, an ordered list of three steps with glyphs and the note; the sheet dialog is named Building bigger",
+  "4.5 (C2, src/tests/surfaces/surface-conformance.logic.test.ts): the ReportPage.tsx pin re-measured, re-pinned only if moved",
+  "4.6 (C1, mobile/__tests__/reportPage.behaviour.test.tsx): the How? detail texts, glyph and marker per step, the bar heading Building bigger, the best-fit note on Option 2, the fit pins; planted twins",
+  "4.7 (C1, mobile/__tests__/reportScreens.golden.test.ts): How? heads with its sheet title on Options 1 to 4, the bigger.q fallback, the layout checks on the open How? detail",
+  "self-check 1: every new shown text is a page-text ref, no literal in code (FE-33, FE-18)",
+  "self-check 2: the title part never takes the role title (task-132 one-title lock)",
+  "self-check 3: the note Approval is not guaranteed. always shows with the steps (FE-06 form, fe.06)",
+  "self-check 4: web, phone, admin and PDF draw the same parts (FE-07)",
+  "self-check 5: no numeral in UI code: the web counter is the browser list, the phone digits are note.marker refs (FE-05)",
+  "self-check 6: no new token, colour, flag, field or request; the new texts carry no font cap and no fixed height (RR-1185)"
+ ],
+ "expected_repin": [
+  "report-page.logic.test.ts owed by section 33 to 27 (C2)",
+  "report-schema.logic.test.ts gap rows 128 to 118 and the gap sentence (C2)",
+  "no golden count moves: 36 page, 72 report, 14 props"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; report-presentation.json (six new page lines) and report-v2.decl.json (inputs hash) by seed-report-v2, the ten gap rows and the count sentence of docs/reference/maxbld-report-v2-schema.md, the report goldens, the page goldens, the page props goldens, the landing sample (the sheet parts on eight options, the best-fit note on Option 2, three input hashes), and Spec 136 (one new register line and the count line) move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

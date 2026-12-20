@@ -193,6 +193,15 @@ export const REPORT_PAGE_LAYOUT = {
   picture: 'relative h-[204px] overflow-hidden rounded-[18px] bg-report-stage',
   pictureImage: 'absolute bottom-[18px] left-[4px] right-[4px] top-[6px]',
   badge28: 'h-[28px] w-[28px] items-center justify-center rounded-full bg-report-amber-soft',
+  // task-553 (MF-140; RR-1192 item 3, RR-1195; draft v4 candidate 5 :640, :655, :1840, RR-1070): a How? step of the Building bigger sheet: the row (the circle,
+  // a 12 gap, the text), the 36 round amber-soft circle holding the glyph, the 17 amber-ink dot at its top left with its 2 px card ring, the dot's digit
+  // (11 on 17 bold, the note.marker ref) and the step text 8 px lower (NativeWind has no child selector, so the text offset is its own class). No fixed height
+  // or font cap on a text: the texts follow the phone text size (RR-1185).
+  stepRow: 'flex-row items-start gap-[12px] py-[2px]',
+  stepCircle: 'relative h-[36px] w-[36px] items-center justify-center rounded-full bg-report-amber-soft',
+  stepDot: 'absolute -left-[3px] -top-[3px] min-h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-report-card bg-report-amber-ink px-[4px]',
+  stepDotText: 'text-[11px] leading-[17px] font-bold text-report-card',
+  stepText: 'flex-1 pt-[8px] text-[14px] leading-[20px] font-normal text-report-ink',
   // task-525 (MF-135; RR-1011 item 2; B5 :321-337, :464-466, :1092-1101 as a Reading): the concept gallery in the picture box, one slide at a time (D4: no
   // swipe). The concept picture contained in the box; Previous and Next 44 round at top 62 % (B5:466); the 68 inset (radius 14) at the top left 12/12; the
   // counter top right (40 + 12 from the edge); See concepts and See blueprint a 44 high Button at the bottom left (B5:331), the caption chip above it.

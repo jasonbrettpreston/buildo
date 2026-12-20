@@ -1,0 +1,16 @@
+task-553 (MF-140) C2 ruling proof (Sonnet-Route-553-C2, points 1 and 2; test only). Lane mcreport553, 2026-12-20.
+HEAD: 35126f89a (C1), with the C2 work staged. Edits: report-page.ui.test.tsx:562 re-pinned ['21','22'] to ['22','23'] (prior pin in a dated comment); web-landing.logic.test.ts F12 exempts the exact ruled note 'Approval is not guaranteed.' as an exact string only, with planted twins ('Approval is guaranteed.', the note with extra words, 'Guaranteed approval.').
+
+## Red without the exemption (the sample): the C2 pre-commit related run before the ruling (lane folder c2-refusal.txt)
+   × T2 the claims lock > MF-76 OUTPUT compliance F12: the sample report texts carry no banned claim word
+   AssertionError: expected [ 'Approval is not guaranteed.', …(7) ] to deeply equal []  (eight copies, one per sample option)
+
+## The twin bites: a mutation run, the exemption loosened to a contains-check (!t.includes(HOW_NOTE)) in the working copy only, committed nowhere (the commit attempt was refused; the file restored byte for byte after, cmp clean)
+   × T2 the claims lock > MF-76 OUTPUT compliance F12: the sample report texts carry no banned claim word (the report keeps its ruled confidence words)
+AssertionError: expected [ 'Approval is guaranteed.', …(1) ] to deeply equal [ 'Approval is guaranteed.', …(2) ]
+   at web-landing.logic.test.ts:149 (the twin line); the sample line above it passed under the loosened exemption.
+ Test Files  1 failed | 21 passed (22)
+      Tests  1 failed | 776 passed (777)
+In the same run the re-pinned ui chip case passed (no other red).
+
+## Green: the pre-commit related run of the C2 commit (lane folder c2-commit.out).
