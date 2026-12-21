@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mchousepage556'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T22:03:00Z'
+updated_date: '2026-12-21T22:38:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1359,4 +1359,6 @@ Dated note 2026-12-21. Author: the orchestrator. Basis: RR-1255, RR-1241, RR-124
 2026-12-21 session 1 (lane mchousepage556): commit 0 holds prereg-MF-144-1 (round 284; rules FE-05, FE-07, FE-15, FE-18, FE-19, FE-20, FE-32, FE-34, FE-54, FE-71, FE-73, each read RULED by cite-parse.mjs isRuled at the parent), the panel record docs/reports/panels/MF-144.json and the launch review context context-r2.md; the build follows PLAN-556-v5 in the order C0, C1, C2, C2b, then planned stop S1 before any close commit.
 
 2026-12-21 lane mchousepage556 C1: the red tests TC1 to TC10 written (src and phone); the red attempt with only the tests and this card staged is saved to docs/reports/red-evidence/MF-144/c1-red.txt; the phone (jest) tests commit red in C1, the src tests land in C2 (the task-554 precedent: the pre-commit related run refuses a red src test).
+
+2026-12-21 lane mchousepage556: STATION PASS on d6d079466 (~/Buildo-scratch/push-station/pass/d6d079466829fdc6083c27fdf150b57a49dde18c.pass); the MF144-348 rehearsal passed (~/Buildo-scratch/dbjobs/MF144-348/REHEARSAL.pass, sha256 71fc33b44390); the single-form review diff (check-lane-close.mjs --review-diff task-556 at d6d079466, 562,080 bytes over 125 files, within the 700,000-byte stop) is saved as docs/reports/lanes/2026-12-21/mchousepage556/in-out-single.txt beside TASK.
 <!-- SECTION:NOTES:END -->
