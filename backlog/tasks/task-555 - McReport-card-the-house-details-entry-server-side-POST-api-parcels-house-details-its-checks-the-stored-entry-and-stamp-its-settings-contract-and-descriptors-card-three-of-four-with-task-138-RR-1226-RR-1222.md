@@ -5,11 +5,11 @@ title: >-
   /api/parcels/house-details, its checks, the stored entry and stamp, its
   settings, contract and descriptors (card three of four with task-138; RR-1226,
   RR-1222)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T17:19:00Z'
+updated_date: '2026-12-21T17:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -35,6 +35,9 @@ references:
     compliance:inc-6c backlog/docs/increments/doc-9 -
     Increment-6c-requirements.md
   - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+  - docs/reports/lanes/2026-12-21/mchouseapi555/REPORT.md
+  - docs/reports/lanes/2026-12-21/mchouseapi555/GROUNDER.md
+  - docs/reports/lanes/2026-12-21/mchouseapi555/TRIAGE.md
 priority: high
 type: build
 ordinal: 226210
@@ -62,38 +65,38 @@ Files: backlog/tasks/task-555 - McReport-card-the-house-details-entry-server-sid
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 POST /api/parcels/house-details runs in the lot-size route's order: the user first (401, no query of this route and no rate-limit call), the switch (403 ENTRY_OFF before any other read or write of this route and before the body), the parcel tool entitlement through the shared gate (403), one strict parse and the field answers (400), the rate limit (429), one transaction, then ensureLotRecord with owner_input.
-- [ ] #2 The body is parcel_id, footprint_sqft, storeys and basement only; an extra key (lawfully_existing_status, empty_lot, entered_by, a uid) or a bad parcel_id answers the generic 400 (RR-1222 item 4).
-- [ ] #3 The footprint is checked in square feet, with at most two decimals, against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data, converted on the server with the pinned factor and stored as footprint_m2 to two decimals (1,020 sq ft stores 94.76); a fast-check property test covers the conversion.
-- [ ] #4 Storeys are accepted in exact half steps from 0.5 to the registered maximum and refused otherwise with their own code and text; the basement is one of the lowercase words none, unfinished or finished and is refused with the mock's sentence; the strict parse is built from the contract and its issues are mapped by path to the three field codes in the order footprint, then basement, then storeys; each field has tests for accepted and refused values.
-- [ ] #5 The three rows are written by one statement in one transaction with entered_by the session uid, the database clock and source user; a failure on any row leaves none, proven by a planted twin in the route test (T17) and by part (g) of the database test on the test stack.
-- [ ] #6 A second entry for a lot answers 409 with the stored entry under the key house_details and writes nothing; a partial stored set answers 409 with house_details null and the stored keys listed; the same body sent twice writes once; a concurrent second submit (23505 on the named constraint) answers the same 409, and any other unique violation or an empty re-read is a sanitised 500.
-- [ ] #7 After the commit the lot's record is made current through ensureLotRecord; its failure is logged and the POST still answers 200; it is not called on the closed switch or on any refusal.
-- [ ] #8 No typed value appears in the route's own log lines or log context; the log line carries user_id and duration_ms; the response is the strict stored-entry view with the footprint shown in whole square feet by the server and never carries entered_by; a database failure is a 500 with no raw error text.
-- [ ] #9 Migration 347 adds five logic variables and no table (the switch seeded 0 with seed bounds 0 to 0 and hidden, two footprint bounds in square feet, the storeys maximum, the entries a day, the four in the admin group MaxBLD Report); while the switch is on, a missing or out-of-bounds setting, a limit that is not whole, a footprint minimum not below the maximum or a storeys maximum off the step is a sanitised 500 with nothing written.
-- [ ] #10 Migration 347 is written, not applied, by the lane; the orchestrator's DB job rehearses it on the test stack and REHEARSAL.pass names its sha256 before the review diff is run; any later edit of the file has a new rehearsal; the dev apply waits for the operator's typed GO.
-- [ ] #11 The input contract file, the contract descriptor and the FORM surface descriptor (web only) with its 19 content keys and six web goldens are current, emitted from their census entries; both descriptors declare the auth class parity check; the pins read 184 descriptors, 41 examined and 27 converted, 154 goldens, 734 strings and 99 web goldens.
-- [ ] #12 The row surface-contract-routes of the rule-list table names the new route and equals the census; the SQL ledger, the consumer registry (exactly two new rows), the Target Files block of Spec 55, the system map, the settings registry page, the field inventory, the groups file, the two surface registry pages and the rule-lists page are current, and every writer's check form passes.
-- [ ] #13 No report page file changes and no page golden moves; scripts/steps/_schema/programme-items.json, the generated surface types, the variable-effect file and the phone's generated files do not move; with the switch off nothing a user sees changes.
-- [ ] #14 Spec records: a new Spec 135 row records the entry contract with its lock and red evidence; Spec 126 gains its two dated notes; Spec 136 and the rule map are regenerated.
-- [ ] #15 The owed rows of PLAN-555-v4 section 9 are each on an existing card before launch (RR-1018), and the notes on task-213 and task-556 carry the flip rule: task-556 raises the seed max bound and turns the switch on only when the admin revert is built and folded (task-213), migration 347 is applied on dev by the operator's typed GO, the page of task-556 is built, the task-276 states are settled (0 sq ft on Back and up and on Expand Envelope, the two See details sentences), and the operator has decided the footprint-against-lot limit.
-- [ ] #16 The review diff is at or under 480,000 bytes (notice, RR-1229; estimate about 250,000 GUESS, realistic upper about 425,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
-- [ ] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-143 (written by the orchestrator before launch), prereg-MF-143-1 and the panel record; the plan review and the output review run as for any regular card.
-- [ ] #18 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are database tests, not run here.
+- [x] #1 POST /api/parcels/house-details runs in the lot-size route's order: the user first (401, no query of this route and no rate-limit call), the switch (403 ENTRY_OFF before any other read or write of this route and before the body), the parcel tool entitlement through the shared gate (403), one strict parse and the field answers (400), the rate limit (429), one transaction, then ensureLotRecord with owner_input.
+- [x] #2 The body is parcel_id, footprint_sqft, storeys and basement only; an extra key (lawfully_existing_status, empty_lot, entered_by, a uid) or a bad parcel_id answers the generic 400 (RR-1222 item 4).
+- [x] #3 The footprint is checked in square feet, with at most two decimals, against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data, converted on the server with the pinned factor and stored as footprint_m2 to two decimals (1,020 sq ft stores 94.76); a fast-check property test covers the conversion.
+- [x] #4 Storeys are accepted in exact half steps from 0.5 to the registered maximum and refused otherwise with their own code and text; the basement is one of the lowercase words none, unfinished or finished and is refused with the mock's sentence; the strict parse is built from the contract and its issues are mapped by path to the three field codes in the order footprint, then basement, then storeys; each field has tests for accepted and refused values.
+- [x] #5 The three rows are written by one statement in one transaction with entered_by the session uid, the database clock and source user; a failure on any row leaves none, proven by a planted twin in the route test (T17) and by part (g) of the database test on the test stack.
+- [x] #6 A second entry for a lot answers 409 with the stored entry under the key house_details and writes nothing; a partial stored set answers 409 with house_details null and the stored keys listed; the same body sent twice writes once; a concurrent second submit (23505 on the named constraint) answers the same 409, and any other unique violation or an empty re-read is a sanitised 500.
+- [x] #7 After the commit the lot's record is made current through ensureLotRecord; its failure is logged and the POST still answers 200; it is not called on the closed switch or on any refusal.
+- [x] #8 No typed value appears in the route's own log lines or log context; the log line carries user_id and duration_ms; the response is the strict stored-entry view with the footprint shown in whole square feet by the server and never carries entered_by; a database failure is a 500 with no raw error text.
+- [x] #9 Migration 347 adds five logic variables and no table (the switch seeded 0 with seed bounds 0 to 0 and hidden, two footprint bounds in square feet, the storeys maximum, the entries a day, the four in the admin group MaxBLD Report); while the switch is on, a missing or out-of-bounds setting, a limit that is not whole, a footprint minimum not below the maximum or a storeys maximum off the step is a sanitised 500 with nothing written.
+- [x] #10 Migration 347 is written, not applied, by the lane; the orchestrator's DB job rehearses it on the test stack and REHEARSAL.pass names its sha256 before the review diff is run; any later edit of the file has a new rehearsal; the dev apply waits for the operator's typed GO.
+- [x] #11 The input contract file, the contract descriptor and the FORM surface descriptor (web only) with its 19 content keys and six web goldens are current, emitted from their census entries; both descriptors declare the auth class parity check; the pins read 184 descriptors, 41 examined and 27 converted, 154 goldens, 734 strings and 99 web goldens.
+- [x] #12 The row surface-contract-routes of the rule-list table names the new route and equals the census; the SQL ledger, the consumer registry (exactly two new rows), the Target Files block of Spec 55, the system map, the settings registry page, the field inventory, the groups file, the two surface registry pages and the rule-lists page are current, and every writer's check form passes.
+- [x] #13 No report page file changes and no page golden moves; scripts/steps/_schema/programme-items.json, the generated surface types, the variable-effect file and the phone's generated files do not move; with the switch off nothing a user sees changes.
+- [x] #14 Spec records: a new Spec 135 row records the entry contract with its lock and red evidence; Spec 126 gains its two dated notes; Spec 136 and the rule map are regenerated.
+- [x] #15 The owed rows of PLAN-555-v4 section 9 are each on an existing card before launch (RR-1018), and the notes on task-213 and task-556 carry the flip rule: task-556 raises the seed max bound and turns the switch on only when the admin revert is built and folded (task-213), migration 347 is applied on dev by the operator's typed GO, the page of task-556 is built, the task-276 states are settled (0 sq ft on Back and up and on Expand Envelope, the two See details sentences), and the operator has decided the footprint-against-lot limit.
+- [x] #16 The review diff is at or under 480,000 bytes (notice, RR-1229; estimate about 250,000 GUESS, realistic upper about 425,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
+- [x] #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-143 (written by the orchestrator before launch), prereg-MF-143-1 and the panel record; the plan review and the output review run as for any regular card.
+- [x] #18 The McFront proof canaries a to d pass in src/tests/surfaces/mcfront-proof.infra.test.ts (fe.15); e and f are database tests, not run here.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -628,3 +631,11 @@ Correction 2026-12-21 (lane mchouseapi555) to the note above: 17 of the 29 runs 
 
 2026-12-21 lane mchouseapi555: the output review round 1 grounder file (Sonnet-Reviewer-555) is saved unedited by save-report as docs/reports/lanes/2026-12-21/mchouseapi555/GROUNDER.md (3081 bytes, byte-identical): 3 findings (review#1 and review#2 LOW, review#3 NIT, all CONFIRMED), 2 dropped after verifying; committed before any fix.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-555 (MF-143), lane mchouseapi555, the house-details entry, server side: POST /api/parcels/house-details behind its switch (seeded off, seed bounds 0 to 0), its checks, the one-statement write of the three parcel_owner_inputs rows with the record made current, five settings (migration 347, written, rehearsed on the test stack, not applied on dev), the input contract and the CONTRACT and FORM descriptors, built on PLAN-555-v4 with route ruling Sonnet-Route-555-C1. Commit 0b 961275052 (prereg 2), work commit 97694499c (related run 10 files, 326 tests; GATE OK), green proof b3058156e, step reports 83aa24a3c; STATION PASS on 83aa24a3c; MF143-347 REHEARSAL.pass (sha256 d1a1cc945110, the database test 7 of 7). Review in the single form (Sonnet-Reviewer-555): 2 LOW and 1 NIT confirmed, all piled, 2 dropped. Evidence: docs/reports/red-evidence/MF-143/ (c1-red, c1-green).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-21/mchouseapi555/GROUNDER.md; triage docs/reports/lanes/2026-12-21/mchouseapi555/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
