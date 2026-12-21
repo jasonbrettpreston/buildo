@@ -8,9 +8,8 @@
 // form): a failed submit is never re-sent by the library. A 200 and a 409 call logQueryInvalidate('parcel-lookup') and invalidate ['parcel-lookup',
 // parcelId] once (the 409 invalidate is a read of the stored entry, not a re-post); nothing else invalidates. A 409 and a 429 lock the form (never re-post).
 // Each outcome is a line KEY the house details section's parts carry (never the server's words); haptics from mobile/src/lib/haptics.ts. Offline: the
-// POST is attempted once, never queued or re-sent, and its network failure answers the offline line (a queued entry could land after the user left
-// and spend one of the day's tries; pending the operator, plan section 14). A 200 also locks the form until the page re-read draws the entered state
-// (task-556 output review round 1, review#1 and review#3, dated 2026-12-21). One submit at a time: a tap while one is in flight answers busy and sends nothing. Nothing is written to MMKV or a store.
+// POST is attempted once, never queued or re-sent, and its network failure answers the offline line (a queued entry could land after the user left and
+// spend one of the day's tries; pending the operator, plan section 14). A 200 locks the form until the re-read (task-556 review#1, review#3, 2026-12-21). One submit at a time: a tap while one is in flight answers busy and sends nothing. Nothing is written to MMKV or a store.
 import { useCallback, useRef } from 'react';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/apiClient';

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mchousepage556'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T22:44:00Z'
+updated_date: '2026-12-21T22:59:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1365,4 +1365,6 @@ Dated note 2026-12-21. Author: the orchestrator. Basis: RR-1255, RR-1241, RR-124
 2026-12-21 lane mchousepage556: the output review round 1 grounder file (Sonnet-Reviewer-556) is saved by save-report as docs/reports/lanes/2026-12-21/mchousepage556/GROUNDER.md (6017 bytes, byte-identical to the reviewer's re-issued text): 4 findings CONFIRMED (review#1 to review#3 LOW, review#4 NIT), 3 dropped after verifying, 0 CONFLICT; committed before any fix.
 
 2026-12-21 lane mchousepage556: output review round 1 fixes of review#1 (the hook header now says the offline POST is attempted once, never queued or re-sent) and review#3 (a 200 locks the form until the page re-read), with the two phone test re-pins; review#2 and review#4 piled in TRIAGE.md.
+
+2026-12-21 lane mchousepage556: the hook header of the review#1 fix is folded back to the reviewed line count, so the piled review#2 quote stands on its reviewed line (the close check re-reads at the Reviewed commit only the quotes of fixed ids).
 <!-- SECTION:NOTES:END -->
