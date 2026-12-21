@@ -1,0 +1,32 @@
+{
+  "task": "MF-143",
+  "item": "task-555: the house-details entry, server side: POST /api/parcels/house-details in the lot-size route's order (user, switch, entitlement, strict parse and field answers, rate limit, one transaction, record made current), the three rows of parcel_owner_inputs written once in one statement, the stored entry view with the footprint in whole square feet formatted on the server, five registered settings (migration 347, settings only, the switch seeded off with seed bounds 0 to 0), the input contract file, the CONTRACT descriptor and the web FORM surface descriptor with content and six web goldens through their census entries, with their generated copies, tests and the Spec 135, 126 and 136 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-21",
+  "head": "prereg-MF-143-1 (round 283) and this record in commit 0 (records only); the tests, code, settings, migration 347, census entries and the regenerated files in C1",
+  "cards": [
+    "Operator, verbatim (RR-1226): \"great! splitting it is fine.. but you should just do it now\"",
+    "Operator, verbatim (RR-1222): \"1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes.\"",
+    "Operator, verbatim (RR-1228): \"The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data\"",
+    "Operator, verbatim (RR-1018): \"When you say not in this card you ned to find an existing card and add - but yes to all - im unclear what a badge card is and where it is on the mock report.  please explain\"",
+    "Operator, verbatim (RR-1229): \"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\"",
+    "Operator, verbatim (RR-1235): \"How do we correct this long term - there is a good reason for id isnt there.  We can do this now - but how do we correct it going forward\""
+  ],
+  "plan": "The task-555 Implementation Plan (PLAN-555-v4), reviewed by the repo review tool on docs/reports/reviews/task-555/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-555/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after REHEARSAL.pass of DB job MF143-347; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-21/mchouseapi555/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owed rows 9.1 to 9.6 of plan section 9 on their cards (written by the orchestrator before launch): task-556 (the contract binding, the seed bound raise and the switch flip under the five conditions, the form, the host-policy row), task-537 (3.5 storeys), task-213 (the key-scoped revert of the three house rows), task-282 (part (g) as its live arm), task-276 (condition 4 of the flip), task-126 (the media-row read)",
+    "the rehearsal of DB job MF143-347 on the test stack before the review diff (orchestrator); the dev apply of migration 347 on the operator's typed GO"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-21/mchouseapi555/",
+  "notes": []
+}

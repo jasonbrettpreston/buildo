@@ -10,7 +10,7 @@ One card per entry that Spec 126 governs — scopes A, B and C — **in build or
 
 Every card answers the **same nine questions** from the descriptor, with the evidence inline. Walk them in order. When a card is right, set `programme.review` to `{"status": "reviewed", "reviewer": "...", "date": "..."}` in the census shard and regenerate; when something must change, set `needs_change` and put what in `notes`. **The status lives in the descriptor, not in anyone's memory.**
 
-**135 cards** — 135 unreviewed.
+**137 cards** — 137 unreviewed.
 
 | # | id | entry | scope | feature | build | review |
 |---:|---|---|---|---|---:|---|
@@ -54,101 +54,103 @@ Every card answers the **same nine questions** from the descriptor, with the evi
 | 38 | [`C-071`](#card-c-071) | [`contract_admin_lot_size_revert`](#card-c-071) | `parcel_admin` | `F08` | 2048 | `unreviewed` |
 | 39 | [`S-094`](#card-s-094) | [`report_lot_size_entry_area`](#card-s-094) | `parcel_product` | `F02` | 2048 | `unreviewed` |
 | 40 | [`C-070`](#card-c-070) | [`contract_parcels_lot_size_entry`](#card-c-070) | `parcel_product` | `F02` | 2049 | `unreviewed` |
-| 41 | [`S-010`](#card-s-010) | [`admin_ledger_visualiser`](#card-s-010) | `parcel_admin` | `F07` | 2073 | `unreviewed` |
-| 42 | [`S-015`](#card-s-015) | [`admin_run_ledger`](#card-s-015) | `parcel_admin` | `F07` | 2073 | `unreviewed` |
-| 43 | [`C-002`](#card-c-002) | [`contract_admin_parcels_lookup`](#card-c-002) | `parcel_admin` | `F08` | 2082 | `unreviewed` |
-| 44 | [`S-074`](#card-s-074) | [`admin_media`](#card-s-074) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 45 | [`S-076`](#card-s-076) | [`admin_media_delete`](#card-s-076) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 46 | [`S-075`](#card-s-075) | [`admin_media_upload`](#card-s-075) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 47 | [`S-012`](#card-s-012) | [`admin_parcel_cost`](#card-s-012) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 48 | [`C-065`](#card-c-065) | [`contract_admin_media_delete`](#card-c-065) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 49 | [`C-063`](#card-c-063) | [`contract_admin_media_list`](#card-c-063) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 50 | [`C-064`](#card-c-064) | [`contract_admin_media_upload`](#card-c-064) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
-| 51 | [`S-007`](#card-s-007) | [`admin_contract_fanout`](#card-s-007) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
-| 52 | [`S-008`](#card-s-008) | [`admin_drift_status`](#card-s-008) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
-| 53 | [`S-011`](#card-s-011) | [`admin_orphan_panel`](#card-s-011) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
-| 54 | [`S-014`](#card-s-014) | [`admin_role_matrix`](#card-s-014) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
-| 55 | [`S-016`](#card-s-016) | [`admin_surface_registry`](#card-s-016) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
-| 56 | [`S-027`](#card-s-027) | [`mobile_auth_confirm`](#card-s-027) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 57 | [`S-037`](#card-s-037) | [`mobile_sign_in`](#card-s-037) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 58 | [`S-038`](#card-s-038) | [`mobile_sign_up`](#card-s-038) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 59 | [`S-039`](#card-s-039) | [`overlay_account_linking_sheet`](#card-s-039) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 60 | [`S-040`](#card-s-040) | [`overlay_error_boundary`](#card-s-040) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 61 | [`S-047`](#card-s-047) | [`shell_auth_stack`](#card-s-047) | `platform_shared` | `F10` | 3103 | `unreviewed` |
-| 62 | [`C-026`](#card-c-026) | [`contract_onboarding_suppliers`](#card-c-026) | `platform_shared` | `F11` | 3112 | `unreviewed` |
-| 63 | [`S-028`](#card-s-028) | [`mobile_onboarding_address`](#card-s-028) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 64 | [`S-029`](#card-s-029) | [`mobile_onboarding_complete`](#card-s-029) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 65 | [`S-030`](#card-s-030) | [`mobile_onboarding_first_permit`](#card-s-030) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 66 | [`S-031`](#card-s-031) | [`mobile_onboarding_manufacturer_hold`](#card-s-031) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 67 | [`S-032`](#card-s-032) | [`mobile_onboarding_path`](#card-s-032) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 68 | [`S-033`](#card-s-033) | [`mobile_onboarding_profession`](#card-s-033) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 69 | [`S-034`](#card-s-034) | [`mobile_onboarding_supplier`](#card-s-034) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 70 | [`S-035`](#card-s-035) | [`mobile_onboarding_terms`](#card-s-035) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 71 | [`S-048`](#card-s-048) | [`shell_onboarding_stack`](#card-s-048) | `platform_shared` | `F11` | 3113 | `unreviewed` |
-| 72 | [`C-020`](#card-c-020) | [`contract_admin_users_uid_subscription_events`](#card-c-020) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 73 | [`C-021`](#card-c-021) | [`contract_admin_users_uid_subscription_reconcile`](#card-c-021) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 74 | [`C-022`](#card-c-022) | [`contract_admin_users_uid_subscription_retry_cancel`](#card-c-022) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 75 | [`C-030`](#card-c-030) | [`contract_subscribe_exchange`](#card-c-030) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 76 | [`C-031`](#card-c-031) | [`contract_subscribe_portal_session`](#card-c-031) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 77 | [`C-032`](#card-c-032) | [`contract_subscribe_session`](#card-c-032) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 78 | [`C-038`](#card-c-038) | [`contract_webhooks_stripe`](#card-c-038) | `platform_shared` | `F12` | 3122 | `unreviewed` |
-| 79 | [`S-043`](#card-s-043) | [`overlay_paywall`](#card-s-043) | `platform_shared` | `F12` | 3123 | `unreviewed` |
-| 80 | [`S-044`](#card-s-044) | [`overlay_subscription_loading_guard`](#card-s-044) | `platform_shared` | `F12` | 3123 | `unreviewed` |
-| 81 | [`S-051`](#card-s-051) | [`web_subscribe`](#card-s-051) | `platform_shared` | `F12` | 3123 | `unreviewed` |
-| 82 | [`S-052`](#card-s-052) | [`web_subscribe_cancel`](#card-s-052) | `platform_shared` | `F12` | 3123 | `unreviewed` |
-| 83 | [`S-053`](#card-s-053) | [`web_subscribe_success`](#card-s-053) | `platform_shared` | `F12` | 3123 | `unreviewed` |
-| 84 | [`C-006`](#card-c-006) | [`contract_admin_notifications`](#card-c-006) | `platform_shared` | `F13` | 3132 | `unreviewed` |
-| 85 | [`C-007`](#card-c-007) | [`contract_admin_notifications_test_send`](#card-c-007) | `platform_shared` | `F13` | 3132 | `unreviewed` |
-| 86 | [`C-023`](#card-c-023) | [`contract_notifications`](#card-c-023) | `platform_shared` | `F13` | 3132 | `unreviewed` |
-| 87 | [`C-024`](#card-c-024) | [`contract_notifications_preferences`](#card-c-024) | `platform_shared` | `F13` | 3132 | `unreviewed` |
-| 88 | [`C-025`](#card-c-025) | [`contract_notifications_register`](#card-c-025) | `platform_shared` | `F13` | 3132 | `unreviewed` |
-| 89 | [`S-022`](#card-s-022) | [`admin_notifications`](#card-s-022) | `platform_shared` | `F13` | 3133 | `unreviewed` |
-| 90 | [`S-041`](#card-s-041) | [`overlay_notification_permission_modal`](#card-s-041) | `platform_shared` | `F13` | 3133 | `unreviewed` |
-| 91 | [`S-042`](#card-s-042) | [`overlay_offline_banner`](#card-s-042) | `platform_shared` | `F14` | 3143 | `unreviewed` |
-| 92 | [`S-045`](#card-s-045) | [`shell_app_root`](#card-s-045) | `platform_shared` | `F14` | 3143 | `unreviewed` |
-| 93 | [`S-046`](#card-s-046) | [`shell_app_tabs`](#card-s-046) | `platform_shared` | `F14` | 3143 | `unreviewed` |
-| 94 | [`S-049`](#card-s-049) | [`shell_web_root`](#card-s-049) | `platform_shared` | `F14` | 3143 | `unreviewed` |
-| 95 | [`S-077`](#card-s-077) | [`binding_web_form`](#card-s-077) | `platform_shared` | `F14` | 3144 | `unreviewed` |
-| 96 | [`S-078`](#card-s-078) | [`binding_web_list`](#card-s-078) | `platform_shared` | `F14` | 3144 | `unreviewed` |
-| 97 | [`S-085`](#card-s-085) | [`binding_mobile_report`](#card-s-085) | `platform_shared` | `F14` | 3145 | `unreviewed` |
-| 98 | [`S-082`](#card-s-082) | [`binding_web_search`](#card-s-082) | `platform_shared` | `F14` | 3145 | `unreviewed` |
-| 99 | [`S-087`](#card-s-087) | [`binding_web_static`](#card-s-087) | `platform_shared` | `F14` | 3145 | `unreviewed` |
-| 100 | [`S-079`](#card-s-079) | [`shared_mobile_surface_binding`](#card-s-079) | `platform_shared` | `F14` | 3145 | `unreviewed` |
-| 101 | [`S-083`](#card-s-083) | [`binding_mobile_list`](#card-s-083) | `platform_shared` | `F14` | 3146 | `unreviewed` |
-| 102 | [`S-095`](#card-s-095) | [`binding_web_report`](#card-s-095) | `platform_shared` | `F14` | 3146 | `unreviewed` |
-| 103 | [`C-027`](#card-c-027) | [`contract_products`](#card-c-027) | `platform_shared` | `F15` | 3152 | `unreviewed` |
-| 104 | [`C-034`](#card-c-034) | [`contract_trades`](#card-c-034) | `platform_shared` | `F15` | 3152 | `unreviewed` |
-| 105 | [`C-035`](#card-c-035) | [`contract_user_profile`](#card-c-035) | `platform_shared` | `F15` | 3152 | `unreviewed` |
-| 106 | [`C-036`](#card-c-036) | [`contract_user_profile_delete`](#card-c-036) | `platform_shared` | `F15` | 3152 | `unreviewed` |
-| 107 | [`C-037`](#card-c-037) | [`contract_user_profile_reactivate`](#card-c-037) | `platform_shared` | `F15` | 3152 | `unreviewed` |
-| 108 | [`S-036`](#card-s-036) | [`mobile_settings`](#card-s-036) | `platform_shared` | `F15` | 3153 | `unreviewed` |
-| 109 | [`C-003`](#card-c-003) | [`contract_admin_app_health`](#card-c-003) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 110 | [`C-004`](#card-c-004) | [`contract_admin_control_panel_configs`](#card-c-004) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 111 | [`C-005`](#card-c-005) | [`contract_admin_control_panel_resync`](#card-c-005) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 112 | [`C-008`](#card-c-008) | [`contract_admin_pipeline_step_output`](#card-c-008) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 113 | [`C-009`](#card-c-009) | [`contract_admin_pipelines_history`](#card-c-009) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 114 | [`C-010`](#card-c-010) | [`contract_admin_pipelines_runs`](#card-c-010) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 115 | [`C-011`](#card-c-011) | [`contract_admin_pipelines_schedules`](#card-c-011) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 116 | [`C-012`](#card-c-012) | [`contract_admin_pipelines_slug`](#card-c-012) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 117 | [`C-013`](#card-c-013) | [`contract_admin_pipelines_status`](#card-c-013) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 118 | [`C-014`](#card-c-014) | [`contract_admin_security_mfa`](#card-c-014) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 119 | [`C-015`](#card-c-015) | [`contract_admin_security_mfa_verify`](#card-c-015) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 120 | [`C-016`](#card-c-016) | [`contract_admin_stats`](#card-c-016) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 121 | [`C-017`](#card-c-017) | [`contract_admin_sync`](#card-c-017) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 122 | [`C-018`](#card-c-018) | [`contract_admin_users`](#card-c-018) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 123 | [`C-019`](#card-c-019) | [`contract_admin_users_uid`](#card-c-019) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 124 | [`C-028`](#card-c-028) | [`contract_quality`](#card-c-028) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 125 | [`C-029`](#card-c-029) | [`contract_quality_refresh`](#card-c-029) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 126 | [`C-033`](#card-c-033) | [`contract_sync`](#card-c-033) | `platform_shared` | `F16` | 3162 | `unreviewed` |
-| 127 | [`S-018`](#card-s-018) | [`admin_app_health`](#card-s-018) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 128 | [`S-019`](#card-s-019) | [`admin_control_panel`](#card-s-019) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 129 | [`S-020`](#card-s-020) | [`admin_data_quality`](#card-s-020) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 130 | [`S-021`](#card-s-021) | [`admin_home`](#card-s-021) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 131 | [`S-023`](#card-s-023) | [`admin_pipeline_step_output`](#card-s-023) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 132 | [`S-024`](#card-s-024) | [`admin_security`](#card-s-024) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 133 | [`S-025`](#card-s-025) | [`admin_user_detail`](#card-s-025) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 134 | [`S-026`](#card-s-026) | [`admin_users`](#card-s-026) | `platform_shared` | `F16` | 3163 | `unreviewed` |
-| 135 | [`S-050`](#card-s-050) | [`web_login`](#card-s-050) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 41 | [`C-075`](#card-c-075) | [`contract_parcels_house_details_entry`](#card-c-075) | `parcel_product` | `F02` | 2050 | `unreviewed` |
+| 42 | [`S-103`](#card-s-103) | [`report_house_details_entry`](#card-s-103) | `parcel_product` | `F02` | 2050 | `unreviewed` |
+| 43 | [`S-010`](#card-s-010) | [`admin_ledger_visualiser`](#card-s-010) | `parcel_admin` | `F07` | 2073 | `unreviewed` |
+| 44 | [`S-015`](#card-s-015) | [`admin_run_ledger`](#card-s-015) | `parcel_admin` | `F07` | 2073 | `unreviewed` |
+| 45 | [`C-002`](#card-c-002) | [`contract_admin_parcels_lookup`](#card-c-002) | `parcel_admin` | `F08` | 2082 | `unreviewed` |
+| 46 | [`S-074`](#card-s-074) | [`admin_media`](#card-s-074) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 47 | [`S-076`](#card-s-076) | [`admin_media_delete`](#card-s-076) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 48 | [`S-075`](#card-s-075) | [`admin_media_upload`](#card-s-075) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 49 | [`S-012`](#card-s-012) | [`admin_parcel_cost`](#card-s-012) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 50 | [`C-065`](#card-c-065) | [`contract_admin_media_delete`](#card-c-065) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 51 | [`C-063`](#card-c-063) | [`contract_admin_media_list`](#card-c-063) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 52 | [`C-064`](#card-c-064) | [`contract_admin_media_upload`](#card-c-064) | `parcel_admin` | `F08` | 2083 | `unreviewed` |
+| 53 | [`S-007`](#card-s-007) | [`admin_contract_fanout`](#card-s-007) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
+| 54 | [`S-008`](#card-s-008) | [`admin_drift_status`](#card-s-008) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
+| 55 | [`S-011`](#card-s-011) | [`admin_orphan_panel`](#card-s-011) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
+| 56 | [`S-014`](#card-s-014) | [`admin_role_matrix`](#card-s-014) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
+| 57 | [`S-016`](#card-s-016) | [`admin_surface_registry`](#card-s-016) | `parcel_admin` | `F09` | 2093 | `unreviewed` |
+| 58 | [`S-027`](#card-s-027) | [`mobile_auth_confirm`](#card-s-027) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 59 | [`S-037`](#card-s-037) | [`mobile_sign_in`](#card-s-037) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 60 | [`S-038`](#card-s-038) | [`mobile_sign_up`](#card-s-038) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 61 | [`S-039`](#card-s-039) | [`overlay_account_linking_sheet`](#card-s-039) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 62 | [`S-040`](#card-s-040) | [`overlay_error_boundary`](#card-s-040) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 63 | [`S-047`](#card-s-047) | [`shell_auth_stack`](#card-s-047) | `platform_shared` | `F10` | 3103 | `unreviewed` |
+| 64 | [`C-026`](#card-c-026) | [`contract_onboarding_suppliers`](#card-c-026) | `platform_shared` | `F11` | 3112 | `unreviewed` |
+| 65 | [`S-028`](#card-s-028) | [`mobile_onboarding_address`](#card-s-028) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 66 | [`S-029`](#card-s-029) | [`mobile_onboarding_complete`](#card-s-029) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 67 | [`S-030`](#card-s-030) | [`mobile_onboarding_first_permit`](#card-s-030) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 68 | [`S-031`](#card-s-031) | [`mobile_onboarding_manufacturer_hold`](#card-s-031) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 69 | [`S-032`](#card-s-032) | [`mobile_onboarding_path`](#card-s-032) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 70 | [`S-033`](#card-s-033) | [`mobile_onboarding_profession`](#card-s-033) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 71 | [`S-034`](#card-s-034) | [`mobile_onboarding_supplier`](#card-s-034) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 72 | [`S-035`](#card-s-035) | [`mobile_onboarding_terms`](#card-s-035) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 73 | [`S-048`](#card-s-048) | [`shell_onboarding_stack`](#card-s-048) | `platform_shared` | `F11` | 3113 | `unreviewed` |
+| 74 | [`C-020`](#card-c-020) | [`contract_admin_users_uid_subscription_events`](#card-c-020) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 75 | [`C-021`](#card-c-021) | [`contract_admin_users_uid_subscription_reconcile`](#card-c-021) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 76 | [`C-022`](#card-c-022) | [`contract_admin_users_uid_subscription_retry_cancel`](#card-c-022) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 77 | [`C-030`](#card-c-030) | [`contract_subscribe_exchange`](#card-c-030) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 78 | [`C-031`](#card-c-031) | [`contract_subscribe_portal_session`](#card-c-031) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 79 | [`C-032`](#card-c-032) | [`contract_subscribe_session`](#card-c-032) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 80 | [`C-038`](#card-c-038) | [`contract_webhooks_stripe`](#card-c-038) | `platform_shared` | `F12` | 3122 | `unreviewed` |
+| 81 | [`S-043`](#card-s-043) | [`overlay_paywall`](#card-s-043) | `platform_shared` | `F12` | 3123 | `unreviewed` |
+| 82 | [`S-044`](#card-s-044) | [`overlay_subscription_loading_guard`](#card-s-044) | `platform_shared` | `F12` | 3123 | `unreviewed` |
+| 83 | [`S-051`](#card-s-051) | [`web_subscribe`](#card-s-051) | `platform_shared` | `F12` | 3123 | `unreviewed` |
+| 84 | [`S-052`](#card-s-052) | [`web_subscribe_cancel`](#card-s-052) | `platform_shared` | `F12` | 3123 | `unreviewed` |
+| 85 | [`S-053`](#card-s-053) | [`web_subscribe_success`](#card-s-053) | `platform_shared` | `F12` | 3123 | `unreviewed` |
+| 86 | [`C-006`](#card-c-006) | [`contract_admin_notifications`](#card-c-006) | `platform_shared` | `F13` | 3132 | `unreviewed` |
+| 87 | [`C-007`](#card-c-007) | [`contract_admin_notifications_test_send`](#card-c-007) | `platform_shared` | `F13` | 3132 | `unreviewed` |
+| 88 | [`C-023`](#card-c-023) | [`contract_notifications`](#card-c-023) | `platform_shared` | `F13` | 3132 | `unreviewed` |
+| 89 | [`C-024`](#card-c-024) | [`contract_notifications_preferences`](#card-c-024) | `platform_shared` | `F13` | 3132 | `unreviewed` |
+| 90 | [`C-025`](#card-c-025) | [`contract_notifications_register`](#card-c-025) | `platform_shared` | `F13` | 3132 | `unreviewed` |
+| 91 | [`S-022`](#card-s-022) | [`admin_notifications`](#card-s-022) | `platform_shared` | `F13` | 3133 | `unreviewed` |
+| 92 | [`S-041`](#card-s-041) | [`overlay_notification_permission_modal`](#card-s-041) | `platform_shared` | `F13` | 3133 | `unreviewed` |
+| 93 | [`S-042`](#card-s-042) | [`overlay_offline_banner`](#card-s-042) | `platform_shared` | `F14` | 3143 | `unreviewed` |
+| 94 | [`S-045`](#card-s-045) | [`shell_app_root`](#card-s-045) | `platform_shared` | `F14` | 3143 | `unreviewed` |
+| 95 | [`S-046`](#card-s-046) | [`shell_app_tabs`](#card-s-046) | `platform_shared` | `F14` | 3143 | `unreviewed` |
+| 96 | [`S-049`](#card-s-049) | [`shell_web_root`](#card-s-049) | `platform_shared` | `F14` | 3143 | `unreviewed` |
+| 97 | [`S-077`](#card-s-077) | [`binding_web_form`](#card-s-077) | `platform_shared` | `F14` | 3144 | `unreviewed` |
+| 98 | [`S-078`](#card-s-078) | [`binding_web_list`](#card-s-078) | `platform_shared` | `F14` | 3144 | `unreviewed` |
+| 99 | [`S-085`](#card-s-085) | [`binding_mobile_report`](#card-s-085) | `platform_shared` | `F14` | 3145 | `unreviewed` |
+| 100 | [`S-082`](#card-s-082) | [`binding_web_search`](#card-s-082) | `platform_shared` | `F14` | 3145 | `unreviewed` |
+| 101 | [`S-087`](#card-s-087) | [`binding_web_static`](#card-s-087) | `platform_shared` | `F14` | 3145 | `unreviewed` |
+| 102 | [`S-079`](#card-s-079) | [`shared_mobile_surface_binding`](#card-s-079) | `platform_shared` | `F14` | 3145 | `unreviewed` |
+| 103 | [`S-083`](#card-s-083) | [`binding_mobile_list`](#card-s-083) | `platform_shared` | `F14` | 3146 | `unreviewed` |
+| 104 | [`S-095`](#card-s-095) | [`binding_web_report`](#card-s-095) | `platform_shared` | `F14` | 3146 | `unreviewed` |
+| 105 | [`C-027`](#card-c-027) | [`contract_products`](#card-c-027) | `platform_shared` | `F15` | 3152 | `unreviewed` |
+| 106 | [`C-034`](#card-c-034) | [`contract_trades`](#card-c-034) | `platform_shared` | `F15` | 3152 | `unreviewed` |
+| 107 | [`C-035`](#card-c-035) | [`contract_user_profile`](#card-c-035) | `platform_shared` | `F15` | 3152 | `unreviewed` |
+| 108 | [`C-036`](#card-c-036) | [`contract_user_profile_delete`](#card-c-036) | `platform_shared` | `F15` | 3152 | `unreviewed` |
+| 109 | [`C-037`](#card-c-037) | [`contract_user_profile_reactivate`](#card-c-037) | `platform_shared` | `F15` | 3152 | `unreviewed` |
+| 110 | [`S-036`](#card-s-036) | [`mobile_settings`](#card-s-036) | `platform_shared` | `F15` | 3153 | `unreviewed` |
+| 111 | [`C-003`](#card-c-003) | [`contract_admin_app_health`](#card-c-003) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 112 | [`C-004`](#card-c-004) | [`contract_admin_control_panel_configs`](#card-c-004) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 113 | [`C-005`](#card-c-005) | [`contract_admin_control_panel_resync`](#card-c-005) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 114 | [`C-008`](#card-c-008) | [`contract_admin_pipeline_step_output`](#card-c-008) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 115 | [`C-009`](#card-c-009) | [`contract_admin_pipelines_history`](#card-c-009) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 116 | [`C-010`](#card-c-010) | [`contract_admin_pipelines_runs`](#card-c-010) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 117 | [`C-011`](#card-c-011) | [`contract_admin_pipelines_schedules`](#card-c-011) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 118 | [`C-012`](#card-c-012) | [`contract_admin_pipelines_slug`](#card-c-012) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 119 | [`C-013`](#card-c-013) | [`contract_admin_pipelines_status`](#card-c-013) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 120 | [`C-014`](#card-c-014) | [`contract_admin_security_mfa`](#card-c-014) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 121 | [`C-015`](#card-c-015) | [`contract_admin_security_mfa_verify`](#card-c-015) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 122 | [`C-016`](#card-c-016) | [`contract_admin_stats`](#card-c-016) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 123 | [`C-017`](#card-c-017) | [`contract_admin_sync`](#card-c-017) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 124 | [`C-018`](#card-c-018) | [`contract_admin_users`](#card-c-018) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 125 | [`C-019`](#card-c-019) | [`contract_admin_users_uid`](#card-c-019) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 126 | [`C-028`](#card-c-028) | [`contract_quality`](#card-c-028) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 127 | [`C-029`](#card-c-029) | [`contract_quality_refresh`](#card-c-029) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 128 | [`C-033`](#card-c-033) | [`contract_sync`](#card-c-033) | `platform_shared` | `F16` | 3162 | `unreviewed` |
+| 129 | [`S-018`](#card-s-018) | [`admin_app_health`](#card-s-018) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 130 | [`S-019`](#card-s-019) | [`admin_control_panel`](#card-s-019) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 131 | [`S-020`](#card-s-020) | [`admin_data_quality`](#card-s-020) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 132 | [`S-021`](#card-s-021) | [`admin_home`](#card-s-021) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 133 | [`S-023`](#card-s-023) | [`admin_pipeline_step_output`](#card-s-023) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 134 | [`S-024`](#card-s-024) | [`admin_security`](#card-s-024) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 135 | [`S-025`](#card-s-025) | [`admin_user_detail`](#card-s-025) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 136 | [`S-026`](#card-s-026) | [`admin_users`](#card-s-026) | `platform_shared` | `F16` | 3163 | `unreviewed` |
+| 137 | [`S-050`](#card-s-050) | [`web_login`](#card-s-050) | `platform_shared` | `F16` | 3163 | `unreviewed` |
 
 ---
 
@@ -547,7 +549,7 @@ Spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/spec
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -598,7 +600,7 @@ Spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/s
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -649,7 +651,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -1954,7 +1956,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -2048,7 +2050,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -2097,13 +2099,110 @@ Spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/s
 
 **9. What would removing it delete?**
 
-It is 1 of 6 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+
+---
+
+<a id="card-c-075"></a>
+
+## Card 41 — `C-075` `contract_parcels_house_details_entry`
+
+Registry detail: [`C-075`](../../../docs/reports/generated/127-surface-registry.md#c-075) `contract_parcels_house_details_entry`.
+
+`CONTRACT` · `MUTATION` · scope `parcel_product` · feature `F02` parcel-report · build order 2050 · batch B2 · **review: `unreviewed`**
+
+**1. What does it do, and for whom?**
+
+Stores the existing house of one lot, once: the footprint, the storeys and the basement a signed-in user enters, the input the six renovation options read (RR-1228). Shared with every viewer of the lot and entered once (Spec 126 §11a.9). Closed while the entry switch is off (403 ENTRY_OFF; the switch is seeded off with seed bounds 0 to 0).
+
+**2. Which tables and columns, produced by which step?**
+
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `parcel_owner_inputs` | `parcel_id` · `input_key` · `value_num` · `value_word` · `entered_at` · `status` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `parcels` | `id` · `parcel_id` | `id` · `parcel_id` · `feature_type` · `address_number` · `linear_name_full` · `addr_num_normalized` · `street_name_normalized` · `street_type_normalized` · `stated_area_raw` · `lot_size_sqm` · `lot_size_sqft` · `frontage_m` · `frontage_ft` · `depth_m` · `depth_ft` · `geometry` · `date_effective` · `date_expiry` · `created_at` · `centroid_lat` · `centroid_lng` · `is_irregular` · `geom` · `zoning_class` · `zoning_zn_string` · `zoning_gen_zone` · `zoning_holding` · `zone_status` · `bylaw_max_fsi` · `bylaw_max_coverage_pct` · `bylaw_max_height_m` · `bylaw_max_stories` · `bylaw_max_units` · `bylaw_max_density` · `bylaw_min_frontage_m` · `bylaw_min_area_sqm` · `bylaw_standard_setback_m` · `bylaw_pct_commercial_max` · `bylaw_pct_residential_max` · `bylaw_pct_employment_max` · `bylaw_pct_office_max` · `exception_number` · `exception_text` · `bylaw_chapter` · `bylaw_section` · `bylaw_exception_ref` · `in_policy_area` · `on_policy_road` · `in_rooming_house_overlay` · `in_parking_zone_overlay` · `in_building_setback_overlay` · `on_priority_retail` · `in_queenstw_eat_overlay` · `zoning_overlays` · `zoning_base_source_id` · `zoning_dominant_area_share` · `zoning_is_ambiguous` · `zoning_base_source_dataset_version` · `zoning_enriched_at` · `is_in_ravine_protection_area` · `ravine_distance_m` · `ravine_dataset_version_when_enriched` · `is_heritage_designated` · `heritage_designation_type` · `heritage_designation_date` · `heritage_dataset_version_when_enriched` · `is_corner_lot` · `is_through_lot` · `primary_frontage_street_name` · `centreline_dataset_version_when_enriched` · `lot_size_confidence` · `lot_size_basis` · `max_build_setback_basis` · `max_buildable_footprint_sqm` · `max_build_width_m` · `max_build_length_m` · `max_build_height_m` · `max_build_stories` · `max_build_basis` · `max_buildable_gfa_sqm` · `max_buildable_gfa_basis` · `max_build_confidence` · `max_garden_suite_gfa_sqm` · `garden_suite_fits` · `envelope_constrained` · `envelope_constraint_reason` · `imagery_roof_footprint_sqm` · `existing_stories` · `existing_height_m` · `imagery_roof_gfa_sqm` · `existing_width_m` · `existing_length_m` · `existing_structure_confidence` · `existing_other_structures_count` · `existing_other_structures_sqm` · `existing_greenspace_sqm` · `max_newbuild_coa_gfa_sqm` · `cur_basement_gfa_sqm` · `cur_storey_gfa_sqm` · `cur_interior_reno_gfa_sqm` · `cur_est_kitchen_gfa_sqm` · `cur_est_bath_gfa_sqm` · `max_build_stories_basis` · `abuts_laneway` · `max_garage_gfa_sqm` · `garage_capacity_cars` · `garage_constraint_reason` · `garage_permission` · `max_laneway_suite_gfa_sqm` · `max_rear_suite_gfa_sqm` · `rear_suite_type` · `rear_suite_permission` · `cur_floor_gfa_sqm` · `cur_pot_2story_gfa_sqm` · `cur_pot_3story_gfa_sqm` · `cur_gfa_range_basis` · `existing_data_quality_flag` · `max_build_stories_aggressive` · `market_exceeds_bylaw` · `neighbourhood_id` · `neighbourhood_cost_premium` · `opt_aor_storeys` · `opt_aor_gfa_sqm` · `opt_aor_units` · `opt_coa_storeys` · `opt_coa_gfa_sqm` · `opt_suite_type` · `opt_suite_fits_full` · `opt_binding_constraint` · `opt_config_confidence` · `optimal_config` · `nearby_builds_summary` · `comparable_builds` · `comp_count` · `comp_dominant_build` · `comp_build_ratio_p50` · `comp_fsi_p50` · `cur_gfa_low_sqm` · `cur_gfa_high_sqm` · `cur_storeys_range` · `cur_gfa_band_basis` · `parcel_cost_menu` · `cost_fb_total` · `cost_coa_total` · `cost_solar_total` · `cost_garden_suite_total` · `cost_laneway_suite_total` · `cost_garage_total` · `cost_gut_total` · `cost_addition_total` · `cost_kitchen_per_sqm` · `cost_bath_per_sqm` · `cost_basement_per_sqm` · `cost_basement_underpin_per_sqm` · `max_build_fsi` · `coa_fsi` · `realized_fsi_p90` · `lot_size_source` · `massing_enriched_at` · `in_sixplex_area` · `sixplex_area_type` · `sixplex_membership_basis` | `parcels` | `sources[4]` | `docs/specs/01-pipeline/55_source_parcels.md` |
+| writes | `parcel_owner_inputs` | `parcel_id` · `input_key` · `value_num` · `value_word` · `entered_by` · `source` · `entered_at` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| writes | `parcel_report_records` **(net-new)** | `parcel_pk` · `option_key` · `layer2_table_version` · `layer2_evaluator_version` · `settings_sha` · `catalogue_sha` · `switchboard_sha` · `building_types_sha` · `shape_sha` · `input_stamp` · `fields` · `content_sha` · `computed_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md` |
+
+**3. Which contracts, and who calls them?**
+
+Called by 1: `report_house_details_entry`
+
+**4. What gate, role or entitlement stands in front of it?**
+
+session `authenticated` — getCurrentUserContext is the first await; 401 without a signed-in user, before any query of the route and any rate-limit call (the /api/parcels route-guard family). · RLS class `B` · entitlement `parcel_tool`
+
+**5. What archetype, and why that one?**
+
+`MUTATION` — its profile makes specific fields mandatory (see [the schema](../../../scripts/surfaces/_schema/surface.schema.json)). If this archetype is wrong, the wrong fields are being demanded and the right ones are not.
+
+**6. Is any behaviour here lead-gen leakage?**
+
+Swept; none found.
+
+**7. Does it match its owning spec section?**
+
+Spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · anchors: `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` · `docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)`
+
+**8. What is still unresearched?**
+
+**1 field(s).** They are the literal `UNRESEARCHED` in the descriptor; §2.2 of the registry groups them by reason.
+
+**9. What would removing it delete?**
+
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
+
+---
+
+<a id="card-s-103"></a>
+
+## Card 42 — `S-103` `report_house_details_entry`
+
+Registry detail: [`S-103`](../../../docs/reports/generated/127-surface-registry.md#s-103) `report_house_details_entry`.
+
+`SURFACE` · `FORM` · scope `parcel_product` · feature `F02` parcel-report · build order 2050 · batch B2 · **review: `unreviewed`**
+
+**1. What does it do, and for whom?**
+
+The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.
+
+**2. Which tables and columns, produced by which step?**
+
+_No table is reached by this entry — every value it shows arrives through a contract, or it shows no server data at all._
+
+**3. Which contracts, and who calls them?**
+
+Calls 1: `contract_parcels_house_details_entry`
+
+**4. What gate, role or entitlement stands in front of it?**
+
+session `authenticated` — The entry route calls getCurrentUserContext first and answers 401 without a signed-in user. · RLS class `B` · entitlement `parcel_tool`
+
+**5. What archetype, and why that one?**
+
+`FORM` — its profile makes specific fields mandatory (see [the schema](../../../scripts/surfaces/_schema/surface.schema.json)). If this archetype is wrong, the wrong fields are being demanded and the right ones are not.
+
+**6. Is any behaviour here lead-gen leakage?**
+
+Swept; none found.
+
+**7. Does it match its owning spec section?**
+
+Spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · anchors: `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` · `docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)`
+
+**8. What is still unresearched?**
+
+Nothing — every field is answered with a why and a citation.
+
+**9. What would removing it delete?**
+
+It is 1 of 8 entr(ies) in feature `F02`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
 <a id="card-s-010"></a>
 
-## Card 41 — `S-010` `admin_ledger_visualiser`
+## Card 43 — `S-010` `admin_ledger_visualiser`
 
 Registry detail: [`S-010`](../../../docs/reports/generated/127-surface-registry.md#s-010) `admin_ledger_visualiser`.
 
@@ -2153,7 +2252,7 @@ It is 1 of 2 entr(ies) in feature `F07`. Removing it deletes 1 owned component(s
 
 <a id="card-s-015"></a>
 
-## Card 42 — `S-015` `admin_run_ledger`
+## Card 44 — `S-015` `admin_run_ledger`
 
 Registry detail: [`S-015`](../../../docs/reports/generated/127-surface-registry.md#s-015) `admin_run_ledger`.
 
@@ -2202,7 +2301,7 @@ It is 1 of 2 entr(ies) in feature `F07`. Removing it deletes 1 owned component(s
 
 <a id="card-c-002"></a>
 
-## Card 43 — `C-002` `contract_admin_parcels_lookup`
+## Card 45 — `C-002` `contract_admin_parcels_lookup`
 
 Registry detail: [`C-002`](../../../docs/reports/generated/127-surface-registry.md#c-002) `contract_admin_parcels_lookup`.
 
@@ -2255,7 +2354,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-s-074"></a>
 
-## Card 44 — `S-074` `admin_media`
+## Card 46 — `S-074` `admin_media`
 
 Registry detail: [`S-074`](../../../docs/reports/generated/127-surface-registry.md#s-074) `admin_media`.
 
@@ -2301,7 +2400,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-s-076"></a>
 
-## Card 45 — `S-076` `admin_media_delete`
+## Card 47 — `S-076` `admin_media_delete`
 
 Registry detail: [`S-076`](../../../docs/reports/generated/127-surface-registry.md#s-076) `admin_media_delete`.
 
@@ -2347,7 +2446,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-s-075"></a>
 
-## Card 46 — `S-075` `admin_media_upload`
+## Card 48 — `S-075` `admin_media_upload`
 
 Registry detail: [`S-075`](../../../docs/reports/generated/127-surface-registry.md#s-075) `admin_media_upload`.
 
@@ -2393,7 +2492,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-s-012"></a>
 
-## Card 47 — `S-012` `admin_parcel_cost`
+## Card 49 — `S-012` `admin_parcel_cost`
 
 Registry detail: [`S-012`](../../../docs/reports/generated/127-surface-registry.md#s-012) `admin_parcel_cost`.
 
@@ -2445,7 +2544,7 @@ It is 1 of 10 entr(ies) in feature `F08`. Removing it deletes 2 owned component(
 
 <a id="card-c-065"></a>
 
-## Card 48 — `C-065` `contract_admin_media_delete`
+## Card 50 — `C-065` `contract_admin_media_delete`
 
 Registry detail: [`C-065`](../../../docs/reports/generated/127-surface-registry.md#c-065) `contract_admin_media_delete`.
 
@@ -2493,7 +2592,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-c-063"></a>
 
-## Card 49 — `C-063` `contract_admin_media_list`
+## Card 51 — `C-063` `contract_admin_media_list`
 
 Registry detail: [`C-063`](../../../docs/reports/generated/127-surface-registry.md#c-063) `contract_admin_media_list`.
 
@@ -2541,7 +2640,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-c-064"></a>
 
-## Card 50 — `C-064` `contract_admin_media_upload`
+## Card 52 — `C-064` `contract_admin_media_upload`
 
 Registry detail: [`C-064`](../../../docs/reports/generated/127-surface-registry.md#c-064) `contract_admin_media_upload`.
 
@@ -2589,7 +2688,7 @@ It is 1 of 10 entr(ies) in feature `F08`. It owns no component. Every table it t
 
 <a id="card-s-007"></a>
 
-## Card 51 — `S-007` `admin_contract_fanout`
+## Card 53 — `S-007` `admin_contract_fanout`
 
 Registry detail: [`S-007`](../../../docs/reports/generated/127-surface-registry.md#s-007) `admin_contract_fanout`.
 
@@ -2638,7 +2737,7 @@ It is 1 of 5 entr(ies) in feature `F09`. Removing it deletes 1 owned component(s
 
 <a id="card-s-008"></a>
 
-## Card 52 — `S-008` `admin_drift_status`
+## Card 54 — `S-008` `admin_drift_status`
 
 Registry detail: [`S-008`](../../../docs/reports/generated/127-surface-registry.md#s-008) `admin_drift_status`.
 
@@ -2684,7 +2783,7 @@ It is 1 of 5 entr(ies) in feature `F09`. Removing it deletes 1 owned component(s
 
 <a id="card-s-011"></a>
 
-## Card 53 — `S-011` `admin_orphan_panel`
+## Card 55 — `S-011` `admin_orphan_panel`
 
 Registry detail: [`S-011`](../../../docs/reports/generated/127-surface-registry.md#s-011) `admin_orphan_panel`.
 
@@ -2733,7 +2832,7 @@ It is 1 of 5 entr(ies) in feature `F09`. Removing it deletes 1 owned component(s
 
 <a id="card-s-014"></a>
 
-## Card 54 — `S-014` `admin_role_matrix`
+## Card 56 — `S-014` `admin_role_matrix`
 
 Registry detail: [`S-014`](../../../docs/reports/generated/127-surface-registry.md#s-014) `admin_role_matrix`.
 
@@ -2781,7 +2880,7 @@ It is 1 of 5 entr(ies) in feature `F09`. Removing it deletes 1 owned component(s
 
 <a id="card-s-016"></a>
 
-## Card 55 — `S-016` `admin_surface_registry`
+## Card 57 — `S-016` `admin_surface_registry`
 
 Registry detail: [`S-016`](../../../docs/reports/generated/127-surface-registry.md#s-016) `admin_surface_registry`.
 
@@ -2832,7 +2931,7 @@ It is 1 of 5 entr(ies) in feature `F09`. Removing it deletes 1 owned component(s
 
 <a id="card-s-027"></a>
 
-## Card 56 — `S-027` `mobile_auth_confirm`
+## Card 58 — `S-027` `mobile_auth_confirm`
 
 Registry detail: [`S-027`](../../../docs/reports/generated/127-surface-registry.md#s-027) `mobile_auth_confirm`.
 
@@ -2878,7 +2977,7 @@ It is 1 of 6 entr(ies) in feature `F10`. It owns no component. Every table it to
 
 <a id="card-s-037"></a>
 
-## Card 57 — `S-037` `mobile_sign_in`
+## Card 59 — `S-037` `mobile_sign_in`
 
 Registry detail: [`S-037`](../../../docs/reports/generated/127-surface-registry.md#s-037) `mobile_sign_in`.
 
@@ -2924,7 +3023,7 @@ It is 1 of 6 entr(ies) in feature `F10`. Removing it deletes 1 owned component(s
 
 <a id="card-s-038"></a>
 
-## Card 58 — `S-038` `mobile_sign_up`
+## Card 60 — `S-038` `mobile_sign_up`
 
 Registry detail: [`S-038`](../../../docs/reports/generated/127-surface-registry.md#s-038) `mobile_sign_up`.
 
@@ -2970,7 +3069,7 @@ It is 1 of 6 entr(ies) in feature `F10`. It owns no component. Every table it to
 
 <a id="card-s-039"></a>
 
-## Card 59 — `S-039` `overlay_account_linking_sheet`
+## Card 61 — `S-039` `overlay_account_linking_sheet`
 
 Registry detail: [`S-039`](../../../docs/reports/generated/127-surface-registry.md#s-039) `overlay_account_linking_sheet`.
 
@@ -3016,7 +3115,7 @@ It is 1 of 6 entr(ies) in feature `F10`. Removing it deletes 1 owned component(s
 
 <a id="card-s-040"></a>
 
-## Card 60 — `S-040` `overlay_error_boundary`
+## Card 62 — `S-040` `overlay_error_boundary`
 
 Registry detail: [`S-040`](../../../docs/reports/generated/127-surface-registry.md#s-040) `overlay_error_boundary`.
 
@@ -3062,7 +3161,7 @@ It is 1 of 6 entr(ies) in feature `F10`. Removing it deletes 1 owned component(s
 
 <a id="card-s-047"></a>
 
-## Card 61 — `S-047` `shell_auth_stack`
+## Card 63 — `S-047` `shell_auth_stack`
 
 Registry detail: [`S-047`](../../../docs/reports/generated/127-surface-registry.md#s-047) `shell_auth_stack`.
 
@@ -3108,7 +3207,7 @@ It is 1 of 6 entr(ies) in feature `F10`. It owns no component. Every table it to
 
 <a id="card-c-026"></a>
 
-## Card 62 — `C-026` `contract_onboarding_suppliers`
+## Card 64 — `C-026` `contract_onboarding_suppliers`
 
 Registry detail: [`C-026`](../../../docs/reports/generated/127-surface-registry.md#c-026) `contract_onboarding_suppliers`.
 
@@ -3156,7 +3255,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-028"></a>
 
-## Card 63 — `S-028` `mobile_onboarding_address`
+## Card 65 — `S-028` `mobile_onboarding_address`
 
 Registry detail: [`S-028`](../../../docs/reports/generated/127-surface-registry.md#s-028) `mobile_onboarding_address`.
 
@@ -3205,7 +3304,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-029"></a>
 
-## Card 64 — `S-029` `mobile_onboarding_complete`
+## Card 66 — `S-029` `mobile_onboarding_complete`
 
 Registry detail: [`S-029`](../../../docs/reports/generated/127-surface-registry.md#s-029) `mobile_onboarding_complete`.
 
@@ -3254,7 +3353,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-030"></a>
 
-## Card 65 — `S-030` `mobile_onboarding_first_permit`
+## Card 67 — `S-030` `mobile_onboarding_first_permit`
 
 Registry detail: [`S-030`](../../../docs/reports/generated/127-surface-registry.md#s-030) `mobile_onboarding_first_permit`.
 
@@ -3300,7 +3399,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-031"></a>
 
-## Card 66 — `S-031` `mobile_onboarding_manufacturer_hold`
+## Card 68 — `S-031` `mobile_onboarding_manufacturer_hold`
 
 Registry detail: [`S-031`](../../../docs/reports/generated/127-surface-registry.md#s-031) `mobile_onboarding_manufacturer_hold`.
 
@@ -3346,7 +3445,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-032"></a>
 
-## Card 67 — `S-032` `mobile_onboarding_path`
+## Card 69 — `S-032` `mobile_onboarding_path`
 
 Registry detail: [`S-032`](../../../docs/reports/generated/127-surface-registry.md#s-032) `mobile_onboarding_path`.
 
@@ -3392,7 +3491,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-033"></a>
 
-## Card 68 — `S-033` `mobile_onboarding_profession`
+## Card 70 — `S-033` `mobile_onboarding_profession`
 
 Registry detail: [`S-033`](../../../docs/reports/generated/127-surface-registry.md#s-033) `mobile_onboarding_profession`.
 
@@ -3441,7 +3540,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-034"></a>
 
-## Card 69 — `S-034` `mobile_onboarding_supplier`
+## Card 71 — `S-034` `mobile_onboarding_supplier`
 
 Registry detail: [`S-034`](../../../docs/reports/generated/127-surface-registry.md#s-034) `mobile_onboarding_supplier`.
 
@@ -3491,7 +3590,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-035"></a>
 
-## Card 70 — `S-035` `mobile_onboarding_terms`
+## Card 72 — `S-035` `mobile_onboarding_terms`
 
 Registry detail: [`S-035`](../../../docs/reports/generated/127-surface-registry.md#s-035) `mobile_onboarding_terms`.
 
@@ -3540,7 +3639,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-s-048"></a>
 
-## Card 71 — `S-048` `shell_onboarding_stack`
+## Card 73 — `S-048` `shell_onboarding_stack`
 
 Registry detail: [`S-048`](../../../docs/reports/generated/127-surface-registry.md#s-048) `shell_onboarding_stack`.
 
@@ -3586,7 +3685,7 @@ It is 1 of 10 entr(ies) in feature `F11`. It owns no component. Every table it t
 
 <a id="card-c-020"></a>
 
-## Card 72 — `C-020` `contract_admin_users_uid_subscription_events`
+## Card 74 — `C-020` `contract_admin_users_uid_subscription_events`
 
 Registry detail: [`C-020`](../../../docs/reports/generated/127-surface-registry.md#c-020) `contract_admin_users_uid_subscription_events`.
 
@@ -3639,7 +3738,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-021"></a>
 
-## Card 73 — `C-021` `contract_admin_users_uid_subscription_reconcile`
+## Card 75 — `C-021` `contract_admin_users_uid_subscription_reconcile`
 
 Registry detail: [`C-021`](../../../docs/reports/generated/127-surface-registry.md#c-021) `contract_admin_users_uid_subscription_reconcile`.
 
@@ -3694,7 +3793,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-022"></a>
 
-## Card 74 — `C-022` `contract_admin_users_uid_subscription_retry_cancel`
+## Card 76 — `C-022` `contract_admin_users_uid_subscription_retry_cancel`
 
 Registry detail: [`C-022`](../../../docs/reports/generated/127-surface-registry.md#c-022) `contract_admin_users_uid_subscription_retry_cancel`.
 
@@ -3747,7 +3846,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-030"></a>
 
-## Card 75 — `C-030` `contract_subscribe_exchange`
+## Card 77 — `C-030` `contract_subscribe_exchange`
 
 Registry detail: [`C-030`](../../../docs/reports/generated/127-surface-registry.md#c-030) `contract_subscribe_exchange`.
 
@@ -3798,7 +3897,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-031"></a>
 
-## Card 76 — `C-031` `contract_subscribe_portal_session`
+## Card 78 — `C-031` `contract_subscribe_portal_session`
 
 Registry detail: [`C-031`](../../../docs/reports/generated/127-surface-registry.md#c-031) `contract_subscribe_portal_session`.
 
@@ -3846,7 +3945,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-032"></a>
 
-## Card 77 — `C-032` `contract_subscribe_session`
+## Card 79 — `C-032` `contract_subscribe_session`
 
 Registry detail: [`C-032`](../../../docs/reports/generated/127-surface-registry.md#c-032) `contract_subscribe_session`.
 
@@ -3897,7 +3996,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-038"></a>
 
-## Card 78 — `C-038` `contract_webhooks_stripe`
+## Card 80 — `C-038` `contract_webhooks_stripe`
 
 Registry detail: [`C-038`](../../../docs/reports/generated/127-surface-registry.md#c-038) `contract_webhooks_stripe`.
 
@@ -3949,7 +4048,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-s-043"></a>
 
-## Card 79 — `S-043` `overlay_paywall`
+## Card 81 — `S-043` `overlay_paywall`
 
 Registry detail: [`S-043`](../../../docs/reports/generated/127-surface-registry.md#s-043) `overlay_paywall`.
 
@@ -4002,7 +4101,7 @@ It is 1 of 12 entr(ies) in feature `F12`. Removing it deletes 1 owned component(
 
 <a id="card-s-044"></a>
 
-## Card 80 — `S-044` `overlay_subscription_loading_guard`
+## Card 82 — `S-044` `overlay_subscription_loading_guard`
 
 Registry detail: [`S-044`](../../../docs/reports/generated/127-surface-registry.md#s-044) `overlay_subscription_loading_guard`.
 
@@ -4048,7 +4147,7 @@ It is 1 of 12 entr(ies) in feature `F12`. Removing it deletes 1 owned component(
 
 <a id="card-s-051"></a>
 
-## Card 81 — `S-051` `web_subscribe`
+## Card 83 — `S-051` `web_subscribe`
 
 Registry detail: [`S-051`](../../../docs/reports/generated/127-surface-registry.md#s-051) `web_subscribe`.
 
@@ -4097,7 +4196,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-s-052"></a>
 
-## Card 82 — `S-052` `web_subscribe_cancel`
+## Card 84 — `S-052` `web_subscribe_cancel`
 
 Registry detail: [`S-052`](../../../docs/reports/generated/127-surface-registry.md#s-052) `web_subscribe_cancel`.
 
@@ -4143,7 +4242,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-s-053"></a>
 
-## Card 83 — `S-053` `web_subscribe_success`
+## Card 85 — `S-053` `web_subscribe_success`
 
 Registry detail: [`S-053`](../../../docs/reports/generated/127-surface-registry.md#s-053) `web_subscribe_success`.
 
@@ -4192,7 +4291,7 @@ It is 1 of 12 entr(ies) in feature `F12`. It owns no component. Every table it t
 
 <a id="card-c-006"></a>
 
-## Card 84 — `C-006` `contract_admin_notifications`
+## Card 86 — `C-006` `contract_admin_notifications`
 
 Registry detail: [`C-006`](../../../docs/reports/generated/127-surface-registry.md#c-006) `contract_admin_notifications`.
 
@@ -4245,7 +4344,7 @@ It is 1 of 7 entr(ies) in feature `F13`. It owns no component. Every table it to
 
 <a id="card-c-007"></a>
 
-## Card 85 — `C-007` `contract_admin_notifications_test_send`
+## Card 87 — `C-007` `contract_admin_notifications_test_send`
 
 Registry detail: [`C-007`](../../../docs/reports/generated/127-surface-registry.md#c-007) `contract_admin_notifications_test_send`.
 
@@ -4294,7 +4393,7 @@ It is 1 of 7 entr(ies) in feature `F13`. It owns no component. Every table it to
 
 <a id="card-c-023"></a>
 
-## Card 86 — `C-023` `contract_notifications`
+## Card 88 — `C-023` `contract_notifications`
 
 Registry detail: [`C-023`](../../../docs/reports/generated/127-surface-registry.md#c-023) `contract_notifications`.
 
@@ -4343,7 +4442,7 @@ It is 1 of 7 entr(ies) in feature `F13`. It owns no component. Every table it to
 
 <a id="card-c-024"></a>
 
-## Card 87 — `C-024` `contract_notifications_preferences`
+## Card 89 — `C-024` `contract_notifications_preferences`
 
 Registry detail: [`C-024`](../../../docs/reports/generated/127-surface-registry.md#c-024) `contract_notifications_preferences`.
 
@@ -4392,7 +4491,7 @@ It is 1 of 7 entr(ies) in feature `F13`. It owns no component. Every table it to
 
 <a id="card-c-025"></a>
 
-## Card 88 — `C-025` `contract_notifications_register`
+## Card 90 — `C-025` `contract_notifications_register`
 
 Registry detail: [`C-025`](../../../docs/reports/generated/127-surface-registry.md#c-025) `contract_notifications_register`.
 
@@ -4440,7 +4539,7 @@ It is 1 of 7 entr(ies) in feature `F13`. It owns no component. Every table it to
 
 <a id="card-s-022"></a>
 
-## Card 89 — `S-022` `admin_notifications`
+## Card 91 — `S-022` `admin_notifications`
 
 Registry detail: [`S-022`](../../../docs/reports/generated/127-surface-registry.md#s-022) `admin_notifications`.
 
@@ -4493,7 +4592,7 @@ It is 1 of 7 entr(ies) in feature `F13`. Removing it deletes 1 owned component(s
 
 <a id="card-s-041"></a>
 
-## Card 90 — `S-041` `overlay_notification_permission_modal`
+## Card 92 — `S-041` `overlay_notification_permission_modal`
 
 Registry detail: [`S-041`](../../../docs/reports/generated/127-surface-registry.md#s-041) `overlay_notification_permission_modal`.
 
@@ -4541,7 +4640,7 @@ It is 1 of 7 entr(ies) in feature `F13`. Removing it deletes 1 owned component(s
 
 <a id="card-s-042"></a>
 
-## Card 91 — `S-042` `overlay_offline_banner`
+## Card 93 — `S-042` `overlay_offline_banner`
 
 Registry detail: [`S-042`](../../../docs/reports/generated/127-surface-registry.md#s-042) `overlay_offline_banner`.
 
@@ -4587,7 +4686,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 1 owned component(
 
 <a id="card-s-045"></a>
 
-## Card 92 — `S-045` `shell_app_root`
+## Card 94 — `S-045` `shell_app_root`
 
 Registry detail: [`S-045`](../../../docs/reports/generated/127-surface-registry.md#s-045) `shell_app_root`.
 
@@ -4639,7 +4738,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 1 owned component(
 
 <a id="card-s-046"></a>
 
-## Card 93 — `S-046` `shell_app_tabs`
+## Card 95 — `S-046` `shell_app_tabs`
 
 Registry detail: [`S-046`](../../../docs/reports/generated/127-surface-registry.md#s-046) `shell_app_tabs`.
 
@@ -4688,7 +4787,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 2 owned component(
 
 <a id="card-s-049"></a>
 
-## Card 94 — `S-049` `shell_web_root`
+## Card 96 — `S-049` `shell_web_root`
 
 Registry detail: [`S-049`](../../../docs/reports/generated/127-surface-registry.md#s-049) `shell_web_root`.
 
@@ -4734,7 +4833,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 1 owned component(
 
 <a id="card-s-077"></a>
 
-## Card 95 — `S-077` `binding_web_form`
+## Card 97 — `S-077` `binding_web_form`
 
 Registry detail: [`S-077`](../../../docs/reports/generated/127-surface-registry.md#s-077) `binding_web_form`.
 
@@ -4780,7 +4879,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 2 owned component(
 
 <a id="card-s-078"></a>
 
-## Card 96 — `S-078` `binding_web_list`
+## Card 98 — `S-078` `binding_web_list`
 
 Registry detail: [`S-078`](../../../docs/reports/generated/127-surface-registry.md#s-078) `binding_web_list`.
 
@@ -4826,7 +4925,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 1 owned component(
 
 <a id="card-s-085"></a>
 
-## Card 97 — `S-085` `binding_mobile_report`
+## Card 99 — `S-085` `binding_mobile_report`
 
 Registry detail: [`S-085`](../../../docs/reports/generated/127-surface-registry.md#s-085) `binding_mobile_report`.
 
@@ -4872,7 +4971,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 3 owned component(
 
 <a id="card-s-082"></a>
 
-## Card 98 — `S-082` `binding_web_search`
+## Card 100 — `S-082` `binding_web_search`
 
 Registry detail: [`S-082`](../../../docs/reports/generated/127-surface-registry.md#s-082) `binding_web_search`.
 
@@ -4918,7 +5017,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 1 owned component(
 
 <a id="card-s-087"></a>
 
-## Card 99 — `S-087` `binding_web_static`
+## Card 101 — `S-087` `binding_web_static`
 
 Registry detail: [`S-087`](../../../docs/reports/generated/127-surface-registry.md#s-087) `binding_web_static`.
 
@@ -4964,7 +5063,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 4 owned component(
 
 <a id="card-s-079"></a>
 
-## Card 100 — `S-079` `shared_mobile_surface_binding`
+## Card 102 — `S-079` `shared_mobile_surface_binding`
 
 Registry detail: [`S-079`](../../../docs/reports/generated/127-surface-registry.md#s-079) `shared_mobile_surface_binding`.
 
@@ -5010,7 +5109,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 2 owned component(
 
 <a id="card-s-083"></a>
 
-## Card 101 — `S-083` `binding_mobile_list`
+## Card 103 — `S-083` `binding_mobile_list`
 
 Registry detail: [`S-083`](../../../docs/reports/generated/127-surface-registry.md#s-083) `binding_mobile_list`.
 
@@ -5056,7 +5155,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 7 owned component(
 
 <a id="card-s-095"></a>
 
-## Card 102 — `S-095` `binding_web_report`
+## Card 104 — `S-095` `binding_web_report`
 
 Registry detail: [`S-095`](../../../docs/reports/generated/127-surface-registry.md#s-095) `binding_web_report`.
 
@@ -5102,7 +5201,7 @@ It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 3 owned component(
 
 <a id="card-c-027"></a>
 
-## Card 103 — `C-027` `contract_products`
+## Card 105 — `C-027` `contract_products`
 
 Registry detail: [`C-027`](../../../docs/reports/generated/127-surface-registry.md#c-027) `contract_products`.
 
@@ -5148,7 +5247,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-c-034"></a>
 
-## Card 104 — `C-034` `contract_trades`
+## Card 106 — `C-034` `contract_trades`
 
 Registry detail: [`C-034`](../../../docs/reports/generated/127-surface-registry.md#c-034) `contract_trades`.
 
@@ -5194,7 +5293,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-c-035"></a>
 
-## Card 105 — `C-035` `contract_user_profile`
+## Card 107 — `C-035` `contract_user_profile`
 
 Registry detail: [`C-035`](../../../docs/reports/generated/127-surface-registry.md#c-035) `contract_user_profile`.
 
@@ -5245,7 +5344,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-c-036"></a>
 
-## Card 106 — `C-036` `contract_user_profile_delete`
+## Card 108 — `C-036` `contract_user_profile_delete`
 
 Registry detail: [`C-036`](../../../docs/reports/generated/127-surface-registry.md#c-036) `contract_user_profile_delete`.
 
@@ -5295,7 +5394,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-c-037"></a>
 
-## Card 107 — `C-037` `contract_user_profile_reactivate`
+## Card 109 — `C-037` `contract_user_profile_reactivate`
 
 Registry detail: [`C-037`](../../../docs/reports/generated/127-surface-registry.md#c-037) `contract_user_profile_reactivate`.
 
@@ -5347,7 +5446,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-s-036"></a>
 
-## Card 108 — `S-036` `mobile_settings`
+## Card 110 — `S-036` `mobile_settings`
 
 Registry detail: [`S-036`](../../../docs/reports/generated/127-surface-registry.md#s-036) `mobile_settings`.
 
@@ -5397,7 +5496,7 @@ It is 1 of 6 entr(ies) in feature `F15`. It owns no component. Every table it to
 
 <a id="card-c-003"></a>
 
-## Card 109 — `C-003` `contract_admin_app_health`
+## Card 111 — `C-003` `contract_admin_app_health`
 
 Registry detail: [`C-003`](../../../docs/reports/generated/127-surface-registry.md#c-003) `contract_admin_app_health`.
 
@@ -5443,7 +5542,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-004"></a>
 
-## Card 110 — `C-004` `contract_admin_control_panel_configs`
+## Card 112 — `C-004` `contract_admin_control_panel_configs`
 
 Registry detail: [`C-004`](../../../docs/reports/generated/127-surface-registry.md#c-004) `contract_admin_control_panel_configs`.
 
@@ -5498,7 +5597,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-005"></a>
 
-## Card 111 — `C-005` `contract_admin_control_panel_resync`
+## Card 113 — `C-005` `contract_admin_control_panel_resync`
 
 Registry detail: [`C-005`](../../../docs/reports/generated/127-surface-registry.md#c-005) `contract_admin_control_panel_resync`.
 
@@ -5544,7 +5643,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-008"></a>
 
-## Card 112 — `C-008` `contract_admin_pipeline_step_output`
+## Card 114 — `C-008` `contract_admin_pipeline_step_output`
 
 Registry detail: [`C-008`](../../../docs/reports/generated/127-surface-registry.md#c-008) `contract_admin_pipeline_step_output`.
 
@@ -5596,7 +5695,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. It is the ONLY r
 
 <a id="card-c-009"></a>
 
-## Card 113 — `C-009` `contract_admin_pipelines_history`
+## Card 115 — `C-009` `contract_admin_pipelines_history`
 
 Registry detail: [`C-009`](../../../docs/reports/generated/127-surface-registry.md#c-009) `contract_admin_pipelines_history`.
 
@@ -5644,7 +5743,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-010"></a>
 
-## Card 114 — `C-010` `contract_admin_pipelines_runs`
+## Card 116 — `C-010` `contract_admin_pipelines_runs`
 
 Registry detail: [`C-010`](../../../docs/reports/generated/127-surface-registry.md#c-010) `contract_admin_pipelines_runs`.
 
@@ -5692,7 +5791,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-011"></a>
 
-## Card 115 — `C-011` `contract_admin_pipelines_schedules`
+## Card 117 — `C-011` `contract_admin_pipelines_schedules`
 
 Registry detail: [`C-011`](../../../docs/reports/generated/127-surface-registry.md#c-011) `contract_admin_pipelines_schedules`.
 
@@ -5741,7 +5840,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-012"></a>
 
-## Card 116 — `C-012` `contract_admin_pipelines_slug`
+## Card 118 — `C-012` `contract_admin_pipelines_slug`
 
 Registry detail: [`C-012`](../../../docs/reports/generated/127-surface-registry.md#c-012) `contract_admin_pipelines_slug`.
 
@@ -5791,7 +5890,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-013"></a>
 
-## Card 117 — `C-013` `contract_admin_pipelines_status`
+## Card 119 — `C-013` `contract_admin_pipelines_status`
 
 Registry detail: [`C-013`](../../../docs/reports/generated/127-surface-registry.md#c-013) `contract_admin_pipelines_status`.
 
@@ -5839,7 +5938,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-014"></a>
 
-## Card 118 — `C-014` `contract_admin_security_mfa`
+## Card 120 — `C-014` `contract_admin_security_mfa`
 
 Registry detail: [`C-014`](../../../docs/reports/generated/127-surface-registry.md#c-014) `contract_admin_security_mfa`.
 
@@ -5890,7 +5989,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-015"></a>
 
-## Card 119 — `C-015` `contract_admin_security_mfa_verify`
+## Card 121 — `C-015` `contract_admin_security_mfa_verify`
 
 Registry detail: [`C-015`](../../../docs/reports/generated/127-surface-registry.md#c-015) `contract_admin_security_mfa_verify`.
 
@@ -5941,7 +6040,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-016"></a>
 
-## Card 120 — `C-016` `contract_admin_stats`
+## Card 122 — `C-016` `contract_admin_stats`
 
 Registry detail: [`C-016`](../../../docs/reports/generated/127-surface-registry.md#c-016) `contract_admin_stats`.
 
@@ -6010,7 +6109,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-017"></a>
 
-## Card 121 — `C-017` `contract_admin_sync`
+## Card 123 — `C-017` `contract_admin_sync`
 
 Registry detail: [`C-017`](../../../docs/reports/generated/127-surface-registry.md#c-017) `contract_admin_sync`.
 
@@ -6066,7 +6165,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-018"></a>
 
-## Card 122 — `C-018` `contract_admin_users`
+## Card 124 — `C-018` `contract_admin_users`
 
 Registry detail: [`C-018`](../../../docs/reports/generated/127-surface-registry.md#c-018) `contract_admin_users`.
 
@@ -6121,7 +6220,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-019"></a>
 
-## Card 123 — `C-019` `contract_admin_users_uid`
+## Card 125 — `C-019` `contract_admin_users_uid`
 
 Registry detail: [`C-019`](../../../docs/reports/generated/127-surface-registry.md#c-019) `contract_admin_users_uid`.
 
@@ -6178,7 +6277,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-028"></a>
 
-## Card 124 — `C-028` `contract_quality`
+## Card 126 — `C-028` `contract_quality`
 
 Registry detail: [`C-028`](../../../docs/reports/generated/127-surface-registry.md#c-028) `contract_quality`.
 
@@ -6229,7 +6328,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-029"></a>
 
-## Card 125 — `C-029` `contract_quality_refresh`
+## Card 127 — `C-029` `contract_quality_refresh`
 
 Registry detail: [`C-029`](../../../docs/reports/generated/127-surface-registry.md#c-029) `contract_quality_refresh`.
 
@@ -6287,7 +6386,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-c-033"></a>
 
-## Card 126 — `C-033` `contract_sync`
+## Card 128 — `C-033` `contract_sync`
 
 Registry detail: [`C-033`](../../../docs/reports/generated/127-surface-registry.md#c-033) `contract_sync`.
 
@@ -6343,7 +6442,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-s-018"></a>
 
-## Card 127 — `S-018` `admin_app_health`
+## Card 129 — `S-018` `admin_app_health`
 
 Registry detail: [`S-018`](../../../docs/reports/generated/127-surface-registry.md#s-018) `admin_app_health`.
 
@@ -6391,7 +6490,7 @@ It is 1 of 27 entr(ies) in feature `F16`. Removing it deletes 1 owned component(
 
 <a id="card-s-019"></a>
 
-## Card 128 — `S-019` `admin_control_panel`
+## Card 130 — `S-019` `admin_control_panel`
 
 Registry detail: [`S-019`](../../../docs/reports/generated/127-surface-registry.md#s-019) `admin_control_panel`.
 
@@ -6447,7 +6546,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-s-020"></a>
 
-## Card 129 — `S-020` `admin_data_quality`
+## Card 131 — `S-020` `admin_data_quality`
 
 Registry detail: [`S-020`](../../../docs/reports/generated/127-surface-registry.md#s-020) `admin_data_quality`.
 
@@ -6519,7 +6618,7 @@ It is 1 of 27 entr(ies) in feature `F16`. Removing it deletes 4 owned component(
 
 <a id="card-s-021"></a>
 
-## Card 130 — `S-021` `admin_home`
+## Card 132 — `S-021` `admin_home`
 
 Registry detail: [`S-021`](../../../docs/reports/generated/127-surface-registry.md#s-021) `admin_home`.
 
@@ -6565,7 +6664,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-s-023"></a>
 
-## Card 131 — `S-023` `admin_pipeline_step_output`
+## Card 133 — `S-023` `admin_pipeline_step_output`
 
 Registry detail: [`S-023`](../../../docs/reports/generated/127-surface-registry.md#s-023) `admin_pipeline_step_output`.
 
@@ -6616,7 +6715,7 @@ It is 1 of 27 entr(ies) in feature `F16`. Removing it deletes 1 owned component(
 
 <a id="card-s-024"></a>
 
-## Card 132 — `S-024` `admin_security`
+## Card 134 — `S-024` `admin_security`
 
 Registry detail: [`S-024`](../../../docs/reports/generated/127-surface-registry.md#s-024) `admin_security`.
 
@@ -6667,7 +6766,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-s-025"></a>
 
-## Card 133 — `S-025` `admin_user_detail`
+## Card 135 — `S-025` `admin_user_detail`
 
 Registry detail: [`S-025`](../../../docs/reports/generated/127-surface-registry.md#s-025) `admin_user_detail`.
 
@@ -6726,7 +6825,7 @@ It is 1 of 27 entr(ies) in feature `F16`. Removing it deletes 1 owned component(
 
 <a id="card-s-026"></a>
 
-## Card 134 — `S-026` `admin_users`
+## Card 136 — `S-026` `admin_users`
 
 Registry detail: [`S-026`](../../../docs/reports/generated/127-surface-registry.md#s-026) `admin_users`.
 
@@ -6779,7 +6878,7 @@ It is 1 of 27 entr(ies) in feature `F16`. It owns no component. Every table it t
 
 <a id="card-s-050"></a>
 
-## Card 135 — `S-050` `web_login`
+## Card 137 — `S-050` `web_login`
 
 Registry detail: [`S-050`](../../../docs/reports/generated/127-surface-registry.md#s-050) `web_login`.
 

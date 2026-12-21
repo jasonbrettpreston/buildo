@@ -1,0 +1,44 @@
+task-555 (MF-143) C1 green proof. Lane mchouseapi555, session 1, 2026-12-21.
+Work commit: 97694499ced3e3e264efb1bcf0fa69a3b239bacf (landed through the real hooks after commit 0b 9612750520fbf2388c5215e98e4137c127267a40, prereg 2; the message names the new register row and the registered-tunables rule in words, RR-1235).
+
+## Pre-commit related run on C1 (hook tail)
+GATE OK
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  3 passed (3)
+      Tests  79 passed (79)
+ Test Files  10 passed | 1 skipped (11)
+      Tests  326 passed | 7 skipped (333)
+GATE OK
+POLICY CHECKS OK (commit-msg): 16 file(s)
+
+## Test files of the related run
+✓ src/tests/control-panel.logic.test.ts (33 tests)
+↓ src/tests/db/parcel-owner-inputs.db.test.ts (7 tests | 7 skipped: the live-DB run is npm run test:db, not a lane step; part (g) is written, not run)
+✓ src/tests/house-details-entry.logic.test.ts (10 tests)
+✓ src/tests/migration-347-house-details-settings.infra.test.ts (9 tests)
+✓ src/tests/parcel-routes.security.test.ts (43 tests)
+✓ src/tests/parcel-tool-gate.logic.test.ts (15 tests)
+✓ src/tests/parcels-house-details-route.infra.test.ts (87 tests)
+✓ src/tests/property/house-details.property.test.ts (2 tests)
+✓ src/tests/surfaces/admin-media.golden.test.ts (9 tests)
+✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests)
+✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests)
+✓ src/tests/surfaces/surface-conformance.logic.test.ts (67 tests)
+✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests)
+✓ src/tests/system-map.infra.test.ts (13 tests)
+
+## Generator check forms (clean before the commit)
+generate-surface-registry --check: clean, no drift (184 rows, 184 descriptors); --self-test 10/10
+generate-logic-variable-groups --check: up to date
+generate-logic-vars-docs --check: up to date
+report-fields --check: current
+src-sql-ledger --check: fresh
+consumer-registry --check: fresh (two new src_sql rows: parcels.id, parcels.parcel_id)
+generate-target-files --check: clean
+generate-surface-handbook --check: up to date (73 rules)
+rule-lists page --check: current
+goldens: 6 new (report_house_details_entry), 93 byte-identical
+
+## Migration 347
+sha256 d1a1cc94511073dbfb7c8a47e5732c00953501de8b4125dc87fbff2324d4c326; validate-migration exit 0; written, not applied (DB job MF143-347 rehearses it; dev apply is the operator's typed GO)

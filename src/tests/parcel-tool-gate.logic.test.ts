@@ -48,6 +48,8 @@ describe('the two routes share the one gate', () => {
   it('G6 lookup and lot-size call parcelToolAccess and hold no ACTIVE_SUBSCRIPTION_STATUSES test; the helper holds it', () => {
     expect(usesSharedGate(read('src/app/api/parcels/lookup/route.ts'))).toBe(true);
     expect(usesSharedGate(read('src/app/api/parcels/lot-size/route.ts'))).toBe(true);
+    // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 8; RR-1226): + the house-details entry route; prior pin: lookup and lot-size only.
+    expect(usesSharedGate(read('src/app/api/parcels/house-details/route.ts'))).toBe(true);
     expect(read('src/lib/parcels/tool-gate.ts')).toContain('ACTIVE_SUBSCRIPTION_STATUSES.has');
   });
   it('G7 RED plant: a route that writes its own status test again is caught', () => {

@@ -1,0 +1,132 @@
+task-555 (MF-143) C1 red proof. Lane mchouseapi555, session 1, 2026-12-21.
+Method: the tests of PLAN-555-v4 section 5 (the four new files, part (g) of the database test, written not run, and the re-pins 1 to 8 with dated comments) were staged with the card file only and committed through the real hooks; the pre-commit related run refused the attempt (exit 1, HEAD unchanged). The working tree held red stubs of the three new source files (every planned export, no behaviour: the route answers 500 NOT_BUILT, the settings reader reads off, the conversions are identities) so the typecheck passes and each test fails on behaviour; no seed entry, migration, census entry, descriptor, content or golden existed. The stubs are replaced by the real files before any source file is staged.
+HEAD: 826284bb201db3690e718ff125cb02daac96860a
+
+## Staged for the refused attempt
+ ...-three-of-four-with-task-138-RR-1226-RR-1222.md |   4 +-
+ src/tests/control-panel.logic.test.ts              |   7 +
+ src/tests/db/parcel-owner-inputs.db.test.ts        |  34 +-
+ src/tests/house-details-entry.logic.test.ts        |  74 ++++
+ ...ration-347-house-details-settings.infra.test.ts |  92 ++++
+ src/tests/parcel-routes.security.test.ts           |  38 +-
+ src/tests/parcel-tool-gate.logic.test.ts           |   2 +
+ .../parcels-house-details-route.infra.test.ts      | 480 +++++++++++++++++++++
+ src/tests/property/house-details.property.test.ts  |  27 ++
+ src/tests/surfaces/admin-media.golden.test.ts      |   5 +-
+ .../surfaces/surface-conformance.logic.test.ts     |   9 +-
+ src/tests/surfaces/surface-validate.logic.test.ts  |   6 +-
+ 12 files changed, 767 insertions(+), 11 deletions(-)
+
+## The related run
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  10 failed | 1 skipped (11)
+      Tests  106 failed | 220 passed | 7 skipped (333)
+
+## Failing tests
+ FAIL  src/tests/control-panel.logic.test.ts > LOGIC_VAR_DEFAULTS — complete key set > contains all expected logic variable keys
+ FAIL  src/tests/control-panel.logic.test.ts > Schema parity — LOGIC_VAR_DEFAULTS ↔ logic_variables.json ↔ config-loader > logic_variables.json contains all expected keys
+ FAIL  src/tests/house-details-entry.logic.test.ts > the conversion and the display (FE-05: the server converts and formats) > the three hand values: 1,020 sq ft is 94.76 m2; 100 is 9.29; 9,999 is 928.94
+ FAIL  src/tests/house-details-entry.logic.test.ts > the conversion and the display (FE-05: the server converts and formats) > the display in whole square feet from the stored value: 94.76 -> "1,020 sq ft", 9.29 -> "100 sq ft", 928.94 -> "9,999 sq ft"
+ FAIL  src/tests/house-details-entry.logic.test.ts > readHouseDetailsSettings (the switch and the four limits, one read) > one SELECT of the five keys
+ FAIL  src/tests/house-details-entry.logic.test.ts > houseDetailsView (the stored view; never entered_by) > three rows give the strict view with the display formatted on the server
+ FAIL  src/tests/house-details-entry.logic.test.ts > houseDetailsView (the stored view; never entered_by) > the row order does not matter; an extra column such as entered_by is never carried
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > the seed holds the five rows with the plan values and bounds; the switch hidden, the four in "MaxBLD Report"
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > each description names its consumer (the library, or the route for the entries a day)
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > the committed migration is clean
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: a value that differs from the seed
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: a description that drifts from the seed
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: the switch seeded on
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: the insert without ON CONFLICT DO NOTHING
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: an UPDATE, a second INSERT, a table or a missing key
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > RED: an uncommented DOWN line
+ FAIL  src/tests/parcel-routes.security.test.ts > parcel routes: no session > POST /api/parcels/house-details: no session → 401, no pool query, no rate-limit call
+ FAIL  src/tests/parcel-routes.security.test.ts > parcel routes: a uid parameter is ignored > POST /api/parcels/house-details: a ?uid=<OTHER> parameter is ignored
+ FAIL  src/tests/parcel-routes.security.test.ts > parcel routes: a uid parameter is ignored > POST /api/parcels/house-details: the insert carries the session uid, never the ?uid value
+ FAIL  src/tests/parcel-tool-gate.logic.test.ts > the two routes share the one gate > G6 lookup and lot-size call parcelToolAccess and hold no ACTIVE_SUBSCRIPTION_STATUSES test; the helper holds it
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > the DB value 0: 403 ENTRY_OFF after one settings read; nothing else read, no transaction, no rate call, for every body
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > the DB value 1 under the committed seed bound 0-0: 403 ENTRY_OFF after one settings read; nothing else read, no transaction, no rate call, for every body
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > a value other than 1: 403 ENTRY_OFF after one settings read; nothing else read, no transaction, no rate call, for every body
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > an absent switch row (migration 347 not applied) reads off
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > the committed seed keeps the switch off: default 0, bounds 0-0, hidden from the Admin Control Panel
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T1 THE LOCK: no write path is reachable while the switch is off > planted twin: a DB value of 1 under the bound 0-0 stays off (a value-only reader would answer 200 here)
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T2 the route asks for the trade-less context
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T3 no session -> 401 before the switch is read, no rate-limit call
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T4 the shared gate: an active parcel_tool passes; a lapsed one is 403 before the body and the bucket
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T5 invalid JSON -> 400 INVALID_JSON
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 lawfully_existing_status -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 empty_lot -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 entered_by -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 uid -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 a bad parcel_id -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 no parcel_id -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 a non-object body (array) -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 a non-object body (number) -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 null -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 an extra key with a faulty footprint too -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T6 a bad parcel_id with a faulty basement too -> the generic 400 (RR-1222 item 4), before the rate limit, no DB work
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 100 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 9999 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 1020.25 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint missing -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint null -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint a string -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 0 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint -5 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 100001 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 99.99 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 10,000 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint 1020.125 -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T7 footprint NaN -> FOOTPRINT_NOT_ALLOWED with the mock sentence and the bounds, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 0.5 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 1 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 2.5 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 4 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 1 passes
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 4.5 passes under a lifted maximum of 10
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys missing -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys a string -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 0 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys -1 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 0.25 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 1.3 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 4.5 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 11 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 2.5000001 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T8 storeys 2.504 -> STOREYS_NOT_ALLOWED with its text and { step, max }
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement none passes and is stored as typed
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement unfinished passes and is stored as typed
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement finished passes and is stored as typed
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement a fourth word -> BASEMENT_REQUIRED with the mock sentence
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement "None" -> BASEMENT_REQUIRED with the mock sentence
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T9 basement missing -> BASEMENT_REQUIRED with the mock sentence
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T10 the order: footprint, then basement, then storeys
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T11 429 on the parcels-house-details:{uid} bucket, the setting as limit over a day; nothing read past it or written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T12 404 PARCEL_NOT_FOUND with its text, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T13 409 with { house_details: view } for a full stored set, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T13 a partial stored set is 409 with house_details null and the present keys, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T14 a 23505 on uq_parcel_owner_inputs_active is the same 409 (re-read through the pool after the rollback)
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T15 the same body twice writes once (the second answers 409 from the stored rows)
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T16 the insert: one statement, three rows, the session uid, 1,020 sq ft stored as 94.76, no empty_lot and no lawfully row
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T17 the one INSERT carries all three rows inside the transaction, and the pool receives no write (planted twin bites)
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T18 the 200 data is { house_details: view }, strict, with footprint_display; never entered_by, the uid or the typed value
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T19 a 23:30 Toronto entry on 30 September shows "30 Sep" and the Toronto day
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a missing row -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a value outside its bounds -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a limit of 2.5 -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a footprint minimum equal to the maximum -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a storeys maximum of 3.7 -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T20 settings fail closed while on: a non-number -> a sanitised 500, nothing written
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T21 the log line carries user_id, duration_ms and an outcome word for each refusal code; the error context is a whitelist
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T23 ensureLotRecord: once after the transaction with the lot and owner_input; a failed store still answers 200; not on the closed switch or any refusal
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > T26 a refused body does not call the rate limiter
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > POST /api/parcels/house-details with the switch on (test copy of the seed bound) > identity: entered_by is the session uid only; a ?uid= parameter is ignored
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T24, T25 contract and boundary pins > T24 the route reads the switch before any other DB call of its own and before the body
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T24, T25 contract and boundary pins > T25 the schema maxima equal the seed max bounds; the basement words equal 342
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts > T24, T25 contract and boundary pins > T25 the three field codes have one source: the library
+ FAIL  src/tests/property/house-details.property.test.ts > the footprint conversion (property) > the stored value has at most two decimals and converts back within half a stored digit
+ FAIL  src/tests/surfaces/admin-media.golden.test.ts > T7 (a) the committed goldens equal a fresh build > 56 goldens, byte for byte
+ FAIL  src/tests/surfaces/admin-media.golden.test.ts > T7 (b) coverage > each golden covers its state, every state of the three surfaces has one
+ FAIL  src/tests/surfaces/surface-conformance.logic.test.ts > C-1 the arms on the real tree, and the queue state > SV-DESC is clean with the exact counts (27 in scope: 10 converted, 4 pending, 9 parked, 4 report); SCREEN and SBIND judge the MF-37, MF-35, MF-40, MF-53 and MF-19 surfaces
+ FAIL  src/tests/surfaces/surface-conformance.logic.test.ts > C-7 schema closedness and the cutover (the closed render vocabulary grows only by the 128 section 4 route) > controls: each converted fixture is valid with 0 sentinels; every live descriptor is valid; a non-generated FORM and LIST need no new key
+ FAIL  src/tests/surfaces/surface-validate.logic.test.ts > FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting

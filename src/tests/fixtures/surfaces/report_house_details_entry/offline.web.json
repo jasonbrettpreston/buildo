@@ -1,0 +1,123 @@
+{
+  "surface": "report_house_details_entry",
+  "state": "offline",
+  "target": "web",
+  "covers": [
+    "offline"
+  ],
+  "props": {
+    "component": "Form",
+    "props": {
+      "name": "report_house_details_entry",
+      "errors": {
+        "required": {
+          "content": "report_house_details_entry.errors.required"
+        },
+        "type": {
+          "content": "report_house_details_entry.errors.type"
+        },
+        "enum": {
+          "content": "report_house_details_entry.errors.enum"
+        },
+        "const": {
+          "content": "report_house_details_entry.errors.const"
+        },
+        "minimum": {
+          "content": "report_house_details_entry.errors.minimum"
+        },
+        "maximum": {
+          "content": "report_house_details_entry.errors.maximum"
+        },
+        "additional_properties": {
+          "content": "report_house_details_entry.errors.additional_properties"
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Alert",
+        "props": {
+          "color": "yellow"
+        },
+        "children": [
+          {
+            "content": "report_house_details_entry.state.offline"
+          }
+        ]
+      },
+      {
+        "component": "NumberInput",
+        "props": {
+          "name": "footprint_sqft",
+          "size": "lg",
+          "label": {
+            "content": "report_house_details_entry.field.footprint_sqft"
+          },
+          "placeholder": {
+            "content": "report_house_details_entry.placeholder.footprint_sqft"
+          }
+        }
+      },
+      {
+        "component": "NumberInput",
+        "props": {
+          "name": "storeys",
+          "size": "lg",
+          "label": {
+            "content": "report_house_details_entry.field.storeys"
+          }
+        }
+      },
+      {
+        "component": "Select",
+        "props": {
+          "name": "basement",
+          "size": "lg",
+          "label": {
+            "content": "report_house_details_entry.field.basement"
+          },
+          "data": [
+            {
+              "value": "none",
+              "label": {
+                "content": "report_house_details_entry.field.basement.option.none"
+              }
+            },
+            {
+              "value": "unfinished",
+              "label": {
+                "content": "report_house_details_entry.field.basement.option.unfinished"
+              }
+            },
+            {
+              "value": "finished",
+              "label": {
+                "content": "report_house_details_entry.field.basement.option.finished"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "size": "lg",
+          "loading": false
+        },
+        "children": [
+          {
+            "content": "report_house_details_entry.submit"
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/_schema/house-details-entry-contract.json": "966e92493fd789af",
+      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json": "9415ba578beb64bb",
+      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json": "09507947309b5bbe"
+    }
+  }
+}

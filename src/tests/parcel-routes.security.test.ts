@@ -11,6 +11,8 @@
 // a 500 with no raw error text, the meter untouched by POST and DELETE, and no admin lineage key in a GET body.
 // MF-106 (task-484 commit 4, fold 9): the heart's PATCH joins the Tracked Lots list (every case above), its UPDATE is scoped by the session uid
 // and a strict body { parcel_id, favourite } refuses an extra key, and it never meters.
+// task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): POST /api/parcels/house-details joins the list as its eighth row (401 first, the uid parameter ignored, the insert carries the
+// session uid); TRACKED is bounded to rows 3 to 6 (prior pin ROUTES.slice(3)), and the seed Proxy also lifts the house-details switch.
 // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
 // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
 // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
@@ -47,16 +49,18 @@ vi.mock('@/lib/parcels/report-record', async (orig) => ({
 // The lot-size switch is 0-0 in the committed seed; the route test lifts the bound the same way (parcels-lot-size-route.infra.test.ts).
 vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
   const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
-  return { default: new Proxy(real, { get: (t, k: string) => (k === 'user_lot_size_entry_enabled' ? { ...t[k], max: seed.enabledMax } : t[k]) }) };
+  return { default: new Proxy(real, { get: (t, k: string) => (k === 'user_lot_size_entry_enabled' || k === 'house_details_entry_enabled' ? { ...t[k], max: seed.enabledMax } : t[k]) }) };
 });
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { withRateLimit } from '@/lib/auth/rate-limit';
 import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
 import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
+import { HOUSE_DETAILS_SETTING_KEYS } from '@/lib/parcels/house-details-entry';
 import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
 import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
 import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
+import { POST as houseDetailsPOST } from '@/app/api/parcels/house-details/route';
 import { GET as trackedGET, POST as trackedPOST, DELETE as trackedDELETE, PATCH as trackedPATCH } from '@/app/api/parcels/tracked/route';
 
 const UID = '00000000-0000-0000-0000-0000000456a1';
@@ -76,6 +80,16 @@ const LOT_SIZE_SETTINGS = [
   { variable_key: LOT_SIZE_SETTING_KEYS.side_max_m, variable_value: '450' },
 ];
 
+// task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): the five house-details settings, on.
+const HOUSE_DETAILS_SETTINGS = [
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.enabled, variable_value: '1' },
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.footprint_min_sqft, variable_value: '100' },
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft, variable_value: '9999' },
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.storeys_max, variable_value: '4' },
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.per_day, variable_value: '5' },
+];
+const HOUSE_BODY = { parcel_id: 'P-1', footprint_sqft: 1020, storeys: 2, basement: 'finished' };
+
 function db(): void {
   poolQuery.mockImplementation(async (text: string, params?: unknown) => {
     if (isSearchSettings(text, params)) {
@@ -84,6 +98,10 @@ function db(): void {
     }
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(LOT_SIZE_SETTING_KEYS.enabled)) {
       return { rows: LOT_SIZE_SETTINGS, rowCount: LOT_SIZE_SETTINGS.length };
+    }
+    // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): the house-details settings read
+    if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(HOUSE_DETAILS_SETTING_KEYS.enabled)) {
+      return { rows: HOUSE_DETAILS_SETTINGS, rowCount: HOUSE_DETAILS_SETTINGS.length };
     }
     // task-269 T3: the Tracked Lots route (the switch is off in committed code, so the list makes no stored read)
     if (/FROM user_tracked_lots t/.test(text)) return { rows: [], rowCount: 0 };
@@ -106,6 +124,12 @@ function db(): void {
   txQuery.mockImplementation(async (text: string, params?: unknown[]) => {
     if (/FROM parcels p/.test(text)) return { rows: [{ parcel_pk: 77, city_sqm: '400', city_source: 'stated', entry_id: null, value_sqm: null, entered_at: null }] };
     if (/INSERT INTO parcel_user_inputs/.test(text)) return { rows: [{ value_sqm: String(params?.[1]), entered_at: '2026-11-10T19:00:00.000Z' }] };
+    // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): the house-details lot read is answered above; its active-rows read and its one INSERT
+    if (/INSERT INTO parcel_owner_inputs/.test(text)) {
+      const at = '2026-12-21T15:00:00.000Z';
+      return { rows: [{ input_key: 'footprint_m2', value_num: String(params?.[1]), value_word: null, entered_at: at }, { input_key: 'storeys', value_num: String(params?.[2]), value_word: null, entered_at: at }, { input_key: 'basement', value_num: null, value_word: String(params?.[3]), entered_at: at }] };
+    }
+    if (/FROM parcel_owner_inputs/.test(text)) return { rows: [] };
     throw new Error(`unexpected tx query: ${text}`);
   });
 }
@@ -124,8 +148,9 @@ const ROUTES: Array<[string, () => Promise<Response>, (qs: string) => Promise<Re
   ['POST /api/parcels/tracked', () => trackedPOST(req('/api/parcels/tracked', '', 'POST', { parcel_id: 'P-1' })), (qs) => trackedPOST(req('/api/parcels/tracked', qs, 'POST', { parcel_id: 'P-1' }))],
   ['DELETE /api/parcels/tracked', () => trackedDELETE(req('/api/parcels/tracked', '', 'DELETE', { parcel_id: 'P-1' })), (qs) => trackedDELETE(req('/api/parcels/tracked', qs, 'DELETE', { parcel_id: 'P-1' }))],
   ['PATCH /api/parcels/tracked', () => trackedPATCH(req('/api/parcels/tracked', '', 'PATCH', { parcel_id: 'P-1', favourite: 'o1' })), (qs) => trackedPATCH(req('/api/parcels/tracked', qs, 'PATCH', { parcel_id: 'P-1', favourite: 'o1' }))],
+  ['POST /api/parcels/house-details', () => houseDetailsPOST(req('/api/parcels/house-details', '', 'POST', HOUSE_BODY)), (qs) => houseDetailsPOST(req('/api/parcels/house-details', qs, 'POST', HOUSE_BODY))],
 ];
-const TRACKED = ROUTES.slice(3);
+const TRACKED = ROUTES.slice(3, 7); // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): prior pin ROUTES.slice(3)
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -164,6 +189,15 @@ describe('parcel routes: a uid parameter is ignored', () => {
     const res = await ROUTES[2]![2](`uid=${OTHER}`);
     expect(res.status).toBe(200);
     const insert = txQuery.mock.calls.find((c) => /INSERT INTO parcel_user_inputs/.test(String(c[0])));
+    expect(insert).toBeDefined();
+    expect(JSON.stringify(insert)).toContain(UID);
+    expect(JSON.stringify(insert)).not.toContain(OTHER);
+  });
+  // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 7; RR-1226): the new case.
+  it('POST /api/parcels/house-details: the insert carries the session uid, never the ?uid value', async () => {
+    const res = await ROUTES[7]![2](`uid=${OTHER}`);
+    expect(res.status).toBe(200);
+    const insert = txQuery.mock.calls.find((c) => /INSERT INTO parcel_owner_inputs/.test(String(c[0])));
     expect(insert).toBeDefined();
     expect(JSON.stringify(insert)).toContain(UID);
     expect(JSON.stringify(insert)).not.toContain(OTHER);

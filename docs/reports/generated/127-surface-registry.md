@@ -17,7 +17,7 @@ This is the **reviewable projection of the surface census** — the application 
 
 It is **not** a design document and it is **not** a plan. It is an inventory you can argue with. Each entry states what something is, who it is for, what it reads and writes, and what happens to it under the Spec 126 surface standard — so that the argument happens **here**, before anything is built, rather than in a code review six weeks later.
 
-There are **102 surfaces, 74 contracts and 6 jobs** in it today.
+There are **103 surfaces, 75 contracts and 6 jobs** in it today.
 
 ### 0.2 Why it exists
 
@@ -205,10 +205,10 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 
 | Kind | Count |
 |---|---:|
-| SURFACE | 102 |
-| CONTRACT | 74 |
+| SURFACE | 103 |
+| CONTRACT | 75 |
 | JOB | 6 |
-| **Total** | **182** |
+| **Total** | **184** |
 
 ### 2.1 By archetype
 
@@ -217,10 +217,10 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `COMMAND` | CONTRACT | 8 | 0 | 0 | 8 |
 | `DASHBOARD` | SURFACE | 3 | 2 | 0 | 5 |
 | `DETAIL` | SURFACE | 6 | 0 | 0 | 6 |
-| `FORM` | SURFACE | 6 | 1 | 7 | 14 |
+| `FORM` | SURFACE | 6 | 1 | 8 | 15 |
 | `GATE` | SURFACE | 9 | 0 | 0 | 9 |
 | `LIST` | SURFACE | 8 | 7 | 8 | 23 |
-| `MUTATION` | CONTRACT | 23 | 6 | 0 | 29 |
+| `MUTATION` | CONTRACT | 23 | 7 | 0 | 30 |
 | `QUERY` | CONTRACT | 34 | 2 | 0 | 36 |
 | `REPORT` | SURFACE | 2 | 5 | 0 | 7 |
 | `SCHEDULED` | JOB | 6 | 0 | 0 | 6 |
@@ -233,19 +233,19 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 
 ### 2.2 Research progress
 
-**38 of 182 rows fully researched · 144 still open · 447 unresearched fields in total.**
+**39 of 184 rows fully researched · 145 still open · 448 unresearched fields in total.**
 
 Every open field is the literal string `UNRESEARCHED` in the census — never a blank and never a guess — so the number below is a count of real work, not an estimate.
 
 | Shard | Rows | Fully researched | Rows with an open field | Unresearched fields |
 |---|---:|---:|---:|---:|
 | `mobile-product.json` | 43 | 13 | 30 | 63 |
-| `web-product.json` | 27 | 16 | 11 | 92 |
+| `web-product.json` | 28 | 17 | 11 | 92 |
 | `admin-existing.json` | 15 | 0 | 15 | 74 |
 | `admin-new.json` | 17 | 9 | 8 | 15 |
-| `contracts.json` | 74 | 0 | 74 | 172 |
+| `contracts.json` | 75 | 0 | 75 | 173 |
 | `jobs.json` | 6 | 0 | 6 | 31 |
-| **total** | **182** | **38** | **144** | **447** |
+| **total** | **184** | **39** | **145** | **448** |
 
 **What is left, grouped by REASON.** Every remaining field is open for one of a small number of reasons, and they are not equally actionable — three are lookups a researcher can finish, and one is an escalation that needed a ruling.
 
@@ -254,19 +254,19 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 | **no owner spec** | 42 | The file carries no `SPEC LINK` header and the System Map has no row for it — so there is nothing to cite. Closing it means **writing or assigning a spec**, not finding one. Three of these cite a spec path that does not exist (a dead citation is filed as a defect, not resolved here). |
 | **no lineage producer** | 25 | The table is absent from `docs/reference/data-lineage-map.md`, so no pipeline step declares it as a write. Either it is written by an API route or a migration seed (answer `none`), or a step writes it without declaring it — which is a pipeline defect, not a research gap. |
 | **no declared owner** | 15 | Nobody is recorded as owning it. This is an organisational answer, not a measurable one. |
-| **vocabulary escalation** | 118 | The closed menu lacked a value and the researcher escalated rather than inventing one — exactly the rule. **All are now ruled** and land as Spec 128 §6 `ASK-15` … `ASK-23`; the rows are re-answered on the next research pass. |
+| **vocabulary escalation** | 119 | The closed menu lacked a value and the researcher escalated rather than inventing one — exactly the rule. **All are now ruled** and land as Spec 128 §6 `ASK-15` … `ASK-23`; the rows are re-answered on the next research pass. |
 | **archetype profile field, newly required** | 52 | ASK-22 made the archetype profiles REAL, so these fields became required AFTER the research pass ran. The field must now be present; it may hold the sentinel. Each is a short, well-defined lookup — the pagination idiom, the poll interval, the debounce, the resume key. |
 | **measurement not yet made** | 23 | An ordinary lookup nobody has done yet — read the query, name the columns, cite the line. |
 | **other** | 172 | Fields at paths this grouping does not name: see the per-row badges. |
-| | **447** | |
+| | **448** | |
 
 ### 2.3 By status
 
 | Status | Count | Meaning |
 |---|---:|---|
 | exists | 129 | the code is in the tree today |
-| new | 27 | specified, not built |
-| generated | 26 | will be rendered from descriptors, not hand-written |
+| new | 28 | specified, not built |
+| generated | 27 | will be rendered from descriptors, not hand-written |
 
 ---
 
@@ -276,11 +276,11 @@ A reader opening this document sees 137 entries and cannot tell the parcel cost 
 
 | § | Scope | Rows | Researched | Tables reached | Governed by Spec 126? |
 |---|---|---:|---:|---:|---|
-| **A** | `parcel_product` | 29 | 22 (76%) | 14 | yes |
+| **A** | `parcel_product` | 31 | 23 (74%) | 15 | yes |
 | **B** | `parcel_admin` | 26 | 9 (35%) | 21 | yes |
 | **C** | `platform_shared` | 80 | 7 (9%) | 43 | yes |
 | **D** | `estate_other` | 47 | 0 (0%) | 43 | **no** — inventory + seam only (R-03) |
-| | **total** | **182** | **38** | | |
+| | **total** | **184** | **39** | | |
 
 **The pilot is [`S-001`](#s-001) `mobile_parcel_detail`** — The full story of one building lot, assembled for a homeowner or buyer. It is the one surface in the estate marked `programme.pilot: true`.
 
@@ -320,7 +320,7 @@ The path from a customer tapping a screen to the pipeline step that built what t
 
 One line per entry in scopes A, B and C, organised **scope → type → build order**. `build_order` is derived, not chosen: scope rank × 1000 + feature rank × 10 + kind rank, where the kind rank puts **tables before contracts before surfaces before admin** — it answers *"what must exist before this can be built"*. Follow an id to its detail in §3.
 
-**§A `parcel_product` (29)**
+**§A `parcel_product` (31)**
 
 | id | type | name | archetype | feature | build | researched | detail |
 |---|---|---|---|---|---:|---:|---|
@@ -353,6 +353,8 @@ One line per entry in scopes A, B and C, organised **scope → type → build or
 | [`S-086`](#s-086) | surface | `report_lot_size_entry` | `FORM` | `F02` parcel-report | 2047 | 100% | [detail](#s-086) |
 | [`S-094`](#s-094) | surface | `report_lot_size_entry_area` | `FORM` | `F02` parcel-report | 2048 | 100% | [detail](#s-094) |
 | [`C-070`](#c-070) | contract | `contract_parcels_lot_size_entry` | `MUTATION` | `F02` parcel-report | 2049 | 97% | [detail](#c-070) |
+| [`C-075`](#c-075) | contract | `contract_parcels_house_details_entry` | `MUTATION` | `F02` parcel-report | 2050 | 97% | [detail](#c-075) |
+| [`S-103`](#s-103) | surface | `report_house_details_entry` | `FORM` | `F02` parcel-report | 2050 | 100% | [detail](#s-103) |
 
 **§B `parcel_admin` (26)**
 
@@ -533,7 +535,7 @@ Spec 125 §2 recommends building schemas **by feature, so a feature can be remov
 | Feature | Scope | Entries (linked, in build order) | Contracts | Tables reached | Removing it deletes |
 |---|---|---|---:|---:|---|
 | **F01** address-lookup | `parcel_product` | [`S-073`](#s-073) · [`S-071`](#s-071) · [`S-002`](#s-002) · [`S-004`](#s-004) · [`S-093`](#s-093) · [`S-096`](#s-096) · [`S-097`](#s-097) | 0 | 6 | 7 descriptor(s), and would orphan 1 table(s): `parcel_lot_form` |
-| **F02** parcel-report | `parcel_product` | [`C-001`](#c-001) · [`S-001`](#s-001) · [`C-069`](#c-069) · [`S-086`](#s-086) · [`S-094`](#s-094) · [`C-070`](#c-070) | 3 | 10 | 6 descriptor(s), 3 contract(s), and would orphan no table — every table it touches is shared |
+| **F02** parcel-report | `parcel_product` | [`C-001`](#c-001) · [`S-001`](#s-001) · [`C-069`](#c-069) · [`S-086`](#s-086) · [`S-094`](#s-094) · [`C-070`](#c-070) · [`S-103`](#s-103) · [`C-075`](#c-075) | 4 | 11 | 8 descriptor(s), 4 contract(s), and would orphan no table — every table it touches is shared |
 | **F03** pdf-export | `parcel_product` | [`S-009`](#s-009) | 0 | 2 | 1 descriptor(s), and would orphan 1 table(s): `pdf_exports` |
 | **F04** sponsor-placements | `parcel_product` | [`S-003`](#s-003) · [`S-006`](#s-006) · [`S-013`](#s-013) · [`S-017`](#s-017) · [`C-066`](#c-066) · [`C-067`](#c-067) · [`C-068`](#c-068) · [`S-081`](#s-081) · [`S-080`](#s-080) | 3 | 5 | 9 descriptor(s), 3 contract(s), and would orphan 3 table(s): `advertisers` · `placements` · `offers` |
 | **F05** metering-entitlement | `parcel_product` | — | 0 | 0 | **nothing — the feature is specified and nothing implements it yet.** That is the finding, not an error. |
@@ -552,7 +554,7 @@ Spec 125 §2 recommends building schemas **by feature, so a feature can be remov
 | **F90** lead-generation | `estate_other` | [`C-040`](#c-040) · [`C-041`](#c-041) · [`C-042`](#c-042) · [`C-043`](#c-043) · [`C-046`](#c-046) · [`C-052`](#c-052) · [`C-053`](#c-053) · [`C-056`](#c-056) · [`C-057`](#c-057) · [`C-058`](#c-058) · [`S-061`](#s-061) · [`S-062`](#s-062) · [`S-065`](#s-065) · [`S-055`](#s-055) · [`S-057`](#s-057) | 10 | 31 | 15 descriptor(s), 10 contract(s), and would orphan 3 table(s): `pg_extension` · `supplier_trades` · `suppliers` |
 | **F91** flight-center | `estate_other` | [`C-054`](#c-054) · [`C-055`](#c-055) · [`S-059`](#s-059) · [`S-060`](#s-060) · [`S-054`](#s-054) · [`S-056`](#s-056) | 2 | 24 | 6 descriptor(s), 2 contract(s), and would orphan no table — every table it touches is shared |
 | **F92** permits-builders-entities | `estate_other` | [`C-039`](#c-039) · [`C-044`](#c-044) · [`C-045`](#c-045) · [`C-047`](#c-047) · [`C-048`](#c-048) · [`C-049`](#c-049) · [`C-050`](#c-050) · [`C-051`](#c-051) · [`C-059`](#c-059) · [`C-060`](#c-060) · [`C-061`](#c-061) · [`S-063`](#s-063) · [`S-064`](#s-064) · [`S-066`](#s-066) · [`S-067`](#s-067) · [`S-068`](#s-068) · [`S-092`](#s-092) · [`S-069`](#s-069) · [`S-070`](#s-070) · [`S-058`](#s-058) | 11 | 20 | 20 descriptor(s), 11 contract(s), and would orphan 1 table(s): `entity_contacts` |
-| **F93** scheduled-jobs | `estate_other` | [`J-001`](#j-001) · [`J-002`](#j-002) · [`J-003`](#j-003) · [`J-004`](#j-004) · [`J-005`](#j-005) · [`J-006`](#j-006) | 0 | 12 | 6 descriptor(s), and would orphan 4 table(s): `auth.users` · `parcel_owner_inputs` · `permit_scrape_outcomes` · `permit_scrape_outcome_rollup` |
+| **F93** scheduled-jobs | `estate_other` | [`J-001`](#j-001) · [`J-002`](#j-002) · [`J-003`](#j-003) · [`J-004`](#j-004) · [`J-005`](#j-005) · [`J-006`](#j-006) | 0 | 12 | 6 descriptor(s), and would orphan 3 table(s): `auth.users` · `permit_scrape_outcomes` · `permit_scrape_outcome_rollup` |
 
 The emitted descriptor tree mirrors this exactly — `scripts/surfaces/<scope>/<feature>/<kind>/<id>.descriptor.json` — so removing a feature is removing a directory, and the `--check` arm reports precisely what went with it.
 
@@ -607,7 +609,7 @@ Where the **measured** behaviour contradicts what a MaxBLD user would reasonably
 
 The estate shares one repository; it does not share one programme. Sections A–C are what **Spec 126 governs**. Section D is the other product — inventoried so a shared contract or an orphan is visible, and deliberately rendered in one line each rather than in full (Spec 126 §2; the fence is Spec 128 R-03).
 
-### §A `parcel_product` — the MaxBLD parcel cost tool (29)
+### §A `parcel_product` — the MaxBLD parcel cost tool (31)
 
 **This is the programme.** The surfaces, contracts and jobs a customer of the parcel tool touches, plus the five business requirements that hang off them: the metered lookup, the PDF sent to a client, the ad placements, and the Vercel web front door. Governed by Spec 100 and Spec 126; batched first by Spec 127 §4.4.
 
@@ -2766,6 +2768,149 @@ _No table is reached by this entry — every value it shows arrives through a co
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/api/parcels/lot-size/route.ts`
 
 > ⚠️ MF-19 D-1..D-6. Entitlement gate: the MF-45 parcel_tool arm (restacked onto fa4fff51d), with the lookup gate's transitional lead_gen arm. One CONTRACT descriptor per handler file (126 §3.1).
+
+<a id="c-075"></a>
+
+###### `C-075` `contract_parcels_house_details_entry`
+
+**Programme.** `C-075` · scope `parcel_product` · feature `F02` · build order 2050 · batch `B2` · review `unreviewed` — The house-details entry of the report, the input of the renovation options (MF-143).
+
+**What it is.** Stores the existing house of one lot, once: the footprint, the storeys and the basement a signed-in user enters, the input the six renovation options read (RR-1228). Shared with every viewer of the lot and entered once (Spec 126 §11a.9). Closed while the entry switch is off (403 ENTRY_OFF; the switch is seeded off with seed bounds 0 to 0).
+
+**What it reads and writes.** It reads the switch and the four limits (logic_variables, one read), checks the body (the footprint in square feet with at most two decimals inside the two footprint settings, the storeys in exact half steps up to the storeys setting, the basement one of none, unfinished, finished), then in one transaction reads the lot (parcels) and its active house rows (parcel_owner_inputs), and inserts the three rows footprint_m2 (converted on the server to square metres, two decimals), storeys and basement in one statement with entered_by the session uid, source user and the database clock. A second entry answers 409 with the stored entry and writes nothing. After the commit the route calls ensureLotRecord (src/lib/parcels/report-record.ts) with owner_input: the new rows move the lot's input stamp, so its record in parcel_report_records is recomputed and written; a failed store is logged and the POST still answers 200. No lawfully-existing and no empty_lot answer is taken (RR-1222 item 4).
+
+**Under Spec 126.** A MUTATION CONTRACT; idempotency by the partial unique index uq_parcel_owner_inputs_active (a second entry, a repeat of the same body or a lost race is 409 with the stored entry).
+
+**kind** CONTRACT · **archetype** `MUTATION` · **platforms** `web` · **status** new · **path** `/api/parcels/house-details` · **methods** `POST` · **shard** `contracts` · **unresearched fields: 1**
+
+**Gate.** auth class **authenticated** (getCurrentUserContext is the first await; 401 without a signed-in user, before any query of the route and any rate-limit call (the /api/parcels route-guard family).)
+
+**Called by.** `report_house_details_entry`
+
+**Emits.** —
+
+**Data lineage.**
+
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `parcel_owner_inputs` | `parcel_id` · `input_key` · `value_num` · `value_word` · `entered_at` · `status` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| reads | `parcels` | `id` · `parcel_id` | `id` · `parcel_id` · `feature_type` · `address_number` · `linear_name_full` · `addr_num_normalized` · `street_name_normalized` · `street_type_normalized` · `stated_area_raw` · `lot_size_sqm` · `lot_size_sqft` · `frontage_m` · `frontage_ft` · `depth_m` · `depth_ft` · `geometry` · `date_effective` · `date_expiry` · `created_at` · `centroid_lat` · `centroid_lng` · `is_irregular` · `geom` · `zoning_class` · `zoning_zn_string` · `zoning_gen_zone` · `zoning_holding` · `zone_status` · `bylaw_max_fsi` · `bylaw_max_coverage_pct` · `bylaw_max_height_m` · `bylaw_max_stories` · `bylaw_max_units` · `bylaw_max_density` · `bylaw_min_frontage_m` · `bylaw_min_area_sqm` · `bylaw_standard_setback_m` · `bylaw_pct_commercial_max` · `bylaw_pct_residential_max` · `bylaw_pct_employment_max` · `bylaw_pct_office_max` · `exception_number` · `exception_text` · `bylaw_chapter` · `bylaw_section` · `bylaw_exception_ref` · `in_policy_area` · `on_policy_road` · `in_rooming_house_overlay` · `in_parking_zone_overlay` · `in_building_setback_overlay` · `on_priority_retail` · `in_queenstw_eat_overlay` · `zoning_overlays` · `zoning_base_source_id` · `zoning_dominant_area_share` · `zoning_is_ambiguous` · `zoning_base_source_dataset_version` · `zoning_enriched_at` · `is_in_ravine_protection_area` · `ravine_distance_m` · `ravine_dataset_version_when_enriched` · `is_heritage_designated` · `heritage_designation_type` · `heritage_designation_date` · `heritage_dataset_version_when_enriched` · `is_corner_lot` · `is_through_lot` · `primary_frontage_street_name` · `centreline_dataset_version_when_enriched` · `lot_size_confidence` · `lot_size_basis` · `max_build_setback_basis` · `max_buildable_footprint_sqm` · `max_build_width_m` · `max_build_length_m` · `max_build_height_m` · `max_build_stories` · `max_build_basis` · `max_buildable_gfa_sqm` · `max_buildable_gfa_basis` · `max_build_confidence` · `max_garden_suite_gfa_sqm` · `garden_suite_fits` · `envelope_constrained` · `envelope_constraint_reason` · `imagery_roof_footprint_sqm` · `existing_stories` · `existing_height_m` · `imagery_roof_gfa_sqm` · `existing_width_m` · `existing_length_m` · `existing_structure_confidence` · `existing_other_structures_count` · `existing_other_structures_sqm` · `existing_greenspace_sqm` · `max_newbuild_coa_gfa_sqm` · `cur_basement_gfa_sqm` · `cur_storey_gfa_sqm` · `cur_interior_reno_gfa_sqm` · `cur_est_kitchen_gfa_sqm` · `cur_est_bath_gfa_sqm` · `max_build_stories_basis` · `abuts_laneway` · `max_garage_gfa_sqm` · `garage_capacity_cars` · `garage_constraint_reason` · `garage_permission` · `max_laneway_suite_gfa_sqm` · `max_rear_suite_gfa_sqm` · `rear_suite_type` · `rear_suite_permission` · `cur_floor_gfa_sqm` · `cur_pot_2story_gfa_sqm` · `cur_pot_3story_gfa_sqm` · `cur_gfa_range_basis` · `existing_data_quality_flag` · `max_build_stories_aggressive` · `market_exceeds_bylaw` · `neighbourhood_id` · `neighbourhood_cost_premium` · `opt_aor_storeys` · `opt_aor_gfa_sqm` · `opt_aor_units` · `opt_coa_storeys` · `opt_coa_gfa_sqm` · `opt_suite_type` · `opt_suite_fits_full` · `opt_binding_constraint` · `opt_config_confidence` · `optimal_config` · `nearby_builds_summary` · `comparable_builds` · `comp_count` · `comp_dominant_build` · `comp_build_ratio_p50` · `comp_fsi_p50` · `cur_gfa_low_sqm` · `cur_gfa_high_sqm` · `cur_storeys_range` · `cur_gfa_band_basis` · `parcel_cost_menu` · `cost_fb_total` · `cost_coa_total` · `cost_solar_total` · `cost_garden_suite_total` · `cost_laneway_suite_total` · `cost_garage_total` · `cost_gut_total` · `cost_addition_total` · `cost_kitchen_per_sqm` · `cost_bath_per_sqm` · `cost_basement_per_sqm` · `cost_basement_underpin_per_sqm` · `max_build_fsi` · `coa_fsi` · `realized_fsi_p90` · `lot_size_source` · `massing_enriched_at` · `in_sixplex_area` · `sixplex_area_type` · `sixplex_membership_basis` | `parcels` | `sources[4]` | `docs/specs/01-pipeline/55_source_parcels.md` |
+| writes | `parcel_owner_inputs` | `parcel_id` · `input_key` · `value_num` · `value_word` · `entered_by` · `source` · `entered_at` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+| writes | `parcel_report_records` **(net-new)** | `parcel_pk` · `option_key` · `layer2_table_version` · `layer2_evaluator_version` · `settings_sha` · `catalogue_sha` · `switchboard_sha` · `building_types_sha` · `shape_sha` · `input_stamp` · `fields` · `content_sha` · `computed_at` | _does not exist yet_ | `none` | `n/a` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md` |
+
+**Evidence.**
+
+| Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
+|---|---|
+| `files` | `src/app/api/parcels/house-details/route.ts` · `src/lib/parcels/house-details-entry.ts` · `src/app/api/parcels/house-details/types.ts` |
+| `contracts` | `src/app/api/parcels/house-details/route.ts — POST export` |
+| `tables` | `migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)` · `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)` |
+| `gate` | `src/app/api/parcels/house-details/route.ts — getCurrentUserContext first, the switch, then the shared parcel_tool gate parcelToolAccess (src/lib/parcels/tool-gate.ts)` |
+| `states` | `the envelope classes in errors.classes` |
+| `emits` | `src/app/api/parcels/house-details/route.ts — one logInfo line per request (user_id, outcome, parcel_id, duration_ms, record)` |
+| `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` · `docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)` |
+
+<details><summary>21 category answers — 21 answered, 0 unresearched</summary>
+
+| # | Category | Answer (closed vocabulary) | Why / evidence |
+|---:|---|---|---|
+| 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 2 | `inputs` | `app_outputs` | It reads the switch and the four limits (logic_variables), the lot (parcels) and the lot's active house rows (parcel_owner_inputs). — `migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)`, `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)`, `src/lib/parcels/house-details-entry.ts — readHouseDetailsSettings, insertHouseDetailsEntry, readStoredHouseDetails` |
+| 3 | `outputs` | `direct_db` | It inserts the three parcel_owner_inputs rows in one statement in one transaction (insert-only; never parcels), then the record write of ensureLotRecord. — `migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/parcels/house-details/route.ts` |
+| 5 | `staleness` | `live` | A write; nothing is cached. — `src/app/api/parcels/house-details/route.ts` |
+| 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope; withApiEnvelope converts any uncaught throw into the same shape with a sanitised code. — `src/lib/api/with-api-envelope.ts`, `src/app/api/parcels/house-details/route.ts` |
+| 13 | `emits` | `none` | The entry rows are their own record (who, when); the route logs one outcome line per request. — `src/app/api/parcels/house-details/route.ts` |
+| 14 | `offers` | `none` | A write endpoint renders no sponsored placement. — `src/app/api/parcels/house-details/route.ts` |
+| 15 | `metering` | `none` | An entry is not a metered report view (the route imports no openReport); it is limited per day by the rate limit. — `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` |
+| 16 | `config` | `logic_variables` | The switch, the two footprint bounds, the storeys maximum and the entries a day are logic variables read by the route in one read. — `scripts/seeds/logic_variables.json — house_details_*`, `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)` |
+| 17 | `sharing` | `shared` | Called by the house-details form report_house_details_entry, declared now and mounted by task-556. — `scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json` |
+| 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 21 | `interpretation` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+
+</details>
+
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/api/parcels/house-details/route.ts`
+
+> ⚠️ MF-143 (task-555, PLAN-555-v4; RR-1226, RR-1222 item 4, RR-1228). Modelled on contract_parcels_lot_size_entry. Entitlement gate: the shared parcelToolAccess. The admin revert of an entry is task-213; the switch flip is task-556 under its five conditions. One CONTRACT descriptor per handler file (126 §3.1).
+
+<a id="s-103"></a>
+
+###### `S-103` `report_house_details_entry`
+
+**Programme.** `S-103` · scope `parcel_product` · feature `F02` · build order 2050 · batch `B2` · review `unreviewed` — The house-details entry of the report, the input of the renovation options (MF-143).
+
+**What it is.** The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.
+
+**What it reads and writes.** It posts the three fields to the entry contract with the page's parcel_id; the server checks them, converts the footprint to square metres and stores the three parcel_owner_inputs rows (source user, entered_at) that every viewer of the lot shares; the answer is the stored entry with the footprint formatted on the server in whole square feet.
+
+**Under Spec 126.** **GENERATED.** Rendered by the web FORM binding from render.form and entry_request in house-details-entry-contract.json.
+
+**kind** SURFACE · **archetype** `FORM` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
+
+**Gate.** auth class **authenticated** (The entry route calls getCurrentUserContext first and answers 401 without a signed-in user.) · role **consumer**
+
+**Calls.** `contract_parcels_house_details_entry`
+
+**Components owned.** —
+
+**Emits.** —
+
+**Data lineage.**
+
+_No table is reached by this entry — every value it shows arrives through a contract, or it shows no server data at all._
+
+**Evidence.**
+
+| Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
+|---|---|
+| `files` | `scripts/surfaces/_schema/house-details-entry-contract.json` · `~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html :6141 (the footprint input, placeholder 1,020), :6708 (the storeys stepper), :6726 (the submit rule), :3021 (the label table)` |
+| `contracts` | `contract_parcels_house_details_entry` |
+| `tables` | `migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)` · `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)` |
+| `gate` | `src/app/api/parcels/house-details/route.ts — getCurrentUserContext first, the switch, then the shared parcel_tool gate parcelToolAccess` |
+| `states` | `src/components/surfaces/web/FormBinding.tsx — the six FORM states` |
+| `emits` | `src/app/api/parcels/house-details/route.ts — one logInfo line per request` |
+| `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` · `docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)` |
+
+<details><summary>21 category answers — 21 answered, 0 unresearched</summary>
+
+| # | Category | Answer (closed vocabulary) | Why / evidence |
+|---:|---|---|---|
+| 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 2 | `inputs` | `contract` | The three fields come from entry_request in house-details-entry-contract.json; the route schema adds parcel_id from the page. — `scripts/surfaces/_schema/house-details-entry-contract.json — entry_request, route_request` |
+| 3 | `outputs` | `contract_only` | The write goes through a declared MUTATION contract; the answer carries the stored entry (no optimistic write). — `src/app/api/parcels/house-details/route.ts` |
+| 4 | `state` | `server_only` | The entry is a shared server fact (Spec 126 §11a.9); nothing persists on the device. — `src/app/api/parcels/house-details/route.ts` |
+| 5 | `staleness` | `live` | Submitted per request. — `src/app/api/parcels/house-details/route.ts` |
+| 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 12 | `errors` | `envelope` | The entry route is wrapped by withApiEnvelope, which returns { data, error, meta } with a sanitised code on any throw; the form renders its error state from that envelope. — `src/lib/api/with-api-envelope.ts — withApiEnvelope always returns the { data, error, meta } envelope`, `src/app/api/parcels/house-details/route.ts` |
+| 13 | `emits` | `none` | The entry rows are their own record (who, when); no analytics or ledger event is declared. — `src/app/api/parcels/house-details/route.ts` |
+| 14 | `offers` | `none` | A user entry form; it renders no sponsored placement. — `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` |
+| 15 | `metering` | `none` | An entry is not a metered product action. — `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` |
+| 16 | `config` | `logic_variables` | The switch, the two footprint bounds, the storeys maximum and the entries a day are logic variables read by the route. — `scripts/seeds/logic_variables.json — house_details_*` |
+| 17 | `sharing` | `shared` | parcel_owner_inputs is read by the report (the renovation options and their See details) for every viewer of the lot. — `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted`, `src/lib/report-projection/read-stored.ts (RECORD_INPUT_SQL, ownerInputOf)` |
+| 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 21 | `interpretation` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+
+</details>
+
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md)
+
+> ⚠️ MF-143 (task-555, PLAN-555-v4 section 3.8; RR-1226, RR-1222 item 4, RR-1228): the census ref is S-103 (~/Buildo-scratch/ids/S-103). The mock's words (report-phone-v27.html :3021, :6141, :6726): Footprint, Storeys, Basement, None, Unfinished, Finished, Add details, the placeholder 1,020 and "Choose the basement."; the other content strings follow report_lot_size_entry where the text is generic. Converted with no mount, as report_lot_size_entry. The bounds are the server's: the form checks the type only.
 
 ### §B `parcel_admin` — admin surfaces that operate the parcel product (26)
 
@@ -10658,8 +10803,8 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `notifications` | `id` · `user_id` · `type` · `title` · `body` · `permit_num` · `trade_slug` · `channel` · `is_read` · `is_sent` · `sent_at` · `created_at` · `lead_id` | `admin_data_quality` · `admin_notifications` · `contract_admin_notifications` · `contract_admin_stats` · `contract_notifications` | `contract_notifications` |
 | `parcel_address_points` | `parcel_id` · `address_point_id` · `computed_at` | `mobile_parcel_disambiguation_map` · `mobile_parcel_search` · `admin_parcel_cost` · `contract_admin_parcels_lookup` · `contract_parcels_lookup` | — |
 | `parcel_buildings` | `id` · `parcel_id` · `building_id` · `is_primary` · `structure_type` · `linked_at` · `match_type` · `confidence` | `mobile_parcel_disambiguation_map` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` · `contract_admin_stats` · `contract_permits_id` · `contract_quality_refresh` | — |
-| `parcel_owner_inputs` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | — | `job_offboarding_sweep_30day` |
-| `parcels` | `id` · `parcel_id` · `feature_type` · `address_number` · `linear_name_full` · `addr_num_normalized` · `street_name_normalized` · `street_type_normalized` · `stated_area_raw` · `lot_size_sqm` · `lot_size_sqft` · `frontage_m` · `frontage_ft` · `depth_m` · `depth_ft` · `geometry` · `date_effective` · `date_expiry` · `created_at` · `centroid_lat` · `centroid_lng` · `is_irregular` · `geom` · `zoning_class` · `zoning_zn_string` · `zoning_gen_zone` · `zoning_holding` · `zone_status` · `bylaw_max_fsi` · `bylaw_max_coverage_pct` · `bylaw_max_height_m` · `bylaw_max_stories` · `bylaw_max_units` · `bylaw_max_density` · `bylaw_min_frontage_m` · `bylaw_min_area_sqm` · `bylaw_standard_setback_m` · `bylaw_pct_commercial_max` · `bylaw_pct_residential_max` · `bylaw_pct_employment_max` · `bylaw_pct_office_max` · `exception_number` · `exception_text` · `bylaw_chapter` · `bylaw_section` · `bylaw_exception_ref` · `in_policy_area` · `on_policy_road` · `in_rooming_house_overlay` · `in_parking_zone_overlay` · `in_building_setback_overlay` · `on_priority_retail` · `in_queenstw_eat_overlay` · `zoning_overlays` · `zoning_base_source_id` · `zoning_dominant_area_share` · `zoning_is_ambiguous` · `zoning_base_source_dataset_version` · `zoning_enriched_at` · `is_in_ravine_protection_area` · `ravine_distance_m` · `ravine_dataset_version_when_enriched` · `is_heritage_designated` · `heritage_designation_type` · `heritage_designation_date` · `heritage_dataset_version_when_enriched` · `is_corner_lot` · `is_through_lot` · `primary_frontage_street_name` · `centreline_dataset_version_when_enriched` · `lot_size_confidence` · `lot_size_basis` · `max_build_setback_basis` · `max_buildable_footprint_sqm` · `max_build_width_m` · `max_build_length_m` · `max_build_height_m` · `max_build_stories` · `max_build_basis` · `max_buildable_gfa_sqm` · `max_buildable_gfa_basis` · `max_build_confidence` · `max_garden_suite_gfa_sqm` · `garden_suite_fits` · `envelope_constrained` · `envelope_constraint_reason` · `imagery_roof_footprint_sqm` · `existing_stories` · `existing_height_m` · `imagery_roof_gfa_sqm` · `existing_width_m` · `existing_length_m` · `existing_structure_confidence` · `existing_other_structures_count` · `existing_other_structures_sqm` · `existing_greenspace_sqm` · `max_newbuild_coa_gfa_sqm` · `cur_basement_gfa_sqm` · `cur_storey_gfa_sqm` · `cur_interior_reno_gfa_sqm` · `cur_est_kitchen_gfa_sqm` · `cur_est_bath_gfa_sqm` · `max_build_stories_basis` · `abuts_laneway` · `max_garage_gfa_sqm` · `garage_capacity_cars` · `garage_constraint_reason` · `garage_permission` · `max_laneway_suite_gfa_sqm` · `max_rear_suite_gfa_sqm` · `rear_suite_type` · `rear_suite_permission` · `cur_floor_gfa_sqm` · `cur_pot_2story_gfa_sqm` · `cur_pot_3story_gfa_sqm` · `cur_gfa_range_basis` · `existing_data_quality_flag` · `max_build_stories_aggressive` · `market_exceeds_bylaw` · `neighbourhood_id` · `neighbourhood_cost_premium` · `opt_aor_storeys` · `opt_aor_gfa_sqm` · `opt_aor_units` · `opt_coa_storeys` · `opt_coa_gfa_sqm` · `opt_suite_type` · `opt_suite_fits_full` · `opt_binding_constraint` · `opt_config_confidence` · `optimal_config` · `nearby_builds_summary` · `comparable_builds` · `comp_count` · `comp_dominant_build` · `comp_build_ratio_p50` · `comp_fsi_p50` · `cur_gfa_low_sqm` · `cur_gfa_high_sqm` · `cur_storeys_range` · `cur_gfa_band_basis` · `parcel_cost_menu` · `cost_fb_total` · `cost_coa_total` · `cost_solar_total` · `cost_garden_suite_total` · `cost_laneway_suite_total` · `cost_garage_total` · `cost_gut_total` · `cost_addition_total` · `cost_kitchen_per_sqm` · `cost_bath_per_sqm` · `cost_basement_per_sqm` · `cost_basement_underpin_per_sqm` · `max_build_fsi` · `coa_fsi` · `realized_fsi_p90` · `lot_size_source` · `massing_enriched_at` · `in_sixplex_area` · `sixplex_area_type` · `sixplex_membership_basis` | `mobile_parcel_detail` · `mobile_parcel_disambiguation_map` · `mobile_parcel_search` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed_inspector` · `admin_parcel_cost` · `contract_admin_leads_inspect_id` · `contract_admin_parcels_lookup` · `contract_admin_stats` · `contract_parcels_lookup` · `contract_parcels_tracked` · `contract_parcels_tracked_add` · `contract_permits_id` | — |
+| `parcel_owner_inputs` | `id` · `parcel_id` · `input_key` · `value_num` · `value_word` · `source` · `entered_at` · `entered_by` · `status` · `reverted_at` · `reverted_by` | `contract_parcels_house_details_entry` | `contract_parcels_house_details_entry` · `job_offboarding_sweep_30day` |
+| `parcels` | `id` · `parcel_id` · `feature_type` · `address_number` · `linear_name_full` · `addr_num_normalized` · `street_name_normalized` · `street_type_normalized` · `stated_area_raw` · `lot_size_sqm` · `lot_size_sqft` · `frontage_m` · `frontage_ft` · `depth_m` · `depth_ft` · `geometry` · `date_effective` · `date_expiry` · `created_at` · `centroid_lat` · `centroid_lng` · `is_irregular` · `geom` · `zoning_class` · `zoning_zn_string` · `zoning_gen_zone` · `zoning_holding` · `zone_status` · `bylaw_max_fsi` · `bylaw_max_coverage_pct` · `bylaw_max_height_m` · `bylaw_max_stories` · `bylaw_max_units` · `bylaw_max_density` · `bylaw_min_frontage_m` · `bylaw_min_area_sqm` · `bylaw_standard_setback_m` · `bylaw_pct_commercial_max` · `bylaw_pct_residential_max` · `bylaw_pct_employment_max` · `bylaw_pct_office_max` · `exception_number` · `exception_text` · `bylaw_chapter` · `bylaw_section` · `bylaw_exception_ref` · `in_policy_area` · `on_policy_road` · `in_rooming_house_overlay` · `in_parking_zone_overlay` · `in_building_setback_overlay` · `on_priority_retail` · `in_queenstw_eat_overlay` · `zoning_overlays` · `zoning_base_source_id` · `zoning_dominant_area_share` · `zoning_is_ambiguous` · `zoning_base_source_dataset_version` · `zoning_enriched_at` · `is_in_ravine_protection_area` · `ravine_distance_m` · `ravine_dataset_version_when_enriched` · `is_heritage_designated` · `heritage_designation_type` · `heritage_designation_date` · `heritage_dataset_version_when_enriched` · `is_corner_lot` · `is_through_lot` · `primary_frontage_street_name` · `centreline_dataset_version_when_enriched` · `lot_size_confidence` · `lot_size_basis` · `max_build_setback_basis` · `max_buildable_footprint_sqm` · `max_build_width_m` · `max_build_length_m` · `max_build_height_m` · `max_build_stories` · `max_build_basis` · `max_buildable_gfa_sqm` · `max_buildable_gfa_basis` · `max_build_confidence` · `max_garden_suite_gfa_sqm` · `garden_suite_fits` · `envelope_constrained` · `envelope_constraint_reason` · `imagery_roof_footprint_sqm` · `existing_stories` · `existing_height_m` · `imagery_roof_gfa_sqm` · `existing_width_m` · `existing_length_m` · `existing_structure_confidence` · `existing_other_structures_count` · `existing_other_structures_sqm` · `existing_greenspace_sqm` · `max_newbuild_coa_gfa_sqm` · `cur_basement_gfa_sqm` · `cur_storey_gfa_sqm` · `cur_interior_reno_gfa_sqm` · `cur_est_kitchen_gfa_sqm` · `cur_est_bath_gfa_sqm` · `max_build_stories_basis` · `abuts_laneway` · `max_garage_gfa_sqm` · `garage_capacity_cars` · `garage_constraint_reason` · `garage_permission` · `max_laneway_suite_gfa_sqm` · `max_rear_suite_gfa_sqm` · `rear_suite_type` · `rear_suite_permission` · `cur_floor_gfa_sqm` · `cur_pot_2story_gfa_sqm` · `cur_pot_3story_gfa_sqm` · `cur_gfa_range_basis` · `existing_data_quality_flag` · `max_build_stories_aggressive` · `market_exceeds_bylaw` · `neighbourhood_id` · `neighbourhood_cost_premium` · `opt_aor_storeys` · `opt_aor_gfa_sqm` · `opt_aor_units` · `opt_coa_storeys` · `opt_coa_gfa_sqm` · `opt_suite_type` · `opt_suite_fits_full` · `opt_binding_constraint` · `opt_config_confidence` · `optimal_config` · `nearby_builds_summary` · `comparable_builds` · `comp_count` · `comp_dominant_build` · `comp_build_ratio_p50` · `comp_fsi_p50` · `cur_gfa_low_sqm` · `cur_gfa_high_sqm` · `cur_storeys_range` · `cur_gfa_band_basis` · `parcel_cost_menu` · `cost_fb_total` · `cost_coa_total` · `cost_solar_total` · `cost_garden_suite_total` · `cost_laneway_suite_total` · `cost_garage_total` · `cost_gut_total` · `cost_addition_total` · `cost_kitchen_per_sqm` · `cost_bath_per_sqm` · `cost_basement_per_sqm` · `cost_basement_underpin_per_sqm` · `max_build_fsi` · `coa_fsi` · `realized_fsi_p90` · `lot_size_source` · `massing_enriched_at` · `in_sixplex_area` · `sixplex_area_type` · `sixplex_membership_basis` | `mobile_parcel_detail` · `mobile_parcel_disambiguation_map` · `mobile_parcel_search` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed_inspector` · `admin_parcel_cost` · `contract_admin_leads_inspect_id` · `contract_admin_parcels_lookup` · `contract_admin_stats` · `contract_parcels_lookup` · `contract_parcels_tracked` · `contract_parcels_tracked_add` · `contract_permits_id` · `contract_parcels_house_details_entry` | — |
 | `permit_history` | `id` · `permit_num` · `revision_num` · `sync_run_id` · `field_name` · `old_value` · `new_value` · `changed_at` | `web_permit_detail` · `contract_permits_id` | `contract_admin_sync` · `contract_sync` |
 | `permit_inspections` | `id` · `permit_num` · `stage_name` · `status` · `inspection_date` · `scraped_at` · `created_at` | `web_permit_detail` · `contract_permits_id` · `contract_quality_refresh` | — |
 | `permit_parcels` | `id` · `permit_num` · `revision_num` · `parcel_id` · `match_type` · `confidence` · `linked_at` | `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` · `contract_admin_stats` · `contract_permits_id` · `contract_quality_refresh` | — |
@@ -10706,7 +10851,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `mv_monthly_permit_stats` | _net-new — no introspected columns_ | `admin_market_metrics` · `contract_admin_market_metrics` | `job_mv_monthly_permit_stats_refresh` |
 | `offers` | _net-new — no introspected columns_ | `admin_placements` · `advertiser_self_metrics` · `contract_admin_placements_list` · `contract_admin_offer_upsert` | `admin_placements` |
 | `parcel_lot_form` | _net-new — no introspected columns_ | `mobile_parcel_semi_question` | — |
-| `parcel_report_records` | _net-new — no introspected columns_ | `contract_parcels_tracked` | `contract_parcels_lookup` · `contract_parcels_tracked_add` · `contract_parcels_lot_size_entry` |
+| `parcel_report_records` | _net-new — no introspected columns_ | `contract_parcels_tracked` | `contract_parcels_lookup` · `contract_parcels_tracked_add` · `contract_parcels_lot_size_entry` · `contract_parcels_house_details_entry` |
 | `parcel_user_inputs` | _net-new — no introspected columns_ | `contract_parcels_lot_size_entry` · `contract_admin_lot_size_revert` | `job_offboarding_sweep_30day` |
 | `pdf_exports` | _net-new — no introspected columns_ | `admin_export_audit` | — |
 | `pg_class` | _net-new — no introspected columns_ | `admin_data_quality` · `admin_pipeline_step_output` · `contract_admin_pipeline_step_output` · `contract_admin_stats` | — |
@@ -10760,4 +10905,4 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 
 ---
 
-*Generated from 182 census rows and 275 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
+*Generated from 184 census rows and 275 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*

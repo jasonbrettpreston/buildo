@@ -8118,5 +8118,370 @@
         "status": "unreviewed"
       }
     }
+  },
+  {
+    "kind": "SURFACE",
+    "status": "generated",
+    "docs": {
+      "purpose": "The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.",
+      "data_story": "It posts the three fields to the entry contract with the page's parcel_id; the server checks them, converts the footprint to square metres and stores the three parcel_owner_inputs rows (source user, entered_at) that every viewer of the lot shares; the answer is the stored entry with the footprint formatted on the server in whole square feet.",
+      "under_126": "**GENERATED.** Rendered by the web FORM binding from render.form and entry_request in house-details-entry-contract.json."
+    },
+    "evidence": {
+      "files": [
+        "scripts/surfaces/_schema/house-details-entry-contract.json",
+        "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html :6141 (the footprint input, placeholder 1,020), :6708 (the storeys stepper), :6726 (the submit rule), :3021 (the label table)"
+      ],
+      "contracts": [
+        "contract_parcels_house_details_entry"
+      ],
+      "tables": [
+        "migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)",
+        "migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)"
+      ],
+      "gate": [
+        "src/app/api/parcels/house-details/route.ts — getCurrentUserContext first, the switch, then the shared parcel_tool gate parcelToolAccess"
+      ],
+      "states": [
+        "src/components/surfaces/web/FormBinding.tsx — the six FORM states"
+      ],
+      "emits": [
+        "src/app/api/parcels/house-details/route.ts — one logInfo line per request"
+      ]
+    },
+    "identity": {
+      "id": "report_house_details_entry",
+      "archetype": "FORM",
+      "platforms": [
+        "web"
+      ],
+      "owns": {
+        "components": []
+      },
+      "owner": "Product report (Spec 126 §11a.9 user inputs) — no individual owner is named by Specs 126/127/128.",
+      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+      "spec_refs": [
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted",
+        "docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)"
+      ],
+      "spec_version": "0-draft",
+      "versioning": {
+        "answer": "none",
+        "why": "Nothing consumes this surface yet: it has no mount until task-556, so no compatibility promise can have been made.",
+        "evidence": [
+          "docs/specs/02-web-admin/127_surface_conversion_procedure.md §4.3 — the golden PAIR pins the shape"
+        ]
+      },
+      "ref": "S-103"
+    },
+    "inputs": {
+      "answer": "contract",
+      "why": "The three fields come from entry_request in house-details-entry-contract.json; the route schema adds parcel_id from the page.",
+      "evidence": [
+        "scripts/surfaces/_schema/house-details-entry-contract.json — entry_request, route_request"
+      ],
+      "contract_ref": [
+        "contract_parcels_house_details_entry"
+      ],
+      "query_key": [],
+      "field_whitelist": [
+        "footprint_sqft",
+        "storeys",
+        "basement"
+      ]
+    },
+    "outputs": {
+      "answer": "contract_only",
+      "why": "The write goes through a declared MUTATION contract; the answer carries the stored entry (no optimistic write).",
+      "evidence": [
+        "src/app/api/parcels/house-details/route.ts"
+      ],
+      "contract_ref": [
+        "contract_parcels_house_details_entry"
+      ],
+      "rollback": "None is applied locally, so none is undone."
+    },
+    "state": {
+      "answer": "server_only",
+      "why": "The entry is a shared server fact (Spec 126 §11a.9); nothing persists on the device.",
+      "evidence": [
+        "src/app/api/parcels/house-details/route.ts"
+      ],
+      "fields": []
+    },
+    "staleness": {
+      "answer": "live",
+      "why": "Submitted per request.",
+      "evidence": [
+        "src/app/api/parcels/house-details/route.ts"
+      ],
+      "offline": "none"
+    },
+    "guards": {
+      "session": {
+        "answer": "authenticated",
+        "why": "The entry route calls getCurrentUserContext first and answers 401 without a signed-in user.",
+        "evidence": [
+          "src/app/api/parcels/house-details/route.ts — getCurrentUserContext first"
+        ]
+      },
+      "rls_class": {
+        "answer": "B",
+        "why": "parcel_owner_inputs is Class B (RLS on, no policy; migration 342); the route reads and writes through the owner connection.",
+        "evidence": [
+          "docs/specs/00-architecture/114_rls_policy_catalog.md §2 — Class B (RLS on, no policy; server-only through the owner connection)",
+          "migrations/342_parcel_owner_inputs.sql — parcel_owner_inputs (Class B: RLS on, no policy; one active row per lot and key, history kept, author SET NULL on erasure)"
+        ]
+      },
+      "disclosure": "none",
+      "entitlement": {
+        "product": "parcel_tool",
+        "statuses": [
+          "trial",
+          "active",
+          "past_due",
+          "admin_managed"
+        ],
+        "on_missing": "403"
+      },
+      "flag": "none",
+      "permission": "none",
+      "rate_bucket": "none"
+    },
+    "render": {
+      "targets": [
+        "screen"
+      ],
+      "projection": "detail",
+      "breakpoints": "mobile_first",
+      "export": "none",
+      "form": {
+        "schema_ref": "scripts/surfaces/_schema/house-details-entry-contract.json#/entry_request",
+        "fields": [
+          {
+            "field": "footprint_sqft",
+            "widget": "number",
+            "label": "report_house_details_entry.field.footprint_sqft",
+            "placeholder": "report_house_details_entry.placeholder.footprint_sqft"
+          },
+          {
+            "field": "storeys",
+            "widget": "number",
+            "label": "report_house_details_entry.field.storeys"
+          },
+          {
+            "field": "basement",
+            "widget": "select",
+            "label": "report_house_details_entry.field.basement"
+          }
+        ],
+        "submit": "report_house_details_entry.submit"
+      }
+    },
+    "checks": [
+      {
+        "id": "house_details_entry_switch_off_no_write",
+        "kind": "error_state",
+        "severity": "FAIL",
+        "blocking": true,
+        "when": "pre",
+        "why": "While house_details_entry_enabled is off the route answers 403 ENTRY_OFF before any other read or write (src/tests/parcels-house-details-route.infra.test.ts T1)."
+      },
+      {
+        "id": "report_house_details_entry__auth_class_parity",
+        "kind": "auth_class_parity",
+        "severity": "FAIL",
+        "blocking": true,
+        "when": "pre",
+        "why": "guards.session \"authenticated\" equals the contract it posts to: classifyRoute(\"/api/parcels/house-details\") → \"authenticated\" and getCurrentUserContext is the first await of src/app/api/parcels/house-details/route.ts (src/tests/parcel-routes.security.test.ts)."
+      }
+    ],
+    "invariants": "none",
+    "plausibility": "none",
+    "states": [
+      {
+        "name": "static",
+        "golden": "static"
+      },
+      {
+        "name": "loading",
+        "golden": "loading"
+      },
+      {
+        "name": "error",
+        "golden": "error"
+      },
+      {
+        "name": "hit",
+        "golden": "hit"
+      },
+      {
+        "name": "unauthorized",
+        "golden": "unauthorized"
+      },
+      {
+        "name": "offline",
+        "golden": "offline"
+      }
+    ],
+    "errors": {
+      "answer": "envelope",
+      "why": "The entry route is wrapped by withApiEnvelope, which returns { data, error, meta } with a sanitised code on any throw; the form renders its error state from that envelope.",
+      "evidence": [
+        "src/lib/api/with-api-envelope.ts — withApiEnvelope always returns the { data, error, meta } envelope",
+        "src/app/api/parcels/house-details/route.ts"
+      ],
+      "classes": [
+        {
+          "class": "401",
+          "ui": "The unauthorized state: sign in again."
+        },
+        {
+          "class": "403",
+          "ui": "The error state; no form is mounted while the switch is off."
+        },
+        {
+          "class": "400",
+          "ui": "The error state with the server message of the first faulty field (footprint, then basement, then storeys)."
+        },
+        {
+          "class": "409",
+          "ui": "The hit state from the stored entry; the form never re-posts."
+        },
+        {
+          "class": "500",
+          "ui": "The error state, with a retry control."
+        }
+      ],
+      "no_retry": [
+        "401",
+        "403",
+        "409"
+      ]
+    },
+    "emits": {
+      "answer": "none",
+      "why": "The entry rows are their own record (who, when); no analytics or ledger event is declared.",
+      "evidence": [
+        "src/app/api/parcels/house-details/route.ts"
+      ],
+      "analytics": [],
+      "ledger_events": [],
+      "breadcrumbs": []
+    },
+    "offers": {
+      "answer": "none",
+      "why": "A user entry form; it renders no sponsored placement.",
+      "evidence": [
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted"
+      ]
+    },
+    "metering": {
+      "answer": "none",
+      "why": "An entry is not a metered product action.",
+      "evidence": [
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted"
+      ]
+    },
+    "config": {
+      "answer": "logic_variables",
+      "why": "The switch, the two footprint bounds, the storeys maximum and the entries a day are logic variables read by the route.",
+      "evidence": [
+        "scripts/seeds/logic_variables.json — house_details_*"
+      ],
+      "logic_variables": [
+        {
+          "name": "house_details_entry_enabled",
+          "min": 0,
+          "max": 0,
+          "on_invalid": "fail",
+          "why": "Write-gating: anything but 1 inside the seed bounds (0-0 as seeded) reads off; the route answers 403 ENTRY_OFF before any other read or write."
+        },
+        {
+          "name": "house_details_footprint_min_sqft",
+          "min": 1,
+          "max": 1000,
+          "on_invalid": "fail",
+          "why": "Write-affecting: while the switch is on, a missing or out-of-bounds value, or a minimum not below the maximum, is a sanitised 500 with nothing written."
+        },
+        {
+          "name": "house_details_footprint_max_sqft",
+          "min": 1000,
+          "max": 100000,
+          "on_invalid": "fail",
+          "why": "Write-affecting: as the minimum."
+        },
+        {
+          "name": "house_details_storeys_max",
+          "min": 1,
+          "max": 10,
+          "on_invalid": "fail",
+          "why": "Write-affecting: while the switch is on, a missing or out-of-bounds value, or one that is not a multiple of the half step, is a sanitised 500 with nothing written."
+        },
+        {
+          "name": "house_details_entries_per_day",
+          "min": 1,
+          "max": 100,
+          "on_invalid": "fail",
+          "why": "The rate limit (bucket parcels-house-details:{uid}, a day window); while the switch is on, a value that is not a whole number inside its bounds is a sanitised 500."
+        }
+      ],
+      "retired": []
+    },
+    "sharing": {
+      "answer": "shared",
+      "why": "parcel_owner_inputs is read by the report (the renovation options and their See details) for every viewer of the lot.",
+      "evidence": [
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted",
+        "src/lib/report-projection/read-stored.ts (RECORD_INPUT_SQL, ownerInputOf)"
+      ],
+      "surfaces": [],
+      "varies_by_surface": "This form enters the house once; the report reads it."
+    },
+    "a11y": {
+      "touch_target_min_px": 44,
+      "labels": "complete",
+      "dark_mode": "none",
+      "reduced_motion": "none",
+      "i18n": "none",
+      "safe_area": "none"
+    },
+    "deviations": [
+      {
+        "from": "Spec 126 R-01 / Spec 116 §5 OD5 amendment: a parcel_tool surface is gated on the parcel_tool entitlement",
+        "why": "The entry route calls the shared gate parcelToolAccess (src/lib/parcels/tool-gate.ts), which admits the transitional lead_gen status as the lookup and lot-size routes do (MF-45). Removed by MF-50 with the shared gate's arm.",
+        "adjudicated_by": "operator 2026-11-11, MF-19 D-4 (\"all as recommmended\": the gate is the MF-45 parcel_tool plan) and MF-45 D-4 (a) (the transitional OR, removed by MF-50); the shared gate of task-374 carries it for every parcel route",
+        "date": "2026-11-11"
+      }
+    ],
+    "limitations": [
+      {
+        "what": "The form is declared and goldened but not mounted: the switch is off and the page of task-556 mounts it. The descriptor vocabulary has no step keyword and the form renderer has no stepper, so the mock's footprint step of 10 and its storeys stepper are not declared here (task-556 takes them from the mock).",
+        "measured": "bindings.json mounts[] has no report_house_details_entry row.",
+        "check_id": "house_details_entry_switch_off_no_write"
+      }
+    ],
+    "interpretation": "none",
+    "notes": "MF-143 (task-555, PLAN-555-v4 section 3.8; RR-1226, RR-1222 item 4, RR-1228): the census ref is S-103 (~/Buildo-scratch/ids/S-103). The mock's words (report-phone-v27.html :3021, :6141, :6726): Footprint, Storeys, Basement, None, Unfinished, Finished, Add details, the placeholder 1,020 and \"Choose the basement.\"; the other content strings follow report_lot_size_entry where the text is generic. Converted with no mount, as report_lot_size_entry. The bounds are the server's: the form checks the type only.",
+    "x-draft": {
+      "shard": "web-product",
+      "files": [],
+      "role": "consumer",
+      "generated": "100%",
+      "net_new_tables": [],
+      "designed": true
+    },
+    "programme": {
+      "scope": "parcel_product",
+      "phase": "B2",
+      "why": "The house-details entry of the report, the input of the renovation options (MF-143).",
+      "feature": "F02",
+      "build_order": 2050,
+      "leakage": "none",
+      "product_questions": "none",
+      "review": {
+        "status": "unreviewed"
+      }
+    }
   }
 ]
