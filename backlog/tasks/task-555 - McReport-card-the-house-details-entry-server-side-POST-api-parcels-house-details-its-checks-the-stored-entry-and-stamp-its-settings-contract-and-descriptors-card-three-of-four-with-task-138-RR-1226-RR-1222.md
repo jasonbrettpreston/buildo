@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T17:13:00Z'
+updated_date: '2026-12-21T17:19:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -625,4 +625,6 @@ Dated note 2026-12-21 (lane mchouseapi555; orchestrator decision of 2026-12-21, 
 Correction 2026-12-21 (lane mchouseapi555) to the note above: 17 of the 29 runs refused to connect for want of a database target and 12 have no data validator (counted from the run outputs in the lane folder stepreports/), not 12 refusing.
 
 2026-12-21 lane mchouseapi555: STATION PASS on 83aa24a3c (~/Buildo-scratch/push-station/pass/83aa24a3c5fc7491073e338493407c27aa83c8b2.pass); the MF143-347 rehearsal passed (~/Buildo-scratch/dbjobs/MF143-347/REHEARSAL.pass, sha256 d1a1cc945110); the single-form review diff (check-lane-close.mjs --review-diff task-555 at 83aa24a3c, 411,565 bytes / 410,973 characters over 71 files, under the 480,000 bound, goldens exempt, nothing cut) is saved as docs/reports/lanes/2026-12-21/mchouseapi555/in-out-single.txt beside the TASK file.
+
+2026-12-21 lane mchouseapi555: the output review round 1 grounder file (Sonnet-Reviewer-555) is saved unedited by save-report as docs/reports/lanes/2026-12-21/mchouseapi555/GROUNDER.md (3081 bytes, byte-identical): 3 findings (review#1 and review#2 LOW, review#3 NIT, all CONFIRMED), 2 dropped after verifying; committed before any fix.
 <!-- SECTION:NOTES:END -->
