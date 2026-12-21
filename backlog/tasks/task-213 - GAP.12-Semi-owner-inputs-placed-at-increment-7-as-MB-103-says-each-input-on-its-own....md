@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-09T13:51:00Z'
+updated_date: '2026-12-21T13:39:00Z'
 due_date: '2026-11-26'
 labels:
   - '7'
@@ -74,4 +74,6 @@ who (plan text): lane (owner-entry schema; DB job rehearsed, operator GO)
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-09 (task-534 RECORDS.SWEEP, lane mcrecords534; a plan finding from PLAN-97-v4 on the task-97 card, not a ruling; prior text kept): the task-97 plan leaves the semi keys to this card. PLAN-97-v4 section 2: "The semi keys (wall distance, semi/detached answer) are not admitted. They are task-213's, at increment 7, with its own migration (§11)." Section 11: "the semi wall distance and the semi/detached answer (INC-7 B1 and B2): task-213 at increment 7, by its own migration, with its TypeScript key map in the same commit (MB-42 note :768);" The same plan keeps only the semi-only disclosures of the nine half_lot examples for this card. Nothing of this card is built by task-97.
+
+Dated note 2026-12-20 (orchestrator; RR-1018; Spec 126:911 "earlier entries are kept in history, so a bad entry can be reverted"; PLAN-555-v3 sections 3.9 and 9.3; PRE-RULING-555.txt point 1): added to this card's scope under RR-1018, the audited admin revert of a house-details entry. This card is the owner-entry store card (the Semi owner inputs), and it is the only open card on that store, so the house-details revert is added here; when this card is planned, its Files line takes the revert route's paths through the card tool. task-555 builds the entry route only. The table parcel_owner_inputs (migration 342) keeps history and a reverted status, and the stamp moves on a revert (read-stored.ts RECORD_INPUT_SQL), but no route reverts an owner input. The entry is shared, entered once per lot and limited to five lots a user a day, so a wrong or hostile entry stays until a revert exists. The model is the lot-size revert route, PUT /api/admin/parcels/lot-size/revert (src/app/api/admin/parcels/lot-size/revert/route.ts: one UPDATE to reverted of the active rows, one admin_audit_log row, one transaction, not gated by the entry switch), and its surface admin_lot_size_revert. Rule: the switch house_details_entry_enabled is not flipped, and its seed max bound is not raised, until (1) this admin revert is built and folded, AND (2) migration 347 is applied on dev by the operator's own typed GO, AND (3) task-556 is built; the card that raises the bound quotes this rule in its plan. The decision to flip is the operator's, taken on the card that raises the bound, with his typed GO for every dev step (RR-0709).
 <!-- SECTION:NOTES:END -->

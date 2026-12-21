@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-21T13:39:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -73,3 +73,9 @@ who (plan text): fresh lane (no builder context) with the page-proof tool; opera
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.4): the owner-input path of this proof now has its writer: POST /api/parcels/house-details (task-555), behind the switch house_details_entry_enabled (off). Its live-database arm is part (g) of src/tests/db/parcel-owner-inputs.db.test.ts, run by the DB job MF143-347 on the test stack. The proof of the whole path (entry, stored rows, stamp, record recomputed, the six renovation options shown) needs the switch lifted on the test stack and is this card's.
+<!-- SECTION:NOTES:END -->

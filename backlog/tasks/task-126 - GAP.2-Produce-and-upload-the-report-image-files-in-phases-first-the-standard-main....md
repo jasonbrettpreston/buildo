@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T22:52:00Z'
+updated_date: '2026-12-21T13:39:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -531,4 +531,6 @@ Dated note 2026-12-11 (orchestrator): the dependency on task-125 is removed; tas
 Dated note 2026-12-11 (orchestrator; RR-1088, RR-1091): the card is widened on the operator's word ("start the fix widened TASK 126") to hold the phone first-open picture fix, the batch import, the From the side pictures out of the tuner, and the storey check on upload; the Description is rewritten from the read-only drafter Sonnet-Draft-126's text (~/Buildo-scratch/lanes-20261211/cards/DRAFT-126-handback.txt), the earlier text kept at its foot; ten acceptance items are added after the eight it had. The plan is reviewed before any lane.
 
 Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554; route ruling Sonnet-Route-138-C4 of task-138): item 3 also covers the six renovation sections o7, o9 to o13: a side picture place and key for each (pictures.ts sideKeyOf has none for them) and the view.label pills on the pictures; task-554 places the view.picture parts and the flags side_o7, side_o9 to side_o13, which draw nothing until a key exists. The admin words 'Option 7 · Renovation · ...' for the five renovation picture places (their stored o7/ keys are kept) and the admin upload help change here together.
+
+Dated note 2026-12-20 (orchestrator; RR-1018; task-554 plan 3.7 and its Final Summary): still owed, the media-row read: whether any media row of key o7, renovation_addition, back carries a storeys rule (if none does, the o7 picture choice does not change; if one does, the choice follows the Back storeys). No lane may connect to a database; the read rides the orchestrator's next DB job with a dev read (the job MF143-347 of task-555 is a candidate) and its answer is written here.
 <!-- SECTION:NOTES:END -->

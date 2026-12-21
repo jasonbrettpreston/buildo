@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T23:37:00Z'
+updated_date: '2026-12-21T13:39:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -117,4 +117,6 @@ Dated note 2026-12-20 (orchestrator; RR-1018; RR-1222 item 2; RR-1224; RR-1225; 
 Dated note 2026-12-20 (orchestrator; RR-1018; RR-1025; RR-1229; plan ruling Sonnet-Plan-554, round 1, reality-check#1, reality-check#2 and reality-check#6): added to the note above. The row set of o10 to o13 is a placeholder pending the operator's answer (item 1). A no changes only the table: the pending rows of o10 to o13 become what he names, as words and parts only; no code changes. o9 and o10 with a computed 0 (no up part and no Back; no gain) show 0 sq ft today; their Not yet evaluated rule is owed here. Also owed here: the See details sentence for the missing_input and house row reasons, which have no status text today.
 
 Dated note 2026-12-20 (orchestrator; plan fold check Sonnet-Plan-554): item 1 of the note above is this: on Expand Envelope, Full Gut Job and the two basement options, the From above and From the side views carry seven waiting rows that read Not yet evaluated because the engine works out no such figures for these types; he is asked at the close look item whether to keep the seven, show fewer, or show none on each of the four; the question and its recommendation are in docs/reports/reviews/task-554/GROUNDER-PLAN.md, Operator items.
+
+Dated note 2026-12-20 (orchestrator; RR-1018; task-554 Final Summary, the note it left owed; route ruling Sonnet-Route-554-C3): the lock R2c of src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts now judges the renovation sections. A later card that binds Back figures on o9 (building type renovation_addition) is green under R2c; binding reno_back rows on o10 to o13 would be red, because the stored rows exist only for renovation_addition. task-555 changes none of this card's items: o9 and o10 with a computed 0 still show 0 sq ft, and the See details sentences for the missing_input and house row reasons are still owed here. Once real entries exist (after the switch flip) these states can reach a user, so they are settled before the flip.
 <!-- SECTION:NOTES:END -->
