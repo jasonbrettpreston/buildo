@@ -4,11 +4,11 @@ title: >-
   McReport card: the From above and From the side views on the six renovation
   options and the Back figures on Addition Back, phone and web (card two of four
   with task-138; RR-1226, RR-1224, RR-1225)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T03:00:00Z'
+updated_date: '2026-12-21T03:17:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -34,6 +34,9 @@ references:
     compliance:inc-6c backlog/docs/increments/doc-9 -
     Increment-6c-requirements.md
   - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
+  - docs/reports/lanes/2026-12-20/mcreno554/REPORT.md
+  - docs/reports/lanes/2026-12-20/mcreno554/GROUNDER.md
+  - docs/reports/lanes/2026-12-20/mcreno554/TRIAGE.md
 priority: high
 type: build
 ordinal: 225210
@@ -49,40 +52,40 @@ Files: backlog/tasks/task-554 - McReport-card-the-From-above-and-From-the-side-v
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of o7, o9, o10, o11, o12, o13 holds the From above and From the side parts in the form Option 1 holds.
-- [ ] #2 The flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads view.picture on exactly o1 to o5 and o7, o9 to o13 with the matching flags, with its prior text in a dated comment and planted twins shown red.
-- [ ] #3 Addition Back shows Addition, Width, Rear and Footprint under From above and Storeys, Height and Main wall height under From the side, bound to reno_back_depth_fit_m, reno_back_width_m, reno_back_rear_yard_m, reno_back_footprint_fit_m2, reno_back_storeys, reno_back_height_m and reno_back_main_wall_m.
-- [ ] #4 The same seven figures are rows of the Addition Back size sheet; Back Size stays the existing B9.1 row.
-- [ ] #5 A figure whose stored row is not computed shows the dash and the rows after it keep their own figures; a lot with no stored renovation row shows no renovation option, as task-138 left it.
-- [ ] #6 The Addition row carries "(estimated)" in the size sheet only, when the stored depth-fit row carries the engine's existing-depth-assumed flag, through the flag est_o7.
-- [ ] #7 The picture set of Addition Back reads the fitted storeys from the binding o7.side.storeys, with no edit to pictures.ts.
-- [ ] #8 o9 to o13 hold seven waiting label/value pairs each, 35 pending parts tagged task-276, no number invented.
-- [ ] #9 No owed entry tagged task-554 remains; the six B17 entries are tagged task-288 and the six VIEW-S entries task-126; the owed count is 39; NO TASK stays 22.
-- [ ] #10 The landing sample carries a fill for every figure it shows (14 on o7, 35 on the five) and nothing in it reads as pending.
-- [ ] #11 RECORD_FIELDS reads 38 with the seven names, and the bound-number lock passes with its floor re-pinned from the run.
-- [ ] #12 Phone and web draw the same rows from the same table with no renderer edit; the page_renovation state and the web renovation state each have a lock for the six faces, and the web lock has the 375 px class case.
-- [ ] #13 Every re-pinned lock has a dated comment with its prior value and ruling, a planted twin, and a red file under docs/reports/red-evidence/MF-142/, fix commits included.
-- [ ] #14 The review diff is at or under 400,000 bytes (notice, RR-1229; estimate about 210,000 GUESS, realistic upper about 350,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
-- [ ] #15 The dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator on the board before launch, the second task-276 note included.
-- [ ] #16 A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth. A computed Back is unchanged. o9 is unchanged. (the computed-0 display on o9 and o10 is owed to task-276, section 9.1)
-- [ ] #17 The six Back reason words each have a status text: No Back fits for back_below_min_depth and Not yet evaluated for the other five.
-- [ ] #18 An Addition Back that reads Not yet evaluated sends no cost, size or figure value, and a Tracked Lots favourite on it shows the name with no size.
-- [ ] #19 The sample figures of Addition Back agree with each other: footprint times storeys equals the size tile and Addition times Width equals the footprint, within rounding.
-- [ ] #20 The FE-71 row carries the dated note that FE-72 amends its shown rule, and the handbook is regenerated with it.
+- [x] #1 Each of o7, o9, o10, o11, o12, o13 holds the From above and From the side parts in the form Option 1 holds.
+- [x] #2 The flags list declares side_o7 and side_o9 to side_o13, and the gallery lock reads view.picture on exactly o1 to o5 and o7, o9 to o13 with the matching flags, with its prior text in a dated comment and planted twins shown red.
+- [x] #3 Addition Back shows Addition, Width, Rear and Footprint under From above and Storeys, Height and Main wall height under From the side, bound to reno_back_depth_fit_m, reno_back_width_m, reno_back_rear_yard_m, reno_back_footprint_fit_m2, reno_back_storeys, reno_back_height_m and reno_back_main_wall_m.
+- [x] #4 The same seven figures are rows of the Addition Back size sheet; Back Size stays the existing B9.1 row.
+- [x] #5 A figure whose stored row is not computed shows the dash and the rows after it keep their own figures; a lot with no stored renovation row shows no renovation option, as task-138 left it.
+- [x] #6 The Addition row carries "(estimated)" in the size sheet only, when the stored depth-fit row carries the engine's existing-depth-assumed flag, through the flag est_o7.
+- [x] #7 The picture set of Addition Back reads the fitted storeys from the binding o7.side.storeys, with no edit to pictures.ts.
+- [x] #8 o9 to o13 hold seven waiting label/value pairs each, 35 pending parts tagged task-276, no number invented.
+- [x] #9 No owed entry tagged task-554 remains; the six B17 entries are tagged task-288 and the six VIEW-S entries task-126; the owed count is 39; NO TASK stays 22.
+- [x] #10 The landing sample carries a fill for every figure it shows (14 on o7, 35 on the five) and nothing in it reads as pending.
+- [x] #11 RECORD_FIELDS reads 38 with the seven names, and the bound-number lock passes with its floor re-pinned from the run.
+- [x] #12 Phone and web draw the same rows from the same table with no renderer edit; the page_renovation state and the web renovation state each have a lock for the six faces, and the web lock has the 375 px class case.
+- [x] #13 Every re-pinned lock has a dated comment with its prior value and ruling, a planted twin, and a red file under docs/reports/red-evidence/MF-142/, fix commits included.
+- [x] #14 The review diff is at or under 400,000 bytes (notice, RR-1229; estimate about 210,000 GUESS, realistic upper about 350,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
+- [x] #15 The dated notes of plan 9.1 to 9.3 are on task-276, task-126 and task-288, written by the orchestrator on the board before launch, the second task-276 note included.
+- [x] #16 A lot whose Back height row is not_applicable no_back_room or back_below_min_depth shows Addition Back as Not yet evaluated with the reason in See details: No Back fits for back_below_min_depth. A computed Back is unchanged. o9 is unchanged. (the computed-0 display on o9 and o10 is owed to task-276, section 9.1)
+- [x] #17 The six Back reason words each have a status text: No Back fits for back_below_min_depth and Not yet evaluated for the other five.
+- [x] #18 An Addition Back that reads Not yet evaluated sends no cost, size or figure value, and a Tracked Lots favourite on it shows the name with no size.
+- [x] #19 The sample figures of Addition Back agree with each other: footprint times storeys equals the size tile and Addition times Width equals the footprint, within rounding.
+- [x] #20 The FE-71 row carries the dated note that FE-72 amends its shown rule, and the handbook is regenerated with it.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -496,3 +499,11 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 
 2026-12-20 output review round 1 fix (lane mcreno554), all four findings: review#1 the page table comment re-worded (six B17 owed entries task-288, six VIEW-S task-126) with a dated note keeping the prior text, every copy regenerated in the plan section 4 order and each check form 0; review#2 the pin 8 twin now plants est_o9 in a copy of the table and fails the producer-set check; review#3 the R2c twins split into four cases, each red on its own with only R2c disabled (fix1-red.txt, c3-red.txt part d); review#4 the R2c message and comment say what the check does (an outside row of the section's own building type), allow-list unchanged per Sonnet-Route-554-C3.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-554 (MF-142), lane mcreno554, the From above and From the side views on the six renovation options and the seven Back figures on Addition Back, phone and web, built on PLAN-554-v4 with route rulings Sonnet-Route-554-C1, Sonnet-Route-554-C2 (operator RR-1234) and Sonnet-Route-554-C3. Work commit c2783656e (related run 44 files, 1722 tests; GATE OK), C3 74bd24127, fix round 6a3eede81; STATION PASS on 6a3eede81 (STATION.pass 7fc6d3d07). Review in the single form (Sonnet-Review-554): 4 LOW confirmed, all fixed in 6a3eede81, 3 dropped; FIX-CHECK.md signed by the reviewer (8d52edd01). Evidence: docs/reports/red-evidence/MF-142/ (c1-red, c2-red, c2-green, c3-red, fix1-red). AC15 read on the board: the dated notes are on task-276 (two, the placeholder note included), task-126 and task-288. Owed: the media-row read of plan 3.7 (no database from the lane), operator item 1 (rows of o10 to o13; default seven waiting rows built), the operator's look item with the sample figures, the R2c note for task-276.
+
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-20/mcreno554/GROUNDER.md; triage docs/reports/lanes/2026-12-20/mcreno554/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
