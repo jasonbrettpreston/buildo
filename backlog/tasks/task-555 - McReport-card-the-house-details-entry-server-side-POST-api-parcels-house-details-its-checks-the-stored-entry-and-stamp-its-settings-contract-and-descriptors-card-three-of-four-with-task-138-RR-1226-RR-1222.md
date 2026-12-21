@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T17:01:00Z'
+updated_date: '2026-12-21T17:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -623,4 +623,6 @@ Dated note 2026-12-21 (lane mchouseapi555; orchestrator decision of 2026-12-21, 
 Dated note 2026-12-21 (lane mchouseapi555; orchestrator decision of 2026-12-21, not a ruling, basis RR-0570, form of 29b5ba5cb, precedents 58715c9e3 and ee37b9e96, RR-1229, logged at the end of ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): the station suite on b3058156e failed 29 tests of src/tests/step-conformance.infra.test.ts, rule R-R / Rule 13 (the generated scorecard block is not stale): each of 29 step reports prints the migrations count, 326 before migration 347 and 327 after. PLAN-555-v4 section 4 had no step-report refresh step. Each report is run alone with step-validate --step=<slug> --fast --write with no database target (12 runs refuse to connect, as in the precedent); every report moves two lines (row 1, the migrations count 326 -> 327; registry row 52, the pre-commit budget as re-measured on the tip). The 29 paths join the Files line through the backlog CLI.
 
 Correction 2026-12-21 (lane mchouseapi555) to the note above: 17 of the 29 runs refused to connect for want of a database target and 12 have no data validator (counted from the run outputs in the lane folder stepreports/), not 12 refusing.
+
+2026-12-21 lane mchouseapi555: STATION PASS on 83aa24a3c (~/Buildo-scratch/push-station/pass/83aa24a3c5fc7491073e338493407c27aa83c8b2.pass); the MF143-347 rehearsal passed (~/Buildo-scratch/dbjobs/MF143-347/REHEARSAL.pass, sha256 d1a1cc945110); the single-form review diff (check-lane-close.mjs --review-diff task-555 at 83aa24a3c, 411,565 bytes / 410,973 characters over 71 files, under the 480,000 bound, goldens exempt, nothing cut) is saved as docs/reports/lanes/2026-12-21/mchouseapi555/in-out-single.txt beside the TASK file.
 <!-- SECTION:NOTES:END -->
