@@ -836,3 +836,39 @@ describe('task-138 (MF-141) the six renovation options on the phone', () => {
     expect(kidNodes(byKey(r.options!, 'options-list')).length).toBe(13);
   });
 });
+
+// TA8 (task-554, MF-142 C1; PLAN-554-v4 sections 3.1 to 3.4 and AC12; RR-1224, RR-1225): the faces of the six renovation options on the phone, from the same
+// parts the web draws (no renderer edit). Each face is one View (report-<id>-above / -side) holding its label then its rows in table order (the task-497 T8 form);
+// no fixed width (375 px); a Rear value with nothing stored reads the dash and the rows after it keep their own figures.
+describe('TA8 task-554 the two faces on the six renovation options (page_renovation)', () => {
+  const v = (): PageView => viewOf('page_renovation');
+  const ROWS: Record<string, number> = { above: 4, side: 3 };
+  it('report-<id>-above and report-<id>-side on each of the six, every face part placed in order; no fixed width', () => {
+    const all = nodes(reportProps(v()).page);
+    for (const id of SIX) for (const view of ['above', 'side']) {
+      const face = all.find((n) => n.props.testID === `report-${id}-${view}`);
+      const parts = v().sections.find((x) => x.id === id)?.parts ?? [];
+      const want = parts.flatMap((p, i) => (p.role.startsWith(`${view}.`) ? [`${id}.${i}.${p.role}`] : []));
+      expect([id, view, want.length]).toEqual([id, view, 1 + 2 * (ROWS[view] as number)]);
+      expect([id, view, face ? refs(face.children, 'part') : 'no face node']).toEqual([id, view, want]);
+      const wide = face ? nodes(face).map((n) => String(n.props.className ?? '')).filter((c) => /(^|\s)(w-\[|min-w-|md:)/.test(c)) : [];
+      expect([id, view, wide]).toEqual([id, view, []]);
+    }
+  });
+  it('o7 face texts are its Back figures; the five read the waiting phrase on every row value', () => {
+    const texts = (id: string, role: string): string[] => (v().sections.find((x) => x.id === id)?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
+    expect(texts('o7', 'above.row.label')).toEqual(['Addition', 'Width', 'Rear', 'Footprint']);
+    expect(texts('o7', 'above.row.value')).toEqual(['14.2 ft (4.32 m)', '19.1 ft (5.81 m)', '19.9 ft (6.08 m)', '270 sq ft · 25 m²']);
+    expect(texts('o7', 'side.row.value')).toEqual(['2', '18.2 ft (5.54 m)', '17.2 ft (5.24 m)']);
+    for (const id of SIX.slice(1)) expect([id, [...texts(id, 'above.row.value'), ...texts(id, 'side.row.value')]]).toEqual([id, Array(7).fill('Not yet evaluated')]);
+  });
+  it('a Rear value with nothing stored reads the dash and Footprint keeps its figure (the k-th label beside the k-th value)', () => {
+    const planted = clone(v());
+    const o7 = planted.sections.find((x) => x.id === 'o7')!;
+    const rear = o7.parts.filter((p) => p.role === 'above.row.value')[2]!;
+    rear.text = '—';
+    const face = nodes(reportProps(planted).page).find((n) => n.props.testID === 'report-o7-above')!;
+    const rows = face.children.filter(isNode).slice(1).map((row) => refs(row.children, 'part').map((r) => o7.parts[Number(r.split('.')[1])]!.text));
+    expect(rows).toEqual([['Addition', '14.2 ft (4.32 m)'], ['Width', '19.1 ft (5.81 m)'], ['Rear', '—'], ['Footprint', '270 sq ft · 25 m²']]);
+  });
+});

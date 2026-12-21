@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-20T23:46:00Z'
+updated_date: '2026-12-21T00:00:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -473,4 +473,8 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 2026-12-20 taken on the board at lane launch (lane mcreno554, worktree /Users/brettpreston_macmini/Buildo-wt-mcreno554, branch wf2/mcreno554), RR-0240
 
 2026-12-20 session 1 (lane mcreno554): launched on plan PLAN-554-v4; commit 0 registers prereg-MF-142-1 (round 282, claimed in ~/Buildo-scratch/ids/round-282 by the orchestrator) and the panel record MF-142.json, with the launch review context docs/reports/reviews/task-554/context-r3.md; no surface path moves; no database touched. Before-launch item 9 (the media-row read of plan 3.7): not read; standing rule 2 of the lane brief forbids any database connection from this lane, so whether a media row of key o7/renovation_addition/back carries a storeys rule is UNVERIFIED (if none does, the o7 picture choice does not change; if one does, the choice follows the Back storeys as AC7 intends). The MF-142 queue row is on the board (936c6fe1c) and joins this branch at the fold; no board commit was named for a merge.
+
+2026-12-20 session 1 (lane mcreno554), route ruling Sonnet-Route-554-C1: plan pin 11 said src/tests/report-pictures.logic.test.ts :76 and :83 are not edited and o7 stays in both null lists. The plan's table edit makes RECORD_FIELDS 38; allRows (:21-22) computes every field on every type at '100', and o7 was already shown (its size row reno_back_gfa_m2 is planted), so o7 reads reno_back_storeys = 100 and both lines go red. The seat's premise (allRows plants no renovation rows) was wrong. Ruled: both lines re-pinned in the plan's re-pin form (dated comment with the prior pin, RR-1225, AC7): o7 leaves the two null lists, :76 gets o7 toBe(100), :83 gets o7 [100, null]. TA6 plants reno_back_storeys '2' with o1 = 3 and o2 = 4 and keeps the plan's twins (a not_applicable reno_back_height_m row with no_back_room or back_below_min_depth makes o7 not_evaluated by the section 3.11 arm, so storeys read null; a storeys row not computed reads null), and adds the size-row twins (reno_back_gfa_m2 not_evaluated, not_applicable or absent reads null) and the other-reason twin (a not_applicable height row with any other reason leaves o7 shown). Red file c2-red.txt. Same file, already on the Files line, no new path; report-most-space and report-lot-size-rule use the same helper pattern, are not on the Files line, assert nothing about o7 storeys, and are expected unmoved (lane to confirm on the wide run).
+
+2026-12-20 C1 (lane mcreno554): the phone tests of TA8 (reportScreens.golden.test.ts, reportPage.behaviour.test.tsx) committed red by a run, docs/reports/red-evidence/MF-142/c1-red.txt (5 failing, all new TA8 cases; 150 passing). The web test edits stay unstaged until C2.
 <!-- SECTION:NOTES:END -->

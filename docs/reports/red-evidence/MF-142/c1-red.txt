@@ -1,0 +1,17 @@
+task-554 (MF-142) C1 red proof. Lane mcreno554, session 1, 2026-12-20.
+Method: the two phone test files (TA8 of PLAN-554-v4 section 5) were RUN on this C1 tree, where the page table, page texts, goldens and props still hold no view part on the six renovation options and no o7 Back row: npm --prefix mobile run test:ci -- --coverage=false with the two paths, under Node v24.22.0 (the task-138 C1 form; Spec 98 names Node 22 for CI). Every red below is a new TA8 assertion; no existing phone test failed.
+HEAD: 9cd24e838dd5ce27b7471ace666231b92e5e1c7f
+
+## The run (failing test names, then the tail)
+  ● TA8 task-554 the two faces on the six renovation options (page_renovation) › report-<id>-above and report-<id>-side on each of the six, every face part placed in order; no fixed width
+  ● TA8 task-554 the two faces on the six renovation options (page_renovation) › o7 face texts are its Back figures; the five read the waiting phrase on every row value
+  ● TA8 task-554 the two faces on the six renovation options (page_renovation) › a Rear value with nothing stored reads the dash and Footprint keeps its figure (the k-th label beside the k-th value)
+  ● TA8 task-554 the two faces on the six renovation options (MF-142) › each of the six draws report-<id>-above and report-<id>-side; o7 shows its Back figures, the five read Not yet evaluated
+  ● TA8 task-554 the two faces on the six renovation options (MF-142) › the Addition Back size sheet holds the seven Back rows with (estimated) under Addition
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+Test Suites: 2 failed, 2 total
+Tests:       5 failed, 150 passed, 155 total
+Snapshots:   0 total
+Time:        10.069 s
+Ran all test suites matching __tests__/reportScreens.golden.test.ts|__tests__/reportPage.behaviour.test.tsx.
