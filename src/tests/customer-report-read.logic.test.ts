@@ -5,7 +5,7 @@
 //
 // MB-44 W (task-123, 1.3) · the customer read module `readCustomerPageResponse` in src/lib/parcels/report-page.ts. Red first (Spec 08 08_agents.md:490),
 // written from docs/reports/lanes/2026-11-19/BL-W/PLAN.md section 4 (T1 to T10). No database: the pool is a scripted fake, as in the tests beside this one.
-//   T1 gate        MAXBLD_WEB_LIVE false: null, and no query of any kind
+//   T1 gate        MAXBLD_REPORT_DATA_LIVE false: null, and no query of any kind (task-556, dated 2026-12-21; prior: MAXBLD_WEB_LIVE)
 //   T2 miss        no parcel, no stamp, table absent, no rows: null (table absent also warns once); a thrown query propagates, never a miss
 //   T3 stale       rows computed against an older catalogue, switchboard or Layer 2 table: null, never the page
 //   T4 current     a response buildPage and the mobile view accept; the expected values are HAND-WRITTEN, not taken from the admin producer
@@ -27,9 +27,17 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 
 const live = { on: false };
+// task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 5 TC2): the house-details switch is 0-0 in the committed seed; the house cases lift its max bound in
+// this test's copy of the seed only (the route test's Proxy form).
+const seedLift = vi.hoisted(() => ({ enabledMax: 0 }));
+vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
+  const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
+  return { default: new Proxy(real, { get: (t, k: string) => (k === 'house_details_entry_enabled' ? { ...t[k], max: seedLift.enabledMax } : t[k]) }) };
+});
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return live.on; },
 }));
 const poolQuery = vi.fn();
 // task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect,
@@ -92,7 +100,9 @@ const UID = '00000000-0000-0000-0000-000000000123';
 const REF = 'P-123';
 // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
 // task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: no settings stored, every family option Not yet available).
-interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null; neighbours?: NeighboursWorld | 'throws' }
+// task-556 (MF-144, dated 2026-12-21): + owner, the lot's active owner rows ({input_key: text}); + house, the six house-details settings rows ('throws' for a
+// failed read); prior interface without them.
+interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null; neighbours?: NeighboursWorld | 'throws'; owner?: Record<string, string>; house?: Array<{ variable_key: string; variable_value: string }> | 'throws' }
 // task-489 (MF-106; RR-0738, RR-0742 item 1), dated 2026-12-04: a planted row for task-128's seven lot fields (the exception number as the read returns it, text);
 // prior row: the factory defaults only (they are null, so a lot without them sends no key).
 // task-518 (MF-121 commit 1b, dated 2026-12-07): + neighbourhood_name, the stored name with its City number kept as stored; prior row without it.
@@ -146,6 +156,11 @@ const script = (lot: Lot, switchOn = true) => async (text: string, params?: unkn
   // task-520 (MF-125 C1), dated 2026-12-11: the customer read also asks for the lot's stored by-law results (its own client, the same time limit); none stored
   // here, so Sides shows the dash; prior script: without this line.
   if (/NULL::text AS option/.test(text)) return { rows: [] };
+  // task-556 (MF-144, dated 2026-12-21): the house-details settings read (one ANY read, told by its switch key); prior script: the catch-all below answered it.
+  if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('house_details_entry_enabled')) {
+    if (lot.house === 'throws') throw new Error('settings down');
+    return { rows: lot.house ?? [] };
+  }
   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
   if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
   if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
@@ -153,7 +168,7 @@ const script = (lot: Lot, switchOn = true) => async (text: string, params?: unkn
   if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: lot.stamp ? [lot.stamp] : [] };
   if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: lot.present }] };
   if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: lot.rows };
-  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: lot.inputStamp ?? null }] };
+  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: lot.inputStamp ?? null, owner_input: lot.owner ?? null }] };
   if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: lot.present ? toRecords(lot.rows, lot.record) : [] };
   if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return { rows: [], rowCount: 0 };
   throw new Error(`unexpected pool query: ${text}`);
@@ -175,6 +190,9 @@ const RENO6 = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
 // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 8; RR-1022 Q2): + est_o7 false, the "(estimated)" flag of the Addition Back Addition row (the
 // producer sends it always, true only with a sent Addition value whose stored row carries the engine's assumed-depth word); prior pin without it.
 const RENO_FLAGS: Record<string, boolean> = { ...Object.fromEntries(RENO6.flatMap((o) => [[`most_space_${o}`, false], [`sheet_${o}`, false], [`reason_${o}`, false], [`exception_${o}`, false]])), est_o7: false };
+// task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.2): the two house-details page flags, false on these lots (the switch reads off, nothing
+// stored); prior pins without them.
+const HOUSE_OFF = { house_details_open: false, house_details_entered: false };
 const RENO_LOT: Record<string, string> = Object.fromEntries(RENO6.flatMap((o) => [[`${o}.row.corner`, 'No'], [`${o}.size.ver`, 'Calculated 11 Nov 2026 · by-law data version ab12cd34']]));
 const EXPECTED_CURRENT = {
   page: 'v21',
@@ -224,7 +242,7 @@ const EXPECTED_CURRENT = {
   },
   hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
-  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -242,7 +260,7 @@ const EXPECTED_GATED = {
   },
   hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
-  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -256,10 +274,12 @@ beforeEach(() => {
   live.on = false;
   settings.sha = 'S-CUR';
   settings.fail = false;
+  seedLift.enabledMax = 0;
   poolQuery.mockReset();
 });
 
-describe('T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data', () => {
+// Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21); prior title: T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data.
+describe('T1 the gate: MAXBLD_REPORT_DATA_LIVE false returns null and reads no lot data', () => {
   it('a current lot is still a miss, and the pool is never touched', async () => {
     use(CURRENT_LOT);
     expect(await readCustomerPageResponse(REF)).toBeNull();
@@ -269,7 +289,7 @@ describe('T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data'
   it('the gate is the first statement of the function (source order)', () => {
     const src = read('src/lib/parcels/report-page.ts');
     const body = src.slice(src.indexOf('export async function readCustomerRecord'));
-    expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
+    expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_REPORT_DATA_LIVE\) return null;/); // task-556 (dated 2026-12-21): prior regex named MAXBLD_WEB_LIVE
   });
 });
 
@@ -368,7 +388,8 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
     // neighbours on its own client: BEGIN, the time limit setting, set_config, REACH_SQL (no settings stored: bad, so no NEIGHBOURS_SQL), COMMIT.
     // task-520 (MF-125 C1), dated 2026-12-11, prior pin: expect(calls).toHaveLength(9). The customer read then reads the lot's stored by-law results on its
     // own client: BEGIN, the time limit setting, set_config, BYLAW_RESULTS_SQL (by the integer id), COMMIT.
-    expect(calls).toHaveLength(14);
+    // task-556 (MF-144 C2), dated 2026-12-21, prior pin: expect(calls).toHaveLength(14). The customer read then reads the house-details settings (one ANY read).
+    expect(calls).toHaveLength(15);
     expect(calls[0]?.[1]).toEqual([REF]);
     expect(calls[1]?.[1]).toEqual([7]);
     expect(calls[2]?.[1]).toEqual([7]);
@@ -376,7 +397,9 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
     expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
     expect(calls.slice(4, 9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/AS centroid_lat/), 'COMMIT']);
     expect(calls[7]?.[1]).toEqual([7, expect.any(Array)]);
-    expect(calls.slice(9).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/FROM bylaw_resolution_results/), 'COMMIT']);
+    // task-556 (MF-144 C2), dated 2026-12-21, prior pin: calls.slice(9) (the by-law read was last); the house-details settings read is now the last call.
+    expect(calls.slice(9, 14).map((c) => c[0])).toEqual(['BEGIN', expect.stringMatching(/FROM logic_variables WHERE variable_key = \$1/), expect.stringMatching(/set_config\('statement_timeout'/), expect.stringMatching(/FROM bylaw_resolution_results/), 'COMMIT']);
+    expect(calls[14]?.[0]).toMatch(/FROM logic_variables WHERE variable_key = ANY/);
     expect(calls[12]?.[1]?.[0]).toBe(7);
     for (const [sql] of calls) expect(sql).not.toContain(REF);
   });
@@ -971,5 +994,52 @@ describe('task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5,
     expect(estProblems(r.response.flags, page.flags)).toEqual([]);
     expect(Object.keys(r.response.flags).filter((k) => k.startsWith('est_'))).toEqual(['est_o7']);
     expect(estProblems(r.response.flags, [...page.flags, 'est_o9'])).toEqual(['est flags sent est_o7 but declared est_o7,est_o9']);
+  });
+});
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.2, 3.3 and 5 TC2; RR-1228): the house read on the customer path. readCustomerRecord asks for it (opts.house); the
+// Tracked Lots list (readStoredRecord with no opts) and the admin preview never do. A thrown settings read is logged and read as closed (no form), and the page
+// is still served.
+describe('TC2 task-556 the house read on the customer path', () => {
+  const ON = [
+    ['house_details_entry_enabled', '1'], ['house_details_footprint_min_sqft', '100'], ['house_details_footprint_max_sqft', '9999'],
+    ['house_details_storeys_max', '4'], ['house_details_entries_per_day', '5'], ['house_details_footprint_lot_ratio_max', '3'],
+  ].map(([variable_key, variable_value]) => ({ variable_key: variable_key as string, variable_value: variable_value as string }));
+  beforeEach(() => { live.on = true; seedLift.enabledMax = 1; });
+  it('the switch on and nothing stored: house_details_open with the house value (the stepper list, its start, the footprint minimum)', async () => {
+    use({ ...CURRENT_LOT, house: ON });
+    const r = (await readCustomerPageResponse(REF)) as Json;
+    expect(r.flags).toMatchObject({ house_details_open: true, house_details_entered: false });
+    expect(r.house).toEqual({ storeys: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((v) => ({ value: v, label: String(v) })), start: 3, footprint_min_sqft: 100 });
+    expect(() => mobilePageView(r)).not.toThrow();
+  });
+  it('all three stored, the switch off: house_details_entered and no house key', async () => {
+    seedLift.enabledMax = 0;
+    use({ ...CURRENT_LOT, house: ON, owner: { footprint_m2: '94.76', storeys: '2', basement: 'finished' } });
+    const r = (await readCustomerPageResponse(REF)) as Json;
+    expect(r.flags).toMatchObject({ house_details_open: false, house_details_entered: true });
+    expect(Object.keys(r)).not.toContain('house');
+  });
+  it('a partial set: both flags false, logged once, no house key', async () => {
+    use({ ...CURRENT_LOT, house: ON, owner: { footprint_m2: '94.76' } });
+    const r = (await readCustomerPageResponse(REF)) as Json;
+    expect(r.flags).toMatchObject(HOUSE_OFF);
+    expect(Object.keys(r)).not.toContain('house');
+    expect(logWarn.mock.calls.filter((c) => c[0] === 'report-house-details')).toEqual([['report-house-details', 'partial house set', { parcel_id: REF }]]);
+  });
+  it('a thrown settings read: logError, both flags false, no house key, the page still served', async () => {
+    use({ ...CURRENT_LOT, house: 'throws' });
+    const r = (await readCustomerPageResponse(REF)) as Json;
+    expect(r).not.toBeNull();
+    expect(r.flags).toMatchObject(HOUSE_OFF);
+    expect(Object.keys(r)).not.toContain('house');
+    expect(logError.mock.calls.some((c) => c[0] === 'report-house-details')).toBe(true);
+  });
+  it('the Tracked Lots read (readStoredRecord with no opts) reads no house settings and sends both flags false', async () => {
+    use({ ...CURRENT_LOT, house: ON });
+    const { readStoredRecord } = await import('@/lib/report-projection/read-stored');
+    const s = await readStoredRecord({ query: (...a: unknown[]) => poolQuery(...a) } as never, REF, 'S-CUR');
+    expect(s?.response.flags).toMatchObject(HOUSE_OFF);
+    expect(poolQuery.mock.calls.some((c) => (c[1] as unknown[] | undefined)?.[0] instanceof Array && ((c[1] as unknown[])[0] as unknown[]).includes('house_details_entry_enabled'))).toBe(false);
   });
 });

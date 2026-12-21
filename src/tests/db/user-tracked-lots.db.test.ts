@@ -157,7 +157,8 @@ describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', ()
       expect(byId[LOT_A]!.nearbyCoa).toEqual({ status: 'found', address: '20 Near St', date: '14 Oct 2026' });
       expect(byId[LOT_B]!.nearbyCoa).toEqual({ status: 'none', address: null, date: null });
       expect(byId[LOT_C]!.nearbyCoa).toEqual({ status: 'not_evaluated', address: null, date: null });
-      // the live switch is off in committed code: no size; task-531 C1 (dated 2026-12-09; RR-0967): a lot with no favourite reads Option 1 (prior: no option)
+      // task-556 (dated 2026-12-21; RR-1259 item 3): no record row: no size (the report data switch is on; this holds only where migration 337 is applied on
+      // the test database; prior comment: the live switch is off in committed code: no size); task-531 C1 (dated 2026-12-09; RR-0967): a lot with no favourite reads Option 1 (prior: no option)
       for (const l of list.lots) expect([l.optionId, l.optionUnits, l.maxBuild, l.maxCoaBuild]).toEqual(['o1', null, null, null]);
       expect(await removeTrackedLot(c, USER, LOT_A)).toBe('removed');
       expect(await removeTrackedLot(c, USER, LOT_A)).toBe('absent');

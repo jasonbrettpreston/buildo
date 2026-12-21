@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/authStore';
-import { ApiError, AccountDeletedError, RateLimitError, NetworkError, ReportLimitError, SubscriptionRequiredError } from '@/lib/errors';
+import { ApiError, AccountDeletedError, EntryOffError, HOUSE_DETAILS_CODES, HOUSE_DETAILS_PATH, HouseDetailsRefusalError, RateLimitError, NetworkError, ReportLimitError, SubscriptionRequiredError } from '@/lib/errors';
 
 // Spec 99 §9.6 amendment: error classes moved to `@/lib/errors` (a leaf
 // module with zero side-effect imports). Re-exported here for backward
@@ -67,6 +67,8 @@ async function fetchWithAuthInternal<T>(
         throw new ReportLimitError(typeof limit === 'number' && Number.isFinite(limit) ? limit : null, typeof resets === 'string' ? resets : null);
       }
       if (errObj?.code === 'SUBSCRIPTION_REQUIRED') throw new SubscriptionRequiredError();
+      // task-556 (MF-144): the house-details entry switch is off. Only for the house-details route: the lot-size route's ENTRY_OFF stays a plain ApiError (its pin).
+      if (errObj?.code === 'ENTRY_OFF' && path === HOUSE_DETAILS_PATH) throw new EntryOffError();
     } catch (e) {
       if (e instanceof AccountDeletedError || e instanceof ApiError) throw e;
     }
@@ -114,6 +116,13 @@ async function fetchWithAuthInternal<T>(
     // that could carry user PII (addresses, names, permit details) into
     // downstream observability (Sentry breadcrumb on thrown ApiError).
     const raw = await response.text().catch(() => '');
+    // task-556 (MF-144, PLAN-556-v5 section 3.7): a 400, 404 or 409 of the house-details route (that path only, so no other route's error class moves) keeps its code (HouseDetailsRefusalError); the server's words
+    // are dropped. Any other code, or a body that is not JSON, keeps the generic path below.
+    if (path === HOUSE_DETAILS_PATH && (response.status === 400 || response.status === 404 || response.status === 409)) {
+      let code: unknown;
+      try { code = ((JSON.parse(raw) as Record<string, unknown>).error as Record<string, unknown> | undefined)?.code; } catch { code = undefined; }
+      if (typeof code === 'string' && HOUSE_DETAILS_CODES.includes(code)) throw new HouseDetailsRefusalError(response.status, code);
+    }
     const safe = raw.length > 0 && raw.length <= 120 ? raw : `HTTP ${response.status}`;
     throw new ApiError(response.status, safe);
   }

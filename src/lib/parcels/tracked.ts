@@ -49,7 +49,7 @@ import { formatPageRule } from '@/lib/report-projection/format';
 import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
 import { readStoredRecord } from '@/lib/report-projection/read-stored';
 import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
-import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web'; // task-556 (RR-1259 item 3): the report data switch (prior: the web live switch)
 
 const TAG = '[parcels/tracked]';
 /** The mock's row form, "2,670 sq ft · 248 m²" (format.ts area_sqft_m2_dot). */
@@ -210,10 +210,10 @@ async function storedSize(db: Queryable, parcelId: string, settingsSha: string, 
  */
 export async function listTrackedLots(db: Queryable, uid: string, opts: { access: ParcelToolAccess }): Promise<TrackedList> {
   const rows = (await db.query<ListRow>(TRACKED_LIST_SQL, [uid, APPROVED_DECISIONS])).rows;
-  const counted = MAXBLD_WEB_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
+  const counted = MAXBLD_REPORT_DATA_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
   // ST.P1: the current settings sha, read once for the list (a failed read costs every lot its size, logged once; the list still answers)
   let settingsSha: string | null = null;
-  if (MAXBLD_WEB_LIVE && rows.length > 0) {
+  if (MAXBLD_REPORT_DATA_LIVE && rows.length > 0) {
     try {
       settingsSha = await readCurrentSettingsSha(db);
     } catch (cause) {
@@ -224,7 +224,7 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
   for (const r of rows) {
     const favourite = favouriteOf(r.favourite_scenario_key);
     let size: Pick = noLineagePick(favourite);
-    if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
+    if (MAXBLD_REPORT_DATA_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
       try {
         size = await storedSize(db, r.parcel_id, settingsSha, favourite);
       } catch (cause) {
@@ -254,7 +254,7 @@ export async function addTrackedLot(db: Queryable, uid: string, parcelId: string
  * counted (or the switch is off): nothing computed, nothing stored. Never throws: ensureLotRecord logs its own failure; a failed window read is logged here.
  */
 export async function storeTrackedRecord(db: Queryable, uid: string, parcelId: string, opts: { access: ParcelToolAccess }): Promise<RecordOutcome | 'skipped'> {
-  if (!MAXBLD_WEB_LIVE) return 'skipped';
+  if (!MAXBLD_REPORT_DATA_LIVE) return 'skipped';
   try {
     const counted = opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
     if (counted !== null && !counted.has(parcelId)) return 'skipped';

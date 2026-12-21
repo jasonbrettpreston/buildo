@@ -59,12 +59,30 @@ const wholeOrNull = (v: unknown): number | null => {
  * task-132 (MF-119; RR-0627, RR-0746): roofOf gives an option's roof form, the roof the producer reads from the stored headline word through the
  * catalogue pairing key (Options 3 and 4), else null; it defaults to null for every option (prior form: roof was null for every option).
  */
-export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[], roofOf: (option: string) => string | null = () => null): Record<string, PictureFacts> {
+export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[], roofOf: (option: string) => string | null = () => null, houseStoreys: number | null = null): Record<string, PictureFacts> {
   const c = lot.columns.is_corner_lot;
   const corner = typeof c === 'boolean' ? c : null;
   const frontage = numOrNull(lot.columns.frontage_m);
   const size = numOrNull(lot.columns.lot_size_sqm);
-  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: roofOf(o) }]));
+  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: ENTERED_STOREYS_OPTIONS.includes(o) ? renovationPictureStoreys(o, houseStoreys) : wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: roofOf(o) }]));
+}
+
+/** task-556 (MF-144, PLAN-556-v5 section 3.8): the renovation sections whose picture reads the entered house storeys (o7 keeps reno_back_storeys). */
+const ENTERED_STOREYS_OPTIONS: readonly string[] = ['o9', 'o10', 'o11', 'o12', 'o13'];
+/** task-556: Expand Envelope, one storey more than the house (RR-1035). */
+const EXPAND_OPTION = 'o10';
+/** task-556: the base pictures take the 3-storey version for 3 storeys or more for now (RR-1039, pending the operator; one below the highest declared set,
+ *  which Expand Envelope keeps). */
+const BASE_STOREYS_MAX = STOREY_SETS[STOREY_SETS.length - 2] as number;
+/**
+ * task-556 (MF-144, PLAN-556-v5 section 3.8; RR-1039 "round up to the next whole storey", RR-1035, RR-1049): the picture storeys of o9 to o13 from the
+ * entered storeys: o9, o11, o12 and o13 the entered storeys rounded up (at most the 3-storey base for now), o10 that number plus 1, each to the nearest
+ * declared set. No entered storeys: null (no picture fact, as before the house details). Never through wholeOrNull (a half storey is a real entry).
+ */
+export function renovationPictureStoreys(option: string, entered: number | null): number | null {
+  if (entered === null || !Number.isFinite(entered)) return null;
+  const up = Math.ceil(entered);
+  return clampStoreys(option === EXPAND_OPTION ? up + 1 : Math.min(up, BASE_STOREYS_MAX));
 }
 
 /**

@@ -25,7 +25,7 @@ import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-nativ
 // option's main picture and its tiles; cssInterop gives it the className the other parts take (the vendored Icon's form, icon.tsx). Prior table ended at SvgXml.
 import { Image } from 'expo-image';
 import { cssInterop } from 'nativewind';
-import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Heart, Info, Lock, MapPin, Minus, Plus, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
@@ -38,7 +38,8 @@ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button,
 /** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
 /** MF-106 (task-484 commit 5, fold 10; RR-0641, RR-0652, RR-0661 A1): + Heart (the favourite heart on the report's option frame). */
 // task-521 (MF-126; Question 1 PENDING, RR-0575 form): + ChevronDown, the report bar's chevron beside the address (v3 :1079); a no removes it.
-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart, ChevronDown };
+/** task-556 (MF-144; the phone report mock v24 question form, its − and + stepper buttons): + Minus and Plus (Fewer storeys and More storeys). */
+export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock, Heart, ChevronDown, Minus, Plus };
 
 type Json = Record<string, unknown>;
 export type SurfaceActions = {
@@ -93,6 +94,13 @@ export type ReportActions = {
   picture_failed: (option: string, slide?: string, blueprint?: string) => void;
   /** task-525 (MF-135; FE-45 device state): show this gallery slide of the option (its id, the brief GAL.i); with blueprint, also open its blueprint sheet. */
   select_slide: (option: string, slide: string, blueprint: boolean) => void;
+  /** task-556 (MF-144, PLAN-556-v5 section 3.6): the house details form: the typed footprint text, Fewer storeys and More storeys (by index), a basement
+   *  choice, Add details. Optional like heart: a host that draws no house details form need not pass them; a tree naming one the host did not pass throws. */
+  house_footprint?: (text: string) => void;
+  house_fewer?: () => void;
+  house_more?: () => void;
+  house_basement?: (value: 'none' | 'unfinished' | 'finished') => void;
+  house_submit?: () => void;
 };
 export type SurfaceTree = { component: string; props: Json; children: unknown[] };
 /** MF-48: the page view a `part` ref is looked up in (MF-57 pageViewOf; only what the lookup reads). */
@@ -209,6 +217,18 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.picture_failed(String(a.option), a.slide === undefined ? undefined : String(a.slide), a.blueprint === undefined ? undefined : String(a.blueprint));
     case 'select_slide':
       return () => act.select_slide(String(a.option), String(a.slide), a.blueprint === true);
+    // task-556 (MF-144): the house details form; a basement value outside the closed three throws (fail closed, the open_page form)
+    case 'house_footprint':
+      return (text) => act.house_footprint?.(String(text));
+    case 'house_fewer':
+      return () => act.house_fewer?.();
+    case 'house_more':
+      return () => act.house_more?.();
+    case 'house_basement':
+      if (a.value !== 'none' && a.value !== 'unfinished' && a.value !== 'finished') throw new Error(`SurfaceRenderer: unknown basement "${String(a.value)}"`);
+      return () => act.house_basement?.(a.value as 'none' | 'unfinished' | 'finished');
+    case 'house_submit':
+      return () => act.house_submit?.();
     default: {
       const unhandled: never = name;
       throw new Error(`SurfaceRenderer: no case for action "${String(unhandled)}"`);

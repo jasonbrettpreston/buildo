@@ -52,6 +52,9 @@ export const MOBILE_GOLDEN_TESTS: Record<string, string> = {
   mobile_parcel_account: 'mobile/__tests__/accountScreens.golden.test.ts',
   // task-269 McApp card 3 (dated 2026-11-28): the Tracked Lots tab; its goldens are written by scripts/surfaces/tracked-golden-capture.ts.
   mobile_tracked_lots: 'mobile/__tests__/trackedScreens.golden.test.ts',
+  // task-556 MF-144 (dated 2026-12-21; route ruling Sonnet-Route-556-C2 amendment A1): the house details form, drawn on the phone as the report page's
+  // house_details section; its goldens are written by scripts/surfaces/house-details-golden-capture.ts.
+  report_house_details_entry: 'mobile/__tests__/reportScreens.golden.test.ts',
 };
 
 /** A non-web target: the declared mobile golden test of `id`, else a throw (fail closed; never a silent skip). */

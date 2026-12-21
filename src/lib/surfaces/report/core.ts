@@ -446,7 +446,20 @@ const FILL_NOTE = 'size.panel.notes';
 // task-520 (MF-125, FE-68): + bylaws, the By-laws that apply rows by option section id (validBylaws), never values.
 // task-525 (MF-135; plan C2 (d)): + concepts, the signed concept gallery by option section id (validConcepts), never values.
 // task-525 (MF-135; plan C7 (b)): + sides, the signed From the side picture by option section id (validSide), never values.
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides'];
+// task-556 (MF-144, PLAN-556-v5 section 3.2): + house, the house-details form's value (the stepper list, its start index, the footprint minimum), sent only
+// while the form is open; its shape is closed (validHouse) and a bad one is a defect.
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides', 'house'];
+/** task-556: the house value the server sends while the house details form is open: { storeys: [{ value, label }], start, footprint_min_sqft }, no other key. */
+export interface HouseView { storeys: Array<{ value: number; label: string }>; start: number; footprint_min_sqft: number }
+const isPlain = (x: unknown): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x);
+const sameKeys = (o: Json, ks: string[]): boolean => Object.keys(o).length === ks.length && ks.every((k) => Object.hasOwn(o, k));
+export const validHouse = (x: unknown): x is HouseView => {
+  if (!isPlain(x) || !sameKeys(x, ['storeys', 'start', 'footprint_min_sqft'])) return false;
+  const list = x.storeys;
+  if (!Array.isArray(list) || list.length === 0) return false;
+  if (!list.every((i) => isPlain(i) && sameKeys(i, ['value', 'label']) && typeof i.value === 'number' && Number.isFinite(i.value) && typeof i.label === 'string' && i.label !== '')) return false;
+  return typeof x.start === 'number' && Number.isFinite(x.start) && x.start >= 0 && list[x.start] !== undefined && typeof x.footprint_min_sqft === 'number' && Number.isFinite(x.footprint_min_sqft);
+};
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
 // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
@@ -666,6 +679,8 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     if (!(T.sections as Json[]).some((x) => x.id === k && x.kind === 'option')) out.push(`RR-PAGE sides ${k}: not an option section id`);
     else if (validSide(o)) sides.set(k, o);
   }
+  // task-556 (MF-144, PLAN-556-v5 section 3.2): the house value, closed shape; it is the view's (lookup-flow copies it), never a tree part.
+  if (response?.house !== undefined && !validHouse(response.house)) out.push('RR-PAGE response: house is not the closed house value');
   const flags: Json = { ...sentFlags };
   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(galleryFlagOf(String(s.id)))) flags[galleryFlagOf(String(s.id))] = concepts.has(String(s.id));
   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(sideFlagOf(String(s.id)))) flags[sideFlagOf(String(s.id))] = sides.has(String(s.id));

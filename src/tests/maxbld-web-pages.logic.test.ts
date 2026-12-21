@@ -30,7 +30,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 import { requireParcelToolPage } from '@/lib/auth/require-parcel-tool-page';
 import { classifyRoute } from '@/lib/auth/route-guard';
-import { MAXBLD_WEB_LIVE, WEB_STATIC_SITUATION, WEB_UNAUTHORIZED_SITUATION } from '@/lib/surfaces/maxbld-web';
+import { MAXBLD_REPORT_DATA_LIVE, MAXBLD_WEB_LIVE, WEB_STATIC_SITUATION, WEB_UNAUTHORIZED_SITUATION } from '@/lib/surfaces/maxbld-web';
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, 'src/app/(maxbld)/parcel-tool');
@@ -160,6 +160,12 @@ describe('C the shared pure core stays import-free (OUTPUT security F3: the web 
 
 describe('L the live switch and the fences', () => {
   it('the live switch is off until the MB-44 row flips it', () => {
+    expect(MAXBLD_WEB_LIVE).toBe(false);
+  });
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read (the phone report read, the compute and Tracked Lots) has its own switch, on; the web search page and the public
+  // web report page keep MAXBLD_WEB_LIVE, off (RR-0438). RR-1259 item 3 is read as lifting FE-39 for the phone, pending the operator.
+  it('the report-data switch is on (RR-1259 item 3) while the web live switch stays off', () => {
+    expect(MAXBLD_REPORT_DATA_LIVE).toBe(true);
     expect(MAXBLD_WEB_LIVE).toBe(false);
   });
   const files = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]));

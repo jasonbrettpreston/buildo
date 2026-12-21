@@ -1,0 +1,35 @@
+{
+  "task": "MF-144",
+  "item": "task-556: the house-details page on the phone report: the page flags house_details_open and house_details_entered set by the server at read time from the stored entry and the entry switch; the before-details state (Existing house, the prompt \"Add house details to calculate\" and the form headed \"Add house details to unlock\" with the footprint, the storeys stepper, the basement choice and \"Add details\") in place of the six renovation options; the phone POST to task-555's route with the page's own line for every refusal or failure; the six options after an entry with the entered storeys driving their pictures; the wild-mistake refusal FOOTPRINT_EXCEEDS_LOT of a footprint more than three times the lot's effective area, with its registered ratio setting (migration 348, written, not applied); the report-data switch split (MAXBLD_REPORT_DATA_LIVE true for the phone report read, the compute and Tracked Lots; MAXBLD_WEB_LIVE stays false); the F02 mobile platform and rate_limited state; with the regenerated goldens, the 29 step reports and the Spec 135, 126, 136, 99, 100 and 90 records.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-21",
+  "head": "prereg-MF-144-1 (round 284) and this record in commit 0 (records only); the red tests in C1; the work, the switch split and the register row FE-74 with its test and red evidence in C2; the 29 step reports in C2b; planned stop S1 (the migration 337 dev job) before any close commit",
+  "cards": [
+    "Operator, verbatim (RR-1255): \"Let's stick with the phone report.\"",
+    "Operator, verbatim (RR-1241): \"if this references the use - then I want to correct that - the user detail is always correct - unless they make a wild mistake\"",
+    "Operator, verbatim (RR-1259): \"1 yes 2 password - whatever is standard 3. it should always be on - we have no users\"",
+    "Operator, verbatim (RR-1228): \"The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data\"",
+    "Operator, verbatim (RR-1238): \"In terms of sizing this should not come to be as mentioned yesterday the focus is efficiency getting the most work done, ie tasks at a high quality in the least amount of time - so seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense.. this should inform the sizing decision\"",
+    "Operator, verbatim (RR-1242): \"are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen\""
+  ],
+  "plan": "The task-556 Implementation Plan (PLAN-556-v5), reviewed by the repo review tool on docs/reports/reviews/task-556/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-556/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass and the rehearsal of DB job MF144-348, after planned stop S1; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-21/mchousepage556/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "planned stop S1 after C2b: the orchestrator builds and rehearses the migration 337 (parcel_report_records) dev job, the operator types the GO, and the closed job log is written into the lane folder before any close commit",
+    "DB job MF144-348: the orchestrator rehearses migration 348 from the lane's job constants; the dev apply on the operator's typed GO",
+    "the ad_reno owed note written on this card as a recorded close condition (plan section 9, AC 16)",
+    "C3, the later planned stop: the turn-on migration with the seed max bound of house_details_entry_enabled raised from 0 to 1, released on the five conditions of plan section 8",
+    "pending the operator (plan section 14): Q1 the FE-39 reading, Q2 the 3.5 and 4 storey pictures, Q3 the footprint-too-large line, Q4 the Spec 90 offline exception, Q5 no footprint step on the phone; open: the entry turned on as soon as the five conditions hold"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-21/mchousepage556/",
+  "notes": []
+}

@@ -27,6 +27,7 @@ import { useReportScreen } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
 import { useHeart, useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+import { useHouseDetails } from '@/hooks/useHouseDetails';
 import { ADDR_PARAM, needsSemiQuestion, semiFromRouteOrStore, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
@@ -72,12 +73,14 @@ export default function ParcelReportScreen() {
   }, [parcelId, postTrack]);
   const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
   const heart = useHeart(parcelId, trackedList, tracked);
+  // task-556 (MF-144, PLAN-556-v5 section 3.7): the house details submit of this lot; the host draws the form only while the server sends house_details_open.
+  const houseSubmit = useHouseDetails(parcelId);
   const waiting = view === null && wallKind === 'wait';
   return (
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
-      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart}
+      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart} house={{ submit: houseSubmit }}
       story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed } : null}
     />
   );

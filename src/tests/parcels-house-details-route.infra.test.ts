@@ -52,13 +52,15 @@ const post = async (body: unknown, raw = false, url?: string): Promise<{ status:
   return { status: res.status, body: (await res.json()) as Body };
 };
 
-type Settings = { enabled?: string; min?: string | null; max?: string | null; storeys?: string | null; perDay?: string | null };
+// task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 3.4; RR-1241, RR-1259 item 1): + ratio, the sixth setting house_details_footprint_lot_ratio_max (default 3).
+type Settings = { enabled?: string; min?: string | null; max?: string | null; storeys?: string | null; perDay?: string | null; ratio?: string | null };
 const SETTINGS = (s: Settings = {}) => [
   [HOUSE_DETAILS_SETTING_KEYS.enabled, s.enabled ?? '1'],
   [HOUSE_DETAILS_SETTING_KEYS.footprint_min_sqft, s.min === undefined ? '100' : s.min],
   [HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft, s.max === undefined ? '9999' : s.max],
   [HOUSE_DETAILS_SETTING_KEYS.storeys_max, s.storeys === undefined ? '4' : s.storeys],
   [HOUSE_DETAILS_SETTING_KEYS.per_day, s.perDay === undefined ? '5' : s.perDay],
+  [HOUSE_DETAILS_SETTING_KEYS.footprint_lot_ratio_max, s.ratio === undefined ? '3' : s.ratio],
 ].filter(([, v]) => v !== null).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
 type Row = { input_key: string; value_num: string | null; value_word: string | null; entered_at: string };
 const AT = '2026-12-21T15:00:00.000Z';
@@ -67,7 +69,10 @@ const STORED: Row[] = [
   { input_key: 'storeys', value_num: '2.00', value_word: null, entered_at: AT },
   { input_key: 'basement', value_num: null, value_word: 'finished', entered_at: AT },
 ];
-type Db = { settings?: Settings; missing?: boolean; active?: Row[]; insertThrows?: unknown; enteredAt?: string; raceRows?: Row[]; parcelTool?: string | null };
+// task-556 (MF-144, dated 2026-12-21): + lot, the lot-size read on the transaction client (readLotSizeRead: the City value and source, the active entry),
+// default no lot area; + lotThrows, a throw from that read.
+type Lot = { city_sqm?: string | null; city_source?: string | null; value_sqm?: string | null };
+type Db = { settings?: Settings; missing?: boolean; active?: Row[]; insertThrows?: unknown; enteredAt?: string; raceRows?: Row[]; parcelTool?: string | null; lot?: Lot; lotThrows?: unknown };
 function db(o: Db = {}) {
   poolQuery.mockImplementation(async (text: string) => {
     if (/FROM logic_variables/.test(text)) return { rows: SETTINGS(o.settings) };
@@ -84,6 +89,12 @@ function db(o: Db = {}) {
         { input_key: 'storeys', value_num: String(params[2]), value_word: null, entered_at: at },
         { input_key: 'basement', value_num: null, value_word: String(params[3]), entered_at: at },
       ] };
+    }
+    if (/LEFT JOIN parcel_user_inputs u/.test(text)) {
+      if (o.lotThrows) throw o.lotThrows;
+      const l = o.lot ?? {};
+      const entry = l.value_sqm !== undefined && l.value_sqm !== null;
+      return { rows: [{ parcel_pk: 77, city_sqm: l.city_sqm ?? null, city_source: l.city_source ?? (l.city_sqm ? 'stated' : null), entry_id: entry ? '9' : null, value_sqm: entry ? l.value_sqm : null, entered_at: entry ? AT : null }] };
     }
     if (/FROM parcels p/.test(text)) return { rows: o.missing ? [] : [{ parcel_pk: 77 }] };
     if (/FROM parcel_owner_inputs/.test(text)) return { rows: o.active ?? [] };
@@ -461,11 +472,12 @@ describe('T24, T25 contract and boundary pins', () => {
     expect(read('migrations/342_parcel_owner_inputs.sql')).toContain('value_num * 2 = trunc(value_num * 2)');
     expect(read('scripts/lib/compute/maxbld/renovation.js')).toContain('Math.abs(st * 2 - Math.round(st * 2))');
   });
+  // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 3.4): the map gains the sixth key, the ratio (prior pin: the five keys enabled to per_day).
   it('T25 the settings map equals the library map', () => {
     expect(CONTRACT.settings).toEqual(HOUSE_DETAILS_SETTING_KEYS);
     expect(HOUSE_DETAILS_SETTING_KEYS).toEqual({
       enabled: 'house_details_entry_enabled', footprint_min_sqft: 'house_details_footprint_min_sqft', footprint_max_sqft: 'house_details_footprint_max_sqft',
-      storeys_max: 'house_details_storeys_max', per_day: 'house_details_entries_per_day',
+      storeys_max: 'house_details_storeys_max', per_day: 'house_details_entries_per_day', footprint_lot_ratio_max: 'house_details_footprint_lot_ratio_max',
     });
   });
   it('T25 the three field codes have one source: the library', () => {
@@ -477,5 +489,85 @@ describe('T24, T25 contract and boundary pins', () => {
   });
   it('the library exports the one writer the database test (part g) calls', () => {
     expect(typeof insertHouseDetailsEntry).toBe('function');
+  });
+});
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.4 and 5 TC3; RR-1241 "the user detail is always correct - unless they make a wild mistake", RR-1259 item 1, the
+// ratio 3): the wild-mistake refusal. Inside the one transaction, after the 404, the 409 and the field guard, the stored footprint (toFootprintM2, the pinned
+// factor) is refused when it exceeds the ratio times the lot's effective area (effectiveLotSize: verified, then the user's entry, then the City value, read by
+// readLotSizeRead on the transaction client). No lot area, or an effective area below the pinned implausible minimum (50 m2), makes no check. The refusal is
+// FOOTPRINT_EXCEEDS_LOT, 400, the mock's footprint sentence, no details; it comes after the rate limit, so it spends one of the day's tries.
+describe('TC3 the wild-mistake refusal (task-556)', () => {
+  const on300 = { lot: { city_sqm: '300' } };
+  it('a 300 m2 lot allows 3 x 300 = 900 m2: 9,687 sq ft (899.95 m2) is stored, 9,688 sq ft (900.05 m2) is refused with its own code and no details', async () => {
+    db(on300);
+    const okRes = await post(body({ footprint_sqft: 9687 }));
+    expect(okRes.status).toBe(200);
+    expect(insertOf()?.[1]?.[1]).toBe(899.95);
+    vi.clearAllMocks();
+    db(on300);
+    const r = await post(body({ footprint_sqft: 9688 }));
+    expect([r.status, r.body.error?.code, r.body.error?.message]).toEqual([400, 'FOOTPRINT_EXCEEDS_LOT', 'Enter the footprint in square feet.']);
+    expect(r.body.error?.details).toBeUndefined();
+    expect(writes()).toEqual([]);
+    expect(lastLog().outcome).toBe('footprint_exceeds_lot');
+  });
+  it('no lot area: no check (the largest allowed footprint is stored)', async () => {
+    db({ lot: {} });
+    expect((await post(body({ footprint_sqft: 9999 }))).status).toBe(200);
+  });
+  it('a 20 m2 City lot, below the implausible minimum, accepts 1,020 sq ft (no check)', async () => {
+    db({ lot: { city_sqm: '20' } });
+    expect((await post(body({ footprint_sqft: 1020 }))).status).toBe(200);
+  });
+  it('the user entry outranks an unverified City value (FE-20 through effectiveLotSize): a 300 m2 City lot with a 400 m2 entry accepts 9,688 sq ft', async () => {
+    db({ lot: { city_sqm: '300', value_sqm: '400' } });
+    expect((await post(body({ footprint_sqft: 9688 }))).status).toBe(200);
+    vi.clearAllMocks();
+    db({ lot: { city_sqm: '400', value_sqm: '300' } });
+    expect((await post(body({ footprint_sqft: 9688 }))).body.error?.code).toBe('FOOTPRINT_EXCEEDS_LOT');
+  });
+  it('the precedence is the one FE-20 function: the library reads effectiveLotSize on readLotSizeRead (verified first; the verified list is empty today)', () => {
+    const lib = read('src/lib/parcels/house-details-entry.ts');
+    expect(lib).toMatch(/effectiveLotSize\(/);
+    expect(lib).toMatch(/readLotSizeRead\(client,/);
+  });
+  it('an out-of-range footprint on a small lot is FOOTPRINT_NOT_ALLOWED: the field refusal outranks the ratio', async () => {
+    db({ lot: { city_sqm: '60' } });
+    expect((await post(body({ footprint_sqft: 10000 }))).body.error?.code).toBe('FOOTPRINT_NOT_ALLOWED');
+  });
+  it('the ratio check runs on the transaction client after the rate limit: five wild refusals spend the day, the sixth call is 429', async () => {
+    let n = 0;
+    vi.mocked(withRateLimit).mockImplementation(async () => { n += 1; return { allowed: n <= 5, remaining: Math.max(0, 5 - n) } as never; });
+    db(on300);
+    const codes: Array<string | undefined> = [];
+    for (let i = 0; i < 6; i += 1) codes.push((await post(body({ footprint_sqft: 9688 }))).body.error?.code);
+    expect(codes.slice(0, 5)).toEqual(Array(5).fill('FOOTPRINT_EXCEEDS_LOT'));
+    expect(codes[5]).toBe('RATE_LIMITED');
+    expect(clientQuery.mock.calls.some(([q]) => /LEFT JOIN parcel_user_inputs u/.test(String(q)))).toBe(true);
+    expect(poolQuery.mock.calls.some(([q]) => /LEFT JOIN parcel_user_inputs u/.test(String(q)))).toBe(false);
+  });
+  it('forced deep failures: a throwing lot-size read and, separately, a throwing INSERT are each a sanitised 500 without the thrown text', async () => {
+    db({ ...on300, lotThrows: new Error('lot read exploded 9687') });
+    const a = await post(body({ footprint_sqft: 9687 }));
+    expect(a.status).toBe(500);
+    expect(JSON.stringify(a.body)).not.toContain('exploded');
+    vi.clearAllMocks();
+    db({ ...on300, insertThrows: new Error('insert exploded 9687') });
+    const b = await post(body({ footprint_sqft: 9687 }));
+    expect(b.status).toBe(500);
+    expect(JSON.stringify(b.body)).not.toContain('exploded');
+  });
+  it('a missing ratio row fails closed (500), as a missing limit key does', async () => {
+    db({ settings: { ratio: null } });
+    expect((await post(OK)).status).toBe(500);
+    expect(writes()).toEqual([]);
+  });
+  it('planted twin: a ratio of 2 on the same lot (600 m2) accepts 6,458 sq ft and refuses 6,459', async () => {
+    db({ settings: { ratio: '2' }, ...on300 });
+    expect((await post(body({ footprint_sqft: 6458 }))).status).toBe(200);
+    vi.clearAllMocks();
+    db({ settings: { ratio: '2' }, ...on300 });
+    expect((await post(body({ footprint_sqft: 6459 }))).body.error?.code).toBe('FOOTPRINT_EXCEEDS_LOT');
   });
 });

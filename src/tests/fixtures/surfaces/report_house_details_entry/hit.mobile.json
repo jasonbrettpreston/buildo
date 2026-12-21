@@ -1,0 +1,418 @@
+{
+  "surface": "report_house_details_entry",
+  "state": "hit",
+  "target": "mobile",
+  "covers": [
+    "hit"
+  ],
+  "props": {
+    "component": "View",
+    "props": {
+      "key": "house_details",
+      "testID": "report-house_details",
+      "className": "gap-[10px] rounded-[24px] bg-report-card px-[24px] py-[24px] shadow-report-card"
+    },
+    "children": [
+      {
+        "component": "Text",
+        "props": {
+          "key": "house_details-heading",
+          "className": "text-[17px] leading-[24px] font-semibold text-report-ink",
+          "role": "header"
+        },
+        "children": [
+          {
+            "part": "house_details.0.heading"
+          }
+        ]
+      },
+      {
+        "component": "Text",
+        "props": {
+          "key": "house_details-body",
+          "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+        },
+        "children": [
+          {
+            "part": "house_details.1.body"
+          }
+        ]
+      },
+      {
+        "component": "View",
+        "props": {
+          "key": "house_details-form",
+          "testID": "report-house-form",
+          "className": "gap-[12px] rounded-[16px] border border-report-tile-border bg-report-tile px-[16px] py-[16px]"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "house_details-form-h",
+              "className": "text-[15px] leading-[22px] font-bold text-report-ink",
+              "role": "header"
+            },
+            "children": [
+              {
+                "part": "house_details.2.form.h"
+              }
+            ]
+          },
+          {
+            "component": "View",
+            "props": {
+              "key": "house_details-footprint",
+              "className": "gap-[6px]"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "house_details-footprint-label",
+                  "className": "text-[13px] leading-[18px] font-semibold text-report-quiet"
+                },
+                "children": [
+                  {
+                    "part": "house_details.3.footprint.label"
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "house_details-footprint-row",
+                  "className": "flex-row items-center gap-[8px]"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "key": "house_details-footprint-input",
+                      "testID": "report-house-footprint",
+                      "className": "min-h-[44px] flex-1 rounded-[12px] border border-report-field bg-report-card px-[14px] text-[18px] font-semibold text-report-ink",
+                      "value": "",
+                      "onChangeText": {
+                        "action": "house_footprint"
+                      },
+                      "inputMode": "numeric",
+                      "placeholder": {
+                        "part": "house_details.5.footprint.placeholder"
+                      },
+                      "placeholderTextColor": "#655f55",
+                      "accessibilityLabel": {
+                        "part": "house_details.6.footprint.input"
+                      },
+                      "editable": false
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "house_details-footprint-unit",
+                      "className": "text-[14px] leading-[20px] font-semibold text-report-dim"
+                    },
+                    "children": [
+                      {
+                        "part": "house_details.4.footprint.unit"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "View",
+            "props": {
+              "key": "house_details-storeys",
+              "className": "gap-[6px]"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "house_details-storeys-label",
+                  "className": "text-[13px] leading-[18px] font-semibold text-report-quiet"
+                },
+                "children": [
+                  {
+                    "part": "house_details.7.storeys.label"
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "house_details-stepper",
+                  "className": "flex-row items-center gap-[12px]",
+                  "role": "group"
+                },
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "house_details-house_fewer",
+                      "testID": "report-house-fewer",
+                      "className": "min-h-[44px] min-w-[44px] rounded-[12px] border border-report-field bg-report-card h-auto shadow-none opacity-100 active:bg-report-tile",
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": {
+                        "part": "house_details.8.storeys.fewer"
+                      },
+                      "accessibilityState": {
+                        "disabled": true
+                      },
+                      "disabled": true,
+                      "onPress": {
+                        "action": "house_fewer"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "key": "house_details-house_fewer-icon",
+                          "icon": "Minus",
+                          "size": 22,
+                          "color": "#1d1b18",
+                          "aria-hidden": true
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "house_details-storeys-value",
+                      "testID": "report-house-storeys",
+                      "className": "min-w-[44px] text-center text-[18px] leading-[24px] font-bold text-report-ink tabular-nums",
+                      "accessibilityLiveRegion": "polite"
+                    },
+                    "children": [
+                      {
+                        "derived": "house.storeys.3.label"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "house_details-house_more",
+                      "testID": "report-house-more",
+                      "className": "min-h-[44px] min-w-[44px] rounded-[12px] border border-report-field bg-report-card h-auto shadow-none opacity-100 active:bg-report-tile",
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": {
+                        "part": "house_details.9.storeys.more"
+                      },
+                      "accessibilityState": {
+                        "disabled": true
+                      },
+                      "disabled": true,
+                      "onPress": {
+                        "action": "house_more"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "key": "house_details-house_more-icon",
+                          "icon": "Plus",
+                          "size": 22,
+                          "color": "#1d1b18",
+                          "aria-hidden": true
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "View",
+            "props": {
+              "key": "house_details-basement",
+              "className": "gap-[6px]"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "house_details-basement-label",
+                  "className": "text-[13px] leading-[18px] font-semibold text-report-quiet"
+                },
+                "children": [
+                  {
+                    "part": "house_details.10.basement.label"
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "house_details-choices",
+                  "className": "flex-row overflow-hidden rounded-[12px] border border-report-field",
+                  "role": "group"
+                },
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "house_details-basement-none",
+                      "testID": "report-house-basement-none",
+                      "className": "min-h-[44px] min-w-[44px] flex-1 bg-transparent h-auto shadow-none opacity-100 active:bg-transparent",
+                      "accessibilityRole": "button",
+                      "accessibilityState": {
+                        "selected": false,
+                        "disabled": true
+                      },
+                      "disabled": true,
+                      "onPress": {
+                        "action": "house_basement",
+                        "value": "none"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "house_details-basement-none-text",
+                          "className": "text-[14px] leading-[20px] font-semibold text-report-dim"
+                        },
+                        "children": [
+                          {
+                            "part": "house_details.11.basement.none"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "house_details-basement-unfinished",
+                      "testID": "report-house-basement-unfinished",
+                      "className": "min-h-[44px] min-w-[44px] flex-1 bg-transparent h-auto shadow-none opacity-100 active:bg-transparent",
+                      "accessibilityRole": "button",
+                      "accessibilityState": {
+                        "selected": false,
+                        "disabled": true
+                      },
+                      "disabled": true,
+                      "onPress": {
+                        "action": "house_basement",
+                        "value": "unfinished"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "house_details-basement-unfinished-text",
+                          "className": "text-[14px] leading-[20px] font-semibold text-report-dim"
+                        },
+                        "children": [
+                          {
+                            "part": "house_details.12.basement.unfinished"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "house_details-basement-finished",
+                      "testID": "report-house-basement-finished",
+                      "className": "min-h-[44px] min-w-[44px] flex-1 bg-transparent h-auto shadow-none opacity-100 active:bg-transparent",
+                      "accessibilityRole": "button",
+                      "accessibilityState": {
+                        "selected": false,
+                        "disabled": true
+                      },
+                      "disabled": true,
+                      "onPress": {
+                        "action": "house_basement",
+                        "value": "finished"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "house_details-basement-finished-text",
+                          "className": "text-[14px] leading-[20px] font-semibold text-report-dim"
+                        },
+                        "children": [
+                          {
+                            "part": "house_details.13.basement.finished"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "house_details-line",
+              "testID": "report-house-line",
+              "className": "text-[13px] leading-[18px] font-semibold text-report-ink",
+              "accessibilityLiveRegion": "polite"
+            },
+            "children": [
+              {
+                "part": "house_details.18.line.hit"
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "key": "house_details-submit",
+              "testID": "report-house-submit",
+              "className": "min-h-[48px] min-w-[44px] rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber",
+              "accessibilityRole": "button",
+              "accessibilityState": {
+                "disabled": true,
+                "busy": false
+              },
+              "disabled": true,
+              "onPress": {
+                "action": "house_submit"
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "house_details-submit-text",
+                  "className": "text-[16px] leading-[24px] font-bold text-report-ink"
+                },
+                "children": [
+                  {
+                    "part": "house_details.14.submit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/_schema/house-details-entry-contract.json": "744d1d95c110b9a6",
+      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json": "9415ba578beb64bb",
+      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json": "476f75d9be096a78"
+    }
+  }
+}

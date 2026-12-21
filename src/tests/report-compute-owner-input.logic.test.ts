@@ -38,7 +38,8 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return h.live.on; },
 }));
 const poolQuery = vi.fn();
 vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) } }));

@@ -1317,7 +1317,8 @@ const GROUP_ORDER = [
       "house_details_footprint_min_sqft",
       "house_details_footprint_max_sqft",
       "house_details_storeys_max",
-      "house_details_entries_per_day"
+      "house_details_entries_per_day",
+      "house_details_footprint_lot_ratio_max"
     ]
   },
   {

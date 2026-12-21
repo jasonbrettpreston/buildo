@@ -42,11 +42,12 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
 import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
 import { markXmlOf, readyParts } from '@/lib/buildFrame';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
 const COMPONENTS = { View, SurfaceRenderer, BottomSheet, BottomSheetView, BottomSheetScrollView, BottomSheetBackdrop, BuildAnimation };
+import type { HouseForm, HouseOutcome } from '@/hooks/useHouseDetails';
 const NO_DATA = { contract: {}, derived: {} };
 /** task-532: the full-height detail page's one snap point, built once (a stable array, so the sheet never re-measures on a render). */
 const DETAIL_SNAP: string[] = [...DETAIL.snap];
@@ -68,6 +69,26 @@ export const REPORT_UI = {
   /** MF-83 (FE-43): closing the See details sheet closes every panel and How?. task-520: and every chip goes back to All. task-525: and the blueprint sheet;
    *  the slide shown is kept. */
   closeDetail: (u: ReportUi): ReportUi => ({ ...u, panel: {}, how: {}, chip: {}, blueprint: {} }),
+  /** task-556 (MF-144, PLAN-556-v5 section 3.6; FE-45 device state): the house details form's basement choice; the same object when it is already chosen. */
+  houseBasement: (h: HouseUi, value: HouseBasementChoice): HouseUi => (h.basement === value ? h : { ...h, basement: value }),
+  /** task-556: the stepper by index over the server's list, comparisons only (FE-05): More takes the first index after the shown one, Fewer the last one
+   *  before it; at an end the index is kept. */
+  houseMore: (h: HouseUi, items: readonly unknown[], start: number): HouseUi => {
+    const at = h.index ?? start;
+    const next = items.findIndex((_x, k) => k > at);
+    return next < 0 ? h : { ...h, index: next };
+  },
+  houseFewer: (h: HouseUi, items: readonly unknown[], start: number): HouseUi => {
+    const at = h.index ?? start;
+    const prev = items.map((_x, k) => k).filter((k) => k < at).pop();
+    return prev === undefined ? h : { ...h, index: prev };
+  },
+};
+/** task-556: the house details form's state change on the ReportUi (absent reads as empty). */
+const withHouse = (u: ReportUi, f: (h: HouseUi) => HouseUi): ReportUi => {
+  const h = u.house ?? HOUSE_UI_EMPTY;
+  const n = f(h);
+  return n === h ? u : { ...u, house: n };
 };
 
 /** task-525 (MF-135; RR-0923 (b) item 1, RR-1080 item 1): every report picture's Image source is { uri, cacheKey } with the cache key its asset id, so the
@@ -113,7 +134,7 @@ function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<
  *  address (the cover's address until the page is in; null: none). */
 export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; address: string | null; onFailed: () => void };
 
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
@@ -123,6 +144,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   heart?: { state: HeartState; onHeart: (option: string) => void } | null;
   /** task-499 W: the loading story of this lot (null: none). */
   story?: StoryStage | null;
+  /** task-556 (MF-144): the house details submit of this lot (the route's useHouseDetails); null: the form's Add details does nothing. */
+  house?: { submit: (f: HouseForm) => Promise<HouseOutcome> } | null;
 }) {
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
@@ -181,6 +204,23 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       setBrokenSlides((s) => (s.has(k) ? s : new Set([...s, k])));
     },
     select_slide: (option, slide, blueprint) => setUi((u) => REPORT_UI.selectSlide(u, option, slide, blueprint)),
+    // task-556 (MF-144, PLAN-556-v5 section 3.6): the house details form. A typed change or a choice clears no line; Add details hands the form to the hook
+    // (the parse and the checks are the hook's), marks busy, then shows the outcome's line (a busy answer, a tap while one runs, changes nothing).
+    house_footprint: (text) => setUi((u) => withHouse(u, (h) => (h.text === text ? h : { ...h, text }))),
+    house_fewer: () => setUi((u) => withHouse(u, (h) => REPORT_UI.houseFewer(h, shown?.house?.storeys ?? [], shown?.house?.start ?? 0))),
+    house_more: () => setUi((u) => withHouse(u, (h) => REPORT_UI.houseMore(h, shown?.house?.storeys ?? [], shown?.house?.start ?? 0))),
+    house_basement: (value) => setUi((u) => withHouse(u, (h) => REPORT_UI.houseBasement(h, value))),
+    house_submit: () => {
+      const h = ui.house ?? HOUSE_UI_EMPTY;
+      const hv = shown?.house;
+      const item = hv?.storeys[h.index ?? hv.start];
+      if (house === null || hv === undefined || item === undefined || h.busy || h.locked) return;
+      setUi((u) => withHouse(u, (x) => ({ ...x, busy: true })));
+      void house.submit({ text: h.text, storeys: item.value, basement: h.basement, minSqft: hv.footprint_min_sqft }).then((out) => {
+        if (out.busy === true) return;
+        setUi((u) => withHouse(u, (x) => ({ ...x, busy: false, line: out.line, locked: out.locked })));
+      });
+    },
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h) || Object.values(ui.blueprint ?? {}).some((b) => b));
   // task-521 (MF-126): Android Back closes the options sheet first, then the lot-size sheet, then the detail; closed, Back is not intercepted.
@@ -218,7 +258,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
       </Box>
     );
   }
-  const data = { ...NO_DATA, derived: { mark: markXmlOf(), images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
+  // task-556 (MF-144): + house, the server's stepper list the house details section's shown label refers to (house.storeys.<index>.label)
+  const data = { ...NO_DATA, derived: { mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
   return (
     <Box className={L.host} testID="report-host">
       {top}

@@ -1267,3 +1267,134 @@ describe('TA8 task-554 the two faces on the six renovation options (MF-142)', ()
     for (const t of ['Addition', '(estimated)', 'Width', 'Rear', 'Footprint', '270 sq ft (25 m²)', 'Storeys', 'Height', 'Main wall height']) expect([t, within(panel).queryAllByText(t).length > 0]).toEqual([t, true]);
   });
 });
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.5 to 3.7 and 5 TC5; RR-1228, RR-1241): the house details form on page_house_details_open. The route composes
+// useHouseDetails(parcelId) with the host (the house prop); the host holds the device state (the typed text, the storeys index, the basement, busy, the line),
+// never in MMKV or a store. Every part of the section is placed; the touch floors; the stepper moves by index over the server's list; the local checks send
+// no POST; the lines are the page's parts.
+describe('TC5 task-556 the house details form', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { useHouseDetails } = require('@/hooks/useHouseDetails') as typeof import('@/hooks/useHouseDetails');
+  const OK = { data: { house_details: { footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', entered_at: '2026-12-21T12:00:00.000Z', entered_at_display: '21 Dec 2026', source: 'user' } } };
+  // The lookup attaches the response's house to the page view (lookup-flow.ts, beside concepts and sides), so the view is composed here as galView is.
+  const HOUSE = (rj('src/tests/fixtures/report-page/props/page_house_details_open.mobile.json').response_fixture as Json).house as NonNullable<PageView['house']>;
+  const v = (): PageView => ({ ...view('page_house_details_open'), house: HOUSE });
+  const partText = (role: string): string => String((v().sections.find((s) => s.kind === 'house_details')?.parts.find((p) => p.role === role) as { text: string }).text);
+  function Composed() {
+    const submit = useHouseDetails('PCL-556');
+    return <ReportPageHost view={v()} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} house={{ submit }} />;
+  }
+  const mount = () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    return render(<QueryClientProvider client={client}><Composed /></QueryClientProvider>);
+  };
+  beforeEach(() => { mockFetch.mockReset(); mockSuccess.mockReset(); mockError.mockReset(); });
+  const cls = (id: string): string => String(screen.getByTestId(id).props.className ?? '');
+  const posted = (): Json => JSON.parse(String((mockFetch.mock.calls[0]?.[1] as { body: string }).body)) as Json;
+
+  it('every part of the section is placed (the binding throws on an unplaced part), and the six renovation options are not drawn', () => {
+    expect(() => reportProps(v())).not.toThrow();
+    mount();
+    expect(screen.getByTestId('report-house_details')).toBeTruthy();
+    for (const o of ['o7', 'o9', 'o10', 'o11', 'o12', 'o13']) expect(screen.queryByTestId(`report-${o}`)).toBeNull();
+    for (const role of ['heading', 'body', 'form.h', 'submit']) expect(screen.getAllByText(partText(role)).length).toBeGreaterThan(0);
+  });
+  it('the touch floors: Add details 48 by 44, the input 44 high, the stepper buttons and the three choices 44 by 44', () => {
+    mount();
+    expect(cls('report-house-submit')).toMatch(/min-h-\[48px\]/);
+    expect(cls('report-house-submit')).toMatch(/min-w-\[44px\]/);
+    expect(cls('report-house-footprint')).toMatch(/min-h-\[44px\]/);
+    for (const id of ['report-house-fewer', 'report-house-more', 'report-house-basement-none', 'report-house-basement-unfinished', 'report-house-basement-finished']) {
+      expect([id, cls(id)]).toEqual([id, expect.stringMatching(/min-h-\[44px\].*min-w-\[44px\]|min-w-\[44px\].*min-h-\[44px\]/)]);
+    }
+  });
+  it('the start shows 2; Fewer storeys stops at the first item and More storeys at the last (disabled)', () => {
+    mount();
+    expect(label('report-house-storeys')).toBe('2');
+    for (let k = 0; k < 3; k += 1) fireEvent.press(screen.getByTestId('report-house-fewer'));
+    expect(label('report-house-storeys')).toBe('0.5');
+    expect(screen.getByTestId('report-house-fewer').props.accessibilityState).toMatchObject({ disabled: true });
+    for (let k = 0; k < 7; k += 1) fireEvent.press(screen.getByTestId('report-house-more'));
+    expect(label('report-house-storeys')).toBe('4');
+    expect(screen.getByTestId('report-house-more').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByTestId('report-house-fewer').props.accessibilityState).toMatchObject({ disabled: false });
+  });
+  it('an empty footprint, or one below the minimum, shows the sentence and sends no POST; no basement shows its sentence', async () => {
+    mount();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(label('report-house-line')).toBe(partText('line.footprint'));
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '99');
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(label('report-house-line')).toBe(partText('line.footprint'));
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '1025');
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(label('report-house-line')).toBe(partText('line.basement'));
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+  it('1025 posts as 1025 with the shown storeys and the chosen basement; 1,020 is read as 1020', async () => {
+    mockFetch.mockResolvedValue(OK);
+    mount();
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '1025');
+    fireEvent.press(screen.getByTestId('report-house-basement-unfinished'));
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(posted()).toEqual({ parcel_id: 'PCL-556', footprint_sqft: 1025, storeys: 2, basement: 'unfinished' });
+    // task-556 output review round 1 review#3 (dated 2026-12-21): a 200 locks the form, so a second tap after it sends nothing; prior form: the 1,020
+    // case was a second submit on the same mount after the 200, now a fresh mount.
+    mockFetch.mockClear();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(mockFetch).not.toHaveBeenCalled();
+    screen.unmount();
+    mount();
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '1,020');
+    fireEvent.press(screen.getByTestId('report-house-basement-unfinished'));
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(posted().footprint_sqft).toBe(1020);
+  });
+  it('the selected basement reads selected; a repeat tap on it changes nothing (the same state object)', () => {
+    mount();
+    fireEvent.press(screen.getByTestId('report-house-basement-finished'));
+    expect(screen.getByTestId('report-house-basement-finished').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('report-house-basement-none').props.accessibilityState).toMatchObject({ selected: false });
+    const s = { text: '', index: 3, basement: 'finished' as const, busy: false, line: null, locked: false };
+    expect(REPORT_UI.houseBasement(s, 'finished')).toBe(s);
+    expect(REPORT_UI.houseBasement(s, 'none')).toEqual({ ...s, basement: 'none' });
+  });
+  it('after a 400 the typed text, the storeys and the basement are unchanged; the line is the page part; two rapid taps send one POST', async () => {
+    const { HouseDetailsRefusalError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
+    let reject!: (e: unknown) => void;
+    mockFetch.mockImplementation(() => new Promise((_r, j) => { reject = j; }));
+    mount();
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '99999');
+    fireEvent.press(screen.getByTestId('report-house-more'));
+    fireEvent.press(screen.getByTestId('report-house-basement-none'));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('report-house-submit'));
+      fireEvent.press(screen.getByTestId('report-house-submit'));
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('report-house-submit').props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+    await act(async () => { reject(new HouseDetailsRefusalError(400, 'FOOTPRINT_EXCEEDS_LOT')); });
+    expect(label('report-house-line')).toBe(partText('line.too_large'));
+    expect(screen.getByTestId('report-house-footprint').props.value).toBe('99999');
+    expect(label('report-house-storeys')).toBe('2.5');
+    expect(screen.getByTestId('report-house-basement-none').props.accessibilityState).toMatchObject({ selected: true });
+  });
+  it('a 429 locks the form (no re-post) with the too-many-attempts line', async () => {
+    const { RateLimitError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
+    mockFetch.mockRejectedValueOnce(new RateLimitError(60));
+    mount();
+    fireEvent.changeText(screen.getByTestId('report-house-footprint'), '1025');
+    fireEvent.press(screen.getByTestId('report-house-basement-none'));
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(label('report-house-line')).toBe(partText('line.rate_limited'));
+    expect(partText('line.rate_limited')).toBe('Too many attempts. Try again later.');
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('report-house-submit').props.accessibilityState).toMatchObject({ disabled: true });
+  });
+  it('the storeys value and the line are polite live regions', () => {
+    mount();
+    expect(screen.getByTestId('report-house-storeys').props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByTestId('report-house-line').props.accessibilityLiveRegion).toBe('polite');
+  });
+});

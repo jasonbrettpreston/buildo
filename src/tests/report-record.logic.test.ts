@@ -16,7 +16,8 @@ import { describe, it, expect, vi } from 'vitest';
 const live = vi.hoisted(() => ({ on: true }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return live.on; },
 }));
 vi.mock('@/lib/parcels/report-compute', () => ({ computeLot: vi.fn(async () => null) }));
 vi.mock('@/lib/parcels/report-page', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/report-page')>()), readCustomerRecord: vi.fn(async () => null) }));

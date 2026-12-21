@@ -432,6 +432,19 @@ const ReportSidesSchema = z.record(z.string(), z.unknown()).transform((r) => Obj
   const p = ReportSideSchema.safeParse(v);
   return p.success ? [[k, p.data] as const] : [];
 })) as Record<string, z.infer<typeof ReportSideSchema>>);
+// task-556 (MF-144, PLAN-556-v5 sections 3.3 and 3.7): the house value of the page view (the stepper list the server built, its start index, the footprint
+// minimum), plain (a server-added key is stripped); one that fails to parse is dropped and the lookup is kept, as a bad side is dropped above.
+export const ReportHouseSchema = z.object({ storeys: z.array(z.object({ value: z.number(), label: z.string() })).min(1), start: z.number().int().nonnegative(), footprint_min_sqft: z.number() });
+export type ReportHouse = z.infer<typeof ReportHouseSchema>;
+const ReportHouseLenientSchema = z.unknown().optional().transform((v): ReportHouse | undefined => {
+  if (v === undefined) return undefined;
+  const p = ReportHouseSchema.safeParse(v);
+  return p.success && p.data.storeys[p.data.start] !== undefined ? p.data : undefined;
+});
+/** task-556: the 200 of POST /api/parcels/house-details (route.ts HouseDetailsEntryResponseSchema, the stored entry view), plain. */
+export const HouseDetailsEntryResponseSchema = z.object({
+  house_details: z.object({ footprint_m2: z.number(), footprint_display: z.string(), storeys: z.number(), basement: z.enum(['none', 'unfinished', 'finished']), entered_at: z.string(), entered_at_display: z.string(), source: z.literal('user') }),
+});
 export const ReportPageViewSchema = z.object({
   target: z.string(),
   layout: z.object({ details: z.string(), details_view: z.string().optional() }), // MF-83 (FE-43)
@@ -447,6 +460,7 @@ export const ReportPageViewSchema = z.object({
   images: ReportImagesSchema.optional(), // task-485 (MF-130)
   concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
   sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
+  house: ReportHouseLenientSchema, // task-556 (MF-144): the house details form's value, sent only while the form is open; a bad one is dropped (no form), the lookup kept
 });
 
 // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts

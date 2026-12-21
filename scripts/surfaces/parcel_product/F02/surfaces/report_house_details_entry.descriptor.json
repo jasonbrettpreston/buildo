@@ -2,7 +2,7 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.",
+    "purpose": "The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared web and mobile: task-556 builds the form a user sees on the phone report (the web form stays unmounted while the web pages are off).",
     "data_story": "It posts the three fields to the entry contract with the page's parcel_id; the server checks them, converts the footprint to square metres and stores the three parcel_owner_inputs rows (source user, entered_at) that every viewer of the lot shares; the answer is the stored entry with the footprint formatted on the server in whole square feet.",
     "under_126": "**GENERATED.** Rendered by the web FORM binding from render.form and entry_request in house-details-entry-contract.json."
   },
@@ -32,7 +32,8 @@
     "id": "report_house_details_entry",
     "archetype": "FORM",
     "platforms": [
-      "web"
+      "web",
+      "mobile"
     ],
     "owns": {
       "components": []
@@ -81,12 +82,28 @@
     "rollback": "None is applied locally, so none is undone."
   },
   "state": {
-    "answer": "server_only",
-    "why": "The entry is a shared server fact (Spec 126 §11a.9); nothing persists on the device.",
+    "answer": "query_cache",
+    "why": "The entry is a shared server fact (Spec 126 §11a.9). task-556 (MF-144; Spec 99): on the phone the form's value (the stepper list, its start index and the footprint minimum) is the house key of the parcel-lookup query, re-read after a 200 or a 409; the typed text, the shown storeys index, the basement, busy and the line are component state of ReportPageHost, never stored. Prior answer: server_only (web only, no mount).",
     "evidence": [
-      "src/app/api/parcels/house-details/route.ts"
+      "src/app/api/parcels/house-details/route.ts",
+      "mobile/src/hooks/useHouseDetails.ts",
+      "mobile/src/components/surfaces/ReportPageHost.tsx",
+      "docs/specs/03-mobile/99_mobile_state_architecture.md"
     ],
-    "fields": []
+    "fields": [
+      {
+        "name": "house",
+        "owner_layer": "2_query_cache",
+        "canonical_writer": "the parcel-lookup query (useParcelLookup), from the lookup response; invalidated by useHouseDetails after a 200 or a 409",
+        "authorized_readers": [
+          "report_house_details_entry",
+          "mobile_parcel_detail"
+        ],
+        "bridge": "B1",
+        "persistence": "none",
+        "signout_reset": true
+      }
+    ]
   },
   "staleness": {
     "answer": "live",
@@ -335,7 +352,7 @@
   ],
   "limitations": [
     {
-      "what": "The form is declared and goldened but not mounted: the switch is off and the page of task-556 mounts it. The descriptor vocabulary has no step keyword and the form renderer has no stepper, so the mock's footprint step of 10 and its storeys stepper are not declared here (task-556 takes them from the mock).",
+      "what": "The web form is declared and goldened but not mounted (the web report pages stay off). task-556 (MF-144): the phone draws the form as the house details section of the report page (the report page-table parts, each equal to its content line here), mounted by the report host; the descriptor vocabulary has no step keyword and the form renderer has no stepper, so the storeys stepper and its button names come from the mock (the page table). Prior text: \"The form is declared and goldened but not mounted: the switch is off and the page of task-556 mounts it. ...\"",
       "measured": "bindings.json mounts[] has no report_house_details_entry row.",
       "check_id": "house_details_entry_switch_off_no_write"
     }

@@ -1359,3 +1359,25 @@ describe('TA7 task-554 the two faces on the six renovation options (MF-142)', ()
     expect(pairsOf(container.querySelector('#o7 [data-panel]')!).slice(6, 9)).toEqual([['Rear', dash], ['Footprint', '270 sq ft (25 m²)'], ['Storeys', '2']]);
   });
 });
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.10 and 5 TC9): the web is unchanged by the house details. ReportPage.tsx draws no house_details section (its
+// switch default returns null), so the web page with house_details_open true or false is the same page, and holds no form control of the house details.
+describe('TC9 task-556 the web page with the house details flag both ways', () => {
+  const pageWith = (open: boolean): string => {
+    const r = JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'v21.web.json'), 'utf8')).response_fixture)) as Json;
+    r.flags = { ...(r.flags as Json), house_details_open: open, house_details_entered: false };
+    if (open) r.house = { storeys: [{ value: 0.5, label: '0.5' }, { value: 1, label: '1' }, { value: 2, label: '2' }], start: 2, footprint_min_sqft: 100 };
+    const t = buildPage(r, reportCtx);
+    const { container } = render(<ReportPage view={pageViewOf(t, { target: 'web' }, reportCtx) as PageView} footer={FOOTER} />);
+    const html = container.innerHTML;
+    cleanup();
+    return html;
+  };
+  it('the same page both ways, and no house details control on the web', () => {
+    const on = pageWith(true);
+    expect(on).toBe(pageWith(false));
+    const add = String((reportCtx.content.page as Record<string, string>)['house.submit'] ?? 'Add details');
+    expect(on).not.toContain(add);
+    expect(on).not.toMatch(/<input[^>]*inputmode="numeric"/);
+  });
+});

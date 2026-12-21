@@ -14,7 +14,7 @@
 // carries Back to search (RR-0490 4 B) and the label Checks for this lot is content (RR-0493).
 import fs from 'node:fs';
 import path from 'node:path';
-import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, houseSectionProps, HOUSE_STATES, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
 import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 
@@ -26,7 +26,9 @@ const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
 // task-525 (MF-135 C4, dated 2026-12-11): + page_gallery (the v21 response with the gallery concepts); prior list the five below without it.
 // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): + page_renovation (the hand-authored response with the six renovation options shown and the house details
 // entered); prior list the six above without it.
-const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_renovation', 'page_v21'];
+// task-556 (MF-144 C1, dated 2026-12-21; PLAN-556-v5 section 3.11): + page_house_details_open (the v21 response with the house details form open: the switch
+// on, nothing stored); prior list without it.
+const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_house_details_open', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_renovation', 'page_v21'];
 // task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
 // module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
 // written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
@@ -122,7 +124,9 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
 describe('MF-48 mobile REPORT props goldens', () => {
   // task-138 (MF-141 C1, dated 2026-12-20): + page_renovation; prior title '14 committed goldens: 6 page states (task-525: + page_gallery; prior 13 and 5), the 3
   // lifecycle states and the 5 loading screen states'.
-  it('15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and 6), the 3 lifecycle states and the 5 loading screen states', () => {
+  // task-556 (MF-144 C1, dated 2026-12-21): + page_house_details_open; prior title '15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and
+  // 6), the 3 lifecycle states and the 5 loading screen states'.
+  it('16 committed goldens: 8 page states (task-556: + page_house_details_open; prior 15 and 7), the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
     // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
     expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
@@ -870,5 +874,41 @@ describe('TA8 task-554 the two faces on the six renovation options (page_renovat
     const face = nodes(reportProps(planted).page).find((n) => n.props.testID === 'report-o7-above')!;
     const rows = face.children.filter(isNode).slice(1).map((row) => refs(row.children, 'part').map((r) => o7.parts[Number(r.split('.')[1])]!.text));
     expect(rows).toEqual([['Addition', '14.2 ft (4.32 m)'], ['Width', '19.1 ft (5.81 m)'], ['Rear', '—'], ['Footprint', '270 sq ft · 25 m²']]);
+  });
+});
+
+// task-556 (MF-144; route ruling Sonnet-Route-556-C2 amendment A1; FE-07): the F02 report_house_details_entry surface declares the mobile platform. Its six
+// mobile goldens (src/tests/fixtures/surfaces/report_house_details_entry/<state>.mobile.json, written by scripts/surfaces/house-details-golden-capture.ts and
+// copied by emit-mobile-surfaces.mjs) are the report page's house_details section drawn in each F02 state from the page table's parts (houseSectionProps
+// over the page_house_details_open view, with the house value the lookup attaches); no form renderer of its own. Every part ref resolves to a string.
+describe('task-556 report_house_details_entry mobile goldens (the house details section in each F02 state)', () => {
+  const copy = rj(path.join(__dirname, 'fixtures/surfaces/report_house_details_entry.goldens.json'));
+  const f02 = copy.goldens as Record<string, Json>;
+  const desc = rj(path.join(REPO, 'scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json')) as { identity: { platforms: string[] }; states: Array<{ name: string; golden: string }> };
+  const page = rj(path.join(REPO, 'src/tests/fixtures/report-page/props/page_house_details_open.mobile.json'));
+  const hv = { ...(page.view as PageView), house: (page.response_fixture as Json).house } as PageView;
+  const lineOf = (n: PropsNode): unknown[] => {
+    if (n.props.testID === 'report-house-line') return n.children as unknown[];
+    for (const c of n.children) if (isNode(c)) { const r = lineOf(c); if (r.length) return r; }
+    return [];
+  };
+  it('the descriptor declares web and mobile; one mobile golden per F02 state, each equal to the section drawn in that state', () => {
+    expect(desc.identity.platforms).toEqual(['web', 'mobile']);
+    expect(Object.keys(f02).sort()).toEqual(desc.states.map((s) => s.golden).sort());
+    for (const s of desc.states) expect([s.name, (f02[s.golden] as Json).props]).toEqual([s.name, houseSectionProps(hv, s.name)]);
+    for (const s of desc.states) for (const r of refs((f02[s.golden] as Json).props as PropsNode, 'part')) expect(typeof resolveValue({ part: r }, ctxOf(hv))).toBe('string');
+  });
+  it('the line of each state is its page part (error, hit, sign_in, offline); static and loading show none; loading is busy; hit is locked', () => {
+    const line = (s: string): string => JSON.stringify(lineOf(houseSectionProps(hv, s)));
+    expect([line('static'), line('loading')]).toEqual(['[]', '[]']);
+    for (const [s, role] of [['error', 'line.error'], ['hit', 'line.hit'], ['unauthorized', 'line.sign_in'], ['offline', 'line.offline']]) expect([s, line(s as string)]).toEqual([s, expect.stringContaining(`.${role}"`)]);
+    expect([HOUSE_STATES.loading?.busy, HOUSE_STATES.hit?.locked]).toEqual([true, true]);
+  });
+  it('UNSHOWN.house_details lists the eight line roles, never when pending only', () => {
+    expect(UNSHOWN.house_details).toEqual(['footprint', 'basement', 'too_large', 'hit', 'sign_in', 'offline', 'error', 'rate_limited'].map((l) => ({ role: `line.${l}`, whenPending: false })));
+  });
+  it('RED: a state with no house form state throws; a view with no house details section throws', () => {
+    expect(() => houseSectionProps(hv, 'rate_limited')).toThrow('no house form state rate_limited');
+    expect(() => houseSectionProps(viewOf('page_v21'), 'static')).toThrow('draws no house details section');
   });
 });

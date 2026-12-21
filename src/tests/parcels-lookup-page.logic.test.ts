@@ -32,9 +32,11 @@ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
   fetchParcelById: vi.fn(),
   fetchCoaProjects: vi.fn(async () => []),
 }));
+// task-556 (MF-144, dated 2026-12-21; RR-1259 item 3): the report data switch is true in committed code, so the default answer is nothing (the
+// parcel-routes.security.test.ts form) instead of the real read, which would read the record table; prior mock: vi.fn(a.readOrComputeLot).
 vi.mock('@/lib/parcels/report-record', async (orig) => {
   const a = await orig<typeof import('@/lib/parcels/report-record')>();
-  return { ...a, readOrComputeLot: vi.fn(a.readOrComputeLot) };
+  return { ...a, readOrComputeLot: vi.fn(async () => ({ response: null, source: 'none', computeMs: null, pending: null, phases: null })) };
 });
 const logInfo = vi.fn();
 // SEMI-B: the lot-form read is mocked (its SQL is pinned in parcel-lot-form.logic.test.ts); a form never changes the page or the meter.
@@ -272,7 +274,8 @@ describe('task-485 the main pictures ride the page', () => {
 });
 // task-525 (MF-135; plan C2 (c) and section 7 (6), dated 2026-12-11): the concepts ride the page. The page is built from a request-scoped copy holding the
 // signed concepts, so its gallery parts are built; the response the lot read gave (lot.response, the stored and pending record) is never mutated; the fast
-// read, a lookup with no page and the web live switch off (readOrComputeLot gives no page and no picture facts) read none and send no concepts key.
+// read, a lookup with no page and the report data switch off (readOrComputeLot gives no page and no picture facts) read none and send no concepts key.
+// (task-556, dated 2026-12-21: prior wording named the web live switch.)
 describe('task-525 the concepts ride the page', () => {
   const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
   const CONCEPTS = JSON.parse(read('src/tests/fixtures/report-page/gallery.mobile.json')).response_fixture.concepts as Json;
@@ -310,7 +313,8 @@ describe('task-525 the concepts ride the page', () => {
     expect(Object.keys(page)).not.toContain('concepts');
     expect(Object.keys(page)).not.toContain('sides'); // task-525 C7
   });
-  it('the fast read, a lookup with no page and the web live switch off (no page, no picture facts) read none and send no concepts', async () => {
+  // task-556 (dated 2026-12-21): prior title named the web live switch.
+  it('the fast read, a lookup with no page and the report data switch off (no page, no picture facts) read none and send no concepts', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     const fast = (await call('parcelId=P-48&fast=1')).body.data?.page as Json | null;
     expect(Object.keys(fast ?? {})).not.toContain('concepts');

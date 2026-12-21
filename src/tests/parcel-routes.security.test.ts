@@ -20,6 +20,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 
 const seed = vi.hoisted(() => ({ enabledMax: 1 }));
+// task-556 (MF-144, dated 2026-12-21; RR-1259 item 3, the switch split): the report data switch is true in committed code; these attacker cases pin the
+// routes with the data read off through a getter (the committed-state cases of the prior web switch), so no stored read or record write is planted.
+const data = vi.hoisted(() => ({ on: false }));
+vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
+  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return data.on; },
+}));
 const poolQuery = vi.fn();
 const txQuery = vi.fn();
 vi.mock('@/lib/db/client', () => ({
@@ -87,6 +94,8 @@ const HOUSE_DETAILS_SETTINGS = [
   { variable_key: HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft, variable_value: '9999' },
   { variable_key: HOUSE_DETAILS_SETTING_KEYS.storeys_max, variable_value: '4' },
   { variable_key: HOUSE_DETAILS_SETTING_KEYS.per_day, variable_value: '5' },
+  // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 3.4): the sixth setting, the lot ratio (default 3); without it the on route fails closed (500).
+  { variable_key: HOUSE_DETAILS_SETTING_KEYS.footprint_lot_ratio_max, variable_value: '3' },
 ];
 const HOUSE_BODY = { parcel_id: 'P-1', footprint_sqft: 1020, storeys: 2, basement: 'finished' };
 
@@ -103,7 +112,8 @@ function db(): void {
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(HOUSE_DETAILS_SETTING_KEYS.enabled)) {
       return { rows: HOUSE_DETAILS_SETTINGS, rowCount: HOUSE_DETAILS_SETTINGS.length };
     }
-    // task-269 T3: the Tracked Lots route (the switch is off in committed code, so the list makes no stored read)
+    // task-269 T3: the Tracked Lots route (the report data switch is mocked off here, so the list makes no stored read; task-556, dated 2026-12-21, prior
+    // comment: the switch is off in committed code)
     if (/FROM user_tracked_lots t/.test(text)) return { rows: [], rowCount: 0 };
     if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
     if (/INSERT INTO user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1] }], rowCount: 1 };
@@ -287,7 +297,8 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
     expect(writes).toHaveLength(0);
   });
-  it('ST.P1: the POST stores no record and computes nothing while the live switch is off (committed state), and the record table is never written', async () => {
+  // task-556 (dated 2026-12-21): prior title: ST.P1: the POST stores no record and computes nothing while the live switch is off (committed state), and the record table is never written.
+  it('ST.P1: the POST stores no record and computes nothing while the report data switch is off, and the record table is never written', async () => {
     const res = await TRACKED[1]![1]();
     expect(res.status).toBe(200);
     expect([...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /parcel_report_records/.test(String(c[0])))).toHaveLength(0);

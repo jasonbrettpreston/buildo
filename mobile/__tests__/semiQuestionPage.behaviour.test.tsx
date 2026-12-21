@@ -13,6 +13,8 @@ import * as React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 
+// task-556 (MF-144 C2 follow-up, dated 2026-12-21): the route now calls the house-details hook (apiClient and the error reporter behind it); a test-only mock.
+jest.mock('@/hooks/useHouseDetails', () => ({ useHouseDetails: () => jest.fn() }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };

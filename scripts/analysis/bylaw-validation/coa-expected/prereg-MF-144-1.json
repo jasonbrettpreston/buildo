@@ -1,0 +1,120 @@
+{
+ "$comment": "Pre-registration, task MF-144 (task-556, the house-details page on the phone report: the page flags house_details_open and house_details_entered set at read time, the before-details state (Existing house, the prompt and the form) in place of the six renovation options, the phone form posting to task-555's route, the six options after an entry, the entered storeys for the renovation pictures, the wild-mistake refusal of a footprint more than three times the lot's effective area with its registered ratio setting (migration 348, written, not applied), the report-data switch split (MAXBLD_REPORT_DATA_LIVE true; MAXBLD_WEB_LIVE stays false), the F02 mobile platform and rate_limited state; card four of four with task-138; regular path; lane mchousepage556; plan PLAN-556-v5), prereg 1, round 284 (claimed in ~/Buildo-scratch/ids/round-284 by the orchestrator for this lane, 2026-12-20), committed alone with the card file and the panel record (commit 0) before any surface path of task-556 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-144-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds a page section, two page flags, one response key, phone controls, a hook, a route refusal, one settings row and two description rewrites (migration 348, settings only, no table), and regenerated goldens; no engine value moves. Every CoA total is copied by script from prereg-MF-143-2.json (round 285, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-07, FE-15, FE-18, FE-19, FE-20, FE-32, FE-34, FE-54, FE-71, FE-73), each read RULED at the C0 parent by cite-parse.mjs isRuled.",
+ "schema": "coa-round-prereg-v1",
+ "round": 284,
+ "task": "MF-144",
+ "rules": [
+  "FE-05",
+  "FE-07",
+  "FE-15",
+  "FE-18",
+  "FE-19",
+  "FE-20",
+  "FE-32",
+  "FE-34",
+  "FE-54",
+  "FE-71",
+  "FE-73"
+ ],
+ "rulings": [
+  "RR-1255 (\"Let's stick with the phone report.\"): the card is the phone report only; the web report draws nothing for the house details section",
+  "RR-1241 (\"if this references the use - then I want to correct that - the user detail is always correct - unless they make a wild mistake\"): the server refuses only a wild mistake",
+  "RR-1259 (\"1 yes 2 password - whatever is standard 3. it should always be on - we have no users\"): item 1 the ratio 3; item 2 the too-many-attempts line (the orchestrator's reading of the wording); item 3 the report data read always on, scoped by the route grounder as the switch split",
+  "RR-1035 (\"3 Stories: Expand the Envelope should 4 stories not 3\"): Expand Envelope reads one storey more",
+  "RR-1039 (\"1.5 - pick 2, 2.5 pick 3 4. 4 or more - pick 3 for now\"): the entered storeys rounded up for the renovation pictures",
+  "RR-1228 (\"the input are required to see any renovation option as per the mock\"): the six renovation options stay hidden until the house details are entered",
+  "RR-1238 (\"separating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense\"): no split; the review-diff stop 494,000 bytes"
+ ],
+ "plan_ref": "backlog task-556 Implementation Plan PLAN-556-v5, plan review round 1 ruled by docs/reports/reviews/task-556/GROUNDER-PLAN.md with TRIAGE-PLAN.md; design ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v28.html",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (src/tests/report-house-details-flags.logic.test.ts): TC1, the flags over sixteen rows with a planted twin, red by a saved run under docs/reports/red-evidence/MF-144/c1-red.txt",
+  "C1 (customer-report-read, customer-report-compute, admin-report-preview-live): TC2 the house read and flags on the customer paths",
+  "C1 (house-details-entry, parcels-house-details-route.infra, parcel-routes.security, property/house-details): TC3 the wild-mistake refusal, its boundary 9687/9688 sq ft on a 300 m2 lot and its planted twin",
+  "C1 (migration-348-house-details-lot-ratio.infra, migration-347-house-details-settings.infra, control-panel): TC4 settings and migrations",
+  "C1 (mobile reportPage.behaviour, useHouseDetails, apiClient, schemas): TC5 and TC6 the phone form, its POST and its failure lines",
+  "C1 (report-page.logic, web-landing.logic, report-pictures, report-page.ui): TC7 to TC9",
+  "C1: TC10 the report-data switch split, red in C1 and green in C2; TC11 the F02 states"
+ ],
+ "expected_repin": [
+  "report-page.logic.test.ts PINNED_OWNERS 7 to 6, PINNED o7 4 to 3, owed 39 to 38, page goldens 47 to 48 (C2)",
+  "admin-media.golden.test.ts, surface-conformance.logic.test.ts and surface-validate.logic.test.ts counts from the C1 surface-validate measure (C2)",
+  "control-panel.logic.test.ts gains the ratio key; migration-347 test bounds line [100, 1, 1000] to [100, 1, 999] (C2)",
+  "customer-report-compute.logic.test.ts token list renamed to the report-data switch; maxbld-web-pages.logic.test.ts gains a pin (C2)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; the report fixtures, page goldens and props goldens move by the two flags and the house key; the landing sample flags fill gains both flags; the F02 descriptors, goldens and emitted mobile files, the groups file, the settings registry page, the field inventory, the SQL ledger, the consumer registry, the 127 pages, Spec 136, the surface rule map, the system map and rule-lists-by-kind.md move as their writers rewrite them; the 29 step reports move at C2b by migration 348"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

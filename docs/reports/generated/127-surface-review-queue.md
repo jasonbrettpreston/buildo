@@ -2164,7 +2164,7 @@ Registry detail: [`S-103`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.
+The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared web and mobile: task-556 builds the form a user sees on the phone report (the web form stays unmounted while the web pages are off).
 
 **2. Which tables and columns, produced by which step?**
 

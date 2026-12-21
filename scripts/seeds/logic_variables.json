@@ -11107,8 +11107,8 @@
     "default": 100,
     "type": "number",
     "min": 1,
-    "max": 1000,
-    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the smallest house footprint a user may enter, in square feet (the unit the user types; the mock's form: min 100). The typed value is checked against it before the server converts it to square metres for storage; below it the entry is refused with \"Enter the footprint in square feet.\" Starting value 100. Bounds 1 to 1000; it must stay below house_details_footprint_max_sqft. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "max": 999,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the smallest house footprint a user may enter, in square feet (the unit the user types; the mock's form: min 100). The typed value is checked against it before the server converts it to square metres for storage; below it the entry is refused with \"Enter the footprint in square feet.\" Starting value 100. Bounds 1 to 999 (task-556: the max bound narrows from 1000 so it stays below the smallest bound of house_details_footprint_max_sqft); it must stay below house_details_footprint_max_sqft. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347; description updated by migration 348. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
     "admin": {
       "group": "MaxBLD Report"
     }
@@ -11118,7 +11118,7 @@
     "type": "number",
     "min": 1000,
     "max": 100000,
-    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the largest house footprint a user may enter, in square feet (the mock's form: max 9999). Above it the entry is refused with \"Enter the footprint in square feet.\" No check against the City lot area is made (the operator decides that limit before the switch is turned on). Starting value 9999. Bounds 1000 to 100000 (the input contract's outer maximum). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the largest house footprint a user may enter, in square feet (the mock's form: max 9999). Above it the entry is refused with \"Enter the footprint in square feet.\" Inside this range, the entry is also refused with FOOTPRINT_EXCEEDS_LOT when the footprint in square metres is more than house_details_footprint_lot_ratio_max times the lot's effective area (task-556; RR-1241, RR-1259 item 1). Starting value 9999. Bounds 1000 to 100000 (the input contract's outer maximum). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347; description updated by migration 348. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
     "admin": {
       "group": "MaxBLD Report"
     }
@@ -11139,6 +11139,16 @@
     "min": 1,
     "max": 100,
     "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): house-details entries one user may submit in a day, through the existing withRateLimit (bucket parcels-house-details:{uid}, window 86400 s); a refused body is not counted. A whole number. Starting value 5. Bounds 1 to 100. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry route (src/app/api/parcels/house-details/route.ts).",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "house_details_footprint_lot_ratio_max": {
+    "default": 3,
+    "type": "number",
+    "min": 1,
+    "max": 10,
+    "description": "MF-144 (task-556; RR-1241 only a wild mistake is refused; RR-1259 item 1 the ratio 3; PLAN-556-v5 section 3.4): the wild-mistake check of the house-details entry. Inside the one transaction, after the 404, the 409 and the field checks, the entry is refused with 400 FOOTPRINT_EXCEEDS_LOT when the stored footprint in square metres is more than this many times the lot's effective area (verified, then the user's entry, then the City area; src/lib/parcels/lot-size-entry.ts effectiveLotSize). No check with no lot area, or with an effective area below maxbld_report_lot_size_implausible_min_sqm. A refusal uses one of the day's entries. Starting value 3. Bounds 1 to 10. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 348. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings, footprintExceedsLot).",
     "admin": {
       "group": "MaxBLD Report"
     }

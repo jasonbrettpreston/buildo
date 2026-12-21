@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { render } from '@testing-library/react-native';
 
+// task-556 (MF-144 C2 follow-up, dated 2026-12-21): the route now calls the house-details hook (apiClient and the error reporter behind it); a test-only mock.
+jest.mock('@/hooks/useHouseDetails', () => ({ useHouseDetails: () => jest.fn() }));
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: jest.fn(), back: jest.fn(), push: jest.fn(), canGoBack: () => true }),

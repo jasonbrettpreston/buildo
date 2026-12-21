@@ -1,0 +1,47 @@
+MF-144 (task-556) C2 red evidence, 2026-12-21, lane mchousepage556, base 4564c111d (C1). Excerpts only (route ruling Sonnet-Route-556-C2 item 7); the full outputs are in the lane folder (c1-red-attempt.out, c2-phone-red.out, c2-phone-green.out).
+
+Part 1: the lock of the register row (the house details page), src/tests/report-house-details-flags.logic.test.ts, red at its designed assertions in the refused commit attempt with only the tests and the card staged (c1-red.txt part 1; the code of C2 absent):
+ ❯ src/tests/report-house-details-flags.logic.test.ts (20 tests | 18 failed) 7ms
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {footprint_m2}
+AssertionError: switch off, stored {footprint_m2}: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/tests/report-house-details-flags.logic.test.ts:31:34
+     29|         expect(f.house_details_entered, label).toBe(all);
+     30|         expect(f.house_details_open, label).toBe(enabled && none);
+     31|         expect(f.partial, label).toBe(!all && !none);
+       |                                  ^
+     32|         if (!all && !none) expect([f.house_details_open, f.house_detai…
+     33|       });
+
+Part 2: the three C1 phone tests edited in C2 (schemas.test.ts the plain house value; reportPage.behaviour.test.tsx TC5 view composed with the response's house; apiClient.test.ts the err cast), run against the C1 source (the C1 versions of errors.ts, apiClient.ts, schemas.ts, ReportBinding.tsx, ReportPageHost.tsx, SurfaceRenderer.tsx and reportPage.ts put in place, useHouseDetails.ts absent; restored after, checksums equal). Red:
+  ● fetchWithAuth — the house details refusals (task-556) › 400 BASEMENT_REQUIRED gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 400 FOOTPRINT_EXCEEDS_LOT gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 400 FOOTPRINT_NOT_ALLOWED gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 400 INVALID_JSON gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 400 STOREYS_NOT_ALLOWED gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 400 VALIDATION_FAILED gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 403 ENTRY_OFF gives EntryOffError with its code; it is an ApiError(403)
+  ● fetchWithAuth — the house details refusals (task-556) › 404 PARCEL_NOT_FOUND gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › 409 HOUSE_DETAILS_ALREADY_ENTERED gives HouseDetailsRefusalError(status, code); it is an ApiError
+  ● fetchWithAuth — the house details refusals (task-556) › an unknown code, or a body that is not JSON, stays a plain ApiError
+  ● task-556 the house value and the house details 200 › absent: parses with no house; present: kept as sent
+  ● task-556 the house value and the house details 200 › plain: a server-added key is stripped, never a parse failure (the MF-53 form)
+  ● task-556 the house value and the house details 200 › the 200 body parses; a body without house_details does not
+  ● Test suite failed to run
+FAIL __tests__/apiClient.test.ts
+FAIL __tests__/schemas.test.ts
+FAIL __tests__/reportPage.behaviour.test.tsx
+Tests:       13 failed, 50 skipped, 2 passed, 65 total
+exit 1
+(reportPage.behaviour.test.tsx fails to run at C1: it imports @/hooks/useHouseDetails, which C2 adds.)
+
+Part 3: green on the C2 tree (the same files with reportScreens.golden.test.ts and useHouseDetails.test.ts):
+Tests:       245 passed, 245 total
+exit 0
+The src tests go green in the pre-commit related run of the C2 commit itself (the landed commit is the green proof).
