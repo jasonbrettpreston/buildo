@@ -1,0 +1,116 @@
+{
+ "$comment": "Pre-registration, task MF-143 (task-555, the house-details entry, server side: POST /api/parcels/house-details behind its switch (seeded off), its checks, the stored entry and stamp, five registered settings (migration 347, written, not applied), the input contract and the two descriptors, card three of four with task-138; regular path; lane mchouseapi555; plan PLAN-555-v4), prereg 2, round 285 (claimed in ~/Buildo-scratch/ids/round-285 by the lane by mkdir, 2026-12-21), committed alone with the card file (commit 0b; prereg 1 of commit 0 is not edited) before any surface path of task-555 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-143-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds a route, its library and types, five settings rows (migration 347, settings only, no table), the input contract file, a CONTRACT and a FORM surface descriptor with content and six web goldens, generated copies, tests and spec records; no page file, no page golden and no engine value moves. Every CoA total is copied by script from prereg-MF-142-1.json (round 282, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-15, FE-18, FE-20, FE-31, FE-32): it is prereg 1 without FE-47, because the first C1 attempt was refused FAIL:C:not-ruled:FE-47 (the FE-47 row of Spec 135 is OWED, not RULED, and rules[] holds RULED rows only, cite-arms.mjs:161); the five registered settings of migration 347 still apply the tunables-are-data rule in substance.",
+ "schema": "coa-round-prereg-v1",
+ "round": 285,
+ "task": "MF-143",
+ "rules": [
+  "FE-05",
+  "FE-15",
+  "FE-18",
+  "FE-20",
+  "FE-31",
+  "FE-32"
+ ],
+ "rulings": [
+  "RR-1226 (\"great! splitting it is fine.. but you should just do it now\"): card three of four",
+  "RR-1222 (\"1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes.\"): item 4, the body takes no lawfully-existing answer",
+  "RR-1228 (\"The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data\"): the entry is the input the renovation options read",
+  "RR-1018 (\"When you say not in this card you ned to find an existing card and add - but yes to all - im unclear what a badge card is and where it is on the mock report.  please explain\"): every owed item sits on an existing card (task-556, task-213, task-537, task-282, task-276, task-126)",
+  "RR-1229 (\"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\"): the output review bound 480,000 bytes, notice only",
+  "RR-1235 (\"How do we correct this long term - there is a good reason for id isnt there.  We can do this now - but how do we correct it going forward\"): the row-adding work commit names its new register row in words",
+  "Orchestrator decision of 2026-12-21 (basis RR-0570, form of 29b5ba5cb, precedent 5098d8863, RR-1229; route ruling Sonnet-Route-555-C1): prereg 2 is the same rule list without FE-47, because its Spec 135 row is OWED, not RULED (FAIL:C:not-ruled:FE-47, cite-arms.mjs:161)"
+ ],
+ "plan_ref": "backlog task-555 Implementation Plan PLAN-555-v4, plan review round 1 ruled by docs/reports/reviews/task-555/GROUNDER-PLAN.md with TRIAGE-PLAN.md; design the lot-size entry route and ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (src/tests/parcels-house-details-route.infra.test.ts): T1 to T26 of plan section 5, red by a saved run under docs/reports/red-evidence/MF-143/c1-red.txt",
+  "C1 (src/tests/house-details-entry.logic.test.ts): the conversion, the display, the settings reader states and the stored view, each with a planted twin",
+  "C1 (src/tests/property/house-details.property.test.ts): the fast-check property of the conversion (Spec 00:379)",
+  "C1 (src/tests/migration-347-house-details-settings.infra.test.ts): one INSERT of the five keys, seed values and descriptions, comment-only DOWN",
+  "C1 (src/tests/db/parcel-owner-inputs.db.test.ts): part (g), written, not run in the lane",
+  "C1: every re-pin of plan section 5 (pins 1 to 12), each with its prior pin in a dated comment"
+ ],
+ "expected_repin": [
+  "surface-conformance.logic.test.ts examined 40 to 41, converted 26 to 27, 148 goldens to 154, 715 strings to 734, 182 descriptors to 184 (C1)",
+  "surface-validate.logic.test.ts the expected line with the same counts (C1)",
+  "admin-media.golden.test.ts 93 web goldens to 99 (C1)",
+  "control-panel.logic.test.ts EXPECTED_LOGIC_VAR_KEYS gains five keys (C1)",
+  "parcel-routes.security.test.ts ROUTES gains the POST, TRACKED slice bound (C1)",
+  "parcel-tool-gate.logic.test.ts G6 gains the new route (C1)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; the two descriptors and the two 127 pages by generate-surface-registry, the six web goldens by buildGoldens, the groups file, the settings registry page, the field inventory, the SQL ledger, the consumer registry (two src_sql rows), the Spec 55 Target Files block, Spec 136, the surface rule map, the system map and rule-lists-by-kind.md move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
