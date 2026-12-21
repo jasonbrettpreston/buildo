@@ -8,7 +8,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T15:11:00Z'
+updated_date: '2026-12-21T15:51:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -568,6 +568,26 @@ Known traps block:
 12: not applicable, nothing is drawn at any width by this card; the declared form has no mount (section 3.8)
 13: applies, section 3.3 and 3.8 (mock words where the mock has them, the sibling file or the texts of 3.3 and 3.4 for the rest)
 14: applies, section 9 (the items task-138's and task-554's folds carried)
+
+Plan review round 1: 54 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-555/GROUNDER-PLAN.md; triage docs/reports/reviews/task-555/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#2 MED folded the orchestrator wri
+plan-engineering-eng-all#5 MED folded a fast-check propert
+plan-error-paths#2 MED folded house_details null a
+plan-ux#3 MED folded footprint_display, t
+integration#1 HIGH folded git checkout -- scri
+integration#2 HIGH folded its issues are mappe
+integration#3 MED folded The lane does not ed
+integration#4 MED folded The contract's setti
+reality-check#1 MED folded missing, null, a str
+reality-check#2 MED folded The 200 data is { ho
+reality-check#3 MED folded No check of the foot
+reality-check#4 MED folded is formatted on the
+regression#1 HIGH folded npm run system-map,
+regression#2 HIGH folded scripts/steps/_schem
+regression#3 MED folded task-556 is the exis
+regression#4 MED folded the whole-path proof
+regression#9 HIGH folded parseHouseDetailsBod
+regression#11 MED folded once a lot has an en
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
