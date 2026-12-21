@@ -375,3 +375,41 @@ describe('fetchWithAuth — 401 session refresh retry (Spec 99 §B6)', () => {
     expect(hint?.extra ?? {}).not.toHaveProperty('access_token');
   });
 });
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.7 and 5 TC6): the house details route's refusals keep their code. 403 ENTRY_OFF is its own ApiError subclass,
+// EntryOffError (the SEARCHFIX.4 form above); a 400, 404 or 409 that carries one of the route's codes is a HouseDetailsRefusalError(status, code), still an
+// ApiError; any other code, or a body that is not JSON, stays a plain ApiError. Server text is never kept as the shown line.
+describe('fetchWithAuth — the house details refusals (task-556)', () => {
+  const body = (code: string) => ({ data: null, error: { code, message: 'server words' }, meta: null });
+  it('403 ENTRY_OFF gives EntryOffError with its code; it is an ApiError(403)', async () => {
+    const { EntryOffError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
+    mockFetch.mockResolvedValueOnce(makeResponse(403, body('ENTRY_OFF')));
+    const err = await fetchWithAuth('/api/parcels/house-details', { method: 'POST' }).catch((e) => e);
+    expect(err).toBeInstanceOf(EntryOffError);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 403, code: 'ENTRY_OFF' });
+  });
+  it.each([
+    [400, 'INVALID_JSON'], [400, 'VALIDATION_FAILED'], [400, 'FOOTPRINT_NOT_ALLOWED'], [400, 'BASEMENT_REQUIRED'], [400, 'STOREYS_NOT_ALLOWED'],
+    [400, 'FOOTPRINT_EXCEEDS_LOT'], [404, 'PARCEL_NOT_FOUND'], [409, 'HOUSE_DETAILS_ALREADY_ENTERED'],
+  ])('%i %s gives HouseDetailsRefusalError(status, code); it is an ApiError', async (status, code) => {
+    const { HouseDetailsRefusalError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
+    mockFetch.mockResolvedValueOnce(makeResponse(status, body(code)));
+    const err = await fetchWithAuth('/api/parcels/house-details', { method: 'POST' }).catch((e) => e);
+    expect(err).toBeInstanceOf(HouseDetailsRefusalError);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status, code });
+    expect(String(err.message)).not.toContain('server words');
+  });
+  it('an unknown code, or a body that is not JSON, stays a plain ApiError', async () => {
+    const { HouseDetailsRefusalError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
+    mockFetch.mockResolvedValueOnce(makeResponse(400, body('SOMETHING_ELSE')));
+    const a = await fetchWithAuth('/api/parcels/house-details', { method: 'POST' }).catch((e) => e);
+    expect(a).toBeInstanceOf(ApiError);
+    expect(a).not.toBeInstanceOf(HouseDetailsRefusalError);
+    mockFetch.mockResolvedValueOnce(makeResponse(409, 'not json'));
+    const b = await fetchWithAuth('/api/parcels/house-details', { method: 'POST' }).catch((e) => e);
+    expect(b).not.toBeInstanceOf(HouseDetailsRefusalError);
+    expect(b).toMatchObject({ status: 409 });
+  });
+});

@@ -339,3 +339,28 @@ describe('ParcelLotFormSchema — additive, closed enums', () => {
     expect(() => ParcelLotFormSchema.parse({ ...lotForm, detected: 'triplex' })).toThrow(ZodError);
   });
 });
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.3, 3.7 and 5 TC6): the page view's house value (sent only while the form is open) parses as optional and plain;
+// a house that fails to parse is dropped (no form) and the lookup is kept, as a bad side is dropped. The 200 of the house details route parses.
+describe('task-556 the house value and the house details 200', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ReportPageViewSchema, HouseDetailsEntryResponseSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
+  const VIEW = { target: 'mobile', layout: { details: 'collapsed' }, sections: [] };
+  const HOUSE = { storeys: [{ value: 0.5, label: '0.5' }, { value: 1, label: '1' }], start: 1, footprint_min_sqft: 100 };
+  it('absent: parses with no house; present: kept as sent', () => {
+    expect(ReportPageViewSchema.parse(VIEW).house).toBeUndefined();
+    expect(ReportPageViewSchema.parse({ ...VIEW, house: HOUSE }).house).toEqual(HOUSE);
+  });
+  it('a house that fails to parse is dropped and the view kept', () => {
+    for (const bad of [{ ...HOUSE, start: 'x' }, { ...HOUSE, storeys: [{ value: '1' }] }, { ...HOUSE, extra: 1 }, 'house']) {
+      const v = ReportPageViewSchema.parse({ ...VIEW, house: bad });
+      expect(v.house).toBeUndefined();
+      expect(v.sections).toEqual([]);
+    }
+  });
+  it('the 200 body parses; a body without house_details does not', () => {
+    const hd = { footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', entered_at: '2026-12-21T12:00:00.000Z', entered_at_display: '21 Dec 2026', source: 'user' };
+    expect(HouseDetailsEntryResponseSchema.safeParse({ house_details: hd }).success).toBe(true);
+    expect(HouseDetailsEntryResponseSchema.safeParse({}).success).toBe(false);
+  });
+});

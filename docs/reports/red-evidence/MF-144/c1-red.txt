@@ -1,0 +1,182 @@
+MF-144 (task-556) C1 red evidence, 2026-12-21, lane mchousepage556, base 8402d8adf.
+Part 1: the refused commit attempt with only the src and phone tests and the card staged (red stubs in the tree, unstaged: MAXBLD_REPORT_DATA_LIVE false, houseDetailsPageFlags/houseResponseOf/footprintExceedsLot returning nothing, the ratio key without its contract row). Exit 1, the pre-commit related run:
+ACCURATE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13; findings 135 (ii 0 · iv unmapped 135); eval_mismatches_adjudicated 0; expert_rulings_against 0; agreement_rate n/a agreement≠correctness; code_linkage=declared-only)
+UNDERSTANDABLE: FAIL (complete 1612 / in_scope 4123; pending 2511 (phase1 0 / phase2 2511; stale 0); failed 0; draft_failures unknown; disagreements unknown; disclosed_defects 162; gates pass 9 / run 9 / total 13)
+report-fields current (0 rendered fields); gates FAIL (report-only): RF-4, RF-7, RF-9
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ FAIL  src/tests/house-details-entry.logic.test.ts [ src/tests/house-details-entry.logic.test.ts ]
+ FAIL  src/tests/parcel-routes.security.test.ts [ src/tests/parcel-routes.security.test.ts ]
+ FAIL  src/tests/parcels-house-details-route.infra.test.ts [ src/tests/parcels-house-details-route.infra.test.ts ]
+ FAIL  src/tests/property/house-details.property.test.ts [ src/tests/property/house-details.property.test.ts ]
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > L4 and ST: the payload contract and the option states > never sends synthetic; only page keys; only the page response keys; buildPage passes
+ FAIL  src/tests/control-panel.logic.test.ts > LOGIC_VAR_DEFAULTS — complete key set > contains all expected logic variable keys
+ FAIL  src/tests/control-panel.logic.test.ts > Schema parity — LOGIC_VAR_DEFAULTS ↔ logic_variables.json ↔ config-loader > logic_variables.json contains all expected keys
+ FAIL  src/tests/customer-report-compute.logic.test.ts > TC2 task-556 the house read on the computed path > the switch on and nothing stored: house_details_open and the house value
+ FAIL  src/tests/customer-report-compute.logic.test.ts > TC2 task-556 the house read on the computed path > a thrown settings read: logged, both flags false, no house key, the page served
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C1 the gate: the existing web live switch only > the gate is the first statement of the entry and is the report-data switch alone (source order: no session, admin or second switch)
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2 parity: the computed page is the page W projects from the same rows > equals W over the record the same rows make (stored, read back with the real settings sha), is not an empty page, and bound the batch to this one lot
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2 parity: the computed page is the page W projects from the same rows > reads the lookup tables and the lot facts, writes nothing, and reads config and lookups per request (no process cache)
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2n task-506 (MF-110 stage 2): the computed path carries the neighbours answer, equal to the stored read > a planted read (3 approved, 1 refused within 400 m): the computed page sends the answer and the read flags, and W over the same record sends the same
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2b task-520 (MF-125): the computed path carries Sides from the by-law results, equal to the stored read > a planted side yard of 0.9 m for detached_house: the computed page sends 3.0 ft (0.90 m) on o1 and o2 where shown, and W over the same record sends the same
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C2c task-520 (MF-125 C2): the computed path carries the By-laws that apply list, equal to the stored read > planted by-law rows: the computed page sends the rows of o1 and o2 (the side yard among them) and W sends the same page
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C4 a failure propagates: the route turns it into its existing 500 with no page and no meter > a thrown batch query rejects
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C4 a failure propagates: the route turns it into its existing 500 with no page and no meter > a core error (a catalogue setting with no config value) rejects, never a half page or a miss
+ FAIL  src/tests/customer-report-compute.logic.test.ts > C5 a gated lot is the deliberate all-not-evaluated page > lot_gate set on a copy of the same batch row: every option not evaluated, no option number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T1 the gate: MAXBLD_REPORT_DATA_LIVE false returns null and reads no lot data > the gate is the first statement of the function (source order)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 the miss: no current stored result is a null, never a half page; a thrown query is not a miss > no such parcel: null after the one parcels read
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 the miss: no current stored result is a null, never a half page; a thrown query is not a miss > ST.P1: a failed settings read throws (fail closed): the record is not read, never served
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 the miss: no current stored result is a null, never a half page; a thrown query is not a miss > a thrown query propagates to the route catch (a 500), it is not turned into a miss
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > reads the lot by its varchar id, then the stamp, the input stamp and the record by the integer id (parameterised, static text)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > buildPage accepts it and the mobile view parses through the strict view schema
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > stale rows on a gated lot serve the all-not-evaluated page, with no option number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > some approved: the some sentence, the reach in both units (400 m and the houseplex 1,000 m), each family option read
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > none approved, some refused: the none-approved sentence (RR-0667 DEFAULTS), the reach printed
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > no decided row: the zero sentence with the family word and the reach
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > a since date set: " since {date}" right after the reach in each sentence; 0 prints nothing
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > bad settings (missing, out of bounds) or no centroid: no answer, every family option unread, and the report still serves
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > a thrown or timed-out neighbours read: logged once (report-neighbours, the parcel id only), every family option unread, the report still serves
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > a thrown record read still propagates (only the neighbours read is caught)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T6n task-506 (MF-110 stage 2): the answer to "Did the neighbours build bigger?" in the customer read > a hidden option has no parts: its answer is never drawn even when it is read
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > cards on Options 1 to 4, newest first, at most cards_max, Option 2 equal to Option 1; each count is min(approved plus refused, cards_max) of the same rows
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > each line is labelled by the ITEM decision: an Approved card prints "allowed" and "asked"; both units by the one length and area rules; the floor area of the linked permit
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > a Refused card: its refused items print "asked" and a granted item on it is left off
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > an item whose decision is unknown or pending, a target with no word, a non-whole storey count, equal from and to strings, and a duplicate item: each line is left off; the card stays
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > no line when nothing is stored, an empty description left off, no floor area without a linked permit or under 1 m²; no cost and no link travel
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > a decision date after the DB today: the date is left off, the card stays
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > every card addressless: no projects, every strip flag false, and the answer sentence still served
+ FAIL  src/tests/customer-report-read.logic.test.ts > T2 task-519 (MF-122): the neighbours project cards in the customer read > bad settings or a thrown read: no projects and every strip flag false; the report still serves
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a current lot is read, never computed (W first)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a thrown compute is a 500 with no payload and nothing logged as a lookup (no meter), not a miss
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a thrown read is a 500 with no payload, not a miss
+ FAIL  src/tests/customer-report-read.logic.test.ts > T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135) > the closed top-level keys, for a current page and a gated page
+ FAIL  src/tests/customer-report-read.logic.test.ts > T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135) > every key inside `values` is a declared binding key
+ FAIL  src/tests/customer-report-read.logic.test.ts > T9 parity: one resolver for the admin preview and the customer read > for the same scripted lot, W (the record rows) returns the page the admin preview projects (the long form, current and gated)
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-518 the lot rows as stored > a row whose frontage × depth (10 m × 30 m = 300 m²) differs from lot_size_sqm (395.6 m²) shows each value as stored
+ FAIL  src/tests/customer-report-read.logic.test.ts > TC2 task-556 the house read on the customer path > the switch on and nothing stored: house_details_open with the house value (the stepper list, its start, the footprint minimum)
+ FAIL  src/tests/customer-report-read.logic.test.ts > TC2 task-556 the house read on the customer path > all three stored, the switch off: house_details_entered and no house key
+ FAIL  src/tests/customer-report-read.logic.test.ts > TC2 task-556 the house read on the customer path > a partial set: both flags false, logged once, no house key
+ FAIL  src/tests/customer-report-read.logic.test.ts > TC2 task-556 the house read on the customer path > a thrown settings read: logError, both flags false, no house key, the page still served
+ FAIL  src/tests/customer-report-read.logic.test.ts > TC2 task-556 the house read on the customer path > the Tracked Lots read (readStoredRecord with no opts) reads no house settings and sends both flags false
+ FAIL  src/tests/maxbld-web-pages.logic.test.ts > L the live switch and the fences > the report-data switch is on (RR-1259 item 3) while the web live switch stays off
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > the seed holds the five rows with the plan values and bounds; the switch hidden, the four in "MaxBLD Report"
+ FAIL  src/tests/migration-347-house-details-settings.infra.test.ts > migration 347: the five house-details settings (data, not code; no table) > task-556: the two frozen literals differ from the seed text of today (migration 348 carries the new text)
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > the committed migration is clean
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > the ratio description names its consumer and the two rewritten descriptions name the ratio check
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > RED: a ratio value that differs from the seed
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > RED: a description that drifts from the seed
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > RED: an unguarded UPDATE, an UPDATE of the switch
+ FAIL  src/tests/migration-348-house-details-lot-ratio.infra.test.ts > migration 348: the lot ratio setting and the two footprint descriptions (data, not code; no table) > RED: the insert without ON CONFLICT DO NOTHING, a table, an uncommented DOWN line
+ FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O1 no favourite, a larger houseplex or Option 4 stored: o1 with Option 1 size
+ FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O5 a hidden favourite, or a key that is no page option: o1 with Option 1 size
+ FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 0 (computed): o1 and one logWarn naming the parcel and the option
+ FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is 4 (not_evaluated): o1 and one logWarn naming the parcel and the option
+ FAIL  src/tests/parcels-tracked.infra.test.ts > O Option 1 when there is no favourite (RR-0967) > T1-O7 a houseplex favourite whose unit count is null (computed): o1 and one logWarn naming the parcel and the option
+ FAIL  src/tests/parcels-tracked.infra.test.ts > S source C: the stored page only > maxBuild equals the stored value through the report formatter; the lookup page shows the same two numbers for that option
+ FAIL  src/tests/parcels-tracked.infra.test.ts > F one failing lot > the third of five throws: that lot null, one logError naming it, 200, the other four keep their values
+ FAIL  src/tests/parcels-tracked.infra.test.ts > A no address > a lot whose number and street are empty sends address null and stays in the list with its other fields
+ FAIL  src/tests/parcels-tracked.infra.test.ts > M the meter > an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size
+ FAIL  src/tests/parcels-tracked.infra.test.ts > R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a counted lot with no record: one compute, then one upsert per stored type, after the row insert
+ FAIL  src/tests/parcels-tracked.infra.test.ts > R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6) > a failed store still answers the POST 200, logged, and the meter is untouched
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > no favourite: favourite null and Option 1 with its size (task-531 C1, RR-0967; prior: the largest)
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a favourite still drawn is the row option with its stored size, even when another option is larger
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite sends its unit count
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite whose unit count is 0 falls back to Option 1 (fe.39 never 0; no name with an empty count; task-531 C1, prior: the largest)
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a houseplex favourite with no stored size, or not evaluated, falls back to Option 1
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a favourite on a later-hidden option falls back to Option 1
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a stored key that is no page option is sent as null and Option 1 is picked
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a PATCH then a GET: the row shows the written favourite
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O1 to O4 what the one-lot compute hands the core > O1 no entry: no owner_input and no entered area; the City area stands
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O1 to O4 what the one-lot compute hands the core > O2 a user lot-size entry sets entered_lot_area_m2 (user over City); no owner_input
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O1 to O4 what the one-lot compute hands the core > O2 a verified source forwards nothing (the City value is the verified value)
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O1 to O4 what the one-lot compute hands the core > O3 house entries reach the core as the typed owner_input object (numbers parsed, words kept, empty_lot a boolean)
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O1 to O4 what the one-lot compute hands the core > O3 the lawfully-existing answer is carried as its word
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O5 the real core on the planted lot > with a house entry the rows hold the six Part R area-row pairs; without one, 443 rows and none of them
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O6 and O7 fail closed > O6 an unknown owner key throws a message naming the key and no row content; the throw propagates
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O6 and O7 fail closed > O7 with owner_input set, a renovation number with no trace (a nonzero census count) makes computeLot throw
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O6 and O7 fail closed > O7 a planted flags_missing does not refuse a lot with owner_input (WARN in the descriptor; not in the close)
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O6 and O7 fail closed > O7 a lot with no entry is unchanged by the census close (the batch census is the step's own)
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O8 the record of a house entry > the planted lot's record rows differ from the unplanted run only by the input_stamp column
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O7 drift and O9 the read fail closed (task-97 review round 1: p4#1, p4#2, p4#3; grounder Sonnet-Rule-O97) > O7 drift: with owner_input set, a core output with no census counts makes computeLot throw (no silent zero)
+ FAIL  src/tests/report-compute-owner-input.logic.test.ts > O7 drift and O9 the read fail closed (task-97 review round 1: p4#1, p4#2, p4#3; grounder Sonnet-Rule-O97) > O7 drift: the real core output carries the four census close counts
+ FAIL  src/tests/report-compute-phases.logic.test.ts > P1 computeLot returns where its time went > phases under the seven keys, each a whole number of ms at least 0; child_ms is null (no child on this card)
+ FAIL  src/tests/report-compute-phases.logic.test.ts > P2 and P3 the one nullability rule: phases is non-null exactly when source is computed > P2 the switch off (NOTHING), a stored page and a compute that ends in a miss: phases null
+ FAIL  src/tests/report-compute-phases.logic.test.ts > P2 and P3 the one nullability rule: phases is non-null exactly when source is computed > P3 source computed: phases non-null, under the seven keys
+ FAIL  src/tests/report-compute-phases.logic.test.ts > P4 the flow passes the phases on > runLookupFlow on the parcelId form hands the computed lot's phases to the route beside computeMs
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {footprint_m2}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {storeys}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {footprint_m2, storeys}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {footprint_m2, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {storeys, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch off, stored {footprint_m2, storeys, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {footprint_m2}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {storeys}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {footprint_m2, storeys}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {footprint_m2, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {storeys, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > switch on, stored {footprint_m2, storeys, basement}
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 houseDetailsPageFlags over sixteen rows > an owner map holding only other keys (the lot-size or the empty-lot answer) counts as none stored
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 the house value (the stepper as a server list, the footprint minimum as a value) > storeys_max 4: eight items 0.5 to 4 with the server labels, start at the index of 2, minimum 100
+ FAIL  src/tests/report-house-details-flags.logic.test.ts > TC1 the house value (the stepper as a server list, the footprint minimum as a value) > storeys_max 1: two items, the start is the last index (no 2 in the list)
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 0.5: o9, o11, o12, o13 read 2; o10 reads 2; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 1: o9, o11, o12, o13 read 2; o10 reads 2; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 1.5: o9, o11, o12, o13 read 2; o10 reads 3; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 2: o9, o11, o12, o13 read 2; o10 reads 3; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 2.5: o9, o11, o12, o13 read 3; o10 reads 4; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 3: o9, o11, o12, o13 read 3; o10 reads 4; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 3.5: o9, o11, o12, o13 read 3; o10 reads 4; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > entered 4: o9, o11, o12, o13 read 3; o10 reads 4; o7 keeps its own binding
+ FAIL  src/tests/report-pictures.logic.test.ts > TC8 task-556 the renovation pictures read the entered storeys > projectStoredPage passes the stored storeys of an entered house to the pictures (2.5 -> o9 3, o10 4)
+ FAIL  src/tests/report-pictures.property.test.ts > TC8 task-556 the entered-storeys pictures stay inside the declared sets > every half step 0.5 to 4
+ FAIL  src/tests/report-record.infra.test.ts > F first open: no record > one compute, then one transaction with one upsert per stored option (the two drawn types), written
+ FAIL  src/tests/report-record.infra.test.ts > F first open: no record > the transaction sets its time limits, then takes the lot lock, then upserts in key order
+ FAIL  src/tests/report-record.infra.test.ts > S second open: a current record > is served with zero compute and nothing to write
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale layer2_table_version: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale layer2_evaluator_version: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale settings_sha: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale catalogue_sha: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale switchboard_sha: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale building_types_sha: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale shape_sha: never served, recomputed, the row replaced
+ FAIL  src/tests/report-record.infra.test.ts > T stale: a parcel_report_records record with any stamp part older is recomputed and replaced > stale input_stamp (an owner entry made after the record): never served, recomputed, stamped with the new entry
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > the compute throws: the open rejects and no write statement is issued
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > the compute misses (null): no page, nothing to write
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > the write throws after a good compute: failed, one logError with stage record_write and the parcel id only; the next open recomputes
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > the settings read throws: the record is not read or served, the open rejects (the route answers 500), nothing stored
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > a lock wait past lock_timeout stores nothing (failed, logged)
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > a missing or out-of-bounds time-limit setting fails the write closed (no lock, no upsert)
+ FAIL  src/tests/report-record.infra.test.ts > E error paths > ensureLotRecord never throws: a compute failure is failed, logged with stage record_ensure
+ FAIL  src/tests/report-record.infra.test.ts > G the gated lot, the unstamped lot and the fast read > a gated lot is served from its stamp: no compute, no write
+ FAIL  src/tests/report-record.infra.test.ts > U an unknown status word is never shown as a number > a stored entry whose status is not computed sends no value for its part
+ FAIL  src/tests/report-record.infra.test.ts > C concurrency and sameness > the same rows twice: the second write changes nothing (no row affected: unchanged)
+ FAIL  src/tests/report-record.infra.test.ts > O the switch off > the switch is the first statement of readOrComputeLot (source order)
+ FAIL  src/tests/report-record.logic.test.ts > P4 task-501 A1: readOrComputeLot passes the compute phases on, and only for a computed page > a computed page: source computed and phases are computeLot's own
+ FAIL  src/tests/report-record.logic.test.ts > P4 task-501 A1: readOrComputeLot passes the compute phases on, and only for a computed page > NOTHING (the switch off), a stored page and a compute that ends in a miss: phases null
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P1 the page table covers the brief and binds only what exists > the sections follow the brief screen order
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 6
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG4 task-345: the owed entries by section (39 after task-554 C2) > the owed list holds 38 entries, pinned by section
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-497 the From above and From the side faces (T6) > (d) every page golden and page props fixture sends the ten face keys, each equal to its size-sheet twin where the form is the same
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TC7 task-556 the house details section > R+24 is gone from the owed list; the house_details section sits just before o7, shown when house_details_open
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TC7 task-556 the house details section > the phone page state page_house_details_open: the flag on, the six renovation options hidden, no renovation ad slot value (ad_reno absent)
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TC7 task-556 the house details section > the eight stepper labels at storeys_max 4, the start at 2
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TC7 task-556 the house details section > the landing sample: house_details_entered true and house_details_open false (47 -> 49 flags), the six options drawn as today (RR-1227)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TC9 task-556 the web page with the house details flag both ways > the same page both ways, and no house details control on the web
+ Test Files  21 failed | 1 passed | 1 skipped (23)
+      Tests  160 failed | 736 passed | 6 skipped (902)
+
+Part 2: the phone tests run with jest from mobile/ (the hook runs no jest; the MF-131 precedent). Exit 1:
+FAIL __tests__/apiClient.test.ts
+FAIL __tests__/useHouseDetails.test.ts
+FAIL __tests__/schemas.test.ts
+FAIL __tests__/reportPage.behaviour.test.tsx
+FAIL __tests__/reportScreens.golden.test.ts
+Test Suites: 5 failed, 5 total
+Tests:       18 failed, 96 passed, 114 total

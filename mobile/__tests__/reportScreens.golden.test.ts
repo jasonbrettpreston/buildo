@@ -26,7 +26,9 @@ const DIR = path.join(REPO, 'src/tests/fixtures/report-page/props');
 // task-525 (MF-135 C4, dated 2026-12-11): + page_gallery (the v21 response with the gallery concepts); prior list the five below without it.
 // task-138 (MF-141 C1, dated 2026-12-20; RR-1228): + page_renovation (the hand-authored response with the six renovation options shown and the house details
 // entered); prior list the six above without it.
-const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_renovation', 'page_v21'];
+// task-556 (MF-144 C1, dated 2026-12-21; PLAN-556-v5 section 3.11): + page_house_details_open (the v21 response with the house details form open: the switch
+// on, nothing stored); prior list without it.
+const PAGE_STATES = ['page_all_null', 'page_gallery', 'page_house_details_open', 'page_no_ad', 'page_not_evaluated', 'page_option_hidden', 'page_renovation', 'page_v21'];
 // task-532 (MF-131; PLAN-532-v3 section E, trap 9): the committed, off-by-default write mode of the five page props goldens. With REPORT_PROPS_WRITE=1, at
 // module load and before the goldens are read, each page golden's `props` member (and nothing else) is replaced by reportProps(view) and the file is
 // written in the form report-page-capture.ts writes (two-space JSON and a newline); the member order is kept. Unset, nothing is written.
@@ -122,7 +124,9 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
 describe('MF-48 mobile REPORT props goldens', () => {
   // task-138 (MF-141 C1, dated 2026-12-20): + page_renovation; prior title '14 committed goldens: 6 page states (task-525: + page_gallery; prior 13 and 5), the 3
   // lifecycle states and the 5 loading screen states'.
-  it('15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and 6), the 3 lifecycle states and the 5 loading screen states', () => {
+  // task-556 (MF-144 C1, dated 2026-12-21): + page_house_details_open; prior title '15 committed goldens: 7 page states (task-138: + page_renovation; prior 14 and
+  // 6), the 3 lifecycle states and the 5 loading screen states'.
+  it('16 committed goldens: 8 page states (task-556: + page_house_details_open; prior 15 and 7), the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
     // task-485 (dated 2026-12-10; MF-130, RR-0989): + report-stage-hi, report-stage-mid, report-stage-lo (the picture stage gradient stops, B5:88); prior 40.
     expect(REPORT_COLOURS).toHaveLength(43); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35

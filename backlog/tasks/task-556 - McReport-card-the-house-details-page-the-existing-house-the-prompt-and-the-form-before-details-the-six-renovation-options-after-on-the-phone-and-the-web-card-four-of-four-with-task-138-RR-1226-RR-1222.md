@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mchousepage556'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T20:00:00Z'
+updated_date: '2026-12-21T20:25:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1351,4 +1351,6 @@ Dated note 2026-12-21. Author: the orchestrator. Basis: RR-1255, RR-1241, RR-124
 2026-12-21 taken on the board at lane launch (lane mchousepage556, worktree /Users/brettpreston_macmini/Buildo-wt-mchousepage556, branch wf2/mchousepage556), RR-0240
 
 2026-12-21 session 1 (lane mchousepage556): commit 0 holds prereg-MF-144-1 (round 284; rules FE-05, FE-07, FE-15, FE-18, FE-19, FE-20, FE-32, FE-34, FE-54, FE-71, FE-73, each read RULED by cite-parse.mjs isRuled at the parent), the panel record docs/reports/panels/MF-144.json and the launch review context context-r2.md; the build follows PLAN-556-v5 in the order C0, C1, C2, C2b, then planned stop S1 before any close commit.
+
+2026-12-21 lane mchousepage556 C1: the red tests TC1 to TC10 written (src and phone); the red attempt with only the tests and this card staged is saved to docs/reports/red-evidence/MF-144/c1-red.txt; the phone (jest) tests commit red in C1, the src tests land in C2 (the task-554 precedent: the pre-commit related run refuses a red src test).
 <!-- SECTION:NOTES:END -->
