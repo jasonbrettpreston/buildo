@@ -4,10 +4,11 @@ title: >-
   McReport card: the house-details page: the existing house, the prompt and the
   form before details, the six renovation options after, on the phone and the
   web (card four of four with task-138; RR-1226, RR-1222)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mchousepage556'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T19:52:00Z'
+updated_date: '2026-12-21T19:57:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -25,6 +26,17 @@ references:
   - docs/reports/reviews/task-556/seat-integration-1.md
   - docs/reports/reviews/task-556/seat-reality-check-1.md
   - docs/reports/reviews/task-556/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 priority: high
 type: build
 ordinal: 227210
@@ -1335,4 +1347,6 @@ Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on
 Dated note 2026-12-21 (orchestrator; RR-1242, operator, verbatim: "are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen"; RR-1240, operator, verbatim: "yes"; RR-1241, operator, verbatim: "if this references the use - then I want to correct that - the user detail is always correct - unless they make a wild mistake"): two things for this card's planner. (1) The plan carries the checklist A to F as its own section, step by step, each step with a place for its result line, the orchestrator's steps included: A before the plan (size by file from git with tests counted separately and the split decision made at registration, RR-1238; every file and reader gathered by search; ids claimed and free; open choices settled; the Spec 137 section 7.6 texts of task-542 landed before the plan or after the launch, never between); B in the plan (every not-changed line traced by reading the file; generators with run order, flags and every file written; the row, its test and its red evidence in one commit with the id left out of the message, RR-1235; size by group and the stop figure; database steps scheduled; no cite of a queue or card file); C plan review (lens prompt measured before the first run; dry runs before real runs; the grounder rules before any fold with the cite rules in its brief; one fold replacing text; the post step again after any plan edit); D before launch in this order (queue row and any card note, then the fold check and re-issue, then the read-only name scan, then the launch dry run, the launch and one lane); E build and close (the lane ticks the plan checklist in order; wide test run at the first edit; stops to a grounder; station before review; reviewer file saved before any fix; no board write after a push line is given); F reporting (counts from files, results from result lines, unverified marked). The plan grounder's fold check does not pass a plan without them. (2) Condition 5 of the five conditions before the entry is turned on is decided: the user's entered detail is taken as correct and wins over the City's figure; the server does not refuse a footprint only because it is larger than the City's lot area; a refusal is built on this card for a wild mistake only, with its own code, sentence and tests, before this card raises the seed bound. What counts as wild is proposed by the planner, ruled by a grounder and shown to the operator with the plan.
 
 Dated note 2026-12-21. Author: the orchestrator. Basis: RR-1255, RR-1241, RR-1242, RR-1259 and RR-1039, the route grounder's rulings of 2026-12-21, and the plan grounder's ruling on PLAN-556-v4. Those three are grounder rulings, not the operator's. This note replaces the earlier note.  RR-1259 item 3 is met by splitting the switch. The new MAXBLD_REPORT_DATA_LIVE (true) gates the phone report read, the compute and Tracked Lots. MAXBLD_WEB_LIVE stays false for the web search page and the public web report page (RR-0438). Item 3 is read as lifting FE-39 and the task-325 ruling 2 for the phone; that reading is pending the operator, and a no keeps the data switch false. The former sixth condition, the report read live, is met by this card and leaves the wait list.  After C2b the lane stops at planned stop S1 and makes no close commit. The orchestrator builds and rehearses the migration 337 dev job, the operator types the GO, and the orchestrator writes the closed job log into the lane folder and releases the lane. The reason: with the data switch on, a missing parcel_report_records table makes every phone lot lookup answer 500, and the fold tool cannot see a dev job.  RR-1259 item 1 rules the ratio 3 for the wild-mistake limit. The limit is skipped below the implausible lot minimum, and the refusal carries no details. RR-1259 item 2 is read by the orchestrator as the wording "Too many attempts. Try again later.". The footprint-too-large line, the 3.5- and 4-storey pictures and the Spec 90 offline exception are built on their defaults, pending the operator.  The entry turns on at C3, the later planned stop on this card. The orchestrator and the operator release it when five conditions are recorded with evidence: 1. the admin revert is built and folded, reverting the three rows together (task-213); 2. migrations 337, 347 and 348 are applied on dev by the operator's own typed GO; 3. this page is built, on the phone report only (RR-1255), and its F02 strings have been re-read against the mock; 4. the task-276 states are settled; 5. the footprint-against-lot limit is built on this card.  The turn-on is a later migration, claimed at C3. It sets house_details_entry_enabled to 1, and the same commit raises the seed maximum bound from 0 to 1. Migration 348 does not touch the switch. Whether the entry turns on as soon as those five hold, with no sign-off beyond the typed GO, is asked of the operator. The checklist A to F is carried in the plan (RR-1242).
+
+2026-12-21 taken on the board at lane launch (lane mchousepage556, worktree /Users/brettpreston_macmini/Buildo-wt-mchousepage556, branch wf2/mchousepage556), RR-0240
 <!-- SECTION:NOTES:END -->
