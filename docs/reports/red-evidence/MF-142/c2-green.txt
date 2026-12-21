@@ -1,0 +1,41 @@
+task-554 (MF-142) C2 green proof. Lane mcreno554, session 1, 2026-12-20.
+Work commit: c2783656e3e7891a1efca52df55449bd470cdebe (landed through the real hooks; the message names the new register row in words, RR-0672 item 2 and RR-1234).
+
+## Pre-commit related run on C2 (hook tail)
+GATE OK
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  4 passed (4)
+      Tests  81 passed (81)
+ Test Files  44 passed | 5 skipped (49)
+      Tests  1722 passed | 22 skipped | 1 todo (1745)
+GATE OK
+POLICY CHECKS OK (commit-msg): 11 file(s)
+
+## Named tests in the related run
+ ✓ src/tests/admin-report-preview-live.logic.test.ts (107 tests) 5805ms
+ ✓ src/tests/customer-report-read.logic.test.ts (77 tests) 249ms
+ ✓ src/tests/report-lot-size-rule.logic.test.ts (52 tests | 1 skipped) 179ms
+ ✓ src/tests/report-most-space.logic.test.ts (8 tests) 9ms
+ ✓ src/tests/report-pictures.logic.test.ts (56 tests) 26ms
+ ✓ src/tests/report-record.logic.test.ts (20 tests) 10ms
+ ✓ src/tests/report-schema.logic.test.ts (34 tests) 1089ms
+ ✓ src/tests/surfaces/report-gallery.logic.test.ts (27 tests) 165ms
+ ✓ src/tests/surfaces/report-page.logic.test.ts (190 tests) 1523ms
+ ✓ src/tests/surfaces/report-page.ui.test.tsx (142 tests) 4991ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 12312ms
+ ✓ src/tests/surfaces/web-landing.logic.test.ts (46 tests) 447ms
+ ✓ src/tests/surfaces/web-landing.ui.test.tsx (58 tests) 3662ms
+
+## Phone (C1 tests) on the C2 tree
+npm --prefix mobile run test:ci -- --coverage=false __tests__/reportScreens.golden.test.ts __tests__/reportPage.behaviour.test.tsx (Node 24.22.0):
+Tests:       155 passed, 155 total
+
+## Bound-number lock (plan section 5 pin 10, build step 6)
+B1 (a): 78 checked pairs (computed from pageBindings in the lock's own pair form: 71 before plus the seven o7 Back pairs; the o7 sheet rows share their face pairs); findings with the house entry: none. Floor re-pinned to 78 with its prior value 71 in the dated comment. (a2) without the entry: the six size pairs and the seven o7 Back pairs, as pinned.
+
+## Generator check forms after the regeneration (plan section 4 order)
+seed-report-v2 --check 0; report-capture.ts --check 0; report-page-capture.ts --check 0; report-schema --check 0; generate-surface-handbook --check 0; rule-lists page --check 0.
+
+## Route-ruled checks
+Sonnet-Route-554-C1: report-most-space.logic (8 tests) and report-lot-size-rule.logic (52 tests, 1 skipped) green in the related run, unmoved.

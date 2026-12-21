@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T02:14:00Z'
+updated_date: '2026-12-21T02:16:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -483,4 +483,6 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 2026-12-20 C2 (lane mcreno554): the one work commit: the page table (the Option 1 view parts on the six, the o7 Back rows on the faces and in the size sheet, 35 waiting rows on o9 to o13, side_o7 and side_o9 to side_o13, est_o7, the six B17 entries re-tagged task-288 and six VIEW-S entries task-126), the page text above.addition, six status texts, the projection (est_o7 and the No Back fits arm), the renovation response fixtures and the landing sample fills (49, named in the look item), every generated copy and golden by its writer in the plan section 4 order (each check form 0), the FE-72 row with the FE-71 dated note, one Spec 126 note, Spec 136 regenerated (fe.72; fe.71 +1 dated note). Measured: RECORD_FIELDS 38; owed 39; gaps 165 / 143 with a task / 22 NO TASK over 214 rows (the derived figures). Phone tests green on this tree (155 passed).
 
 2026-12-20 C2 stop 2 (lane mcreno554): the commit-time gate refused the work commit with FAIL:C:cite-not-in-rules for the new register row's id (the message cited it; prereg-MF-142-1 rules are FE-05, FE-07, FE-15, FE-18, FE-24, FE-71; scripts/analysis/mcbylaws/cite-arms.mjs:168). The in-session reword was denied by the permission system. Route ruling Sonnet-Route-554-C2 (STATUS OPERATOR): the designed form is RR-0672 item 2's fallback, the row described in words with no id in the message (shape D of the task-484 dry run; five earlier row-adding commits). Operator RR-1234, verbatim: "Yes, words form (Recommended)". The work commit carries the row, its dated notes and line 17 unchanged, prereg-MF-142-1 unchanged, no second prereg; the message names the row in words; this yes covers this one commit.
+
+2026-12-20 C2 landed: c2783656e3e7891a1efca52df55449bd470cdebe through the real hooks (related run 44 files, 1722 tests passed; GATE OK). c2-green.txt records the hook tail, the phone run (155 passed) and the bound-number lock (78 checked pairs, floor re-pinned 71 to 78).
 <!-- SECTION:NOTES:END -->
