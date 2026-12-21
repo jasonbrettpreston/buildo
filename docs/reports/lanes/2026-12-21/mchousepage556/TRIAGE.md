@@ -1,0 +1,4 @@
+review#1 fixed:adabb86c4 mobile/src/hooks/useHouseDetails.ts
+review#2 pile:"the entry-off answer reaches the form only when the entry switch is turned off while a page that drew the form is still open: the switch is seeded off (the form is not drawn while it is off) and C3 turns it on; the generic error line is the fail-safe of that window, and a new entry_off line needs a page text, a table part, the F02 equality list and goldens, held for the C3 card"
+review#3 fixed:adabb86c4 mobile/src/hooks/useHouseDetails.ts
+review#4 pile:"plan section 3.4 gives the route the mock sentence of the footprint field, Enter the footprint in square feet, as the server message of FOOTPRINT_EXCEEDS_LOT; the too-large sentence is the page part house.err_too_large the phone shows by the code (REFUSAL_LINE), pending the operator as plan Q3, so the user text is right and the server text never shows"
