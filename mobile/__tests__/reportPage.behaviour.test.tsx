@@ -1338,8 +1338,15 @@ describe('TC5 task-556 the house details form', () => {
     fireEvent.press(screen.getByTestId('report-house-basement-unfinished'));
     await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
     expect(posted()).toEqual({ parcel_id: 'PCL-556', footprint_sqft: 1025, storeys: 2, basement: 'unfinished' });
+    // task-556 output review round 1 review#3 (dated 2026-12-21): a 200 locks the form, so a second tap after it sends nothing; prior form: the 1,020
+    // case was a second submit on the same mount after the 200, now a fresh mount.
     mockFetch.mockClear();
+    await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
+    expect(mockFetch).not.toHaveBeenCalled();
+    screen.unmount();
+    mount();
     fireEvent.changeText(screen.getByTestId('report-house-footprint'), '1,020');
+    fireEvent.press(screen.getByTestId('report-house-basement-unfinished'));
     await act(async () => { fireEvent.press(screen.getByTestId('report-house-submit')); });
     expect(posted().footprint_sqft).toBe(1020);
   });

@@ -70,7 +70,8 @@ describe('TC6 useHouseDetails: the POST and its outcomes', () => {
     expect(mockFetch.mock.calls[0]?.[0]).toBe('/api/parcels/house-details');
     expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({ method: 'POST' });
     expect(JSON.parse(String((mockFetch.mock.calls[0]?.[1] as { body: string }).body))).toEqual({ parcel_id: PARCEL, footprint_sqft: 1020, storeys: 2, basement: 'finished' });
-    expect(out).toEqual({ line: null, locked: false });
+    // task-556 output review round 1 review#3 (dated 2026-12-21): a 200 locks the form until the re-read; prior pin: { line: null, locked: false }.
+    expect(out).toEqual({ line: null, locked: true });
     expect(mockLogInvalidate).toHaveBeenCalledWith('parcel-lookup');
     expect(invalidate).toHaveBeenCalledTimes(1);
     expect(invalidate.mock.calls[0]?.[0]).toEqual({ queryKey: ['parcel-lookup', PARCEL] });
