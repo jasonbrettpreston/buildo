@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.275Z file_sha256=c3a72447a73db019b9d04d71c729deeb4737dd06f1e4053a3801851edfd16188 prompt_sha256=710a9cdfbcd52fbe3085e1ebf0907803134eb8f347462a082ab9cc6b819137d9
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "entered only when all three are stored, both false for any partial set" — §3.2 "entered: all three are stored." vs §5 TC1 "Off: false everywhere." — the entered flag has two definitions: with the switch off and all three keys stored §3.2 sets entered true while the sixteen-row pin expects false, so TC1 and §3.2 cannot both hold and one of them contradicts AC #1 and AC #4 ("After an entry the form is gone and the six renovation options show") — define entered as all three keys stored regardless of the switch per AC #1 and amend TC1's off rows to expect entered true on all three, twin kept.
+DEFER severity=MED — AC #11 "every pin of the shared pin table's \"After C\" column is re-pinned with the prior pin in a dated comment" — §5 "| File:line | Prior → new | Arithmetic or source |" NONE — every re-pin is listed with its prior value but no dated comment carrying the prior pin is planned in §5 or §7 C2 — add a dated comment with the prior value at each re-pinned site in C2.
+DEFER severity=MED — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)" — §9 "- Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)." — the one owed row added is placed on no named existing card and the plan calls its card unresolved — name the existing ad-producer card the note goes on, or state how it is created before close.
+DEFER severity=MED — dated note 2026-12-21 "The plan carries the checklist A to F as its own section, step by step, each step with a place for its result line" — §12 "| A4, A5 | as in the checklist |" NONE result line — §12 has no column or place for a result line at any item and A4 and A5 are not stated item by item, leaving §14's open operator point unplaced — add a result-line place to every A to F row and state A4 and A5 item by item.
+DEFER severity=MED — AC #25 "a new rate_limited state of the declared F02 surface (its content line, census state, re-emitted descriptor and one new web golden)" — §3.7 "(c) ... Whether the FORM archetype accepts it is UNVERIFIED, and surface-validate decides at C1" — a named acceptance criterion rests on an unverified archetype state enum, found only after C1 is written — verify in surface.schema.json at plan time that the FORM archetype accepts the rate_limited state, or name the fallback before C1.
+DEFER severity=LOW — AC #8 "the typed values are kept, nothing is written locally" — §5 TC6 "200 invalidates the lookup; 400 FOOTPRINT_EXCEEDS_LOT shows the page line; 409 and RateLimitError disable resubmit" NONE — no case in TC5 or TC6 pins that the footprint text, storeys index and basement survive a refusal or a 429 — add one TC6 case asserting the three typed values are kept after a 400 and a 429 and that nothing is persisted locally.
+MET — AC #13 — §4.2 "1. node scripts/surfaces/_schema/seed-report-v2.mjs --write ... 18. npm run system-map" — the eighteen writers run and check in the order the criterion lists.
+MET — AC #18 — §5 TC3 "9688 sq ft = 900.06 m²: refused." and "9687 sq ft = 899.97 m²: accepted." — the 3 x lot boundary is pinned with its arithmetic and a planted twin ratio 2.
+MET — AC #22 — §3.3 "These read the new constant, with the import and the guard lines changed: report-record.ts:32 and :148; report-page.ts:28 and :62 ... report-compute.ts:37 and :107; tracked.ts:52, :213, :216, :227 and :257." — all four readers are named and MAXBLD_WEB_LIVE stays false for the web pages.
+MET — AC #20 — §3.4 "house_details_footprint_min_sqft narrows its seed max bound from 1000 to 999" — the bounds no longer meet, pinned by TC4 "999 is below 1000".
+MET — AC #23 — §8 "Close condition (before the fold): migration 337 (parcel_report_records) applied on dev." — matches the criterion and the 500 explanation in §3.3.
+REJECT — RR-1255 — the plan was read as still building a web form or web form tests — §3.10 and AC #21 leave ReportPage.tsx unchanged and add only a declaration golden of the existing web-only F02 surface, which the 2026-12-21 note names.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 1
+Rules met: none
+
+---
+⏱  64867ms (64.9s)
+📊 Tokens — total: 56539, input: 37762, output: 18777, reasoning: 17647

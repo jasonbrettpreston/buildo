@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.272Z file_sha256=ad762d11849f5cdf75b98cc43aa084ec0691c5fc796f9ea55e770c0f814b57ef prompt_sha256=ffc54f6b44ed9a5478f83e484b8a61e7603dfcb13c3b076ab909d4b8a6d0fb85
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.54 "A visible state for every failure. \"a surface declares what the user sees when it fails\" and \"An unhandled state is a FAIL, not a blank screen.\"" — PLAN-556-v4 §3.7 "For 400, 404 and 409, a new HouseDetailsRefusalError(status, code) is parsed for the route's codes: FOOTPRINT_NOT_ALLOWED, BASEMENT_REQUIRED, STOREYS_NOT_ALLOWED, HOUSE_DETAILS_ALREADY_ENTERED, PARCEL_NOT_FOUND (route.ts:33-38), plus FOOTPRINT_EXCEEDS_LOT." and "401 and 403: \"Sign in again to add the house details.\"" — the route answers "an extra key, a bad parcel_id or a non-object body answers the generic validation 400" and "403 ENTRY_OFF", and the plan assigns no page line to either, while the one 403 line tells a user whose switch just closed to sign in again — fix: add the generic-400 and ENTRY_OFF codes to HouseDetailsRefusalError, name the page text each shows, and pin both in TC6.
+DEFER severity=MED — fe.31 "descriptor valid with no UNRESEARCHED and no golden: \"none\"" — PLAN-556-v4 §3.7 "Whether the FORM archetype accepts it is UNVERIFIED, and surface-validate decides at C1." — the plan commits AC 25 to a new rate_limited state of the F02 surface while its conformance to the FORM archetype is left open to C1 — fix: settle in the plan that rate_limited is a declared state the FORM archetype accepts (or use an already accepted state), and pin it in TC11.
+DEFER severity=MED — RR-1245 "RR-1244 (:6773), RR-1245 (:6778) and RR-1246 (:6785): phone only. No web form, no web form tests, no host row." — PLAN-556-v4 §3.7 "(e) A new web golden, src/tests/fixtures/surfaces/report_house_details_entry/rate_limited.web.json, is written by buildGoldens" — the plan adds a new web fixture to the web form surface that RR-1255 cuts, excused only by AC 25 — fix: record the operator exception for this one declaration golden before C2, or leave the cut web surface untouched.
+DEFER severity=LOW — fe.18 "Labels, help text and legal copy are content fields, not an exception." — PLAN-556-v4 §3.5 "The projection builds house.storeys from the contract's storeys_step (0.5) and the live storeys_max (4), each item with a server label." — the displayed stepper labels travel on the response key with no content key named as their source — fix: name the content template the server labels come from and pin it in report-page.logic.test.ts.
+MET — fe.73 — PLAN-556-v4 §3.4 "house_details_footprint_lot_ratio_max, default 3, bounds 1 to 10" and §3.12 "One later migration sets house_details_entry_enabled to 1, guarded with IS DISTINCT FROM. In the same commit the seed max bound goes from 0 to 1." — the entry contract, the wild-mistake refusal and the five-condition turn-on follow fe.73.
+MET — fe.05 — PLAN-556-v4 §3.5 "No literal 0.5, 4 or 100 is on the phone." — the server sends the storeys list and the footprint minimum as values, no maths or conversion in the phone.
+MET — fe.34 — PLAN-556-v4 §3.1 "New section: id house_details, kind house_details, when house_details_open, placed before o7." — the page table carries the section, its parts and the kind enum change.
+MET — fe.71 — PLAN-556-v4 §3.1 "ad_reno is untouched: no producer sends an ad slot value." and §2 "The Renovate chip." out — the six renovation sections, their order and the ad section keep their ruling.
+MET — fe.16 — PLAN-556-v4 §4.1 "Records: Spec 126 dated notes (§11a.9 at :903; §11a.7 for the split), Spec 135 row FE-74, Spec 55." — every spec edit stays in docs/specs/02-web-admin with 135 the register and 136 the handbook, no tooling change.
+MET — fe.03 — PLAN-556-v4 §5 "TC1. src/tests/report-house-details-flags.logic.test.ts (new): houseDetailsPageFlags over switch {off, on} x {none, each single key, each pair, all three}, 16 rows." with "Twin: a planted \"two of three opens\" goes red." — the flags are pinned against the live contract with both-directions twins.
+MET — RR-1259 item 3 "it should always be on" — PLAN-556-v4 §3.3 "maxbld-web.ts gains `export const MAXBLD_REPORT_DATA_LIVE: boolean = true;`" — the split turns the phone read on and leaves MAXBLD_WEB_LIVE false per RR-0438.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 39   Unmet: 1
+Rules met: fe.03, fe.05, fe.16, fe.34, fe.71, fe.73
+
+---
+⏱  66592ms (66.6s)
+📊 Tokens — total: 64790, input: 46393, output: 18397, reasoning: 17177

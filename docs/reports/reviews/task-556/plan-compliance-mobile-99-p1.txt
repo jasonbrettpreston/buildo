@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.276Z file_sha256=85402839adf664d5d36d8b676ba8c40d81d1adca07e184e6a6aa7505ce305ac8 prompt_sha256=e7af419eb8cb0e04ce3a6156982824fca4fdc397a8acd3f5492fecf82d1929e3
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §3 "Adding a field to the mobile app requires adding a row here." — plan §3.6 "ReportPageHost.tsx holds the device state through the hook: typed text, index, basement, busy and the failure kind." with §4.1 "Records: Spec 126 dated notes (§11a.9 at :903; §11a.7 for the split), Spec 135 row FE-74, Spec 55." — clause unmet: the plan adds the `house` response key and five phone-resident state fields with no row in the normative §3 matrix and no Spec 99 amendment in the records list — add the §3 row (or amendment) for the house key and the phone form state and put the Spec 99 file on the Files line
+BUG severity=HIGH — dated note 2026-12-21 "Owned by this card: the footprint step of 10, the storeys stepper and its button names, from the mock (the descriptor vocabulary has no step keyword)" — plan §3.5 "No literal 0.5, 4 or 100 is on the phone." — clause unmet: the plan never states the footprint step of 10 nor where the value comes from, and a literal 10 in a binding module breaks the stated no-maths lock ("allowed numbers 0 and 1, lock :39") — state the step owner and delivery (server value or enumerated constant) in §3.1/§3.6 and pin it in TC5
+DEFER severity=MED — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)." — plan §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)." — the only owed row targets a card that does not exist, so AC #16 cannot be met at close — name the existing card that carries the ad_reno owed note before close
+DEFER severity=LOW — Spec 99 §6.3 "don't write the same value back" — plan §3.6 "house_basement { value }" — the plan does not say a repeat tap on the already selected basement choice bails with no state change — state the same-value bail in the basement action as the semi-answers note does
+DEFER severity=LOW — AC #11 "every pin of the shared pin table's 'After C' column is re-pinned with the prior pin in a dated comment." — plan §5 "Pin table (file:line, prior to new, arithmetic or source):" — the prior pin lives only in the plan table, not in a dated comment at each re-pinned site — require each re-pinned constant to carry the prior pin in a dated comment
+DEFER severity=LOW — dated note RR-1242 "each step with a place for its result line" — plan §12 "| Item | Satisfied by |" — the stage B to F table has no column for a result line — add a result column to the stage B to F table
+MET — Spec 99 B1 query-key registry — plan §3.7 "on 200, invalidate ['parcel-lookup', parcelId] (useParcelLookup.ts:118)" — no new query key is added, the existing registered key is reused
+MET — Spec 99 §2.1 Layer 3 never mirrors a server field — plan Description "the server sends the allowed storeys as an ordered list with the start index and the phone holds only the selected index" — the server list stays in the query cache, only an index is held on the phone
+MET — Spec 99 B1 Zod boundary — plan §3.3 "mobile/src/lib/schemas.ts:435 gain house, optional and strict." and §3.7 "mobile/src/lib/schemas.ts gains the 200 schema." — both new payloads are parsed strictly
+MET — Spec 99 §6.5 stable gate — plan §3.2 "open: the switch is on and none of footprint_m2, storeys and basement is stored." — the section gate reads the read-time server flag, not isFetching
+MET — RR-1255 "Let's stick with the phone report." — plan §4.4 "host-policy.ts and its test." and §3.10 "ReportPage.tsx :719 switch, with :844 default returning null." — web report and host policy untouched
+MET — RR-1259 item 3 — plan §3.3 "maxbld-web.ts gains `export const MAXBLD_REPORT_DATA_LIVE: boolean = true;`." — the split gates the phone read and leaves MAXBLD_WEB_LIVE false
+REJECT — Spec 99 §B3 "Rollback MUST be paired with every optimistic write." — the phone POST is accused of carrying no rollback — no optimistic write exists (AC #8 requires "nothing is written locally"), so no rollback is owed and the on-200 invalidate matches the spec's parcel-tracked precedent
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 3
+Rules met: none
+
+---
+⏱  64273ms (64.3s)
+📊 Tokens — total: 68711, input: 51429, output: 17282, reasoning: 16162

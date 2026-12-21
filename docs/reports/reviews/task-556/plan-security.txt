@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-21T19:09:40.299Z file_sha256=e7c3f3b61faab13039cad88c8dfa5cc6841e7a4300318f2ed6143f9d45394bbb prompt_sha256=04983ad9e71f9b90a7330dae3482176439311686e4467513d2bfb9342ef34f50
+🔍 Lens review of docs/reports/reviews/task-556/context-r1.md (model: deepseek-reasoner)
+
+Touches: auth, entitlements, money, admin.
+
+DEFER severity=MED — PLAN-556-v4 §3.4 "The lot area is effectiveLotSize in the order verified, then user, then City (lot-size-entry.ts:234)" — A plan holder can first set the user lot-size owner input above the City area and then post a footprint up to three times that user area, so FOOTPRINT_EXCEEDS_LOT never fires and a wild entry is stored and computed. — Use the verified or City area for the house ratio, or apply the same wild check to the user lot-size entry before trusting it.
+
+DEFER severity=MED — PLAN-556-v4 §3.3 "MAXBLD_REPORT_DATA_LIVE, true, gates the report read, the compute and Tracked Lots" — A subscriber can post parcel ids to the tracked route and, with this switch on, each tracked lot computes and stores a record outside the lookup route's meter, bypassing the daily report limit and exposing stored sizes. — Meter track-triggered compute against the same daily limit or keep the tracked read gated until it is counted.
+
+DEFER severity=MED — PLAN-556-v4 §3.4 "Body: parcel_id (the City parcel id), footprint_sqft (number, square feet as typed; the server converts and stores footprint_m2), storeys (number, half steps), basement (none, unfinished, finished); no other key is accepted." — The POST is authorized only by the caller's parcel-tool plan, not by any relation to the parcel; a subscriber can write the lot-level house entry for any parcel_id and the first write causes 409 for later callers. — Bind the entry to the authenticated caller or a per-parcel entitlement, and allow the same caller to correct or admin-revert before the 409 blocks them.
+
+REJECT — PLAN-556-v4 §3.3 "MAXBLD_WEB_LIVE stays false and still gates the web search page and the public web report page (RR-0438)" — The new data switch true could appear to turn on public web report data — The public web search and public web report page remain behind the old false switch and no web form or page state is added.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, entitlements, money, admin
+
+---
+⏱  75891ms (75.9s)
+📊 Tokens — total: 72391, input: 54064, output: 18327, reasoning: 17832

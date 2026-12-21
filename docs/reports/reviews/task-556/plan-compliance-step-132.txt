@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.257Z file_sha256=6652da87fba9de82f5a90fe1f13d31cae9bbae4ea3ab6b622cee2200f8cee1bc prompt_sha256=bb110938241c93ae29f309f3e7a7d7056e5acd716cd941493e396208293b152f
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — pasted note "Owned by this card: the footprint step of 10, the storeys stepper and its button names, from the mock (the descriptor vocabulary has no step keyword)" — §3.1 "Parts, all in mock words: Existing house, the prompt, the form heading, footprint label, unit, placeholder and input label, storeys label, Fewer, More, basement label and its three choices, Add details, the two error lines, the failure lines (3.7)." and §3.5 "allowed numbers 0 and 1, lock :39" — clause unmet: the footprint step of 10 that this card owns appears in no part list, no no-maths accounting and no test — name the footprint step 10, state where the 10 lives given the no-maths lock allows only 0 and 1 in the binding modules, and pin it in TC5.
+DEFER severity=MED — core.8 "Unit constants and definitional windows are pinned (min = max)." — §3.4 "max_sqft = floor(3 × lot_m2 / 0.09290304)" — clause unmet: the new wild-mistake arithmetic carries the unit constant 0.09290304 with no registered pinned variable named — register the square-feet to square-metre constant as a pinned logic variable (or cite the existing one task-555 uses for footprint_m2) and read it in the route.
+DEFER severity=MED — pasted note "The declared surface of task-555 is web only: a phone form adds the mobile platform here and re-pins the surface counts." — §2 "Out: ... A phone FORM descriptor." — clause unmet: the plan carries the phone form only through the report page surface and re-pins no surface count except admin-media 99 to 100 — either state that the F02 surface gains no mobile platform because the form is a report-page section, or add the platform and name every surface-count pin that moves.
+DEFER severity=LOW — AC #8 "the typed values are kept, nothing is written locally" — TC6 "400 FOOTPRINT_EXCEEDS_LOT shows the page line; 409 and RateLimitError disable resubmit" — clause unmet: no step or test asserts the typed footprint, index and basement survive a refusal — add the kept-values assertion to TC6 and TC5 and state the device state is untouched on refusal.
+DEFER severity=LOW — AC #11 "is re-pinned with the prior pin in a dated comment" — §5 pin table header "| File:line | Prior → new | Arithmetic or source |" — clause unmet: the pin table holds prior and new but no dated comment carrying the prior pin — give each re-pin its dated comment in the pin table rows.
+DEFER severity=LOW — AC #9 "pinned at 1, 2, 3.5 and 4 storeys entered" — §3.8 "Pinned o10 cases: 3.5 gives 5, clamped to 4; 4 gives 5, clamped to 4; 1 gives 2; 2 gives 3." — clause unmet: only Expand Envelope's expected values are pinned; Back/Up, Gut Job and the two basement options are given as a rule only — pin o9, o11, o12 and o13 at the same four entries in TC8.
+DEFER severity=LOW — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)." — §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)." — clause unmet: the target card is unresolved, so the owed row is not on an existing card — name the existing card, or make naming it a recorded close condition.
+MET — AC #22 — src/lib/surfaces/maxbld-web.ts — the plan adds MAXBLD_REPORT_DATA_LIVE true, keeps MAXBLD_WEB_LIVE false for the two web pages, renames every getter and pins both states.
+MET — AC #19 — migrations/348_house_details_lot_ratio.sql — one setting insert, two guarded description updates, one transaction, commented DOWN, written not applied, with its own test and the 347 test amendment, switch untouched.
+MET — AC #25 — scripts/surfaces/_schema/census/web-product.json — page text, content line, census rate_limited state, re-emitted descriptor, one new web golden, admin-media re-pinned 99 to 100.
+MET — AC #20 — scripts/seeds/logic_variables.json — footprint_min max bound 999 sits below footprint_max min bound 1000, pinned by a test.
+MET — AC #18 — src/lib/parcels/house-details-entry.ts — ratio setting registered (default 3, bounds 1 to 10), FOOTPRINT_EXCEEDS_LOT 400 with max_sqft, no lot area no check, counts against the day, boundary pinned with arithmetic and twin.
+MET — AC #1 — src/lib/report-projection/project.ts — total flag function from the switch and the stored keys, pinned over sixteen rows with a planted twin.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 7
+Rules met: core.16, x-tooling.1, x-validate.1
+
+---
+⏱  71699ms (71.7s)
+📊 Tokens — total: 68760, input: 47774, output: 20986, reasoning: 19811

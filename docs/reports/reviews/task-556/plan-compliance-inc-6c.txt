@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.272Z file_sha256=c5d60e0ffe60730c7745afb12a3f43968ae25acf0fbb0c27c3441f4f01505761 prompt_sha256=9cd348378e7bb9f341d62c87e4dd670ebc2ae23a01a0f30aee5d8d796f3deda3
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+BUG/DEFER list (all deferrable, none CRIT/HIGH):
+
+DEFER severity=MED — AC #11 "every pin of the shared pin table's 'After C' column is re-pinned with the prior pin in a dated comment" — PLAN-556-v4 §5 "| report-page.logic.test.ts:227 PINNED_OWNERS | 7 → 6 | drop task-556 |" — the plan's pin table names no pin of the shared pin table's After C column and no dated comment, so that re-pin set is unplanned — add those pins, each with prior pin, new value and dated comment, to section 5.
+DEFER severity=MED — dated note 2026-12-21 "Strings this card re-checks against the mock before the flip: the ten content keys of the earlier note and the five API messages above that are not mock sentences." — PLAN-556-v4 §3.12 "One later migration sets house_details_entry_enabled to 1, guarded with IS DISTINCT FROM." — the C3 step carries no re-check of the task-555 strings against the mock, so the note's step before the flip has no place in the plan — add the re-check to §3.12, §7 C3 and the §8 condition record.
+DEFER severity=MED — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)." — PLAN-556-v4 §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)." — the one added owed row is aimed at a card the plan itself calls unresolved, so no existing card carries it — name the existing card that will hold the ad_reno owed note.
+DEFER severity=MED — doc-9 "R+25 | Cross-reference: Owner question 'lawfully existing' on the renovation card; unanswered = relief applies with disclosure | main | ruled after the brief | R6-CARD 6c.7" — PLAN-556-v4 §9 "Removed: R+24." — R+25, deliverer 6c.7, is neither built, closed nor carried as an owed row; only R+24 is disposed of — record R+25's disposition in section 9 (closed by RR-1222 item 4 with the disclosure ruled out, or an owed row).
+DEFER severity=MED — dated note 2026-12-21 "The declared surface of task-555 is web only: a phone form adds the mobile platform here and re-pins the surface counts." — PLAN-556-v4 §2 "- A phone FORM descriptor." — the plan builds a phone form but excludes the mobile platform declaration and re-pins no surface count, so the note is neither met nor ruled out (RR-1255 cuts only the web form) — add the mobile platform to the F02 surface with re-pinned counts, or record the ruling that cuts it.
+DEFER severity=LOW — dated note 2026-12-21 "the row, its test and its red evidence in one commit with the id left out of the message, RR-1235" — PLAN-556-v4 §7 C2 "feat(126_maxbld_surface_standard): MF-144 C2, the house details form on the phone report," — the C2 commit message carries the queue row id MF-144 while the note asks the id be left out of the message — reword the C2 message to name the rule in words only, or record that the id meant is FE-74.
+DEFER severity=LOW — AC #8 "the typed values are kept, nothing is written locally" — PLAN-556-v4 §3.6 "ReportPageHost.tsx holds the device state through the hook: typed text, index, basement, busy and the failure kind." — no step or TC6 case asserts the typed footprint, index and basement survive a refusal, or that nothing is persisted locally — add that case to TC6 and state no local write.
+DEFER severity=NIT — AC #18 "the boundary is pinned with its arithmetic and a planted twin" — PLAN-556-v4 TC3 "9687 sq ft = 899.97 m²: accepted." and "9688 sq ft = 900.06 m²: refused." — at 0.09290304 sq m per sq ft those are 899.95 and 900.04, the boundary conclusion holds but the stated arithmetic is off — correct the two figures in TC3.
+
+MET — AC #1 — §3.2 "open: the switch is on and none of footprint_m2, storeys and basement is stored." plus TC1 "16 rows" with the planted twin.
+MET — AC #9 — §3.8 "o10 (Expand Envelope) reads that plus 1; o7 keeps reno_back_storeys." with the STOREY_SETS clamp pinned at 1, 2, 3.5, 4.
+MET — AC #18 — §3.4 "code FOOTPRINT_EXCEEDS_LOT, status 400, details { max_sqft }" and "The check runs after the rate limit (route.ts:91)".
+MET — AC #19 — §8 "Migration 348 is written in the 347 form: WRITTEN, NOT APPLIED, one transaction, DOWN commented." with the 347 test amendment and C2b reports.
+MET — AC #22 — §3.3 "export const MAXBLD_REPORT_DATA_LIVE: boolean = true;" and "src/lib/auth/host-policy.ts. Its :136 is a comment and still true." with TC10 new pin and off state.
+MET — AC #24 — §8 "C3 release, on five conditions recorded with evidence:" and §3.12 "the seed max bound goes from 0 to 1."
+MET — AC #25 — §3.7 "src/tests/surfaces/admin-media.golden.test.ts:45 moves from 99 to 100." with the page text, rate_limited content, census state and one new web golden.
+MET — AC #26 — §12 "Stages B to F:" item by item with the plan section that meets each.
+
+VERDICT: PASS on compliance with the pasted clauses (no CRIT/HIGH unmet; eight deferrable items above)
+Clauses checked: 33   Unmet: 0
+Rules met: none
+
+---
+⏱  117343ms (117.3s)
+📊 Tokens — total: 69295, input: 33729, output: 35566, reasoning: 34177

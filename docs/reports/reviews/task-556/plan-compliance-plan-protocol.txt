@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.290Z file_sha256=7f0e88915a9fb6665f70a0f15c0b963fcb00a021300b4ecf54a3ceb44c180af0 prompt_sha256=cf4302b496e7c74aec0b93278a92d81680a17f519cd0e758f5edb8ae6025938d
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #11 "every pin of the shared pin table's 'After C' column is re-pinned with the prior pin in a dated comment" — NONE — the plan's pin table (§5) records prior to new but never lists the shared pin table's 'After C' column re-pins nor any dated prior-pin comment — add the 'After C' re-pins with dated prior-pin comments to §5 and the plan
+DEFER severity=MED — AC #11 "The R+24 owed entry closes and task-556 leaves PINNED_OWNERS in the same commit" — plan §7 "C1: TC1 to TC11, red, with docs/reports/red-evidence/MF-144/c1-red.txt" and "C2: everything in 4.1 and 4.2, the register row FE-74, its test and docs/reports/red-evidence/MF-144/c2-red.txt, in one commit" — PINNED_OWNERS and the owed-count re-pin sit in the C1 test commit while the R+24 data removal sits in C2, so they do not land in one commit — place the R+24 removal and the PINNED_OWNERS plus owed-count re-pin in the same commit
+DEFER severity=LOW — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)" — plan §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)" — the owed note is parked on a card the plan calls unresolved rather than naming an existing card — name the existing ad-producer card or confirm it exists before close
+MET — AC #22 — plan §3.3 — MAXBLD_REPORT_DATA_LIVE true added in maxbld-web.ts and read by report-record, report-page, report-compute and tracked, while MAXBLD_WEB_LIVE stays false and host-policy file and test are untouched
+MET — AC #20 — plan §3.4 — house_details_footprint_min_sqft seed max bound narrowed from 1000 to 999, below the max key min bound 1000, pinned by a test
+MET — AC #18 — plan §3.4 and TC3 — FOOTPRINT_EXCEEDS_LOT status 400 with details max_sqft, ratio setting house_details_footprint_lot_ratio_max default 3 bounds 1 to 10, boundary arithmetic and planted twin
+MET — AC #25 — plan §3.7 — rate_limited page text, content state, census state, re-emitted descriptor, new web golden and admin-media count 99 to 100
+MET — AC #1 — plan §3.2 and TC1 — houseDetailsPageFlags total over 16 rows with a planted twin
+MET — AC #24 — plan §8 — C3 planned stop on five recorded conditions with the turn-on migration and seed max bound 0 to 1 in the same commit
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 3
+Rules met: none
+
+---
+⏱  82482ms (82.5s)
+📊 Tokens — total: 59702, input: 35668, output: 24034, reasoning: 23342

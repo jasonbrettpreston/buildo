@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.274Z file_sha256=c5737cefe7ae195383bf32430c7a5219994cf4014d822efd76f38f1bc4aaa2d9 prompt_sha256=512329eaf69fc871fbe189a2b882c33345510d75078570520cc223b093656099
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-ms-6c.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)." — plan §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)." — the one owed row section 9 adds sits on a card the plan itself calls unresolved, so AC #16 cannot hold at close — fix: name the existing card that carries the ad_reno owed row, or make registering that card a recorded close condition with evidence.
+
+DEFER severity=MED — implementation note "The declared surface of task-555 is web only: a phone form adds the mobile platform here and re-pins the surface counts." — plan §2 "A phone FORM descriptor." (listed under Out) — the plan adds the F02 rate_limited state, the re-emitted descriptor and one web golden but adds no mobile platform to report_house_details_entry and no surface-count re-pin beyond admin-media 99 to 100 — fix: record in §3.7 that AC #25 supersedes the platform addition and why, or add the mobile platform from census and re-pin the counts.
+
+DEFER severity=MED — RR-1242 note "The plan carries the checklist A to F as its own section, step by step, each step with a place for its result line" — plan §12 "| Item | Satisfied by |" — §12 maps each item to a plan section but has no place for a result line, and stage A is carried only as "stated by the orchestrator" with A4, A5 as "as in the checklist" — fix: add a result-line column to §12 and itemize A with its sources.
+
+DEFER severity=LOW — AC #8 "for the footprint and basement refusals, the wild-mistake refusal, already entered, signed out, offline, too many attempts" — plan §3.7 "plus FOOTPRINT_EXCEEDS_LOT" — the plan parses the wild-mistake code but the Lines list names no page line for it, so that refusal has no pinned page text — fix: name the page-text line key FOOTPRINT_EXCEEDS_LOT shows in §3.1 and §3.7, or state it reuses the footprint line and why.
+
+DEFER severity=LOW — AC #11 "The R+24 owed entry closes and task-556 leaves PINNED_OWNERS in the same commit" — plan §5 "report-page.logic.test.ts:227 PINNED_OWNERS | 7 → 6 | drop task-556" — the pin drop is grouped with the C1 red tests while R+24 is removed from report-page.json in C2, and no commit is named carrying both — fix: name the commit that carries the R+24 removal, the PINNED_OWNERS drop and the 39 to 38 re-pins together.
+
+DEFER severity=LOW — implementation note "Owned by this card: the footprint step of 10, the storeys stepper and its button names, from the mock" — plan §3.1 "footprint label, unit, placeholder and input label" — the plan never states the footprint step of 10 this card owns, nor a test pinning it — fix: state where the step of 10 is set and which test pins it.
+
+MET — AC #25 — plan §3.7(e)(f) — rate_limited content line, census state and errors class, re-emitted descriptor, rate_limited.web.json and admin-media golden re-pinned 99 to 100.
+MET — AC #20 — plan §3.4 — house_details_footprint_min_sqft seed max bound 1000 to 999, pinned by TC4 "999 is below 1000".
+MET — AC #9 — plan §3.8 — o9, o11, o12, o13 read the entered storeys rounded up, o10 plus 1, clampStoreys on storey_sets [2, 3, 4], o7 keeps reno_back_storeys, cases pinned at 1, 2, 3.5, 4.
+MET — AC #22 — plan §3.3 — MAXBLD_REPORT_DATA_LIVE true gates report-record.ts, report-page.ts, report-compute.ts and tracked.ts, MAXBLD_WEB_LIVE stays false at maxbld-web-pages.logic.test.ts:163 and host-policy is untouched.
+MET — AC #6 — plan §3.5 — server sends the ordered storeys list with the start index, the phone holds only an index, no literal 0.5, 4 or 100 on the phone.
+MET — ST-4 "rows computed on demand when the owner enters the house; none stored for a lot without that input" — plan §3.2 — the flags read the active parcel_owner_inputs rows and the switch at read time, no house rows are stored.
+MET — AC #18 — plan §3.4 — FOOTPRINT_EXCEEDS_LOT, status 400, details max_sqft, ratio setting default 3 bounds 1 to 10, check after the rate limit, boundary arithmetic and planted twin in TC3.
+MET — AC #23 — plan §8 — migration 337 applied on dev by its own DB job with the typed GO before the fold, and the form's tests plant nothing for the read.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 32   Unmet: 1
+Rules met: none
+
+---
+⏱  69496ms (69.5s)
+📊 Tokens — total: 54509, input: 33883, output: 20626, reasoning: 19426

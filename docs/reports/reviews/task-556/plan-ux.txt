@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-21T19:09:40.264Z file_sha256=e7c3f3b61faab13039cad88c8dfa5cc6841e7a4300318f2ed6143f9d45394bbb prompt_sha256=d472232002665fb4de04e961ef4bd046333c02f04fce7753b494724e0fad3991
+🔍 Lens review of docs/reports/reviews/task-556/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-556-v4 §3.1 "the two error lines" and §3.4 "the mock sentence, as FOOTPRINT_NOT_ALLOWED uses at house-details-entry.ts:128" vs design "shows the page's own line for each refusal or failure" and AC#8 "shows the page's own line for that answer, never the server's text, for ... the wild-mistake refusal" — §3.7's Lines list has no FOOTPRINT_EXCEEDS_LOT entry, so a person who types a footprint three times the lot sees either the format sentence "Enter the footprint in square feet." (nothing about size, no max) or the server's API sentence the card forbids showing — add a page-owned FOOTPRINT_EXCEEDS_LOT line to page-text.json and §3.7's list, and pin it in TC6 with the other 400s.
+
+BUG severity=HIGH — TC6 "409 and RateLimitError disable resubmit" with §3.7 "on 200, invalidate ['parcel-lookup', parcelId]" vs design "It never re-posts after a 409 or a 429" and "On success it re-reads the page through the lookup query" — a 409 (the write landed but the answer was lost and the person retried, or the details were entered on another device) leaves the person on the "Add house details to unlock" heading with a dead form, a hit line they cannot act on, and the six renovation options still not shown — re-read the lookup query on 409 (a read, not a re-post so the design rule stands) so the page flips to the entered state.
+
+DEFER severity=MED — §3.7 "Number() of the typed text happens here only" vs design "Footprint with placeholder 1,020" — the placeholder invites a comma, so a person who copies its form and types 1,020 gets NaN, the sentence "Enter the footprint in square feet." and no POST, with their value kept but refused — state in the plan that commas/spaces are stripped before Number(), or that the field takes digits only.
+
+DEFER severity=MED — §3.2 "A partial set can exist. house-details-entry.ts:175 reports present keys, and the task-213 revert can leave one or two keys. The six options stay hidden either way (project.ts:632)" vs design "A partial set reads neither" — on that lot the person sees no Existing house heading, no prompt, no form and no renovation options, with nothing to tap and nothing to read; design is silent on this state — have the plan name what the person sees and the path out, or state that the revert always clears all three keys so the state is unreachable.
+
+DEFER severity=MED — §3.7 "401 and 403: \"Sign in again to add the house details.\"" — the line tells the person to sign in again but the plan names no control or route from the form to sign-in, so the only way forward is leaving the page; design silent — state that the existing signed-out gate is reached from this line.
+
+DEFER severity=LOW — §3.1 "Storeys label, Fewer, More" vs mock "Storeys with Fewer storeys and More storeys" — if the parts are literally Fewer and More, a screen reader hears two buttons with no stated purpose on a three-field form — name them "Fewer storeys" and "More storeys" as the mock gives.
+
+DEFER severity=LOW — §3.6 "ReportPageHost.tsx holds the device state through the hook: typed text, index, basement, busy and the failure kind" — the plan never says what the person sees or can still edit while the submit is in flight (no busy label or disabled state stated); design silent — name the visible in-flight state of the "Add details" button.
+
+REJECT — §3.7 "429: \"Too many attempts. Try again later.\"" vs design "After too many tries it shows \"Too many attempts. Try again later.\"" — the person is not told the tries are per day (default five), so "later" reads as minutes away — matches the approved design wording, which the card records as the orchestrator's reading of RR-1259 item 2 shown to the operator.
+
+VERDICT: FAIL on the person's experience
+States checked: switch off and nothing stored; switch on and nothing stored (heading, prompt, form); partial set stored; form first view at 360/375/tablet; submit in flight; footprint and basement refusals; wild-mistake refusal; 409 already entered; 429 too many attempts; 401/403 signed out; offline; 404/500; success and re-read (six options, pictures by storeys); entered repeat visit; settings-read throw (closed, no form); web report   Dead ends found: 3
+
+---
+⏱  40074ms (40.1s)
+📊 Tokens — total: 64324, input: 54073, output: 10251, reasoning: 9197

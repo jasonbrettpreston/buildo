@@ -1,0 +1,1435 @@
+LIST step-132 sha256:24c4c710133ae4b359d5152281d799c142397c8c546c1c93f43d0a8d33033cc1 material sha256:8f955f7344cdca209d1a2af82cf597d73c1cd4976f1b34071bf772fe83424e08 part 1 of 1
+RULE LIST step-132 (docs/specs/01-pipeline/132_step_standard_handbook.md, sections 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Every step
+
+What every step declares and does, whatever its archetype.
+
+- **core.1** A step is three files: a descriptor (data only), a compute module and a thin shell that exports `pipeline.step(descriptor, compute)`. File names are hyphenated and need not match the slug; §1 table 1b lists every step's real paths. `scripts/steps/_schema/step.schema.json` is the vocabulary; prose never adds a field. Behaviour lives in descriptor data, a declared check, a shape rule or (last resort) a new schema field, never only in code (Rule 1).
+  *Why:* One place says what a step is, and the schema, not a reviewer, decides what is valid.
+  Rules: `Rule-1` `A1` `R2` · history: `P1` `GAP-G-1`
+
+- **core.2** All 20 categories are present and every field is answered; write `"none"` (with a why where the schema asks) instead of leaving a field out. Declare at least one check.
+  *Why:* An omitted field cannot be told apart from a forgotten one; "none" is a decision someone made.
+  Rules: `Rule-5` `Rule-6` · history: `R-Y` `K1`
+
+- **core.3** Use the closed vocabulary: full-word archetypes; a lock id unique across manifest, one-time and backfill scripts; `guards.schema_drift` none/propagate/pause (rule id V3, alias SPEC122A-V3, which is not the V3 standard); staleness as scope × trigger; typed `empty_source`; and the cross-step majority forms (`batch`, `spec_version`, terminal ids, flat emits with every declared emit present on every run and an empty cursor reading 0 (CHAT-90), notes keys). The old `outputs.writes[].replay` / `append_unsafe` field is deleted (V4, now history).
+  *Why:* Shared names let one library, one gate and one admin page read every step the same way.
+  Rules: `R-DE` `V1` (SPEC122A-V1) `V2` (SPEC122A-V2) `V3` (SPEC122A-V3) `V5` (SPEC122A-V5) `V6` (SPEC122A-V6) · history: `V4` (SPEC122A-V4)
+
+- **core.4** Take the archetype from the code: PH-0 derives it, and the census (`step-archetype-census.json`) must agree with the descriptor (#25). The archetype selects the required and forbidden categories. A step whose only write is a snapshot it exists to record is a RECORDER, not an ASSERT with a hidden write.
+  *Why:* The archetype drives which fields are required, so a wrong label silently drops checks.
+  Rules: `R-AE` `R-AO` `Rule-7`
+
+- **core.5** Where a machine can derive a descriptor value, it is gated rather than trusted: `mode_select` per archetype and emit types that match the captures (#47).
+  *Why:* A value the machine can check should never be the author's word alone.
+  Rules: `R-BH`
+
+- **core.6** The verdict comes only from check rows. Each row is PASS, WARN (through `warn_limit` / `warn_limit_from_config`) or its declared severity. `checks_failed` counts FAIL rows and `checks_warned` counts WARN rows. A metric that is never zero is WARN with a stated retighten condition; INFO is only for a purely descriptive counter. A uniqueness invariant is a check row, not a throw. A legacy exclusive ceiling becomes an inclusive `ceiling_max` with a declared deviation.
+  *Why:* A parallel boolean or a severity chosen to dodge red hides failures from the run row and the admin page.
+  Rules: `R-H` `R-Q` `R-AD` `R-CL` `Rule-10` `Rule-10-addendum-R-H` `GAP-G-5` `R-FD` `R-JV` `R-KD` · history: `W4A-R2`
+
+- **core.7** A rule kept inside compute is still written down: as a check's `why`, or as an Intent Ledger row naming where it lives, never only as a code comment (`checkPreservedInComputeHasWhy`).
+  *Why:* Nothing about a step's behaviour may live only in code.
+  Rules: `Rule-4` · history: `P5` `GAP-G-2`
+
+- **core.8** EXTERNALIZED. Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero. Step variables are named `<slug>_<name>`; a name shared by two or more steps comes only from the closed `SHARED_LOGIC_VARIABLES` map, and legacy shared names are renamed by migration with values carried. Unit constants and definitional windows are pinned (min = max). Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables. A missing `logic_variables` row fails the run; `on_invalid` is `fail` for any verdict- or write-affecting variable. A variable is retired by a `config.retired[]` declaration, never deleted. A model constant ratified elsewhere becomes a variable with its existing value as default.
+  *Why:* The operator tunes the system from the admin page; a literal in code is a setting nobody can see or change.
+  Rules: `R-A` `R-G` `R-AW` `R-CV` `R-DR` `R-EB` `Rule-3` `R-FC` `R-FE` `R-JW` `R-KN` `R-KR` `R-LA` · history: `R-AU` `Rule-3-addendum-R-AU` `P4` `GAP-G-4` `W4A-R1` `W4A-R3` `Q-C3`
+
+- **core.9** Compute is pure. It receives `ctx` (config with `$meta`, clock, catalog, descriptor, `withinLimit`), reports every check value through `ctx.report(id, value)` and returns rows, a `write_plan` or `records_meta`. The runner owns every read set-up, write, transaction, session GUC (`execution.read_gucs`), catalog probe (`guards.requires` / `ctx.catalog`), calendar date (`ctx.clock` in `pipeline_timezone`) and the verdict. An ASSERT may read `ctx.pool` read-only over declared relations (R-CA (i)). Compute never branches on PostGIS; it never reads `logic_variables` SQL; a config value aliased inside a check body still counts as compute deciding (PURITY-G7). Gate E purity codes PURITY-G0…PURITY-G13 must read zero for a new conversion; the escape-hatch ban is an ast-grep rule.
+  *Why:* Pure compute can be tested with plain inputs, replayed from captures and reviewed without a database.
+  Rules: `R-W` `R-BZ` `R-CA` `R-CE` `R-CF` `R-CM` `R-CX` `R-CY` `R-DC` `Rule-2` `Rule-2-addendum-R-W` `A2` `K3` `R-KF` `R-KJ` `R-KT` · history: `P2`
+
+- **core.10** Compute reads the `ctx` shape the runner's dispatch for its descriptor actually builds (a multi-primary INGESTOR gets `acquired.primaries[id]` and `written.by_target.<table>`, not the flat shape), and its compute lock builds that ctx through the real dispatch, stubbing only DB and network answers.
+  *Why:* A hand-built ctx in a test can pass while the real run reads zeros.
+  Rules: `R-EW` `R-FG`
+
+- **core.11** Output is observable. `emits[]` equals what the captures emit and stays flat; dynamic-keyed telemetry rides a check row's `detail`, capped by a variable. A step that can skip declares a `when:"pre"` check; one that can scope-defer also declares a `deferred_to_full` terminal. Every run row carries the propagated `chain_run_id`.
+  *Why:* A skipped or deferred run must say why in its own audit table, and runs correlate by id, not by time window.
+  Rules: `R-P` `R-U` `R-BU` `R-EP` `R-KS` · history: `Q-W4G-3`
+
+- **core.12** Declare write discipline per write target, never per step: mechanic ⊥ guard ⊥ scope ⊥ retract. A banned write shape ships only with a dated, SHA-anchored `grandfathered.json` entry naming its why; guard `none` needs a why. A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`. One upsert binds at most 65,535 parameters, so the batch keeps the measured worst case under it.
+  *Why:* Write safety differs per table; a per-step answer is wrong for at least one target.
+  Rules: `R-CT` `R-CU` `Rule-8` `Rule-9` `V7` (SPEC122A-V7) `R-KB`
+
+- **core.13** A destructive retraction declares a truthful crash posture (`recovery.interrupted`) and a `recovery.before_image`; the library writes the before-image before retracting, and the runner forces FULL after an interrupted run.
+  *Why:* A run killed half-way must never leave a half-retracted table that the next run calls unchanged.
+  Rules: `R-B` `R-M` `Rule-12`
+
+- **core.14** Declared equals witnessed. Acquisition reads go in `inputs.reads`; measurement reads (check SQL, emits) in `checks[].reads`; per-mode statement counts in `outputs.write_inventory.by_mode`; version pins in `staleness.pins`; invalidators in `outputs.invalidates[]` with a closed `by`. Fast invariant #44 traces what the step really runs and fails any gap; an unresolved invalidator fails (#44 (i)); a pin on a producer still awaiting captures prints OWED. Prior-run baselines accept only completed/completed_with_warnings runs.
+  *Why:* The cross-step ledger is only true if it is measured, never re-typed.
+  Rules: `R-BF` `R-BG` `R-BJ` `R-BK` `R-BL` `R-BM` `R-BW` `R-CB` `R-CW` `R-DB` `R-DG` `R-DI` `R-DO` `R-EA` `R-ER` `R-ES` `R-FF` `R-GP` `R-HA` `R-JF` · history: `W4A-R4`
+
+- **core.15** Every frozen enum value and every `execution.*` declaration has a disposition in its registry: executed (with a named executor or check), descriptive, or retired.
+  *Why:* A field that looks enforced but has no executor is a promise nobody keeps.
+  Rules: `R-X` `R-AJ` `R-AX` · history: `M4` (SPEC121-M4)
+
+- **core.16** The step is admin-verifiable: its registry, description, table-map and telemetry entries are derived from the descriptor (#51); range badges come from declared check bounds; each logic variable shows whether it is in effect (#53).
+  *Why:* The operator checks a step's output on the admin page, so the page must be derived, not hand-kept.
+  Rules: `R-DL` `R-DV` `R-DW` `R-EO`
+
+- **core.17** A priced or modelled output declares the population it is for, as a query bound on the producing step.
+  *Why:* A number without its population cannot be checked or compared.
+  Rules: `R-AY` `R-BT`
+
+- **core.18** Overrides are honest: `override.dry_run` is `"none"` unless the step honours it, and per-invocation row caps (`--limit=N`) are retired by deviation.
+  *Why:* A dry run that writes, or a cap that hides rows, makes the run report false.
+  Rules: `R-AV` `R-AZ` `R-GS` `R-GT`
+
+## 3. By archetype
+
+The archetype comes from `identity.archetype` (see `step-archetype-census.json`); it selects the required fields, and `execution.shape` selects the phase (§1). Every line in section 2 applies too.
+
+### INGESTOR
+
+Acquires an outside source and writes it into its own tables.
+
+- **ingestor.1** Phases run acquire → validate → write → score. Every "before X" guarantee in the owner spec becomes a `pre_write` check carrying an `order_guarantee` whose anchor is a literal sentence of that spec.
+  *Why:* A FAIL reported after rows are already written is a guarantee broken.
+  Rules: `Rule-11` `GAP-G-3`
+
+- **ingestor.2** A source-version skip is taken only when the target is non-empty.
+  *Why:* Skipping on an unchanged hash over an empty table leaves it empty for good.
+  Rules: `R-DD`
+
+- **ingestor.3** Primaries: a `ckan_datastore` primary is first-class (null geometry, targetless, union groups, per-member truth); a PDF document set is an acquisition format.
+  *Why:* Each source form gets one library path instead of a per-step reader.
+  Rules: `R-BY` `R-DX`
+
+- **ingestor.4** Derived secondary targets are written from a runner-owned prior-state read inside the primary transaction; one may be non-fatal (`on_error: warn_row`) with a declared zero-bound WARN check.
+  *Why:* The derived write stays atomic with its source and a failure still shows up as a row.
+  Rules: `R-DM` `R-DY`
+
+- **ingestor.5** A `written:"seen"` column is a runner-clock column touched for every fed key and excluded from the guard; its target declares `idempotent_rerun: "declared_drift"`, and the rerun proof passes only when rewritten == touched exactly.
+  *Why:* The touch rewrites rows on every run by design, so `zero_writes` would be a false claim.
+  Rules: `R-DZ` `R-EX`
+
+- **ingestor.6** Worked examples (one step each): load_parcels replaces geometry only on a material change beyond a variable tolerance; close_stale_permits folds into load_permits' declared retraction; coa made its change-detection hash timezone-independent at the cost of one measured re-upsert.
+  *Why:* Shows how the general rules were applied where they were first needed.
+  Rules: `R-BS` `R-BX` `R-EN` `R-EV` `R-JB`
+
+### LINK
+
+Joins two populations and writes the link rows or columns.
+
+- **link.1** `mode_select` is `tri_state`, or `none` with a `full_rescan` invalidator (the mode gate itself is R-BH (i), on core.5). Crash posture is `force_full_on_next_run`, and an autonomous FULL run happens only on a chain whose `chain_args` declare `--full`.
+  *Why:* A destructive rescan must be chosen on purpose, never by accident after a crash.
+  Rules: `R-L`
+
+- **link.2** `runLinkPhase` (shape `link`) serves more than one LINK family through opt-in arms; counter names come from the match plan. Other LINK steps run their own phase: shape `link_keyed` (`runLinkKeyedPhase`), `link_column` (`runLinkColumnPhase`); a MATCHER runs `runCascadePhase` (shape `cascade`), which hosts any declared cascade target, link_coa among them (R-JY, from the bundled runner night). §1 table 1a lists which step uses which. A match plan may also declare a closed `extra_counters` set, summed per batch (R-IG, from the bundled RE-FREEZE night).
+  *Why:* One library path, not a copy per link step.
+  Rules: `R-EG` `R-IG` `R-JY`
+
+- **link.3** Worked examples: a link-rate floor's denominator is the entity population, not the source-row count (link_wsib); a full-rescan LINK may keep its junction current with a declared material-geometry trigger (`guards.requires`, link_parcel_abutments).
+  *Why:* Shows the rules applied where they were first needed.
+  Rules: `R-N` `R-CR`
+
+- **link.4** Open operator question Q-B1: a better neighbour front-setback estimator (`front_setback_est_m`; owed to the Spec 130 lane). Since 2026-10-19 (operator ruling; Spec 130:93, Spec 131 LC-58, Spec 69a M-205(1) dated note) averaging is evaluated: max(neighbour estimate + `fya_porch_allowance_m`, the zone default), always "needs survey"; Q-B1 stays open only for a better estimator. A reader must not read a parcel with no abutment pairs (deleted until the next run by R-CR's trigger) as "no neighbours". Separately, R-CR's trigger form is replaced by the fleet keyed-delete arm when that lands; that does not close Q-B1. (124a R-CR's own cell still says averaging stays `not_evaluated` until Q-B1; that cell is stale, owed to a ruling lane.)
+  *Why:* An unanswered question stays visible on its own line, next to the rule that raised it.
+  Rules: `Q-B1`
+
+### MATCHER
+
+A LINK whose join is a fuzzy, tiered match. Everything under LINK applies except the phase: a MATCHER declares shape `cascade` and runs `runCascadePhase`, not `runLinkPhase`.
+
+- **matcher.1** Accuracy is a sampled precision/recall against a before-image, recorded at each repair, never a self-consistent predicate.
+  *Why:* A matcher graded against itself always passes.
+  Rules: `R-O`
+
+### ENRICHER
+
+Adds derived columns to rows another step owns, in scoped passes.
+
+- **enricher.1** No Layer-1 skip: a legacy skip gate moves into the write scope as a declared deviation, or, if it has no runner home and no lineage column, is knowingly retired.
+  *Why:* An ENRICHER that skips whole runs hides rows that changed upstream.
+  Rules: `R-AR` `R-AR.1`
+
+- **enricher.2** `runEnrichPhase` is generic: hooks are optional `enrich_hooks` declarations and intervals come from config. Pass DML goes through `ctx.exec(writesRef, sql, params)`; scope-ledger hygiene DELETEs are library-owned, and a guard-suppressed hygiene action emits one WARN row. Updated counters belong to whichever mechanism wrote the rows this run. One per-batch transaction may carry a step's statements (`ctx.flushBatch([...])`, a SAVEPOINT per warn_row statement), and an ENRICHER may write derived rows (R-JZ, from the bundled runner night). (Dated note 2026-10-26, `2026-10-26-batch-m#CHAT-174.ENRICHER2-HELD-NOTE`: the ENRICHER derive arm is held by CHAT-167 until designed with CLP ②; validate refuses `derive` on an ENRICHER by name.) (Dated note 2026-10-26, `2026-10-26-batch-r#CHAT-189.CLPD-Q4`, `2026-10-26-batch-r#CHAT-189.CLPD-Q5`: the ENRICHER derive arm is ruled for CLP ②; the list form's SAVEPOINT per warn_row statement is retired (a named refusal; the savepoint is the runner's derived-history write), and in an ENRICHER that declares derived rows `ctx.exec`, `joinUpdate` and `retract` refuse its root and history tables.)
+  *Why:* Writes stay behind the runner seam, and counters are not double-counted.
+  Rules: `R-AK` `R-AT` `R-CI` `R-CJ` `R-CK` `R-JZ`
+
+- **enricher.3** `execution.maintenance` may declare a dead-tuple-ratio dynamic-target arm, measured once and shared.
+  *Why:* Vacuum decisions follow the table's real state, from one measurement.
+  Rules: `R-CG`
+
+### MATERIALIZER
+
+Rebuilds a derived table from tables other steps own.
+
+- **materializer.1** `recovery.reset` is not none. `materialize_form` is `insert_select` or `rows` (rows computed in JS; the runner owns reads, writes and transactions), or `replace` (the whole table replaced through the existing staging executor in one transaction; zero rows leave it untouched; R-JX, from the bundled runner night); batch size comes from config.
+  *Why:* Rebuilds must be resumable, and JS rows must not bring their own I/O.
+  Rules: `R-EH` `R-JG` `R-JX` · history: `Q-MZ`
+
+### BACKFILL
+
+Fills historical rows in batches.
+
+- **backfill.1** Batch size comes from config. A one-time backfill leaves its chain once a measured run inserts 0 rows (backfill_realtor_permit_trades).
+  *Why:* A finished backfill should stop costing a chain slot.
+  Rules: `R-EM`
+
+### ASSERT
+
+Measures data quality and writes nothing but its own run row.
+
+- **assert.1** `outputs`, `recovery` and `counters` are none. Compute may read `ctx.pool` read-only over declared relations (R-CA (i), on core.9, corrects older text that says no pool is reachable); vocabulary-coverage reads use a runner-owned READ ONLY snapshot.
+  *Why:* An ASSERT measures; it must not change what it measures.
+  Rules: `R-CH`
+
+- **assert.2** Worked example: assert_schema checks at chain start that every declared logic variable has a DB row.
+  *Why:* A missing variable is caught before any step reads it.
+  Rules: `R-D`
+
+### RECORDER
+
+Records a snapshot it exists to publish.
+
+- **recorder.1** A RECORDER's `outputs` is an object (never `none`) and its snapshot write is declared in `outputs.writes[]`. Either `runRecorderPhase` executes it (shape `recorder`), or the step declares no shape and compute returns a `write_plan` that the runner executes after compute (`runWritePlan`, R-CD). (`outputs.publish` was deleted at a RE-FREEZE; Spec 124 §3's Rule 7 table still names it.)
+  *Why:* The snapshot is the step's purpose, so it is declared, not hidden.
+  Rules: `R-CD`
+
+### EFFECTOR
+
+Acts on the outside world (sends, calls, notifies). Census only until its first RE-FREEZE; not yet in the step.schema.json enum.
+
+- **effector.1** Four gates: a kill switch or injected transport, an exactly-once ledger, captured intended effects, and a dry run. Outside calls are replayed from recorded responses.
+  *Why:* An effect on the outside world cannot be rolled back, so it must be switchable, counted once and rehearsable.
+  Rules: `R-EI`
+
+### RUNNER (a home, not an archetype)
+
+Concerns the runner owns for every step.
+
+- **runner.1** Reconcile runs as a step at the head of the sources chain. A slug whose concern the runner owns (`reconcile`, `observe_chain`) is a declared `runner_owned` exemption, not a conversion; a step is retired, not converted, only under a closed predicate.
+  *Why:* Every chained slug has exactly one honest status.
+  Rules: `R-AP` `R-EJ` `R-EK` `A3`
+
+- **runner.2** Seam validation and chain-end synthesis derive from declared step edges; a chain step row's status is derived from its verdict (PASS → completed, WARN → completed_with_warnings, a covered FAIL → completed_with_errors); a hard-coded `'completed'` is retired.
+  *Why:* A chain that says completed after a FAIL is lying.
+  Rules: `R-V` `R-CC` `Q-S1-a`
+
+## 4. Cross-cutting
+
+### Lifecycle stages
+
+How a step moves from legacy script to converted.
+
+- **x-stages.1** A step's stage is declared data in `converted.json` `pending[]`: `red_suite` → `descriptor_only` → `compute_ported` → `runner_wired` → `shape_clean` (or `shape_clean_pending_recapture`) → converted. Red tests are declared there, never a code skip. The declared stage alone decides which gates cannot yet be answered (`stageAwaitsCaptures`); a pending row with no descriptor file does not block whole-registry selection.
+  *Why:* Progress is visible and a half-built step is graded for what it is.
+  Rules: `R-K` `R-K.1` `R-DU` `R-EF` `R-K.2` · history: `M5` (SPEC121-M5)
+
+- **x-stages.2** The commits are ① red suite + descriptor, ② compute + runner (the shell swap), ③ cutover into `converted[]`. A pending step lands ② at `compute_ported` with its legacy shell live, and may swap its shell before ③ only once every declared upstream (`inputs.reads.steps`) is converted, or pending past ② and not awaiting captures (`stageAwaitsCaptures`); fast invariant #54 checks this, and an unregistered or unknown upstream fails.
+  *Why:* A downstream step never runs on a converted shell before its producer.
+  Rules: `R-EQ` `Q-R-EQ-1` `R-FH` `R-JQ` · history: `W4A-R6`
+
+- **x-stages.3** A net-new step (no legacy predecessor) has no PRE capture; its G8 reference is its committed POST. It is accepted as net-new only with the full R-DK evidence set: census `legacy: "none"`, no git history of the script before its descriptor, no `legacy_citation`, a `recapture.json` entry with `via` bracket or env, a red-evidence artifact (gate K) and a rerun-zero proof on every POST. Otherwise fast invariant #22 refuses it by name, and any PRE file on an accepted slug is RED.
+  *Why:* There is nothing older to compare against.
+  Rules: `R-DK` · history: `R-CS`
+
+- **x-stages.4** A cutover stages every owner spec named in the system map, or declares `Spec-diff: N-A` (#43). Target Files are generated into the owner spec; every spec that names a chained step classifies it; fleet counts are derived from registries, never retyped.
+  *Why:* Specs and registries stay in step with the code without anyone remembering to update them.
+  Rules: `R-AF` `R-AN` `R-BB` `R-BE`
+
+### Captures, goldens and proof
+
+How a conversion proves it changed nothing it did not mean to.
+
+- **x-captures.1** Captures are reproducible from committed data alone: every capture has a `recapture.json` entry, and `node scripts/analysis/capture-step-golden.js --replay-all` prints the retake commands from those entries (plain and env captures first, then brackets; a ledger-gated step whose bracket recipe passes no force env has that bracket retaken before its standalone capture, CHAT-89); capture pairs follow the declared chain variance. Every harness run is ledgered as captured, never a baseline. PRE captures are committed before re-runs. A post witness trace with no golden capture and no `recapture.json` entry is an orphan: it is deleted by literal path only when a recipe-backed trace of the same slug witnesses a superset of its statement fingerprints, otherwise it gets a recipe and is retaken (R-IJ).
+  *Why:* A capture nobody can retake proves nothing.
+  Rules: `R-AC` `R-AI` `R-BQ` `R-CZ` `R-DQ` `R-IJ` `R-JP` `R-KC`
+
+- **x-captures.2** A forced-write table is proven by a bracket: a perturbation cohort (when a guard includes the step's own stamp), delete-and-reinsert (INSERT-only), or derived-status (derived targets), counted through gate G's `count_path`. A PRE taken with a retired input argv stands in only under a closed predicate.
+  *Why:* A rerun that writes nothing proves nothing about a guarded write path.
+  Rules: `R-AS` `R-BD` `R-BR` `R-DN` `R-DP` `R-ET` `R-GZ` `R-JH` `R-KA`
+
+- **x-captures.3** The golden differential is a mechanical fingerprint gate (G8, #38/#40). Every diff is explained only in `docs/reports/golden/<slug>/explained-diffs.json`, citing a Defect Ledger id; an unexplainable differential stops the work.
+  *Why:* A commit message saying "diff is fine" is not evidence.
+  Rules: `R-C` `R-DA` `K4` `G8` (SCORECARD-G8) `R-GR`
+
+- **x-captures.4** A step that calls a paid or outside API is captured and replayed from committed recorded responses.
+  *Why:* Tests and captures must not spend money or depend on someone else's uptime.
+  Rules: `R-EL`
+
+- **x-captures.5** A class-A behaviour (Spec 123 risk class A) is proven by a both-directions lock, shown red then green (scorecard G7; mutation testing is not a gate). Tests write before-images into a per-file sandbox, never the real golden tree. A live test proves its child process completed before asserting on its output.
+  *Why:* A test that cannot fail, or that reads output that never arrived, proves nothing.
+  Rules: `R-E` `R-CO` `R-CP` `G7` (SCORECARD-G7) · history: `M7` (SPEC121-M7)
+
+### Cross-step order
+
+How steps that share tables are ordered and checked.
+
+- **x-crossstep.1** A same-statement write guard is not a chain-order edge. ORDER rows with neither endpoint converted and unproduced reads whose inserter is unconverted are counted against a shrink-only ceiling, not hard. Gate D reads one converted-set view.
+  *Why:* The ledger stays strict for converted steps without blocking on legacy ones.
+  Rules: `R-BN` `R-BO` `R-BP` `R-EE`
+
+### step-validate and the scorecard
+
+The one command that grades a step.
+
+- **x-validate.1** One command grades a step: `node scripts/analysis/step-validate.mjs --step=<slug>` (or `--all`, `--staged`, `--fast`). It validates the DATA (descriptor, fast invariants) and the scorecard grades the PROCESS; it runs in the hooks, never as a separate track.
+  *Why:* One integrated answer, the same at the desk and in the hook.
+  Rules: `R-R` `Rule-13` `Rule-13-addendum-R-T`
+
+- **x-validate.2** The scorecard gates G0–G9 (Spec 123 §6; aliases SCORECARD-G0…SCORECARD-G9, not the Gate E purity codes): G0 boundary freeze, G1 archaeology, G2 churn × complexity, G3 Intent Ledger (only tables with a Disposition column are scored), G4 risk class, G5 seam map, G6 classification with Defect Ledger ids, G7 test adequacy, G8 differential, G9 §R Reflection. Ship bar: ≥14/17 with G6–G8 full; with E3 on it is 17/17. Markdown header and separator rows are never counted as data.
+  *Why:* The assessment is graded by machine, the same for every step.
+  Rules: `R-F` `R-FA` `G0` (SCORECARD-G0) `G1` (SCORECARD-G1) `G2` (SCORECARD-G2) `G3` (SCORECARD-G3) `G4` (SCORECARD-G4) `G5` (SCORECARD-G5) `G6` (SCORECARD-G6) `G9` (SCORECARD-G9) `SHIP-BAR` `R-FB` `R-JD` `R-KM` `R-LC`
+
+### The V3 label
+
+What `standard=V3` means and how it is enforced.
+
+- **x-v3.1** `standard=V3` prints only when all nine R-EY conditions hold, fail closed: (1) compute purity clean, (2) no gate-ledger allowance, (3) #44 PASS with nothing attributed, (4) no blocking registry failure, (5) no stage-gated red, (6) G0–G8 at max with no other hard stop, (7) the five words all PASS with nothing deferred, (8) no unmet `cutover_prereq`, (9) every exception naming the step cites a register id. Otherwise it prints `standard=V2 (fails: …)`. E1 (ratchet: a step that read V3 never drops) and E2 (cutover gate) are on; E3 (every converted step V3) is built off behind `gate_v3_hard_gate_enabled`. R-IH stage 1: `step-validate` prints an advisory `R-EY (9) why-only` line for each step with a deviation whose only register id is in `why`, plus a run total; no verdict changes until stage 3 reads `adjudicated_by` only.
+  *Why:* One list replaces the older "five words", "six parts" and "four conditions"; the label means the same thing everywhere.
+  Rules: `R-IH` `R-IK` `R-JC` `R-BA` `R-CN` `R-DT` `R-EY` `STD-VERSIONS`
+
+- **x-v3.2** An operator decision found only in a plan or assessment (a pilot plan's rulings, an accepted deviation) is recorded as a register row before a step can cite it: the V3 condition-9 backfill recorded 33 such decisions as rows R-FI…R-GO (124a §B21/§B22), and each exception entry they govern cites its row. A citation on a converted descriptor's `deviations[]` entry is appended on the bundled RE-FREEZE night, because the edit moves the capture fingerprint. That night is split (R-II): night 1 carries the citations, and the refresh_snapshot producer-read waits for its own RE-FREEZE at permits ③.
+  *Why:* Condition (9) needs a resolvable id on every exception, and a decision that lives only in a plan file is invisible to the gate.
+  Rules: `R-FI` `R-FJ` `R-FK` `R-FL` `R-FM` `R-FN` `R-FO` `R-FP` `R-FQ` `R-FR` `R-FS` `R-FT` `R-FU` `R-FV` `R-FW` `R-FX` `R-FY` `R-FZ` `R-GA` `R-GB` `R-GC` `R-GD` `R-GE` `R-GG` `R-GH` `R-GI` `R-GJ` `R-GK` `R-GL` `R-GM` `R-GN` `R-GO` `R-II` `R-KG` `R-KH` `R-KV` `R-KX` `R-LE` `R-LS` `R-LT` `R-LU` `R-LV` `R-LW` `R-LX` `R-LY` `R-LZ` `R-MA` `R-MB` `R-MC` · history: `R-GF`
+
+- **x-v3.3** An exception entry with no operator decision found (the condition-9 census class c) goes to the operator as a family ruling, recorded by decision log and register row like any other: the 2026-10-20 rulings are R-HN…R-HZ (V3 Exception Rulings page and chat CHAT-22) and the CoA cutover rulings R-IA…R-IF (R-IB and R-IC also cover enrich_permits' twin deviations, operator CHAT-24). A conversion retires a legacy audit row, `records_meta` key, constant row or log-only query only when the entry cites a consumer grep with zero readers or shows the counted mechanism is gone (R-HR, a named exception to Spec 123 §3.1); a legacy defect corrected inline is ratified per entry, never as a general rule (R-HQ). Citations on a fingerprint-locked descriptor ride the bundled RE-FREEZE night.
+  *Why:* Condition (9) needs every exception to cite a ruling, and a family ruling with its evidence condition stated once is cheaper to check than one ruling per entry.
+  Rules: `R-HN` `R-HO` `R-HP` `R-HQ` `R-HR` `R-HS` `R-HT` `R-HU` `R-HV` `R-HW` `R-HX` `R-HY` `R-HZ` `R-IA` `R-IB` `R-IC` `R-ID` `R-IE` `R-IF` `R-JE` `R-JK` `R-JL` `R-JM` `R-JU` `R-KE`
+
+### Rulings protocol and the resolution ladder
+
+What to do when the standard does not answer your question.
+
+- **x-rulings.1** When no rung answers, use the protocol: one pass discovers and proposes (closed Intent Ledger vocabulary); a different party adjudicates, named and dated; the ruling gets a dated register row in Spec 124 §5 (or a 124a LIVE REGISTER section) that answers the seven admission questions and names a lock; the same commit adds the both-directions test and amends the spec; a pilot-local defect becomes a ruling only if it will recur in another archetype; a document move is tool-performed and verified by a line-set diff. Cited ids must resolve.
+  *Why:* A rule without a lock is not a rule, and the person who found a problem does not get to rule on it.
+  Rules: `R-I` `R-J` `R-AA` `R-AM` `R-DF` `P4-1` `P4-2` `P4-3` `P4-4` `P4-5` `P4-6` `P4-7` `R-KO`
+
+- **x-rulings.2** Resolution ladder: ground the problem (query, grep, read; cite the owner spec from the system map); classify it CONTRACT / INCIDENTAL / DEFECT; resolve at the first fitting rung (descriptor, declared check, logic variable, library change, shape rule, new schema field); if none fits or two conflict, go to the protocol; add a both-directions test and re-run the golden capture; record a Defect Ledger id and a §R Reflection entry when it may recur. Route each learning to the most enforced artifact that can hold it.
+  *Why:* The cheapest enforced answer wins, and lessons are kept where a machine reads them.
+  Rules: `L7-0` `L7-1` `L7-2` `L7-3` `L7-4` `L7-5` · history: `M9` (SPEC121-M9) `M10` (SPEC121-M10)
+
+- **x-rulings.3** Where the standard is written: Spec 122 is the standard (the live schema and behaviour) and the Spec 124 register is the policy; on policy the register governs, on the schema and behaviour Spec 122 does. Spec 123 is the standard for the conversion procedure and its G0–G9 gates. This handbook is Spec 132, generated from both through the rule map; cite a line as `Spec 132 §<line id> (R-xx)`. Every spec opens with one role banner (authority register, standard, design, historical, generated handbook); a historical spec adds no rule id, so a new rule goes to the register.
+  *Why:* Each question has one home, and a reader knows from the first lines what a spec may decide.
+  Rules: `R-GU` `R-GV` `R-GW` `R-GX` `R-HH` `R-HI` `R-HJ` `R-IY`
+
+- **x-rulings.4** Operator decisions are transferred by generator, never by hand: each set of rulings (a review-page export or a chat ruling with its quote, and any later amendment with its quote) is committed verbatim as `docs/reports/decisions/<date>-<slug>.json`; `node scripts/analysis/decision-log.mjs --write` emits a register-row skeleton per approved decision, and every approved decision becomes a register row (Spec 124, Spec 69a or Spec 131 by subject) that cites `<log stem>#<decision id>`; `--check` at pre-commit fails on an uncovered decision or a citation of an unknown one. Each log is re-derived at `--check` from its raw record under `docs/reports/decisions/raw/`, so a hand-edited log fails. Rulings recorded this way for a step not yet built (resolve_bylaws, Spec 134) govern its plan; a report surface has one declaration (R-RS).
+  *Why:* A ruling transferred by hand is a ruling that can be forgotten; the log is the operator's own words and the check proves each one landed.
+  Rules: `R-GY` `R-HB` `R-HC` `R-HD` `R-HE` `R-HF` `R-HG` `R-HK` `R-HL` `R-HM` `R-IL` `R-IM` `R-IN` `R-IO` `R-IP` `R-IQ` `R-IR` `R-IS` `R-IT` `R-IU` `R-IV` `R-IW` `R-IX` `R-IZ` `R-JA` `R-JI` `R-JJ` `R-JN` `R-JO` `R-JR`
+
+### Verification before integration and acceptance
+
+What must be independently checked before work lands.
+
+- **x-verify.1** Before an integrate-N branch is built, a fresh lane that did not write the work verifies every landing lane's claims read-only (cited ids and quotes, red-first tests red on the parent, counts and exit codes reproduced). The report lives at `docs/reports/verification/<branch>.md` and every integrate commit cites it (`.husky/commit-msg`).
+  *Why:* Self-reported results are not evidence; an independent re-check is.
+  Rules: `R-EZ` · history: `M14` (SPEC121-M14)
+
+- **x-verify.2** Cloud acceptance runs are pinned to a commit sha, use partial `--only` / `--from` runs, and form one end-of-sources acceptance set; ceilings are never raised (resize instead); EP-PIN-D17 blocks every post-sources legacy slug. A chain is complete only when converted, with no ledger rows, LDG-10 complete, cloud accepted and tooling integrated.
+  *Why:* Acceptance grades the code that will ship, once, with nothing waved through.
+  Rules: `R-AB` `R-AL` `R-AQ` `R-AQ.1` `R-BC` `R-ED`
+
+### Tooling, hooks and commit form
+
+How the repo machinery runs.
+
+- **x-tooling.1** Pre-commit is file-only, staged-scoped and inside a pinned time budget (#52), and runs every generator `--check`. The full suite runs at pre-push (8 forks; pre-commit 4; never above 10). Tests needing Postgres are `*.db.test.ts` and run only under `npm run test:db`. Lanes serialise DB writers, full suites and landings on the host (R-CQ, a process rule; nothing enforces it). `migrate.js --only` applies chosen migrations in order, failing closed on dependencies.
+  *Why:* Commits stay fast and safe on the shared host; slow and DB work runs where it belongs.
+  Rules: `R-GQ` `R-AG` `R-CQ` `R-DH` `R-DJ` `R-DS` `R-EC` `R-EU` `R-KI` `R-KL` `R-KP` `R-KY` `R-LB` `R-LF` `R-LG` `R-LH` `R-LI` `R-LJ` `R-LK` `R-LL` `R-LM` `R-LN` `R-LO` `R-LP` `R-LQ` · history: `R-BV`
+
+- **x-tooling.2** Commit form: after two full-form conversions of an archetype, later ones may land compressed (three commits), and compressed is then the default; full form needs a stated reason in the assessment.
+  *Why:* Ceremony is spent where an archetype is still new.
+  Rules: `R-PACE-1` `R-AH`
+
+- **x-tooling.3** Programme promises are declared data in `programme-items.json`, generated and gated; a programme-gate precondition is locked both directions, never a printed count. A proposal to add a box states its measured read/write cost at production scale. Stop and redesign if a per-step override is needed.
+  *Why:* Promises that live only in prose get forgotten.
+  Rules: `R-T` `R-Z` `P3` `K2` `R-KK` `R-KQ` `R-KU` `R-LR` `R-KW` `R-KZ` `R-LD`
+
+- **x-tooling.4** This handbook's own success test: a new engineer can build, read and diagnose a step from it alone.
+  *Why:* Spec 120's test, kept from Spec 121 M2.
+  Rules: history: `M2` (SPEC121-M2)
+
+## 6. Rules with no or partial machine check (80 in force)
+
+"A step-standard item that no machine checks is not part of the standard" (R-BA). These in-force rules are not fully machine-checked yet. The list only shrinks: `src/tests/handbook-rule-map.logic.test.ts` caps it, and `step-validate --all` prints the count. 50 have no check and 30 are partial; 20 more entries are retired ids kept so the seed count reconciles.
+
+Enforcement across all 444 mapped ids: 296 lock, 1 lock-db, 37 check, 0 hook, 30 partial (any kind, listed below or retired), 80 none (see the glossary).
+
+| Rule | Class | Line | Reason |
+|---|---|---|---|
+| R-H | partial | core.6 | partial: skip-row WARN locked (skipRecordsMeta); the INFO-vs-WARN choice itself is unchecked (GAP G-5, 124:137) |
+| R-J | none | x-rulings.1 | no machine check: document governance |
+| R-N | none | link.3 | no lock named (commit e01cad11) |
+| R-O | none | matcher.1 | no machine check: assessment-report narrative only |
+| R-AB | partial | x-verify.2 | partial: chain-sources-workflow.infra warns that an unpinned run is "NOT valid as an R-AB acceptance run"; acceptance-set completeness unchecked |
+| R-BT | none | core.17 | no lock: "no lock yet — PLANNED with the step" (124a:237) |
+| R-BY | partial | ingestor.3 | partial: ingest-prereq-pdf-acquire.logic (not named in row) |
+| R-CJ | partial | enricher.2 | partial: purity-s3-exec-seam.logic (scope_retire_lock_held; not named in row) |
+| R-CT | partial | core.12 | partial: per-step locks only (steps/coa/violations D3 and the classify_coa_* violations assert their targets declare rls_bypass_or_policy); write.js assertWritePrivileges checks declared tables at runtime; fleet gate owed (V3 lane C1) |
+| R-CU | partial | core.12 | partial: generator-locked execution.batch (INGESTOR); library split owed (V3 lane C2) |
+| R-DF | partial | x-rulings.1 | partial: spec124-register-locks.logic now reads every register row (widened 2026-10-20, observe-1), but 101 unlabelled and 15 lockless pre-R-CX rows sit on its shrink-only grandfather lists |
+| R-EL | partial | x-captures.4 | partial: c6-rulings.infra; live-call FAIL owed (PIN C6-6-RECORDED) |
+| R-EW | partial | core.10 | partial: src/tests/steps/coa/dispatch.logic.test.ts locks (i) for coa only; (ii) every other converted step's compute lock built through the real dispatch is not asserted (older hand-built locks on the closed list PIN R-EW-LOCKS) |
+| R-EX | partial | ingestor.5 | partial: src/tests/capture-rerun-proof.logic.test.ts locks the seen_drift proof (rewritten == touched, row delta 0, projected hash) and the zero_writes FAIL; no static check that every seen-column target declares declared_drift (caught only when the POST proof runs) |
+| Rule-11 | partial | ingestor.1 | partial: checkOrderGuaranteesCited (declared half only; GAP G-3 open) |
+| Rule-10-addendum-R-H | none | core.6 | no machine check for INFO-vs-WARN (GAP G-5) |
+| P4-1 | none | x-rulings.1 | no machine check: procedural |
+| P4-2 | none | x-rulings.1 | no machine check except R-EZ commit-msg citation for integrate branches |
+| P4-4 | partial | x-rulings.1 | partial: spec124-register-locks.logic names-a-lock arm covers every row, with 15 lockless pre-R-CX rows grandfathered (shrink-only) |
+| P4-6 | none | x-rulings.1 | no machine check: G9 checks the Reflection section exists |
+| L7-0 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| L7-3 | none | x-rulings.2 | no machine check found (consolidate-1 inventory) |
+| K2 | none | x-tooling.3 | no machine check: programme stop criterion; UNCERTAIN who checks |
+| GAP-G-3 | none | ingestor.1 | no machine check: completeness half open |
+| GAP-G-5 | none | core.6 | no machine check: author judgment |
+| R-FD | none | core.6 | no machine check: assert-coa-freshness.infra locks the two bounds' externalization, not the inclusive form or the retired fail>warn refusal (moved from W4A-R2, whose register row R-FD is) |
+| Q-B1 | none | link.4 | no machine check: an open operator question; its interim constraint (averaging not_evaluated) is prose in the 124a R-CR row |
+| Rule-1 | partial | core.1 | partial: step-conformance.infra — compute-shape rules fire on the known-bad fixture (the compute slice of Rule 1 only) |
+| Rule-5 | partial | core.2 | partial: step-schema.logic — checks may never be "none" (checks:[] minItems not fixture-tested) |
+| V6 | partial | core.3 | partial: s4-empty-source-guard-real-descriptors.logic — typed empty_source string and array forms halt end-to-end (illegal form rejection untested) |
+| R-AW | partial | core.8 | partial: logic-var-parity.logic — seed/code literal parity for the founding instance only; no fleet check |
+| R-FC | partial | core.8 | partial: r-de-vocabulary.logic — <slug>_<name> end-state naming; migration with values carried not asserted (moved from W4A-R1, whose register row R-FC is) |
+| R-CF | partial | core.9 | partial: refresh-snapshot-query-consolidation.logic — one step declares execution.read_gucs and sets no GUC in compute; runner issuing the GUC not asserted |
+| Rule-8 | partial | core.12 | partial: step-schema.logic — per-target guard_why if/then fires; step-level discipline refusal untested |
+| R-FF | none | core.14 | no machine check: classify-coa-scope.infra asserts the legacy script contract, not the by:"pin" watermark form; only the reader side is locked (R-DO/R-ER) (moved from W4A-R4, whose register row R-FF is) |
+| R-AY | partial | core.17 | partial: steps/compute_parcel_cost_estimates/violations — founding step's population bound only; not required fleet-wide |
+| R-EV | partial | ingestor.6 | partial: steps/coa/compute.logic — TZ-independent data_hash; admission conditions (a)-(d) not asserted |
+| R-CR | partial | link.3 | partial: migration-255-parcel-abutments.infra — trigger installed; guards.requires declaration not asserted |
+| R-CI | partial | enricher.2 | partial: purity-s3-exec-seam.logic — undeclared writesRef refused; library-owned hygiene DELETEs not asserted |
+| R-AI | partial | x-captures.1 | partial: step-conformance.infra — indirect: step-validate self-test (expectedCaptureChains fixtures) passes |
+| R-CP | partial | x-captures.5 | partial: gate-score-floor.infra — notLookedReasons locked both ways; not that every live test calls it |
+| Rule-13 | partial | x-validate.1 | partial: step-conformance.infra — scorecard block staleness only |
+| Rule-13-addendum-R-T | partial | x-validate.1 | partial: step-library.logic — invariants/plausibility EVERY_RUN executor rows; DATA-vs-PROCESS split not asserted |
+| P4-3 | partial | x-rulings.1 | partial: spec124-register-locks.logic — register rows parse with unique ids; statement/amends columns unchecked |
+| L7-2 | none | x-rulings.2 | no machine check: rung ordering is a judgement call; no test (verify-12 N1 re-audit) |
+| R-AQ | partial | x-verify.2 | partial: run-chain-selection.logic — --only/--from partial-run mechanism; "one acceptance set" not asserted |
+| R-AH | partial | x-tooling.2 | partial: step-conformance.infra — indirect: step-validate self-test (checkCompressedFormDefault fixtures) passes |
+| R-KF | none | core.9 | OWED MB-31: step-closure.logic.test.ts (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KI | none | x-tooling.1 | OWED MB-68: hook arms; hooks-composition.infra (MB-68) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KJ | none | core.9 | OWED MB-31: the R4-09 input-allowlist test (step-closure.logic.test.ts) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KK | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs (MB-67) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KQ | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts (MB-73) (recorded 2026-10-30-batch-aj, lock not yet built) |
+| R-KS | none | core.11 | OWED MB-31: trace test in catalogue lock (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KT | none | core.9 | OWED MB-31: step-closure.logic.test.ts input allowlist (MB-31) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-KU | none | x-tooling.3 | OWED MB-73: mcbylaws-promises.logic.test.ts red fixtures (MB-73) (recorded 2026-10-30-batch-ak, lock not yet built) |
+| R-LR | none | x-tooling.3 | OWED MB-67: gate arm (MB-67) refuses any McBylaws script or night whose database target is not 127.0.0.1:54322, red fixture a remote target (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KW | none | x-tooling.3 | OWED MB-67: mcbylaws-queue-check.mjs on temp repos Q1..Q5 (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-KX | none | x-v3.2 | OWED MB-67: hold.mjs H1..H7 per-commit parent-tree check (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LB | none | x-tooling.1 | OWED MB-67: precommit-budget.mjs --measure with a re-pinned evidence file (MB-67) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LG | none | x-tooling.1 | OWED MB-68: loop-gate record schema tests (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LH | none | x-tooling.1 | OWED MB-68: loop-gate regression-ratchet and oracle-first red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LI | none | x-tooling.1 | OWED MB-68: loop-gate oracle-first red fixtures, split-commit and glob-miss cases (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LJ | none | x-tooling.1 | OWED MB-68: loop-gate one-increment fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LK | none | x-tooling.1 | OWED MB-68: loop-gate floor_fell fixture on an OWED line (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LL | none | x-tooling.1 | OWED MB-68: loop-gate --mode ci prints "external groups: not run in CI" (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LM | none | x-tooling.1 | OWED MB-68: loop-gate canary fixture (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LN | none | x-tooling.1 | OWED MB-68: hooks-composition.infra: the loop arm is wired by MB-67 only (MB-67, MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LO | none | x-tooling.1 | OWED MB-68: loop-gate verify --json prints rounds_since_thresholds (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LP | none | x-tooling.1 | OWED MB-68: loop-gate fast-set and full-set runs (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LQ | none | x-tooling.1 | OWED MB-68: loop-gate reason-length red fixtures (MB-68) (recorded 2026-10-30-batch-al, lock not yet built) |
+| R-LS | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LT | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LU | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LV | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LW | none | x-v3.2 | OWED MB-68: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LX | none | x-v3.2 | OWED MB-67: the lock is named by the owning task (recorded 2026-10-31-batch-am, lock not yet built) |
+| R-LY | none | x-v3.2 | OWED MB-67: the gate tests do not yet name R-LY (recorded 2026-10-31-batch-an) |
+| R-LZ | none | x-v3.2 | OWED MB-79: no test names R-LZ yet (recorded 2026-10-31-batch-an) |
+| R-MB | none | x-v3.2 | OWED MB-84: the lock is the gate exceptions test and the MB-84 push-gate run (recorded 2026-11-03-batch-av) |
+| R-MC | none | x-v3.2 | OWED MB-79 (f): no test names R-MC yet (recorded 2026-11-03-batch-aw) |
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: McReport card: the house-details page: the existing house, the prompt and the form before details, the six renovation options after, on the phone and the web (card four of four with task-138; RR-1226, RR-1222). Since RR-1255 the card is the phone report only: the web report draws nothing for the house details section, and no web form is built.
+
+What it builds: what a user sees of the house details, on the phone report, and the report's data read turned on for the phone.
+
+Before details, the report shows the heading Existing house in place of the six renovation options, the prompt "Add house details to calculate" and a form headed "Add house details to unlock". The form has three fields: the footprint in square feet, the storeys on a stepper and the basement as none, unfinished or finished. It ends with the button "Add details".
+- The server sends the allowed storeys as an ordered list with a start index; the phone holds only the selected index.
+- The server sends the footprint minimum as a value.
+- The form posts to the route task-555 built and shows the page's own line for each refusal or failure. After too many tries it shows "Too many attempts. Try again later." (RR-1259 item 2, in the orchestrator's reading, shown to the operator). It never re-posts after a 409 or a 429.
+- On success it re-reads the page through the lookup query.
+
+After details the six renovation options show with their stored figures, and their pictures follow the storeys entered. Expand Envelope reads one storey more (RR-1035), within the declared storey sets 2 to 4.
+
+Two page flags set at read time decide which is shown. A partial set reads neither.
+
+The server refuses only a wild mistake (RR-1241): a footprint more than 3 times the lot's effective area (ratio ruled, RR-1259 item 1), with its own code. The ratio is a registered setting. Migration 348 adds it and rewrites two setting descriptions, and the footprint bounds no longer meet.
+
+The report's data read is split from the web switch (RR-1259 item 3, scoped by the route grounder's ruling): the new MAXBLD_REPORT_DATA_LIVE, true, gates the report read, the compute and Tracked Lots. MAXBLD_WEB_LIVE stays false for the web search page and the public web report page (RR-0438).
+
+Nothing is blurred. The form asks no lawfully-existing question. It uses existing controls only.
+
+Not on this card:
+- the web form, web island submit, web form tests and a host-policy row (RR-1255);
+- the route's other checks and the stored entry (task-555);
+- the six sections and their views (task-138, task-554);
+- the renovation loader and the Unlocked closing (task-537);
+- chips, counts and the lock flag (Card B, RR-1254);
+- the layout (Card D);
+- any ad producer;
+- turning MAXBLD_WEB_LIVE on (RR-0438);
+- applying migration 337, which is its own DB job and a close condition of this card.
+
+Design source: the phone mock v28, ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v28.html: the form :6206-6211, the stepper :6783, the submit rule :6801, start :5929, the group row :6043, the prompt :6235 and :6731, Expand Envelope :4885. v29 does not change the form.
+
+Database:
+- Migration 348 is written, not applied, by the lane. It inserts one setting row and rewrites two descriptions; no table. The orchestrator's DB job MF144-348 rehearses it, and the dev apply is the operator's typed GO.
+- Migration 337 (parcel_report_records) is applied on dev by its own DB job with the operator's typed GO before this card's fold. With the data switch on and no table, every phone lot lookup would answer 500.
+- The value change of house_details_entry_enabled is a later migration, claimed at C3.
+
+Queue: the orchestrator writes row MF-144, naming migration 348, before launch. The lane does not edit the queue.
+
+Files: backlog/tasks/task-556 - McReport-card-the-house-details-page-the-existing-house-the-prompt-and-the-form-before-details-the-six-renovation-options-after-on-the-phone-and-the-web-card-four-of-four-with-task-138-RR-1226-RR-1222.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-144-1.json, docs/reports/panels/MF-144.json, docs/reports/red-evidence/MF-144/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/house-details-entry-contract.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_house_details_entry.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/surfaces/report-page-capture.ts, scripts/seeds/logic_variables.json, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, scripts/analysis/rule-lists.json, migrations/348_house_details_lot_ratio.sql, src/lib/surfaces/report/core.ts, src/lib/surfaces/maxbld-web.ts, src/lib/report-projection/project.ts, src/lib/report-projection/pictures.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/report-page.ts, src/lib/parcels/report-compute.ts, src/lib/parcels/report-record.ts, src/lib/parcels/tracked.ts, src/lib/parcels/lookup-flow.ts, src/lib/parcels/house-details-entry.ts, src/app/api/parcels/lookup/types.ts, src/app/api/parcels/house-details/route.ts, src/app/api/parcels/house-details/types.ts, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/hooks/useHouseDetails.ts, mobile/src/lib/apiClient.ts, mobile/src/lib/errors.ts, mobile/src/lib/schemas.ts, src/features/admin-controls/generated/logic-variable-groups.json, docs/reference/logic-variables-registry.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/00-architecture/00_system_map.md, docs/specs/01-pipeline/55_source_parcels.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, src/tests/report-house-details-flags.logic.test.ts, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/house-details-entry.logic.test.ts, src/tests/parcels-house-details-route.infra.test.ts, src/tests/property/house-details.property.test.ts, src/tests/migration-348-house-details-lot-ratio.infra.test.ts, src/tests/migration-347-house-details-settings.infra.test.ts, src/tests/control-panel.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/consumer-parcel-lookup.infra.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-pictures.property.test.ts, src/tests/maxbld-web-pages.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/report-record.logic.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/report-compute-owner-input.logic.test.ts, src/tests/report-compute-phases.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/semiQuestionPage.behaviour.test.tsx, mobile/__tests__/useHouseDetails.test.ts, mobile/__tests__/apiClient.test.ts, mobile/__tests__/schemas.test.ts, mobile/__tests__/reportScreens.golden.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/report_house_details_entry/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+
+Size: expected about 320,000 bytes (size ruling, RR-1238; plan count about 314,600 with C3 and the switch split); stop bound 494,000 bytes; goldens and exempt paths not counted.
+
+Order:
+- C0: records alone (prereg-MF-144-1 round 284, the panel record, the card).
+- C1: tests red, including the switch split's.
+- C2: the work, the switch split and the too-many-attempts line, with the register row FE-74, its test and its red evidence in one commit (RR-1235).
+- C2b: the 29 step reports after migration 348.
+- The close condition: migration 337 applied on dev by its DB job and the operator's typed GO, before the fold.
+- The planned stop, released by the orchestrator and the operator when five conditions are recorded with evidence:
+1. the admin revert is built and folded (task-213);
+2. migrations 337, 347 and 348 are applied on dev by the operator's typed GO;
+3. this page is built;
+4. the task-276 states are settled;
+5. the footprint-against-lot limit is built (RR-1241).
+- C3: the turn-on migration, its number claimed then, and the seed max bound of house_details_entry_enabled raised from 0 to 1 in the same commit.
+- C3b: the 29 step reports again.
+
+
+## Acceptance criteria
+- #1 The page flags house_details_open and house_details_entered are declared in the page table and set by the server from the lot's active parcel_owner_inputs rows and the entry switch; the function is total (open only when the switch is on and none of the three keys is stored, entered only when all three are stored, both false for any partial set) and is pinned over sixteen rows, the switch off and on against no key, each single key, each pair and all three, with a planted twin.
+- #2 While the switch is off and nothing is stored both flags are false and the report is exactly as task-554 leaves it: no prompt and no form.
+- #3 With the switch on and nothing stored the six renovation options and their Sponsored slot are not listed, and the report shows Existing house, the prompt "Add house details to calculate" and the form headed "Add house details to unlock" with the button "Add details".
+- #4 After an entry the form is gone and the six renovation options show with their stored figures; nothing is blurred in either state (RR-1218, RR-1222 item 5).
+- #5 The form has three fields only: the footprint in square feet, the storeys on a stepper in half steps, and the basement as None, Unfinished or Finished; it asks no lawfully-existing question (RR-1222 item 4).
+- #6 No limit, step or conversion lives in the client: the server sends the allowed storeys as an ordered list with the start index and the phone holds only the selected index, with the ends disabled by index; the server sends the footprint minimum as a value, so no literal 100 or 0.5 is on the phone; the footprint is sent in square feet and the server converts it (fe.05; the tunables-are-data rule).
+- #7 The form is drawn on the phone only, with existing controls of the shared renderer (Input, Button, Text and View) and no new component; every control is 44 px or more and labelled, the choices carry their selected state, and the storeys label and the error line are polite live regions.
+- #8 A refused or failed submit shows the page's own line for that answer, never the server's text, for the footprint and basement refusals, the wild-mistake refusal, already entered, signed out, offline, too many attempts (Too many attempts. Try again later., the orchestrator's reading of RR-1259 item 2) and a server failure; the typed values are kept, nothing is written locally, the form never re-posts after a 409 or a 429, and a successful submit re-reads the page through the lookup query.
+- #9 The picture set of Back/Up, Expand Envelope, Gut Job and the two basement options reads the entered storeys once details are stored (a half step reads the next whole storey); Expand Envelope reads one storey more (RR-1035); every picture stays within the declared storey sets 2 to 4, pinned at 1, 2, 3.5 and 4 storeys entered; Addition Back keeps its fitted storeys.
+- #10 Phone totality: every part of the house_details section is placed or marked in the closed and open trees; the new phone golden state page_house_details_open exists in the props goldens and PAGE_STATES stays at ten; phone parity passes, and the web, admin and PDF goldens move only by their fingerprints.
+- #11 The R+24 owed entry closes and task-556 leaves PINNED_OWNERS in the same commit; every pin of the shared pin table's "After C" column is re-pinned with the prior pin in a dated comment.
+- #12 The landing sample keeps its six renovation options (its flags fill reads entered).
+- #13 Every writer's --check passes in the plan's order: seed-report-v2, report-schema, report-capture, report-page-capture, the phone golden with its props written, the descriptor emit, the F02 web goldens by buildGoldens, emit-mobile-surfaces, tracked-golden-capture, the logic-variable docs and groups, report-fields, generate-surface-registry, src-sql-ledger, consumer-registry, rule-lists page, the surface handbook generator and the system map.
+- #14 Spec records: a new Spec 135 row records the two flags, the section, the entered storeys for pictures and the wild-mistake refusal; Spec 126 gains its dated notes, including one for the report-data switch; Spec 136 and the rule map are regenerated.
+- #15 The operator looks at the house question and the form on the phone at 360, 375 and the tablet, and at the six options after an entry.
+- #16 The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018).
+- #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-144, the prereg and the panel record; the plan review and the output review run as for any regular card.
+- #18 The route refuses a footprint more than 3 times the lot's effective area (verified, then user, then City; ratio ruled by RR-1259 item 1) with its own code FOOTPRINT_EXCEEDS_LOT, status 400, details max_sqft and the mock sentence; with no lot area known there is no check; the refusal counts against the daily tries; the ratio is the registered setting house_details_footprint_lot_ratio_max, default 3, bounds 1 to 10, read with the other five settings, and the boundary is pinned with its arithmetic and a planted twin.
+- #19 Migration 348 inserts the ratio setting and rewrites the descriptions of house_details_footprint_min_sqft and house_details_footprint_max_sqft to match the seed, in one transaction with a commented DOWN, written and not applied, with its own test, and does not touch house_details_entry_enabled; the migration 347 test is amended for the two rewritten descriptions, and the 29 step reports are refreshed in their own commit.
+- #20 The footprint bounds no longer meet: the seed maximum bound of house_details_footprint_min_sqft is 999, below the minimum bound 1000 of house_details_footprint_max_sqft, pinned by a test.
+- #21 The web report draws nothing for the house_details section and lists no renovation option while nothing is stored; a web test renders the page with house_details_open true and false and finds no form control and the same page both ways; no web report file changes.
+- #22 The report's data read has its own switch, MAXBLD_REPORT_DATA_LIVE, true in src/lib/surfaces/maxbld-web.ts, read by the report read, the compute and Tracked Lots (report-record.ts, report-page.ts, report-compute.ts and tracked.ts); MAXBLD_WEB_LIVE stays false and still gates the web search page and the public web report page (RR-0438), with its pin kept, a new pin for the data switch, the host-policy file and test untouched, and the off state pinned by the tests that mock the new constant false.
+- #23 Migration 337 is applied on dev by its DB job and the operator's typed GO before this card's fold, because with the data switch on a missing parcel_report_records table makes every phone lot lookup answer 500; the form's own tests plant nothing for the read.
+- #24 C3 is a planned stop on this card, released by the orchestrator and the operator only when five conditions are recorded with evidence: the admin revert is built and folded (task-213), migrations 337, 347 and 348 are applied on dev by the operator's typed GO, this page is built, the task-276 states are settled, and the footprint-against-lot limit is built; then one later migration sets house_details_entry_enabled to 1 and the seed maximum bound rises from 0 to 1 in the same commit.
+- #25 The too-many-attempts line is a page text of the report page table and a new rate_limited state of the declared F02 surface (its content line, census state, re-emitted descriptor and one new web golden), with the admin-media golden count re-pinned from 99 to 100.
+- #26 The plan carries the checklist stages B to F, item by item, with the plan section that meets each (RR-1242).
+
+
+## Implementation Plan
+PLAN-556-v4 (phone only) · task-556 · McFrontend · lane mchousepage556 · board wf2/board, read at e47fd1943 (v3 records on the card; code as at 80828ab1e)
+
+0. HEAD, ORDER, IDS
+
+Card: the house details form at the top of the renovation group, and the six renovation options locked until the details are entered, on the phone report only. RR-1244, RR-1245, RR-1246 and RR-1255 cut the web build.
+
+The card also turns the report's data read on for the phone (RR-1259 item 3), by splitting the live switch. MAXBLD_REPORT_DATA_LIVE (new, true) gates the four report-data reads. MAXBLD_WEB_LIVE stays false and keeps the web search page and the public web report page off (RR-0438).
+
+Design source: mock report-phone-v28.html. v29 does not change the form.
+
+What the lane builds and closes on this card:
+- C0, records.
+- C1, tests red, including the split's.
+- C2, the work, including the split and the too-many-attempts line, with the register row FE-74, its test and its red evidence.
+- C2b, the step reports after migration 348.
+
+The card closes BUILT for those four, and only after the close condition in section 8: migration 337 applied on dev. With the data switch on and no parcel_report_records table, every phone lot lookup answers 500 (3.3).
+
+C3, the house-details entry turned on, stays on this card as the last step (RR-1221). It is a planned stop, released by the orchestrator and the operator when five conditions are recorded (section 8), in the form task-555 used for its dev apply: a DB job folder, an orchestrator rehearsal, the operator's typed commands and GO, the closed job log, then the lane commit.
+
+Migrations:
+- 348 is needed. It inserts the ratio setting and rewrites two setting descriptions. The seed loader inserts only, and the ratio is read while the switch is on.
+- A second migration, claimed at C3, sets house_details_entry_enabled to 1.
+- Each migration brings its own 29 step report refresh (C2b, C3b).
+- 337 is not this card's migration. It is applied by its own DB job before the fold (section 8).
+
+Order: C0, C1, C2, C2b, the close condition (337 on dev), the planned stop, C3, C3b.
+
+Ids:
+- MF-144, FE-74 and round-284 are claimed for lane mchousepage556.
+- mig-348 is claimed (~/Buildo-scratch/ids/mig-348/owner, lane mchousepage556). Its task line still reads "lot ratio and switch" and needs re-wording to "lot ratio and descriptions".
+- The C3 migration number is claimed at C3.
+- Card B holds FE-75, MF-145 and round-286. round-285 is task-555's.
+
+1. RULES QUOTED
+
+Only RULED ids are cited. Each status cell was re-read at head: it begins RULED and carries no "OWED:" or "OWED ->". The parser (scripts/analysis/mcbylaws/cite-parse.mjs) reads the leading word.
+
+- Ruling: RR-1255 "Let's stick with the phone report."
+- Ruling: RR-1241 "the user detail is always correct - unless they make a wild mistake"
+- Ruling: RR-1035 "3 Stories: Expand the Envelope should 4 stories not 3"
+- Ruling: RR-1259 "1 yes 2 password - whatever is standard 3. it should always be on - we have no users"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v28.html "const RENO_M = (N) => N + 1;"
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v28.html "err = !(fp >= 100) ? L('report.enter_footprint_square_feet')"
+
+Each marked quote was checked with the checker's quoteErrors, which returned [].
+
+Other rulings, from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:
+- RR-1244 (:6773), RR-1245 (:6778) and RR-1246 (:6785): phone only. No web form, no web form tests, no host row.
+- RR-1228 (:6664): the house details are required before any renovation option shows.
+- RR-1227 (:6656): the landing sample reflects the actual report.
+- RR-1254 (:6829): the Renovate chip shows 6 with a lock. That is Card B's.
+- RR-1240 (:6751) and RR-1241 (:6756): the server refuses only a wild mistake.
+- RR-1259 (:6854):
+- Item 1 rules the ratio 3.
+- Item 2 rules "whatever is standard, as for a password". The orchestrator's reading, shown to the operator, is the wording "Too many attempts. Try again later."; that wording is the orchestrator's, not the operator's.
+- Item 3 rules "it should always be on". The route grounder's ruling of 2026-12-21 (a grounder's ruling, not the operator's) scopes it as the switch split.
+- RR-0438 (:2254): the public web report page is wired later, at launch.
+- RR-1242 (:6761): the checklist stages go in the plan.
+- RR-1220 (:6615), RR-1221 (:6620) and RR-1238 (:6741): nothing cut, no split. Size about 320,000 expected, stop 494,000.
+- RR-1235 (:6718): the register row, its test and its red evidence go in one commit whose message names the rule in words.
+
+Mock lines (v28):
+- :6206-6211, the form: "Add house details to unlock"; Footprint with placeholder 1,020, aria "Footprint in square feet", unit sq ft; Storeys with Fewer storeys and More storeys; Basement None, Unfinished, Finished; a polite error line; "Add details".
+- :6783, the stepper. :5929, start 2.
+- :6043, "Existing house".
+- :6235 and :6731, "Add house details to calculate".
+- :6717, the question comes first.
+
+Spec 135 rules, all RULED at head:
+- FE-05: no maths in the UI.
+- FE-07: same declaration everywhere.
+- FE-15: proof canaries.
+- FE-18: binding rule.
+- FE-19: user inputs shared.
+- FE-20: conflict rule.
+- FE-32: contract binding.
+- FE-34: one page contract.
+- FE-54: a visible state for every failure.
+- FE-71: the six renovation sections.
+- FE-73: the house details input.
+
+OWED, named in words only and kept out of the prereg list: the units rule, the client-is-glass rule, the libraries rule, the tunables-are-data rule and the accessibility rule.
+
+2. SCOPE
+
+In:
+- The page table: one kind, one section, its parts, two flags.
+- The response key house.
+- The read-time flags and the house value.
+- The house read on the customer paths.
+- The house key in the lookup view.
+- The phone section, actions, device state, POST hook and refusal mapping.
+- The wild-mistake refusal and its setting.
+- Migration 348 and its 29 step reports.
+- The pictures storeys read.
+- The too-many-attempts line (page text and F02 content state).
+- The report-data switch split.
+- Goldens, pins, generated outputs and records.
+- C3 as a planned stop.
+
+Out:
+- The web form, web island submit, web form tests and host-policy row. The phone calls buildo.app (apiClient.ts:14).
+- A web page state.
+- A phone FORM descriptor.
+- The Renovate chip.
+- Any ad producer.
+- The renovation loader (task-537).
+- Turning MAXBLD_WEB_LIVE on (RR-0438).
+- Applying migration 337. That is its own DB job; this card only names it as a close condition.
+
+3. WHAT IS BUILT
+
+3.1 Page table
+
+Files: scripts/surfaces/_schema/report-page.json and report-page.schema.json.
+- flags: add house_details_open and house_details_entered (103 to 105).
+- Kind enum: add house_details (12 to 13), with a kinds role list (core.ts:709 refuses a kind without one).
+- New section: id house_details, kind house_details, when house_details_open, placed before o7.
+- Parts, all in mock words: Existing house, the prompt, the form heading, footprint label, unit, placeholder and input label, storeys label, Fewer, More, basement label and its three choices, Add details, the two error lines, the failure lines (3.7).
+- report-v2-seed/page-text.json gains the new strings. "Footprint", "Storeys" and "Basement" are reused from report-presentation.json `page`.
+- Owed R+24 is removed (39 to 38).
+- ad_reno is untouched: no producer sends an ad slot value. Its absence is pinned on the new state.
+
+3.2 Flags at read time (src/lib/report-projection/project.ts; not under the no-maths DIRS, lock :28)
+
+houseDetailsPageFlags(owner, enabled):
+- open: the switch is on and none of footprint_m2, storeys and basement is stored.
+- entered: all three are stored.
+- Any other case: both false.
+
+A partial set can exist. house-details-entry.ts:175 reports present keys, and the task-213 revert can leave one or two keys. The six options stay hidden either way (project.ts:632).
+
+ProjectInput gains optional house: { enabled, owner, storeys_max, footprint_min_sqft }. When absent: both flags false and no house key.
+
+Response key house (PAGE_RESPONSE_KEYS at core.ts:449, 11 to 12):
+- sent only while open;
+- closed shape: { storeys: [{ value, label }], start: index, footprint_min_sqft };
+- core refuses a stray key.
+This follows the sides and concepts precedent.
+
+3.3 The report-data switch split, and the callers
+
+Today one constant, MAXBLD_WEB_LIVE = false (src/lib/surfaces/maxbld-web.ts:22), gates six sites. Read by git grep over src, mobile and scripts; mobile has none:
+- the phone report read: report-record.ts:148 (readOrComputeLot), report-page.ts:62 (readCustomerRecord), report-compute.ts:107 (computeLot);
+- Tracked Lots: tracked.ts:213, :216, :227, :257;
+- the web search page: SearchPageClient.tsx:17;
+- the public web report page: (maxbld)/parcel-tool/[parcelId]/page.tsx:18.
+
+Flipping the one constant would start web lookups that charge a report, and would make the web page throw its MF-44 error for entitled visitors (page.tsx:18-20).
+
+The split:
+- maxbld-web.ts gains `export const MAXBLD_REPORT_DATA_LIVE: boolean = true;`. It is typed boolean, like its sibling, so the guarded branches stay reachable. Its comment cites RR-1259 item 3 and the route grounder's ruling.
+- A dated line on MAXBLD_WEB_LIVE's comment says the report data now has its own switch.
+- These read the new constant, with the import and the guard lines changed: report-record.ts:32 and :148; report-page.ts:28 and :62 (plus the header comment at :10); report-compute.ts:37 and :107; tracked.ts:52, :213, :216, :227 and :257.
+- MAXBLD_WEB_LIVE stays false and is read only by SearchPageClient.tsx and page.tsx.
+
+Not touched:
+- src/lib/auth/host-policy.ts. Its :136 is a comment and still true.
+- src/tests/host-policy.logic.test.ts:392. It reads MAXBLD_WEB_LIVE, which stays false.
+- The census and descriptor texts naming "MAXBLD_WEB_LIVE (web target only)": census/mobile-product.json:7878, contracts.json:23363, F01 mobile_parcel_search.descriptor.json:231, F02 contract_parcels_entitlement.descriptor.json:362. They stay true, and no check hashes a changed text, since none changes.
+- src/tests/spec-notes-1b.logic.test.ts:98. It needs the existing Spec 126 §11a.7 note to name MAXBLD_WEB_LIVE; that note is kept, and the new dated note names both constants.
+
+What the phone gets with the data switch on:
+- Lookup by parcel id: readOrComputeLot, then readCustomerRecord, then readCurrentSettingsSha, then readStoredRecord. That runs RECORD_SQL on parcel_report_records (read-stored.ts:84-86) with no to_regclass guard; the only to_regclass guard, :78, is for parcel_maxbld_scenarios.
+- If 337 is absent, the query throws. readCustomerRecord lets it propagate (report-page.ts:55-58). The lookup route's catch answers 500 (lookup/route.ts:103-104). The q search (findOnly) and a held semi lot skip the read and are unaffected.
+- No fallback exists in the code, and none is invented. 337 is applied on dev before the fold (section 8).
+- With 337 applied: a stored hit gives the page. A miss gives a compute, then a page, or page null for a lot with no Layer 2 stamp. Writes log and return 'failed' and never throw (report-record.ts:189-205).
+- Tracked Lots shows stored sizes, and a track stores a record. Each lot's read failure is caught (tracked.ts:224-230); readCountedParcelRefs at :213 is not caught.
+- The lot-size and house-details routes call ensureLotRecord after an entry, and it never throws.
+
+Migrations held on dev (MF143-347 dev job.log:29): 279, 288, 291 and 337. None of 279 (gate_v3_hard_gate_enabled), 288 (assert_lifecycle_phase_distribution keys) or 291 (classify_permit_phase keys) is read by the report paths: grep over src/lib, scripts/lib and the compute descriptor finds those keys only in scripts/lib/compute/classify-permit-phase.js. 342, 322 and 305 are not in the held list, so they are applied by that log's reading.
+
+The house read:
+- read-stored.ts readStoredRecord (:338) gains opts.house. Only report-page.ts:66 passes it; tracked.ts:202 passes none.
+- It already reads readRecordInputs owner_input (:102-103).
+- When house is true it calls readHouseDetailsSettings once. A throw is logged and read as closed (no form).
+- report-compute.ts computeLot (:162): the same.
+- readStoredPage (admin, :308) passes none, so the admin key pin at admin-report-preview-live.logic.test.ts:553 holds.
+- lookup-flow.ts copies house into the view beside concepts and sides (:179-183). lookup/types.ts:211 and mobile/src/lib/schemas.ts:435 gain house, optional and strict.
+- A POST moves the owner input stamp (read-stored.ts:89-97). The record goes stale and the lookup recomputes.
+
+Tests:
+- With the data switch true in committed code, the form's tests plant nothing for the read.
+- The off state is pinned by the tests that mock MAXBLD_REPORT_DATA_LIVE false through the getter (TC10).
+
+3.4 Wild mistake (RR-1241; ratio ruled by RR-1259 item 1)
+
+The check:
+- Refuse when footprint_m2 > 3 × the effective lot area.
+- The lot area is effectiveLotSize in the order verified, then user, then City (lot-size-entry.ts:234 "FE-20: a verified source > the active user entry > the City value").
+- It is read by readLotSizeRead (:213) on the transaction client, inside insertHouseDetailsEntry after the 404 and 409 checks and before the INSERT. No lot area means no check.
+- The check runs after the rate limit (route.ts:91), so a wild refusal uses one of the day's tries.
+
+The setting: house_details_footprint_lot_ratio_max, default 3, bounds 1 to 10, group MaxBLD Report.
+
+The refusal:
+- code FOOTPRINT_EXCEEDS_LOT, status 400, details { max_sqft }, where max_sqft = floor(3 × lot_m2 / 0.09290304);
+- the mock sentence, as FOOTPRINT_NOT_ALLOWED uses at house-details-entry.ts:128.
+
+The key joins HOUSE_DETAILS_SETTING_KEYS (5 to 6), the contract settings, the route OUTCOME map at route.ts:33, the census contracts entry, the contract descriptor and the 127 pages.
+
+Bounds and descriptions:
+- house_details_footprint_min_sqft narrows its seed max bound from 1000 to 999, and its description says "Bounds 1 to 999".
+- house_details_footprint_max_sqft's description ("No check against the City lot area is made …") is rewritten to name the ratio check.
+- Migration 348 updates both descriptions, guarded with IS DISTINCT FROM.
+- The 347 test (src/tests/migration-347-house-details-settings.infra.test.ts:17 reads the seed, :36 compares descriptions byte for byte) is amended. For the two keys it asserts that 347's text differs from the seed, and the 348 test asserts that 348 carries the seed text.
+- Migration 347 itself is not edited.
+- At the defaults (100 and 9999) the read does not throw today. The narrowing removes the case of an admin setting both to 1000.
+
+3.5 Stepper: the server lists, the phone indexes
+
+The projection builds house.storeys from the contract's storeys_step (0.5) and the live storeys_max (4), each item with a server label. house.start is the index of 2; storeys_start joins the contract.
+
+The phone holds only an index:
+- Fewer and More move to the previous and next item.
+- The ends disable by comparing with 0 and the last index.
+- The POST sends the item's value.
+
+No literal 0.5, 4 or 100 is on the phone. The no-maths lock scans ReportBinding.tsx, ReportPageHost.tsx and SurfaceRenderer.tsx (bindings.json modules; allowed numbers 0 and 1, lock :39).
+
+3.6 Phone renderer
+- ReportBinding.tsx: case 'house_details' before the default at :786, with every part placed (:181).
+- Touch targets: Button min-h-[48px], Input min-h-[44px].
+- Labels from the mock; choices carry accessibilityState selected.
+- The storeys label and the error line are polite live regions.
+- SurfaceRenderer.tsx: five ReportActions (type :75-96) with cases in the closed switch: house_footprint, house_fewer, house_more, house_basement { value }, house_submit. Only ReportPageHost builds ReportActions (grep).
+- ReportPageHost.tsx holds the device state through the hook: typed text, index, basement, busy and the failure kind.
+
+3.7 Phone POST and failures
+
+New file mobile/src/hooks/useHouseDetails.ts:
+- useMutation, fetchWithAuth POST /api/parcels/house-details;
+- on 200, invalidate ['parcel-lookup', parcelId] (useParcelLookup.ts:118);
+- never re-post after a 409 or a 429;
+- Number() of the typed text happens here only, and the minimum check compares with house.footprint_min_sqft.
+- mobile/src/hooks is outside the chk3 globs.
+
+Errors:
+- A 429 is the existing RateLimitError (apiClient.ts:42-44).
+- Offline is NetworkError (errors.ts:68).
+- For 400, 404 and 409, a new HouseDetailsRefusalError(status, code) is parsed for the route's codes: FOOTPRINT_NOT_ALLOWED, BASEMENT_REQUIRED, STOREYS_NOT_ALLOWED, HOUSE_DETAILS_ALREADY_ENTERED, PARCEL_NOT_FOUND (route.ts:33-38), plus FOOTPRINT_EXCEEDS_LOT.
+- Server text is never shown.
+
+Lines:
+- footprint: "Enter the footprint in square feet."
+- basement: "Choose the basement."
+- 409: state.hit.
+- 401 and 403: "Sign in again to add the house details."
+- offline: "You are offline. Add the house details when the connection returns."
+- 404 and 500: the error line.
+- 429: "Too many attempts. Try again later." This is the orchestrator's reading of RR-1259 item 2, shown to the operator.
+
+What the too-many-attempts line adds, traced:
+(a) page-text.json gains it as a page part; the phone renders that part.
+(b) report_house_details_entry.content.json gains report_house_details_entry.state.rate_limited. A content key no state uses is an orphan finding (scripts/surfaces/screen-checks.mjs:404).
+(c) So the F02 census entry in census/web-product.json gains the state { name: rate_limited, golden: rate_limited } and an errors class 429. rate_limited is a declared state value (surface.schema.json:2047). Whether the FORM archetype accepts it is UNVERIFIED, and surface-validate decides at C1.
+(d) The descriptor is re-emitted from census (generate-surface-registry.mjs --emit-descriptors, main :1596).
+(e) A new web golden, src/tests/fixtures/surfaces/report_house_details_entry/rate_limited.web.json, is written by buildGoldens (src/tests/surfaces/surface-goldens.ts:103, rewritten by a one-line npx tsx caller per :8-9).
+(f) src/tests/surfaces/admin-media.golden.test.ts:45 moves from 99 to 100.
+(g) The 127 pages are regenerated.
+
+This web golden is a declaration golden of the existing web-only F02 surface, not a web form build.
+
+mobile/src/lib/schemas.ts gains the 200 schema.
+
+3.8 Pictures (src/lib/report-projection/pictures.ts; caller project.ts:858)
+- Today o9 to o13 carry no side.storeys binding, so their picture storeys are null.
+- When entered: o9, o11, o12 and o13 read the entered storeys rounded up; o10 (Expand Envelope) reads that plus 1; o7 keeps reno_back_storeys.
+- The clamp: STOREY_SETS = report-images.json storey_sets [2, 3, 4] (:29), clampStoreys (:36-43).
+- Pinned o10 cases: 3.5 gives 5, clamped to 4; 4 gives 5, clamped to 4; 1 gives 2; 2 gives 3.
+
+3.9 Landing sample
+
+The flags fill gains house_details_entered true and house_details_open false (47 to 49). The six options draw as today (RR-1227).
+
+3.10 Web: unchanged, traced and pinned
+- ReportPage.tsx :719 switch, with :844 default returning null.
+- With the form hidden and nothing stored, the six options are hidden (project.ts:632). The public web page stays off (page.tsx:18, MAXBLD_WEB_LIVE false).
+- TC9 renders the web page with house_details_open true and false: no form control, the same page both ways.
+
+3.11 Goldens
+
+PAGE_STATES stays at 10. MOBILE_PAGE_STATES (report-page-capture.ts:184) and reportScreens.golden.test.ts:28 gain page_house_details_open (7 to 8).
+
+3.12 C3, the entry turned on (planned stop)
+- One later migration sets house_details_entry_enabled to 1, guarded with IS DISTINCT FROM. In the same commit the seed max bound goes from 0 to 1.
+- The switch reads on only at value 1 inside the seed bounds (house-details-entry.ts:78). The control-panel configs route holds no bound comparison, and parcel-lookup.ts:150 checks its own keys only.
+- 347's comment (:4) promises a seed max raise under five conditions. It now takes a migration too; the Spec 126 note records this.
+- Operator question: does "always on" (RR-1259 item 3) also mean the entry turns on as soon as conditions 1 to 5 are met? If yes, the release needs no further word from him beyond the typed GO for the C3 dev job. C3 stays a planned stop either way.
+
+4. PER-FILE CHANGES
+
+4.1 Hand-edited
+- scripts/surfaces/_schema/report-page.json
+- scripts/surfaces/_schema/report-page.schema.json
+- scripts/surfaces/_schema/report-v2-seed/page-text.json
+- scripts/surfaces/_schema/house-details-entry-contract.json
+- scripts/seeds/logic_variables.json
+- migrations/348_house_details_lot_ratio.sql
+- src/lib/surfaces/report/core.ts
+- src/lib/surfaces/maxbld-web.ts
+- src/lib/report-projection/project.ts
+- src/lib/report-projection/pictures.ts
+- src/lib/report-projection/read-stored.ts
+- src/lib/parcels/report-page.ts
+- src/lib/parcels/report-compute.ts
+- src/lib/parcels/report-record.ts
+- src/lib/parcels/tracked.ts
+- src/lib/parcels/lookup-flow.ts
+- src/app/api/parcels/lookup/types.ts
+- src/lib/parcels/house-details-entry.ts
+- src/app/api/parcels/house-details/route.ts
+- src/app/api/parcels/house-details/types.ts
+- mobile/src/components/surfaces/ReportBinding.tsx
+- mobile/src/components/surfaces/SurfaceRenderer.tsx
+- mobile/src/components/surfaces/ReportPageHost.tsx
+- mobile/src/hooks/useHouseDetails.ts
+- mobile/src/lib/apiClient.ts
+- mobile/src/lib/errors.ts
+- mobile/src/lib/schemas.ts
+- scripts/surfaces/report-page-capture.ts
+- scripts/surfaces/_schema/census/contracts.json
+- scripts/surfaces/_schema/census/web-product.json
+- scripts/surfaces/_schema/converted-surfaces.json
+- scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json
+- Records: Spec 126 dated notes (§11a.9 at :903; §11a.7 for the split), Spec 135 row FE-74, Spec 55.
+
+4.2 Regeneration order (flags; every file written)
+1. node scripts/surfaces/_schema/seed-report-v2.mjs --write: writes report-v2.decl.json, report-v2.rulings.json, report-v2-seed/catalogue-fields.json and report-presentation.json. Then --check.
+2. node scripts/analysis/report-schema.mjs --write: writes docs/reference/maxbld-report-v2-schema.md, maxbld-report-v2.schema.json, maxbld-report-v2.types.ts and maxbld-report-v2.sample.json. Then --check.
+3. npx tsx scripts/surfaces/report-capture.ts: writes src/tests/fixtures/surfaces/report/ (FP_FILES includes report-presentation.json, report-checks.mjs:22-25). Then --check.
+4. npx tsx scripts/surfaces/report-page-capture.ts: writes src/tests/fixtures/report-page/ and web_landing.sample.json. Then --check.
+5. mobile/__tests__/reportScreens.golden.test.ts with REPORT_PROPS_WRITE=1 (:32): writes the 8 props page goldens. Then again without the variable.
+6. node scripts/violations/generate-surface-registry.mjs --emit-descriptors: writes the F02 contract and surface descriptors from census.
+7. buildGoldens through the one-line npx tsx caller (surface-goldens.ts:8-9): writes src/tests/fixtures/surfaces/report_house_details_entry/rate_limited.web.json and leaves the other goldens byte-equal. admin-media.golden then checks.
+8. node scripts/surfaces/emit-mobile-surfaces.mjs --check: check only.
+9. node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --check: check only.
+10. node scripts/generate-logic-vars-docs.mjs: writes docs/reference/logic-variables-registry.md. Then --check.
+11. node scripts/generate-logic-variable-groups.mjs: writes src/features/admin-controls/generated/logic-variable-groups.json. Then --check.
+12. node scripts/analysis/report-fields.mjs --write: writes docs/reference/maxbld-report-field-inventory.md and .json. Then --check.
+13. node scripts/violations/generate-surface-registry.mjs: writes docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md. Then --check.
+14. node scripts/analysis/src-sql-ledger.mjs --write: writes scripts/steps/_schema/src-sql-ledger.json. Then --check.
+15. node scripts/analysis/gates/consumer-registry.mjs --write: writes scripts/steps/_schema/consumer-registry.json.
+16. node scripts/analysis/rule-lists.mjs page --write: writes docs/reports/generated/rule-lists-by-kind.md. Then page --check.
+17. node scripts/surfaces/generate-surface-handbook.mjs --write: writes surface-rule-map.json and the Spec 136 handbook. Then --check.
+18. npm run system-map: writes docs/specs/00-architecture/00_system_map.md.
+
+4.3 Step report refresh (C2b; C3b the same)
+- Each report runs alone: step-validate --step=<slug> --fast --write, no --all, no database.
+- Row 1 (migrations count) moves 327 to 328, then 328 to 329.
+- Row 52, the PRECOMMIT-BUDGET row, moves on every regenerated report (task-555 triage item 3, docs/reports/lanes/2026-12-21/mchouseapi555/TRIAGE.md:3).
+- The 29 paths are in section 13.
+
+4.4 Must not move (traced)
+- ReportPage.tsx and ReportPageToggles.tsx.
+- host-policy.ts and its test.
+- SearchPageClient.tsx and the web report page, which stay on MAXBLD_WEB_LIVE.
+- PAGE_STATES 10 (report-gallery.logic.test.ts:112).
+- migrations/347, except its test as stated in 3.4.
+- S-072.
+- user_lot_size_entry_enabled.
+- The admin preview response keys.
+- The census texts naming MAXBLD_WEB_LIVE.
+
+4.5 Card traps
+1. The seed loader inserts only. A description or value change needs a migration (§3.4, §8).
+2. The entry switch reads off outside its seed bounds (house-details-entry.ts:78). The C3 value and bound move together (§3.12).
+3. The data switch on with 337 absent is a 500 on every phone lot lookup. 337 is applied on dev before the fold (§3.3, §8).
+4. picker().done() throws on an unplaced part (ReportBinding.tsx:181) (§3.6).
+5. The renderer's action switch is closed: five new cases, and only ReportPageHost builds ReportActions (§3.6).
+6. The no-maths lock scans the binding modules. The phone holds only an index (§3.5).
+7. The props goldens are written with REPORT_PROPS_WRITE=1, then checked without it (§4.2 step 5).
+8. Fingerprints: the landing covers report-page.json, and every report golden covers report-presentation.json (§4.2 steps 3 and 4).
+9. An ad section takes no `when`. ad_reno's absence is pinned (§3.1).
+10. A content key with no state is an orphan (screen-checks.mjs:404). The too-many-attempts content line brings a state, a golden and a pin (§3.7).
+11. Getter mocks spread the original module. A lib reading the new constant ignores a getter for the old one, so every getter is renamed (§5 TC10).
+12. The queue check needs migration 348 named in row MF-144 (§8).
+13. The 29 step reports run singly, with no database (§4.3).
+14. Guarded step names are never written whole.
+
+5. TESTS FIRST, AND THE PIN TABLE
+
+TC1. src/tests/report-house-details-flags.logic.test.ts (new): houseDetailsPageFlags over switch {off, on} × {none, each single key, each pair, all three}, 16 rows.
+- Off: false everywhere.
+- On: none gives open; a single key or a pair gives both false; all three gives entered.
+- Twin: a planted "two of three opens" goes red.
+
+TC2. src/tests/customer-report-read.logic.test.ts and src/tests/customer-report-compute.logic.test.ts:
+- with house true and the switch on with nothing stored: open plus the house value;
+- a settings throw: logged, both false, page served;
+- tracked with no opts: false and false.
+- src/tests/admin-report-preview-live.logic.test.ts: the admin read gives false and false, and the keys at :553.
+
+TC3. src/tests/house-details-entry.logic.test.ts and src/tests/parcels-house-details-route.infra.test.ts:
+- Lot 300 m²: 3 × 300 = 900 m²; 900 / 0.09290304 = 9687.6, so max_sqft is 9687.
+- 9688 sq ft = 900.06 m²: refused.
+- 9687 sq ft = 899.97 m²: accepted.
+- No lot area: accepted.
+- Verified outranks user, and user outranks an unverified City value.
+- A refusal counts against the day: the sixth call gives 429.
+- Transaction client.
+- Twin: a planted ratio 2 gives 600 / 0.09290304 = 6458.3, so 6458.
+- src/tests/property/house-details.property.test.ts: below the ratio is never refused.
+
+TC4. Settings and migrations:
+- src/tests/migration-348-house-details-lot-ratio.infra.test.ts (new): one INSERT of the ratio key with ON CONFLICT DO NOTHING and the seed value and description; exactly two description UPDATEs, guarded and seed-equal; no UPDATE of house_details_entry_enabled; one transaction; a commented DOWN; WRITTEN, NOT APPLIED; RED twins.
+- The 347 test amendment, with a twin.
+- src/tests/control-panel.logic.test.ts:286 gains the key.
+- The six keys equal the contract; 999 is below 1000.
+
+TC5. mobile/__tests__/reportPage.behaviour.test.tsx on page_house_details_open:
+- parts placed;
+- the 44/48 floors;
+- Fewer disabled at index 0, More at the last;
+- start shows 2;
+- an empty footprint, or one below house.footprint_min_sqft, shows the sentence with no POST;
+- selected states.
+
+TC6. mobile/__tests__/useHouseDetails.test.ts (new), mobile/__tests__/apiClient.test.ts and mobile/__tests__/schemas.test.ts:
+- 200 invalidates the lookup;
+- 400 FOOTPRINT_EXCEEDS_LOT shows the page line;
+- 409 and RateLimitError disable resubmit;
+- RateLimitError shows "Too many attempts. Try again later.";
+- 401 shows sign-in;
+- NetworkError shows offline;
+- 500 shows the error line;
+- house parses strictly.
+
+TC7. src/tests/surfaces/report-page.logic.test.ts and src/tests/surfaces/web-landing.logic.test.ts: R+24 gone, section before o7, ad_reno absent, landing flags.
+
+TC8. src/tests/report-pictures.logic.test.ts and src/tests/report-pictures.property.test.ts: the 3.8 cases.
+
+TC9. src/tests/surfaces/report-page.ui.test.tsx: the web page with the flag both ways.
+
+TC10. The split, red in C1 and green in C2:
+- src/tests/maxbld-web-pages.logic.test.ts: :163 stays (MAXBLD_WEB_LIVE false), and a new pin expects MAXBLD_REPORT_DATA_LIVE true.
+- src/tests/customer-report-read.logic.test.ts: getter :32 renamed to MAXBLD_REPORT_DATA_LIVE; :272 regex becomes `if (!MAXBLD_REPORT_DATA_LIVE) return null;`; the T1 title at :262 names the new constant.
+- src/tests/customer-report-compute.logic.test.ts: getter :38; :154 regex; :156 token list becomes ['MAXBLD_REPORT_DATA_LIVE', 'MAXBLD_REPORT_DATA_LIVE'], the import plus the guard; :161.
+- src/tests/report-record.infra.test.ts: getter :27; :326 regex becomes `if (!MAXBLD_REPORT_DATA_LIVE) return NOTHING;`.
+- Getter renames: src/tests/report-record.logic.test.ts:19, src/tests/parcels-tracked.infra.test.ts:49, src/tests/report-compute-owner-input.logic.test.ts:41, src/tests/report-compute-phases.logic.test.ts:27.
+- The off state stays pinned by each of these with live.on false.
+- src/tests/db/user-tracked-lots.db.test.ts:160: the comment "the live switch is off in committed code: no size" is re-worded to "no record row: no size". The assertion holds, because its lots have no record (UNVERIFIED: a DB test, not run here).
+
+TC11. The too-many-attempts state:
+- src/tests/surfaces/admin-media.golden.test.ts:45 (99 to 100);
+- surface-validate and surface-conformance with the rate_limited state;
+- the page part text.
+
+Pin table (file:line, prior to new, arithmetic or source):
+
+| File:line | Prior → new | Arithmetic or source |
+|---|---|---|
+| report-page.logic.test.ts:227 PINNED_OWNERS | 7 → 6 | drop task-556 |
+| report-page.logic.test.ts:348 and :350 | 39 → 38 | 39 − R+24 |
+| report-page.logic.test.ts:1460 | 47 → 48 | 40 page goldens + page_ props 7 → 8 (:1455-1456) |
+| flags | 103 → 105 | |
+| kind enum | 12 → 13 | |
+| core.ts:449 PAGE_RESPONSE_KEYS | 11 → 12 | no test pins its length |
+| report-page-capture.ts:184 and reportScreens.golden.test.ts:28 | 7 → 8 | |
+| HOUSE_DETAILS_SETTING_KEYS and contract settings | 5 → 6 | |
+| control-panel.logic.test.ts:286 | +1 key | |
+| landing fill | 47 → 49 | |
+| admin-media.golden.test.ts:45 | 99 → 100 | + rate_limited.web.json |
+| customer-report-compute.logic.test.ts:156 token list | 2 → 2 | renamed |
+| maxbld-web-pages.logic.test.ts | +1 pin | |
+| Spec 135 next free id | FE-74 → FE-75 | |
+| queue next free id | MF-144 → MF-145 | |
+| step reports row 1 | 327 → 328 → 329 | |
+
+6. LOCKS STRICTER THAN THE OPERATOR'S WORDS
+- A partial set reads neither open nor entered.
+- Page texts only, never server text.
+- No re-post after a 409 or a 429.
+- The footprint minimum is sent as a value, and the storeys as a list.
+- The data switch turns on the phone read only; the web stays off.
+
+7. COMMITS
+
+C0, records alone:
+- scripts/analysis/bylaw-validation/coa-expected/prereg-MF-144-1.json (round 284; rules FE-05, FE-07, FE-15, FE-18, FE-19, FE-20, FE-32, FE-34, FE-54, FE-71, FE-73);
+- docs/reports/panels/MF-144.json;
+- the card, by the card tool.
+
+C1: TC1 to TC11, red, with docs/reports/red-evidence/MF-144/c1-red.txt.
+
+C2: everything in 4.1 and 4.2, the register row FE-74, its test and docs/reports/red-evidence/MF-144/c2-red.txt, in one commit (RR-1235). Message:
+"feat(126_maxbld_surface_standard): MF-144 C2, the house details form on the phone report, with the rule that the six renovation options stay locked until the house details are entered and the server refuses only a footprint more than three times the lot's area, and the report's data read on for the phone by its own switch while the web pages stay off (task-556)"
+Trailers: Task, McFrontend-Task.
+
+C2b: "docs(124a_step_standard_policy_appendix): task-556 step report refresh after migration 348: 29 step reports, rows 1 and 52, generated", with Spec-diff N-A, Task and McFrontend-Task trailers.
+
+Close: section 8.
+
+C3: the turn-on migration (number claimed then), its test, the seed max bound from 0 to 1 and the regenerated logic-variable docs and groups.
+
+C3b: the 29 reports again.
+
+A refused hook: stop and report; never bypass.
+
+8. DATABASE SCHEDULE AND HAND-OFFS
+
+Migration 348 is written in the 347 form: WRITTEN, NOT APPLIED, one transaction, DOWN commented.
+
+DB job ~/Buildo-scratch/dbjobs/MF144-348 (the MF143-347 form):
+- blocks c1 to c4;
+- an orchestrator rehearsal;
+- the operator's typed GO;
+- then the lane commit.
+The lane writes the job constants with NEED_APPLIED, holding only what 348 needs. Queue row MF-144 names 348.
+
+Close condition (before the fold): migration 337 (parcel_report_records) applied on dev. The orchestrator builds its DB job (folder name by the orchestrator; none exists today), rehearses it, and the operator types the GO. Without it the folded tree answers 500 on every phone lot lookup (§3.3).
+
+C3 release, on five conditions recorded with evidence:
+1. task-213, the admin revert, built and folded (LATER at head).
+2. Migrations 337, 347 and 348 applied on dev. 347 is applied (MF143-347 dev job.log closed 2026-12-21 13:11:22); 337 is the close condition above.
+3. This page built.
+4. task-276 states settled (WAITS at head).
+5. The footprint-against-lot limit built (C2).
+
+The old condition 6, the report read live, is met by this card's split and leaves the wait list. The operator's answer to §3.12 says whether the release needs only the typed GO.
+
+9. OWED ROWS
+- Removed: R+24.
+- Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved).
+
+10. READERS
+
+These are the readers the tool finds for the Files line of section 13 that are not on it. Each is traced by reading. Checked in memory with unexplainedReaders: 0 left. ADD TO FILES: none beyond section 13.
+
+mobile/app/_layout.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(app)/[flight-job].tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/app/(app)/flight-board.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/app/(app)/index.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/app/(app)/map.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, mounts ReportPageHost with the props it passes today
+mobile/app/(app)/parcel-tool/account.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/parcel-tool/delete-account.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/parcel-tool/disambiguate.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/parcel-tool/index.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/parcel-tool/semi-question.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/parcel-tool/tracked.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/app/(app)/settings.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(onboarding)/address.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(onboarding)/complete.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(onboarding)/profession.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(onboarding)/supplier.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/app/(onboarding)/terms.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/components/feed/FlightCard.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/components/feed/LeadCard.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/components/feed/LeadMapPane.tsx: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/components/feed/SearchPermitsSheet.tsx: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/components/parcel/MaxbldAppGate.tsx: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/src/hooks/useFlightBoard.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useFlightJobDetail.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useKeepAccount.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useLeadDetail.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useLeadFeed.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useParcelLookup.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/usePatchProfile.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/usePortalSession.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useRemoveFromBoard.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useSaveLead.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useSearchPermits.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useSubscribeCheckout.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useTrackedLots.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useUserProfile.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/hooks/useWallState.ts: not changed, renders through SurfaceRenderer; only ReportPageHost builds ReportActions (grep)
+mobile/src/lib/auth/decideAuthGateRoute.ts: not changed, imports existing error classes; their shape stays and one class is added
+mobile/src/lib/lotForm.ts: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/lib/lotMap.ts: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/lib/parcelCostFormat.ts: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/lib/parcelSearchMatch.ts: not changed, imports existing schemas; only an optional house view key and new schemas are added
+mobile/src/lib/pushTokens.ts: not changed, imports fetchWithAuth or API helpers; their signatures stay, one route parse is added
+mobile/src/lib/semiQuestion.ts: not changed, imports existing schemas; only an optional house view key and new schemas are added
+scripts/analysis/backlog-fold.mjs: not changed, reads the rule-list table at run time; the table keeps its shape
+scripts/analysis/backlog-lane.mjs: not changed, reads the rule-list table at run time; the table keeps its shape
+scripts/analysis/bylaw-validation/coa-scorecard.mjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/bylaw/code-link.mjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/cloud-pre-dispatch.mjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/enrich-centreline-cohort-differential.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/gates/closed-bounds.mjs: not changed, reads every seed bound generically; the new key (1 to 10) and the narrowed key (1 to 999) are closed bounds
+scripts/analysis/gates/consumer-registry.mjs: not changed, reads the consumer registry, regenerated by its --write; code unchanged
+scripts/analysis/gates/rule-map.mjs: not changed, reads the regenerated rule map and handbook as text; code unchanged
+scripts/analysis/gates/step-registry.mjs: not changed, reads the consumer registry, regenerated by its --write; code unchanged
+scripts/analysis/gates/variable-effect.mjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/gates/variables.cjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, reads Spec 135 rows as text; FE-74 keeps the row form
+scripts/analysis/report-schema.mjs: not changed, reads the regenerated declaration by its schema; code unchanged
+scripts/analysis/rule-lists.mjs: not changed, the page generator reading its own regenerated output; code unchanged
+scripts/analysis/src-sql-ledger.mjs: not changed, the ledger generator reading its own regenerated output; code unchanged
+scripts/analysis/step-validate.mjs: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/hooks/check-lane-close.mjs: not changed, reads the rule-list table at run time; the table keeps its shape
+scripts/lib/compute/compute-maxbld-scenarios.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/lib/config-loader.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/lib/step/config.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/one-time/measure-assert-parcel-sanity-distribution.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/reconcile-runs.js: not changed, reads seed rows by its own keys or generically; no key it reads changes
+scripts/seeds/apply-logic-variables.js: not changed, applies the whole seed insert-only; the new key joins the same loop, the descriptions reach the DB through 348
+scripts/surfaces/emit-mobile-surfaces.mjs: not changed, reads the converted-surfaces list as data; its form stays
+scripts/surfaces/generate-surface-handbook.mjs: not changed, reads Spec 135 rows as text; FE-74 keeps the row form
+scripts/surfaces/lotmap-golden-capture.ts: not changed, imports existing error classes; their shape stays and one class is added
+scripts/surfaces/report-capture.ts: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+scripts/surfaces/semi-question-golden-capture.ts: not changed, imports existing error classes; their shape stays and one class is added
+scripts/violations/generate-surface-registry.mjs: not changed, the registry generator reading its own regenerated output; code unchanged
+src/app/(maxbld)/parcel-tool/[parcelId]/page.tsx: not changed, imports lookup schemas by name and MAXBLD_WEB_LIVE, which stays false
+src/app/(maxbld)/parcel-tool/error.tsx: not changed, imports other exports of maxbld-web; their values stay and only a new constant is added
+src/app/(maxbld)/parcel-tool/not-found.tsx: not changed, imports other exports of maxbld-web; their values stay and only a new constant is added
+src/app/(maxbld)/parcel-tool/page.tsx: not changed, imports other exports of maxbld-web; their values stay and only a new constant is added
+src/app/(maxbld)/parcel-tool/SearchPageClient.tsx: not changed, reads MAXBLD_WEB_LIVE, which stays false, so the web search sends no lookup (RR-0438)
+src/app/admin/placements-preview/page.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/app/admin/report-preview/goldens.ts: not changed, imports report goldens whose rendered trees stay; only fingerprints move
+src/app/admin/report-preview/page.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/app/api/parcels/lookup/route.ts: not changed, calls the lookup flow, whose signature stays; its catch answers 500 on a thrown read
+src/app/api/parcels/lot-size/route.ts: not changed, calls ensureLotRecord, which never throws; with the data switch on it computes and stores, a failure is logged
+src/app/api/parcels/tracked/route.ts: not changed, calls tracked functions whose signatures stay; the data switch only lets sizes and records through
+src/components/report/ReportPage.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/components/report/ReportView.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/components/surfaces/web/LandingSampleAnimation.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/components/surfaces/web/sampleScene.ts: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/components/surfaces/web/StaticBinding.tsx: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/features/admin-controls/components/GlobalConfigCard.tsx: not changed, renders the regenerated groups generically; code unchanged
+src/lib/admin/control-panel.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/admin/parcel-lookup.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/admin/report-preview-live/stored-page.ts: not changed, calls the projection; ProjectInput gains an optional field it does not pass
+src/lib/entitlements/index.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/media/contract.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/parcels/consumer-lookup.ts: not changed, imports lookup schemas by name; one optional view key is added
+src/lib/parcels/geometry.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/parcels/lot-form.ts: not changed, imports lookup schemas by name; one optional view key is added
+src/lib/parcels/lot-map.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/parcels/lot-size-entry.ts: not changed, reads presentation keys by name; the house check calls its readLotSizeRead and effectiveLotSize unchanged
+src/lib/parcels/lot-view-rule.ts: not changed, reads the page table by ids the new section does not touch
+src/lib/parcels/lot-view.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/parcels/what-we-checked.ts: not changed, calls the projection; ProjectInput gains an optional field it does not pass
+src/lib/placements/contract.ts: not changed, reads presentation keys by name; no key it reads moves
+src/lib/placements/preview.ts: not changed, imports core; the one new optional response key, house, is sent by no web, admin or PDF producer
+src/lib/stripe/parcel-checkout.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/surfaces/maxbld-account.ts: not changed, calls countTrackedLots, which reads no switch; its count is unchanged by the split
+src/lib/surfaces/maxbld-landing.ts: not changed, reads the landing sample; the six options draw as today
+src/lib/surfaces/maxbld-subscribe.ts: not changed, reads seed rows by its own keys or generically; no key it reads changes
+src/lib/surfaces/report/data.ts: not changed, reads the regenerated declaration by its schema; code unchanged
+src/tests/host-policy.logic.test.ts: not changed, reads MAXBLD_WEB_LIVE, which stays false, so the post-login pin holds
+docs/reports/golden/: not changed, step goldens read the seed by their own step keys; none reads the new key or the edited descriptions
+mobile/__tests__/: not changed, beyond the tests on the Files line these read exports whose shapes stay; moved props goldens are regenerated
+scripts/steps/: not changed, these snapshots read the seed by step key; none reads the new key or the edited descriptions
+src/tests/: not changed, beyond the tests on the Files line these read shapes this card keeps; tasks 554 and 555 moved the same inputs with only Files-line tests
+tests/e2e/: not changed, they import lookup types by name or maxbld-web exports that keep their values
+
+11. SIZE BY GROUP
+
+Exempt paths (rule-lists.json `exempt`) are not counted. Figures are PROPOSED; the split's bytes are file by file.
+
+| Group | Bytes |
+|---|---|
+| Code and sample | 46,500 |
+| Page-table group | 11,000 |
+| Small data | 10,500 |
+| Migration 348 | 4,000 |
+| Spec records | 48,900 |
+| Schema md | 13,500 |
+| Records | 45,000 |
+| C2b reports | 6,000 |
+| Tests (v3 list) | 98,000 |
+| C3 group | 20,000 |
+| Split | 9,300 |
+| Too-many-attempts line | 1,900 |
+| **Total** | **about 314,600** |
+
+Split, file by file:
+
+| File | Bytes |
+|---|---|
+| maxbld-web.ts | 1,200 |
+| report-record.ts | 300 |
+| report-page.ts | 400 |
+| report-compute.ts | 300 |
+| tracked.ts | 700 |
+| maxbld-web-pages test | 600 |
+| customer-report-read test | 700 |
+| customer-report-compute test | 700 |
+| report-record.infra test | 400 |
+| four getter renames | 800 |
+| user-tracked-lots.db comment | 200 |
+| Spec 126 split note | 3,000 |
+
+Too-many-attempts line, file by file:
+
+| File | Bytes |
+|---|---|
+| content line | 100 |
+| census state and class | 600 |
+| re-emitted descriptor | 600 |
+| page-text | 100 |
+| admin-media pin and comment | 500 |
+
+The new web golden is exempt.
+
+Total about 314,600 against the ruled 320,000 expected. The 494,000 stop stands; the count runs at C2.
+
+12. CHECKLIST (PRE-PLAN-CHECKLIST.txt letters and numbers)
+
+Stage A, stated by the orchestrator:
+
+| Item | State |
+|---|---|
+| A1 | sized |
+| A2 | readers gathered |
+| A3 | MF-144, FE-74, round-284 and mig-348 claimed |
+| A4, A5 | as in the checklist |
+
+Stages B to F:
+
+| Item | Satisfied by |
+|---|---|
+| B1 | §0, §2, §4.1 |
+| B2 | §1 |
+| B3 | §5 |
+| B4 | §4.2 |
+| B5 | §13 |
+| B6 | §3.3, §3.10, §4.4 |
+| B7 | §7 C2 |
+| B8 | §5 pin table |
+| B9 | §1 (RULED ids only) |
+| B10 | §0, §4.3, §7, §8, §11, §13 (the 29 reports; the DB job constants with NEED_APPLIED by the lane) |
+| ADDED, bound overlap | §3.4 |
+| C1 | §7 C1 red recorded |
+| C2 | §7 C2 green with every 4.2 check clean |
+| C3 | phone typecheck and tests (TC5, TC6) |
+| C4 | web suite green, with TC9 and TC10 the only web-side test edits |
+| C5 | no-maths and chk3 clean (§3.5, §3.7) |
+| C6 | size count (§11) |
+| D1 | one reviewer, up to four passes |
+| D2 | grounder re-execution |
+| D3 | twins red |
+| D4 | 360, 375, tablet (column cap 430 px, reportPage.ts:66) |
+| D5 | strings against the mock |
+| E1 to E6 | fold per protocol, with C2b, the MF144-348 job evidence and the 337 dev apply as the close condition (§8) |
+| F1 | the C3 release on the five conditions (§3.12, §8) |
+
+13. FILES LINE
+
+- backlog/tasks/task-556 - McReport-card-the-house-details-page-the-existing-house-the-prompt-and-the-form-before-details-the-six-renovation-options-after-on-the-phone-and-the-web-card-four-of-four-with-task-138-RR-1226-RR-1222.md
+- scripts/analysis/bylaw-validation/coa-expected/prereg-MF-144-1.json
+- docs/reports/panels/MF-144.json
+- docs/reports/red-evidence/MF-144/
+- scripts/surfaces/_schema/report-page.json
+- scripts/surfaces/_schema/report-page.schema.json
+- scripts/surfaces/_schema/report-v2-seed/page-text.json
+- scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json
+- scripts/surfaces/_schema/report-v2.decl.json
+- scripts/surfaces/_schema/report-v2.rulings.json
+- scripts/surfaces/_schema/report-presentation.json
+- scripts/surfaces/_schema/house-details-entry-contract.json
+- scripts/surfaces/_schema/surface-rule-map.json
+- scripts/surfaces/_schema/census/contracts.json
+- scripts/surfaces/_schema/census/web-product.json
+- scripts/surfaces/_schema/converted-surfaces.json
+- scripts/surfaces/parcel_product/F02/contracts/contract_parcels_house_details_entry.descriptor.json
+- scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json
+- scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json
+- scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+- scripts/surfaces/report-page-capture.ts
+- scripts/seeds/logic_variables.json
+- scripts/steps/_schema/src-sql-ledger.json
+- scripts/steps/_schema/consumer-registry.json
+- scripts/analysis/rule-lists.json
+- migrations/348_house_details_lot_ratio.sql
+- src/lib/surfaces/report/core.ts
+- src/lib/surfaces/maxbld-web.ts
+- src/lib/report-projection/project.ts
+- src/lib/report-projection/pictures.ts
+- src/lib/report-projection/read-stored.ts
+- src/lib/parcels/report-page.ts
+- src/lib/parcels/report-compute.ts
+- src/lib/parcels/report-record.ts
+- src/lib/parcels/tracked.ts
+- src/lib/parcels/lookup-flow.ts
+- src/lib/parcels/house-details-entry.ts
+- src/app/api/parcels/lookup/types.ts
+- src/app/api/parcels/house-details/route.ts
+- src/app/api/parcels/house-details/types.ts
+- mobile/src/components/surfaces/ReportBinding.tsx
+- mobile/src/components/surfaces/SurfaceRenderer.tsx
+- mobile/src/components/surfaces/ReportPageHost.tsx
+- mobile/src/hooks/useHouseDetails.ts
+- mobile/src/lib/apiClient.ts
+- mobile/src/lib/errors.ts
+- mobile/src/lib/schemas.ts
+- src/features/admin-controls/generated/logic-variable-groups.json
+- docs/reference/logic-variables-registry.md
+- docs/reference/maxbld-report-field-inventory.json
+- docs/reference/maxbld-report-field-inventory.md
+- docs/reference/maxbld-report-v2-schema.md
+- docs/reference/maxbld-report-v2.schema.json
+- docs/reference/maxbld-report-v2.types.ts
+- docs/reference/maxbld-report-v2.sample.json
+- docs/reports/generated/127-surface-registry.md
+- docs/reports/generated/127-surface-review-queue.md
+- docs/reports/generated/rule-lists-by-kind.md
+- docs/specs/00-architecture/00_system_map.md
+- docs/specs/01-pipeline/55_source_parcels.md
+- docs/specs/02-web-admin/126_maxbld_surface_standard.md
+- docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+- docs/specs/02-web-admin/136_mcfrontend_handbook.md
+- src/tests/report-house-details-flags.logic.test.ts
+- src/tests/customer-report-read.logic.test.ts
+- src/tests/customer-report-compute.logic.test.ts
+- src/tests/admin-report-preview-live.logic.test.ts
+- src/tests/house-details-entry.logic.test.ts
+- src/tests/parcels-house-details-route.infra.test.ts
+- src/tests/property/house-details.property.test.ts
+- src/tests/migration-348-house-details-lot-ratio.infra.test.ts
+- src/tests/migration-347-house-details-settings.infra.test.ts
+- src/tests/control-panel.logic.test.ts
+- src/tests/parcels-lookup-page.logic.test.ts
+- src/tests/consumer-parcel-lookup.infra.test.ts
+- src/tests/report-pictures.logic.test.ts
+- src/tests/report-pictures.property.test.ts
+- src/tests/maxbld-web-pages.logic.test.ts
+- src/tests/report-record.infra.test.ts
+- src/tests/report-record.logic.test.ts
+- src/tests/parcels-tracked.infra.test.ts
+- src/tests/report-compute-owner-input.logic.test.ts
+- src/tests/report-compute-phases.logic.test.ts
+- src/tests/db/user-tracked-lots.db.test.ts
+- src/tests/surfaces/report-page.logic.test.ts
+- src/tests/surfaces/report-page.ui.test.tsx
+- src/tests/surfaces/web-landing.logic.test.ts
+- src/tests/surfaces/surface-conformance.logic.test.ts
+- src/tests/surfaces/surface-validate.logic.test.ts
+- src/tests/surfaces/admin-media.golden.test.ts
+- mobile/__tests__/reportPage.behaviour.test.tsx
+- mobile/__tests__/semiQuestionPage.behaviour.test.tsx
+- mobile/__tests__/useHouseDetails.test.ts
+- mobile/__tests__/apiClient.test.ts
+- mobile/__tests__/schemas.test.ts
+- mobile/__tests__/reportScreens.golden.test.ts
+- src/tests/fixtures/report-page/
+- src/tests/fixtures/surfaces/report/
+- src/tests/fixtures/surfaces/report_house_details_entry/
+- docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+- docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+- docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+- docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+- docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+- docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+- docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+- docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+- docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+- docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+- docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+- docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+- docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+- docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+- docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+- docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+- docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+- docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+- docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+- docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+- docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+- docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+- docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+- docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+- docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+- docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+- docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+- docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+- docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+
+C3 adds its migration and test paths when the number is claimed.
+
+14. OPERATOR POINTS
+- P1 is ruled by RR-1259 item 1 (3).
+- P2 is ruled by RR-1259 item 2. The wording "Too many attempts. Try again later." is the orchestrator's reading, shown to him. A different wording changes one page text, one content line and the rate_limited golden.
+- P3 is ruled by RR-1259 item 3, scoped by the route grounder as the split.
+- Open: does the entry turn on as soon as conditions 1 to 5 hold (§3.12)? Recommended yes. A yes removes only the further sign-off at the planned stop; the typed GO for the dev job stays.
+
+Failure-path block:
+null: applies, §3.3 and §3.2. With no record and a compute miss, or a lot with no Layer 2 stamp, the page is null: no section and no form. With no house input both flags are false and no house key is sent.
+link expired: applies, §3.7 and TC6. A submit after the session lapses, including a link cached and lapsing later, answers 401 or 403. The phone shows the sign-in line and writes nothing locally. This card adds no signed links.
+request fails: applies, §3.7 and TC6. NetworkError shows the offline line. A 500, including a thrown stored read before 337 is applied (§3.3), shows the error line.
+row absent: applies, §3.7, §3.2, §3.3 and §8. 404 PARCEL_NOT_FOUND shows the error line. No house rows open the form, and a partial set reads both flags false. An absent parcel_report_records table is guarded by the 337 close condition.
+user not entitled: applies, §3.7. 403 SUBSCRIPTION_REQUIRED or REPORT_LIMIT_REACHED goes through the existing apiClient 403 parse and the lookup route's entitlement and meter, which are unchanged.
+Reduce Motion: not applicable, this card adds no animation: the stepper and the choices change state without motion, and the renovation loader after an entry is task-537's (§2).
+read error: applies, §3.3 and §3.7. A thrown house settings read is logged and read as closed (no form). A thrown stored read is a 500 through the lookup route's catch. A tracked lot's read failure costs only its size.
+
+Database: adds no table, migration 348 inserts one logic_variables setting row and rewrites two setting descriptions, and the C3 migration updates one setting value
+
+Ids claimed: MF-144, FE-74, migration 348
+
+Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
+Known traps block:
+1: applies, §5 pin table. The step reports' row 1 moves in two commits, 327 to 328 at C2b and 328 to 329 at C3b. Both re-pins are planned, with row 52 moving each time (task-555 triage item 3).
+2: applies, §4.2 and §13. Every generated output is listed with its generator, flags and order, and is on the Files line.
+3: applies, §7. The messages name the rules in words, with only MF-144 and FE-74 as ids and no M-n, LC-n, R-XX, INV-n or BOOT-1 token.
+4: applies, the plan heading and §3.3. Every line cite was re-read at the stated head. Card B is registered only and changes no cited file. The orchestrator re-checks at launch.
+5: applies, §3.1, §3.9, §3.11 and §4.2 steps 3 to 5. The two flags and the house key reach every response fixture, page golden and props golden through the captures, and the landing fill gains both flags.
+6: not applicable, the one new client file mobile/src/hooks/useHouseDetails.ts lies outside the chk3 component globs of docs/reports/policy/policy-config.json, and nothing is added under mobile/src/components.
+7: applies, §5 and §10. Every exact-list, count or source-regex pin found by grep is re-pinned on the Files line: the report-page.logic pins, the capture lists, the control-panel list, admin-media :45, and the guard regexes and getters of the split. Every other reader is named in §10.
+8: applies, §3.2 and §3.3. The flags read the active parcel_owner_inputs rows (readRecordInputs owner_input) and the house_details_entry_enabled setting at read time, on the customer read only. They hold a value while MAXBLD_REPORT_DATA_LIVE is true; the admin preview and Tracked Lots read false.
+9: applies, §4.2 steps 5 and 7. The props member carried by report-page-capture is written by reportScreens.golden with REPORT_PROPS_WRITE=1. The F02 web goldens are written by buildGoldens.
+10: applies, §13. The Files list is written once, in the card's Description, by the card tool. Section 13 is the copy it was made from.
+11: applies, §7 C0. prereg-MF-144-1 (round 284) is written once, last of its round. A second takes MF-144-2 and the next round.
+12: applies, §12 D4. The layout is stated and checked at 360, 375 and the tablet, within the 430 px column (reportPage.ts:66).
+13: applies, §3.1 and §3.7. The placeholder 1,020 and the form words come from mock v28 :6206-6211, and the failure lines from report_house_details_entry.content.json. The too-many-attempts line is the orchestrator's reading of RR-1259 item 2, shown to the operator.
+14: applies, §3.4, §3.12 and §8. task-555's fold carried to this card the footprint bounds settled before the turn-on (triage item 1), the turn-on conditions and the footprint-against-lot limit. All three are in the plan.
+

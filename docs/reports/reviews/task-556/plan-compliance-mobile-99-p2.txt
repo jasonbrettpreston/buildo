@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.275Z file_sha256=f38cb941b8b98ccb824cd0da534993e304884ed6fc957527e3e80ccb4e72b9cc prompt_sha256=384a487fe8142f016fc10d04b8f001a999925bfa244c3b46d58ddc566d36068f
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-1242 dated note "the plan carries the checklist A to F as its own section, step by step, each step with a place for its result line" — PLAN-556-v4 §12 "| A4, A5 | as in the checklist |" — A4 and A5 are not itemized and no step has a result-line place, so the required A-F checklist carry is unmet — expand §12 to item-by-item A-F rows with result-line cells and include the named C/D/E steps
+BUG severity=HIGH — mobile-99 §7.2 "Every `queryClient.invalidateQueries` call MUST be paired with: ... A `track('query_invalidate', { key })` PostHog event in DEV only" — PLAN-556-v4 §3.7 "on 200, invalidate ['parcel-lookup', parcelId] (useParcelLookup.ts:118)" — the new invalidate is on 200, not shown in onSettled, and no Sentry breadcrumb or DEV track is planned — move it to onSettled or add the paired Sentry breadcrumb and DEV track
+DEFER severity=MED — AC #11 "re-pinned with the prior pin in a dated comment" — PLAN-556-v4 §5 "Pin table (file:line, prior to new, arithmetic or source)" — the pin table gives prior and new values but does not state a dated comment carrying the prior pin — add the dated-comment requirement to the pin table and re-pins
+DEFER severity=MED — AC #25 "a new rate_limited state of the declared F02 surface" — PLAN-556-v4 §3.7 "Whether the FORM archetype accepts it is UNVERIFIED, and surface-validate decides at C1." — the plan does not establish that the declared surface accepts rate_limited, so AC #25 has an unverified prerequisite — verify FORM archetype acceptance before plan-lock or specify the fallback state
+DEFER severity=MED — AC #11 "The R+24 owed entry closes and task-556 leaves PINNED_OWNERS in the same commit" — PLAN-556-v4 §7 C2 "everything in 4.1 and 4.2, the register row FE-74, its test and docs/reports/red-evidence/MF-144/c2-red.txt, in one commit" — C2 names neither R+24 nor the PINNED_OWNERS pin, so the same-commit obligation is not assigned — add R+24 removal and PINNED_OWNERS re-pin to the C2 commit scope
+DEFER severity=LOW — AC #16 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)" — PLAN-556-v4 §9 "Added: an owed note to the first ad-producer card (ad_reno null on the form state; that card is unresolved)" — the receiving card is described as unresolved, not confirmed as an existing card before close — name the existing card or add one before close
+DEFER severity=LOW — AC #17 "The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-144, the prereg and the panel record; the plan review and the output review run as for any regular card" — PLAN-556-v4 §12 "| E1 to E6 | fold per protocol, with C2b, the MF144-348 job evidence and the 337 dev apply as the close condition (§8) |" — E checklist does not name the station suite, gate with MF-144/prereg/panel, or output review — add those steps to the E/D checklist
+DEFER severity=LOW — AC #15 "The operator looks at the house question and the form on the phone at 360, 375 and the tablet, and at the six options after an entry" — PLAN-556-v4 §12 "| D4 | 360, 375, tablet (column cap 430 px, reportPage.ts:66) |" — D4 omits the operator look and the post-entry six options check — add the operator look and post-entry check to D4
+MET — AC #1 — PLAN-556-v4 §3.2 "open: the switch is on and none of footprint_m2, storeys and basement is stored. entered: all three are stored. Any other case: both false." — total flag function is specified and pinned over 16 rows with a twin in TC1
+MET — AC #18 — PLAN-556-v4 §3.4 "Refuse when footprint_m2 > 3 × the effective lot area" — wild-mistake refusal, ratio setting and arithmetic pins are specified
+MET — AC #22 — PLAN-556-v4 §3.3 "maxbld-web.ts gains `export const MAXBLD_REPORT_DATA_LIVE: boolean = true;`" — split source reads and untouched MAXBLD_WEB_LIVE are specified
+MET — AC #23 — PLAN-556-v4 §8 "Close condition (before the fold): migration 337 (parcel_report_records) applied on dev." — the 337 close condition is scheduled
+MET — AC #24 — PLAN-556-v4 §3.12 "One later migration sets house_details_entry_enabled to 1 ... In the same commit the seed max bound goes from 0 to 1." — C3 planned stop and five conditions are specified
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 2
+Rules met: none
+
+---
+⏱  78297ms (78.3s)
+📊 Tokens — total: 65572, input: 41556, output: 24016, reasoning: 22813

@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T19:09:40.269Z file_sha256=7aa1de711bc08a2da7a316717c4049ace140f014f52db819f744444a2ddc2011 prompt_sha256=347334b6682cf4fd962a20b42d7efaf5af6ef1f7798760821aad44c30ae0d2b0
+🔍 Lens review of docs/reports/reviews/task-556/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 90 §7 "Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection." — plan §3.7 "offline: \"You are offline. Add the house details when the connection returns.\"" — clause unmet: the house-details POST is turned into a failure line and nothing is queued, while the only pasted exception is "for the report's favourite heart only (FE-63)" — fix: queue the house-details mutation in the TanStack Query offline mutation cache backed by MMKV and flush on reconnection, or record a dated operator exception like FE-63.
+DEFER severity=MED — Spec 90 §14 "Tactile Feedback: Use `expo-haptics` on major interactions." — plan §3.6 "Touch targets: Button min-h-[48px], Input min-h-[44px]." — the plan never states expo-haptics on the new stepper, basement choices or Add details — fix: add expo-haptics on those presses or confirm the shared Button already calls it.
+DEFER severity=MED — Card #16 / RR-1018 "The owed rows of PLAN-556-v4 section 9 are each on an existing card before close (RR-1018)." — plan §9 "the first ad-producer card (ad_reno null on the form state; that card is unresolved)" — the added owed row is not yet on an existing card — fix: name the existing ad-producer card now rather than leave it unresolved.
+DEFER severity=LOW — Card #11 "every pin of the shared pin table's \"After C\" column is re-pinned with the prior pin in a dated comment." — plan §5 "Pin table (file:line, prior to new, arithmetic or source)" — the plan does not state a dated source comment carrying the prior pin at each re-pin — fix: record the prior pin and date in a comment at each pin site.
+REJECT — Spec 90 §2 "NativeWind `dark:` variants are required for all UI components." — accused of new form lacking dark: variants — the dated note 2026-11-30 (MF-103, RR-0546) holds MaxBLD pages Daylight only and the dark: twins inert, so this is not a real issue.
+REJECT — Card #6 "No limit, step or conversion lives in the client" — accused of the phone minimum check in useHouseDetails — the plan compares only with the server-sent "house.footprint_min_sqft", which the same clause requires be sent as a value.
+REJECT — Card #21 "no web report file changes" — accused of touching the F02 web surface and its golden — that is the declared entry surface required by Card #25, not a web report file.
+MET — Spec 90 §9 touch targets — plan §3.6 "Touch targets: Button min-h-[48px], Input min-h-[44px]."
+MET — Spec 90 §5 "NO `useEffect` for Fetching" — plan §3.7 "useMutation, fetchWithAuth POST" and "on 200, invalidate ['parcel-lookup', parcelId]".
+MET — Spec 90 §13 Zod boundary — plan §3.3 "mobile/src/lib/schemas.ts gains the 200 schema" and TC6 "house parses strictly".
+MET — Spec 90 §3 Dumb Glass — plan §3.5 "No literal 0.5, 4 or 100 is on the phone" and "the server converts it".
+MET — Spec 90 §5 "NO HTML/DOM" — plan §3.6 "existing controls of the shared renderer (Input, Button, Text and View)".
+MET — RR-1255 "Let's stick with the phone report." — plan "Since RR-1255 the card is the phone report only ... no web form is built".
+MET — RR-1259 item 1 ratio 3 — plan §3.4 "house_details_footprint_lot_ratio_max, default 3, bounds 1 to 10".
+MET — RR-1035 "Expand the Envelope should 4 stories not 3" — plan §3.8 "o10 (Expand Envelope) reads that plus 1".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 2
+Rules met: none
+
+---
+⏱  77417ms (77.4s)
+📊 Tokens — total: 60866, input: 37965, output: 22901, reasoning: 21936
