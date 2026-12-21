@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-21T13:39:00Z'
+updated_date: '2026-12-21T15:05:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -40,4 +40,6 @@ Dated note 2026-12-09 (orchestrator; RR-1040, operator, verbatim: "if no corner 
 Dated note 2026-12-09 (orchestrator; RR-1048, operator, verbatim: "When the Option 7 user inputs are calculated we need also to select the main image and side images for the main option 7 and the others and draw the top views during the animation", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5592; RR-1018; RR-0544; the Reading at :5594 names this card; grounder Sonnet-Rule-PR485D): the top views drawn during the renovation animation, once the Option 7 user inputs are calculated, are this card's, in the running loader. The choice of the main and side pictures of Option 7 and r1 to r5 is not this card's: task-138 binds the storeys, task-485 serves the main pictures and task-525 the side pictures. Whether approved mock v9 already draws top views is not checked here; this card's planner reads the mock and asks the operator what he wants drawn if it does not (the build rule of RR-1039: no new component without a named reason and a ruling).
 
 Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.2): task-555 stores the storeys a user enters in half steps from 0.5 to the setting house_details_storeys_max (seeded 4, the mock's maximum), as parcel_owner_inputs key storeys. This card's loader has 1, 2 and 3 storey versions; which version plays for 0.5, 1.5, 2.5, 3.5 and 4 is this card's to decide. The point task-138 left here (what the loader's Option 7 cell is called, shows and does for a user with no house details) is not answered by task-555: with no entry no renovation row is stored, as before.
+
+Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#6; PLAN-555-v4 section 9.2): the earlier note said which version plays for 0.5, 1.5, 2.5, 3.5 and 4 is this card's to decide. This card's body already rules it (RR-1039): entered storeys 0.5 and 1 pick the 1 storey version; 1.5 and 2 pick 2; 2.5 and 3 pick 3; 4 or more picks 3 for now. task-555 accepts exact half steps up to the setting house_details_storeys_max (seeded 4), so only 3.5 is open here.
 <!-- SECTION:NOTES:END -->

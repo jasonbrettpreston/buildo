@@ -5,7 +5,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-21T13:39:00Z'
+updated_date: '2026-12-21T15:05:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -119,4 +119,6 @@ Dated note 2026-12-20 (orchestrator; RR-1018; RR-1025; RR-1229; plan ruling Sonn
 Dated note 2026-12-20 (orchestrator; plan fold check Sonnet-Plan-554): item 1 of the note above is this: on Expand Envelope, Full Gut Job and the two basement options, the From above and From the side views carry seven waiting rows that read Not yet evaluated because the engine works out no such figures for these types; he is asked at the close look item whether to keep the seven, show fewer, or show none on each of the four; the question and its recommendation are in docs/reports/reviews/task-554/GROUNDER-PLAN.md, Operator items.
 
 Dated note 2026-12-20 (orchestrator; RR-1018; task-554 Final Summary, the note it left owed; route ruling Sonnet-Route-554-C3): the lock R2c of src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts now judges the renovation sections. A later card that binds Back figures on o9 (building type renovation_addition) is green under R2c; binding reno_back rows on o10 to o13 would be red, because the stored rows exist only for renovation_addition. task-555 changes none of this card's items: o9 and o10 with a computed 0 still show 0 sq ft, and the See details sentences for the missing_input and house row reasons are still owed here. Once real entries exist (after the switch flip) these states can reach a user, so they are settled before the flip.
+
+Dated note 2026-12-21 (orchestrator; RR-1018; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#3; PLAN-555-v4 section 3.9): the note of 2026-12-20 on this card said its states are settled before the flip. That is now condition 4 of the flip rule, and the flip has a card: task-556 raises the seed max bound of house_details_entry_enabled and turns the switch on only when, among its five conditions, this card's states are settled: o9 and o10 with a computed 0 (Back and up, Expand Envelope) no longer show 0 sq ft, and the See details sentences for the missing_input and house row reasons are written.
 <!-- SECTION:NOTES:END -->

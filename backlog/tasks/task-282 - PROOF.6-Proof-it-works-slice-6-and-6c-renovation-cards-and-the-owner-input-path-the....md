@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-21T13:39:00Z'
+updated_date: '2026-12-21T15:05:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -78,4 +78,6 @@ who (plan text): fresh lane (no builder context) with the page-proof tool; opera
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.4): the owner-input path of this proof now has its writer: POST /api/parcels/house-details (task-555), behind the switch house_details_entry_enabled (off). Its live-database arm is part (g) of src/tests/db/parcel-owner-inputs.db.test.ts, run by the DB job MF143-347 on the test stack. The proof of the whole path (entry, stored rows, stamp, record recomputed, the six renovation options shown) needs the switch lifted on the test stack and is this card's.
+
+Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#4; PLAN-555-v4 section 9.4): the earlier note said the whole-path proof "needs the switch lifted on the test stack and is this card's". The switch's seed bounds are 0 to 0 in the repo and are raised only by task-556 under its five conditions, and this card lands evidence files only. So the whole-path proof (entry, stored rows, stamp, record recomputed, the six renovation options shown) runs after the flip of task-556, or before it on a test copy of the seed with the bound lifted, as the route tests lift it, with no repo change by this card. The live-database arm stays part (g) of src/tests/db/parcel-owner-inputs.db.test.ts, run by the DB job MF143-347.
 <!-- SECTION:NOTES:END -->
