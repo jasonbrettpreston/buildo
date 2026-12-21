@@ -288,6 +288,8 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   'house_details_footprint_max_sqft',
   'house_details_storeys_max',
   'house_details_entries_per_day',
+  // task-556 (dated 2026-12-21; MF-144, PLAN-556-v5 section 3.4; RR-1241, RR-1259 item 1): the wild-mistake ratio, migration 348, group "MaxBLD Report".
+  'house_details_footprint_lot_ratio_max',
   // FIX.PROJ (task-372, D9; core.8): the report projection's pinned lot-size window, group "MaxBLD Lot Size" (seed only)
   'maxbld_report_lot_size_implausible_min_sqm',
   'maxbld_report_lot_size_implausible_max_sqm',

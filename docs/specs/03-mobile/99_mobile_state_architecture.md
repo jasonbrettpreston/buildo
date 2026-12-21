@@ -205,6 +205,8 @@ These are NOT Zustand stores. They use `react-native-reanimated`'s `makeMutable(
 | `filterStore.hydrate` non-idempotent set | Same | WF2 §9.8 |
 | ~~`paywallStore.show()` action with no caller~~ | RESOLVED — §9.9 audit (2026-05-03) confirmed `InlineBlurBanner.tsx:12` calls it. The original audit grep missed the selector form. | WF3 §9.9 ✅ |
 
+> Dated note 2026-12-21 (M-246, prior text kept; MF-144 · McFrontend queue · lane mchousepage556, task-556 C2; PLAN-556-v5 section 3.6; RR-1228): the house details form on the phone report. Server-owned: the form's value (the stepper list, its start index, the footprint minimum) is the house key of the parcel-lookup query (B1, ['parcel-lookup', parcelId]); useHouseDetails invalidates that key once after a 200 or a 409 (logQueryInvalidate first, §7.2) and never otherwise. Component state of ReportPageHost, never in a store or MMKV: the typed text, the shown storeys index, the basement choice, busy, the shown line key and the lock after a 409 or a 429. The hook's outcome mapping holds no status number (FE-05 source pin): the 409 is matched by its code HOUSE_DETAILS_ALREADY_ENTERED and the 401 by the message apiClient throws after its one refresh (ApiError(401, 'Unauthorized'), apiClient.ts).
+
 ---
 
 ## 4. The Six Bridge Patterns

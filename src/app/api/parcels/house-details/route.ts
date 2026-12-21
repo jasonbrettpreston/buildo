@@ -5,7 +5,8 @@
 // sibling /api/parcels/lot-size: (1) the session, the first await, 401; (2) the switch in the one settings read, 403 ENTRY_OFF before any other read
 // or write and before the body; (3) the shared parcel_tool gate, 403; (4) the strict body (INVALID_JSON; an extra key or a bad parcel_id is the
 // generic 400; else the field answers footprint, basement, storeys, the library's order); (5) the rate limit, only for a body that passed;
-// (6) ONE transaction (404 unknown lot, 409 entered, else the three rows); a lost race on the active index is re-read through the pool and answered
+// (6) ONE transaction (404 unknown lot, 409 entered, task-556: then 400 FOOTPRINT_EXCEEDS_LOT, the footprint more than the ratio times the lot's effective
+// area, RR-1241, RR-1259 item 1, else the three rows); a lost race on the active index is re-read through the pool and answered
 // 409; (7) ensureLotRecord after the commit (its outcome joins the log; a failed store still answers 200). One log line per request, never the body.
 import type { NextRequest } from 'next/server';
 import { withApiEnvelope } from '@/lib/api/with-api-envelope';
@@ -36,6 +37,7 @@ const OUTCOME: Record<string, string> = {
   FOOTPRINT_NOT_ALLOWED: 'footprint_not_allowed',
   BASEMENT_REQUIRED: 'basement_required',
   STOREYS_NOT_ALLOWED: 'storeys_not_allowed',
+  FOOTPRINT_EXCEEDS_LOT: 'footprint_exceeds_lot', // task-556 (MF-144, PLAN-556-v5 section 3.4): the wild-mistake refusal, inside the transaction
 };
 const RATE_WINDOW_SEC = 86_400; // "a day"; the count is the admin setting house_details_entries_per_day
 

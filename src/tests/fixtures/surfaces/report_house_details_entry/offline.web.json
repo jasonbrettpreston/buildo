@@ -115,9 +115,9 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/_schema/house-details-entry-contract.json": "966e92493fd789af",
+      "scripts/surfaces/_schema/house-details-entry-contract.json": "744d1d95c110b9a6",
       "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json": "9415ba578beb64bb",
-      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json": "09507947309b5bbe"
+      "scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json": "476f75d9be096a78"
     }
   }
 }

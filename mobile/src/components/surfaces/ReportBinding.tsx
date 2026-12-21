@@ -50,7 +50,18 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
  *  {"derived": "concepts.<option id>.<k>..."} ref the host feeds. */
 export type PageBlueprint = { asset_id: string; alt: string; src: string; expires_at: string; failed?: boolean };
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide> };
+// task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse };
+/** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value
+ *  the hook compares; this binding reads none of them as numbers). */
+export type PageHouse = { storeys: { value: number; label: string }[]; start: number; footprint_min_sqft: number };
+/** task-556 (FE-45 device state, Spec 99): the house details form's screen state the host holds: the typed text, the shown stepper index (null: the server's
+ *  start), the chosen basement, a submit in flight, the shown line key and whether the form is locked (after a 409 or a 429). Never stored. */
+export type HouseBasementChoice = 'none' | 'unfinished' | 'finished';
+export type HouseUi = { text: string; index: number | null; basement: HouseBasementChoice | null; busy: boolean; line: string | null; locked: boolean };
+export const HOUSE_UI_EMPTY: HouseUi = { text: '', index: null, basement: null, busy: false, line: null, locked: false };
+const HOUSE_BASEMENTS: readonly HouseBasementChoice[] = ['none', 'unfinished', 'finished'];
+const HOUSE_LINES = ['footprint', 'basement', 'too_large', 'hit', 'sign_in', 'offline', 'error', 'rate_limited'];
 /** task-525 (MF-135; plan C7 (b)): one option's From the side picture as the server signed it (the main picture's form; the phone draws its phone frame). */
 export type PageSide = { asset_id?: string; alt?: string; caption: string; src?: string; expires_at?: string; labels?: Partial<Record<'storeys' | 'height' | 'wall', PageSideLabel>> };
 /** task-525 (MF-135 C7, the label commit): one saved label place of a side picture, strings only (the server's report-side-labels.json read). */
@@ -60,7 +71,8 @@ export type PanelName = 'size' | 'cost';
 // task-520 (MF-125; FE-45 device state): + chip, the By-laws that apply chip chosen per option (a category id; absent means All). Never stored.
 // task-525 (MF-135; plan C4 (b); FE-45 device state): + slide, the gallery slide shown per option (the slide id, its brief GAL.i; absent means slide 1),
 // and blueprint, whether that slide's blueprint sheet is open. Never stored; a stale slide id reads as slide 1.
-export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string>; slide?: Record<string, string>; blueprint?: Record<string, boolean> };
+// task-556 (MF-144): + house, the house details form's device state (HouseUi); absent reads as empty.
+export type ReportUi = { panel: Record<string, PanelName | null>; how: Record<string, boolean>; chip?: Record<string, string>; house?: HouseUi; slide?: Record<string, string>; blueprint?: Record<string, boolean> };
 export type LifecycleState = 'loading' | 'miss' | 'error';
 /** task-267: the server-built What we checked view (core ViewChecked; mobile/src/lib/schemas.ts CheckedViewSchema). */
 export type CheckedLine = { key: string; text: string; verb: string; delay_ms: number; done_ms: number };
@@ -95,6 +107,9 @@ export const UNSHOWN: Record<string, { role: string; whenPending: boolean }[]> =
   option: [{ role: 'size.count', whenPending: true }, { role: 'nbr.scroll', whenPending: false }, { role: 'bp.back', whenPending: false }, { role: 'view.picture', whenPending: false }],
   summary: [{ role: 'lot.heading', whenPending: false }, { role: 'lot.label', whenPending: false }, { role: 'lot.value', whenPending: false }, { role: 'lot.all', whenPending: false }],
   sheet: [{ role: 'error', whenPending: true }],
+  // task-556 (MF-144; PLAN-556-v5 section 3.6): the house details form's eight lines; one is drawn only after a submit (the host's line key), so a page
+  // state shows none of them; houseDetails() places the shown one.
+  house_details: ['footprint', 'basement', 'too_large', 'hit', 'sign_in', 'offline', 'error', 'rate_limited'].map((l) => ({ role: `line.${l}`, whenPending: false })),
 };
 
 const node = (component: string, props: Record<string, unknown>, children: (PropsNode | Ref)[] = []): PropsNode => ({ component, props, children });
@@ -693,7 +708,66 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 /** A See details tree and its bar (task-532: the bar is the host's fixed header of the full-height page). */
 type Detail = { detail: PropsNode; bar: PropsNode | null };
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides']): PropsNode {
+/**
+ * task-556 (MF-144, PLAN-556-v5 sections 3.5 and 3.6; RR-1228; the phone report mock v24 question form .q10; Spec 90 section 9 touch targets): the house
+ * details section, drawn in place of the six renovation options while the server sends house_details_open. Existing house, the prompt, then the form: the
+ * footprint input (numeric keypad, the unit beside it), the storeys stepper (Fewer storeys and More storeys by index over the server's list; the shown label
+ * is the server's text, a derived ref; the ends disable by comparison with the first index and with no next item), the basement choice (selected state),
+ * the line the host sets (a part of this section, a polite live region) and Add details (busy and disabled while a submit runs or once locked). Every
+ * part is placed. No maths: comparisons and look-ups only.
+ */
+function houseDetails(s: PageSection, P: ReturnType<typeof picker>, house: PageHouse | undefined, hu: HouseUi): PropsNode {
+  const items = house?.storeys ?? [];
+  const idx = hu.index ?? house?.start ?? 0;
+  const shown = items[idx] !== undefined;
+  const atFirst = !shown || idx === 0;
+  const atLast = !shown || items.findIndex((_x, k) => k > idx) < 0;
+  const off = hu.busy || hu.locked;
+  const ref = (role: string): Ref => { const i = P.one(role); if (i === undefined) throw new Error(`ReportBinding: house_details has no ${role} part`); P.used.add(i); return P.ref(i); };
+  const step = (role: string, act: string, name: string, icon: string, disabled: boolean): PropsNode =>
+    node('Button', { key: `${s.id}-${act}`, testID: `report-house-${name}`, className: L.houseStep, accessibilityRole: 'button', accessibilityLabel: ref(role), accessibilityState: { disabled }, disabled, onPress: { action: act } }, [
+      node('Icon', { key: `${s.id}-${act}-icon`, icon, size: BACK.size, color: BACK.color, 'aria-hidden': true }),
+    ]);
+  const choice = (b: HouseBasementChoice): PropsNode => {
+    const on = hu.basement === b;
+    return node('Button', { key: `${s.id}-basement-${b}`, testID: `report-house-basement-${b}`, className: on ? L.houseChoiceOn : L.houseChoiceOff, accessibilityRole: 'button', accessibilityState: { selected: on, disabled: off }, disabled: off, onPress: { action: 'house_basement', value: b } }, [
+      node('Text', { key: `${s.id}-basement-${b}-text`, className: on ? L.houseChoiceOnText : L.houseChoiceOffText }, [ref(`basement.${b}`)]),
+    ]);
+  };
+  const lineRole = hu.line !== null && HOUSE_LINES.includes(hu.line) ? `line.${hu.line}` : null;
+  for (const l of HOUSE_LINES) if (`line.${l}` !== lineRole) P.mark(`line.${l}`);
+  return node('View', { key: s.id, testID: `report-${s.id}`, className: L.box }, [
+    ...P.text('heading', `${s.id}-heading`, L.boxTitle, { role: 'header' }),
+    ...P.text('body', `${s.id}-body`, L.boxBody),
+    node('View', { key: `${s.id}-form`, testID: 'report-house-form', className: L.houseForm }, [
+      ...P.text('form.h', `${s.id}-form-h`, L.houseFormH, { role: 'header' }),
+      node('View', { key: `${s.id}-footprint`, className: L.houseField }, [
+        ...P.text('footprint.label', `${s.id}-footprint-label`, L.houseLabel),
+        node('View', { key: `${s.id}-footprint-row`, className: L.houseInputRow }, [
+          node('Input', { key: `${s.id}-footprint-input`, testID: 'report-house-footprint', className: L.houseInput, value: hu.text, onChangeText: { action: 'house_footprint' }, inputMode: 'numeric', placeholder: ref('footprint.placeholder'), placeholderTextColor: H.soft, accessibilityLabel: ref('footprint.input'), editable: !off }),
+          ...P.text('footprint.unit', `${s.id}-footprint-unit`, L.houseUnit),
+        ]),
+      ]),
+      node('View', { key: `${s.id}-storeys`, className: L.houseField }, [
+        ...P.text('storeys.label', `${s.id}-storeys-label`, L.houseLabel),
+        node('View', { key: `${s.id}-stepper`, className: L.houseStepper, role: 'group' }, [
+          step('storeys.fewer', 'house_fewer', 'fewer', 'Minus', atFirst || off),
+          node('Text', { key: `${s.id}-storeys-value`, testID: 'report-house-storeys', className: L.houseStoreys, accessibilityLiveRegion: 'polite' }, shown ? [{ derived: `house.storeys.${String(idx)}.label` }] : []),
+          step('storeys.more', 'house_more', 'more', 'Plus', atLast || off),
+        ]),
+      ]),
+      node('View', { key: `${s.id}-basement`, className: L.houseField }, [
+        ...P.text('basement.label', `${s.id}-basement-label`, L.houseLabel),
+        node('View', { key: `${s.id}-choices`, className: L.houseChoices, role: 'group' }, HOUSE_BASEMENTS.map(choice)),
+      ]),
+      node('Text', { key: `${s.id}-line`, testID: 'report-house-line', className: L.houseLine, accessibilityLiveRegion: 'polite' }, lineRole === null ? [] : [ref(lineRole)]),
+      node('Button', { key: `${s.id}-submit`, testID: 'report-house-submit', className: L.houseSubmit, accessibilityRole: 'button', accessibilityState: { disabled: off, busy: hu.busy }, disabled: off, onPress: { action: 'house_submit' } },
+        P.text('submit', `${s.id}-submit-text`, L.houseSubmitText)),
+    ]),
+  ]);
+}
+
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: Detail[], heart: HeartState | null, pictured: Set<string>, concepts?: PageView['concepts'], sides?: PageView['sides'], house?: PageView['house']): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
@@ -738,6 +812,9 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       P.mark('close');
       break;
     }
+    case 'house_details': // task-556 (MF-144): the house details form, in place of the six renovation options while house_details_open
+      out = houseDetails(s, P, house, ui.house ?? HOUSE_UI_EMPTY);
+      break;
     case 'lot_size':
       out = node('View', { key: s.id, testID: `report-${s.id}`, className: L.box }, [
         ...P.text('title', `${s.id}-title`, L.boxTitle, { role: 'header' }),
@@ -900,7 +977,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, hea
   const heartOf = (s: PageSection): HeartState | null => (heart !== null && heart.unloaded && s.id !== firstOption ? null : heart);
   // task-532 (MF-131; B5 :366-383, :1088): the title, address and summary sections are drawn inside one cover card at the head of the column, under the
   // wordmark (the screen content build.wordmark, BLD in the wordmark amber through accentTail); the other sections follow in table order.
-  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides) }));
+  const drawn = view.sections.filter((s) => s.kind !== 'sheet').map((s) => ({ kind: s.kind, n: section(s, ui, expanded, sheetMode, details, heartOf(s), pictured, view.concepts, view.sides, view.house) }));
   const inCover = drawn.filter((d) => COVER_KINDS.includes(d.kind)).map((d) => d.n);
   const cover = inCover.length === 0 ? [] : [node('View', { key: 'cover', testID: 'report-cover', className: L.cover }, [
     node('Text', { key: 'cover-wordmark', className: L.coverWordmark, accentTail: L.coverWordmarkTail, 'aria-hidden': true }, [{ content: 'build.wordmark' }]),
@@ -1183,4 +1260,31 @@ export function reportScreenState(q: ScreenSignals): { view: PageView | null; li
   if (q.isError) return { view: null, lifecycle: 'error', screen: 'error' };
   if (q.data && q.answeredThisVisit) return { view: null, lifecycle: 'miss', screen: 'miss' };
   return { view: null, lifecycle: 'loading', screen: linesDone ? 'holding' : 'checking' };
+}
+
+/**
+ * task-556 (MF-144; route ruling Sonnet-Route-556-C2 amendment A1; FE-07): the F02 report_house_details_entry states on the phone, each the house form's
+ * device state the host holds in that state: static (nothing typed), loading (a submit in flight), error, hit (stored; locked), unauthorized (the sign-in
+ * line) and offline. scripts/surfaces/house-details-golden-capture.ts draws one mobile golden per state from these.
+ */
+export const HOUSE_STATES: Record<string, HouseUi> = {
+  static: HOUSE_UI_EMPTY,
+  loading: { ...HOUSE_UI_EMPTY, busy: true },
+  error: { ...HOUSE_UI_EMPTY, line: 'error' },
+  hit: { ...HOUSE_UI_EMPTY, line: 'hit', locked: true },
+  unauthorized: { ...HOUSE_UI_EMPTY, line: 'sign_in' },
+  offline: { ...HOUSE_UI_EMPTY, line: 'offline' },
+};
+const findTestID = (n: PropsNode, id: string): PropsNode | null => {
+  if (n.props.testID === id) return n;
+  for (const c of n.children) if (typeof c === 'object' && c !== null && 'component' in c) { const r = findTestID(c as PropsNode, id); if (r !== null) return r; }
+  return null;
+};
+/** task-556: the house details section's props tree in one F02 state (the page tree of the view with that state's house form), for the F02 mobile goldens. */
+export function houseSectionProps(view: PageView, state: string): PropsNode {
+  const hu = HOUSE_STATES[state];
+  if (hu === undefined) throw new Error(`ReportBinding: no house form state ${state}`);
+  const out = findTestID(reportProps(view, { ...REPORT_UI_CLOSED, house: hu }).page, 'report-house_details');
+  if (out === null) throw new Error('ReportBinding: the view draws no house details section');
+  return out;
 }

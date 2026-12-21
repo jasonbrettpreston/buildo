@@ -46,7 +46,11 @@ describe('FE-32 (a) the contract kind is declared on both sides', () => {
     // 'rightSectionPointerEvents']): + accentTail (the class string of the Opening wordmark's two-tone tail; the letters stay the bound content part) and
     // flexGrow, justifyContent (layout style values inside contentContainerStyle, as paddingBottom and alignItems), each never text, each named in
     // bindings.json's dated note 2026-12-05. 88 -> 91.
-    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([91, ['option', 'panel', 'pressBehavior'], ['rightSectionPointerEvents', 'accentTail', 'flexGrow', 'justifyContent']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
+    // task-556 MF-144 (dated 2026-12-21; PLAN-556-v5 section 3.6; prior pin 91 and its last four ['rightSectionPointerEvents', 'accentTail', 'flexGrow',
+    // 'justifyContent']): + accessibilityLiveRegion (the polite announcement setting of the house details storeys value and line, a closed React Native
+    // setting, never text; found by T3 of mobile/__tests__/reportScreens.golden.test.ts on page_house_details_open). The dated note lives here and in
+    // Spec 126 (route ruling Sonnet-Route-556-C2 item 7: not in bindings.json's long $comment line). 91 -> 92.
+    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([92, ['option', 'panel', 'pressBehavior'], ['accentTail', 'flexGrow', 'justifyContent', 'accessibilityLiveRegion']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
     // MF-76 (dated 2026-11-11; plan v3 §3.4 WCAG 2.1.1): + tabIndex at the end (the landing sample region's keyboard stop, the number 0, never text).
     // MF-83 group 2 (dated 2026-11-14; FE-42): + viewBox, width, points, fill, stroke, strokeDasharray, x1, y1, x2, y2 (the lot-view svg props: strings, never display text). 71 -> 81.
     // MF-46 follow-up (dated 2026-11-12; Help & Support contact): + topic at the end (a mailto node's topic, a closed list, never text). 70 -> 71.

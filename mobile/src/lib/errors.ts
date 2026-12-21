@@ -46,6 +46,29 @@ export class SubscriptionRequiredError extends ApiError {
   }
 }
 
+/** task-556 (MF-144, PLAN-556-v5 section 3.7): the house-details route's 403 while its entry switch is off (route.ts ENTRY_OFF). Still an ApiError(403), in
+ *  the SearchFix.4 form. */
+export class EntryOffError extends ApiError {
+  readonly code = 'ENTRY_OFF';
+  constructor() {
+    super(403, 'Forbidden');
+    this.name = 'EntryOffError';
+  }
+}
+
+/** task-556: the house-details route's path (the hook posts to it; apiClient keeps its refusal codes for it only). */
+export const HOUSE_DETAILS_PATH = '/api/parcels/house-details';
+/** task-556: the codes of POST /api/parcels/house-details that keep their code (route.ts, error-mapping.ts), FOOTPRINT_EXCEEDS_LOT the wild-mistake refusal. */
+export const HOUSE_DETAILS_CODES: readonly string[] = ['INVALID_JSON', 'VALIDATION_FAILED', 'FOOTPRINT_NOT_ALLOWED', 'BASEMENT_REQUIRED', 'STOREYS_NOT_ALLOWED', 'HOUSE_DETAILS_ALREADY_ENTERED', 'PARCEL_NOT_FOUND', 'FOOTPRINT_EXCEEDS_LOT'];
+/** task-556: a 400, 404 or 409 of the house-details route with one of its codes. Still an ApiError; the server's words are never kept as a shown line. */
+export const HOUSE_DETAILS_HIT_CODE = 'HOUSE_DETAILS_ALREADY_ENTERED';
+export class HouseDetailsRefusalError extends ApiError {
+  constructor(status: number, public readonly code: string) {
+    super(status, code);
+    this.name = 'HouseDetailsRefusalError';
+  }
+}
+
 // task-271 (PLAN-271-v2 M1): an optional third value, the server's label of the deletion date (the entitlement read's 403); '' when not served.
 export class AccountDeletedError extends Error {
   constructor(

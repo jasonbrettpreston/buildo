@@ -41,6 +41,8 @@ import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
 import { canonicalSha } from './settings-sha';
 import { pictureFactsOf, type PictureFacts } from './pictures';
+import type { OwnerInput } from './read-stored';
+import houseContract from '../../../scripts/surfaces/_schema/house-details-entry-contract.json';
 
 /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
 export interface StoredRow {
@@ -102,7 +104,7 @@ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: s
 /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
 /** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
 /** task-520 (MF-125, FE-68): `bylaws` carries the By-laws that apply rows of each option whose list has 1 or more valid rows (sent only then). */
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]> }
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]>; house?: HouseResponse }
 /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
  *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
@@ -117,7 +119,34 @@ export interface BylawResultRow { class: string; structure: string; target: stri
 /** task-506: `neighbours` is absent on a read that takes none (the Tracked Lots list): every family option then reads Not yet available.
  *  task-520 (MF-125): `bylaws` is absent on a read that takes none (the Tracked Lots list) and empty when the lot has no rows or the read failed: Sides then
  *  shows the dash. */
-export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead; bylaws?: BylawResultRow[] }
+// task-556 (MF-144, PLAN-556-v5 section 3.2): + house, the lot's house-details input (the entry switch, the active owner rows, the live storeys maximum and
+// footprint minimum); absent (the admin preview, the Tracked Lots list) both house flags are false and no house key is sent.
+export interface HouseInput { enabled: boolean; owner: OwnerInput | null; storeys_max: number; footprint_min_sqft: number }
+export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck; neighbours?: CoaNeighboursRead; bylaws?: BylawResultRow[]; house?: HouseInput }
+
+// ---- task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.5; RR-1228 "the input are required to see any renovation option as per the mock") ----------------
+/** The three owner keys of the house details (migration 342 input_key), in the order the entry writes them. */
+const HOUSE_OWNER_KEYS = ['footprint_m2', 'storeys', 'basement'] as const;
+export interface HousePageFlags { house_details_open: boolean; house_details_entered: boolean; partial: boolean }
+/** The two page flags of the house details: open = the switch on and none of the three stored; entered = all three stored, whatever the switch says; any
+ *  other case (a partial set, unreachable through the route and the task-213 revert) reads both false, with partial true for the caller's one log line. */
+export function houseDetailsPageFlags(owner: OwnerInput | null, enabled: boolean): HousePageFlags {
+  const stored = HOUSE_OWNER_KEYS.filter((k) => owner?.[k] !== undefined).length;
+  const entered = stored === HOUSE_OWNER_KEYS.length;
+  const none = stored === 0;
+  return { house_details_open: enabled && none, house_details_entered: entered, partial: !entered && !none };
+}
+export interface HouseResponse { storeys: Array<{ value: number; label: string }>; start: number; footprint_min_sqft: number }
+/** The house value sent while the form is open: the stepper list from the contract's half step up to the live storeys maximum, each label the server's
+ *  own number text (0.5, 1, 1.5 ...); the start the index of the contract's storeys_start (2), else the last item; the footprint minimum as a value. */
+export function houseResponseOf(s: { storeys_max: number; footprint_min_sqft: number }): HouseResponse {
+  const step = (houseContract as unknown as { storeys_step: number }).storeys_step;
+  const want = (houseContract as unknown as { storeys_start: number }).storeys_start;
+  const storeys: HouseResponse['storeys'] = [];
+  for (let k = 1; k * step <= s.storeys_max; k += 1) storeys.push({ value: k * step, label: String(k * step) });
+  const at = storeys.findIndex((x) => x.value === want);
+  return { storeys, start: at >= 0 ? at : storeys.length - 1, footprint_min_sqft: s.footprint_min_sqft };
+}
 
 type Json = Record<string, unknown>;
 // task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
@@ -790,6 +819,10 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   for (const o of WIDTH_OPTIONS) flags[`width_${o}`] = typeof values[`${o}.row.buildable_width`] === 'string' && values[`${o}.row.buildable_width`] !== '';
   // task-132 (MF-119; RR-0627, RR-0741 (a), RR-1170 (1a)): the roof and title flags of Options 3 and 4, read at response time from the stored headline word.
   Object.assign(flags, roofFlags(stored, HEADLINE_PAIRING, shownPermitted));
+  // task-556 (MF-144, PLAN-556-v5 section 3.2): the two house-details flags, false with no house input (the admin preview, the Tracked Lots list).
+  const house = input.house === undefined ? null : houseDetailsPageFlags(input.house.owner, input.house.enabled);
+  flags.house_details_open = house?.house_details_open === true;
+  flags.house_details_entered = house?.house_details_entered === true;
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -828,6 +861,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   };
   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
+  // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.5): the house value, sent only while the form is open (the sides and concepts precedent).
+  if (flags.house_details_open && input.house !== undefined) response.house = houseResponseOf(input.house);
   // task-520 (MF-125, FE-68; fe.41): the By-laws that apply rows of each list option, sent only when 1 or more valid rows are built; never stored.
   const lists: Record<string, BylawRow[]> = {};
   // task-132 (MF-119): a roof option's list reads the title arm's roof form; a plain title sends no list (fe.41).
@@ -855,5 +890,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const fit = roofArms[o]?.fit ?? 'none';
     return fit === 'flat' ? storeysOf(key) : fit === 'pitched' ? storeysOf(`${key}_pitched`) : null;
   };
-  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null)) };
+  // task-556 (MF-144, PLAN-556-v5 section 3.8; RR-1039, RR-1035, RR-1049): with the house details entered, the five renovation sections o9 to o13 read the
+  // entered storeys (pictures.ts renovationPictureStoreys); o7 keeps its own binding.
+  const enteredStoreys = house?.house_details_entered === true ? input.house?.owner?.storeys ?? null : null;
+  return { response, lineage, picture_facts: pictureFactsOf(lot, storeysOfArm, ALL_OPTION_IDS, (o) => (ROOF_OPTIONS.includes(o) ? roofArms[o]?.roof ?? null : null), enteredStoreys) };
 }

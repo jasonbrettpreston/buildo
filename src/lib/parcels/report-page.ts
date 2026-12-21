@@ -7,7 +7,8 @@
 // pageViewOf(buildPage(response), {target: 'mobile'}) as `page`. The core checks the tree and the view and throws on any problem (fail closed: the
 // route's catch makes it a 500, never a half page).
 // MB-44 W (task-123, 1.3; operator "1. it has to happen now - read the objectives", MORNING-DECISIONS.md:789, and "task 341 approved", :1160): the
-// customer producer is W below. It is gated by the one web live switch (MAXBLD_WEB_LIVE, pinned false until LS.12), so with the switch off it answers
+// customer producer is W below. It is gated by the report data switch (MAXBLD_REPORT_DATA_LIVE, true since task-556, RR-1259 item 3; dated 2026-12-21, prior
+// text: "the one web live switch (MAXBLD_WEB_LIVE, pinned false until LS.12)"), so with the switch off it answers
 // null for every lot and reads no lot data. With it on it reads the lot's STORED results through the shared read in src/lib/report-projection/ (the same
 // SQL and projection as the admin preview, shared OUT of the admin producer so lock L1 stays true: this module never imports it) and answers a page only
 // when the stored record is current (or the lot is gated); a missing or stale record is a miss (null), which LOAD.1 reads as "compute". W holds no
@@ -25,7 +26,7 @@
 import { pool } from '@/lib/db/client';
 import { readStoredRecord, type StoredPage, type StoredRecordPage } from '@/lib/report-projection/read-stored';
 import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
-import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web'; // task-556 (RR-1259 item 3): the report data switch (prior: the web live switch)
 import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { ReportPageViewSchema, type ReportPageView } from '@/app/api/parcels/lookup/types';
@@ -59,11 +60,12 @@ export function pageForVerdict(stored: StoredPage): Json | null {
  * never read as a miss.
  */
 export async function readCustomerRecord(parcelRef: string): Promise<StoredRecordPage | null> {
-  if (!MAXBLD_WEB_LIVE) return null;
+  if (!MAXBLD_REPORT_DATA_LIVE) return null;
   const settingsSha = await readCurrentSettingsSha(pool);
   // task-506 (MF-110 stage 2; RR-0667 DEFAULTS Q7, read at open): the customer read takes the neighbours answer, bounded and caught inside the read.
   // task-520 (MF-125, FE-68): and the lot's stored by-law results (Sides and the By-laws that apply list), bounded and caught inside the read the same way.
-  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true, bylaws: true });
+  // task-556 (MF-144, PLAN-556-v5 section 3.3): and the house-details read (the two page flags and the form's house value); a thrown settings read is caught inside.
+  return readStoredRecord(pool, parcelRef, settingsSha, undefined, { neighbours: true, bylaws: true, house: true });
 }
 
 /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view

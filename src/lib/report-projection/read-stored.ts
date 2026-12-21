@@ -19,14 +19,15 @@
 // the box (the largest family reach) and the decided pre-filter, and by the statement time limit of readCoaNeighbours.
 import type { QueryResult, QueryResultRow } from 'pg';
 import { pool } from '@/lib/db/client';
-import { logError } from '@/lib/logger';
+import { logError, logWarn } from '@/lib/logger';
+import { readHouseDetailsSettings } from '@/lib/parcels/house-details-entry';
 import neighboursContract from '../../../scripts/surfaces/_schema/coa-neighbours-contract.json';
 import logicSeed from '../../../scripts/seeds/logic_variables.json';
 import { NEIGHBOUR_REACH_KEYS, NEIGHBOUR_SETTING_KEYS, neighbourSettings, selectNeighbours, type NeighbourCondition, type NeighbourFamily, type NeighbourResult, type NeighbourRow, type NeighbourSettingRow } from './neighbours';
 import { VERSION_RULE } from './format';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
 import type { PictureFacts } from './pictures';
-import { BYLAW_CONTRACT, pageBindings, pageOptions, projectStoredPage, RECORD_SHAPE_SHA, type BylawResultRow, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+import { BYLAW_CONTRACT, houseDetailsPageFlags, pageBindings, pageOptions, projectStoredPage, RECORD_SHAPE_SHA, type BylawResultRow, type HouseInput, type CoaNeighboursRead, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
 import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
 /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
@@ -335,7 +336,9 @@ export interface StoredRecordPage extends StoredPage { parcel_pk: number }
  * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
  * A thrown query propagates: the caller decides (it is never read as a miss here).
  */
-export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean; bylaws?: boolean } = {}): Promise<StoredRecordPage | null> {
+// task-556 (MF-144, PLAN-556-v5 section 3.3): + opts.house, the house-details read; only the customer read asks for it (report-page.ts); the Tracked Lots list
+// and the admin preview never do, so their pages carry both house flags false and no house key.
+export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS, opts: { neighbours?: boolean; bylaws?: boolean; house?: boolean } = {}): Promise<StoredRecordPage | null> {
   const lot = await readLotFacts(db, parcelId);
   if (lot === null) return null;
   const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
@@ -347,6 +350,7 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
   // task-520 (MF-125): only the customer read asks for the by-law results ({ bylaws: true }, report-page.ts); the Tracked Lots list pays no query. The read
   // runs on its own client under the neighbours statement time limit (readBylawResults); only it is caught.
   const bylaws = opts.bylaws === true ? await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id) : undefined;
+  const house = opts.house === true ? await houseInputOf(db, lot.parcel_id, inputs.owner_input) : undefined;
   const stored = projectStoredPage({
     lot,
     stamp,
@@ -355,8 +359,28 @@ export async function readStoredRecord(db: Queryable, parcelId: string, settings
     record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
     ...(neighbours !== undefined ? { neighbours } : {}),
     ...(bylaws !== undefined ? { bylaws } : {}),
+    ...(house !== undefined ? { house } : {}),
   });
   return { ...stored, parcel_pk: lot.id };
+}
+
+/**
+ * task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.3): the lot's house-details input for the projection, the one settings read (readHouseDetailsSettings)
+ * beside the active owner rows the record inputs already hold. A thrown settings read is logged and read as closed (the switch off: no form; entered still
+ * follows the stored rows), and the page is still served. A partial set (one or two of the three keys stored; unreachable through the route) is logged
+ * once here and reads both flags false. Shared by the stored read and the one-lot compute (report-compute.ts).
+ */
+export async function houseInputOf(db: Queryable, parcelId: string, owner: OwnerInput | null): Promise<HouseInput> {
+  let house: HouseInput;
+  try {
+    const s = await readHouseDetailsSettings(db);
+    house = { enabled: s.enabled, owner, storeys_max: s.storeys_max, footprint_min_sqft: s.footprint_min_sqft };
+  } catch (err) {
+    logError('report-house-details', err, { parcel_id: parcelId, stage: 'settings' });
+    house = { enabled: false, owner, storeys_max: 0, footprint_min_sqft: 0 };
+  }
+  if (houseDetailsPageFlags(owner, house.enabled).partial) logWarn('report-house-details', 'partial house set', { parcel_id: parcelId });
+  return house;
 }
 
 /** task-506: one lot's neighbours read, the type the projection takes (project.ts). */

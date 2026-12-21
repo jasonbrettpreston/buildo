@@ -73,7 +73,9 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
 // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the legal line moves before About this lot; prior order: lot_facts, legal, footer.
 // task-138 (MF-141 C2, dated 2026-12-20; PLAN-138-v2 section 2): o7 and the five renovation sections o9 to o13 then the renovation ad section before o8; prior order: ... 'option' x6 after the ad, then 'legal'.
-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'option', 'ad', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
+// task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.1; RR-1228): the house_details section (shown when house_details_open) sits before o7, the
+// first renovation option; prior order: ... 'option' x4 after the ad, then 'option' x6 (o7, o9 to o13).
+const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'house_details', 'option', 'option', 'option', 'option', 'option', 'option', 'ad', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
@@ -224,12 +226,14 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 2; RR-1018, RR-1225): task-554 leaves (its six B17 view entries placed as parts and re-tagged
 // task-288, the From above drawing producer) and task-126 (six VIEW-S entries, the renovation side pictures) and task-288 join; both cards are open (LATER,
 // WAITS); prior pin ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'], prior title '... exactly the pinned 8'.
-const PINNED_OWNERS = ['task-126', 'task-135', 'task-262', 'task-276', 'task-277', 'task-288', 'task-556'];
+// task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): task-556 leaves (its one owed entry R+24 closes: the house_details section places
+// it); prior pin [..., 'task-288', 'task-556'], prior title '... exactly the pinned 7'.
+const PINNED_OWNERS = ['task-126', 'task-135', 'task-262', 'task-276', 'task-277', 'task-288'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
   const card = (id: string): Card => readCard(dir, id);
-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 7', () => {
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 6', () => {
     const t = table();
     expect(openCardProblems(t, card)).toEqual([]);
     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
@@ -344,10 +348,12 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () 
   // task-553 (MF-140 C2, dated 2026-12-20): o1 4 -> 2, o2 3 -> 1, o3 9 -> 8, o4 3 -> 2; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 }, 33 entries.
   // task-138 (MF-141 C2, dated 2026-12-20): o7 4 -> 3 (R+24, B12, B17), + o9 2, o10 2, o11 1, o12 1, o13 1; prior pin: { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 }, 27 entries.
   // task-554 (MF-142 C2, dated 2026-12-20): + one VIEW-S entry on each of o7 and o9 to o13; prior pin { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 }, 33 entries.
-  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
-  it('the owed list holds 39 entries, pinned by section', () => {
+  // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): R+24 closes, so o7 4 -> 3 and 39 -> 38; prior pin { ..., o7: 4, ... }, 39 entries,
+  // prior title 'the owed list holds 39 entries, pinned by section'.
+  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
+  it('the owed list holds 38 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(39); // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(38); // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -1457,7 +1463,8 @@ describe('task-497 the From above and From the side faces (T6)', () => {
     // task-525 (MF-135 C2, dated 2026-12-11): + the four gallery page goldens (PAGE_STATES gains gallery); prior pin 37.
     // task-525 (MF-135 C4, dated 2026-12-11): + the page_gallery props golden (MOBILE_PAGE_STATES gains page_gallery); prior pin 41.
     // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 10): + the four renovation page goldens and the page_renovation props golden; prior pin 42.
-    expect(files).toHaveLength(47);
+    // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.11): + the page_house_details_open props golden (MOBILE_PAGE_STATES 7 -> 8); prior pin 47.
+    expect(files).toHaveLength(48);
     for (const f of files) {
       const v = (JSON.parse(fs.readFileSync(f, 'utf8')) as Json).response_fixture.values as Json;
       const allNull = path.basename(f).startsWith('page_all_null');
@@ -2299,5 +2306,73 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     const planted = clone(fx);
     planted['entered.web']!.hidden = (planted['entered.web']!.hidden as string[]).filter((h) => h !== 'o11');
     expect(hiddenProblems(planted)).toEqual(['entered.web: hidden o7,o9,o10,o12,o13']);
+  });
+});
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.1, 3.9, 3.11 and 5 TC7; RR-1228 "the input are required to see any renovation option as per the mock"): the house
+// details section of the page table, its phone page state and the landing sample's two flags.
+describe('TC7 task-556 the house details section', () => {
+  const sec = (t: Json, id: string): Json => (t.sections as Json[]).find((s) => s.id === id) as Json;
+  const readGold = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(GOLD, rel), 'utf8')) as Json;
+  it('R+24 is gone from the owed list; the house_details section sits just before o7, shown when house_details_open', () => {
+    expect(((table().owed as Json[]).map((o) => o.brief))).not.toContain('R+24');
+    const ids = (table().sections as Json[]).map((x) => x.id);
+    expect(ids[ids.indexOf('o7') - 1]).toBe('house_details');
+    const s = sec(table(), 'house_details');
+    expect([s.kind, s.when]).toEqual(['house_details', 'house_details_open']);
+    expect(((table().flags as string[]).filter((f) => f.startsWith('house_details_'))).sort()).toEqual(['house_details_entered', 'house_details_open']);
+  });
+  it('the phone page state page_house_details_open: the flag on, the six renovation options hidden, no renovation ad slot value (ad_reno absent)', () => {
+    const g = readGold('props/page_house_details_open.mobile.json');
+    const r = g.response_fixture as Json;
+    expect([r.flags.house_details_open, r.flags.house_details_entered]).toEqual([true, false]);
+    for (const o of ['o7', 'o9', 'o10', 'o11', 'o12', 'o13']) expect(r.hidden as string[]).toContain(o);
+    expect(r.values.renovation_section ?? null).toBeNull();
+    expect(() => buildPage(clone(r), reportCtx)).not.toThrow();
+  });
+  it('the eight stepper labels at storeys_max 4, the start at 2', () => {
+    const h = (readGold('props/page_house_details_open.mobile.json').response_fixture as Json).house as Json;
+    expect((h.storeys as Json[]).map((x) => x.label)).toEqual(['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4']);
+    expect((h.storeys as Json[])[h.start as number]?.value).toBe(2);
+  });
+  it('the landing sample: house_details_entered true and house_details_open false (47 -> 49 flags), the six options drawn as today (RR-1227)', () => {
+    const s = JSON.parse(fs.readFileSync(path.join(ROOT, LANDING_SAMPLE), 'utf8')) as Json;
+    const f = s.response_fixture.flags as Json;
+    expect([f.house_details_entered, f.house_details_open]).toEqual([true, false]);
+    expect(Object.keys(f)).toHaveLength(49);
+  });
+});
+
+// TC11 task-556 (MF-144; PLAN-556-v5 sections 3.7 and 5 TC11; route ruling Sonnet-Route-556-C2 amendment A1; FE-07): the phone draws the F02 house details
+// form from the page table's house_details parts, so each part that has an F02 content line holds the same words (the equality half), and the F02 entry
+// declares the mobile platform with its declared phone golden test (the platform half). The page-only parts (Existing house, the prompt, the form heading,
+// the unit, the input label, Fewer storeys and More storeys, and the footprint, too-large and too-many-attempts lines) have no F02 line.
+describe('TC11 task-556 the F02 house details states: each page part equals its F02 content line', () => {
+  const F02 = 'report_house_details_entry';
+  const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json'), 'utf8')) as Record<string, string>;
+  const page = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as Json).page as Record<string, string>;
+  const sec = ((reportCtx.page as Json).sections as Json[]).find((s) => s.id === 'house_details') as Json;
+  const textOf = (role: string): string | undefined => page[String(((sec.parts as Json[]).find((p) => p.role === role) as Json | undefined)?.content)];
+  const PAIRS: Array<[string, string]> = [
+    ['footprint.label', 'field.footprint_sqft'], ['footprint.placeholder', 'placeholder.footprint_sqft'], ['storeys.label', 'field.storeys'],
+    ['basement.label', 'field.basement'], ['basement.none', 'field.basement.option.none'], ['basement.unfinished', 'field.basement.option.unfinished'],
+    ['basement.finished', 'field.basement.option.finished'], ['submit', 'submit'], ['line.basement', 'errors.enum'], ['line.hit', 'state.hit'],
+    ['line.sign_in', 'state.unauthorized'], ['line.offline', 'state.offline'], ['line.error', 'state.error'],
+  ];
+  it('each mapped part equals its F02 content line, and every F02 state line is mapped', () => {
+    for (const [role, key] of PAIRS) expect([role, textOf(role)]).toEqual([role, content[`${F02}.${key}`]]);
+    for (const k of Object.keys(content).filter((x) => x.startsWith(`${F02}.state.`))) expect([k, PAIRS.some(([, key]) => `${F02}.${key}` === k)]).toEqual([k, true]);
+  });
+  it('the platform half: the F02 entry declares web and mobile, and its phone golden test is declared', async () => {
+    const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json'), 'utf8')) as Json;
+    expect((d.identity as Json).platforms).toEqual(['web', 'mobile']);
+    const { MOBILE_GOLDEN_TESTS } = await import('./surface-goldens');
+    expect(MOBILE_GOLDEN_TESTS[F02]).toBe('mobile/__tests__/reportScreens.golden.test.ts');
+  });
+  it('RED (planted): a page text that drifts from its F02 line fails the equality', () => {
+    const drifted: Record<string, string> = { ...page, 'house.hit': 'Saved.' };
+    const role = 'line.hit';
+    const key = String(((sec.parts as Json[]).find((p) => p.role === role) as Json).content);
+    expect(drifted[key]).not.toBe(content[`${F02}.state.hit`]);
   });
 });

@@ -6,8 +6,9 @@
 // inside the seed bounds; the four limits fail closed only while on) and the stored view built from the three rows. Each has a planted twin.
 import { describe, it, expect } from 'vitest';
 import {
-  formatFootprintSqft, houseDetailsView, readHouseDetailsSettings, toFootprintM2, HOUSE_DETAILS_SETTING_KEYS,
+  footprintExceedsLot, formatFootprintSqft, houseDetailsView, readHouseDetailsSettings, toFootprintM2, CONTRACT, HOUSE_DETAILS_SETTING_KEYS,
 } from '@/lib/parcels/house-details-entry';
+import seedJson from '../../scripts/seeds/logic_variables.json';
 import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
 
 const K = HOUSE_DETAILS_SETTING_KEYS;
@@ -70,5 +71,46 @@ describe('houseDetailsView (the stored view; never entered_by)', () => {
   it('planted twin: a view built by spreading the row would carry entered_by', () => {
     const twin = { ...rows[0], entered_by: 'u' };
     expect(Object.keys(twin)).toContain('entered_by');
+  });
+});
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.4 and 5 TC3 and TC4; RR-1241, RR-1259 item 1): the wild-mistake test, pure, and the settings it reads.
+describe('footprintExceedsLot (the wild-mistake test: more than ratio x the effective lot area; no check without an area or below the implausible minimum)', () => {
+  const MIN = 50;
+  it('a 300 m2 lot at ratio 3: 900.00 m2 passes, 900.05 m2 (9,688 sq ft) is wild, 899.95 m2 (9,687 sq ft) passes', () => {
+    expect(footprintExceedsLot(900, 300, 3, MIN)).toBe(false);
+    expect(footprintExceedsLot(toFootprintM2(9688), 300, 3, MIN)).toBe(true);
+    expect(footprintExceedsLot(toFootprintM2(9687), 300, 3, MIN)).toBe(false);
+    expect([toFootprintM2(9687), toFootprintM2(9688)]).toEqual([899.95, 900.05]);
+  });
+  it('no lot area, a non-finite area, or an area below the implausible minimum: never wild', () => {
+    expect(footprintExceedsLot(928.94, null, 3, MIN)).toBe(false);
+    expect(footprintExceedsLot(928.94, Number.NaN, 3, MIN)).toBe(false);
+    expect(footprintExceedsLot(94.76, 20, 3, MIN)).toBe(false);
+    expect(footprintExceedsLot(94.76, 49.99, 3, MIN)).toBe(false);
+    expect(footprintExceedsLot(150.01, 50, 3, MIN)).toBe(true);
+  });
+  it('planted twin: a ratio 2 test on the same lot (600 m2) passes 6,458 sq ft and refuses 6,459', () => {
+    expect(footprintExceedsLot(toFootprintM2(6458), 300, 2, MIN)).toBe(false);
+    expect(footprintExceedsLot(toFootprintM2(6459), 300, 2, MIN)).toBe(true);
+  });
+});
+
+describe('the six settings (task-556)', () => {
+  const S = seedJson as unknown as Record<string, { default: number; min: number; max: number; admin?: { group?: string } }>;
+  const ON6 = { ...ON, [K.footprint_lot_ratio_max]: '3' };
+  it('the six keys equal the contract; the ratio is default 3, bounds 1 to 10, group MaxBLD Report', () => {
+    expect(Object.keys(K)).toHaveLength(6);
+    expect(CONTRACT.settings).toEqual(K);
+    const r = S[K.footprint_lot_ratio_max];
+    expect([r?.default, r?.min, r?.max, r?.admin?.group]).toEqual([3, 1, 10, 'MaxBLD Report']);
+  });
+  it('the footprint bounds no longer meet: the minimum setting max bound 999 is below the maximum setting min bound 1000', () => {
+    expect(S[K.footprint_min_sqft]?.max).toBe(999);
+    expect(S[K.footprint_max_sqft]?.min).toBe(1000);
+    expect((S[K.footprint_min_sqft]?.max ?? Infinity) < (S[K.footprint_max_sqft]?.min ?? -Infinity)).toBe(true);
+  });
+  it('the one read carries the ratio (its fail-closed check while on is pinned by the route test, whose seed copy lifts the switch bound)', async () => {
+    expect((await readHouseDetailsSettings(dbOf(ON6))).footprint_lot_ratio_max).toBe(3);
   });
 });

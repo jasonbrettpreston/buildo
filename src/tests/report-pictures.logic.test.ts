@@ -617,3 +617,29 @@ describe('task-138 T12: pictureLabelOf, the label a picture carries', () => {
     expect(set.images.o7?.label ?? '').toBe('');
   });
 });
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.8 and 5 TC8; RR-1039 "round up to the next whole storey", RR-1035 Expand Envelope one storey more, RR-1049): with
+// the house details entered, the five renovation sections o9 to o13 read the entered storeys (pictureFactsOf's houseStoreys), never through wholeOrNull:
+// o9, o11, o12 and o13 the entered storeys rounded up, o10 that number plus 1, each to the declared sets; 3.5 and 4 pick the 3-storey base for now (RR-1039,
+// pending the operator) and Expand Envelope 4. o7 keeps reno_back_storeys.
+describe('TC8 task-556 the renovation pictures read the entered storeys', () => {
+  const TABLE: Array<[number, number, number]> = [[0.5, 2, 2], [1, 2, 2], [1.5, 2, 3], [2, 2, 3], [2.5, 3, 4], [3, 3, 4], [3.5, 3, 4], [4, 3, 4]];
+  const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  for (const [entered, base, expand] of TABLE) {
+    it(`entered ${entered}: o9, o11, o12, o13 read ${base}; o10 reads ${expand}; o7 keeps its own binding`, () => {
+      const f = pictureFactsOf(lot(false), (k: string) => (k === 'o7.side.storeys' ? '2' : null), RENO, () => null, entered);
+      expect(['o9', 'o11', 'o12', 'o13'].map((o) => f[o]?.storeys)).toEqual([base, base, base, base]);
+      expect(f.o10?.storeys).toBe(expand);
+      expect(f.o7?.storeys).toBe(2);
+    });
+  }
+  it('no entered storeys: the five read null (as today); the new-build options never read the entered storeys', () => {
+    const f = pictureFactsOf(lot(false), (k: string) => (k === 'o1.side.storeys' ? '3' : null), ['o1', ...RENO], () => null, null);
+    for (const o of ['o9', 'o10', 'o11', 'o12', 'o13']) expect(f[o]?.storeys).toBeNull();
+    expect(pictureFactsOf(lot(false), () => null, ['o1', 'o2'], () => null, 2).o1?.storeys).toBeNull();
+  });
+  it('projectStoredPage passes the stored storeys of an entered house to the pictures (2.5 -> o9 3, o10 4)', () => {
+    const f = (projectStoredPage({ lot: lot(false), stamp: STAMP, rows: allRows(), current: CURRENT_SEED_SHAS, house: { enabled: false, owner: { footprint_m2: 90, storeys: 2.5, basement: 'none' }, storeys_max: 4, footprint_min_sqft: 100 } }) as unknown as { picture_facts: Record<string, PictureFacts> }).picture_facts;
+    expect([f.o9?.storeys, f.o10?.storeys]).toEqual([3, 4]);
+  });
+});

@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-165 gaps, 143 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 214 rows.
+164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -152,7 +152,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o7 | Cost to build details | open item 24 | task-277 |
 | o7 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
-| o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c); the form and the before-details state are task-556, the entry route task-555 (RR-1226) | task-556 |
 | o7 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
 | o7 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
 | o7 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |

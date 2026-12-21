@@ -2829,7 +2829,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 13 | `emits` | `none` | The entry rows are their own record (who, when); the route logs one outcome line per request. — `src/app/api/parcels/house-details/route.ts` |
 | 14 | `offers` | `none` | A write endpoint renders no sponsored placement. — `src/app/api/parcels/house-details/route.ts` |
 | 15 | `metering` | `none` | An entry is not a metered report view (the route imports no openReport); it is limited per day by the rate limit. — `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.9 — user-input fields: form -> input contract -> stored, shared, provenance source user and entered_at; the newest entry shown, earlier kept, a bad entry reverted` |
-| 16 | `config` | `logic_variables` | The switch, the two footprint bounds, the storeys maximum and the entries a day are logic variables read by the route in one read. — `scripts/seeds/logic_variables.json — house_details_*`, `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)` |
+| 16 | `config` | `logic_variables` | The switch, the two footprint bounds, the storeys maximum, the entries a day and the lot ratio (task-556) are logic variables read by the route in one read. — `scripts/seeds/logic_variables.json — house_details_*`, `migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)`, `migrations/348_house_details_lot_ratio.sql — the lot ratio setting and the two footprint descriptions (task-556; written, applied by the DB job MF144-348 and the operator typed GO)` |
 | 17 | `sharing` | `shared` | Called by the house-details form report_house_details_entry, declared now and mounted by task-556. — `scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -2848,13 +2848,13 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-103` · scope `parcel_product` · feature `F02` · build order 2050 · batch `B2` · review `unreviewed` — The house-details entry of the report, the input of the renovation options (MF-143).
 
-**What it is.** The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared now, web only, with no mount: task-556 builds the form a user sees.
+**What it is.** The house-details form of the report: the footprint of the existing house in square feet, the storeys and the basement (none, unfinished or finished), entered once per lot, the input the six renovation options read (RR-1228). Declared web and mobile: task-556 builds the form a user sees on the phone report (the web form stays unmounted while the web pages are off).
 
 **What it reads and writes.** It posts the three fields to the entry contract with the page's parcel_id; the server checks them, converts the footprint to square metres and stores the three parcel_owner_inputs rows (source user, entered_at) that every viewer of the lot shares; the answer is the stored entry with the footprint formatted on the server in whole square feet.
 
 **Under Spec 126.** **GENERATED.** Rendered by the web FORM binding from render.form and entry_request in house-details-entry-contract.json.
 
-**kind** SURFACE · **archetype** `FORM` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
+**kind** SURFACE · **archetype** `FORM` · **platforms** `web` · `mobile` · **status** generated · **shard** `web-product` · **researched** ✅ every field
 
 **Gate.** auth class **authenticated** (The entry route calls getCurrentUserContext first and answers 401 without a signed-in user.) · role **consumer**
 
@@ -2887,7 +2887,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 2 | `inputs` | `contract` | The three fields come from entry_request in house-details-entry-contract.json; the route schema adds parcel_id from the page. — `scripts/surfaces/_schema/house-details-entry-contract.json — entry_request, route_request` |
 | 3 | `outputs` | `contract_only` | The write goes through a declared MUTATION contract; the answer carries the stored entry (no optimistic write). — `src/app/api/parcels/house-details/route.ts` |
-| 4 | `state` | `server_only` | The entry is a shared server fact (Spec 126 §11a.9); nothing persists on the device. — `src/app/api/parcels/house-details/route.ts` |
+| 4 | `state` | `query_cache` | The entry is a shared server fact (Spec 126 §11a.9). task-556 (MF-144; Spec 99): on the phone the form's value (the stepper list, its start index and the footprint minimum) is the house key of the parcel-lookup query, re-read after a 200 or a 409; the typed text, the shown storeys index, the basement, busy and the line are component state of ReportPageHost, never stored. Prior answer: server_only (web only, no mount). — `src/app/api/parcels/house-details/route.ts`, `mobile/src/hooks/useHouseDetails.ts`, `mobile/src/components/surfaces/ReportPageHost.tsx`, `docs/specs/03-mobile/99_mobile_state_architecture.md` |
 | 5 | `staleness` | `live` | Submitted per request. — `src/app/api/parcels/house-details/route.ts` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |

@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { buildPage, buildTree, pageViewOf, viewOf } from '../../src/lib/surfaces/report/core';
 import { reportCtx } from '../../src/lib/surfaces/report/data';
 import { FP_FILES, TARGETS, readJson, sha16, sha16Text } from './report-checks.mjs';
+import { houseResponseOf } from '../../src/lib/report-projection/project';
+import logicSeed from '../seeds/logic_variables.json';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
 
@@ -211,6 +213,13 @@ export const MOBILE_PAGE_STATES: Record<string, (r: Json) => Json> = {
   // task-138 (MF-141; PLAN-138-v2 section 3.6; RR-1228): the renovation page state's own response (the six shown, the house details entered), read as
   // page_gallery reads gallery.mobile.json.
   page_renovation: () => (readJson(path.join(process.cwd(), PAGE_GOLDEN_DIR, 'renovation.mobile.json')) as Json).response_fixture as Json,
+  // task-556 (MF-144; PLAN-556-v5 section 3.11; RR-1228): the v21 response with the house details form open (the entry switch on, nothing stored): the flag
+  // house_details_open and the house value the producer builds (houseResponseOf) from the seed defaults of the storeys maximum and the footprint minimum. The six
+  // renovation options stay hidden (the v21 response lists them).
+  page_house_details_open: (r) => {
+    const seed = logicSeed as unknown as Record<string, { default: number }>;
+    return { ...r, flags: { ...(r.flags as Json), house_details_open: true, house_details_entered: false }, house: houseResponseOf({ storeys_max: (seed.house_details_storeys_max as { default: number }).default, footprint_min_sqft: (seed.house_details_footprint_min_sqft as { default: number }).default }) };
+  },
 };
 export const MOBILE_LIFECYCLE_STATES = ['loading', 'miss', 'error'];
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 11.5; approved mock MOCK-LOADING-ENDINGS-v3, RR-0491): the loading screen states. Each golden carries the

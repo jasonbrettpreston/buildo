@@ -24,7 +24,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 const live = vi.hoisted(() => ({ on: true }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return live.on; },
 }));
 const poolQuery = vi.fn();
 const txQuery = vi.fn();
@@ -80,6 +81,9 @@ function script(): void {
     // task-520 (MF-125 C1), dated 2026-12-11: the record path also reads the lot's stored by-law results (the customer read, bylaws: true); none stored here, so
     // nothing is thrown or logged; prior script: without this line (Files line widened by the lane under grounder Sonnet-Files-G520, trap 7).
     if (/NULL::text AS option/.test(text)) return { rows: [] };
+    // task-556 (MF-144 C2), dated 2026-12-21: the record path's customer read also reads the house-details settings (house: true); the switch off here, so
+    // nothing is thrown or logged; prior script: without this line (the catch-all threw and the settings stage was logged first).
+    if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('house_details_entry_enabled')) return { rows: [['house_details_entry_enabled', '0'], ['house_details_footprint_min_sqft', '100'], ['house_details_footprint_max_sqft', '9999'], ['house_details_storeys_max', '4'], ['house_details_entries_per_day', '5'], ['house_details_footprint_lot_ratio_max', '3']].map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
     if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: world.parcel ? [makeStoredParcelRow({ id: PK, parcel_id: REF })] : [] };
     if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: world.stamp ? [world.stamp] : [] };
     if (/AS read_at/.test(text)) return { rows: [{ read_at: READ_AT, input_stamp: world.inputStamp }] };
@@ -323,7 +327,7 @@ describe('O the switch off', () => {
   });
   it('the switch is the first statement of readOrComputeLot (source order)', () => {
     const s = fs.readFileSync(path.join(ROOT, 'src/lib/parcels/report-record.ts'), 'utf8');
-    expect(s.slice(s.indexOf('export async function readOrComputeLot'))).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return NOTHING;/);
+    expect(s.slice(s.indexOf('export async function readOrComputeLot'))).toMatch(/\{\s*\n\s*if \(!MAXBLD_REPORT_DATA_LIVE\) return NOTHING;/); // task-556 (dated 2026-12-21): prior MAXBLD_WEB_LIVE
   });
 });
 

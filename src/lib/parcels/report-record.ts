@@ -29,7 +29,7 @@ import { RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES } from '@/lib/report-proj
 import type { Queryable, RecordEntry } from '@/lib/report-projection/read-stored';
 import type { PictureFacts } from '@/lib/report-projection/pictures';
 import { canonicalSha, CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
-import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web'; // task-556 (RR-1259 item 3): the report data switch (prior: the web live switch)
 import seed from '../../../scripts/seeds/logic_variables.json';
 
 type Json = Record<string, unknown>;
@@ -145,7 +145,7 @@ export function buildPendingRecord(c: ComputedLot): PendingRecord | null {
  * (the caller's catch: the lookup route answers 500, nothing stored, nothing counted).
  */
 export async function readOrComputeLot(parcelRef: string, opts: { compute: boolean }): Promise<LotOutcome> {
-  if (!MAXBLD_WEB_LIVE) return NOTHING;
+  if (!MAXBLD_REPORT_DATA_LIVE) return NOTHING;
   const stored = await readCustomerRecord(parcelRef);
   if (stored === null) return NOTHING;
   const served = pageForVerdict(stored);

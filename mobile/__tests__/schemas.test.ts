@@ -352,11 +352,14 @@ describe('task-556 the house value and the house details 200', () => {
     expect(ReportPageViewSchema.parse({ ...VIEW, house: HOUSE }).house).toEqual(HOUSE);
   });
   it('a house that fails to parse is dropped and the view kept', () => {
-    for (const bad of [{ ...HOUSE, start: 'x' }, { ...HOUSE, storeys: [{ value: '1' }] }, { ...HOUSE, extra: 1 }, 'house']) {
+    for (const bad of [{ ...HOUSE, start: 'x' }, { ...HOUSE, storeys: [{ value: '1' }] }, { ...HOUSE, storeys: [] }, 'house']) {
       const v = ReportPageViewSchema.parse({ ...VIEW, house: bad });
       expect(v.house).toBeUndefined();
       expect(v.sections).toEqual([]);
     }
+  });
+  it('plain: a server-added key is stripped, never a parse failure (the MF-53 form)', () => {
+    expect(ReportPageViewSchema.parse({ ...VIEW, house: { ...HOUSE, extra: 1 } }).house).toEqual(HOUSE);
   });
   it('the 200 body parses; a body without house_details does not', () => {
     const hd = { footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', entered_at: '2026-12-21T12:00:00.000Z', entered_at_display: '21 Dec 2026', source: 'user' };

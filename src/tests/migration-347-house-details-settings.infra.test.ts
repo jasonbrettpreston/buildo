@@ -16,6 +16,14 @@ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
 const SEED = JSON.parse(read('scripts/seeds/logic_variables.json')) as Record<string, { default: number; type: string; min: number; max: number; description: string; admin?: { group?: string; hidden?: string } }>;
 const sql = (t: string): string => t.replace(/'/g, "''");
+// task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 sections 3.4 and 5 TC4): migration 348 rewrites the seed descriptions of the two footprint bounds, and
+// migration 347 is never edited, so for those two keys 347's text is pinned to these frozen literals of the seed text it was written from (the seed at
+// 97694499c, the task-555 work commit), and each literal must differ from the seed text of today. Prior form: every description equal to the seed.
+export const FROZEN_347: Record<string, string> = {
+  house_details_footprint_min_sqft: 'MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the smallest house footprint a user may enter, in square feet (the unit the user types; the mock\'s form: min 100). The typed value is checked against it before the server converts it to square metres for storage; below it the entry is refused with "Enter the footprint in square feet." Starting value 100. Bounds 1 to 1000; it must stay below house_details_footprint_max_sqft. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).',
+  house_details_footprint_max_sqft: 'MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the largest house footprint a user may enter, in square feet (the mock\'s form: max 9999). Above it the entry is refused with "Enter the footprint in square feet." No check against the City lot area is made (the operator decides that limit before the switch is turned on). Starting value 9999. Bounds 1000 to 100000 (the input contract\'s outer maximum). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).',
+};
+const textOf = (k: string, seedText: string): string => FROZEN_347[k] ?? seedText;
 const KEYS = ['house_details_entry_enabled', 'house_details_footprint_min_sqft', 'house_details_footprint_max_sqft', 'house_details_storeys_max', 'house_details_entries_per_day'];
 
 export const migrationProblems = (s: string): string[] => {
@@ -33,7 +41,7 @@ export const migrationProblems = (s: string): string[] => {
     const s0 = SEED[k];
     if (!s0) { out.push(`${k}: not in the seed`); continue; }
     if (Number(r[2]) !== s0.default) out.push(`${k}: the value is not the seed default`);
-    if (r[3] !== sql(s0.description)) out.push(`${k}: the description is not byte-identical to the seed`);
+    if (r[3] !== sql(textOf(k, s0.description))) out.push(`${k}: the description is not byte-identical to the seed`);
   }
   if (/\bUPDATE\b/i.test(up)) out.push('an UPDATE');
   if (/CREATE TABLE|ALTER TABLE|DROP |DELETE FROM/i.test(up)) out.push('a table created or altered, or rows deleted');
@@ -47,7 +55,8 @@ export const migrationProblems = (s: string): string[] => {
 describe('migration 347: the five house-details settings (data, not code; no table)', () => {
   it('the seed holds the five rows with the plan values and bounds; the switch hidden, the four in "MaxBLD Report"', () => {
     const want: Record<string, [number, number, number]> = {
-      house_details_entry_enabled: [0, 0, 0], house_details_footprint_min_sqft: [100, 1, 1000], house_details_footprint_max_sqft: [9999, 1000, 100000],
+      // task-556 (dated 2026-12-21): the footprint minimum's max bound narrows 1000 -> 999 (the bounds no longer meet); prior [100, 1, 1000].
+      house_details_entry_enabled: [0, 0, 0], house_details_footprint_min_sqft: [100, 1, 999], house_details_footprint_max_sqft: [9999, 1000, 100000],
       house_details_storeys_max: [4, 1, 10], house_details_entries_per_day: [5, 1, 100],
     };
     for (const k of KEYS) {
@@ -63,6 +72,9 @@ describe('migration 347: the five house-details settings (data, not code; no tab
         : 'CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).';
       expect(SEED[k]?.description.endsWith(want), k).toBe(true);
     }
+  });
+  it('task-556: the two frozen literals differ from the seed text of today (migration 348 carries the new text)', () => {
+    for (const [k, v] of Object.entries(FROZEN_347)) expect(SEED[k]?.description, k).not.toBe(v);
   });
   it('the committed migration is clean', () => {
     expect(migrationProblems(read(MIGRATION))).toEqual([]);

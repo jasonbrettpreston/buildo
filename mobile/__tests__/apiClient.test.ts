@@ -399,7 +399,7 @@ describe('fetchWithAuth — the house details refusals (task-556)', () => {
     expect(err).toBeInstanceOf(HouseDetailsRefusalError);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status, code });
-    expect(String(err.message)).not.toContain('server words');
+    expect(String((err as Error).message)).not.toContain('server words');
   });
   it('an unknown code, or a body that is not JSON, stays a plain ApiError', async () => {
     const { HouseDetailsRefusalError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');

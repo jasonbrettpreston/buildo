@@ -365,6 +365,28 @@ export const REPORT_PAGE_LAYOUT = {
   submitText: 'text-[16px] leading-[24px] font-bold text-report-ink',
   cancel: 'min-h-[44px] rounded-[12px] bg-transparent h-auto shadow-none opacity-100 active:bg-transparent',
   cancelText: 'text-[15px] leading-[20px] font-semibold text-report-dim',
+  // task-556 (MF-144; PLAN-556-v5 section 3.6; the phone report mock v24 question form .q10, Spec 90 section 9 touch targets): the house details section, in
+  // the lot-size box form (box, boxTitle, boxBody above). Add details 48 by 44; the footprint input 44 high; Fewer storeys, More storeys and the three basement
+  // choices 44 by 44. The selected choice and the disabled stepper use the sheet's unit pair classes.
+  houseForm: 'gap-[12px] rounded-[16px] border border-report-tile-border bg-report-tile px-[16px] py-[16px]',
+  houseFormH: 'text-[15px] leading-[22px] font-bold text-report-ink',
+  houseField: 'gap-[6px]',
+  houseLabel: 'text-[13px] leading-[18px] font-semibold text-report-quiet',
+  houseInputRow: 'flex-row items-center gap-[8px]',
+  houseInput: 'min-h-[44px] flex-1 rounded-[12px] border border-report-field bg-report-card px-[14px] text-[18px] font-semibold text-report-ink',
+  houseUnit: 'text-[14px] leading-[20px] font-semibold text-report-dim',
+  houseStepper: 'flex-row items-center gap-[12px]',
+  houseStep: 'min-h-[44px] min-w-[44px] rounded-[12px] border border-report-field bg-report-card h-auto shadow-none opacity-100 active:bg-report-tile',
+  houseStepText: 'text-[20px] leading-[24px] font-bold text-report-ink',
+  houseStoreys: 'min-w-[44px] text-center text-[18px] leading-[24px] font-bold text-report-ink tabular-nums',
+  houseChoices: 'flex-row overflow-hidden rounded-[12px] border border-report-field',
+  houseChoiceOn: 'min-h-[44px] min-w-[44px] flex-1 bg-report-button h-auto shadow-none opacity-100 active:bg-report-button',
+  houseChoiceOff: 'min-h-[44px] min-w-[44px] flex-1 bg-transparent h-auto shadow-none opacity-100 active:bg-transparent',
+  houseChoiceOnText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  houseChoiceOffText: 'text-[14px] leading-[20px] font-semibold text-report-dim',
+  houseLine: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+  houseSubmit: 'min-h-[48px] min-w-[44px] rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
+  houseSubmitText: 'text-[16px] leading-[24px] font-bold text-report-ink',
 } as const;
 
 /** task-492 C2 (MF-111; RR-0532 W8 A, the animation as one new component): the class table of the loading animation's stage (BuildAnimation.tsx), in the

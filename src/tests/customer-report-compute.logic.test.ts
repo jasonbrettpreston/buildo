@@ -35,12 +35,19 @@ const DESCRIPTOR_REL = 'scripts/compute-maxbld-scenarios.descriptor.json';
 const h = vi.hoisted(() => ({ live: { on: false }, loaded: { core: 0, config: 0 }, cfg: { values: {} as Record<string, unknown>, calls: 0 } }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return h.live.on; },
 }));
 const poolQuery = vi.fn();
 // task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect).
 vi.mock('@/lib/db/client', () => ({ pool: { query: (...a: unknown[]) => poolQuery(...a), connect: async () => ({ query: (...a: unknown[]) => poolQuery(...a), release: () => undefined }) } }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
+// task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 5 TC2): the house-details switch bound lifted in this test's copy of the seed only.
+const seedLift = vi.hoisted(() => ({ enabledMax: 0 }));
+vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
+  const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
+  return { default: new Proxy(real, { get: (t, k: string) => (k === 'house_details_entry_enabled' ? { ...t[k], max: seedLift.enabledMax } : t[k]) }) };
+});
 vi.mock('../../scripts/lib/step/config.js', () => {
   h.loaded.config += 1;
   return { resolveConfig: async () => { h.cfg.calls += 1; return { values: h.cfg.values }; } };
@@ -91,7 +98,8 @@ const parcelRow = (row: Json): Json => ({
 });
 // task-506 (MF-110 stage 2): + neighbours, what the lot's neighbours read sees (default: none stored, so the family options read Not yet available).
 // task-520 (MF-125 C1), dated 2026-12-11: + bylaws, the lot's stored by-law result rows the scripted by-law read answers (none when absent).
-interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld; bylaws?: BylawResultRow[] }
+// task-556 (MF-144, dated 2026-12-21): + house, the six house-details settings rows the house read sees ('throws' for a failed read; default none: off).
+interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error; neighbours?: NeighboursWorld; bylaws?: BylawResultRow[]; house?: Json[] | 'throws' }
 const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
 /** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
 const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
@@ -101,6 +109,11 @@ const script = (s: Scenario, stored: PendingOption[] | null = null) => async (te
   // task-520 (MF-125 C1), dated 2026-12-11: the by-law results read on both sides of the parity check (the computed page and W). Prior script: without this line.
   // Matched on its own text (NULL::text AS option), not on the view name: the compute batch statement (WITH page AS) reads the same view.
   if (/NULL::text AS option/.test(text)) return { rows: s.bylaws ?? [] };
+  // task-556 (MF-144, dated 2026-12-21): the house-details settings read (one ANY read on logic_variables); prior script: without this line.
+  if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) {
+    if (s.house === 'throws') throw new Error('settings down');
+    return { rows: s.house ?? [] };
+  }
   if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
   // task-97 (MB-42), dated 2026-12-09: computeLot also reads the lot-size read (readLotSizeRead, one statement); no entry here, so the City area stands.
   // Prior script: without this line.
@@ -134,6 +147,32 @@ beforeEach(() => {
   batchCalls.length = 0;
   h.live.on = true;
   h.cfg.calls = 0;
+  seedLift.enabledMax = 0;
+});
+
+// task-556 (MF-144, PLAN-556-v5 sections 3.3 and 5 TC2): computeLot reads the house settings once, as the customer read does; a thrown read is logged and
+// read as closed (no form), and the computed page is still served.
+describe('TC2 task-556 the house read on the computed path', () => {
+  const ON: Json[] = [
+    ['house_details_entry_enabled', '1'], ['house_details_footprint_min_sqft', '100'], ['house_details_footprint_max_sqft', '9999'],
+    ['house_details_storeys_max', '4'], ['house_details_entries_per_day', '5'], ['house_details_footprint_lot_ratio_max', '3'],
+  ].map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
+  it('the switch on and nothing stored: house_details_open and the house value', async () => {
+    seedLift.enabledMax = 1;
+    use({ batch: [ROW], house: ON });
+    const r = (await computeLot(REF))?.response as Json;
+    expect(r.flags).toMatchObject({ house_details_open: true, house_details_entered: false });
+    expect((r.house as Json).start).toBe(3);
+  }, SLOW);
+  it('a thrown settings read: logged, both flags false, no house key, the page served', async () => {
+    const { logError } = await import('@/lib/logger');
+    use({ batch: [ROW], house: 'throws' });
+    const r = (await computeLot(REF))?.response as Json;
+    expect(r).not.toBeNull();
+    expect(r.flags).toMatchObject({ house_details_open: false, house_details_entered: false });
+    expect(Object.keys(r)).not.toContain('house');
+    expect(vi.mocked(logError).mock.calls.some((c) => c[0] === 'report-house-details')).toBe(true);
+  }, SLOW);
 });
 
 describe('C1 the gate: the existing web live switch only', () => {
@@ -148,17 +187,19 @@ describe('C1 the gate: the existing web live switch only', () => {
     expect(h.loaded.core).toBe(coreBefore);
     expect(h.loaded.config).toBe(configBefore);
   });
-  it('the gate is the first statement of the entry and is the web live switch alone (source order: no session, admin or second switch)', () => {
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21); prior title: the gate is the first statement of the entry and is the web live switch alone (source order: no session, admin or second switch).
+  it('the gate is the first statement of the entry and is the report-data switch alone (source order: no session, admin or second switch)', () => {
     const src = read('src/lib/parcels/report-compute.ts');
     const body = src.slice(src.indexOf('export async function computeLot'));
-    expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
+    expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_REPORT_DATA_LIVE\) return null;/);
     expect(src).not.toMatch(/sessionGate|isProfileAdmin|is_admin|getCurrentUserContext|tester/i);
-    expect([...src.matchAll(/MAXBLD_[A-Z_]+/g)].map((m) => m[0])).toEqual(['MAXBLD_WEB_LIVE', 'MAXBLD_WEB_LIVE']);
+    // task-556 (dated 2026-12-21): prior list ['MAXBLD_WEB_LIVE', 'MAXBLD_WEB_LIVE'] (the import and the guard; the header names no constant).
+    expect([...src.matchAll(/MAXBLD_[A-Z_]+/g)].map((m) => m[0])).toEqual(['MAXBLD_REPORT_DATA_LIVE', 'MAXBLD_REPORT_DATA_LIVE']);
   });
   it('the entry imports the core and the config reader lazily, after the gate (source order)', () => {
     const src = read('src/lib/parcels/report-compute.ts');
     expect(src).not.toMatch(/^import [^\n]*scripts\//m);
-    expect(src.indexOf('await import(')).toBeGreaterThan(src.indexOf('if (!MAXBLD_WEB_LIVE) return null;'));
+    expect(src.indexOf('await import(')).toBeGreaterThan(src.indexOf('if (!MAXBLD_REPORT_DATA_LIVE) return null;')); // task-556: prior MAXBLD_WEB_LIVE
   });
 });
 

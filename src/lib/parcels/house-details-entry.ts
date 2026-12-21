@@ -22,6 +22,8 @@ import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import contractJson from '../../../scripts/surfaces/_schema/house-details-entry-contract.json';
 import seedJson from '../../../scripts/seeds/logic_variables.json';
+import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
+import { pinnedSetting } from '@/lib/report-projection/pinned-settings';
 
 export const CONTRACT = contractJson;
 
@@ -32,6 +34,8 @@ export const HOUSE_DETAILS_SETTING_KEYS = {
   footprint_max_sqft: 'house_details_footprint_max_sqft',
   storeys_max: 'house_details_storeys_max',
   per_day: 'house_details_entries_per_day',
+  // task-556 (MF-144, PLAN-556-v5 section 3.4; RR-1241, RR-1259 item 1): the wild-mistake ratio, migration 348.
+  footprint_lot_ratio_max: 'house_details_footprint_lot_ratio_max',
 } as const;
 if (JSON.stringify(HOUSE_DETAILS_SETTING_KEYS) !== JSON.stringify(CONTRACT.settings)) {
   throw new Error('house-details-entry-contract.json settings differ from HOUSE_DETAILS_SETTING_KEYS in src/lib/parcels/house-details-entry.ts');
@@ -43,7 +47,7 @@ export type HouseKey = (typeof HOUSE_KEYS)[number];
 export type HouseDetailsBasement = 'none' | 'unfinished' | 'finished';
 export type HouseDetailsField = 'footprint_sqft' | 'storeys' | 'basement';
 export interface HouseDetailsBody { parcel_id: string; footprint_sqft: number; storeys: number; basement: HouseDetailsBasement }
-export interface HouseDetailsSettings { enabled: boolean; footprint_min_sqft: number; footprint_max_sqft: number; storeys_max: number; per_day: number }
+export interface HouseDetailsSettings { enabled: boolean; footprint_min_sqft: number; footprint_max_sqft: number; storeys_max: number; per_day: number; footprint_lot_ratio_max: number }
 
 class HouseDetailsSettingsError extends Error {
   constructor(readonly bad: string[]) {
@@ -63,7 +67,7 @@ const boundsOf = (k: string): { min: number; max: number } => {
 for (const k of Object.values(HOUSE_DETAILS_SETTING_KEYS)) boundsOf(k); // fail at load on a seed without bounds
 
 /**
- * The five settings in ONE read. The switch never throws: anything but exactly 1 inside its seed bounds reads OFF (an absent row too, before
+ * The six settings in ONE read (task-556: + the lot ratio; prior text: "The five settings"). The switch never throws: anything but exactly 1 inside its seed bounds reads OFF (an absent row too, before
  * migration 347 is applied). The four limits are checked only when the switch is on: missing, non-numeric, outside the seed bounds, a footprint
  * minimum not below the maximum, a storeys maximum off the half step or an entries-a-day that is not whole throws (fail closed, 500).
  */
@@ -83,10 +87,11 @@ export async function readHouseDetailsSettings(db: Queryable): Promise<HouseDeta
     footprint_max_sqft: num(HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft),
     storeys_max: num(HOUSE_DETAILS_SETTING_KEYS.storeys_max),
     per_day: num(HOUSE_DETAILS_SETTING_KEYS.per_day),
+    footprint_lot_ratio_max: num(HOUSE_DETAILS_SETTING_KEYS.footprint_lot_ratio_max),
   };
   if (!enabled) return out;
   const bad: string[] = [];
-  for (const k of [HOUSE_DETAILS_SETTING_KEYS.footprint_min_sqft, HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft, HOUSE_DETAILS_SETTING_KEYS.storeys_max, HOUSE_DETAILS_SETTING_KEYS.per_day]) {
+  for (const k of [HOUSE_DETAILS_SETTING_KEYS.footprint_min_sqft, HOUSE_DETAILS_SETTING_KEYS.footprint_max_sqft, HOUSE_DETAILS_SETTING_KEYS.storeys_max, HOUSE_DETAILS_SETTING_KEYS.per_day, HOUSE_DETAILS_SETTING_KEYS.footprint_lot_ratio_max]) {
     const v = num(k);
     const b = boundsOf(k);
     if (!Number.isFinite(v) || v < b.min || v > b.max) bad.push(k);
@@ -105,6 +110,17 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
 export const toFootprintM2 = (sqft: number): number => round2(sqft / SQM_TO_SQFT);
 /** The stored footprint in whole square feet: "1,020 sq ft" from 94.76 (the sibling's whole-number form, lot-size-entry.ts). */
 export const formatFootprintSqft = (m2: number): string => `${Math.round(m2 * SQM_TO_SQFT).toLocaleString('en-CA')} sq ft`;
+
+// ---- the wild-mistake check (task-556, MF-144, PLAN-556-v5 section 3.4; RR-1241 "only a wild mistake is refused", RR-1259 item 1 the ratio 3) -----------
+
+/** The smallest plausible lot area in m2 (pinned, min = max; the report projection's LOT_SIZE_PLAUSIBLE_M2 reads the same key): a lot below it is never checked. */
+const LOT_IMPLAUSIBLE_MIN_SQM = pinnedSetting(SEED as unknown as Record<string, unknown>, 'maxbld_report_lot_size_implausible_min_sqm');
+/** True when the stored footprint (m2) is more than ratio times the effective lot area (m2). No area, a non-finite area or an area below the implausible
+ *  minimum: never wild (a lot the system already calls implausible must not make a true entry look wild). */
+export function footprintExceedsLot(footprintM2: number, lotSqm: number | null, ratio: number, implausibleMinSqm: number): boolean {
+  if (lotSqm === null || !Number.isFinite(lotSqm) || lotSqm < implausibleMinSqm) return false;
+  return footprintM2 > ratio * lotSqm;
+}
 
 // ---- the refusals ------------------------------------------------------------------------------------------------------------------------------
 
@@ -197,6 +213,13 @@ export async function insertHouseDetailsEntry(client: PoolClient, body: HouseDet
   if (active.rows.length > 0) throw enteredRefusal(active.rows);
   const refusal = houseDetailsFieldRefusal(new Set(), body as unknown as Record<string, unknown>, s);
   if (refusal) throw refusal;
+  // task-556 (MF-144, PLAN-556-v5 section 3.4): the wild-mistake check, on the transaction client, after the field guard and before the INSERT. No details:
+  // FOOTPRINT_NOT_ALLOWED already carries max_sqft, and a lot-derived value would reveal the lot area.
+  const lotRead = await readLotSizeRead(client, body.parcel_id);
+  const area = lotRead === null ? null : effectiveLotSize(lotRead)?.sqm ?? null;
+  if (footprintExceedsLot(toFootprintM2(body.footprint_sqft), area, s.footprint_lot_ratio_max, LOT_IMPLAUSIBLE_MIN_SQM)) {
+    throw new HouseDetailsRefusal(400, 'FOOTPRINT_EXCEEDS_LOT', 'Enter the footprint in square feet.');
+  }
   try {
     const ins = await client.query<StoredRow>(
       `INSERT INTO parcel_owner_inputs (parcel_id, input_key, value_num, value_word, entered_by)

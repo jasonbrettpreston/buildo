@@ -8,9 +8,12 @@
 // exports the pipeline step runs; never a copy of a formula), maps them to the stored-row shape and hands them to the shared projection
 // (src/lib/report-projection/project.ts), then applies W's miss rule (pageForVerdict, one place). Nothing is written (the record write is ST.P1, task-265).
 //
-// THE GATE is the existing web live switch ALONE, the first statement of the entry: decision D-1 (who sees numbers before launch, task-348) is not ruled,
-// so this adds no session gate, no admin condition and no new switch. While the switch is false the entry answers null before any read and the core is
-// never imported: the compute is dark code at landing, as W is. A later ruling on D-1 changes that one expression and its one test (C1).
+// THE GATE is the report-data switch alone, the first statement of the entry; RR-1259 item 3 (2026-12-21) is read as settling decision D-1 for the phone; no
+// session gate and no admin condition. While the switch is false the entry answers null before any read and the core is never imported.
+// Dated 2026-12-21 (task-556, MF-144, PLAN-556-v5 section 3.3; prior text kept): "THE GATE is the existing web live switch ALONE, the first statement of the
+// entry: decision D-1 (who sees numbers before launch, task-348) is not ruled, so this adds no session gate, no admin condition and no new switch. While the
+// switch is false the entry answers null before any read and the core is never imported: the compute is dark code at landing, as W is. A later ruling on
+// D-1 changes that one expression and its one test (C1)."
 // Null = a miss: the switch is off, no such parcel, no Layer 2 stamp for the lot, no batch row for it. A thrown query or a core error propagates (the
 // route's error boundary makes it a 500 with no page and no meter); it is never read as a miss. No process cache: config and lookups are read per request.
 // Server only: no meter, no entitlement, no usage, no user id, no write.
@@ -32,9 +35,9 @@
 import { pool } from '@/lib/db/client';
 import { pageForVerdict } from '@/lib/parcels/report-page';
 import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
-import { bylawResultsOrNone, neighboursOrUnavailable, readBylawResults, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
+import { bylawResultsOrNone, houseInputOf, neighboursOrUnavailable, readBylawResults, readCoaNeighbours, readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
-import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web';
 import { effectiveLotSize, readLotSizeRead } from '@/lib/parcels/lot-size-entry';
 
 type Json = Record<string, unknown>;
@@ -104,7 +107,7 @@ const spanMs = (from: number, to: number): number => Math.max(0, Math.round(to -
  * the header); otherwise `response` is the page response ({page, values, hidden, not_evaluated}) the record read would return had the same rows been stored.
  */
 export async function computeLot(parcelRef: string): Promise<ComputedLot | null> {
-  if (!MAXBLD_WEB_LIVE) return null;
+  if (!MAXBLD_REPORT_DATA_LIVE) return null;
   const tRead = Date.now();
   const lot = await readLotFacts(pool, parcelRef);
   if (lot === null) return null;
@@ -159,7 +162,9 @@ export async function computeLot(parcelRef: string): Promise<ComputedLot | null>
   // task-520 (MF-125, FE-68; grounder Sonnet-Files-G520 ask 2, a reader the plan missed): the lot's stored by-law results, read as the customer read takes
   // them (its own client, the neighbours time limit; only it is caught, zero rows on a failure), so the computed page carries Sides and the list as W does.
   const bylaws = await bylawResultsOrNone(() => readBylawResults(lot), lot.parcel_id);
-  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours, bylaws });
+  // task-556 (MF-144, PLAN-556-v5 section 3.3): the house-details read, as the customer read takes it (a thrown settings read is logged and read as closed).
+  const house = await houseInputOf(pool, lot.parcel_id, inputs.owner_input);
+  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS, neighbours, bylaws, house });
   const response = pageForVerdict(stored);
   const tEnd = Date.now();
   const phases: ComputePhases = {

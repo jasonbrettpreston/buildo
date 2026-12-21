@@ -217,6 +217,8 @@ export const ReportPageViewSchema = z
     concepts: z.record(z.string(), z.array(PageConceptSchema)).optional(),
     // task-525 (MF-135; plan C7 (b)): one option's From the side picture, keyed by option id under sides, in the images form (PageImageSchema).
     sides: z.record(z.string(), PageSideSchema).optional(),
+    // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.3): the house details form's value, sent only while the form is open (core validHouse, closed).
+    house: z.object({ storeys: z.array(z.object({ value: z.number(), label: z.string() }).strict()).min(1), start: z.number().int().nonnegative(), footprint_min_sqft: z.number() }).strict().optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

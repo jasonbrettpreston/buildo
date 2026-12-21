@@ -24,7 +24,8 @@ const readJson = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT,
 const h = vi.hoisted(() => ({ live: { on: true }, cfg: { values: {} as Record<string, unknown> } }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
   ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
-  get MAXBLD_WEB_LIVE(): boolean { return h.live.on; },
+  // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21): the report data read has its own switch; prior getter: MAXBLD_WEB_LIVE.
+  get MAXBLD_REPORT_DATA_LIVE(): boolean { return h.live.on; },
 }));
 const poolQuery = vi.fn();
 // task-506 (MF-110 stage 2), dated 2026-12-04, prior mock: the pool with query only. The neighbours read takes its own client of the pool (connect).

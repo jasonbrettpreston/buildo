@@ -182,6 +182,9 @@ export async function runLookupFlow(input: {
         if (concepts !== null) page.concepts = concepts;
         if (sides !== null) page.sides = sides;
       }
+      // task-556 (MF-144, PLAN-556-v5 section 3.3): the house details form's value, beside concepts and sides (validated by buildPage inside mobilePageView).
+      const houseValue = (pageResponse as { house?: unknown } | null)?.house;
+      if (page !== null && houseValue !== undefined) page.house = houseValue as NonNullable<typeof page.house>;
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;
       const whatWeChecked = fastChecked?.checked ?? null;

@@ -201,7 +201,9 @@ describe.skipIf(!dbAvailable())('migration 342: parcel_owner_inputs and the reco
 
   it('(g) MF-143: insertHouseDetailsEntry writes the three rows once with one entered_at; the CHECK and the unique index hold; the stamp moves', async () => {
     await inTxn(pool, async (c, a) => {
-      const settings = { enabled: true, footprint_min_sqft: 100, footprint_max_sqft: 9999, storeys_max: 4, per_day: 5 };
+      // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 3.4): + footprint_lot_ratio_max 3, the sixth setting (the planted lot has no area here or a
+      // plausible one, so 94.76 m2 is never wild); prior literal without it.
+      const settings = { enabled: true, footprint_min_sqft: 100, footprint_max_sqft: 9999, storeys_max: 4, per_day: 5, footprint_lot_ratio_max: 3 };
       expect((await readRecordInputs(c, a)).input_stamp).toBeNull();
       // a bad basement word planted by a direct statement is refused and leaves no row
       expect(await code(c, "INSERT INTO parcel_owner_inputs (parcel_id, input_key, value_word, entered_by) VALUES ($1, 'basement', 'cellar', $2)", [a, USER])).toBe('23514');

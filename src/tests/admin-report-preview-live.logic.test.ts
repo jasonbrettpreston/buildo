@@ -284,6 +284,9 @@ const DIGIT_TEXTS: DigitText[] = [
   { key: 'legal.line', count: 1, kind: 'legal', why: 'legal copy is a content field (fe.18, 136:85)' },
   { key: 'sheet.width_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
   { key: 'sheet.depth_placeholder', count: 1, kind: 'input_hint', why: 'an example hint of the lot-size entry box; it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
+  // Dated note 2026-12-21 (task-556, MF-144 C2; PLAN-556-v5 section 3.6, the mock's footprint box): the list gains the footprint box hint "1,020" of the
+  // house details form, kind input_hint as the two sheet hints above (2 digit runs: 1 and 020); still no exception entry.
+  { key: 'house.footprint_placeholder', count: 2, kind: 'input_hint', why: 'task-556: an example hint of the house details footprint box (the mock text 1,020); it shows no value of the lot and is help text, a content field by fe.18 (136:85)' },
   { key: 'option.o1.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 1" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o2.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 2" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
   { key: 'option.o3.label', count: 1, kind: 'position', why: 'task-484: the fixed position label "Option 3" (RR-0661 Q4 "Fixed"); an ordinal, not a value of the lot' },
@@ -344,7 +347,7 @@ describe('B2: no number reaches the page through a content text, except the list
   // task-485 (MF-130), dated 2026-12-10: + the eight option number badge texts (kind position); still no exception.
   // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 47): seven position labels and seven badge numbers (o7 has neither); prior title '(c) the list holds exactly the three entries, the eight position labels, the eight badge numbers and the four ruled names, ...' and prior lists 1 to 8.
   it('(c) the list holds exactly the three entries, the seven position labels, the seven badge numbers and the four ruled names, none of kind exception, each with a why (the list only shrinks)', () => {
-    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them
+    expect(DIGIT_TEXTS.map((e) => e.key)).toEqual(['legal.line', 'sheet.width_placeholder', 'sheet.depth_placeholder', 'house.footprint_placeholder', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.label`), 'bylaw.target.roof_slope_max', ...[1, 2, 3, 4, 5, 6, 8].map((n) => `option.o${n}.number`), 'option.o8.title', 'option.o3.title', 'option.o3.title_flat', 'option.o3.title_pitched']); // task-520 round 1 (dated 2026-12-11): + bylaw.target.roof_slope_max; task-132 C1b (dated 2026-12-18): + the three Option 3 titles, prior list without them; task-556 C2 (dated 2026-12-21): + house.footprint_placeholder (an input hint, the fourth entry), prior list without it
     expect(DIGIT_TEXTS.filter((e) => e.kind === 'exception')).toEqual([]);
     for (const e of DIGIT_TEXTS) expect(e.why.length, e.key).toBeGreaterThan(20);
   });
@@ -552,6 +555,8 @@ describe('L4 and ST: the payload contract and the option states', () => {
     for (const rows of [base(), [], null]) {
       const { response } = run(rows);
       expect(Object.keys(response).sort()).toEqual(['flags', 'hidden', 'not_evaluated', 'page', 'values']); // task-484: + the Most space flags
+      // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 5 TC2): the admin preview passes no house input, so both house flags are false and no house key is sent.
+      expect([response.flags.house_details_open, response.flags.house_details_entered]).toEqual([false, false]);
       expect('synthetic' in response).toBe(false);
       for (const key of Object.keys(response.values)) expect(PAGE_KEYS.has(key), key).toBe(true);
       expect(() => buildPage(response, reportCtx)).not.toThrow();

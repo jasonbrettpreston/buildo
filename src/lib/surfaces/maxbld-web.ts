@@ -18,7 +18,16 @@ import type { WebSituation } from '@/components/surfaces/web/SearchBinding';
  * Dated 2026-12-01 (task-480 commit 6; RR-0587 D1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, the web half is the search page items 1 to 7 only):
  * also owed by the row that flips it: items 8 to 13 of task-480 on the web (outside Toronto while typing, the semi page, the remembered answer, the bar
  * title as typed, the no-report and loading screens), and the phone's addr route param never goes in a web URL (S-7; the lot row href stays /parcel-tool/<id>).
+ * Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3): the report data now has its own switch, MAXBLD_REPORT_DATA_LIVE above; this switch is read only by the
+ * web search page (SearchPageClient.tsx) and the public web report page (parcel-tool/[parcelId]/page.tsx).
  */
+/**
+ * THE REPORT DATA SWITCH (task-556, MF-144; RR-1259 item 3, operator 2026-12-21, verbatim: "it should always be on - we have no users"; the route grounder's
+ * ruling on PLAN-556-v5 section 3.3). It gates the phone's report read and write only: the stored read W (report-page.ts), the one-lot compute (report-compute.ts),
+ * the record read-or-compute (report-record.ts) and the Tracked Lots sizes (tracked.ts). The web pages keep MAXBLD_WEB_LIVE below (false). Typed boolean, as its
+ * sibling, so the guarded branches stay reachable to the type checker. Pinned true by src/tests/maxbld-web-pages.logic.test.ts.
+ */
+export const MAXBLD_REPORT_DATA_LIVE: boolean = true;
 export const MAXBLD_WEB_LIVE: boolean = false; // typed boolean so the guarded branches stay reachable to the type checker (OUTPUT panel, DeepSeek F13)
 
 /** The search page strings: the one content file of mobile_parcel_search (shared with the app; SV-SBIND judges its keys). */

@@ -1276,7 +1276,9 @@ describe('TC5 task-556 the house details form', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { useHouseDetails } = require('@/hooks/useHouseDetails') as typeof import('@/hooks/useHouseDetails');
   const OK = { data: { house_details: { footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', entered_at: '2026-12-21T12:00:00.000Z', entered_at_display: '21 Dec 2026', source: 'user' } } };
-  const v = (): PageView => view('page_house_details_open');
+  // The lookup attaches the response's house to the page view (lookup-flow.ts, beside concepts and sides), so the view is composed here as galView is.
+  const HOUSE = (rj('src/tests/fixtures/report-page/props/page_house_details_open.mobile.json').response_fixture as Json).house as NonNullable<PageView['house']>;
+  const v = (): PageView => ({ ...view('page_house_details_open'), house: HOUSE });
   const partText = (role: string): string => String((v().sections.find((s) => s.kind === 'house_details')?.parts.find((p) => p.role === role) as { text: string }).text);
   function Composed() {
     const submit = useHouseDetails('PCL-556');

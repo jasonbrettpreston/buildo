@@ -35156,7 +35156,7 @@
         },
         {
           "class": "400",
-          "ui": "FOOTPRINT_NOT_ALLOWED (details min_sqft, max_sqft), BASEMENT_REQUIRED, STOREYS_NOT_ALLOWED (details step, max) in that order; INVALID_JSON; VALIDATION_FAILED for an extra key, a bad parcel_id or a body that is not an object."
+          "ui": "FOOTPRINT_NOT_ALLOWED (details min_sqft, max_sqft), BASEMENT_REQUIRED, STOREYS_NOT_ALLOWED (details step, max) in that order; then FOOTPRINT_EXCEEDS_LOT when the footprint in square metres is more than house_details_footprint_lot_ratio_max times the lot's effective area (a lot with no area, or one below the implausible minimum, is not checked; task-556, RR-1241, RR-1259 item 1); INVALID_JSON; VALIDATION_FAILED for an extra key, a bad parcel_id or a body that is not an object."
         },
         {
           "class": "404",
@@ -35202,10 +35202,11 @@
     },
     "config": {
       "answer": "logic_variables",
-      "why": "The switch, the two footprint bounds, the storeys maximum and the entries a day are logic variables read by the route in one read.",
+      "why": "The switch, the two footprint bounds, the storeys maximum, the entries a day and the lot ratio (task-556) are logic variables read by the route in one read.",
       "evidence": [
         "scripts/seeds/logic_variables.json — house_details_*",
-        "migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)"
+        "migrations/347_house_details_entry_settings.sql — the five house-details settings (settings only, no table; written, applied by the DB job MF143-347 and the operator typed GO)",
+        "migrations/348_house_details_lot_ratio.sql — the lot ratio setting and the two footprint descriptions (task-556; written, applied by the DB job MF144-348 and the operator typed GO)"
       ],
       "logic_variables": [
         {
@@ -35218,9 +35219,9 @@
         {
           "name": "house_details_footprint_min_sqft",
           "min": 1,
-          "max": 1000,
+          "max": 999,
           "on_invalid": "fail",
-          "why": "Write-affecting: while the switch is on, a missing or out-of-bounds value, or a minimum not below the maximum, is a sanitised 500 with nothing written."
+          "why": "Write-affecting: while the switch is on, a missing or out-of-bounds value, or a minimum not below the maximum, is a sanitised 500 with nothing written. task-556 (seed bound 1000 -> 999, below the maximum's lower bound 1000, so a minimum can never equal a maximum)."
         },
         {
           "name": "house_details_footprint_max_sqft",
@@ -35242,6 +35243,13 @@
           "max": 100,
           "on_invalid": "fail",
           "why": "The rate limit (bucket parcels-house-details:{uid}, a day window); while the switch is on, a value that is not a whole number inside its bounds is a sanitised 500."
+        },
+        {
+          "name": "house_details_footprint_lot_ratio_max",
+          "min": 1,
+          "max": 10,
+          "on_invalid": "fail",
+          "why": "Write-affecting (task-556, the wild-mistake limit): while the switch is on, a missing or out-of-bounds value is a sanitised 500 with nothing written; inside the bounds a footprint above this many times the lot's effective area is refused with 400 FOOTPRINT_EXCEEDS_LOT."
         }
       ],
       "retired": []
