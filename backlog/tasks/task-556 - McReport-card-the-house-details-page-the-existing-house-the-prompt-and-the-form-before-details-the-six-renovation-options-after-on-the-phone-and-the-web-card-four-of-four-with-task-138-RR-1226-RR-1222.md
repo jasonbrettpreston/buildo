@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T19:42:00Z'
+updated_date: '2026-12-21T19:52:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -63,7 +63,7 @@ The report's data read is split from the web switch (RR-1259 item 3, scoped by t
 - MAXBLD_WEB_LIVE stays false for the web search page and the public web report page (RR-0438).
 - RR-1259 item 3 is read as lifting FE-39 and the task-325 ruling 2 for the phone, pending the operator.
 
-The F02 house-details surface gains the mobile platform and a rate_limited state (FE-07).
+The F02 house-details surface gains the mobile platform and a rate_limited state (FE-07); if surface-validate refuses the state at C1, the 429 line stays a page part only.
 
 Nothing is blurred. The form asks no lawfully-existing question. It uses existing controls only.
 
@@ -142,7 +142,7 @@ Order:
 - [ ] #22 The report's data read has its own switch, MAXBLD_REPORT_DATA_LIVE, true in src/lib/surfaces/maxbld-web.ts, read by the report read, the compute and Tracked Lots; MAXBLD_WEB_LIVE stays false and still gates the web search page and the public web report page (RR-0438), with its pin kept and a new pin for the data switch; the host-policy file and test are untouched; the off state is pinned by the tests that mock the new constant false; the report-compute header and a Spec 100 note record RR-1259 item 3 as lifting FE-39 and the task-325 ruling for the phone, pending the operator.
 - [ ] #23 After C2b the lane stops at planned stop S1 and makes no close commit until the orchestrator has built and rehearsed the migration 337 dev job, the operator has typed the GO, and the closed job log is in the lane folder, because with the data switch on a missing parcel_report_records table makes every phone lot lookup answer 500; the form's own tests plant nothing for the read.
 - [ ] #24 C3 is the later planned stop on this card, released by the orchestrator and the operator only when five conditions are recorded with evidence: the admin revert is built and folded, reverting the three rows together (task-213); migrations 337, 347 and 348 are applied on dev by the operator's typed GO; this page is built and its F02 strings are re-read against the mock; the task-276 states are settled; and the footprint-against-lot limit is built. Then one later migration sets house_details_entry_enabled to 1, and the seed maximum bound rises from 0 to 1 in the same commit with its two pins re-pinned.
-- [ ] #25 The F02 report_house_details_entry surface gains the mobile platform and a rate_limited state, with its content line, census entry, re-emitted descriptor, web and mobile goldens and emitted mobile files; the admin-media, surface-conformance and surface-validate counts are re-pinned from the C1 measure with their prior values.
+- [ ] #25 The F02 report_house_details_entry surface gains the mobile platform and a rate_limited state (if surface-validate refuses the state at C1, the 429 line stays a page part only, plan 3.7 c), with its content line, census entry, re-emitted descriptor, web and mobile goldens and emitted mobile files; the admin-media, surface-conformance and surface-validate counts are re-pinned from the C1 measure with their prior values.
 - [ ] #26 The plan carries the checklist A to F of the pre-plan checklist, every item, with the plan section that meets each and a result line for each (RR-1242).
 <!-- AC:END -->
 
@@ -223,7 +223,7 @@ Other rulings, from ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:
 - RR-1227 (:6656): the landing sample reflects the actual report.
 - RR-1254 (:6829): the Renovate chip shows 6 with a lock. This is Card B's.
 - RR-1240 (:6751) and RR-1241 (:6756): the server refuses only a wild mistake.
-- RR-1039 (:5535): 1.5 storeys picks the 2-storey version, and 2.5 picks the 3-storey version.
+- RR-1039 (:5535): 1.5 storeys picks the 2-storey version, 2.5 picks the 3-storey version, and 4 or more picks the 3-storey version for now (the operator's words, 4 or more - pick 3 for now; a ruling on the renovation loader's versions, not on the report pictures).
 - RR-1259 (:6854):
 - Item 1 rules the ratio 3.
 - Item 2 rules "whatever is standard, as for a password". The wording "Too many attempts. Try again later." is the orchestrator's reading, shown to the operator.
@@ -520,10 +520,10 @@ Picture storeys by entered storeys:
 | 2 | 2 | 3 |
 | 2.5 | 3 | 4 |
 | 3 | 3 | 4 |
-| 3.5 | 4 | 4 |
-| 4 | 4 | 4 |
+| 3.5 | 3 | 4 |
+| 4 | 3 | 4 |
 
-The rows 3.5 and 4 are pending the operator: Expand Envelope shows 4, the house's own height, until a 5-storey picture exists. If he says no, only the 3.5 and 4 pictures change. The 0.5 row is the reading, not a ruling.
+The rows 3.5 and 4 are pending the operator: the base pictures follow RR-1039 (4 or more picks the 3-storey version for now) and Expand Envelope shows 4 (RR-1035 on the 3-storey version), until a 5-storey picture exists. If he says the base pictures should be the 4-storey ones, only the base pictures at 3.5 and 4 change (4 instead of 3). The 0.5 row and the 3.5 reading are readings, not rulings.
 
 3.9 Landing sample
 
@@ -842,7 +842,7 @@ The old condition 6, the report read live, is met by this card's split and leave
 
 9. OWED ROWS
 - Removed: R+24.
-- R+25 stays with its owner card 6c.7 and is not built here: RR-1222 item 4, the form asks no lawfully-existing question.
+- R+25 is not built here: RR-1222 item 4 rules the form asks no lawfully-existing question. Its doc-9 row names 6c.7 as deliverer, and that card (task-98) is DROPPED at head. R+25 is not an owed entry of the page table, so this card adds no owed row for it.
 - ad_reno, null on the form state, needs an owed note on an open card (RR-1018). No open card can take it.
 - The only card on the ad slots is task-216 (LINK.MF-61, serve offers into the reports' ad slots D1 and D2, waiting on the MF-40 DB job). It is LATER, but it carries the dead label, which the page table's owner rule refuses (report-page.logic.test.ts:181-199).
 - The Spec 126 D3 row (:1133) names MF-40, which no card file carries as its own.
@@ -1018,7 +1018,7 @@ Stage A, by the orchestrator:
 | A1 size at registration | the orchestrator's registration figures; §11 | |
 | A2 files and readers gathered first | READERS-PLAN.md; §10 | |
 | A3 ids claimed and free | MF-144, FE-74, round-284, mig-348 (§0) | |
-| A4 operator choices settled first | RR-1259 items 1 to 3; the four pending items in §14 | |
+| A4 operator choices settled first | RR-1259 items 1 to 3; the pending items Q1 to Q5 and the open point in §14 | |
 | A5 the task-542 Spec 137 texts landed outside this window | the Known traps line hash | |
 
 Stage B, in the plan:
@@ -1247,7 +1247,7 @@ Ruled:
 
 Pending items. Each is built on its default.
 - Q1, FE-39: is RR-1259 item 3 meant to lift FE-39 and the task-325 ruling 2 for the phone, with every signed-in plan holder seeing the numbers, counted against the limit? Recommended yes. A no keeps MAXBLD_REPORT_DATA_LIVE false.
-- Q2, 3.5 and 4 storeys: Expand Envelope shows 4. Recommended yes. A no changes those two rows only.
+- Q2, 3.5 and 4 storeys: RR-1039 says 4 or more picks the 3-storey version for now, so the base pictures use the 3-storey version and Expand Envelope shows 4. Recommended yes. A no (4-storey base pictures) changes the 3.5 and 4 rows of 3.8 only.
 - Q3, the footprint-too-large line: "That footprint looks too large for this lot." Recommended yes. A no restores the mock sentence.
 - Q4, the Spec 90 exception for the offline submit. Recommended yes. A no queues the submit offline.
 - Q5, the footprint step of 10: none on the phone. To be confirmed at C1.

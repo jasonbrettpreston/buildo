@@ -7,7 +7,7 @@ plan-compliance-agents-s7-s11#2 folded:"F1b the operator's look on dev at 360, 3
 plan-compliance-agents-s7-s11#5 folded:"scripts/analysis/rule-lists.json: the new web and mobile goldens already match its exempt globs (:11)."
 plan-compliance-inc-6c#1 folded:"Every other row of the task-138 shared pin table marked SHARED is read from the C1 red run"
 plan-compliance-inc-6c#2 folded:"Before C3, the ten content keys of report_house_details_entry.content.json and the five API messages are re-read against mock v28"
-plan-compliance-inc-6c#4 folded:"R+25 stays with its owner card 6c.7 and is not built here"
+plan-compliance-inc-6c#4 folded:"R+25 is not an owed entry of the page table, so this card adds no owed row for it."
 plan-compliance-inc-6c#5 folded:"The mobile platform on the F02 report_house_details_entry census entry, as a FORM profile with contract_ref, rollback and state.fields"
 plan-compliance-mobile-90#1 folded:"This is a dated exception to the Spec 90 §7 offline mutation queue, in the Spec 90 and Spec 126 records."
 plan-compliance-mobile-98#5 folded:"A failed submit leaves the lookup cache untouched. A repeat 200 or 409 invalidates once and stacks no state."
