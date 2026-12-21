@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T16:00:00Z'
+updated_date: '2026-12-21T16:03:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -609,4 +609,6 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 Dated note 2026-12-21 (orchestrator; plan review round 1, docs/reports/reviews/task-555/; RR-1238, RR-1235): the plan on this card is PLAN-555-v4, the one fold of the plan grounder's round 1 ruling (81 findings: 52 confirmed, 27 rejected, 2 conflict); the earlier note that names PLAN-555-v1 is of its day. Size, notice only: estimate about 250,000 bytes (GUESS), realistic upper about 425,000, review stop 480,000 bytes, a size-stop grounder above it, nothing cut and the card not split (RR-1238). The row-adding work commit names its new register row in words (RR-1235).
 
 2026-12-21 taken on the board at lane launch (lane mchouseapi555, worktree /Users/brettpreston_macmini/Buildo-wt-mchouseapi555, branch wf2/mchouseapi555), RR-0240
+
+2026-12-21 session 1 (lane mchouseapi555): launched on plan PLAN-555-v4 at head ba1d1f666; from the plan head 02ffbfb3a to this head nothing under src, scripts, migrations, docs/specs or .husky changed (git diff --stat empty), so the plan's cites hold. Commit 0 registers prereg-MF-143-1 (round 283, claimed in ~/Buildo-scratch/ids/round-283 by the orchestrator) and the panel record MF-143.json, with the launch review context docs/reports/reviews/task-555/context-r5.md; no surface path moves; no database touched. The MF-143 queue row naming migration 347 is in this base (6dd2053c5); the orchestrator's parse test of the three-row insert on the test stack passed and rolled back (~/Buildo-scratch/dbjobs/MF143-347/prelaunch/parse-test.out).
 <!-- SECTION:NOTES:END -->
