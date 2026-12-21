@@ -1312,3 +1312,50 @@ describe('task-138 the six renovation options on the web (MF-141)', () => {
     expect(spoken()).toBe('See details: Back');
   });
 });
+
+// TA7 (task-554, MF-142; PLAN-554-v4 sections 3.1 to 3.4, 3.10 and AC12; RR-1224, RR-1225): the From above and From the side faces of the six renovation options
+// on the web, read from the renovation page state, drawn by the existing faces and rows with no renderer edit. 375 px: jsdom draws no layout, so the class case is
+// asserted in the form of the task-497 T7 case above: no face row and no size-sheet row of o7 carries a fixed or minimum width or a breakpoint class.
+describe('TA7 task-554 the two faces on the six renovation options (MF-142)', () => {
+  const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const ROWS: Record<string, string[]> = { above: ['Addition', 'Width', 'Rear', 'Footprint'], side: ['Storeys', 'Height', 'Main wall height'] };
+  const HEAD: Record<string, string> = { above: 'From above', side: 'From the side' };
+  const O7: Record<string, string[]> = { above: ['14.2 ft (4.32 m)', '19.1 ft (5.81 m)', '19.9 ft (6.08 m)', '270 sq ft · 25 m²'], side: ['2', '18.2 ft (5.54 m)', '17.2 ft (5.24 m)'] };
+  const golden = (target: string): Record<string, unknown> => JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_GOLDEN_DIR, `renovation.${target}.json`), 'utf8'));
+  const view = (target: string, response?: Record<string, unknown>): PageView => pageViewOf(response ? buildPage(response, reportCtx) : golden(target).rendered_tree as Record<string, unknown>, { target }, reportCtx) as PageView;
+  const WIDE = /(^|\s)(w-\[|min-w-|md:)/;
+  for (const target of TARGETS as string[]) {
+    it(`${target}: both faces on each of the six in the Option 1 row form; o7 shows its seven Back figures, the five read Not yet evaluated; o7's size sheet holds the seven rows with (estimated) under Addition; no fixed width (375 px class case)`, () => {
+      const { container } = render(<ReportPage view={view(target)} footer={FOOTER} />);
+      for (const id of SIX) {
+        const faces = [...container.querySelectorAll(`#${id} [data-view]`)] as HTMLElement[];
+        expect(faces.map((f) => f.dataset.view), `${target} ${id}`).toEqual(['above', 'side']);
+        for (const f of faces) {
+          const v = f.dataset.view as string;
+          expect(f.firstElementChild?.textContent, `${target} ${id} ${v}`).toBe(HEAD[v]);
+          expect([...f.querySelectorAll('dt')].map((d) => d.textContent), `${target} ${id} ${v}`).toEqual(ROWS[v]);
+          const dds = [...f.querySelectorAll('dd')].map((d) => d.textContent);
+          expect(dds, `${target} ${id} ${v}`).toEqual(id === 'o7' ? O7[v] : (ROWS[v] as string[]).map(() => 'Not yet evaluated'));
+          for (const el of [f, ...f.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), `${target} ${id} ${v}`).not.toMatch(WIDE);
+        }
+      }
+      const sheet = container.querySelector('#o7 [data-panel] dl') as HTMLElement;
+      const labels = [...sheet.querySelectorAll('dt')].map((d) => d.textContent);
+      expect(labels.slice(4)).toEqual([...(ROWS.above as string[]), ...(ROWS.side as string[])]);
+      const addition = [...sheet.children].find((r) => r.querySelector('dt')?.textContent === 'Addition') as HTMLElement;
+      expect(addition.querySelector('dd')?.textContent).toBe('14.2 ft (4.32 m)(estimated)');
+      for (const el of [sheet, ...sheet.querySelectorAll('*')]) expect(String(el.getAttribute('class') ?? ''), target).not.toMatch(WIDE);
+    });
+  }
+  it('TA2 on the web: a Rear row with nothing stored reads the dash on the face and in the sheet, and the rows after it keep their own figures', () => {
+    const r = JSON.parse(JSON.stringify(golden('web').response_fixture)) as { values: Record<string, string>; flags: Record<string, boolean> };
+    delete r.values['o7.above.rear'];
+    delete r.values['o7.row.rear'];
+    const { container } = render(<ReportPage view={view('web', r as unknown as Record<string, unknown>)} footer={FOOTER} />);
+    const dash = String(reportCtx.content.states.null_value);
+    const pairsOf = (root: Element): string[][] => [...root.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt')?.textContent ?? '', row.querySelector('dd')?.textContent ?? '']);
+    expect(pairsOf(container.querySelector('#o7 [data-view="above"]')!)).toEqual([['Addition', O7.above![0]], ['Width', O7.above![1]], ['Rear', dash], ['Footprint', O7.above![3]]]);
+    expect(pairsOf(container.querySelector('#o7 [data-view="side"]')!)).toEqual([['Storeys', '2'], ['Height', '18.2 ft (5.54 m)'], ['Main wall height', '17.2 ft (5.24 m)']]);
+    expect(pairsOf(container.querySelector('#o7 [data-panel]')!).slice(6, 9)).toEqual([['Rear', dash], ['Footprint', '270 sq ft (25 m²)'], ['Storeys', '2']]);
+  });
+});

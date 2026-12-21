@@ -172,7 +172,9 @@ const ROOF_PLAIN = { roof_flat_o3: false, roof_pitched_o3: false, roof_none_o3: 
 // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): the six renovation options are hidden on these lots (no stored renovation row); each still gets its declared flags (false) and the two lot facts
 // its size sheet carries (Corner lot and the version line), as every option section does. Prior pins: hidden [], and none of these keys.
 const RENO6 = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
-const RENO_FLAGS: Record<string, boolean> = Object.fromEntries(RENO6.flatMap((o) => [[`most_space_${o}`, false], [`sheet_${o}`, false], [`reason_${o}`, false], [`exception_${o}`, false]]));
+// task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 8; RR-1022 Q2): + est_o7 false, the "(estimated)" flag of the Addition Back Addition row (the
+// producer sends it always, true only with a sent Addition value whose stored row carries the engine's assumed-depth word); prior pin without it.
+const RENO_FLAGS: Record<string, boolean> = { ...Object.fromEntries(RENO6.flatMap((o) => [[`most_space_${o}`, false], [`sheet_${o}`, false], [`reason_${o}`, false], [`exception_${o}`, false]])), est_o7: false };
 const RENO_LOT: Record<string, string> = Object.fromEntries(RENO6.flatMap((o) => [[`${o}.row.corner`, 'No'], [`${o}.size.ver`, 'Calculated 11 Nov 2026 · by-law data version ab12cd34']]));
 const EXPECTED_CURRENT = {
   page: 'v21',
@@ -886,5 +888,78 @@ describe('T7 task-138: the six renovation options are shown, hidden or not evalu
     const page = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-page.json'), 'utf8')) as { sections: Array<{ id: string; parts: Array<Record<string, unknown>> }> };
     page.sections.find((x) => x.id === 'o7')!.parts.find((p) => p.rule === 'reason_text')!.field = 'reno_back_gfa_m2';
     expect(() => pageBindings(page)).toThrow('the reason_text rule binds the permitted field only (reno_back_gfa_m2)');
+  });
+});
+
+// task-554 (MF-142; PLAN-554-v4 sections 3.6 and 3.11, TA4, TA5 and TA10; RR-1025, RR-1198, RR-1022 Q2): the Addition row's "(estimated)" flag est_o7 and the
+// No Back fits rule. Every planted row is built with makeStoredScenarioRow; each lock has its planted twin. The engine word of the assumed depth and the two
+// no-Back words are read from building-types.json (no word typed here twice).
+describe('task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10)', () => {
+  const BT = JSON.parse(read('scripts/seeds/bylaw/building-types.json')) as { renovation: { words: { flag: { existing_depth_assumed: string }; not_applicable_reasons: string[] } } };
+  const ASSUMED = BT.renovation.words.flag.existing_depth_assumed;
+  const LOT = { id: 554, parcel_id: 'P-554', address: null, zoning: null, columns: { lot_size_sqm: 300 } };
+  const BACK: Record<string, string> = { reno_back_gfa_m2: '50.2', reno_back_depth_fit_m: '4.32', reno_back_width_m: '5.81', reno_back_rear_yard_m: '6.08', reno_back_footprint_fit_m2: '25.1', reno_back_storeys: '2', reno_back_height_m: '5.54', reno_back_main_wall_m: '5.24' };
+  const rows = (over: Record<string, Partial<StoredRow>> = {}, bt = 'renovation_addition'): StoredRow[] => Object.entries(BACK).map(([f, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: bt, field_id: f, status: 'computed', value: v, unit: null, reason: null, flags: [], ...(over[f] ?? {}) }));
+  const proj = (rs: StoredRow[]) => projectStoredPage({ lot: LOT, stamp: makeLotStamp(), rows: rs, current: CURRENT_SEED_SHAS });
+  const o7Parts = (r: ReturnType<typeof proj>): Array<{ role: string; text: string }> => ((buildPage(r.response as unknown as Record<string, unknown>, reportCtx).sections as Array<{ id: string; parts: Array<{ role: string; text: string }> }>).find((x) => x.id === 'o7')?.parts ?? []);
+  const STATUS = (JSON.parse(read('scripts/surfaces/_schema/report-presentation.json')) as { status_text: Record<string, string> }).status_text;
+  const noBack = (word: string): Record<string, Partial<StoredRow>> => ({ reno_back_gfa_m2: { value: '0' }, reno_back_height_m: { status: 'not_applicable', value: null, reason: word }, reno_back_main_wall_m: { status: 'not_applicable', value: null, reason: word } });
+  const o7Keys = (v: Record<string, string>): string[] => Object.keys(v).filter((k) => k.startsWith('o7.') && !['o7.row.corner', 'o7.row.heritage', 'o7.row.ravine', 'o7.size.ver', 'o7.panel.reason'].includes(k)).sort();
+
+  it('TA4: a sent Addition value whose stored row carries the assumed-depth word sets est_o7 and builds "(estimated)" under the Addition row of the size sheet only', () => {
+    const r = proj(rows({ reno_back_depth_fit_m: { flags: [ASSUMED] } }));
+    expect(r.response.values['o7.row.addition']).toBe('14.2 ft (4.32 m)');
+    expect(r.response.flags.est_o7).toBe(true);
+    const subs = o7Parts(r).filter((p) => p.role === 'size.row.sub');
+    expect(subs.map((p) => p.text)).toEqual(['(estimated)']);
+    expect(o7Parts(r).filter((p) => /^(above|side)\./.test(p.role)).some((p) => p.text === '(estimated)')).toBe(false);
+  });
+  it('TA5: no assumed-depth word, or the word on a row not computed (no Addition value sent), gives est_o7 false and no sub part; planted: the word on the Footprint row alone does not set it', () => {
+    for (const r of [proj(rows()), proj(rows({ reno_back_depth_fit_m: { status: 'not_evaluated', value: null, reason: 'fit_inputs_missing', flags: [ASSUMED] } })), proj(rows({ reno_back_footprint_fit_m2: { flags: [ASSUMED] } }))]) {
+      expect(r.response.flags.est_o7).toBe(false);
+      expect(o7Parts(r).filter((p) => p.role === 'size.row.sub')).toEqual([]);
+    }
+  });
+  it('TA10 (a): a height row not_applicable back_below_min_depth (size computed 0) makes Addition Back not evaluated with that reason: See details reads No Back fits; no o7 cost, size or figure key; no picture storeys; est_o7 false', () => {
+    const r = proj(rows({ ...noBack('back_below_min_depth'), reno_back_depth_fit_m: { flags: [ASSUMED] } }));
+    expect([r.response.not_evaluated.includes('o7'), r.response.hidden.includes('o7'), r.lineage.options.o7?.shown_as, r.lineage.options.o7?.reason]).toEqual([true, false, 'not_evaluated', 'back_below_min_depth']);
+    expect([r.response.values['o7.panel.reason'], r.response.flags.reason_o7]).toEqual(['No Back fits', true]);
+    expect(o7Keys(r.response.values)).toEqual([]);
+    expect([r.response.flags.est_o7, r.response.flags.most_space_o7, r.picture_facts.o7?.storeys]).toEqual([false, false, null]);
+  });
+  it('TA10 (b): no_back_room reads Not yet evaluated; planted twins: a computed height row stays shown with its figures; o9 with the same rows stays shown', () => {
+    const r = proj(rows(noBack('no_back_room')));
+    expect([r.lineage.options.o7?.shown_as, r.lineage.options.o7?.reason, r.response.values['o7.panel.reason']]).toEqual(['not_evaluated', 'no_back_room', 'Not yet evaluated']);
+    const shown = proj(rows());
+    expect([shown.lineage.options.o7?.shown_as, shown.lineage.options.o7?.reason, shown.response.values['o7.size.value'], shown.response.values['o7.side.height']]).toEqual(['shown', null, '540', '18.2 ft (5.54 m)']);
+    const o9 = proj([...rows(noBack('back_below_min_depth')), makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: 'renovation_addition', field_id: 'reno_addition_gfa_m2', status: 'computed', value: '85', unit: null, reason: null, flags: [] })]);
+    expect([o9.lineage.options.o9?.shown_as, o9.lineage.options.o9?.reason]).toEqual(['shown', null]);
+    expect(BT.renovation.words.not_applicable_reasons).toEqual(['no_back_room', 'back_below_min_depth']);
+  });
+  it('TA10 (c): the six Back reason words each have a status text: No Back fits for back_below_min_depth, Not yet evaluated for the other five', () => {
+    const words = ['no_back_room', 'back_below_min_depth', 'fit_inputs_missing', 'existing_depth_beyond_lot', 'fitted_height_above_max', 'fitted_main_wall_above_max'];
+    expect(words.map((w) => [w, STATUS[`not_evaluated:${w}`]])).toEqual(words.map((w) => [w, w === 'back_below_min_depth' ? 'No Back fits' : 'Not yet evaluated']));
+  });
+  it('TA10 (d): a size row not_evaluated fit_inputs_missing reads Not yet evaluated in See details; planted twin: a computed size and height stay shown with no reason', () => {
+    const r = proj(rows({ reno_back_gfa_m2: { status: 'not_evaluated', value: null, reason: 'fit_inputs_missing' } }));
+    expect([r.lineage.options.o7?.shown_as, r.response.values['o7.panel.reason'], r.response.flags.reason_o7]).toEqual(['not_evaluated', 'Not yet evaluated', true]);
+    const twin = proj(rows());
+    expect([twin.lineage.options.o7?.shown_as, twin.response.values['o7.panel.reason'], twin.response.flags.reason_o7]).toEqual(['shown', undefined, false]);
+  });
+  it('TA10 (e): the arm is the only route: a stored no-Back word on another option, or on a renovation option with no size row, leaves its reason null', () => {
+    const o1 = proj([makeStoredScenarioRow({ ...CURRENT_SEED_SHAS }), makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, field_id: 'height_fit_pitched_m', status: 'not_applicable', value: null, reason: 'back_below_min_depth' })]);
+    expect([o1.lineage.options.o1?.shown_as, o1.lineage.options.o1?.reason]).toEqual(['shown', null]);
+    const noSize = proj([makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: 'renovation_addition', field_id: 'reno_back_height_m', status: 'not_applicable', value: null, reason: 'back_below_min_depth' })]);
+    expect([noSize.lineage.options.o7?.shown_as, noSize.lineage.options.o7?.reason]).toEqual(['hidden', null]);
+  });
+  it('TA10 (f): a Tracked Lots favourite on an Addition Back with no Back gives the name with no size; planted twin: a computed Back gives its size', async () => {
+    const { pickRowOption } = await import('@/lib/parcels/tracked');
+    expect(pickRowOption(proj(rows(noBack('back_below_min_depth'))).lineage, 'P-554', 'o7')).toEqual({ optionId: 'o7', optionUnits: null, maxBuild: null });
+    expect(pickRowOption(proj(rows()).lineage, 'P-554', 'o7').maxBuild).not.toBeNull();
+  });
+  it('pin 8 twin: est_o7 is the only est flag; a planted est_o9 true is not the producer flag set', () => {
+    const r = proj(rows());
+    expect(Object.keys(r.response.flags).filter((k) => k.startsWith('est_'))).toEqual(['est_o7']);
+    expect({ ...r.response.flags, est_o9: true }).not.toEqual(r.response.flags);
   });
 });

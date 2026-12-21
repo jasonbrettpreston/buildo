@@ -65,6 +65,12 @@
     "side_o3",
     "side_o4",
     "side_o5",
+    "side_o7",
+    "side_o9",
+    "side_o10",
+    "side_o11",
+    "side_o12",
+    "side_o13",
     "roof_flat_o3",
     "roof_pitched_o3",
     "roof_none_o3",
@@ -102,7 +108,8 @@
     "exception_o10",
     "exception_o11",
     "exception_o12",
-    "exception_o13"
+    "exception_o13",
+    "est_o7"
   ],
   "drawing": {
     "frame": 1000,
@@ -275,38 +282,74 @@
     {
       "brief": "B17",
       "section": "o7",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
       "brief": "B17",
       "section": "o9",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
       "brief": "B17",
       "section": "o10",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
       "brief": "B17",
       "section": "o11",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
       "brief": "B17",
       "section": "o12",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
       "brief": "B17",
       "section": "o13",
-      "task": "task-554",
-      "why": "From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226)"
+      "task": "task-288",
+      "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o7",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o9",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o10",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o11",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o12",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+    },
+    {
+      "brief": "VIEW-S",
+      "section": "o13",
+      "task": "task-126",
+      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
     },
     {
       "brief": "R+31",
@@ -5346,6 +5389,154 @@
           "when": "gal_o7"
         },
         {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "field": "reno_back_depth_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.above.addition"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "field": "reno_back_width_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.above.width"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "field": "reno_back_rear_yard_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.above.rear"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "field": "reno_back_footprint_fit_m2",
+          "rule": "area_sqft_m2_dot",
+          "key": "o7.above.footprint"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o7"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "field": "reno_back_storeys",
+          "rule": "int",
+          "key": "o7.side.storeys"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "field": "reno_back_height_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.side.height"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "field": "reno_back_main_wall_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.side.walls"
+        },
+        {
           "role": "size.badge",
           "brief": "B6",
           "field": "reno_back_gfa_m2",
@@ -5510,6 +5701,96 @@
           "field": "reno_back_gfa_m2",
           "rule": "area_sqft_m2_paren",
           "key": "o7.row.max"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.17",
+          "field": "reno_back_depth_fit_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.row.addition"
+        },
+        {
+          "role": "size.row.sub",
+          "brief": "B9.17.1",
+          "content": "row.estimated",
+          "when": "est_o7"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.21",
+          "content": "above.width"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.21",
+          "field": "reno_back_width_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.row.width"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.15",
+          "field": "reno_back_rear_yard_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.row.rear"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.11",
+          "field": "reno_back_footprint_fit_m2",
+          "rule": "area_sqft_m2_paren",
+          "key": "o7.row.footprint"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.2",
+          "field": "reno_back_storeys",
+          "rule": "int",
+          "key": "o7.row.storeys"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.3",
+          "field": "reno_back_height_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.row.height"
+        },
+        {
+          "role": "size.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "size.row.value",
+          "brief": "B9.18",
+          "field": "reno_back_main_wall_m",
+          "rule": "len_ft_m_paren",
+          "key": "o7.row.wall"
         },
         {
           "role": "size.panel.ver",
@@ -5687,6 +5968,154 @@
           "content": "gal.slide",
           "gallery": true,
           "when": "gal_o9"
+        },
+        {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o9"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
         },
         {
           "role": "size.badge",
@@ -6023,6 +6452,154 @@
           "when": "gal_o10"
         },
         {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o10"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
           "role": "size.badge",
           "brief": "B6",
           "field": "reno_expand_gain_m2",
@@ -6355,6 +6932,154 @@
           "content": "gal.slide",
           "gallery": true,
           "when": "gal_o11"
+        },
+        {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o11"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
         },
         {
           "role": "size.badge",
@@ -6691,6 +7416,154 @@
           "when": "gal_o12"
         },
         {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o12"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
           "role": "size.badge",
           "brief": "B6",
           "field": "reno_basement_underpinned_m2",
@@ -7023,6 +7896,154 @@
           "content": "gal.slide",
           "gallery": true,
           "when": "gal_o13"
+        },
+        {
+          "role": "lotview.above",
+          "brief": "B17",
+          "content": "lotview.above.label",
+          "drawing": true,
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.shape",
+          "needs": [
+            "outline_shape"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.edges",
+          "needs": [
+            "outline_edges"
+          ]
+        },
+        {
+          "role": "lotview.note",
+          "brief": "B18",
+          "content": "lotview.note.unevaluated",
+          "needs": [
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "lotview.caption",
+          "brief": "B18",
+          "content": "lotview.caption",
+          "needs": [
+            "drawn",
+            "outline_shape",
+            "outline_edges",
+            "outline_unevaluated"
+          ]
+        },
+        {
+          "role": "above.label",
+          "brief": "B17",
+          "content": "lotview.above.label"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.17",
+          "content": "above.addition"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B17",
+          "content": "above.width"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B17",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.15",
+          "content": "above.rear"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.15",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "above.row.label",
+          "brief": "B9.11",
+          "content": "row.footprint"
+        },
+        {
+          "role": "above.row.value",
+          "brief": "B9.11",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.label",
+          "brief": "B17",
+          "content": "lotview.side.label"
+        },
+        {
+          "role": "view.picture",
+          "brief": "VIEW-S",
+          "content": "lotview.side.label",
+          "side": true,
+          "when": "side_o13"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.2",
+          "content": "row.storeys"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.2",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.3",
+          "content": "row.height"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.3",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
+        },
+        {
+          "role": "side.row.label",
+          "brief": "B9.18",
+          "content": "side.walls"
+        },
+        {
+          "role": "side.row.value",
+          "brief": "B9.18",
+          "pending": "available",
+          "task": "task-276",
+          "why": "Back figure waits for the engine and the v27 look"
         },
         {
           "role": "size.badge",

@@ -184,11 +184,33 @@ describe('FE-69 the phone binding and host keep the slide id and the cache key',
 // task-525 C7 label commit (dated 2026-12-11): the picture part only (the label parts are view.label and view.word); prior filter: every view.* role.
 const sideParts = (tree: Json, id: string): Json[] => (section(tree, id).parts as Json[]).filter((p) => p.role === 'view.picture');
 describe('task-525 C7 the From the side picture part', () => {
-  it('the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only', () => {
-    const placed = (table().sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
-    expect(placed).toEqual(['o1', 'o2', 'o3', 'o4', 'o5'].map((o) => [o, 'VIEW-S', `side_${o}`, true]));
-    expect((table().flags as string[]).filter((x) => x.startsWith('side_'))).toEqual(['side_o1', 'side_o2', 'side_o3', 'side_o4', 'side_o5']);
-    expect((table().owed as Json[]).filter((o) => o.brief === 'VIEW-S')).toEqual([]);
+  // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 7; RR-1225 "it is standard all options are the same" widens task-525's scope, which no operator
+  // sentence set): the six renovation sections o7, o9 to o13 also place view.picture with their side flags, and each carries one VIEW-S owed entry tagged
+  // task-126 (no renovation side key yet). Prior pin: view.picture on o1 to o5 only, flags side_o1 to side_o5 only, no VIEW-S owed entry; prior title
+  // 'the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only'.
+  const SIDED = ['o1', 'o2', 'o3', 'o4', 'o5', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  const sideProblems = (t: Json): string[] => {
+    const placed = (t.sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
+    const flags = (t.flags as string[]).filter((x) => x.startsWith('side_'));
+    const owed = (t.owed as Json[]).filter((o) => o.brief === 'VIEW-S').map((o) => `${o.section} ${o.task}`);
+    return [
+      ...(JSON.stringify(placed) === JSON.stringify(SIDED.map((o) => [o, 'VIEW-S', `side_${o}`, true])) ? [] : ['view.picture places']),
+      ...(JSON.stringify(flags) === JSON.stringify(SIDED.map((o) => `side_${o}`)) ? [] : ['side flags']),
+      ...(JSON.stringify(owed) === JSON.stringify(RENO.map((o) => `${o} task-126`)) ? [] : ['VIEW-S owed']),
+    ];
+  };
+  it('the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes VIEW-S on the six renovation sections to task-126; planted: view.picture on o8, side_o8 declared, one VIEW-S entry missing', () => {
+    expect(sideProblems(table())).toEqual([]);
+    const a = clone(table());
+    ((a.sections as Json[]).find((x) => x.id === 'o8')!.parts as Json[]).push({ role: 'view.picture', brief: 'VIEW-S', content: 'lotview.side.label', side: true, when: 'side_o8' });
+    expect(sideProblems(a)).toEqual(['view.picture places']);
+    const b = clone(table());
+    (b.flags as string[]).push('side_o8');
+    expect(sideProblems(b)).toEqual(['side flags']);
+    const c = clone(table());
+    c.owed = (c.owed as Json[]).filter((o) => !(o.brief === 'VIEW-S' && o.section === 'o12'));
+    expect(sideProblems(c)).toEqual(['VIEW-S owed']);
   });
   it('the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option', () => {
     const tree = buildPage(gallery(), reportCtx);

@@ -42,7 +42,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
 
-124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.
+165 gaps, 143 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 214 rows.
 
 | Section | Element | Waiting on | Task |
 |---|---|---|---|
@@ -154,7 +154,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
 | o7 | Add house details | Add house details: the bubble and button for the owner input of the existing house (increment 6c); the form and the before-details state are task-556, the entry route task-555 (RR-1226) | task-556 |
 | o7 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
-| o7 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o7 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o7 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+| o9 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Width | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Footprint | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Storeys | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Height | Back figure waits for the engine and the v27 look | task-276 |
+| o9 | Main wall height | Back figure waits for the engine and the v27 look | task-276 |
 | o9 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o9 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o9 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
@@ -165,7 +173,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o9 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o9 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
 | o9 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
-| o9 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o9 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o9 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+| o10 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Width | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Footprint | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Storeys | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Height | Back figure waits for the engine and the v27 look | task-276 |
+| o10 | Main wall height | Back figure waits for the engine and the v27 look | task-276 |
 | o10 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o10 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o10 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
@@ -176,7 +192,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o10 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o10 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
 | o10 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
-| o10 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o10 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o10 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+| o11 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Width | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Footprint | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Storeys | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Height | Back figure waits for the engine and the v27 look | task-276 |
+| o11 | Main wall height | Back figure waits for the engine and the v27 look | task-276 |
 | o11 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o11 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o11 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
@@ -186,7 +210,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o11 | Cost to build details | open item 24 | task-277 |
 | o11 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o11 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
-| o11 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o11 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o11 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+| o12 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Width | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Footprint | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Storeys | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Height | Back figure waits for the engine and the v27 look | task-276 |
+| o12 | Main wall height | Back figure waits for the engine and the v27 look | task-276 |
 | o12 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o12 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o12 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
@@ -196,7 +228,15 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o12 | Cost to build details | open item 24 | task-277 |
 | o12 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o12 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
-| o12 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o12 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o12 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+| o13 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Width | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Footprint | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Storeys | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Height | Back figure waits for the engine and the v27 look | task-276 |
+| o13 | Main wall height | Back figure waits for the engine and the v27 look | task-276 |
 | o13 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | task-277 |
 | o13 | Cost to build | MB-86 scenario cost line not on origin | task-277 |
 | o13 | Cost per sq ft | MB-86 scenario cost line not on origin | task-277 |
@@ -206,7 +246,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | o13 | Cost to build details | open item 24 | task-277 |
 | o13 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
 | o13 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
-| o13 | From above and From the side | From above and From the side: the lot views of this renovation option (and on Addition Back the seven Back rows: Addition, Width, Rear, Footprint, Storeys, Height, Main wall height), built by task-554 (RR-1225, RR-1226) | task-554 |
+| o13 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+| o13 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
 | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
 | o8 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |

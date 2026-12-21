@@ -1,0 +1,63 @@
+task-554 (MF-142) C2 red proof. Lane mcreno554, session 1, 2026-12-20.
+Method: the web locks of PLAN-554-v4 section 5 (pins 1, 2, 4 to 10, 12 with their twins, the route-ruled re-pin of report-pictures :76 and :83 (Sonnet-Route-554-C1), TA1 to TA7 and TA9 to TA11) were staged with the card only (stat below) and a commit attempted on the C1 tree, before any table, text, projection, sample or golden change; the pre-commit related run refused it (exit 1, HEAD unchanged at the C1 commit). The files were then unstaged (git restore --staged, the index only).
+HEAD: 75cc65ce2bd58687dce50fa1a792dfcf6cb90323
+
+## Staged for the refused attempt
+ ...f-four-with-task-138-RR-1226-RR-1224-RR-1225.md |   4 +-
+ src/tests/admin-report-preview-live.logic.test.ts  |  19 +-
+ src/tests/customer-report-read.logic.test.ts       |  77 +++++++-
+ src/tests/report-pictures.logic.test.ts            |  34 +++-
+ src/tests/report-record.logic.test.ts              |  12 +-
+ src/tests/report-schema.logic.test.ts              |   9 +-
+ src/tests/surfaces/report-gallery.logic.test.ts    |  32 +++-
+ src/tests/surfaces/report-page.logic.test.ts       | 200 ++++++++++++++++++---
+ src/tests/surfaces/report-page.ui.test.tsx         |  47 +++++
+ src/tests/surfaces/web-landing.logic.test.ts       |  21 +++
+ 10 files changed, 419 insertions(+), 36 deletions(-)
+
+## Failing tests (the related run)
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B1: every number in an option section is a McBylaws row the engine writes for that section's building type (fe.05, fe.18) > (a) control: the committed page and seeds (with a house entry) give no finding, over at least 78 checked pairs (non-vacuous)
+ FAIL  src/tests/admin-report-preview-live.logic.test.ts > B1: every number in an option section is a McBylaws row the engine writes for that section's building type (fe.05, fe.18) > (a2) task-138: with no house entry the findings are exactly the six renovation size pairs and the seven o7 Back pairs (the permitted reason parts exempt); with the entry none
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent
+ FAIL  src/tests/customer-report-read.logic.test.ts > T7 the route: the real lookup route over the real read module > a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > pin 8 twin: est_o7 is the only est flag; a planted est_o9 true is not the producer flag set
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (a): a height row not_applicable back_below_min_depth (size computed 0) makes Addition Back not evaluated with that reason: See details reads No Back fits; no o7 cost, size or figure key; no picture storeys; est_o7 false
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (b): no_back_room reads Not yet evaluated; planted twins: a computed height row stays shown with its figures; o9 with the same rows stays shown
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (c): the six Back reason words each have a status text: No Back fits for back_below_min_depth, Not yet evaluated for the other five
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (d): a size row not_evaluated fit_inputs_missing reads Not yet evaluated in See details; planted twin: a computed size and height stay shown with no reason
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (f): a Tracked Lots favourite on an Addition Back with no Back gives the name with no size; planted twin: a computed Back gives its size
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA4: a sent Addition value whose stored row carries the assumed-depth word sets est_o7 and builds "(estimated)" under the Addition row of the size sheet only
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA5: no assumed-depth word, or the word on a row not computed (no Addition value sent), gives est_o7 false and no sub part; planted: the word on the Footprint row alone does not set it
+ FAIL  src/tests/report-pictures.logic.test.ts > TA6 o7 reads the fitted Back storeys, and null whenever the page shows no Back > the positive control: o7 = 2, o1 = 3, o2 = 4
+ FAIL  src/tests/report-pictures.logic.test.ts > TA6 o7 reads the fitted Back storeys, and null whenever the page shows no Back > twins: a not_applicable height row with back_below_min_depth or no_back_room (the No Back fits arm) reads null; any other reason leaves o7 shown with 2
+ FAIL  src/tests/report-pictures.logic.test.ts > the facts: o1 and o2 read the storeys their side line states; the page gates hold > o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 and o4 read the shown arm; o5 to o8 state none (null)
+ FAIL  src/tests/report-record.logic.test.ts > P3 the stored set is the page table's own > the eight types (the three drawn new-build types and the five renovation types) and permitted plus the bound catalogue fields (thirty-eight of them)
+ FAIL  src/tests/report-schema.logic.test.ts > E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card
+ FAIL  src/tests/surfaces/report-gallery.logic.test.ts > task-525 C7 the From the side picture part > the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes VIEW-S on the six renovation sections to task-126; planted: view.picture on o8, side_o8 declared, one VIEW-S entry missing
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P1 the page table covers the brief and binds only what exists > every brief v4 element id is placed, a frame, or listed owed; nothing else
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > T2: each of the six carries the role list of plan 3.1 in order and declares its sheet, reason, exception, Most space, gallery and side flags (o7 also est_o7); planted: o11 without cost.button, an extra role on o7, the sub before its value
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > T6: no owed entry tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > TA1: each of the six holds lotview.above, the three notes, the caption, above.label, side.label and view.picture in the Option 1 form, with side_<o> declared; planted: o10 without view.picture, side_o12 undeclared
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > TA11: o9 to o13 hold 35 waiting face values tagged task-276 (seven each, no number); planted: one tag removed
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > TA2: the o7 face rows bind the seven stored Back fields; a Rear row not computed sends no key, reads the dash and the rows after it keep their figures; planted: the Rear value part dropped shifts the pairs
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > task-138 the six renovation option sections (MF-141) > TA3: the o7 size sheet holds the seven Back pairs after the B9.1 row and the "(estimated)" sub after the Addition value; a Rear row not computed reads the dash with the later pairs aligned; planted: the sub moved before its value
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 7
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG3 task-535: a tag names only open cards before its first bracket > task-554 (pin 2 twin): an owed entry tagged task-554 breaks the pinned owners; an unknown id fails by name
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > TG4 task-345: the owed entries by section (39 after task-554 C2) > the owed list holds 39 entries, pinned by section
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TA7 task-554 the two faces on the six renovation options (MF-142) > admin: both faces on each of the six in the Option 1 row form; o7 shows its seven Back figures, the five read Not yet evaluated; o7's size sheet holds the seven rows with (estimated) under Addition; no fixed width (375 px class case)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TA7 task-554 the two faces on the six renovation options (MF-142) > mobile: both faces on each of the six in the Option 1 row form; o7 shows its seven Back figures, the five read Not yet evaluated; o7's size sheet holds the seven rows with (estimated) under Addition; no fixed width (375 px class case)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TA7 task-554 the two faces on the six renovation options (MF-142) > pdf: both faces on each of the six in the Option 1 row form; o7 shows its seven Back figures, the five read Not yet evaluated; o7's size sheet holds the seven rows with (estimated) under Addition; no fixed width (375 px class case)
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TA7 task-554 the two faces on the six renovation options (MF-142) > TA2 on the web: a Rear row with nothing stored reads the dash on the face and in the sheet, and the rows after it keep their own figures
+ FAIL  src/tests/surfaces/report-page.ui.test.tsx > TA7 task-554 the two faces on the six renovation options (MF-142) > web: both faces on each of the six in the Option 1 row form; o7 shows its seven Back figures, the five read Not yet evaluated; o7's size sheet holds the seven rows with (estimated) under Addition; no fixed width (375 px class case)
+ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > TA9: the Back figures of the six are filled and the o7 figures agree with the size tile; planted: a footprint off by a tenth fails
+
+ Test Files  9 failed (9)
+      Tests  37 failed | 662 passed (699)
+
+## Notes on the twins
+- Twins written as not-equal assertions on a planted copy (pins 1, 2, 4, 5, 6, 7, 9, 12, TA1 to TA3, TA11) are inside the cases listed above; each case is red here because its committed-table half fails, and green after C2 with the planted half failing the lock, as the case asserts.
+- The TA6 twins that read null (a size row not_evaluated, not_applicable or absent; a storeys row not computed, absent or 2.5) pass on this tree too, because o7 has no storeys binding before C2; their protection is that they stay null after C2 while the positive control (red above) reads 2. The height-row twin case is red here (its other-reason half expects 2).
+- The TA10 (e) case and the admin reason twin pass on this tree (they assert a null reason the old tree also gives); the pin 8 twin is red above (no est flag before C2); TA10 (e) and the admin twin guard the new arm's scope after C2.

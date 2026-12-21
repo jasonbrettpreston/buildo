@@ -69,18 +69,22 @@ afterEach(() => vi.restoreAllMocks());
 describe('the facts: o1 and o2 read the storeys their side line states; the page gates hold', () => {
   // task-132 (MF-119 C1b, dated 2026-12-18; RR-0627, RR-0632): o3 and o4 read the storeys of the shown arm (the stored headline word through the catalogue
   // pairing key): pitched A reads storeys_fit_pitched, flat reads storeys_fit, no word reads null; o5 to o8 stay null. Prior pin: o3 to o8 null.
+  // task-554 (MF-142 C1, dated 2026-12-20; RR-1225, RR-1224, AC7, route ruling Sonnet-Route-554-C1): o7 now binds o7.side.storeys to reno_back_storeys (the fitted Back storeys), and allRows computes every RECORD_FIELDS row on every type at '100', so o7 reads 100 here (raw; clampStoreys applies at the picture choice). Prior pin: o3 to o8 null and o5 to o8 [null, null] (:76, :83), true only while o7 had no storeys binding. o7 is already shown under allRows (its size row reno_back_gfa_m2 is computed). The protection that a not-shown o7 reads null stays, with a realistic value, in the TA6 case and its twins (a not_applicable height row with no_back_room or back_below_min_depth, a size row not_evaluated or not_applicable or absent, a storeys row not computed).
   it('o1 storeys is storeys_fit_pitched, o2 is storeys_fit; o3 and o4 read the shown arm; o5 to o8 state none (null)', () => {
     const f = factsOf(allRows({ storeys_fit_pitched: '2', storeys_fit: '3' }));
     expect(f.o1?.storeys).toBe(2);
     expect(f.o2?.storeys).toBe(3);
-    for (const o of ['o3', 'o4', 'o5', 'o6', 'o7', 'o8']) expect(f[o]?.storeys).toBeNull(); // no headline word: roof_none
+    for (const o of ['o3', 'o4', 'o5', 'o6', 'o8']) expect(f[o]?.storeys).toBeNull(); // no headline word: roof_none
+    expect(f.o7?.storeys).toBe(100); // task-554 re-pin: o7 reads the stored Back storeys raw (allRows computes every field at '100'; clampStoreys applies later, at the choice)
     const worded = allRows({ storeys_fit_pitched: '2', storeys_fit: '3' });
     for (const r of worded) if (r.field_id === 'gfa_max_m2') r.flags = [r.building_type === 'detached_houseplex' ? 'headline:gfa_pitched_a_m2' : 'headline:gfa_flat_m2'];
     const w = factsOf(worded);
     expect([w.o3?.storeys, w.o3?.roof]).toEqual([2, 'pitched']);
     // task-132 C2 (dated 2026-12-19): o4 binds its storeys pair, so the flat arm reads storeys_fit; prior pin (C1b) [null, 'flat_or_shallow_roof'].
     expect([w.o4?.storeys, w.o4?.roof]).toEqual([3, 'flat_or_shallow_roof']);
-    for (const o of ['o5', 'o6', 'o7', 'o8']) expect([w[o]?.storeys, w[o]?.roof]).toEqual([null, null]);
+    // task-554 re-pin, see :73: prior pin o5 to o8 [null, null]
+    for (const o of ['o5', 'o6', 'o8']) expect([w[o]?.storeys, w[o]?.roof]).toEqual([null, null]);
+    expect([w.o7?.storeys, w.o7?.roof]).toEqual([100, null]);
   });
   it('a row not computed, or an option not shown, gives no storeys fact', () => {
     const rows = allRows({ storeys_fit_pitched: '2', storeys_fit: '3' });
@@ -100,6 +104,32 @@ describe('the facts: o1 and o2 read the storeys their side line states; the page
   it('pictureFactsOf is pure over its inputs and gives every option section a fact set', () => {
     const f = pictureFactsOf(lot(true), (k: string) => (k === 'o2.side.storeys' ? '4' : null), ['o1', 'o2']);
     expect(f).toEqual({ o1: { corner: true, storeys: null, frontage_m: 10, lot_size_m2: 300, roof: null }, o2: { corner: true, storeys: 4, frontage_m: 10, lot_size_m2: 300, roof: null } });
+  });
+});
+
+// TA6 (task-554, MF-142; PLAN-554-v4 sections 3.7 and 3.11, AC7; route ruling Sonnet-Route-554-C1): Addition Back's picture reads the fitted Back storeys
+// through the binding o7.side.storeys (no edit to pictures.ts), through the page's own gates. A realistic, distinct value on each option so a mis-bound or
+// shared field fails. Each twin changes one row of the fixture (as the case above edits its rows).
+describe('TA6 o7 reads the fitted Back storeys, and null whenever the page shows no Back', () => {
+  const base = (): StoredRow[] => allRows({ reno_back_storeys: '2', storeys_fit_pitched: '3', storeys_fit: '4' });
+  const edit = (field: string, change: Partial<StoredRow>): StoredRow[] => base().map((r) => (r.building_type === 'renovation_addition' && r.field_id === field ? { ...r, ...change } : r));
+  it('the positive control: o7 = 2, o1 = 3, o2 = 4', () => {
+    const f = factsOf(base());
+    expect([f.o7?.storeys, f.o1?.storeys, f.o2?.storeys]).toEqual([2, 3, 4]);
+  });
+  it('twins: a not_applicable height row with back_below_min_depth or no_back_room (the No Back fits arm) reads null; any other reason leaves o7 shown with 2', () => {
+    for (const reason of ['back_below_min_depth', 'no_back_room']) expect([reason, factsOf(edit('reno_back_height_m', { status: 'not_applicable', value: null, reason })).o7?.storeys]).toEqual([reason, null]);
+    for (const reason of ['existing_depth_beyond_lot', 'fitted_height_above_max', null]) expect([reason, factsOf(edit('reno_back_height_m', { status: 'not_applicable', value: null, reason })).o7?.storeys]).toEqual([reason, 2]);
+  });
+  it('twins: the size row not_evaluated, not_applicable or absent reads null', () => {
+    expect(factsOf(edit('reno_back_gfa_m2', { status: 'not_evaluated', value: null, reason: 'fit_inputs_missing' })).o7?.storeys).toBeNull();
+    expect(factsOf(edit('reno_back_gfa_m2', { status: 'not_applicable', value: null })).o7?.storeys).toBeNull();
+    expect(factsOf(base().filter((r) => !(r.building_type === 'renovation_addition' && r.field_id === 'reno_back_gfa_m2'))).o7?.storeys).toBeNull();
+  });
+  it('twins: the storeys row not computed, absent, or not whole reads null', () => {
+    expect(factsOf(edit('reno_back_storeys', { status: 'not_evaluated', value: null })).o7?.storeys).toBeNull();
+    expect(factsOf(base().filter((r) => !(r.building_type === 'renovation_addition' && r.field_id === 'reno_back_storeys'))).o7?.storeys).toBeNull();
+    expect(factsOf(edit('reno_back_storeys', { value: '2.5' })).o7?.storeys).toBeNull();
   });
 });
 

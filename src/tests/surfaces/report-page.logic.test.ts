@@ -64,7 +64,10 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
   // task-138 (MF-141 C2, dated 2026-12-20; PLAN-138-v2 section 3.1; acceptance 9; RR-1225): REN, REN-UB and RIMG are retired: the six renovation option sections place the renovation
   // scenarios (REN), the underpinning option o12 (REN-UB) and the gallery places (RIMG), and their owed entries are removed; prior list: ... 'R+22', 'REN',
   // 'REN-UB', 'RIMG', 'R+24', 'R+31'.
-  'ROOF', 'SUITE', 'GS-HS', 'GS-SS', 'GS-SC', 'R+22', 'R+24', 'R+31'];
+  'ROOF', 'SUITE', 'GS-HS', 'GS-SS', 'GS-SC', 'R+22', 'R+24', 'R+31',
+  // task-554 (MF-142 C2, dated 2026-12-20; PLAN-554-v4 section 3.3 and pin 1; RR-1224, RR-1225): + B9.17.1, the "(estimated)" sub part under the Addition row
+  // of the Addition Back size sheet (the B9.14.1 form); prior list: ... 'R+22', 'R+24', 'R+31'.
+  'B9.17.1'];
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
 // task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
@@ -89,6 +92,10 @@ describe('P1 the page table covers the brief and binds only what exists', () => 
     const add = clone(table());
     (add.owed as Json[]).push({ brief: 'ZZ.9', section: 'o1', task: 'NO TASK', why: 'Planted: an id outside the list' });
     expect(placedIds(add)).not.toEqual([...BRIEF_IDS].sort());
+    // task-554 (MF-142 C2, dated 2026-12-20; pin 1 twin): a part with the brief B9.17.2 (not in the list) on o7 breaks P1
+    const sub = clone(table());
+    ((sub.sections as Json[]).find((s) => s.id === 'o7')!.parts as Json[]).push({ role: 'size.row.sub', brief: 'B9.17.2', content: 'row.estimated', when: 'est_o7' });
+    expect(placedIds(sub)).not.toEqual([...BRIEF_IDS].sort());
   });
   it('every value part binds a field declared in report-v2.decl.json (no invented field)', () => {
     const declared = new Set((reportCtx.decl.sections as Json[]).flatMap((s) => (s.fields as Json[]).map((f) => f.name)));
@@ -214,17 +221,29 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // entries closed, the four pending steps parts built); prior pin: + task-553.
 // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 1): task-138 leaves (its owed entries REN, REN-UB and RIMG removed, R+24 to task-556, the o7 parts built) and the later cards
 // task-554 (the six B17 view entries) and task-556 (R+24) join; prior pin ['task-135', 'task-138', 'task-262', 'task-276', 'task-277'].
-const PINNED_OWNERS = ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'];
+// task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 2; RR-1018, RR-1225): task-554 leaves (its six B17 view entries placed as parts and re-tagged
+// task-288, the From above drawing producer) and task-126 (six VIEW-S entries, the renovation side pictures) and task-288 join; both cards are open (LATER,
+// WAITS); prior pin ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'], prior title '... exactly the pinned 8'.
+const PINNED_OWNERS = ['task-126', 'task-135', 'task-262', 'task-276', 'task-277', 'task-288', 'task-556'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
   const card = (id: string): Card => readCard(dir, id);
-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 8', () => {
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 7', () => {
     const t = table();
     expect(openCardProblems(t, card)).toEqual([]);
     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
     expect(owners.length).toBeGreaterThan(0);
     expect(owners).toEqual(PINNED_OWNERS);
+  });
+  it('task-554 (pin 2 twin): an owed entry tagged task-554 breaks the pinned owners; an unknown id fails by name', () => {
+    const ownersOf = (t: Json): string[] => [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
+    const t = clone(table());
+    (t.owed as Json[]).find((o) => o.task === 'task-288')!.task = 'task-554';
+    expect(ownersOf(t)).not.toEqual(PINNED_OWNERS);
+    const u = clone(table());
+    (u.owed as Json[]).find((o) => o.task === 'task-126')!.task = 'task-99998';
+    expect(openCardProblems(u, card)).toEqual([expect.stringMatching(/^task-99998 \(no card file\)/)]);
   });
   it('a BUILT card before a bracket fails, by name', () => {
     const t = clone(table());
@@ -309,7 +328,9 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
 // close, so 33 -> 27; prior title: 'TG4 task-345: the owed entries by section (33 after task-132 C3)'.
 // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 rows 3 and 4): REN, REN-UB and RIMG leave o7 (R+24 stays, to task-556) and three B12 (task-276) and six B17 (task-554) entries
 // join, so 27 -> 33; prior title: 'TG4 task-345: the owed entries by section (27 after task-553 C2)'.
-describe('TG4 task-345: the owed entries by section (33 after task-138 C2)', () => {
+// task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 4; RR-1018, RR-1225): one VIEW-S owed entry (task-126, the side picture) joins each of the six
+// renovation sections; the six B17 entries are re-tagged task-288 and stay, so 33 -> 39; prior title: 'TG4 task-345: the owed entries by section (33 after task-138 C2)'.
+describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
@@ -322,15 +343,24 @@ describe('TG4 task-345: the owed entries by section (33 after task-138 C2)', () 
   // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the footer G2 owed entry closes, so footer 1 -> 0 (the footer leaves the map); 34 -> 33; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5, footer: 1 }, 34 entries.
   // task-553 (MF-140 C2, dated 2026-12-20): o1 4 -> 2, o2 3 -> 1, o3 9 -> 8, o4 3 -> 2; prior pin: { o1: 4, o2: 3, o3: 9, o4: 3, o5: 4, o6: 1, o7: 4, o8: 5 }, 33 entries.
   // task-138 (MF-141 C2, dated 2026-12-20): o7 4 -> 3 (R+24, B12, B17), + o9 2, o10 2, o11 1, o12 1, o13 1; prior pin: { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5 }, 27 entries.
-  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 };
-  it('the owed list holds 33 entries, pinned by section', () => {
+  // task-554 (MF-142 C2, dated 2026-12-20): + one VIEW-S entry on each of o7 and o9 to o13; prior pin { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 }, 33 entries.
+  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 4, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
+  it('the owed list holds 39 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(33); // task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(39); // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
     (t.owed as Json[]).pop();
     expect(owedBySection(t)).not.toEqual(PINNED);
+  });
+  it('task-554 (pin 4 twin): one extra owed entry on o11, or one removed from o11, breaks the pin', () => {
+    const add = clone(table());
+    (add.owed as Json[]).push({ brief: 'B17', section: 'o11', task: 'task-288', why: 'Planted: an extra entry' });
+    expect(owedBySection(add)).not.toEqual(PINNED);
+    const drop = clone(table());
+    drop.owed = (drop.owed as Json[]).filter((o) => !(o.section === 'o11' && o.brief === 'VIEW-S'));
+    expect(owedBySection(drop)).not.toEqual(PINNED);
   });
 });
 
@@ -2012,25 +2042,44 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     expect(orderProblems(t)).toEqual([expect.stringMatching(/^option order /)]);
   });
   // T2: the role list of plan 3.1, in order, and the sheet, reason and exception flags declared for each
-  const ROLES = ['title', 'tag', 'gal.region', 'gal.concepts', 'gal.prev', 'gal.next', 'gal.dock', 'gal.slides',
-    'size.badge', 'size.label', 'size.sub', 'size.suffix', 'size.value', 'size.unit', 'size.m2', 'size.button', 'size.count',
+  // task-554 (MF-142 C2, dated 2026-12-20; PLAN-554-v4 sections 3.1 to 3.4 and pin 5; RR-1224, RR-1225; T2 encodes task-138's plan, re-pinned by hand, kept
+  // exact): the single ROLES list splits. Every one of the six gains, after its gallery parts, the Option 1 view parts (the lot view, its three notes and its
+  // caption, the From above label and four label/value rows, the From the side label, the side picture and three label/value rows); o7's size sheet gains
+  // the seven Back pairs after the B9.1 row, with the "(estimated)" sub after the Addition value. Prior pin: ROLES for the five and ROLES plus nbr.answer for
+  // o7, where ROLES was HEAD, TILES, LOT4 and TAIL below with no view part and no Back pair.
+  const HEAD = ['title', 'tag', 'gal.region', 'gal.concepts', 'gal.prev', 'gal.next', 'gal.dock', 'gal.slides'];
+  const PAIR = (f: string, n: number): string[] => Array.from({ length: n }, () => [`${f}.row.label`, `${f}.row.value`]).flat();
+  const FACE = ['lotview.above', 'lotview.note', 'lotview.note', 'lotview.note', 'lotview.caption', 'above.label', ...PAIR('above', 4), 'side.label', 'view.picture', ...PAIR('side', 3)];
+  const TILES = ['size.badge', 'size.label', 'size.sub', 'size.suffix', 'size.value', 'size.unit', 'size.m2', 'size.button', 'size.count',
     'cost.label', 'cost.sub', 'cost.value', 'cost.button', 'cost.suffix',
-    'size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.notes', 'size.panel.all',
-    'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.row.label', 'size.row.value', 'size.panel.ver', 'size.panel.hide',
+    'size.panel.h', 'size.panel.why', 'size.panel.notes_h', 'size.panel.notes', 'size.panel.notes', 'size.panel.all'];
+  const LOT4 = PAIR('size', 4);
+  const BACK7 = ['size.row.label', 'size.row.value', 'size.row.sub', ...PAIR('size', 6)];
+  const TAIL = ['size.panel.ver', 'size.panel.hide',
     'cost.panel.h', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value', 'cost.row.label', 'cost.row.value',
     'cost.panel.note', 'cost.panel.ver', 'cost.panel.hide', 'var_label', 'nbr.q', 'nbr.answer'];
+  const ROLES_O7 = [...HEAD, ...FACE, ...TILES, ...LOT4, ...BACK7, ...TAIL, 'nbr.answer']; // o7 keeps its bound neighbours answer and its fallback
+  const ROLES_FIVE = [...HEAD, ...FACE, ...TILES, ...LOT4, ...TAIL];
   const roleProblems = (t: Json): string[] => IDS.flatMap((o) => {
-    const want = o === 'o7' ? [...ROLES, 'nbr.answer'] : ROLES; // o7 keeps its bound neighbours answer and its fallback
+    const want = o === 'o7' ? ROLES_O7 : ROLES_FIVE;
     const got = (sec(t, o).parts as Json[]).map((p) => p.role);
-    const flags = ['sheet_', 'reason_', 'exception_', 'most_space_', 'gal_'].filter((f) => !(t.flags as string[]).includes(`${f}${o}`));
+    const flags = ['sheet_', 'reason_', 'exception_', 'most_space_', 'gal_', 'side_', ...(o === 'o7' ? ['est_'] : [])].filter((f) => !(t.flags as string[]).includes(`${f}${o}`));
     return [...(JSON.stringify(got) === JSON.stringify(want) ? [] : [`${o}: roles ${got.join(',')}`]), ...flags.map((f) => `${o}: flag ${f}${o} not declared`)];
   });
-  it('T2: each of the six carries the role list of plan 3.1 in order and declares its sheet, reason, exception, Most space and gallery flags; planted: o11 without cost.button', () => {
+  it('T2: each of the six carries the role list of plan 3.1 in order and declares its sheet, reason, exception, Most space, gallery and side flags (o7 also est_o7); planted: o11 without cost.button, an extra role on o7, the sub before its value', () => {
     expect(roleProblems(table())).toEqual([]);
     expect((table().kinds.option as string[]).filter((r) => r.endsWith('.suffix'))).toEqual(['size.suffix', 'cost.suffix']);
     const t = clone(table());
     sec(t, 'o11').parts = (sec(t, 'o11').parts as Json[]).filter((p) => p.role !== 'cost.button');
     expect(roleProblems(t)).toEqual([expect.stringMatching(/^o11: roles /)]);
+    const extra = clone(table());
+    (sec(extra, 'o7').parts as Json[]).splice(10, 0, { role: 'above.row.label', brief: 'B9.14', content: 'above.front' });
+    expect(roleProblems(extra)).toEqual([expect.stringMatching(/^o7: roles /)]);
+    const swap = clone(table());
+    const ps = sec(swap, 'o7').parts as Json[];
+    const si = ps.findIndex((p) => p.role === 'size.row.sub');
+    [ps[si - 1], ps[si]] = [ps[si] as Json, ps[si - 1] as Json];
+    expect(roleProblems(swap)).toEqual([expect.stringMatching(/^o7: roles /)]);
   });
   // T3: two sections on renovation_addition bind different size fields (the binding is by section and key)
   const fieldProblems = (t: Json): string[] => SIX.flatMap(([o, , field]) => (sec(t, o).parts as Json[]).filter((p) => ['size.badge', 'size.value', 'size.unit', 'size.m2'].includes(p.role) || (p.role === 'size.row.value' && p.key === `${o}.row.max`))
@@ -2074,16 +2123,128 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     o7.parts = (o7.parts as Json[]).filter((p) => p.role !== 'size.unit');
     expect(() => applyIllustrative(tree, sample.illustrative)).toThrow(/o7 has no size.unit for the summary/);
   });
-  // T6: the six owed entries tagged task-554 (From above, From the side), one per section
+  // T6: task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 6; RR-1018, RR-1225; T6 encodes task-138's hand-over, rewritten): no owed entry is tagged
+  // task-554; the six B17 entries (the From above drawing) are tagged task-288 and the six VIEW-S entries (the side picture) task-126, one per section; each
+  // of the six holds lotview.above, above.label, side.label and view.picture (TA1 below holds the full form). Prior pin: viewProblems kept the entries tagged
+  // task-554 and expected the six B17 entries.
+  const VIEW_ROLES = ['lotview.above', 'above.label', 'side.label', 'view.picture'];
   const viewProblems = (t: Json): string[] => {
-    const got = (t.owed as Json[]).filter((e) => e.task === 'task-554').map((e) => `${e.section} ${e.brief}`);
-    return JSON.stringify(got) === JSON.stringify(IDS.map((o) => `${o} B17`)) ? [] : [`task-554 entries: ${got.join(', ')}`];
+    const owed = t.owed as Json[];
+    const of = (brief: string): string[] => owed.filter((e) => e.brief === brief && IDS.includes(e.section)).map((e) => `${e.section} ${e.task}`);
+    return [
+      ...owed.filter((e) => String(e.task).includes('task-554')).map((e) => `owed ${e.section} ${e.brief} tagged task-554`),
+      ...(JSON.stringify(of('B17')) === JSON.stringify(IDS.map((o) => `${o} task-288`)) ? [] : [`B17 entries: ${of('B17').join(', ')}`]),
+      ...(JSON.stringify(of('VIEW-S')) === JSON.stringify(IDS.map((o) => `${o} task-126`)) ? [] : [`VIEW-S entries: ${of('VIEW-S').join(', ')}`]),
+      ...IDS.flatMap((o) => VIEW_ROLES.filter((r) => !(sec(t, o).parts as Json[]).some((p) => p.role === r)).map((r) => `${o}: no ${r}`)),
+    ];
   };
-  it('T6: one B17 owed entry tagged task-554 per renovation section; planted: one removed', () => {
+  it('T6: no owed entry tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126', () => {
     expect(viewProblems(table())).toEqual([]);
     const t = clone(table());
-    t.owed = (t.owed as Json[]).filter((e) => !(e.task === 'task-554' && e.section === 'o12'));
-    expect(viewProblems(t)).toEqual([expect.stringMatching(/^task-554 entries: /)]);
+    (t.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-554';
+    expect(viewProblems(t)).toEqual(['owed o7 B17 tagged task-554', expect.stringMatching(/^B17 entries: /)]);
+    const w = clone(table());
+    (w.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-126';
+    expect(viewProblems(w)).toEqual([expect.stringMatching(/^B17 entries: o7 task-126/)]);
+  });
+  // TA1 (task-554, PLAN-554-v4 section 3.1; RR-1224, RR-1225): the six hold the Option 1 view parts in its form, and the side flag of each is declared.
+  const o1Part = (role: string): Json => (sec(table(), 'o1').parts as Json[]).find((p) => p.role === role) as Json;
+  const viewFormProblems = (t: Json): string[] => IDS.flatMap((o) => {
+    const ps = sec(t, o).parts as Json[];
+    const got = (role: string): Json[] => ps.filter((p) => p.role === role);
+    const out: string[] = [];
+    if (JSON.stringify(got('lotview.above')) !== JSON.stringify([o1Part('lotview.above')])) out.push(`${o}: lotview.above`);
+    if (JSON.stringify(got('lotview.note')) !== JSON.stringify((sec(table(), 'o1').parts as Json[]).filter((p) => p.role === 'lotview.note'))) out.push(`${o}: lotview.note`);
+    for (const r of ['lotview.caption', 'above.label', 'side.label']) if (JSON.stringify(got(r)) !== JSON.stringify([o1Part(r)])) out.push(`${o}: ${r}`);
+    if (JSON.stringify(got('view.picture')) !== JSON.stringify([{ ...o1Part('view.picture'), when: `side_${o}` }])) out.push(`${o}: view.picture`);
+    if (!(t.flags as string[]).includes(`side_${o}`)) out.push(`${o}: flag side_${o} not declared`);
+    return out;
+  });
+  it('TA1: each of the six holds lotview.above, the three notes, the caption, above.label, side.label and view.picture in the Option 1 form, with side_<o> declared; planted: o10 without view.picture, side_o12 undeclared', () => {
+    expect(viewFormProblems(table())).toEqual([]);
+    const t = clone(table());
+    sec(t, 'o10').parts = (sec(t, 'o10').parts as Json[]).filter((p) => p.role !== 'view.picture');
+    t.flags = (t.flags as string[]).filter((f) => f !== 'side_o12');
+    expect(viewFormProblems(t)).toEqual(['o10: view.picture', 'o12: flag side_o12 not declared']);
+  });
+  // TA2 / TA3 (task-554, PLAN-554-v4 sections 3.2 and 3.3; RR-1224, RR-1225): the seven Back figures of Addition Back on the faces and in the size sheet.
+  const BACK: Array<[string, string, string, string, string, string, string, string]> = [
+    // [face, face brief, content, field, face rule, face key, sheet brief, sheet key]
+    ['above', 'B9.17', 'above.addition', 'reno_back_depth_fit_m', 'len_ft_m_paren', 'o7.above.addition', 'B9.17', 'o7.row.addition'],
+    ['above', 'B17', 'above.width', 'reno_back_width_m', 'len_ft_m_paren', 'o7.above.width', 'B9.21', 'o7.row.width'],
+    ['above', 'B9.15', 'above.rear', 'reno_back_rear_yard_m', 'len_ft_m_paren', 'o7.above.rear', 'B9.15', 'o7.row.rear'],
+    ['above', 'B9.11', 'row.footprint', 'reno_back_footprint_fit_m2', 'area_sqft_m2_dot', 'o7.above.footprint', 'B9.11', 'o7.row.footprint'],
+    ['side', 'B9.2', 'row.storeys', 'reno_back_storeys', 'int', 'o7.side.storeys', 'B9.2', 'o7.row.storeys'],
+    ['side', 'B9.3', 'row.height', 'reno_back_height_m', 'len_ft_m_paren', 'o7.side.height', 'B9.3', 'o7.row.height'],
+    ['side', 'B9.18', 'side.walls', 'reno_back_main_wall_m', 'len_ft_m_paren', 'o7.side.walls', 'B9.18', 'o7.row.wall'],
+  ];
+  const faceBindingProblems = (t: Json): string[] => {
+    const ps = sec(t, 'o7').parts as Json[];
+    const got = ps.filter((p) => /^(above|side)\.row\./.test(p.role)).map((p) => JSON.stringify(p));
+    const want = BACK.flatMap(([f, brief, content, field, rule, key]) => [JSON.stringify({ role: `${f}.row.label`, brief, content }), JSON.stringify({ role: `${f}.row.value`, brief, field, rule, key })]);
+    return JSON.stringify(got) === JSON.stringify(want) ? [] : ['o7 face rows'];
+  };
+  const sheetBindingProblems = (t: Json): string[] => {
+    const ps = sec(t, 'o7').parts as Json[];
+    const from = ps.findIndex((p) => p.role === 'size.row.value' && p.brief === 'B9.1');
+    const to = ps.findIndex((p) => p.role === 'size.panel.ver');
+    const got = ps.slice(from + 1, to).map((p) => JSON.stringify(p));
+    const want = BACK.flatMap(([, , content, field, rule, , brief, key]) => [
+      JSON.stringify({ role: 'size.row.label', brief, content }),
+      JSON.stringify({ role: 'size.row.value', brief, field, rule: rule === 'area_sqft_m2_dot' ? 'area_sqft_m2_paren' : rule, key }),
+      ...(key === 'o7.row.addition' ? [JSON.stringify({ role: 'size.row.sub', brief: 'B9.17.1', content: 'row.estimated', when: 'est_o7' })] : []),
+    ]);
+    return JSON.stringify(got) === JSON.stringify(want) ? [] : ['o7 sheet rows'];
+  };
+  /** The planted Back rows (makeStoredScenarioRow): every o7 figure computed, then the over map applied by field. */
+  const BACK_ROWS: Record<string, string> = { reno_back_gfa_m2: '50.2', reno_back_depth_fit_m: '4.32', reno_back_width_m: '5.81', reno_back_rear_yard_m: '6.08', reno_back_footprint_fit_m2: '25.1', reno_back_storeys: '2', reno_back_height_m: '5.54', reno_back_main_wall_m: '5.24' };
+  const backRows = (over: Record<string, Partial<StoredRow>> = {}): StoredRow[] => Object.entries(BACK_ROWS).map(([f, v]) => makeStoredScenarioRow({ ...CURRENT_SEED_SHAS, building_type: 'renovation_addition', field_id: f, status: 'computed', value: v, unit: null, reason: null, ...(over[f] ?? {}) }));
+  const backPage = (rows: StoredRow[], t: Json = table(), drop: string[] = []): Json[] => {
+    const r = projectStoredPage({ lot: { id: 554, parcel_id: 'T554', address: null, zoning: null, columns: { lot_size_sqm: 300 } }, stamp: makeLotStamp(), rows, current: CURRENT_SEED_SHAS }).response;
+    for (const k of drop) delete r.values[k]; // a planted table without a part also drops its key from the response (buildPage refuses a key no part names)
+    return (buildPage(r, { ...reportCtx, page: t }).sections as Json[]).find((x) => x.id === 'o7')?.parts as Json[];
+  };
+  /** The k-th label beside the k-th value of one role group (the renderers' pairing, ReportPage.tsx Rows and ReportBinding.tsx rows). */
+  const pairs = (ps: Json[], f: string): string[][] => {
+    const ls = ps.filter((p) => p.role === `${f}.row.label`), vs = ps.filter((p) => p.role === `${f}.row.value`);
+    return ls.map((l, k) => [String(l.text), String(vs[k]?.text)]);
+  };
+  const DASH = String(reportCtx.content.states.null_value);
+  it('TA2: the o7 face rows bind the seven stored Back fields; a Rear row not computed sends no key, reads the dash and the rows after it keep their figures; planted: the Rear value part dropped shifts the pairs', () => {
+    expect(faceBindingProblems(table())).toEqual([]);
+    const ps = backPage(backRows({ reno_back_rear_yard_m: { status: 'not_evaluated', value: null, reason: 'existing_depth_beyond_lot' } }));
+    expect(pairs(ps, 'above')).toEqual([['Addition', '14.2 ft (4.32 m)'], ['Width', '19.1 ft (5.81 m)'], ['Rear', DASH], ['Footprint', '270 sq ft · 25 m²']]);
+    expect(pairs(ps, 'side')).toEqual([['Storeys', '2'], ['Height', '18.2 ft (5.54 m)'], ['Main wall height', '17.2 ft (5.24 m)']]);
+    const t = clone(table());
+    sec(t, 'o7').parts = (sec(t, 'o7').parts as Json[]).filter((p) => p.key !== 'o7.above.rear');
+    expect(faceBindingProblems(t)).toEqual(['o7 face rows']);
+    expect(pairs(backPage(backRows(), t, ['o7.above.rear']), 'above')[2]).toEqual(['Rear', '270 sq ft · 25 m²']);
+  });
+  it('TA3: the o7 size sheet holds the seven Back pairs after the B9.1 row and the "(estimated)" sub after the Addition value; a Rear row not computed reads the dash with the later pairs aligned; planted: the sub moved before its value', () => {
+    expect(sheetBindingProblems(table())).toEqual([]);
+    const ps = backPage(backRows({ reno_back_rear_yard_m: { status: 'not_evaluated', value: null, reason: 'existing_depth_beyond_lot' } }));
+    expect(pairs(ps, 'size').slice(4)).toEqual([['Addition', '14.2 ft (4.32 m)'], ['Width', '19.1 ft (5.81 m)'], ['Rear', DASH], ['Footprint', '270 sq ft (25 m²)'], ['Storeys', '2'], ['Height', '18.2 ft (5.54 m)'], ['Main wall height', '17.2 ft (5.24 m)']]);
+    const t = clone(table());
+    const sp = sec(t, 'o7').parts as Json[];
+    const si = sp.findIndex((p) => p.role === 'size.row.sub');
+    [sp[si - 1], sp[si]] = [sp[si] as Json, sp[si - 1] as Json];
+    expect(sheetBindingProblems(t)).toEqual(['o7 sheet rows']);
+  });
+  // TA11 (task-554, PLAN-554-v4 section 3.4; RR-1198, RR-1018): o9 to o13 hold seven waiting label/value pairs each, every value a pending part tagged task-276.
+  const WAIT_BRIEFS = ['above B9.17', 'above B17', 'above B9.15', 'above B9.11', 'side B9.2', 'side B9.3', 'side B9.18'];
+  const waitProblems = (t: Json): string[] => IDS.slice(1).flatMap((o) => {
+    const vs = (sec(t, o).parts as Json[]).filter((p) => /^(above|side)\.row\.value$/.test(p.role));
+    const got = vs.map((p) => `${String(p.role).split('.')[0]} ${p.brief}`);
+    const out = JSON.stringify(got) === JSON.stringify(WAIT_BRIEFS) ? [] : [`${o}: rows ${got.join(',')}`];
+    for (const p of vs) if (p.pending !== 'available' || p.task !== 'task-276' || p.field !== undefined) out.push(`${o} ${p.brief}: not a task-276 waiting part`);
+    return out;
+  });
+  it('TA11: o9 to o13 hold 35 waiting face values tagged task-276 (seven each, no number); planted: one tag removed', () => {
+    expect(waitProblems(table())).toEqual([]);
+    expect(IDS.slice(1).flatMap((o) => (sec(table(), o).parts as Json[]).filter((p) => /^(above|side)\.row\.value$/.test(p.role) && p.task === 'task-276')).length).toBe(35);
+    const t = clone(table());
+    delete ((sec(t, 'o12').parts as Json[]).find((p) => p.role === 'side.row.value') as Json).task;
+    expect(waitProblems(t)).toEqual(['o12 B9.2: not a task-276 waiting part']);
   });
   // T11: one Sponsored slot after o13, the declared renovation_section, inside no option
   it('T11: ad_reno follows o13 and binds renovation_section; planted: an undeclared field (RR-FIELD) and a declared non-slot field (RR-SLOT); page_no_ad holds no renovation_section value', () => {

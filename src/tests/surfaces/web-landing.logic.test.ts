@@ -413,6 +413,27 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
     const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
     expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
   });
+  // TA9 (task-554, MF-142; PLAN-554-v4 section 4 sample line, AC10, AC19; RR-0602 "the sample report should have all fakes number to illustrate what a real one would
+  // look like"; RR-1227 Reading): the sample fills every Back figure it shows (14 on o7, 35 on the five) and the o7 figures agree with each other: footprint x
+  // storeys is the size tile and Addition x Width is the footprint, within rounding; Rear is lot depth 28.40 m - front setback 6.00 m - an existing depth of
+  // 12.00 m - Addition 4.32 m = 6.08 m. o7's own Width and Rear are not Option 1's.
+  it('TA9: the Back figures of the six are filled and the o7 figures agree with the size tile; planted: a footprint off by a tenth fails', () => {
+    const opts = sampleView().sections.filter((x) => x.kind === 'option');
+    const vals = (id: string, f: string): string[] => (opts.find((x) => x.id === id)?.parts ?? []).filter((p) => p.role === `${f}.row.value`).map((p) => p.text);
+    const m = (t: string): number => Number(/\(([\d.,]+) m²?\)|· ([\d.,]+) m²/.exec(t)?.slice(1).find((x) => x !== undefined)?.replace(/,/g, '') ?? NaN);
+    const [add, width, rear, foot] = vals('o7', 'above');
+    const [storeys, height, wall] = vals('o7', 'side');
+    expect([add, width, rear, foot, storeys, height, wall]).toEqual(['14.2 ft (4.32 m)', '19.1 ft (5.81 m)', '19.9 ft (6.08 m)', '270 sq ft · 25 m²', '2', '18.2 ft (5.54 m)', '17.2 ft (5.24 m)']);
+    const sheet = vals('o7', 'size').slice(4);
+    expect(sheet).toEqual(['14.2 ft (4.32 m)', '19.1 ft (5.81 m)', '19.9 ft (6.08 m)', '270 sq ft (25 m²)', '2', '18.2 ft (5.54 m)', '17.2 ft (5.24 m)']);
+    expect((opts.find((x) => x.id === 'o7')?.parts ?? []).filter((p) => p.role === 'size.row.sub').map((p) => p.text)).toEqual(['(estimated)']);
+    const agree = (footSqft: number): boolean => Math.abs(footSqft * Number(storeys) - 540) <= 5 && Math.abs(m(add!) * m(width!) * 10.7639 - footSqft) <= 5;
+    expect(agree(270)).toBe(true);
+    expect(agree(297)).toBe(false);
+    expect(Math.abs(28.4 - 6 - 12 - m(add!) - m(rear!))).toBeLessThan(0.006);
+    expect([width === vals('o1', 'above')[2], rear === vals('o1', 'above')[5]]).toEqual([false, false]);
+    for (const id of ['o9', 'o10', 'o11', 'o12', 'o13']) expect([id, [...vals(id, 'above'), ...vals(id, 'side')].filter((t) => /\d/.test(t)).length]).toEqual([id, 7]);
+  });
   // task-520 (MF-125 round 1, EXTRA 1 of grounder Sonnet-Out-G520R1; plan section 7 test (9), dated 2026-12-11): the sample draws the By-laws that apply list on
   // Options 1 and 2 only (the clones drop it, report-page-capture.ts), each row a text, no dash or empty text.
   it('the By-laws that apply list is on Options 1 and 2 only, every part a text', () => {

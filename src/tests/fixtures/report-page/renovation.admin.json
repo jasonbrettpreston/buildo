@@ -135,6 +135,20 @@
       "o7.size.unit": "sq ft",
       "o7.size.m2": "50 m²",
       "o7.row.max": "540 sq ft (50 m²)",
+      "o7.above.addition": "14.2 ft (4.32 m)",
+      "o7.above.width": "19.1 ft (5.81 m)",
+      "o7.above.rear": "19.9 ft (6.08 m)",
+      "o7.above.footprint": "270 sq ft · 25 m²",
+      "o7.side.storeys": "2",
+      "o7.side.height": "18.2 ft (5.54 m)",
+      "o7.side.walls": "17.2 ft (5.24 m)",
+      "o7.row.addition": "14.2 ft (4.32 m)",
+      "o7.row.width": "19.1 ft (5.81 m)",
+      "o7.row.rear": "19.9 ft (6.08 m)",
+      "o7.row.footprint": "270 sq ft (25 m²)",
+      "o7.row.storeys": "2",
+      "o7.row.height": "18.2 ft (5.54 m)",
+      "o7.row.wall": "17.2 ft (5.24 m)",
       "o7.row.heritage": "No",
       "o7.row.ravine": "No",
       "o7.row.corner": "No",
@@ -256,7 +270,8 @@
       "sheet_o13": true,
       "reason_o13": false,
       "exception_o13": true,
-      "most_space_o13": false
+      "most_space_o13": false,
+      "est_o7": true
     },
     "projects": {
       "o1": {
@@ -7754,6 +7769,132 @@
             "text": "Addition Back"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "reno_back_depth_fit_m",
+            "key": "o7.above.addition",
+            "rule": "len_ft_m_paren",
+            "text": "14.2 ft (4.32 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "value",
+            "field": "reno_back_width_m",
+            "key": "o7.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "reno_back_rear_yard_m",
+            "key": "o7.above.rear",
+            "rule": "len_ft_m_paren",
+            "text": "19.9 ft (6.08 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "reno_back_footprint_fit_m2",
+            "key": "o7.above.footprint",
+            "rule": "area_sqft_m2_dot",
+            "text": "270 sq ft · 25 m²"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "reno_back_storeys",
+            "key": "o7.side.storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "reno_back_height_m",
+            "key": "o7.side.height",
+            "rule": "len_ft_m_paren",
+            "text": "18.2 ft (5.54 m)"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "reno_back_main_wall_m",
+            "key": "o7.side.walls",
+            "rule": "len_ft_m_paren",
+            "text": "17.2 ft (5.24 m)"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -7822,7 +7963,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "5"
+            "text": "12"
           },
           {
             "role": "cost.label",
@@ -7959,6 +8100,125 @@
             "key": "o7.row.max",
             "rule": "area_sqft_m2_paren",
             "text": "540 sq ft (50 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "reno_back_depth_fit_m",
+            "key": "o7.row.addition",
+            "rule": "len_ft_m_paren",
+            "text": "14.2 ft (4.32 m)"
+          },
+          {
+            "role": "size.row.sub",
+            "brief": "B9.17.1",
+            "kind": "content",
+            "content": "row.estimated",
+            "text": "(estimated)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "value",
+            "field": "reno_back_width_m",
+            "key": "o7.row.width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "reno_back_rear_yard_m",
+            "key": "o7.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "19.9 ft (6.08 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "reno_back_footprint_fit_m2",
+            "key": "o7.row.footprint",
+            "rule": "area_sqft_m2_paren",
+            "text": "270 sq ft (25 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "reno_back_storeys",
+            "key": "o7.row.storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "reno_back_height_m",
+            "key": "o7.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "18.2 ft (5.54 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "reno_back_main_wall_m",
+            "key": "o7.row.wall",
+            "rule": "len_ft_m_paren",
+            "text": "17.2 ft (5.24 m)"
           },
           {
             "role": "size.panel.ver",
@@ -8110,6 +8370,118 @@
             "kind": "content",
             "content": "option.o9.title",
             "text": "Addition Back/Up"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -8450,6 +8822,118 @@
             "kind": "content",
             "content": "option.o10.title",
             "text": "Expand Envelope · Full"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -8808,6 +9292,118 @@
             "text": "Full Gut Job"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -9164,6 +9760,118 @@
             "text": "Basement Reno · With Underpinning"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -9518,6 +10226,118 @@
             "kind": "content",
             "content": "option.o13.title",
             "text": "Basement Reno · No Underpinning"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -10420,14 +11240,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "7c1ba5613b8c3ec9",
+    "response_fixture": "282d859cbfc10d14",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "217aff9750f6e642",
+      "scripts/surfaces/_schema/report-presentation.json": "a8b56b92f5526c27",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "bc9570b33b4be199",
-      "scripts/surfaces/_schema/report-page.json": "0865754578c37f54",
+      "scripts/surfaces/_schema/report-v2.decl.json": "3413bc04949a6623",
+      "scripts/surfaces/_schema/report-page.json": "2b8641a5747eded8",
       "scripts/surfaces/_schema/report-page.schema.json": "5d0e7b61b66b909b"
     }
   }
