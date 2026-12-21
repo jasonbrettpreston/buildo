@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T14:28:35.499Z file_sha256=c989fb6a5fcd3362be93b48620a6ca70abc769698a116975998f189fb013f26c prompt_sha256=c49ce14f98cbb8f1f3a14ff54ae139b672f7db3480c4be5c683e543bfe4f09a2
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #16 "goldens exempt" — section 11 "the goldens, the two 127 pages, the rule-lists page and the lane and review records are exempt" — the bound is wc -c of the whole review diff and the clause exempts goldens only, so four further classes leave the 480,000 measurement with no cited exemption line — quote the exemption line of scripts/analysis/rule-lists.json or count the full diff
+DEFER severity=LOW — AC #17 "the McFrontend gate runs with queue row MF-143, prereg-MF-143-1 and the panel record" — section 4 "Written by hand:" names no step for .cursor/MCFRONTEND-QUEUE.md and section 10 "this lane writes no queue line (the orchestrator's row)" — the queue path is on the Files line with no writer, and section 12 names the station run but no gate run — add the queue-row writer and the gate command to section 12
+DEFER severity=LOW — AC #3 "The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass)" — 3.3 "footprint_sqft missing, not a finite number, more than two decimals" — a three-decimal refusal is behaviour neither the clause nor the mock names (mock is quoted "min=\"100\" max=\"9999\" step=\"10\"") — drop the decimal check or name the ruling it comes from
+DEFER severity=LOW — AC #15 "the notes on task-213 and task-556 carry the rule that the switch is not flipped" — 9 "The texts are in the NOTES block." — the NOTES block is not in the pasted material, so the wording that must carry the three conditions cannot be verified — paste the NOTES block texts into the plan
+MET — AC #9 — 3.5 and T20 — five settings with the switch "default 0, min 0, max 0, admin { hidden: 'internal' }", four in MaxBLD Report, fail closed sanitised 500
+MET — AC #10 — section 8 — written not applied, REHEARSAL.pass naming file and sha256 before the review diff, dev apply "OPERATOR ONLY" on typed GO
+MET — AC #11 — pin table 1 to 5 — 184 descriptors, 41 examined, 27 converted, 154 goldens, 734 strings, 99 web goldens, both descriptors declaring auth_class_parity
+MET — AC #6 — 3.4, T13 to T15 — second entry 409 with the stored view and no write, partial set 409, 23505 answers the same 409
+MET — AC #13 — section 4 "Must not move" — system map, src/lib/surfaces/generated/, logic-variable-effect.json and mobile generated files held, a move is a STOP
+REJECT — Spec 126:911 "the newest user entry is shown; earlier entries are kept in history, so a bad entry can be reverted." — plan builds no revert route — the registered card builds the entry route only and the revert is an owed row on task-213 (9.3, AC #15, RR-1018 "find an existing card and add")
+
+VERDICT: PASS
+Clauses checked: 49   Unmet: 0
+Rules met: none
+
+---
+⏱  44429ms (44.4s)
+📊 Tokens — total: 49600, input: 37122, output: 12478, reasoning: 11743

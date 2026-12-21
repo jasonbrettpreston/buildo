@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-21T14:28:35.496Z file_sha256=6b58d830d959a19a4319813837adc966fbf3536ede903b8157aab4d6839e3352 prompt_sha256=862d5b6f2fff86bf8507609615d58be87b7d5ba5e308b9fce8ca9fb1113b1e2c
+🔍 Lens review of docs/reports/reviews/task-555/context-r4.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — migrations/342_parcel_owner_inputs.sql:41 (quoted in PLAN-555-v3 3.3) "the step 0.5 is not a tunable: it is the stored form (migrations/342_parcel_owner_inputs.sql:41 value_num * 2 = trunc(value_num * 2); scripts/lib/compute/maxbld/renovation.js:137)" — the footprint is stored as value_num to two decimals (1,020 sq ft = 94.76; 94.76 * 2 = 189.52 vs trunc 189, and 9.29 and 928.94 fail the same way), so unless :41 is key-scoped to storeys the INSERT raises 23514, is not the named 23505 race, becomes a sanitised 500, and no valid entry can ever be stored while T16 runs only a mocked transaction and part (g) is written, not run in the lane — fix: confirm :41 is scoped to the storeys key (or store the footprint in a form that satisfies it) and run part (g) on the real table before lock.
+
+BUG severity=MED — PLAN-555-v3 3.4 "A partial set (one or two of the three) is also 409: the route never overwrites." — the 409 details are said to carry the strict stored view (footprint_m2, storeys, basement, entered_at), but with one or two rows absent the view builder has no entered_at or no basement value and either the strict schema or formatDateDmy can throw, turning the pinned 409 into a 500, and T13 pins only the status — fix: define the details payload for a partial set (present keys only, entered_at from the rows found) and pin it in T13.
+
+DEFER severity=MED — PLAN-555-v3 3.9 "so a caller with a plan can send refused bodies at the cost of two reads each (the settings read and the entitlement read)" — the per-uid daily bucket is reached only after a valid parse, so the rate limit fails open on every 400 path and a plan holder can drive unbounded settings and entitlement reads — rationale: accepted for sibling parity and AC1 fixes the order, keep it but let the output grounder read it again under RR-0464 and consider a coarse per-uid request guard.
+
+DEFER severity=LOW — PLAN-555-v3 3.1 step 6 and AC6 "A second entry for a lot answers 409 with the stored entry and writes nothing" — the rate limit (step 6) runs before the transaction precheck (step 7), so a double-submit of an already-entered lot consumes a per_day token while writing nothing, and five retries leave the user's next genuine entry for another lot at 429 — rationale: AC1 fixes the order, so carry the retry note to task-556's form and keep the seeded limit at 5.
+
+DEFER severity=LOW — PLAN-555-v3 3.4 "a lost race (23505 on uq_parcel_owner_inputs_active) answers the same 409: after the rollback the route reads the stored entry through the pool and sends it" — if that pool read finds no active rows (the winner's rows reverted between commit and read) or the 23505 comes from a constraint other than the named active index, the details are empty or the code throws — rationale: bounded because no revert exists until task-213, but match only the named constraint and handle the empty read explicitly.
+
+DEFER severity=LOW — PLAN-555-v3 3.1 step 6 "withRateLimit(request, { key: `parcels-house-details:${ctx.uid}`, limit: settings.per_day, windowSec: 86_400 })" — cannot see whether withRateLimit fails closed or open when its backing store errors; a throw becomes a sanitised 500, a catch-and-allow silently bypasses the daily quota — rationale: grounder to read src/lib/auth/rate-limit before lock.
+
+REJECT — PLAN-555-v3 3.4 "the write: one INSERT of three rows (footprint_m2 with value_num, storeys with value_num, basement with value_word)" — a double-submit or re-sent request writing twice — handled: the active-rows read refuses 409 and uq_parcel_owner_inputs_active turns a lost race into 23505 and the same 409, so the dedup key is (parcel, input_key) active and a repeat is a no-op.
+
+REJECT — PLAN-555-v3 3.1 step 8 "ensureLotRecord(body.parcel_id, 'owner_input'); its outcome joins the log line, the POST answers 200 whatever it returns" — a failed record refresh after the commit — handled: the three rows and stamp are already committed, ensureLotRecord never throws, and the stale record is recomputed on the next read, so no wrong number is served.
+
+VERDICT: FAIL on error-path safety
+Paths walked: parse and 400 paths, unknown-lot 404, already-entered and partial-set 409, 23505 lost race, settings absent or out of bounds, record refresh failure, rate-limit bucket, migration re-run (ON CONFLICT DO NOTHING)   Unguarded: 2
+
+---
+⏱  52672ms (52.7s)
+📊 Tokens — total: 65909, input: 52028, output: 13881, reasoning: 12726

@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T14:28:35.498Z file_sha256=6290f783936257fd96556e0d3a5af6d48fd5357376757f5e9ecc179be33f9b66 prompt_sha256=bf9e21111f9330569ca4e877572ff8d62ee3e0b0bdb7b40f638510b12f6df5cc
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #3 "The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data" — PLAN-555-v3 sec 3.3 "footprint_sqft missing, not a finite number, more than two decimals, or outside [house_details_footprint_min_sqft, house_details_footprint_max_sqft]: 400 FOOTPRINT_NOT_ALLOWED" — the plan refuses an in-range three-decimal footprint with the mock's sentence, a check named by no pasted clause, by ruled point 4, or by section 6's strictness list, and sec 3.12 hands these refusals to task-556 as the form's contract — add the two-decimal refusal to section 6 with its basis and to task-556's note, or drop it (the stored footprint_m2 rounding already yields two decimals).
+DEFER severity=LOW — fe.47 "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" and "All tunables are data; zero thresholds in src/." — PLAN-555-v3 sec 3.1 "(6) withRateLimit(request, { key: `parcels-house-details:${ctx.uid}`, limit: settings.per_day, windowSec: 86_400 })" — the window of the rate limit is a bare literal in the route while the plan says for the step "src/ holds no literal (fe.47)" — register the window as a logic variable with bounds, or state in section 6 that the day window is the unit of house_details_entries_per_day and pin it.
+DEFER severity=LOW — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — AC #17 "the station suite passes on the last work commit; the McFrontend gate runs with queue row MF-143, prereg-MF-143-1 and the panel record" — the acceptance criteria and the plan's checklists name the station and the gate but not canaries a-f — add the canaries a-f to the plan's acceptance criteria before launch, or cite the file the lock reads them from.
+DEFER severity=LOW — fe.32 "a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails" — PLAN-555-v3 sec 3.8 "outputs.tables parcel_owner_inputs and parcel_report_records" — the contract descriptor's contents omit the response projection members of the 200 view (footprint_m2, storeys, basement, entered_at, entered_at_display, source) that any bound displayed value (the 409 stored entry, the hit state) must resolve in — name the response projection members in sec 3.8 and pin them to the sec 3.6 view.
+MET — fe.05 — PLAN-555-v3 sec 3.3 and sec 3.6 — the footprint conversion and formatDateDmy run on the server, "no maths in the UI".
+MET — fe.09 — PLAN-555-v3 sec 4 — "Spec 135: the new row (status RULED, lock src/tests/parcels-house-details-route.infra.test.ts, red evidence docs/reports/red-evidence/MF-143/c1-red.txt)", the Lock column resolves to a lock added in the same commit.
+MET — fe.19 — PLAN-555-v3 sec 3.4 — "entered_by = the session uid, source by the column default 'user', entered_at by the column default", shared entry with provenance.
+MET — fe.20 — PLAN-555-v3 sec 3.9 — "the revert is an owed row on the existing card task-213", nothing overwritten, partial set is 409, switch stays 0 with bounds 0 to 0 until the revert is built.
+MET — fe.31 — PLAN-555-v3 sec 4 pin 10 — "expected_count 40 to 41 (:5); 'report_house_details_entry' appended at the end of converted (:7)", with six state goldens and 19 content keys, emitted from the census.
+MET — fe.39 — PLAN-555-v3 sec 3.4 — "RECORD_INPUT_SQL ... already takes the greatest entered_at and reverted_at over both input tables as input_stamp, so the lot's record goes stale on the insert and ensureLotRecord makes it current".
+MET — fe.54 — PLAN-555-v3 sec 3.8 — "six states static, loading, error, hit, unauthorized, offline; inputs and outputs contract_ref the new contract", failure states declared in the surface.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 72   Unmet: 0
+Rules met: fe.01, fe.02, fe.03, fe.05, fe.09, fe.11, fe.13, fe.14, fe.18, fe.19, fe.20, fe.31, fe.33, fe.39, fe.46, fe.48, fe.49, fe.54
+
+---
+⏱  147322ms (147.3s)
+📊 Tokens — total: 89463, input: 47520, output: 41943, reasoning: 40782

@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-21T14:28:35.502Z file_sha256=6b58d830d959a19a4319813837adc966fbf3536ede903b8157aab4d6839e3352 prompt_sha256=7cdb784ff661a8fd76bfd60c5786d3995f549358b2ef64fac7c1ca6304f69a31
+🔍 Lens review of docs/reports/reviews/task-555/context-r4.md (model: deepseek-reasoner)
+
+Surfaces touched: auth, entitlements, admin, PII. This is a new authenticated POST route, a parcel-tool entitlement gate, five admin-tunable settings and a stored user id.
+
+DEFER severity=MED — PLAN-555-v3 §3.9 "a caller with a plan can send refused bodies at the cost of two reads each (the settings read and the entitlement read)" — a user with parcel_tool sends unlimited malformed or oversized bodies: the bucket is charged at step 6, after request.json() and the strict field checks, so refused requests never consume the per-day limit and each costs a JSON parse plus two DB reads — accepted by the plan on the sibling's precedent, bounded by the entitlement gate and indexed reads, body-size cap cannot see; fix is charging the bucket right after the entitlement gate, before request.json().
+
+DEFER severity=MED — PLAN-555-v3 §3.4 "the route never overwrites" and §3.9 "the entry is per lot, shared and entered once (Spec 126:903-911)" — any user holding parcel_tool can fix the shared house-details of any lot by submitting its parcel_id first (up to the 5-per-day bucket), and the 409 blocks overwrite so no later caller can correct it — the only control is the switch seeded 0 with seed bounds 0 to 0, which is a written note on task-213 and task-556 rather than a runtime check, so the flip must stay blocked until the admin revert exists.
+
+DEFER severity=LOW — PLAN-555-v3 §3.1 "the switch off answers err('ENTRY_OFF', 'House details entry is not open yet', 403) before any other read or write and before the body" — any signed-in user without the parcel tool can tell whether the unreleased switch is on by comparing the ENTRY_OFF 403 with the gate's 403, since the switch read precedes the entitlement check — minor feature-state disclosure, AC1 pins this order, so return the same refusal text while off.
+
+REJECT — Acceptance #2 "an extra key (lawfully_existing_status, empty_lot, entered_by, a uid) is refused 400 (RR-1222 item 4)" — looks like client-supplied identity or state flags — not exploitable: strict schema with additionalProperties false, entered_by is the session uid, source and entered_at come from column defaults.
+
+REJECT — Acceptance #6 "a concurrent second submit (23505) answers the same 409, never 500" — looks like a replay or race that could double-write — not exploitable: one statement of three rows in one transaction plus the unique active index turns a replay into a 409 with no write.
+
+VERDICT: PASS on exploitability (no CRIT or HIGH; two MED defers rest on controls already named in the plan)
+Surfaces touched: auth, entitlements, admin, PII
+
+---
+⏱  31061ms (31.1s)
+📊 Tokens — total: 59688, input: 52018, output: 7670, reasoning: 7050

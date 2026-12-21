@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T14:28:35.508Z file_sha256=828d01fe282997df0db4eaf1e3ba990319c96d78ddd46d8d929f09d7d8932ea1 prompt_sha256=70e588928fad4897dc212a69a2a51043bfd139a56e9eb649e22ed97e38b8b9e9
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — core.8 "Unit constants and definitional windows are pinned (min = max)." — plan §3.1 (6) "withRateLimit(request, { key: `parcels-house-details:${ctx.uid}`, limit: settings.per_day, windowSec: 86_400 })" — clause unmet: the one-day bucket window is a bare literal in the route, neither registered in logic_variables nor pinned, so the number that defines the per-day rate is invisible on the admin page — register a pinned house_details_rate_window_sec (min = max = 86400) beside house_details_entries_per_day, or state the deviation in section 6.
+DEFER severity=MED — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero." — plan §3.3 "The contract file carries it as storeys_step, the library reads it from there" — clause unmet: the 0.5 half-step is carried as contract data outside the logic_variables registry, bypassing the one home the standard names for a definitional constant (a pinned variable) — add house_details_storeys_step pinned 0.5 to 0.5 in the seed and migration 347, or declare the deviation in section 6 with its reason.
+DEFER severity=LOW — AC #3 "The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data" — plan §3.3 "footprint_sqft missing, not a finite number, more than two decimals, or outside" — a refusal rule no pasted clause or ruling names: an in-bounds value with three decimals (for example 100.125) is refused 400 and the binding of §3.12 does not carry that rule to task-556 — drop the decimal-count refusal or list it as a declared stricter lock in section 6 and in the task-556 note.
+MET — AC #1 — plan §3.1 — the order is the session (401, no query, no rate-limit call), the switch (403 ENTRY_OFF), the shared gate (403), the JSON catch, one strict parse and the checks, the rate limit, one transaction, then ensureLotRecord('owner_input').
+MET — AC #2 — plan §3.2 and test T6 — additionalProperties false, with lawfully_existing_status, empty_lot, entered_by and a uid each refused 400 (RR-1222 item 4).
+MET — AC #6 — plan §3.4 — a second entry and a partial set answer 409 with the stored view and write nothing, and a lost race (23505) answers the same 409, never 500.
+MET — AC #10 — plan §8 steps 1 to 3 — the test-stack rehearsal runs and REHEARSAL.pass names the sha256 before the review diff, any later edit needs a new rehearsal, the dev apply waits for the operator's typed GO.
+MET — AC #11 — plan §5 pins 1 to 5 and 11 — the counts recompute consistently: 41 examined, 27 converted, 184 descriptors, 154 goldens, 734 strings, 99 web goldens, 1116 seed vars.
+MET — AC #15 — plan §9.1 to 9.6 — every owed row lands on an existing card, with the switch-flip and seed-bound rule written on task-213 and task-556 (RR-1018).
+MET — AC #16 — plan §11 — the ruled 480,000 stop bound, goldens exempt, notice only, a size-stop grounder above it, nothing cut (RR-1229, RR-1199).
+MET — x-tooling.1 — plan §4 — the ten generated outputs are regenerated in a stated order, each with its --check form, then the must-not-move list is read by git status.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 2
+Rules met: core.16, x-tooling.1
+
+---
+⏱  77758ms (77.8s)
+📊 Tokens — total: 71064, input: 49228, output: 21836, reasoning: 20940

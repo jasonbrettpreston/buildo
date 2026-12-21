@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T14:28:35.499Z file_sha256=c84954220ca934ad08517609e316c3a475f2469dfe57f212ab3e5a37dcfd17b9 prompt_sha256=51d7fd58ca08c55ab6aad4ec1af2076bbaaecc9ad0fb75745b6e7c0f4b1413d0
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-compliance-inc-6c.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — AC #3 "The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data, converted on the server with the pinned factor and stored as footprint_m2 to two decimals (1,020 sq ft stores 94.76)." — PLAN-555-v3 3.3 "footprint_sqft missing, not a finite number, more than two decimals, or outside [house_details_footprint_min_sqft, house_details_footprint_max_sqft]: 400 FOOTPRINT_NOT_ALLOWED" — the plan adds a precision refusal (more than two decimals) not named by AC #3 or the mock — drop the precision refusal or add a ruling or bound that authorizes it.
+DEFER severity=LOW — AC #17 "the McFrontend gate runs with queue row MF-143, prereg-MF-143-1 and the panel record" — PLAN-555-v3 10 "this lane writes no queue line (the orchestrator's row)" — the plan leaves the MF-143 queue row to the orchestrator without a named pre-launch or C0 step, so the gate's queue-row condition is unowned — add the queue row MF-143 to the orchestrator's pre-launch or C0 records and name the check.
+MET — AC #1 — PLAN-555-v3 3.1 — order is session 401, switch 403 ENTRY_OFF, shared gate 403, strict parse and field checks 400, rate limit 429, transaction, ensureLotRecord.
+MET — AC #2 — PLAN-555-v3 3.2 — body is parcel_id, footprint_sqft, storeys, basement with additionalProperties false and the four extra keys refused 400.
+MET — AC #5 — PLAN-555-v3 3.4, T17, changed db test part (g) — one INSERT of three rows in one transaction, planted twin, and database test on the test stack.
+MET — AC #10 — PLAN-555-v3 section 8 — rehearsal on the test stack, REHEARSAL.pass with sha256 before review diff, new rehearsal after edit, dev apply operator typed GO.
+MET — AC #11 — PLAN-555-v3 3.8 and pins 1 to 5 — descriptors, 19 content keys, six web goldens, auth parity, pins 184 descriptors, 41 examined, 27 converted, 154 goldens, 734 strings, 99 web goldens.
+MET — AC #13 — PLAN-555-v3 section 3 and section 4 must-not-move — no page file changes, no page golden moves, system map, generated surface types, variable-effect file and mobile generated files do not move.
+MET — AC #15 — PLAN-555-v3 3.9 and section 9 — owed notes on existing cards and the three conditions rule on task-213 and task-556.
+MET — AC #16 — PLAN-555-v3 section 11 — 480,000 byte stop bound with notice, no question, nothing cut.
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 0
+Rules met: none
+
+---
+⏱  173043ms (173.0s)
+📊 Tokens — total: 93681, input: 35183, output: 58498, reasoning: 57796

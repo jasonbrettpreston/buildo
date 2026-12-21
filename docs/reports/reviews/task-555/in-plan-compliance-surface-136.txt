@@ -1,0 +1,831 @@
+LIST surface-136 sha256:09ef2ce1e44155db9863972367ff284ab8ef13fe9bfbc055acec5f870249c635 material sha256:dc60802d51608f98671796083c828114fa01fe0a6c52edd1fde44bcf25d4f4df part 1 of 1
+RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Rules
+
+- **fe.01** McFrontend is documents only now; the build starts after McBylaws increment 2 closes, with the 2026-11-02 infra freeze lifted for it by name; scope mobile, web, admin and PDF. Surface paths are held (pending globs) until Phase 1 opens. Current reading (lane text, notes 2026-11-06, 2026-11-09): Phase 1 (the report page) is open since 2026-11-06 and Phase 2 (every MaxBLD page, Spec 126 §11b) since 2026-11-09; the 2026-11-02 infra freeze is lifted by name for both. The lock asserts that the Spec 126 status line names Phase 1 and Phase 2, not Phase 1 only.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-status.infra.test.ts · +5 dated notes
+
+- **fe.02** P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. Current reading (lane text, notes 2026-11-11): The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generated-only.infra.test.ts · +3 dated notes
+
+- **fe.03** P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-validate.infra.test.ts · +1 dated note
+
+- **fe.04** P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5).
+  Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+
+- **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +4 dated notes
+
+- **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +5 dated notes
+
+- **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+
+- **fe.08** Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook.
+  Status: RULED 2026-11-04
+
+- **fe.09** A separate decisions spec, 124a/69a form, with a Lock column that resolves.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/register-locks-resolve.infra.test.ts · +1 dated note
+
+- **fe.10** The generator lives in the spec: the REPORT section of Spec 126.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/handbook-rule-map.logic.test.ts · +1 dated note
+
+- **fe.11** The product (report page) goes first; the admin converts on touch, with no fixed admin pilot; /admin/surfaces is built when the admin next needs that view. Current reading (lane text, notes 2026-11-09): Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.12** Admin market-metrics is DASHBOARD (126:207, :717); its descriptor's REPORT is an error fixed at conversion.
+  Status: OWED · lock owed: src/tests/surfaces/dashboard-not-report.logic.test.ts
+
+- **fe.13** surface-validate.mjs (MF-15) is the first gate McFrontend builds, part of the build after increment 2. Focus stays on McBylaws.
+  Status: RULED 2026-11-04 · Enforced by: src/tests/surfaces/surface-validate.logic.test.ts · +3 dated notes
+
+- **fe.14** LEAN: the report page converts first (generator, one REPORT renderer, goldens, locks); reuse the back-end machinery; other screens convert on touch. Current reading (lane text, notes 2026-11-09): LEAN now covers McFrontend Phase 2 as ruled: no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.15** "How we know it works": the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfront-proof.infra.test.ts · +2 dated notes
+
+- **fe.16** Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/spec-paths.infra.test.ts · +1 dated note
+
+- **fe.17** Q-MF2: one card per building type, variants[] inside (roof form flat/pitched A/pitched B; unit class houseplex 2-4 at 4, 6 not_modelled), generated from the catalogue; headline flag emitted by the generator; ad slots outside the card list.
+  Status: OWED · lock owed: src/tests/surfaces/report-variants.logic.test.ts
+
+- **fe.18** Q-MF3 binding rule (core premise): every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code). Labels, help text and legal copy are content fields, not an exception. The set is in a protected file. Current reading (lane text, notes 2026-11-06): The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts · +3 dated notes
+
+- **fe.19** User inputs are shared, not private: an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance (source user, entered_at). Confidence by source: estimated low, user medium, verified high. McBylaws re-evaluates (increment 6); McFrontend declares the form and renders results. Current reading (lane text, notes 2026-11-11, 2026-11-15): Confidence for a user lot-size entry reads high, not medium; the re-evaluation is McBylaws MB-89, not increment 6; the entry is width and depth, with the area form as the link's alternative.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-input-provenance.logic.test.ts · +3 dated notes
+
+- **fe.20** Conflict rule for user entries: verified permit/plan facts outrank user entries; the newest user entry is shown; earlier entries are kept in history so a bad entry can be reverted. Current reading (lane text, notes 2026-11-11, 2026-11-15): One active entry per lot, whichever form made it; "the newest user entry is shown" reads as the active entry; history is kept; a width entry then an area attempt is a 409.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-entry-precedence.logic.test.ts · +3 dated notes
+
+- **fe.21** external_embed (map tiles, payment checkout, analytics) is the fifth binding source: each embed declared, never coded.
+  Status: OWED · lock owed: src/tests/surfaces/report-binding-embed.logic.test.ts
+
+- **fe.22** Ad targeting only on declared database keys; never on user-entered facts without consent.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-targeting-keys.logic.test.ts · +1 dated note
+
+- **fe.23** Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-slot.golden.test.ts · +1 dated note
+
+- **fe.24** A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/new-row-zero-code.golden.test.ts · +4 dated notes
+
+- **fe.25** The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step.
+  Status: OWED · lock owed: src/tests/surfaces/answer-key-e2e.db.test.ts
+
+- **fe.26** In-product error count and budget breach are shown on admin, through the real writer and reader. The on-screen part is a manual operator check (PROSE-ONLY).
+  Status: OWED · lock owed: src/tests/surfaces/error-count.db.test.ts
+
+- **fe.27** parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts
+
+- **fe.28** none is a closed status value, "no reading on this node", valid only on the message node of a lifecycle tree (loading / miss / error); the tree carries lifecycle, closed loading | miss | error. Omission of status stays a build failure; every node carries one.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts
+
+- **fe.29** The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json (draft 2020-12, additionalProperties false): a tree is lifecycle? (loading | miss | error) plus nodes[]; each node requires field, source, label, value (string or null), status (the 11a.3 forms plus none), confidence (high | medium | medium-low | low | none), provenance (estimated | permit | plan | user | none) and disclosures (array, empty allowed). The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file. Current reading (lane text, notes 2026-11-11): One closed image node kind exists (field, source, kind image, label, images); it carries no value, status, confidence, provenance or disclosures, because an image is not a reading; every other node is unchanged.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.30** Report fields are generated from the catalogue, one home per fact. (1) Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list. (2) scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option); a row not listed is detail, in catalogue order; the lists ship empty and are authored with MF-14. (3) One check, fail closed: a listed row that does not exist in that scenario, a scenario no catalogue row carries, a row listed twice in one list, a listed row that is switched off. (4) Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed. A row may lead more than one scenario. Which variant wins on a lot stays McBylaws' rule (126:749).
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generator-fields.logic.test.ts · +1 dated note
+
+- **fe.31** Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no UNRESEARCHED and no golden: "none"; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each covers a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass --check/manifest. Current reading (lane text, notes 2026-11-09, 2026-11-11, 2026-11-20): The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-conformance.logic.test.ts · +7 dated notes
+
+- **fe.32** contract is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/contract-binding.logic.test.ts · +2 dated notes
+
+- **fe.33** One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+
+- **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +2 dated notes
+
+- **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts · +1 dated note
+
+- **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
+
+- **fe.37** A STATIC page may read declared stored values on the server: its values are content templates with one {value} slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/web-landing.logic.test.ts
+
+- **fe.38** Legacy values are neither sent nor shown on the live app (EI-D1). /api/parcels/lookup sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; CONSUMER_WITHHELD_LEGACY_COLS): opt_aor_*, opt_coa_*, max_buildable_gfa_sqm, max_build_fsi, max_build_stories, coa_fsi, max_newbuild_coa_gfa_sqm. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. Current reading (lane text, notes 2026-11-12): The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+
+- **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20, 2026-12-01, 2026-12-08): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended). Cost is never stored: it is computed on the server at each open by Spec 88's lineCost on the record's size and the current Spec 88 rates (premium 1) and joined by (parcel, option); M-67 is kept. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). A value with no stored field shows Not yet available, and the cost tiles show it until the cost run (RR-0661 A2, RR-0656 item 2). The amendment texts are policy text of doc-16, not operator words.
+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +7 dated notes
+
+- **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+
+- **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +3 dated notes
+
+- **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +2 dated notes
+
+- **fe.43** See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json: web and mobile sheet, admin and pdf inline. No existing details value changes: the six readers of details: collapsed (report-page.logic.test.ts, report-checked.logic.test.ts, ReportView.tsx, core.ts, report-page.ui.test.tsx, report-view.ui.test.tsx) keep their meaning. Web: each panel is a dialog with its own address (#<option>/size|cost|how), Back closes, focus returns to the opener; mobile: the existing @gorhom/bottom-sheet held by the screen host. This amends the v22 in-place ruling.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts · +3 dated notes
+
+- **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+  Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+
+- **fe.46** Libraries. "the web library is Mantine 8.3" with @rjsf/mantine and mantine-datatable (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it.
+  Status: OWED · lock owed: src/tests/surfaces/ui-library-set.logic.test.ts
+
+- **fe.47** Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" (128:30, Rule 3). "All tunables are data; zero thresholds in src/." (126:189, admin principle P4, 126:180).
+  Status: OWED · lock owed: src/tests/surfaces/tunables-are-data.logic.test.ts
+
+- **fe.48** Scratch mocks are design inputs only. "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" (126:79, §0b item 8). "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" (126:79); the dated note 2026-11-11 of FE-31 carries this second sentence.
+  Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts
+
+- **fe.49** The scope fence. "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed. lead_parcels is read by no surface." (128:205, R-03). "Scope D is fenced, and the fence is Spec 128 R-03." (126:140). "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." (126:147).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/scope-fence.logic.test.ts · +1 dated note
+
+- **fe.50** Auth and checkout. "Auth and checkout are existing or hosted, not converted. Sign-in is the existing Buildo sign-in (web and mobile), shared and declared" and "Checkout and billing are Stripe-hosted (Checkout, Customer Portal)." (126:928). Amended by the dated note of 2026-11-11 at 126:1120: "The monthly plan is also offered as an Apple in-app purchase beside web checkout, on one account and the same parcel_tool entitlement" (queued as MF-70); "the later operator ruling governs".
+  Status: OWED · lock owed: src/tests/surfaces/auth-checkout-hosted.logic.test.ts
+
+- **fe.51** Navigation extras that FE-36 does not state. "A tab switch uses navigate, not push." (126:82, §0b item 11). The navigation rule reaches "every MaxBLD screen, web and mobile" (126:82). Spec 126 calls the tab sentence "convention, not checked by the lock" (126:82), so it is PROSE-ONLY until the lock below exists.
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/nav-tab-switch.logic.test.ts · +1 dated note
+
+- **fe.52** The two parcel ids have two names. "parcel_ref = parcels.parcel_id VARCHAR(20) (municipal); parcel_pk = parcels.id SERIAL." and "usage_events.subject_kind is required and closed so a ledger row can never blend them." (Spec 128 R-04, 128:206, ACCEPTED). The id-translation seam: "the consumer API's parcelId = parcels.parcel_id = parcel_ref" (126:1238, §14).
+  Status: OWED · lock owed: src/tests/surfaces/parcel-id-names.logic.test.ts
+
+- **fe.53** POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words. Where a later dated note amends a rule above it, "the later operator ruling governs" (126:1120). The tables are not copied here. PROSE-ONLY: the lock below checks only that the two cited headings exist; it checks no page ruling.
+  Status: OWED · lock owed: src/tests/surfaces/page-set-pointer.logic.test.ts
+
+- **fe.54** A visible state for every failure. "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (Spec 128 Rule 12, 128:39).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/failure-state-declared.logic.test.ts · +1 dated note
+
+- **fe.55** The admin is a projection. "The admin is a projection, not a product. An admin page is the same SURFACE/CONTRACT descriptor with an admin audience — never a parallel data path." (126:186, admin principle P1).
+  Status: OWED · lock owed: src/tests/surfaces/admin-same-descriptor.logic.test.ts
+
+- **fe.56** Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6).
+  Status: OWED · lock owed: src/tests/surfaces/lock-planted-defect.logic.test.ts
+
+- **fe.57** Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists.
+  Status: OWED · lock owed: src/tests/surfaces/a11y-category.logic.test.ts
+
+- **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+  Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+
+- **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.60** The static page action part grows by one closed key for the web Account page: an action part carries exactly one of plan (basic or pro, in a plans section; FE-59 unchanged) or act (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library.
+  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+
+- **fe.61** Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key look is retired (a page carrying look of any value fails the schema) and no dark class (zinc-, bg-black, text-white, amber-500) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+
+- **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/LoginForm.ui.test.tsx · +2 dated notes
+
+- **fe.63** The report option frame carries one favourite heart per option section, top right of the option card and not on its picture (RR-0652). It is drawn from HOST state only (the caller's own Tracked Lots list, the Track this lot pattern), never from the shared page response, which carries no user key; it is drawn only on a saved (tracked) lot. A press writes user_tracked_lots.favourite_scenario_key (the page option section id from a closed server list, or null to clear) through PATCH /api/parcels/tracked, waits for the server's 200 with a busy state and updates the list cache on 200; no offline queue and no instant flip (RR-0662: a dated exception to Spec 90 sections 7 and 14 for the heart). The hearted option does not move to the top on this card (RR-0661 Q1). The heart reuses the existing Button node (no new component kind, no new library).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-favourite.logic.test.ts
+
+- **fe.64** The report footer's "Data as of" date (brief G2) reads the lot's by-law results date, bylaw_resolution_lots.resolved_at (the lot's one by-law results row, keyed by parcels.id; the date the loading screen shows as By-law results dated), through one new source kind of the closed binding set, bylaw_resolution_lots (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and formats it (rule data_date: the Toronto day, en-CA; SUPERSEDED 2026-12-02, M-246, prior text kept, task-484 round 2: the date reads D Mon YYYY, for example 30 Nov 2026, through formatDateDmyFixed) into the page text footer.data_as_of "Data as of {date}"; a lot with no by-law results row sends no value (the ruled dash), never a sample date. The data_date rule binds this source only and this source only that rule. The Sources sentence stays dropped (task-127).
+  Status: RULED 2026-12-01 · Enforced by: src/tests/surfaces/report-footer-date.logic.test.ts · +3 dated notes
+
+- **fe.65** The neighbours answer of "Did the neighbours build bigger?" binds through one new source kind of the closed binding set, coa_neighbours (resolver contract_id; its file scripts/surfaces/_schema/coa-neighbours-contract.json: a member must be one of the contract's members; RS-1). The contract holds the members (answer), the five neighbour families in the classifier spelling (Spec 126 item 14), the option each family answers (Options 6 and 8 none), the approved and refused patterns, the page-text template keys and the seven setting key names; the selection code (src/lib/report-projection/neighbours.ts) holds no family literal. The format rule neighbours_answer names this source only. No report field binds it yet: the read, the projection and the page answer are task-506.
+  Status: RULED 2026-12-04 · Enforced by: src/tests/surfaces/report-neighbours-source.logic.test.ts
+
+- **fe.66** The About this lot Neighbourhood row (brief F16) reads the lot's stored neighbourhood name, neighbourhoods.name of the row whose id (the serial key, migration 013:5) is parcels.neighbourhood_id (196:8; the City id neighbourhoods.neighbourhood_id, 013:6, is the wrong key), through one new source kind of the closed binding set, neighbourhoods (resolver migration_column with its own table: a member must be a migration column of that table; RS-1). The page producer reads it inside its one static parcels statement and sends it as stored with the text rule (a City name with a trailing "(NN)" keeps it); a lot outside every neighbourhood polygon (parcels.neighbourhood_id null, 196:23), an empty or a whitespace name sends no value (the ruled dash), never a sample. The neighbourhoods source binds the text rule and the name column only.
+  Status: RULED 2026-12-07 · Enforced by: src/tests/surfaces/report-neighbourhood-source.logic.test.ts
+
+- **fe.67** The neighbours project cards of Options 1 to 4 (brief B15; draft v3) bind the coa_neighbours member projects with the format rule neighbours_cards (the contract scripts/surfaces/_schema/coa-neighbours-contract.json gains both; each rule pairs with that source only, neighbours_answer with the member answer and neighbours_cards with the member projects). The page table part is field-only (field nbr_projects, projects: true, region the strip-name content key); the producer never sends a value for its key: it sends the cards under the response key projects ({ <option>: { region, cards } }), checked by validProjects in src/lib/surfaces/report/core.ts in the validDrawing form (closed keys, the address and the decision content key required, every leaf a non-empty string; an invalid card is dropped whole, so no cost or link can travel). buildPage builds the strip name and every card's parts under brief B15.n; the page flag nbr_cards_<o> is true only when the answer is read and the validated list sent holds a card, so no card gives no strip, no Most recent and no Swipe (FE-41). Each variance line is labelled by the item's own decision ("<what> allowed" or "<what> asked") and formatted by the server in both units.
+  Status: RULED 2026-12-07 · Enforced by: src/tests/surfaces/report-projects-part.logic.test.ts
+
+- **fe.68** Sides on the Option 1 and 2 From above faces (brief B9.16) and the By-laws that apply list of their size sheets (brief B9.22; draft v4 candidate 5 :1105, :1176, :1821 and :1856) bind through one new source kind of the closed binding set, bylaw_results (resolver contract_id; its file scripts/surfaces/_schema/bylaw-results-contract.json: a member must be one of its targets, "<structure>.<target>", each read from the one view the contract names for it, the class view bylaw_resolution_results or the option view bylaw_resolution_option_results with the option section's roof form; RS-1 reads the newest migration that creates each view, migrations/329 today, and fails a target that is no pair of its view and a contract column its view lacks). The page reads the lot's rows at page request by parcels.id and the option's class (the scenario before "/"), in one static statement in both readers (the admin preview on its own Queryable; the customer read on its own client under the existing neighbours statement time limit, only when it asks with bylaws: true; the Tracked Lots list reads none); a thrown or timed-out read is logged and gives zero rows. Sides binds the target principal.side_setback_m with the length rule len_ft_m_paren; no row, a gated lot or a row with no number sends no value (the null dash). The list is one field-only part per option (bylaws: true, the FE-67 form): the producer sends its rows under the response key bylaws ({ <option>: [ { cat, label, clause, value } ] }, closed keys, checked by a validator in src/lib/surfaces/report/core.ts; an invalid row is dropped whole), every value word written by the server (FE-05); buildPage builds the heading "By-laws that apply (N)", the chips All and the five closed categories (Size and height, Setbacks, Coverage and density, Units, Overlays and exceptions, data in the contract) and the group headings, each count the length of the surviving rows (brief B9.22.n); the chip choice is device state (FE-45); an empty or absent list gives no part (FE-41).
+  Status: RULED 2026-12-10 · Enforced by: src/tests/surfaces/report-bylaw-results-source.logic.test.ts
+
+- **fe.69** The concept gallery behind each option's main picture and See blueprint (draft v4 candidate 5 :1093-:1101) travel as one new response key of the page, concepts ({ <option>: [ { asset_id, alt, src, expires_at, blueprints: [ { asset_id, alt, src, expires_at } ] } ] }, closed keys, every leaf a non-empty string, at most five blueprints (migration 341, MAX_BLUEPRINTS), checked by validConcepts in src/lib/surfaces/report/core.ts; an invalid concept is dropped whole, an option left with none has no gallery). The server reads the concept rows of the option's own picture key (role concept, chosen by selectConcepts) and their blueprints in position order in the one picture read, signs every link in the one batch under the one deadline, and sends them only on a page it builds; a failed concept or blueprint read gives no concepts and keeps the main pictures (fe.54). buildPage sets the page flag gal_<o> itself from the validated entry (the producer sends none) and builds the parts from one content-bound part per option (gallery: true, the FE-67 form): the fixed parts under brief GAL (region, See concepts, Previous, Next, the inset) and per slide, numbered by push lengths (FE-05), the spoken name, the caption chip and the counter under GAL.n, and See blueprint under BP.n on Options 1 to 4 and 8; a gallery or See blueprint part outside an option's picture box is refused. The shown slide is device state holding the slide id only.
+  Status: RULED 2026-12-09 · Enforced by: src/tests/surfaces/report-gallery.logic.test.ts
+
+- **fe.70** The Building bigger sheet of Options 1 to 4 (brief B13; draft v4 candidate 5 :1837-1841) is five content parts per option in table order: the title bigger.how.h (page text how.h), three bigger.how.steps parts (how.step.1 to how.step.3) and the note bigger.how.note (how.note); How? (bigger.how) opens it. The title part never takes the role title. The web draws the title, the steps as an ordered list (each step a round glyph circle with a number dot from the browser counter) and the note inside the How? sheet, whose dialog is named by the title; the phone draws the steps in the notes row form, each with its glyph circle and the existing note.marker.<index> ref in the dot, the note under them, and the title as the See details bar heading (in the body when details are inline). On Options 1 and 2 the size sheet shows the page text panel.note.best_fit as a note under sheet_o1 and sheet_o2. The floor-area sentence is built nowhere (RR-1185). Options 5 to 8 bind the same page texts when their cards build the link. The lawyer check of the steps stays owed (126 11b.7 item 11; task-15).
+  Status: RULED 2026-12-20 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.71** The six renovation options are six option sections of the page table in the order o7, o9, o10, o11, o12, o13, before o8 (o7 Addition Back keeps its id; o9 Addition Back/Up, o10 Expand Envelope · Full, o11 Full Gut Job, o12 Basement Reno · With Underpinning, o13 Basement Reno · No Underpinning), each with its renovation building type as scenario and its own stored size field (reno_back_gfa_m2, reno_addition_gfa_m2, reno_expand_gain_m2, reno_existing_gfa_m2, reno_basement_underpinned_m2, reno_basement_finish_m2), in the standard option form (RR-1225): the title, the Most space tag, the concept gallery, the Size tile (Size (up to), the badge, the value in feet and metres, See details) and the Cost tile (Total build cost (estimate), the waiting value, See details), both sheets, the variances heading and the neighbours question. No label and no number part on any of the six (the mock has none); Option 8 keeps its number 8 (RR-0661 Q4 stands). Two new roles size.suffix and cost.suffix carry the spoken name of each tile's See details button (the page text tile.see_named filled by buildPage with the button words and the suffix page text tile.size.suffix.<o>; the web reads it in an sr-only span, the phone as the button's accessibilityLabel; never drawn). Shown rule (RR-1228): an option whose building type is a renovation type is shown only when the lot has a stored row of its own size field with status computed, is not evaluated with a not_evaluated row (no size key; the size draws the ruled dash, RR-1211), and is hidden with no row or a not_applicable row; its reason reads that same row. Nothing is blurred (RR-1218, RR-1222 item 5). o7's Can you build bigger? parts (RR-0762 D2) are removed by RR-1222 item 2 and owed to task-276 (o7, o9, o10). One ad section ad_reno binds the declared slot renovation_section after o13. RR-1227 supersedes RR-0609 for the landing sample report's listed options only (thirteen, prior eight); RR-0609 stands for the eight animated models and the phone loader.
+  Status: RULED 2026-12-20 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +1 dated note
+
+- **fe.72** The six renovation option sections (o7, o9, o10, o11, o12, o13) carry the From above and From the side views in the parts Option 1 uses (RR-1225 "it is standard all options are the same"): lotview.above (B17, its drawing and needs list), the three lotview.note parts and lotview.caption (B18), above.label, the From above label/value rows, side.label, the side picture view.picture (VIEW-S, shown when side_<o>, buildPage's own flag) and the From the side label/value rows. No producer sends a renovation drawing or side picture yet, so the lot view and the picture draw nothing (owed: the drawing producer task-288, the six side picture keys and the view.label pills task-126). Addition Back (o7) binds its seven Back figures, each a stored field of building type renovation_addition: From above Addition (reno_back_depth_fit_m), Width (reno_back_width_m), Rear (reno_back_rear_yard_m), Footprint (reno_back_footprint_fit_m2, the dot form on the face); From the side Storeys (reno_back_storeys), Height (reno_back_height_m), Main wall height (reno_back_main_wall_m); the same seven are rows of its size sheet after the B9.1 Back Size row (reno_back_gfa_m2, fe.71), Footprint in the bracket form. A row not computed sends no key and draws the ruled dash; the rows after it keep their own figures. The Addition row of the size sheet carries "(estimated)" (size.row.sub, B9.17.1, row.estimated) when the page flag est_o7 is true: the producer sets it when the Addition value is sent and its stored row carries the engine's word existing_depth_from_footprint_assumed (RR-1022 Q2; nothing stored). The picture of Addition Back reads its storeys from the binding o7.side.storeys (no picture code edit). o9 to o13 carry the same seven rows as waiting label/value pairs (35 pending parts tagged task-276, each reading Not yet evaluated, no number); the row set of o10 to o13 is a placeholder until the operator answers. No Back fits (RR-1025, amends fe.71's shown rule): a renovation option the other rules show, whose height row (the field its <o>.side.height part binds) is not_applicable with reason no_back_room or back_below_min_depth, reads not evaluated with that reason; See details reads No Back fits for back_below_min_depth and Not yet evaluated for no_back_room; it sends no cost, size or figure value. The six Back reason words have status texts: No Back fits for back_below_min_depth and Not yet evaluated for no_back_room, fit_inputs_missing, existing_depth_beyond_lot, fitted_height_above_max and fitted_main_wall_above_max (RR-1198).
+  Status: RULED 2026-12-20 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: McReport card: the house-details entry, server side: POST /api/parcels/house-details, its checks, the stored entry and stamp, its settings, contract and descriptors (card three of four with task-138; RR-1226, RR-1222)
+
+What it builds: the write side of the house details the renovation options read. A signed-in user with the parcel tool sends the existing house of one lot once: the footprint in square feet, the storeys in half steps and the basement (none, unfinished or finished). The route checks, in order, the user, the entry switch, the entitlement, each field and the rate limit; converts the footprint to square metres on the server; writes the three rows of parcel_owner_inputs (migration 342) in one statement and one transaction with who and when; and makes the lot's record current. A second entry answers with the stored one and writes nothing. The limits, the rate and the switch are five registered settings (migration 347, settings only, no table; the switch seeded off with seed bounds 0 to 0). The input contract file, the contract descriptor and the form's declared surface (content and six web goldens) are added through their census entries, with every generated copy. The body takes no lawfully-existing answer (RR-1222 item 4).
+
+Not on this card: the form a user sees, the page flags and the before-details state (task-556); the admin revert of an entry (task-213), the dev apply of migration 347 and the switch flip (owed rows on existing cards, plan section 9). The switch is not flipped, and its seed max bound is not raised, until the admin revert is built and folded, migration 347 is applied on dev by the operator's own typed GO, and task-556 is built. No report page file changes and no page golden moves; nothing a user sees changes.
+
+Design source: the route follows src/app/api/parcels/lot-size/route.ts; the field ranges and the words are the phone mock's form, ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html :6141, :6708, :6726 and :3021 (the newest mock; the same values as v24 :5859, :6426, :6444 and v26 :6012, :6579, :6597), as seed values of settings and as content.
+
+Database: migration 347 is written, not applied, by the lane. The orchestrator's DB job MF143-347 rehearses it on the test stack before the output review; the dev apply is the operator's typed GO.
+
+Size: estimated at about 250,000 bytes (GUESS); realistic upper about 425,000; stop bound 480,000 bytes, goldens exempt, notice only, a size-stop grounder above it.
+
+Files: backlog/tasks/task-555 - McReport-card-the-house-details-entry-server-side-POST-api-parcels-house-details-its-checks-the-stored-entry-and-stamp-its-settings-contract-and-descriptors-card-three-of-four-with-task-138-RR-1226-RR-1222.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-143-1.json, docs/reports/panels/MF-143.json, docs/reports/red-evidence/MF-143/, migrations/347_house_details_entry_settings.sql, scripts/seeds/logic_variables.json, docs/reference/logic-variables-registry.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, scripts/generate-logic-variable-groups.mjs, src/features/admin-controls/generated/logic-variable-groups.json, scripts/surfaces/_schema/house-details-entry-contract.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_house_details_entry.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/report_house_details_entry/, src/app/api/parcels/house-details/route.ts, src/app/api/parcels/house-details/types.ts, src/lib/parcels/house-details-entry.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, scripts/analysis/rule-lists.json, docs/reports/generated/rule-lists-by-kind.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, src/tests/parcels-house-details-route.infra.test.ts, src/tests/house-details-entry.logic.test.ts, src/tests/migration-347-house-details-settings.infra.test.ts, src/tests/db/parcel-owner-inputs.db.test.ts, src/tests/parcel-routes.security.test.ts, src/tests/parcel-tool-gate.logic.test.ts, src/tests/control-panel.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts
+
+
+## Acceptance criteria
+- #1 POST /api/parcels/house-details runs in the lot-size route's order: the user first (401, no query and no rate-limit call), the switch (403 ENTRY_OFF before any other read or write and before the body), the parcel tool entitlement through the shared gate (403), one strict parse and the field checks (400), the rate limit (429), one transaction, then ensureLotRecord with owner_input.
+- #2 The body is parcel_id, footprint_sqft, storeys and basement only; an extra key (lawfully_existing_status, empty_lot, entered_by, a uid) is refused 400 (RR-1222 item 4).
+- #3 The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass), refused with the mock's sentence and the bounds as data, converted on the server with the pinned factor and stored as footprint_m2 to two decimals (1,020 sq ft stores 94.76).
+- #4 Storeys are accepted in half steps from 0.5 to the registered maximum and refused otherwise with their own code; the basement is one of none, unfinished or finished and is refused with the mock's sentence; the refusal order is footprint, then basement; each field has tests for accepted and refused values.
+- #5 The three rows are written by one statement in one transaction with entered_by the session uid, the database clock and source user; a failure on any row leaves none, proven by a planted twin in the route test and by part (g) of the database test on the test stack.
+- #6 A second entry for a lot answers 409 with the stored entry and writes nothing; a partial stored set is also 409; the same body sent twice writes once; a concurrent second submit (23505) answers the same 409, never 500.
+- #7 After the commit the lot's record is made current through ensureLotRecord; its failure is logged and the POST still answers 200; it is not called on the closed switch or on any refusal.
+- #8 No typed value appears in any log line; the response is the strict stored-entry view and never carries entered_by; a database failure is a 500 with no raw error text.
+- #9 Migration 347 adds five logic variables and no table (the switch seeded 0 with seed bounds 0 to 0 and hidden, two footprint bounds in square feet, the storeys maximum, the entries a day, the four in the admin group MaxBLD Report); a missing or out-of-bounds setting while the switch is on is a sanitised 500 with nothing written.
+- #10 Migration 347 is written, not applied, by the lane; the orchestrator's DB job rehearses it on the test stack and REHEARSAL.pass names its sha256 before the review diff is run; any later edit of the file has a new rehearsal; the dev apply waits for the operator's typed GO.
+- #11 The input contract file, the contract descriptor and the FORM surface descriptor with its 19 content keys and six web goldens are current, emitted from their census entries; both descriptors declare the auth class parity check; the pins read 184 descriptors, 41 examined and 27 converted, 154 goldens, 734 strings and 99 web goldens.
+- #12 The row surface-contract-routes of the rule-list table names the new route and equals the census; the SQL ledger, the consumer registry (exactly two new rows), the Target Files block of Spec 55, the settings registry page, the field inventory, the groups file, the two surface registry pages and the rule-lists page are current, and every writer's check form passes.
+- #13 No report page file changes and no page golden moves; the system map, the generated surface types, the variable-effect file and the phone's generated files do not move; with the switch off nothing a user sees changes.
+- #14 Spec records: a new Spec 135 row records the entry contract with its lock and red evidence; Spec 126 gains its two dated notes; Spec 136 and the rule map are regenerated.
+- #15 The owed rows of PLAN-555-v3 section 9 are each on an existing card before launch (RR-1018), and the notes on task-213 and task-556 carry the rule that the switch is not flipped and its seed max bound is not raised until the revert is built and folded, migration 347 is applied on dev by the operator's typed GO, and task-556 is built.
+- #16 The review diff is at or under 480,000 bytes (notice, RR-1229; estimate about 250,000 GUESS, realistic upper about 425,000), goldens exempt; above it the lane stops once and a size-stop grounder rules the new bound with notice and no question, nothing cut.
+- #17 The station suite passes on the last work commit; the McFrontend gate runs with queue row MF-143, prereg-MF-143-1 and the panel record; the plan review and the output review run as for any regular card.
+
+
+## Implementation Plan
+PLAN-555-v3: task-555, the house-details entry, server side (MF-143, lane mchouseapi555)
+
+0. Head, order, ids
+- Head read: 3db4254a85e7884c0eb80b8ff3d9694967778d85 ("docs(137_mcqueue): queue row MF-142 to BUILT after the fold of task-554"), re-confirmed for v3. Every code cite below was read at this head. The builder re-reads each at the lane base and states the head (trap 4). No other lane is running on a file cited here as far as the board shows; task-556 is LATER.
+- Pre-ruling: the nine open points of v2 were ruled by Sonnet-Pre-555 in ~/Buildo-scratch/plan-phone-adoption-20261216/task555/PRE-RULING-555.txt (2026-12-20). Its ruled texts are pasted in this plan where each belongs (3.3, 3.5, 3.8, 3.9, section 7, section 8, section 10, this section).
+- Order: card three of four. task-138 folded at 251d42263, task-554 at 6d58ade9c. This card is built before task-556. Dependencies TASK-97 (BUILT) and TASK-100 (BUILT): migration 342 (parcel_owner_inputs) and its reader exist.
+- Ids: MF-143 (.cursor/MCFRONTEND-QUEUE.md:5 "Next free id: **MF-143**"), FE-73 (docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:17 "**Next free id:** `FE-73`"; it becomes FE-74), migration 347 (~/Buildo-scratch/ids/mig-347; migrations/ ends at 344, 345 and 346 are claimed by task-546 and task-543), prereg-MF-143-1.json with loop round 283 (~/Buildo-scratch/ids/round-283), surface ref S-103 (~/Buildo-scratch/ids/S-103). The contract ref is the next after C-074, the highest ref in scripts/surfaces/_schema/census/contracts.json at this head; it has no ledger file and the registry generator refuses a repeat. The loop round is written once, last (trap 11).
+- Mock (ruled, point 9): The mock is the newest, report-phone-v27.html; the registered card names v24, and the three values (footprint min 100, max 9999; storeys 0.5 to 4 in half steps; the two sentences) are the same in v24, v26 and v27 at the lines of section 0, so the choice does not change a value. The Description of the card is updated to name v27 with the others in the fold; if a later mock changes a value, the settings are re-seeded on a new card.
+- Mock lines: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html, the form at :6141-6144, the stepper rule at :6708, the submit rule at :6726, the label table at :3021. The same three values are in v24 at :5859, :6426, :6444 and v26 at :6012, :6579, :6597.
+
+1. Rules, quoted first
+- "## RR-1226 (2026-12-20; operator, in session)" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6648). Operator, verbatim: "great! splitting it is fine.. but you should just do it now"
+- "## RR-1222 (2026-12-20, early morning; operator, in session; answers the five questions on the renovation cards)" (:6626). Asked item 4: "Does the form ask the lawfully-existing yes/no question, which is not in the mock?" Operator, verbatim: "1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes."
+- "## RR-1228" (:6664). Operator, verbatim: "The sample will show the report - as a user experiences it - on the phone.. what is the issue with see details - the input are required to see any renovation option as per the mock - the see details always have the inputted data"
+- "## RR-1220" (:6615). Operator, verbatim: "My preference is getting through the process with the highest quality code and the least amount of failures and re-starts.  My preference is preplanned checklists and gathering all the files in advance to get the process right."
+- "## RR-1221" (:6620). Operator, verbatim: "This is wrong we need to work all this work - I just want the plan to include all the things that you nomally fail on - it doesnt matter the taks- following the protocil step by step to avoid continual failures is what I waht but all the tasks need to be done"
+- "## RR-1229" (:6669). Operator, verbatim: "yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work"
+- "## RR-1018 (2026-12-09)" (:5409). Operator, verbatim: "When you say not in this card you ned to find an existing card and add - but yes to all - im unclear what a badge card is and where it is on the mock report.  please explain"
+- "## RR-1234" (:6710). Operator, verbatim (the option he chose): "Yes, words form (Recommended)". It was put to him for one commit of task-554.
+- "## RR-0672 (2026-12-01, operator)" (:3440). Operator, verbatim: "1 yes as long as these dont circumvent the interntion of the rules 2. yes - push complete" (item 2: rows described in words without ids).
+- "## RR-0716 (2026-12-03)" (heading at :3689; re-read for v3). Operator, verbatim, at :3690: "yes to all", with item 5 of the pasted list "5. 200,000 as the size-flag ceiling? Recommended yes".
+- "## RR-1060 (2026-12-09)" (:5660): a migration is rehearsed on the test stack before the output review (scripts/hooks/check-lane-close.mjs:1694-1716 refuses the review diff without a matching REHEARSAL.pass).
+- "## RR-0709 (2026-12-03)" (:3654) and "## RR-0763 (2026-12-04)" (:3974), as quoted by the pre-ruling (point 8): test-stack rehearsals may run; dev only on the operator's own typed GO; one typed GO may cover two migrations ready together. "## RR-1199 (2026-12-19)" (:6505): a size overrun on a reviewed plan is a grounder ruling with notice.
+- RR-0464 (:2400, no heading of the later form): the validating grounder reads changed sensitive files for exploit paths.
+- Spec 126, docs/specs/02-web-admin/126_maxbld_surface_standard.md:903 "### 11a.9 User-input fields (shared, not private)"; :907 "Flow: form (declared in the descriptor, `source: user_input`, bound to the input contract) -> input contract -> McBylaws re-evaluates -> stored, shared results with provenance and confidence by source"; :909 "Each entered fact keeps provenance: `source: user`, `entered_at`."; :911 "the newest user entry is shown; earlier entries are kept in history, so a bad entry can be reverted."
+- Spec 136, docs/specs/02-web-admin/136_mcfrontend_handbook.md:46 fe.05 "the front end may show more, never derive differently; every number from McBylaws; no maths in the UI."; :172 fe.47 "Tunables are data."; :124 fe.31 (a converted surface is descriptor, content and goldens); :127 fe.32 (contract is a binding kind).
+- docs/specs/00_engineering_standards.md:42 (2.2 every API route has one overarching try-catch; "Never expose `err.message` to clients."), :37-39 (2.1 unhappy paths forced in the deepest layer), :46 (2.3 no non-null assertion without a guarantee), :64 (3.2 UP and DOWN), :77-78 (4.2 parameterised SQL), :83 (4.3 "API routes must return only the fields the UI needs"), :89 (4.4 the envelope data, error, meta), :139 (6.1 logError).
+- The model, re-read whole for v3: src/app/api/parcels/lot-size/route.ts (:7-17 the order comment; :46-47 the session call and 401; :54 the one settings read; :57 the refusal err('ENTRY_OFF', 'Lot size entry is not open yet', 403); :61-63 the gate; :67-73 the JSON catch; :74-78 the parse; :82-86 the rate limit; :90 the transaction; :92 ensureLotRecord; :96-99 the refusal mapping; :103 internalError), src/app/api/parcels/lot-size/types.ts, src/lib/parcels/lot-size-entry.ts.
+Ruling: RR-1222 "3. yes 4. No 5. yes."
+Ruling: RR-1228 "the input are required to see any renovation option as per the mock"
+Ruling: RR-1226 "great! splitting it is fine.. but you should just do it now"
+Ruling: RR-1018 "When you say not in this card you ned to find an existing card and add"
+Ruling: RR-1229 "yes and stop asking - just move forward and if there is an issue let me know"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html "min="100" max="9999" step="10""
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html "QV.sto = Math.max(0.5, Math.min(4, QV.sto + 0.5 * +b.dataset.step))"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html "Enter the footprint in square feet."
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html "Choose the basement."
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v27.html "placeholder="1,020""
+
+2. Scope
+- Built: POST /api/parcels/house-details; its library (settings read, field checks, the one write, the stored view); its route types; the input contract file; five registered settings with migration 347 (settings only); the CONTRACT descriptor and the FORM surface descriptor with content and six web goldens, through their census entries; the generated copies; the tests; the Spec 135 row, the Spec 126 notes, Spec 136 and the rule map.
+- Not built, each on an existing card (section 9): the form a user sees, the page flags and the before-details state (task-556); the admin revert (task-213); the dev apply of 347 and the switch flip; the renovation loader (task-537).
+- Nothing a user sees changes: the switch is seeded 0 with seed bounds 0 to 0, no page file changes, no page golden moves, and the new surface has no mount.
+
+3. What is built
+3.1 The route, in the lot-size order (route.ts:7-17). The helpers and their signatures were re-read for v3 and are used exactly as the sibling uses them:
+- getCurrentUserContext(request, pool, { needsTrade: false }) from @/lib/auth/get-user-context; unauthorized(), forbiddenSubscription(), badRequestZod(zodError), rateLimited(remaining, retryAfterSec), internalError(cause, context) from @/features/leads/api/error-mapping (:13, :28, :51, :46, :80); ok(data) and err(code, message, status, details?) from @/features/leads/api/envelope (:43, :56); withRateLimit(request, { key, limit, windowSec }) from @/lib/auth/rate-limit (:98), read as rl.allowed and rl.remaining; parcelToolAccess(db, ctx) from @/lib/parcels/tool-gate (:12), which answers 'parcel_tool', 'lead_gen_transitional' or null and lets a thrown read propagate; pool and withTransaction(fn(client)) from @/lib/db/client (:129); ensureLotRecord(parcelRef, trigger) from @/lib/parcels/report-record (:196; trigger 'owner_input', :82; it never throws and answers a RecordOutcome, 'failed' on a failed store); withApiEnvelope from @/lib/api/with-api-envelope (:27); logInfo from @/lib/logger.
+(1) getCurrentUserContext(request, pool, { needsTrade: false }); null answers unauthorized() 401 with no pool query and no rate-limit call. (2) readHouseDetailsSettings(pool), one read: the switch off answers err('ENTRY_OFF', 'House details entry is not open yet', 403) before any other read or write and before the body (the words follow route.ts:57; no user reaches them because task-556 hides the form while the switch is off). (3) (await parcelToolAccess(pool, ctx)) === null answers forbiddenSubscription() 403 before the body and the bucket; the route holds no status set of its own. (4) request.json() in its own catch: err('INVALID_JSON', 'Request body is not valid JSON', 400). (5) one strict parse and the field checks of 3.3 (400). (6) withRateLimit(request, { key: `parcels-house-details:${ctx.uid}`, limit: settings.per_day, windowSec: 86_400 }); not allowed answers rateLimited(rl.remaining, 86_400) 429. (7) withTransaction((client) => insertHouseDetailsEntry(client, body, ctx.uid, settings)). (8) after the commit, ensureLotRecord(body.parcel_id, 'owner_input'); its outcome joins the log line, the POST answers 200 whatever it returns; it is not called on any refusal. (9) ok(strict response view). A HouseDetailsRefusal (the form of LotSizeRefusal, lot-size-entry.ts:270) maps to err(code, message, status, details); the outer catch is internalError(cause, { route, uid }); the export is wrapped in withApiEnvelope. One logInfo line per request: uid, outcome, parcel_id, duration_ms; never a typed value and never the body.
+3.2 The body (the contract's route_request): parcel_id (string, pattern ^[A-Za-z0-9_-]{1,20}$, the City parcel id as the lot-size route takes it), footprint_sqft (number), storeys (number), basement (one of none, unfinished, finished); all four required; additionalProperties false. An extra key is refused 400: lawfully_existing_status (RR-1222 item 4), empty_lot, entered_by, a uid. The form schema (entry_request) is the same without parcel_id; a test pins route_request = entry_request + parcel_id. The form schema stays in the keyword subset of scripts/surfaces/screen-checks.mjs:30, which has no multipleOf, so the half-step rule is the server's.
+3.3 The checks, in the mock's order (:6726 footprint first, then basement), each with accepted and refused cases in the tests:
+- footprint_sqft missing, not a finite number, more than two decimals, or outside [house_details_footprint_min_sqft, house_details_footprint_max_sqft]: 400 FOOTPRINT_NOT_ALLOWED, message the mock's "Enter the footprint in square feet.", details { min_sqft, max_sqft } (numbers as data, in the typed unit; fe.05).
+- Unit (ruled, point 4): The footprint settings house_details_footprint_min_sqft and house_details_footprint_max_sqft are kept in square feet, the unit the user types and the mock's inputs use (min 100, max 9999). The range is checked on the typed value before the conversion, so the mock's 100 and 9,999 pass exactly; the conversion to square metres (two decimals) is only for storage. The lot-size settings are in square metres because that form takes two units.
+- basement missing or not one of the three words: 400 BASEMENT_REQUIRED, message the mock's "Choose the basement."
+- storeys missing, not a number, not a half step, under the step or over house_details_storeys_max: 400 STOREYS_NOT_ALLOWED, details { step, max }. The mock's stepper cannot send such a value, so the mock has no sentence; the message is a plain API text (3.8, the ruled text of point 2).
+- any other shape fault (an extra key, a bad parcel_id, a non-object): badRequestZod, 400.
+- conversion: footprint_m2 = footprint_sqft / SQM_TO_SQFT (src/lib/parcels/geometry.ts, the seed's pinned parcels_sqm_to_sqft 10.7639), rounded to two decimals (the column is NUMERIC(12,2)). Hand values for the tests: 1,020 sq ft is 94.76 m2; 100 is 9.29; 9,999 is 928.94.
+- the step 0.5 is not a tunable: it is the stored form (migrations/342_parcel_owner_inputs.sql:41 value_num * 2 = trunc(value_num * 2); scripts/lib/compute/maxbld/renovation.js:137). The contract file carries it as storeys_step, the library reads it from there, and a test pins it against both texts, so src/ holds no literal (fe.47).
+3.4 The stored entry and stamp (insertHouseDetailsEntry, inside the route's one transaction, static parameterised SQL only):
+- lot: SELECT p.id AS parcel_pk FROM parcels p WHERE p.parcel_id = $1; none answers 404 PARCEL_NOT_FOUND, nothing written.
+- entered once: a read of the lot's active rows for the three keys; any found answers 409 HOUSE_DETAILS_ALREADY_ENTERED with the stored view in details, nothing written. A partial set (one or two of the three) is also 409: the route never overwrites.
+- the write: one INSERT of three rows (footprint_m2 with value_num, storeys with value_num, basement with value_word), each with entered_by = the session uid, source by the column default 'user', entered_at by the column default (one transaction, one clock value), RETURNING input_key and entered_at. One statement in one transaction, so a failure on any row leaves none (342:40-42 refuse a bad row; the engine would refuse a partial set, renovation.js:27-35).
+- a lost race (23505 on uq_parcel_owner_inputs_active) answers the same 409: after the rollback the route reads the stored entry through the pool and sends it; never a 500.
+- empty_lot and lawfully_existing_status are not written. Unanswered lawfully_existing_status reads as holding (renovation.js:43); an absent empty_lot is not true (:130).
+- the stamp: entered_at is the entry's stamp; RECORD_INPUT_SQL (src/lib/report-projection/read-stored.ts:93-103) already takes the greatest entered_at and reverted_at over both input tables as input_stamp, so the lot's record goes stale on the insert and ensureLotRecord makes it current.
+3.5 The settings (trap 8: each is a row of logic_variables read by readHouseDetailsSettings in one SELECT ... WHERE variable_key = ANY($1::text[]); the seed in scripts/seeds/logic_variables.json is the bound authority):
+- house_details_entry_enabled: default 0, min 0, max 0, admin { hidden: 'internal' }. On only when the row value is exactly 1 and 1 is inside the seed bounds; with bounds 0 to 0 it reads off on every database, a row value of 1 included, until a later card raises the seed max. It holds a value from the day migration 347 is applied; before that the row is absent and the reader answers off.
+- house_details_footprint_min_sqft: default 100 (mock min), bounds 1 to 1000; house_details_footprint_max_sqft: default 9999 (mock max), bounds 1000 to 100000; house_details_storeys_max: default 4 (mock :6708), bounds 1 to 10; house_details_entries_per_day: default 5 (the lot-size value), bounds 1 to 100.
+- Group (ruled, point 5): The four shown settings go in the existing group MaxBLD Report, appended at the end of its key list; the switch is hidden (hidden: internal). MaxBLD Lot Size is not used: it holds the lot-size keys, and a new group would add label plumbing the card does not name.
+- while the switch is on, a missing row or a value outside its seed bounds throws: a sanitised 500, nothing written (fail closed). While it is off the other four are not validated.
+- each description ends "CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings)", the lot-size form, which step-conformance.infra.test.ts:1119 does not match to any step.
+- the form schema's maximum for storeys equals the seed max bound of house_details_storeys_max (10) and for footprint the seed max bound (100000); a test pins both, so no admin value can exceed the schema.
+- the seed keys and the code that reads them land in one commit: a seed key no live code reads needs a badge entry in src/features/admin-controls/generated/logic-variable-effect.json (scripts/analysis/gates/variable-effect.mjs, invariant 53), which is off the Files line. A move of that file is a STOP with a route ruling (section 4, must not move).
+3.6 The response (strict, projected; never entered_by, never the typed square feet): { footprint_m2, storeys, basement, entered_at, entered_at_display, source: 'user' }; entered_at as an ISO string and entered_at_display by formatDateDmy (src/lib/parcels/lot-size-entry.ts:113-117, "10 Nov 2026", Toronto time), the formatter the sibling's entryView uses (:278-284); the new library imports that one function from the sibling library, as src/lib/parcels/tracked.ts:43 imports its neighbour. The 409 details carry the same view of the stored entry.
+3.7 The contract file scripts/surfaces/_schema/house-details-entry-contract.json: $comment, members (footprint_m2, storeys, basement, entered_at), settings (enabled, footprint_min_sqft, footprint_max_sqft, storeys_max, per_day: the five keys), storeys_step 0.5, entry_request, route_request, response. types.ts builds its zod schemas from this file only and never imports the library (the seed stays out of any client bundle; a test pins it). The library spells the five keys out (the variable-effect scan needs whole words) and asserts at load that they equal the contract's settings.
+3.8 The descriptors. The census is the source of record: scripts/violations/generate-surface-registry.mjs emits each descriptor from its census entry.
+- contract_parcels_house_details_entry (kind CONTRACT, archetype MUTATION, scope parcel_product, feature F02, the next contract ref): guards.session authenticated with the evidence lines of the new route; entitlement parcel_tool, on_missing 403; rls_class B (parcel_owner_inputs: RLS on, no policy, 342); errors.classes 401, 403, 400, 404, 409, 429, 500; config.logic_variables the five keys with min, max and on_invalid fail; outputs.tables parcel_owner_inputs and parcel_report_records; evidence.files naming src/app/api/parcels/house-details/route.ts; checks: the switch-off no-write check, the error envelope, the field whitelist parity and an auth_class_parity check at severity FAIL (the form of contract_parcels_tracked_favourite), so no exception row is needed.
+- report_house_details_entry (kind SURFACE, archetype FORM, platforms web, ref S-103, scope parcel_product, feature F02): render.form.schema_ref scripts/surfaces/_schema/house-details-entry-contract.json#/entry_request; fields footprint_sqft (number, label, placeholder), storeys (number, label), basement (select, label); submit; six states static, loading, error, hit, unauthorized, offline; inputs and outputs contract_ref the new contract; inputs.answer contract with an error state and an errors answer (failure-state-declared.logic.test.ts); an auth_class_parity check.
+- The list (ruled, point 3): converted is the right list: report_house_details_entry is a declared FORM surface rendered from its descriptor, listed converted with no mount of its own exactly as report_lot_size_entry is; task-556 builds the form a user sees. pending_conversion is not used because no open queue row converts it.
+- content, 19 keys, hand-derived from formTree (src/components/surfaces/web/FormBinding.tsx:43-75): 3 labels, 1 placeholder, 3 basement options, 1 submit, 7 errors (required, type, enum, const, minimum, maximum, additional_properties), 4 states (error, hit, unauthorized, offline). From the mock's label table (:3021): "Footprint", "Storeys", "Basement", "None", "Unfinished", "Finished", "Add details", the placeholder "1,020" (:6141), errors.enum "Choose the basement.".
+- The other words (ruled, point 2): The ten content strings the mock does not give (errors required, type, const, minimum, maximum, additional_properties; states error, hit, unauthorized, offline) and the two API messages STOREYS_NOT_ALLOWED and ENTRY_OFF follow the sibling file report_lot_size_entry.content.json and route.ts:57 line for line where the text is generic, and are lane-written where it is not. No user reaches any of them on this card. The note on task-556 (9.1) carries the list of the twelve strings, and task-556 re-checks each one that can reach a user against the mock's words before the flip. Nothing is put to the operator.
+- 375 px and tablet: nothing is drawn by this card; the descriptor declares breakpoints mobile_first as its sibling does.
+3.9 Security duties (Spec 00 section 4; RR-0464; each has a test in section 5):
+- auth: the session call is the first await; 401 before any query. The class of /api/parcels is authenticated (src/lib/auth/route-guard.ts:127).
+- entitlement: the shared gate, 403 before the body and the bucket; a cancelled or no-plan account never reaches a read of the lot.
+- identity: entered_by is the session uid only; a ?uid= parameter and a body uid are ignored or refused.
+- input: one strict parse, closed key set, numeric bounds from settings, closed word set, a pattern on parcel_id; static SQL with parameters; no interpolation (the closed interpolated set of src/tests/src-sql-ledger.logic.test.ts:237 stays 30).
+- rate: a per-user daily bucket from a setting. Exploit reading: as in the sibling, a refused body is not counted (route.ts:13-14: the parse comes "BEFORE the rate limit, so a mistyped form does not burn the bucket"), so a caller with a plan can send refused bodies at the cost of two reads each (the settings read and the entitlement read). This is accepted on this card because the sibling route does the same and AC1 fixes the order; the output grounder's exploit reading under RR-0464 reads it again.
+- Shared data (ruled, point 1): the entry is per lot, shared and entered once (Spec 126:903-911). No route reverts an owner input, and the rule at 126:911 says a bad entry can be reverted; this card builds the entry route only, as the registered card says, so the revert is an owed row on the existing card task-213 (9.3). The switch house_details_entry_enabled stays seeded 0 with seed bounds 0 to 0 and hidden, so the route cannot write on any database. Rule, written into the notes on task-213 and task-556: the switch is not flipped, and the seed max bound is not raised, until the admin revert of a house-details entry is built and folded (task-213) AND migration 347 is applied on dev by the operator's own typed GO AND task-556 is built; the card that raises the bound quotes this rule in its plan. Nobody flips the switch on this card; the decision to flip is the operator's, taken on the card that raises the bound, with his typed GO for every dev step (RR-0709).
+- personal data: entered_by is stored (FK to auth.users, ON DELETE SET NULL; the offboarding sweep's census entry already names the table) and never sent; no typed value in any log line; the 409 sends the stored values, which are shared by rule, without the author.
+- error bodies: the envelope only; a database failure is a 500 with no raw text; no err.message in any response (src/tests/api.infra.test.ts:707-720 scans every route file).
+- no meter: the route imports no openReport (src/tests/parcel-tool-meter.logic.test.ts T13) and writes no usage row.
+3.10 Database work. Migration 347 is settings only: one INSERT of the five keys into logic_variables (variable_key, variable_value, variable_value_json NULL, description) ON CONFLICT (variable_key) DO NOTHING, in one transaction, each value the seed default, each description byte-identical to the seed, a comment-only DOWN, the header "WRITTEN, NOT APPLIED" (the form of migrations/338_nearby_coa_reach_settings.sql). No table, no column; src/lib/db/generated/schema.ts does not move. The lane makes no database connection (standing rule 2). The migration is frozen from the work commit; any later edit needs a new rehearsal. Who does what, and when, is section 8.
+3.11 Engine hand-off (RR-1228). Nothing in scripts/lib/compute/maxbld/renovation.js or the reader changes. After the insert the lot's active rows are read by RECORD_INPUT_SQL as one map, typed by ownerInputOf (read-stored.ts:201-235; NUMERIC text such as "2.50" parses to 2.5), passed as owner_input (src/lib/parcels/report-compute.ts:138); renovationApplies (renovation.js:16-20) then holds, missingFields (:27-35) is empty, the step and word checks (:137-138) pass because the route enforces the same rules before the write, and the renovation rows are stored for the six options task-138 and task-554 built.
+3.12 What task-556 binds to: the route path and verb; the body of 3.2 (footprint in square feet, the server converts); the refusal codes and messages of 3.3 and 3.4 with their details; the 200 view of 3.6; the library exports HOUSE_DETAILS_SETTING_KEYS, readHouseDetailsSettings (enabled, footprint_min_sqft, footprint_max_sqft, storeys_max, per_day), the step from the contract file, and the stored view reader; the contract file's entry_request. The note of 9.1 carries this as text, with the twelve strings of 3.8.
+
+4. Per-file changes, then the regeneration order
+Written by hand:
+- scripts/seeds/logic_variables.json: five entries (3.5).
+- migrations/347_house_details_entry_settings.sql (3.10).
+- scripts/generate-logic-variable-groups.mjs: four keys at the end of the "MaxBLD Report" key list (the switch is hidden and not listed).
+- scripts/surfaces/_schema/house-details-entry-contract.json (3.7).
+- scripts/surfaces/_schema/census/contracts.json and census/web-product.json: one entry each (3.8), modelled on the lot-size entries.
+- scripts/surfaces/parcel_product/F02/surfaces/report_house_details_entry.content.json (19 keys).
+- scripts/surfaces/_schema/converted-surfaces.json: scope.expected_count 40 to 41 (:5); 'report_house_details_entry' appended at the end of converted (:7).
+- scripts/analysis/rule-lists.json: row surface-contract-routes (:136) gains "src/app/api/parcels/house-details/route.ts" in sorted place. A protected path: a row edit is allowed, it lands in the work commit, which moves no task to a finished status (check-lane-close.mjs:1320-1327); none of base_ref, finished_statuses, protected_paths, exempt changes.
+- src/app/api/parcels/house-details/route.ts, types.ts; src/lib/parcels/house-details-entry.ts. No non-null assertion in any of the three (src/tests/non-null-assertion-comment.logic.test.ts:83 is a per-file map).
+- the tests of section 5.
+- Spec 135: the new row (status RULED, lock src/tests/parcels-house-details-route.infra.test.ts, red evidence docs/reports/red-evidence/MF-143/c1-red.txt) and the dated note on line 17 in the form of the FE-72 note; Spec 126: one dated note under 11a.9 (the house-details input contract, entered once, shared, no lawfully-existing question by RR-1222 item 4, the revert owed on task-213 and the three conditions before the flip) and one under 11b (the two descriptors, the surface converted with no mount, the five settings).
+Generated, in this order, each then checked:
+1. node scripts/violations/generate-surface-registry.mjs writes the two descriptors, docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md; check: the same with --check; then --self-test. Spec 126 is edited before this run (the generator reads it, :92).
+2. the six goldens under src/tests/fixtures/surfaces/report_house_details_entry/ (static, loading, error, hit, unauthorized, offline .web.json) by buildGoldens (src/tests/surfaces/surface-goldens.ts) through npx tsx of a one-line caller; check: admin-media.golden.test.ts T7 (byte equality). Every golden is new and has this one writer (trap 9); no other surface's golden may move.
+3. node scripts/generate-logic-variable-groups.mjs; check --check.
+4. npm run logic-vars-docs; check node scripts/generate-logic-vars-docs.mjs --check.
+5. node scripts/analysis/report-fields.mjs --write (the seed sha line of both inventory files); check --check.
+6. node scripts/analysis/src-sql-ledger.mjs --write; check --check.
+7. node scripts/analysis/gates/consumer-registry.mjs --write; check --check. The lane runs the --write and reads the result by git diff of scripts/steps/_schema/consumer-registry.json: the expected result is exactly two new src_sql rows (parcels.id and parcels.parcel_id read by src/lib/parcels/house-details-entry.ts) and no other change. More or fewer than two new rows, or a change to any existing row, is a STOP with a route ruling; the lane does not hand-edit the registry.
+8. npm run target-files (the consumers line of the generated block in docs/specs/01-pipeline/55_source_parcels.md gains the library); check node scripts/analysis/generate-target-files.mjs --check.
+9. node scripts/surfaces/generate-surface-handbook.mjs --write (Spec 136 and scripts/surfaces/_schema/surface-rule-map.json); check --check.
+10. node scripts/analysis/rule-lists.mjs page --write; check page --check.
+Must not move (a move is a STOP with a route ruling, the path is off the Files line): src/lib/surfaces/generated/ (the surface schema is not changed), docs/specs/00-architecture/00_system_map.md (no Target Files section is edited), src/features/admin-controls/generated/logic-variable-effect.json (the five keys are read by live code), mobile/src/generated/surfaces/ and mobile/__tests__/fixtures/ (the surface is web only; node scripts/surfaces/emit-mobile-surfaces.mjs --check), docs/reference/maxbld-report-v2-schema.md and scripts/surfaces/_schema/binding-sources.json (no binding source is added; node scripts/analysis/report-schema.mjs --check), any other spec's generated Target Files block, any golden of another surface.
+
+5. Tests first, and the pin table
+Written before the code and shown red in docs/reports/red-evidence/MF-143/c1-red.txt (web tests cannot be committed red: the commit's related run refuses them, so red is a saved run, then the work commit lands them green with c1-green.txt).
+New files:
+- src/tests/parcels-house-details-route.infra.test.ts (the mocked-route harness of parcels-lot-size-route.infra.test.ts, the seed Proxy lifting the switch's max): T1 the lock, no write path is reachable while the switch is off, and the committed seed keeps it 0, 0 to 0, hidden; T2 the trade-less context; T3 no session 401 before the switch is read; T4 the gate: an active parcel_tool passes, a lapsed one is 403 before the body and the bucket; T5 invalid JSON 400; T6 each extra key refused 400 (lawfully_existing_status, empty_lot, entered_by, uid); T7 footprint: 100 and 9,999 pass, 99.99, 10,000, a string, null and three decimals are refused with the mock sentence and the bounds in details; T8 storeys: 0.5, 1, 2.5, 4 pass, 0, 0.25, 1.3, 4.5 are refused with their own code; T9 basement: the three words pass, a fourth word and a missing key are refused with the mock sentence; T10 the refusal order footprint before basement (mock :6726); T11 429 on the parcels-house-details:{uid} bucket, the setting over one day, nothing read past it or written; T12 404; T13 409 with the stored view, nothing written, and a partial set is 409; T14 a lost race (23505) is the same 409, never 500; T15 the same body twice writes once; T16 the insert: one statement, three rows, the session uid, 1,020 sq ft stored as 94.76, no empty_lot and no lawfully row; T17 all writes go through the one transaction client and a thrown third row propagates (planted twin: a copy that writes the rows as three pool statements fails the check); T18 the 200 view is strict and never carries entered_by or the typed value; T19 a 23:30 Toronto entry shows the Toronto date; T20 settings fail closed: a missing row or a value outside its seed bounds while on is a sanitised 500, nothing written; T21 the log context is a whitelist (no body, no typed value); T22 a database failure in the deepest call is a 500 with no raw text; T23 ensureLotRecord is called once after the transaction with the lot and owner_input, a store that answers 'failed' still answers 200, and it is not called on the closed switch or on any refusal; T24 the route reads the switch before any other DB call and before the body (text order pin); T25 route_request = entry_request + parcel_id, the types never import the library, the schema maxima equal the seed max bounds, the step equals 342:41 and renovation.js:137; T26 a refused body does not call the rate limiter (the accepted order of 3.9, pinned so a change of it is seen).
+- src/tests/house-details-entry.logic.test.ts: the pure checks and the conversion (the three hand values of 3.3), the settings reader's four states (row absent, 0, 1 inside 0 to 0, 1 inside a lifted bound), the keys equal the contract's settings, the stored view from rows. Each with a planted twin.
+- src/tests/migration-347-house-details-settings.infra.test.ts (the form of migration-338-nearby-coa-reach.infra.test.ts): exactly one INSERT of the five keys in order, each value the seed default, each description byte-identical, variable_value_json NULL, ON CONFLICT DO NOTHING, no UPDATE, one transaction, a comment-only DOWN; the seed rows' bounds, group and hidden values; each red plant an in-memory copy.
+Changed files:
+- src/tests/db/parcel-owner-inputs.db.test.ts: part (g), WRITTEN, NOT RUN in the lane: insertHouseDetailsEntry on the real table writes three active rows with one entered_at; a planted bad basement word is refused (23514) and leaves no row; a second entry is 23505; readRecordInputs then returns the typed owner_input and a moved stamp.
+Pin table (file:line, prior, new and how it is derived, the twin that bites; every red is recorded in docs/reports/red-evidence/MF-143/c1-red.txt; every line number below was re-read at 3db4254a8 for v3):
+1. src/tests/surfaces/surface-conformance.logic.test.ts:311. Prior 'S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4)'. New 'S-desc ok (examined 41 in scope: converted 27, pending 3, parked 7, report 4)': one more in-scope SURFACE, listed converted. Twin: expected_count left at 40 gives the SV-DESC scope finding (screen-checks.mjs:197).
+2. :344. Prior 'S-screen ok (26 surfaces, 148 goldens)' and 'S-sbind ok (26 surfaces, 715 strings)'. New '(27 surfaces, 154 goldens)' (six web states) and '(27 surfaces, 734 strings)' (19 keys, 3.8). Twin: a twentieth key in a temp copy is an orphan content key finding (screen-checks.mjs sbindArm).
+3. :597. Prior 182. New 184 (one CONTRACT and one SURFACE descriptor). Twin: the tree before the generator run reads 182.
+4. src/tests/surfaces/surface-validate.logic.test.ts:114. Prior, the whole expected string: 'surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 715 strings) · S-page ok (4 of 4 screens)\n'. New, the whole expected string: 'surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 41 in scope: converted 27, pending 3, parked 7, report 4) · S-screen ok (27 surfaces, 154 goldens) · S-sbind ok (27 surfaces, 734 strings) · S-page ok (4 of 4 screens)\n' (the derivations of pins 1 and 2; the S-gen, S-golden, S-parity, binding, closed-status, budget and S-page clauses are unchanged). :115, the startsWith prefix ending 'budget WAITS MF-08 · ', is unchanged. :116 prior 'S-desc ok (examined 40 in scope:', new 'S-desc ok (examined 41 in scope:'. Twin: the tree with the manifest edited and no goldens prints a finding, not this line.
+5. src/tests/surfaces/admin-media.golden.test.ts:43. Prior 93. New 99 (six web goldens). :72 the exact list gains 'report_house_details_entry' last, the manifest order.
+6. src/tests/control-panel.logic.test.ts:72 (const EXPECTED_LOGIC_VAR_KEYS = [; the lot-size keys sit at :276-283) gains the five keys (the hidden switch too, as :276 lists 'user_lot_size_entry_enabled'). The case 'has no extra keys beyond the expected set' (:884-888, the filter at :885-887) is red on the new seed before the re-pin; the case 'contains all expected logic variable keys' (:877-882) is red on the re-pin without the seed. The second pair at :955 and :961 reads the same list.
+7. src/tests/parcel-routes.security.test.ts: the ROUTES table (:118-127, seven rows; the lot-size row is ROUTES[2] at :121-122 and is used by index at :164) gains the POST as its eighth and last row; :128 const TRACKED = ROUTES.slice(3) becomes ROUTES.slice(3, 7) so the Tracked Lots cases (it.each(TRACKED) at :187, :199, :231, :237 and the indexed uses at :176-262) do not take the new row; the seed Proxy (:48-51, the get trap at :50, which lifts 'user_lot_size_entry_enabled' only) also lifts house_details_entry_enabled; db() gains a branch for the new settings read, placed with the lot-size settings branch at :85 and before the general /FROM logic_variables/ branch at :100, and the transaction mock (the insert branch at :108) answers the lot read, the active-rows read and the INSERT INTO parcel_owner_inputs. New case: the insert carries the session uid, never the ?uid value (the form of :164-166). Twin: without the slice bound the Tracked cases run on the new row and fail.
+8. src/tests/parcel-tool-gate.logic.test.ts:48-52 (G6; the lookup line at :49, the lot-size line at :50) gains expect(usesSharedGate(read('src/app/api/parcels/house-details/route.ts'))).toBe(true). Twin: a route copy holding its own status set fails usesSharedGate (:46).
+9. scripts/analysis/rule-lists.json:136 (a data pin read by src/tests/backlog/rule-lists-table.logic.test.ts:102-111, which is not edited): with the census entry and without the glob, routeDrift reads missing ['src/app/api/parcels/house-details/route.ts']; with both it reads none. EXPECTED_UNROUTED (:130) does not change: the new contract names a route file.
+10. scripts/surfaces/_schema/converted-surfaces.json:5 expected_count 40 to 41 (the data half of pin 1).
+11. docs/reference/logic-variables-registry.md, its last line "Generated from 1111 seed vars": 1116, by its generator.
+Not moved, checked by grep: surface-conformance :482 [19, 8, 37] (no module, promoted entry or mount is added); render-smoke.logic.test.ts:78 17 (three media surfaces); api.infra.test.ts:571 18 (a fixed list of older routes); src-sql-ledger.logic.test.ts:237 30; the non-null map; METER_CALLERS.
+Each count is moved by the one work commit only; a fix commit that moves one re-pins it with its own red file (trap 1).
+
+6. Locks stricter than the operator's words
+- The storeys and footprint limits are settings with seed bounds, not the mock's literals; the mock values are the seed defaults. The mock's script checks only that the footprint is at least 100 (:6726); its 9999 is the input's max attribute (:6141), so the server's upper bound is stricter than the mock's script.
+- The form schema's maxima are pinned to the seed max bounds.
+- A partial stored set is refused as entered; the route never completes or overwrites one.
+- The refusal order is pinned to the mock's order.
+- The switch reader treats anything but 1 inside the seed bounds as off, and the seed bounds are 0 to 0.
+- Both new descriptors declare the auth class parity check instead of taking an exception row.
+- The footprint settings are kept in square feet (3.3, ruled).
+
+7. Commits
+- Commit shape (ruled, point 8): one work commit C1 after C0. The migration is in C1 because the seed keys, their reader, the census entry, the route file, the table row, the register row and its lock depend on each other at the commit gates, and a split would need a badge entry in the variable-effect file, which is off the Files line. The rehearsal starts after C1, as RR-1060 asks only that it come before the review diff.
+- C0, records only: prereg-MF-143-1.json (round 283) alone with the card file and the panel record docs/reports/panels/MF-143.json, before any surface path moves (the frontend judgement reads the newest prereg at the parent of every commit that touches a frontend path). Message form: "docs(137_mcqueue): task-555 commit 0, prereg-MF-143-1 (round 283) alone with the card file and the panel record". The prereg's rules[] lists the RULED rows the card rests on (FE-05, FE-18, FE-20, FE-31, FE-32, FE-47); expected_moves empty; every CoA total copied by script from prereg-MF-142-1.json. C0 names no new row and is not affected by the permission point.
+- C1, the one work commit: everything of section 4 with c1-red.txt and c1-green.txt. Message form: "feat(126_maxbld_surface_standard): MF-143 C1, the house-details entry, server side: POST /api/parcels/house-details behind its switch (off), its checks, the stored entry and stamp, five settings (migration 347, written, not applied), the input contract and the two descriptors (task-555)", a body by group, then Operator-Ruling: (RR-1226, RR-1222, RR-1228, each with date, log path and words), Spec-diff:, Task: task-555, McFrontend-Task: MF-143. The message names the new register row in words and carries no new-row id, and no token of the forms M-n, LC-n, R-XX, INV-n or BOOT-1 (so the parity check is named in words too) (trap 3; RR-0672 item 2).
+- Permission (ruled, point 6): RR-1234 covered one commit of task-554, and its reading says a later row-adding commit that meets the same denial is put to the operator again unless he says otherwise. The orchestrator may put the standing form to him once before launch (RR-0672 item 2). Until the orchestrator writes that yes into the lane's brief, the lane does this: it builds everything to the staged tree with c1-red.txt and c1-green.txt, sends the orchestrator the full message text with the new register row described in words (no new-row id, no token of the forms M-n, LC-n, R-XX, INV-n or BOOT-1), makes the commit through the real hooks once in that form, and if the permission system denies it the lane does not retry, reword, bypass a hook, or add a second pre-registration (the gate refuses one): it reports the denial text with the tree staged and stops. It does no step that needs the commit hash (the sha256 hand-off, the station, the review diff). The orchestrator puts the denial to the operator; his yes releases the same staged commit.
+- The orchestrator is putting the standing question to the operator before launch and writes his answer into the lane's brief; the lane reads the brief for it and acts on nothing else as a yes.
+- Before the wide run in C1: the related-tests command of CLAUDE.md Allowed Commands on the three new source files; then the wide related run; a red outside the pin table is a STOP with a route ruling, not a re-pin.
+- After C1: section 8, the measured size, the station, then the review diff once REHEARSAL.pass exists. Every later commit that narrows or re-pins a lock has its own cN-red.txt first.
+
+8. Database schedule and hand-offs (ruled, point 8; the lane makes no database connection)
+1. Lane, after C1: sends the orchestrator the sha256 of migrations/347_house_details_entry_settings.sql and the commit hash.
+2. Orchestrator, no operator needed (RR-0709): builds the DB job MF143-347 on the MF110-338 form, has the separate idempotency-lens seat read it, runs the test-stack rehearsal (rehearse.zsh), and writes REHEARSAL.pass with target=127.0.0.1:55322/... and migration=347_house_details_entry_settings.sql sha256=<64 hex>; runs src/tests/db/parcel-owner-inputs.db.test.ts under npm run test:db with zero skipped. The lane runs the station meanwhile.
+3. Lane: runs check-lane-close.mjs --review-diff only after REHEARSAL.pass names the file and its sha256. Any later edit of the file needs a new rehearsal.
+4. OPERATOR ONLY: the dev apply (export JOB_TARGET=dev GO='OPERATOR-GO MF143-347', then c1 to c4 typed in his terminal) and the later switch flip. Not needed to build, review or fold this card. Per RR-0763 one typed GO may cover 347 with another migration that is rehearsed and ready at the same time (345 and 346 are claimed by task-546 and task-543), if the orchestrator wants one session with him.
+5. Nothing else on this card is operator-only: the rehearsal, the hash, the review and the fold run without him.
+- The operator need not be present for steps 1 to 3; he must be present only for the dev apply.
+- These are planned hand-offs, not stops. The only planned stops are: a permission denial at C1 (section 7), a must-not-move file moving (section 4), a registry result other than two new rows (section 4 step 7), a red outside the pin table (section 7), and the size bound (section 10).
+
+9. Owed rows (RR-1018). The orchestrator writes these dated notes on the board before launch; the card files stay off this card's Files line. The texts are in the NOTES block.
+9.1 task-556: the contract it binds to (3.12), the twelve strings to re-check against the mock before the flip, and the dev apply and the flip as conditions of its page.
+9.2 task-537: what the entry stores for storeys, and that its Option 7 cell question is not answered here.
+9.3 task-213: the admin revert of a house-details entry (Spec 126:911), added to that card's scope, with the three conditions before the flip.
+9.4 task-556 and task-282: migration 347 on dev on the operator's typed GO (DB job MF143-347), and the proof of the entry path.
+9.5 task-276: the R2c note task-554 left owed; this card changes none of its items.
+9.6 task-126: the media-row read of task-554 plan 3.7, still not done.
+
+10. Readers, one path per line (node scripts/analysis/plan-readers.mjs --files with the Files line of the Description, at 3db4254a8: importer 48, test 12, count or pin 326, generated output 3, snapshot or golden 2975)
+How the seed readers were sorted: the files that name the settings seed were scanned by script at 3db4254a8 for a loop over the whole seed (Object.keys, Object.entries, Object.values, for-in or a filter over the imported seed); the 22 files with such a loop were each read at the cited line and have their own reason below; the others are listed with the reason that they read named keys, and were not each read by eye. A loop hidden behind a helper would not be seen by that scan; the builder's re-run of the readers tool and the wide related run of C1 are the second check, and a red there outside the pin table is a STOP with a route ruling.
+Tools and sources:
+- .husky/pre-commit-checks.sh: not changed, :21 runs the groups generator's check form; its flags and output are unchanged, only its key list grows
+- scripts/analysis/backlog-fold.mjs: not changed, :421 reads the table's lists and generated_by keys; the row edit adds one glob and no key it reads
+- scripts/analysis/backlog-lane.mjs: not changed, :158 resolves a task's lists from the table; one added glob changes no existing path's result
+- scripts/analysis/gates/consumer-registry.mjs: not changed, :161 is the registry's own writer; it is run in write form and its code is unchanged
+- scripts/analysis/gates/rule-map.mjs: not changed, :24-25 name the rule map and handbook as outputs; both are regenerated by the unchanged CLI
+- scripts/analysis/gates/step-registry.mjs: not changed, :38 reads registry rows to render step entries; two more src_sql rows are data it already renders
+- scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, :22 and :25 read the next-id lines and rows; the new rows follow the form and the lines move with them
+- scripts/analysis/rule-lists.mjs: not changed, :898 writes the rule-lists page; it is run in its page write form with its code unchanged
+- scripts/analysis/src-sql-ledger.mjs: not changed, :65 is the ledger's writer; it regenerates the ledger with the new library, code unchanged
+- scripts/hooks/check-lane-close.mjs: not changed, :1221 and :1283 read the deciding keys from the board's table; the row edit touches none of them
+- scripts/surfaces/emit-mobile-surfaces.mjs: not changed, :19 reads converted for mobile targets and :33 eight named page settings; the new surface is web only
+- scripts/surfaces/generate-surface-handbook.mjs: not changed, :35 reads the register rows; it is run in write form with its code unchanged
+- scripts/violations/generate-surface-registry.mjs: not changed, :74, :86 and :92 name its two pages and Spec 126; it is run to emit, its code is unchanged
+- src/features/admin-controls/components/GlobalConfigCard.tsx: not changed, :27 renders each key of the generated groups; four more keys in an existing group use the same code
+- scripts/analysis/bylaw-validation/coa-scorecard.mjs: not changed, :72 reads named keys of the settings seed only; none of the five added keys is among them
+- scripts/analysis/bylaw/code-link.mjs: not changed, :32 reads named by-law keys of the seed only; none of the five added keys is among them
+- scripts/analysis/cloud-pre-dispatch.mjs: not changed, :321 reads named dispatch keys of the seed only; none of the five added keys is among them
+- scripts/analysis/enrich-centreline-cohort-differential.js: not changed, :71 reads enrich_centreline keys of the seed only; none of the five added keys is among them
+- scripts/analysis/gates/closed-bounds.mjs: not changed, :196 checks bounds of its closed list of shared keys; the five added keys are not on that list
+- scripts/analysis/gates/variable-effect.mjs: not changed, :43 derives unread seed keys; the five keys are spelled whole in the new library, so no badge is derived
+- scripts/analysis/gates/variables.cjs: not changed, :24 serves keys with the gate_ and tooling_ prefixes only (:26); the five keys start house_details_
+- scripts/analysis/step-validate.mjs: not changed, :335 reads the seed for step checks; no step descriptor declares any of the five added keys
+- scripts/lib/compute/compute-maxbld-scenarios.js: not changed, :45 reads the step's own named settings; the five added keys are not step settings
+- scripts/lib/config-loader.js: not changed, :63-65 builds its fallback map from every seed default; five more entries join it and no step reads them
+- scripts/lib/step/config.js: not changed, :131 resolves a step's declared keys from the seed; no step declares any of the five added keys
+- scripts/one-time/measure-assert-parcel-sanity-distribution.js: not changed, :23 reads parcel_sanity keys of the seed only; a one-time script not run here
+- scripts/reconcile-runs.js: not changed, :106 reads its own named run settings from the seed; none of the five added keys is among them
+- scripts/seeds/apply-logic-variables.js: not changed, :40 applies seed rows on an operator's command; it is not run by this card (migration 347 seeds the five)
+- src/lib/admin/control-panel.ts: not changed, :17 and :351-363 build the defaults map from every seed key; its code is unchanged and its test's key list is re-pinned (pin 6)
+- src/lib/admin/parcel-lookup.ts: not changed, :16 reads named lookup settings of the seed only; none of the five added keys is among them
+- src/lib/entitlements/index.ts: not changed, :29 reads the report limit keys of the seed only; none of the five added keys is among them
+- src/lib/media/contract.ts: not changed, :16 reads the Admin Media keys of the seed only; none of the five added keys is among them
+- src/lib/parcels/geometry.ts: not changed, :1 reads parcels_sqm_to_sqft only; the new library imports its constant and changes nothing in it
+- src/lib/parcels/lot-map.ts: not changed, :13 reads the lot map settings of the seed only; none of the five added keys is among them
+- src/lib/parcels/lot-size-entry.ts: not changed, :24 reads the seven user_lot_size keys only; the new library imports its date formatter formatDateDmy (:113) and nothing else from it
+- src/lib/parcels/lot-view.ts: not changed, :16 reads the lotview_ keys of the seed only; none of the five added keys is among them
+- src/lib/parcels/report-record.ts: not changed, :33 reads one timeout key; ensureLotRecord (:196) and its owner_input trigger (:82) are called as they are
+- src/lib/placements/contract.ts: not changed, :15 reads the Admin Placements keys of the seed only; none of the five added keys is among them
+- src/lib/report-projection/project.ts: not changed, :35 reads named projection settings of the seed only; the projection is not touched by this card
+- src/lib/report-projection/read-stored.ts: not changed, :24 reads one timeout key; RECORD_INPUT_SQL (:93-103) and ownerInputOf already read the rows this card writes
+- src/lib/stripe/parcel-checkout.ts: not changed, :31 reads the checkout settings of the seed only; none of the five added keys is among them
+- src/lib/surfaces/maxbld-subscribe.ts: not changed, :29 reads the plan display settings of the seed only; none of the five added keys is among them
+Tests that read the table, the pages, the queue, the specs, the census or the manifest:
+- src/tests/backlog/backlog-fold.logic.test.ts: not changed, :31 and :493 read the generated set's keys or build a table in a temp tree; no glob of the routes row is pinned
+- src/tests/backlog/backlog-lane.logic.test.ts: not changed, :734, :1421 and :2267 run the lane tool on temp tables; the real row's globs are not pinned
+- src/tests/backlog/check-lane-close.logic.test.ts: not changed, its cases build tables, pages and queue text in fixtures; no line pins the real routes row
+- src/tests/backlog/plan-readers.logic.test.ts: not changed, :59 names the rule-lists page as an example of a generated output only
+- src/tests/backlog/rule-lists-table.logic.test.ts: not changed, :102-111 compares the routes row to the census and stays green when both gain the route (pin 9); :130 unchanged
+- src/tests/backlog/rule-lists.logic.test.ts: not changed, :59 resolves an existing path and :382-388 name generators; one added glob changes no existing path's lists
+- src/tests/consumer-parcel-lookup.infra.test.ts: not changed, :139 compares the lookup contract's census entry with its descriptor; that entry is not touched
+- src/tests/gate-consumer-registry.infra.test.ts: not changed, T3 (:153) asserts the registry is fresh, which the regeneration of section 4 step 7 keeps true
+- src/tests/gate-spec-diff.infra.test.ts: not changed, :105-118 use the Spec 55 path as a string in decision fixtures and never read the file
+- src/tests/generate-target-files.infra.test.ts: not changed, :272 asserts Spec 55 holds the live declared body, true after section 4 step 8; :181 is a fixture run
+- src/tests/hooks-composition.infra.test.ts: not changed, :331 pins the pre-commit list and :712 the pin table; neither list is edited by this card
+- src/tests/mcbylaws-frontend.logic.test.ts: not changed, it classifies paths and parses register rows from fixtures; no count of real rows is pinned
+- src/tests/mcbylaws-gate.logic.test.ts: not changed, :566 and :976 name the register and the seed in gate fixtures; no real row or key is pinned
+- src/tests/mcbylaws-id-ledger.logic.test.ts: not changed, :16 names the queue path; every case builds its queue text in memory
+- src/tests/migration-303-parcel-tool.infra.test.ts: not changed, :112 pins the first keys of the group MaxBLD Plan, which is not edited
+- src/tests/migration-307-parcel-map.infra.test.ts: not changed, :36 pins the first keys of the group Parcel Lookup, which is not edited
+- src/tests/migration-maxbld-plan-display-prices.infra.test.ts: not changed, :58-59 read named rows of the registry page; those rows do not move
+- src/tests/spec-notes-1b.logic.test.ts: not changed, it reads the task-376 notes by their marker and two named contracts' census entries; none is touched
+- src/tests/steps/compute_maxbld_scenarios/increment6-settings.logic.test.ts: not changed, :22 reads named renovation settings in the groups file; none moves
+- src/tests/surface-registry.infra.test.ts: not changed, :27-28 assert the two generated pages current and the census total; true after section 4 step 1; no count is pinned
+- src/tests/surfaces/auth-class-parity.infra.test.ts: not changed, both new descriptors declare the check, so no finding and no exception row is added (:100)
+- src/tests/surfaces/contract-binding.logic.test.ts: not changed, it pins the row and resolver of its own register row (:32, :148) and no count of contracts
+- src/tests/surfaces/failure-state-declared.logic.test.ts: not changed, the new surface reads a contract and declares an error state and an errors answer
+- src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, :490-491 assert the generated pair current, true after section 4 step 9
+- src/tests/surfaces/lot-map-help-link.logic.test.ts: not changed, :144 reads one named queue row of its own task; that row is not touched
+- src/tests/surfaces/mcfrontend-queue.infra.test.ts: not changed, it judges where queue headings sit; this lane writes no queue line (the orchestrator's row)
+- src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Spec 126 status block and its 11b.3 pointer; the two dated notes leave both
+- src/tests/surfaces/nav-tab-switch.logic.test.ts: not changed, :31 reads the manifest for mobile tab surfaces; the added surface is web only
+- src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, the new RULED row names a lock file that exists in the same commit
+- src/tests/surfaces/render-smoke.logic.test.ts: not changed, :78 counts the states of three media surfaces (17); the new surface is not among them
+- src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, it reads five named notes of Specs 126, 100 and 135; none is edited
+- src/tests/surfaces/scope-fence.logic.test.ts: not changed, :27 reads the manifest's scopes; the new descriptors name no lead table, screen or route
+- src/tests/surfaces/screen-checks.logic.test.ts: not changed, :188 edits a fixture copy of the manifest in a temp tree; the real file is not pinned
+- src/tests/surfaces/screen-fixture.ts: not changed, :48 and :143 copy Spec 126 and the queue into fixture trees as text; no content is pinned
+- src/tests/surfaces/search-follow-ups.logic.test.ts: not changed, :123 and :227 read named queue rows of its own task; those rows are not touched
+- src/tests/surfaces/search-reports-left.logic.test.ts: not changed, :145 compares the entitlement contract's census entry with its descriptor; not touched
+- src/tests/surfaces/spec-paths.infra.test.ts: not changed, :13-14 check where Specs 135 and 136 sit in the tree; neither file moves folder
+- src/tests/surfaces/static-page.logic.test.ts: not changed, :36 reads the manifest for the static pages of F06; the added surface is a FORM in F02
+Tests that loop over the whole seed (each read at the cited line), then the tests that read named keys (sorted by the script scan stated above):
+- src/tests/admin-placements-seed.logic.test.ts: not changed, :109 filters the seed by the group Admin Placements; the five keys are in another group or hidden
+- src/tests/admin-step-registration.logic.test.ts: not changed, :193 uses the seed's key set to check badge variables are registered; more keys cannot fail it
+- src/tests/assert-schema-ledger-locks.logic.test.ts: not changed, :48 maps every seed key to a mock settings row; five more rows no step reads
+- src/tests/db/admin-placements.db.test.ts: not changed, :35 filters the seed by the group Admin Placements; the five keys are not in it
+- src/tests/db/media-assets.db.test.ts: not changed, :28 filters the seed by the group Admin Media; the five keys are not in it
+- src/tests/db/migration-174-centreline-enrich.db.test.ts: not changed, :29 filters the seed by the prefix enrich_centreline_; no new key has it
+- src/tests/enrich-centreline.infra.test.ts: not changed, :26 filters the seed by the prefix enrich_centreline_; no new key has it
+- src/tests/enrich-centreline.logic.test.ts: not changed, :27 filters the seed by the prefix enrich_centreline_; no new key has it
+- src/tests/enrich-parcels-accessory.logic.test.ts: not changed, :24 filters the seed by the prefix enrich_centreline_; no new key has it
+- src/tests/gate-estate-literals.infra.test.ts: not changed, :97 filters the seed by the gate_ and tooling_ prefixes; no new key has either
+- src/tests/migration-339-houseplex-min-units.infra.test.ts: not changed, :55 asserts one retired key is absent from the seed; it stays absent
+- src/tests/parcel-lot-view.logic.test.ts: not changed, :167 pins the keys with the prefix lotview_; no new key has it
+- src/tests/report-neighbours.logic.test.ts: not changed, :309 filters the seed by the prefix nearby_coa_; no new key has it
+- src/tests/steps/assert_lifecycle_phase_distribution/compute.logic.test.ts: not changed, :143 matches lifecycle_seq_band keys only; no new key matches
+- src/tests/steps/resolve_bylaws/migration.logic.test.ts: not changed, :95 and :236 filter the seed by the prefix resolve_bylaws_; no new key has it
+- src/tests/zoning.logic.test.ts: not changed, :152 maps every seed key to a mock settings row; five more rows the zoning code never reads
+- src/tests/step-conformance.infra.test.ts: not changed, :1606 needs every seed key in the registry page (regenerated) and :1119 matches CONSUMED by text to steps only
+- src/tests/logic-var-admin-declarations.logic.test.ts: not changed, :76 needs one of group or hidden, a known group and a consumer per key; each new key has all three
+- src/tests/admin-report-preview-live.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/assert-coa-freshness.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/assert-lifecycle-phase-distribution.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/assert-schema-config-parity.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-code-link.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-front-setback-fsb1.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-front-setback-fsb2.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-front-setback-reliability.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-inc5-corner-floor.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-inc5-layer2.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-inc5-through-floor.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-lq1-sideyard-shift-survivor.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-m435-blank-wall-emit.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-m435-blank-wall-reach.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-m72-forms.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-mb18l.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-mb27l2-mech-attic.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/bylaw-switchboard-confidence.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/chat-rulings-register.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/compute-trade-forecasts-gate-policy.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/config-loader.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/contracts.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/customer-report-compute.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/db/238_calibration_thresholds.db.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/db/nearby-coa-reach-settings.db.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/db/parcel-tool-meter.db.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/db/parcel-user-inputs.db.test.ts: not changed, reads the user_lot_size keys only; none of the five added keys is among them
+- src/tests/execution-budget-disposition.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/fix-tune.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/fleet2-soft-retire-descriptor.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/fleet2-soft-retire-runner.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/helpers/runner-variables.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0fs-fullrun.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0fs-runner.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0w-runner.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0x-counters.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0x-fullrun.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0x-idempotency.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0x-runner.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0y-fullrun.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/ingest-prereq-0y-gate.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/mctest/seed.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/media-contract.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/migration-306-report-check.infra.test.ts: not changed, reads its own two keys and their group only; neither moves
+- src/tests/migration-312-report-check-sequence.infra.test.ts: not changed, reads its own three keys and their group only; none moves
+- src/tests/migration-322-plan-checkout.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/migration-338-nearby-coa-reach.infra.test.ts: not changed, reads its own seven keys and their group only; none moves
+- src/tests/migration-340-compute-maxbld-scenarios-max-detail-keys.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/migration-341-media-assets-picture-role.infra.test.ts: not changed, reads its own five keys and their group only; none moves
+- src/tests/migration-344-precommit-budget.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/parcel-lookup-resolution.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, reads one meter key, and T13 (:215) holds because the new route imports no openReport
+- src/tests/parcel-trial-end.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/parcel-user-inputs-324.logic.test.ts: not changed, reads the user_lot_size keys and migration 324 only; none moves
+- src/tests/parcels-lot-size-route.infra.test.ts: not changed, its Proxy lifts the lot-size switch only and it reads the lot-size route; neither is touched
+- src/tests/placements-contract.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/proof-slice.db.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/property/reno-best-fit.property.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/quality.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/report-checked-producer.logic.test.ts: not changed, reads its own three keys and their group only; none moves
+- src/tests/report-compute-owner-input.logic.test.ts: not changed, reads named seed keys and plants owner inputs by factory; the reader is not touched
+- src/tests/report-compute-phases.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/report-projection-settings.logic.test.ts: not changed, reads the projection's named keys and their group only; none moves
+- src/tests/step-library.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/steps/address_points/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/assert_data_bounds/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/assert_engine_health/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/assert_global_coverage/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/assert_parcel_sanity/violations.test.ts: not changed, reads the step's named seed keys only (:87); none of the five added keys is among them
+- src/tests/steps/assert_schema/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/classify_coa_trades/post-read-parity.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/classify_lifecycle_phase/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/classify_permit_phase/compute.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/classify_permit_phase/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/coa/ledger-locks.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/coa/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_centroids/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_coa_cost_estimates/post-read-parity.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/comparison-rounding.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/determinism.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/disclosure-carriage.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/footprint-switch.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/golden-25.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/golden25-harness.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment2-revisions.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment2-worked-examples.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment3-building-type.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment3-reading-run.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment3-units-branches.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment3-worked-examples.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-exception-source.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-fitted-suite.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-narrow-lot.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-split-d65.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-split.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-suite-rows.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-through-lot.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-two-structure.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment5-work-guard.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6-owner-input.logic.test.ts: not changed, reads the step's named seed keys only and plants owner inputs itself
+- src/tests/steps/compute_maxbld_scenarios/increment6-relief-frontage.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6-relief-precondition.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6-renovation-examples.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6-renovation-seeds.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/increment6c-owner-inputs.logic.test.ts: not changed, reads the step's named seed keys only and plants owner inputs itself
+- src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/neighbour-facts.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/not-modelled.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/option-runs.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/retired-rows.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/ring-audit.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/runtime-loader.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/scenario-census.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/settings-drift.logic.test.ts: not changed, compares the step's declared settings with the seed; none of the five is a step setting
+- src/tests/steps/compute_maxbld_scenarios/step-closure.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_maxbld_scenarios/zone-list-config.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/compute_parcel_cost_estimates/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_centreline/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_coa_zoning/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_heritage/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_parcels/major-street.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_parcels/sixplex.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_parcels/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_permits/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/enrich_ravines/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_coa/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_coa_to_parcels/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_massing/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_neighbourhoods/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_parcel_abutments/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_parcel_addresses/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/link_wsib/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_centreline/config-literals.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_centreline/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_coa_notices/precision-sample.infra.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_coa_notices/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_heritage/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_ravines/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_wsib/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/load_zoning/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/massing/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/parcels/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/pct-checks-evaluate.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/steps/permits/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/resolve_bylaws/d5-houseplex-option-slots.logic.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/steps/resolve_bylaws/violations.test.ts: not changed, reads the step's named seed keys only; none of the five added keys is among them
+- src/tests/string-logic-variable.logic.test.ts: not changed, reads the string-typed seed keys only; the five added keys are numbers
+- src/tests/surfaces/mcfront-proof.infra.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/surfaces/report-neighbours-source.logic.test.ts: not changed, reads the nearby_coa keys only; none of the five added keys is among them
+- src/tests/v3-label-enforcement.logic.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+- src/tests/zoning-bylaw-areas.regression.test.ts: not changed, reads named seed keys only; none of the five added keys is among them
+Tests off the tool's list that walk the tree or the route, each traced:
+- src/tests/api.infra.test.ts: not changed, :707-720 scans every route file for a raw err.message in a response; the new route sends the envelope only; :571 is a fixed list of 18
+- src/tests/parcel-tool-meter.logic.test.ts T13 is covered by its line above
+- src/tests/non-null-assertion-comment.logic.test.ts: not changed, :83 is a per-file map of counted assertions; the three new files hold none, so no entry is added
+- src/tests/src-sql-ledger.logic.test.ts: not changed, :237 pins 30 interpolated files and :383 the uncatalogued list, which already holds parcel_owner_inputs; the new SQL is static
+- src/tests/surfaces/user-entry-precedence.logic.test.ts: not changed, :66 walks src for a DELETE FROM parcel_user_inputs; the new library deletes nothing and names another table
+- src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, it reads migration 305, the lot-size library and the user_input binding source; none is touched
+- src/tests/admin-report-preview-live.logic.test.ts walk (:806-811) is covered by its line above: the new route imports no preview producer
+- src/tests/customer-report-compute.logic.test.ts walk (:330) is covered by its line above: the new files do not import report-compute (the route calls ensureLotRecord of report-record)
+- src/tests/account-deletion.infra.test.ts: not changed, :129 walks src for a client file importing the deletion module; the three new files are server files and do not import it
+- src/tests/placements-serving-tripwire.logic.test.ts: not changed, :25 walks src and scripts for SQL reading the offers tables; the new library reads none of them
+- src/tests/surfaces/error-class-409.logic.test.ts: not changed, it reads two admin contracts and plants classes on them; the new contract's 409 row is in the closed list already
+- src/tests/parcels-entitlement.infra.test.ts: not changed, it reads the entitlement route only and imports one date formatter; the new route is not in any list of it
+Fixture and golden folders, none touched and none rewritten by a writer this card runs:
+- src/tests/fixtures/surfaces/admin_advertiser_entry/: not changed, another surface's goldens; its descriptor, content and form schema do not move
+- src/tests/fixtures/surfaces/admin_lot_size_revert/: not changed, another surface's goldens; its descriptor, content and form schema do not move
+- src/tests/fixtures/surfaces/admin_media/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/admin_media_delete/: not changed, another surface's goldens; its descriptor, content and form schema do not move
+- src/tests/fixtures/surfaces/admin_media_upload/: not changed, another surface's goldens; its descriptor, content and form schema do not move
+- src/tests/fixtures/surfaces/admin_offers/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/admin_placements/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/mobile_parcel_account/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/mobile_parcel_disambiguation_map/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/mobile_parcel_opening/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/mobile_parcel_search/: not changed, the search surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/mobile_parcel_semi_question/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/mobile_parcel_wall/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/mobile_tracked_lots/: not changed, a phone surface's goldens written by its own capture; nothing of it moves
+- src/tests/fixtures/surfaces/report_lot_size_entry/: not changed, the sibling form's goldens; its descriptor, content and contract file do not move
+- src/tests/fixtures/surfaces/report_lot_size_entry_area/: not changed, the sibling form's goldens; its descriptor, content and contract file do not move
+- src/tests/fixtures/surfaces/report/: not changed, the report goldens; no report table, text, schema or projection file is touched
+- src/tests/fixtures/surfaces/web_account/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_account_delete/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_checkout_cancel/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_checkout_success/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_help/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_landing/: not changed, another surface's goldens; the landing sample and its content do not move
+- src/tests/fixtures/surfaces/web_maxbld_error/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_plans/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_privacy/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/surfaces/web_terms/: not changed, another surface's goldens; its descriptor and content do not move
+- src/tests/fixtures/report-page/: not changed, the page goldens and props; no page table key, page text or projection moves on this card
+- src/tests/fixtures/layer3/: not changed, engine fixtures of the scenario step tests; no engine file or step setting moves
+- src/tests/fixtures/csv-acquire/: not changed, loader fixtures of step tests that read named seed keys; no value they read moves
+- src/tests/fixtures/mcbylaws-gate/: not changed, register and queue text fixtures of the gate tests; the real register is not copied into them
+- src/tests/fixtures/parcel-cost-lines.seed.json: not changed, a cost fixture of a step test that reads named seed keys; no value moves
+- mobile/__tests__/fixtures/: not changed, phone situations and golden copies; the new surface is web only and the phone emitter writes nothing
+- docs/reports/golden/assert_data_bounds/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/assert_global_coverage/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/assert_schema/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/compute_centroids/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/enrich_parcels/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/link_massing/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/link_parcel_addresses/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/link_wsib/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/load_centreline/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- docs/reports/golden/load_ravines/: not changed, step goldens of a test that reads its step's named seed keys; no step value moves
+- scripts/steps/_schema/fixtures/: not changed, descriptor shape fixtures of the step library test; no step schema or setting moves
+- src/tests/steps/assert_coa_freshness/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/classify_lifecycle_phase/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/classify_permit_phase/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/enrich_centreline/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/enrich_permits/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/link_coa/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/link_coa_to_parcels/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/load_heritage/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/load_ravines/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/load_wsib/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+- src/tests/steps/load_zoning/fixtures/: not changed, a step test's fixtures; the test reads its step's named seed keys only
+Generated outputs the tool names (docs/reports/generated/rule-lists-by-kind.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json) are on the Files line with their writers (section 4).
+
+11. Size, by group (bytes of the review diff; the goldens, the two 127 pages, the rule-lists page and the lane and review records are exempt)
+- Surfaces data: the contract's census entry 16,000 and its emitted descriptor 16,000 (the sibling descriptor is 15,096 bytes, MEASURED); the surface's census entry 15,000 and descriptor 15,000 (sibling 14,619, MEASURED); content 1,400; the contract file 3,500; the manifest 1,400 (line 7 is 575 characters, printed twice); + 5 % = 71,700.
+- Settings: migration 6,500; seed 5,500; registry page 5,900; inventory 600; groups 600 = 19,100.
+- Code: library 20,000 (sibling 23,065 with three paths); route 6,800 (sibling 6,776); types 3,500 = 30,300.
+- Generated ledgers and the table: 4,500 (Spec 55 line 596 and the table line 504 characters, each printed twice).
+- Tests: route test 28,000 (sibling 40,489); logic 12,000; migration 6,500 (sibling 6,722); db part 5,000; security 4,000; gate 800; control panel 700; conformance 8,400 (lines of 248, 2,396 and 1,103 characters, each printed twice); validate 3,600 (1,295 and 297); media golden 1,500 = 70,500.
+- Spec records: Spec 135 row 3,500 and line 17 printed twice (10,716 characters, MEASURED) with its new note 900 = 25,800; Spec 136 3,000; rule map 400; Spec 126 2,500 = 31,700.
+- Records: prereg 7,500; panel 3,500; red and green evidence 8,000; card 4,000 = 23,000.
+The four lines below are the ruled replacement lines of the pre-ruling (point 7), pasted:
+- Total: about 250,000 bytes. GUESS, by reading (surfaces data 71,700; settings 19,100; code 30,300; generated ledgers and table 4,500; tests 70,500; spec records 31,700; records 23,000; sum 250,800); only the reprinted lines and the sibling sizes are MEASURED; over the 200,000 flag of RR-0716, the raise read as covered by RR-1229 (not a ruling for this card).
+- Realistic upper: about 425,000 bytes, a projection on task-138 measured group factors (tests 2.65: 186,800; code 1.50: 45,500; other 1.58 on settings, ledgers, records and the unmeasured part of the spec records: 30,200 + 7,100 + 36,300 + 37,700; surfaces data at 1.10: 78,900; sum 423,400); task-554 measured 1.29 of its estimate (270,126 on 210,000), which gives about 324,000 here.
+- Stop bound for task-555: 480,000 bytes (wc -c of the saved review diff), goldens and the other exempt paths of scripts/analysis/rule-lists.json exempt, one reviewer, up to four reading passes of at most 150,000 cut at file boundaries; it is a grounder setting with notice, not an operator number; basis RR-1229, operator, verbatim: 'yes and stop asking - just move forward and if there is an issue let me know' (his ruled yes is for task-138; read as covering this card, and if he objects he says so), RR-1199 (a size overrun on a reviewed plan is a grounder ruling with notice, no question), RR-1221 (nothing cut or deferred) and the size rulings of task-138 and task-554 (notice only); Spec 137 7.1: a size ruling is made once per card, and this is it; above 480,000 the lane stops once, a separate size-stop grounder rules the new N under RR-1229 and RR-1199, the orchestrator logs it and tells the operator without asking, and nothing is cut or moved.
+- Notice for the card note, no question: task-555 is estimated at about 250,000 bytes (GUESS); realistic upper about 425,000; stop bound 480,000 bytes, goldens exempt, notice only, a size-stop grounder above it.
+
+12. Checklists
+Before launch:
+1. Re-read every cite at the lane base; state the head.
+2. Re-run the readers tool on the Files line; any new reader gets a line or a place on the Files line.
+3. The owed notes of section 9 are on their cards.
+4. The size estimate, the upper figure and the ruled bound of 480,000 bytes with its notice are on the card.
+5. The ids MF-143, FE-73, migration 347, round 283 and S-103 are still this card's in the ledger; the contract ref after C-074 is still free in the census.
+6. The DB job folder name MF143-347 is agreed with the orchestrator, and the test stack holds migration 342.
+7. The nine open points of v2 are ruled (PRE-RULING-555.txt, points 1 to 9); the operator's answer to the standing commit-message question of point 6 is written in the lane's brief, or the brief says it is not yet answered and section 7 applies.
+Build:
+0. Before the wide run: the 5 to 10 item self-skeptical checklist from Spec 126 11a.9, Spec 136 fe.05, fe.31, fe.32, fe.47 and Spec 00 sections 2 and 4, PASS or FAIL per item against the diff.
+1. C0 alone. Then tests first; c1-red.txt before any source file is staged.
+2. Hand files in the order of section 4; Spec 126 before the registry generator.
+3. Regenerate in the order of section 4, then each check form; at step 7 read the registry diff (two new rows, else STOP); then the must-not-move list by git status.
+4. Each re-pin carries a dated comment with the prior pin and the ruling; each planted twin is shown red.
+5. No non-null assertion, no interpolated SQL, no openReport import, no status set in the route, no err.message in a response.
+6. Send the commit message to the orchestrator; commit C1 through the real hooks once in the words form; on a permission denial: no retry, no reword, no hook bypass, no second pre-registration; report the denial text with the tree staged and stop; no step that needs the commit hash runs.
+7. Send the migration's sha256 and the commit hash; measure the review diff by file (above 480,000 bytes is a STOP, once, for the size-stop grounder); run the station.
+8. Run the review diff only when REHEARSAL.pass names this file and its sha256.
+9. The loop round record is written once, last.
+
+Failure-path block:
+null: applies, section 3.3 (a null or missing field is refused 400) and 3.5 (an absent settings row reads off, or fails closed while on)
+link expired: not applicable, this card adds no link, signed address or cached address of any kind that could lapse later
+request fails: applies, section 3.9 and tests T22 and T23 (a database failure is a sanitised 500; a failed record store still answers 200)
+row absent: applies, section 3.4 (an unknown lot is 404; no stored entry means the insert runs) and 3.5 (a settings row absent)
+user not entitled: applies, section 3.1 step 3 and test T4 (403 before the body and the bucket)
+Reduce Motion: not applicable, no motion or animation is added; this card draws nothing on any screen
+read error: applies, section 3.5 and tests T20 and T22 (a failed settings or stored-entry read is a sanitised 500 with nothing written)
+
+Database: adds no table, migration 347 only inserts five rows into the existing logic_variables table (ON CONFLICT DO NOTHING) and creates no table, column, index or policy; the entry is written to parcel_owner_inputs, which migration 342 created with RLS on and the anon and authenticated grants revoked
+Ids claimed: MF-143, FE-73, migration 347
+
+Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
+Known traps block:
+1: applies, section 5 (each count is moved by the one work commit) and section 7 (a fix commit re-pins with its own red)
+2: applies, section 4 (ten generated outputs with their generators, check forms and order)
+3: applies, section 7 (the message names the new register row and the parity check in words)
+4: applies, section 0 and checklist step 1 before launch
+5: not applicable, no page-table key is added or removed; the page table and its fixtures are not touched
+6: not applicable, no file is added under a component folder; the three new source files are a route, its types and a library
+7: applies, section 5 (the pin table and the greps of the not-moved pins) and section 10
+8: applies, section 3.5 (the row each setting reads and when the switch holds a value)
+9: applies, section 4 step 2 (all six goldens are new and written by buildGoldens; none is carried over)
+10: applies, the Description block
+11: applies, section 0 and build step 9 (the loop round is written once, last)
+12: not applicable, nothing is drawn at any width by this card; the declared form has no mount (section 3.8)
+13: applies, section 3.3 and 3.8 (mock words where the mock has them, the sibling file for the rest, as ruled at point 2)
+14: applies, section 9 (the items task-138's and task-554's folds carried)
+

@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-21T14:28:35.513Z file_sha256=4b34bd6997a03b73a9b757bc913a8976246ec5f1092999b86be17187836de537 prompt_sha256=256e0c62743794c87df2a7af12c7b5da26e5ced1e91b720170c3bfc4d94a0d8b
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — PLAN-555-v3 Files line "migrations/347_house_details_entry_settings.sql, scripts/seeds/logic_variables.json, ... scripts/generate-logic-variable-groups.mjs, ... scripts/surfaces/_schema/house-details-entry-contract.json" — this McFrontend WF modifies migrations/ and scripts/, violating the boundary. — Move migration, seed, generator and surface-schema edits to a backend card or get an explicit operator exception and remove them from this card.
+
+BUG severity=HIGH — 3. Database Management & Scaling "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback." — PLAN-555-v3 3.10 "a comment-only DOWN" — the DOWN block does not reverse the five-row insert, so rollback cannot undo migration 347. — Write DOWN SQL that deletes the five seeded logic_variables keys or otherwise explicitly reverts the insert.
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route." — PLAN-555-v3 Files line "src/app/api/parcels/house-details/types.ts" — the route interfaces are placed under the route folder, not the shared `src/lib/parcels/types.ts`. — Move the request/response interfaces to `src/lib/parcels/types.ts` and import them from the route and library.
+
+BUG severity=HIGH — 4. Security & API Contracts "No client assumptions: API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it." — PLAN-555-v3 3.6 "entered_at as an ISO string and entered_at_display by formatDateDmy ... Toronto time, the formatter the sibling's entryView uses" — the API embeds display date formatting for a UI instead of returning normalized data. — Return only the ISO timestamp as a stable field and let each client format it.
+
+BUG severity=HIGH — 12. Frontend Foundation Tooling "Pure functions with arithmetic invariants ... distance/unit conversions ... MUST have at least one `fast-check` property test asserting the invariant." — PLAN-555-v3 section 5 "src/tests/house-details-entry.logic.test.ts: the pure checks and the conversion (the three hand values of 3.3)" — the footprint unit conversion has only three example values and no `fast-check` property test. — Add a `src/tests/property/house-details.property.test.ts` with a fast-check property for the sq ft to sq m conversion.
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)" — PLAN-555-v3 3.5 "the form schema's maximum for storeys equals the seed max bound of house_details_storeys_max (10) and for footprint the seed max bound (100000); a test pins both" — the bounds are duplicated across seed, migration, contract and Zod without a `_contracts.json` source row. — Add `_contracts.json` rows and `contracts.infra.test.ts` mappings, and derive the schema maxima from that source.
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`)." — PLAN-555-v3 3.6 "The response ... { footprint_m2, storeys, basement, entered_at, entered_at_display, source: 'user' }" — `entered_at` and `source` are raw parcel_owner_inputs column names, not mapped API fields. — Map them to stable API names such as `enteredAt`, `enteredAtDisplay`, `provenanceSource`.
+
+BUG severity=MED — 13. Observability Standards "API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability." — PLAN-555-v3 3.1 "One logInfo line per request: uid, outcome, parcel_id, duration_ms" — the log context uses `uid` and omits the required `user_id` key. — Include `user_id: ctx.uid` plus `duration_ms` and key_params in the logInfo context.
+
+MET — 4. Security & API Contracts — PLAN-555-v3 3.1 — route uses `ok`/`err` envelope and `withApiEnvelope` for the `{ data, error, meta }` contract.
+
+MET — 4. Security & API Contracts — PLAN-555-v3 3.4 — all SQL is static and parameterised, with no string interpolation.
+
+MET — 5. Testing Standards — PLAN-555-v3 sections 5 and 7 — failing tests are written and saved red before source edits, then landed green in C1.
+
+MET — 4. Security & API Contracts — PLAN-555-v3 3.1 — route checks session 401 first, then switch, then shared parcel tool gate before body and rate limit.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 12   Unmet: 8
+
+---
+⏱  59900ms (59.9s)
+📊 Tokens — total: 64763, input: 46693, output: 18070, reasoning: 16849

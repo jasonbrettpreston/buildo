@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-21T14:28:35.508Z file_sha256=1073570afc52f733f143c07a9a9760b6ad78e32bd82fcd5b8e989dbd0ee739f6 prompt_sha256=916674383fdf5a46142a5241e2e2980aeda836c18eece38e2de3c1d00c5e0674
+🔍 Lens review of docs/reports/reviews/task-555/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — Spec 08 §11.2 dated note 2026-11-23 "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" and TKT-1 dated note 2026-11-21 "the launch gate (scripts/analysis/backlog-lane.mjs, planGateErrors in scripts/hooks/check-lane-close.mjs) requires their Seat lines in GROUNDER-PLAN.md" — PLAN-555-v3 sec 12 "Before launch: 1. Re-read every cite at the lane base; state the head." and the Files line with no docs/reports/reviews/task-555/ path — clause unmet: the plan names no plan compliance run, no Integration, Reality-Check and Regression Seat lines in GROUNDER-PLAN.md, no FOLD-CHECK.md after the last fold, and no lane-close copies of REPORT.md and TRIAGE.md, so the gate-required plan records have no step or place in the file set — add these to the before-launch checklist and to the Files line, with the plan grounder's one FOLD-CHECK.md after the final fold.
+
+DEFER severity=MED — Spec 08 §11.1 "a SQL shape is **parse-tested** against a real DB before any reviewer approves it" — PLAN-555-v3 sec 8 step 2 "runs the test-stack rehearsal (rehearse.zsh), and writes REHEARSAL.pass" and sec 3.10 "one INSERT of the five keys into logic_variables" — clause unmet: the migration 347 INSERT and the three-row parcel_owner_inputs INSERT are first executed only after C1 and before the output review, so the plan reviewer approves an unexecuted SQL shape — parse-test both shapes on the test stack before plan approval and record the run, or state in the plan why the rehearsal is the first execution.
+
+DEFER severity=MED — Spec 08 §11.8 MCINC-7 "Then the real commit hooks run on the rehearsal captures: `node scripts/analysis/step-validate.mjs --staged` and `node scripts/analysis/mcbylaws/gate.mjs --ci --base <origin tip>`" — PLAN-555-v3 sec 8 step 2 "runs src/tests/db/parcel-owner-inputs.db.test.ts under npm run test:db with zero skipped" — clause unmet: the DB schedule names the rehearsal and the database test but neither hook command on the rehearsal captures, and MCINC-7 applies to every lane and every DB job — add both commands to section 8 step 2 and have REHEARSAL.pass record their rc=0.
+
+DEFER severity=NIT — Acceptance criterion #3 "The footprint is checked in square feet against two registered settings seeded from the mock (100 and 9,999 both pass)" — PLAN-555-v3 sec 3.3 "footprint_sqft missing, not a finite number, more than two decimals, or outside [house_details_footprint_min_sqft, house_details_footprint_max_sqft]: 400 FOOTPRINT_NOT_ALLOWED" — behaviour no pasted clause names: a value inside the bounds such as 1020.25 is refused 400, and the rule is not among the declared stricter locks of section 6 — refuse on the bounds only or declare the two-decimal lock with its reason (the NUMERIC(12,2) column).
+
+MET — Spec 08 §11.4 "The failing tests — cases, fixtures, red/green expectations, invocation mode — are written INTO the plan and reviewed at PLAN altitude" — PLAN-555-v3 sec 5 "New files: src/tests/parcels-house-details-route.infra.test.ts ... T1 the lock ... T26" — cases, planted twins and the c1-red.txt evidence are in the plan before code.
+
+MET — Spec 08 §11.3 "Every lock is proven in BOTH directions (fails on the old shape, passes on the new)" — PLAN-555-v3 sec 5 "Pin table ... the twin that bites; every red is recorded in docs/reports/red-evidence/MF-143/c1-red.txt" — every pin carries its prior, new value, derivation and twin.
+
+MET — Spec 08 §11.8 MCINC-8 "Every MF, FE, MB, migration, prereg round, D and M number is claimed in ~/Buildo-scratch/ids before it is used anywhere" — PLAN-555-v3 sec 0 "Ids: MF-143 ... FE-73 ... migration 347 (~/Buildo-scratch/ids/mig-347 ...), prereg-MF-143-1.json with loop round 283 (~/Buildo-scratch/ids/round-283), surface ref S-103 (~/Buildo-scratch/ids/S-103)" — all ids claimed with ledger paths before use.
+
+MET — Spec 08 §7.2 "Ground-truth gates Compliance: validate the spec against reality before checking code against the spec" — PLAN-555-v3 sec 0 "Head read: 3db4254a85e7884c0eb80b8ff3d9694967778d85 ... Every code cite below was read at this head" — the card, the mock version and every cite are re-grounded at the head, with the v24 to v27 mock reconciliation ruled.
+
+MET — Acceptance criterion #10 "REHEARSAL.pass names its sha256 before the review diff is run" — PLAN-555-v3 sec 8 step 3 "runs check-lane-close.mjs --review-diff only after REHEARSAL.pass names the file and its sha256" — the ordering is stated and the dev apply is left to the operator's typed GO.
+
+MET — Spec 08 §11.9 TKT-5 "lane-to-lane facts go through the orchestrator" — PLAN-555-v3 sec 9 "The orchestrator writes these dated notes on the board before launch; the card files stay off this card's Files line." — no lane writes into another card.
+
+REJECT — RR-0716 item 5 "5. 200,000 as the size-flag ceiling? Recommended yes" — the 480,000 stop bound is accused of exceeding the operator's 200,000 ceiling — Acceptance criterion #16 of the pasted card itself sets the 480,000 stop bound with notice (RR-1229) and the plan prints that notice, so the bound is the card's own.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 3
+Rules met: none
+
+---
+⏱  93768ms (93.8s)
+📊 Tokens — total: 75491, input: 48801, output: 26690, reasoning: 25241
