@@ -1,0 +1,136 @@
+{
+  "$comment": "MF-143 (task-555, PLAN-555-v4 section 3.7; RR-1226, RR-1222 item 4, RR-1228): the house-details input contract (Spec 126 section 11a.9: form -> input contract -> stored, shared, with provenance; FE-18 user_input). entry_request is the FORM schema of report_house_details_entry (web only, declared with no mount; task-556 builds the form a user sees): the footprint in square feet, the storeys and the basement word; route_request is POST /api/parcels/house-details: entry_request plus parcel_id (the City parcel id the page sends; a test pins route_request = entry_request + parcel_id). No lawfully-existing answer and no empty_lot answer (RR-1222 item 4): an extra key is refused. Kept in MF-42's keyword subset (no multipleOf, no step keyword, no format, no conditionals): the outer numeric bounds here equal the seed max bounds of the two settings (100000 sq ft, 10 storeys); the registered settings narrow them on the server, the half step of storeys (storeys_step, the stored form of migration 342 and renovation.js) and the two decimals of the footprint are refinements in src/app/api/parcels/house-details/types.ts. members are the stored-entry view the route answers (the footprint in m2 and its server-formatted whole square feet, the storeys, the basement word, entered_at and its display, source user). settings name the logic_variables keys (values live in the table, migration 347). Read by src/lib/parcels/house-details-entry.ts and src/app/api/parcels/house-details/types.ts.",
+  "members": [
+    "footprint_m2",
+    "footprint_display",
+    "storeys",
+    "basement",
+    "entered_at",
+    "entered_at_display",
+    "source"
+  ],
+  "settings": {
+    "enabled": "house_details_entry_enabled",
+    "footprint_min_sqft": "house_details_footprint_min_sqft",
+    "footprint_max_sqft": "house_details_footprint_max_sqft",
+    "storeys_max": "house_details_storeys_max",
+    "per_day": "house_details_entries_per_day"
+  },
+  "storeys_step": 0.5,
+  "entry_request": {
+    "type": "object",
+    "properties": {
+      "footprint_sqft": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "storeys": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 10
+      },
+      "basement": {
+        "type": "string",
+        "enum": [
+          "none",
+          "unfinished",
+          "finished"
+        ]
+      }
+    },
+    "required": [
+      "footprint_sqft",
+      "storeys",
+      "basement"
+    ],
+    "additionalProperties": false
+  },
+  "route_request": {
+    "type": "object",
+    "properties": {
+      "parcel_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,20}$"
+      },
+      "footprint_sqft": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "storeys": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 10
+      },
+      "basement": {
+        "type": "string",
+        "enum": [
+          "none",
+          "unfinished",
+          "finished"
+        ]
+      }
+    },
+    "required": [
+      "parcel_id",
+      "footprint_sqft",
+      "storeys",
+      "basement"
+    ],
+    "additionalProperties": false
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "house_details": {
+        "type": "object",
+        "properties": {
+          "footprint_m2": {
+            "type": "number"
+          },
+          "footprint_display": {
+            "type": "string"
+          },
+          "storeys": {
+            "type": "number"
+          },
+          "basement": {
+            "type": "string",
+            "enum": [
+              "none",
+              "unfinished",
+              "finished"
+            ]
+          },
+          "entered_at": {
+            "type": "string"
+          },
+          "entered_at_display": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "user"
+            ]
+          }
+        },
+        "required": [
+          "footprint_m2",
+          "footprint_display",
+          "storeys",
+          "basement",
+          "entered_at",
+          "entered_at_display",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "house_details"
+    ],
+    "additionalProperties": false
+  }
+}

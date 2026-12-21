@@ -40,7 +40,8 @@ describe('T7 (a) the committed goldens equal a fresh build', () => {
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens of web_account (82 -> 89).
     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its 3 web goldens (89 -> 92).
     // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (92 -> 93).
-    expect(fresh.size).toBe(93); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
+    // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 5; RR-1226): + the six web goldens of report_house_details_entry (93 -> 99); prior pin 93.
+    expect(fresh.size).toBe(99); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
     for (const [p, text] of fresh) expect([p, fs.readFileSync(path.join(ROOT, p), 'utf8') === text]).toEqual([p, true]);
   });
   it('RED: a hand edit of one golden differs from the fresh build', () => {
@@ -74,7 +75,7 @@ describe('T7 (b) coverage', () => {
       // MF-76 (dated 2026-11-11): the MaxBLD landing.
       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots']); // merge of cards 7 and 8 into card 3 (dated 2026-11-28; tasks 269, 466, 468): the union of both lists (task-466 + web_plans, web_checkout_success, web_checkout_cancel; task-468 + web_account; task-269 + Tracked Lots, mobile only; prior pin ended at mobile_parcel_account) // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots', 'report_house_details_entry']); // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 5; RR-1226): + report_house_details_entry last; prior pin ended at mobile_tracked_lots // merge of cards 7 and 8 into card 3 (dated 2026-11-28; tasks 269, 466, 468): the union of both lists (task-466 + web_plans, web_checkout_success, web_checkout_cancel; task-468 + web_account; task-269 + Tracked Lots, mobile only; prior pin ended at mobile_parcel_account) // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
       for (const s of d.states) {

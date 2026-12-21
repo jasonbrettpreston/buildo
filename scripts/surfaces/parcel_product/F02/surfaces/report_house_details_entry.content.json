@@ -1,0 +1,21 @@
+{
+  "report_house_details_entry.field.footprint_sqft": "Footprint",
+  "report_house_details_entry.placeholder.footprint_sqft": "1,020",
+  "report_house_details_entry.field.storeys": "Storeys",
+  "report_house_details_entry.field.basement": "Basement",
+  "report_house_details_entry.field.basement.option.none": "None",
+  "report_house_details_entry.field.basement.option.unfinished": "Unfinished",
+  "report_house_details_entry.field.basement.option.finished": "Finished",
+  "report_house_details_entry.submit": "Add details",
+  "report_house_details_entry.errors.required": "Enter the footprint, the storeys and the basement.",
+  "report_house_details_entry.errors.type": "Enter a number.",
+  "report_house_details_entry.errors.const": "This value does not match.",
+  "report_house_details_entry.errors.enum": "Choose the basement.",
+  "report_house_details_entry.errors.minimum": "Enter a number above zero.",
+  "report_house_details_entry.errors.maximum": "This number is too large.",
+  "report_house_details_entry.errors.additional_properties": "This form sent a field it does not know.",
+  "report_house_details_entry.state.error": "The house details were not saved. Check the footprint, the storeys and the basement and try again.",
+  "report_house_details_entry.state.hit": "House details saved. Every renovation option uses them.",
+  "report_house_details_entry.state.unauthorized": "Sign in again to add the house details.",
+  "report_house_details_entry.state.offline": "You are offline. Add the house details when the connection returns."
+}

@@ -2550,6 +2550,44 @@
       },
       "writes": {}
     },
+    "src/lib/parcels/house-details-entry.ts": {
+      "class": "static",
+      "statements": 5,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "02c54a2f5af7fdab",
+        "065010eb49665cd0",
+        "5f83f70be3fd6132",
+        "7effb96232dd69a2",
+        "b5a1b0d462a3ba3c"
+      ],
+      "reads": {
+        "parcel_owner_inputs": [
+          "entered_at",
+          "input_key",
+          "parcel_id",
+          "status",
+          "value_num",
+          "value_word"
+        ],
+        "parcels": [
+          "id",
+          "parcel_id"
+        ]
+      },
+      "writes": {
+        "parcel_owner_inputs": [
+          "entered_by",
+          "input_key",
+          "parcel_id",
+          "value_num",
+          "value_word"
+        ]
+      }
+    },
     "src/lib/parcels/lot-form.ts": {
       "class": "static",
       "statements": 2,

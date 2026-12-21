@@ -281,6 +281,13 @@ const EXPECTED_LOGIC_VAR_KEYS = [
   // MF-19 plan v3 (operator 2026-11-15 R-5 a): the side range of the width and depth entry, migration 324
   'user_lot_size_side_min_m',
   'user_lot_size_side_max_m',
+  // task-555 (dated 2026-12-21; MF-143, PLAN-555-v4 section 5 pin 6; RR-1226): the house-details entry, migration 347: the switch (hidden internal, off,
+  // seed bounds 0-0) and the four "MaxBLD Report" settings (the footprint bounds in sq ft, the storeys maximum, the entries a day). Prior pin: the list without them.
+  'house_details_entry_enabled',
+  'house_details_footprint_min_sqft',
+  'house_details_footprint_max_sqft',
+  'house_details_storeys_max',
+  'house_details_entries_per_day',
   // FIX.PROJ (task-372, D9; core.8): the report projection's pinned lot-size window, group "MaxBLD Lot Size" (seed only)
   'maxbld_report_lot_size_implausible_min_sqm',
   'maxbld_report_lot_size_implausible_max_sqm',

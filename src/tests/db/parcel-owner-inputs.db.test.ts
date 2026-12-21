@@ -10,6 +10,10 @@
 //   (d) entered once per lot and key (23505); after a revert a new active row is accepted; a revert and an insert in one transaction leave one active row;
 //   (e) readRecordInputs: none, a house entry, a newer lot_area entry, a reverted entry (never read, its reverted_at moves the stamp), one row always;
 //   (f) records written for lots A and B, then a plant on A: A's current stamp differs from its record's, B's equals; the revert-older case.
+//   (g) MF-143 (task-555, PLAN-555-v4 section 5; WRITTEN, NOT RUN in the lane; the orchestrator runs it under npm run test:db after the MF143-347
+//       rehearsal): insertHouseDetailsEntry on the real table writes three active rows with one entered_at; a bad basement word planted by a direct
+//       statement is refused (23514) and leaves no row; a second entry is 23505 on uq_parcel_owner_inputs_active; readRecordInputs then returns the
+//       typed owner_input and a moved stamp. Dated 2026-12-21 (prior: six arms, afterAll counted 6; RR-1226): the arm count moves 6 -> 7.
 import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { dbAvailable, getTestPool } from './setup-testcontainer';
@@ -28,6 +32,7 @@ vi.mock('@/lib/db/client', async (orig) => ({
 
 import { readRecordInputs } from '@/lib/report-projection/read-stored';
 import { writeLotRecord, type PendingRecord } from '@/lib/parcels/report-record';
+import { insertHouseDetailsEntry } from '@/lib/parcels/house-details-entry';
 
 const USER = '00000000-0000-0000-0000-00000000c342';
 const T = (h: number): string => `2026-12-09T${String(h).padStart(2, '0')}:00:00.000Z`;
@@ -78,7 +83,7 @@ const recordStamp = async (c: PoolClient, pk: number): Promise<string | null> =>
 describe.skipIf(!dbAvailable())('migration 342: parcel_owner_inputs and the record input read (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(6); });
+  afterAll(() => { expect(arms).toBe(7); }); // 2026-12-21 MF-143 part (g): prior 6
 
   it('(a) the exact columns, the three foreign keys and the four indexes', async () => {
     const cols = (await pool.query<{ c: string }>(
@@ -190,6 +195,33 @@ describe.skipIf(!dbAvailable())('migration 342: parcel_owner_inputs and the reco
       await revert(c, a, 'footprint_m2', T(4));
       expect((await readRecordInputs(c, a)).input_stamp).toBe(T(4));
       expect(await recordStamp(c, a)).toBe(T(2));
+    });
+    arms++;
+  });
+
+  it('(g) MF-143: insertHouseDetailsEntry writes the three rows once with one entered_at; the CHECK and the unique index hold; the stamp moves', async () => {
+    await inTxn(pool, async (c, a) => {
+      const settings = { enabled: true, footprint_min_sqft: 100, footprint_max_sqft: 9999, storeys_max: 4, per_day: 5 };
+      expect((await readRecordInputs(c, a)).input_stamp).toBeNull();
+      // a bad basement word planted by a direct statement is refused and leaves no row
+      expect(await code(c, "INSERT INTO parcel_owner_inputs (parcel_id, input_key, value_word, entered_by) VALUES ($1, 'basement', 'cellar', $2)", [a, USER])).toBe('23514');
+      expect(Number((await c.query('SELECT count(*) AS n FROM parcel_owner_inputs WHERE parcel_id = $1', [a])).rows[0].n)).toBe(0);
+      const view = await insertHouseDetailsEntry(c, { parcel_id: 'MB42-TEST-A', footprint_sqft: 1020, storeys: 2, basement: 'finished' }, USER, settings);
+      expect(view).toMatchObject({ footprint_m2: 94.76, footprint_display: '1,020 sq ft', storeys: 2, basement: 'finished', source: 'user' });
+      const rows = (await c.query<{ input_key: string; entered_at: Date; entered_by: string; status: string; source: string }>(
+        'SELECT input_key, entered_at, entered_by, status, source FROM parcel_owner_inputs WHERE parcel_id = $1 ORDER BY input_key', [a])).rows;
+      expect(rows.map((r) => r.input_key)).toEqual(['basement', 'footprint_m2', 'storeys']);
+      expect(new Set(rows.map((r) => new Date(r.entered_at).toISOString())).size).toBe(1);
+      expect(rows.every((r) => r.entered_by === USER && r.status === 'active' && r.source === 'user')).toBe(true);
+      // a second entry for the same lot and key is 23505 on the named constraint
+      await c.query('SAVEPOINT g');
+      let err: { code?: string; constraint?: string } = {};
+      try { await c.query("INSERT INTO parcel_owner_inputs (parcel_id, input_key, value_num, entered_by) VALUES ($1, 'footprint_m2', 90, $2)", [a, USER]); } catch (e) { err = e as typeof err; }
+      await c.query('ROLLBACK TO SAVEPOINT g');
+      expect([err.code, err.constraint]).toEqual(['23505', 'uq_parcel_owner_inputs_active']);
+      const after = await readRecordInputs(c, a);
+      expect(after.owner_input).toEqual({ footprint_m2: 94.76, storeys: 2, basement: 'finished' });
+      expect(after.input_stamp).toBe(new Date(rows[0]?.entered_at ?? 0).toISOString());
     });
     arms++;
   });

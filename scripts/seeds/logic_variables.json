@@ -11092,4 +11092,55 @@
       "group": "Parcel Lookup"
     }
   }
+,
+  "house_details_entry_enabled": {
+    "default": 0,
+    "type": "number",
+    "min": 0,
+    "max": 0,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the house-details entry switch. 0 = OFF: POST /api/parcels/house-details refuses with 403 ENTRY_OFF before any other read or write of the route and before the body. The bounds 0-0 keep it off: the reader treats any value other than 1 inside the seed bounds as off, so a DB value of 1 still reads off until task-556 raises max in this seed, only when the admin revert is built (task-213), migration 347 is applied on dev, the page of task-556 is built, the task-276 states are settled and the footprint-against-lot limit is decided. Not in the Admin Control Panel. Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "admin": {
+      "hidden": "internal"
+    }
+  },
+  "house_details_footprint_min_sqft": {
+    "default": 100,
+    "type": "number",
+    "min": 1,
+    "max": 1000,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the smallest house footprint a user may enter, in square feet (the unit the user types; the mock's form: min 100). The typed value is checked against it before the server converts it to square metres for storage; below it the entry is refused with \"Enter the footprint in square feet.\" Starting value 100. Bounds 1 to 1000; it must stay below house_details_footprint_max_sqft. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "house_details_footprint_max_sqft": {
+    "default": 9999,
+    "type": "number",
+    "min": 1000,
+    "max": 100000,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the largest house footprint a user may enter, in square feet (the mock's form: max 9999). Above it the entry is refused with \"Enter the footprint in square feet.\" No check against the City lot area is made (the operator decides that limit before the switch is turned on). Starting value 9999. Bounds 1000 to 100000 (the input contract's outer maximum). Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "house_details_storeys_max": {
+    "default": 4,
+    "type": "number",
+    "min": 1,
+    "max": 10,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): the most storeys a user may enter, in half steps from 0.5 (the mock's stepper: 0.5 to 4). Above it the entry is refused with STOREYS_NOT_ALLOWED. Starting value 4. Bounds 1 to 10 (the input contract's outer maximum); it must be a multiple of the half step. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry library (src/lib/parcels/house-details-entry.ts: readHouseDetailsSettings).",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  },
+  "house_details_entries_per_day": {
+    "default": 5,
+    "type": "number",
+    "min": 1,
+    "max": 100,
+    "description": "MF-143 (task-555; Spec 126 section 11a.9; RR-1226, RR-1222 item 4; PLAN-555-v4 section 3.5): house-details entries one user may submit in a day, through the existing withRateLimit (bucket parcels-house-details:{uid}, window 86400 s); a refused body is not counted. A whole number. Starting value 5. Bounds 1 to 100. Edited in the Admin Control Panel (group MaxBLD Report). Inserted by migration 347. CONSUMED by the house-details entry route (src/app/api/parcels/house-details/route.ts).",
+    "admin": {
+      "group": "MaxBLD Report"
+    }
+  }
 }

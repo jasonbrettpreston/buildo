@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T16:34:00Z'
+updated_date: '2026-12-21T16:36:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -615,4 +615,6 @@ Dated note 2026-12-21 (orchestrator; plan review round 1, docs/reports/reviews/t
 2026-12-21 session 1: the tests of PLAN-555-v4 section 5 are written first (four new files, part (g) of the database test and pins 1 to 8 re-pinned with dated comments); the red attempt stages them with this card only (docs/reports/red-evidence/MF-143/c1-red.txt).
 
 Dated note 2026-12-21 (lane mchouseapi555; orchestrator decision of 2026-12-21, not a ruling, basis RR-0570, form of 29b5ba5cb, precedent 5098d8863, RR-1229 "yes and stop asking - just move forward and if there is an issue let me know", logged at the end of ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md; route ruling ~/Buildo-scratch/lanes-20261221/mchouseapi555/ROUTE-RULING-C1.txt): the second C1 attempt passed the related run (326 tests passed) and was refused by the commit gate, FAIL:C:not-ruled:FE-47: the Spec 135 row of the tunables-are-data rule is OWED, not RULED, and rules[] holds RULED rows only (cite-arms.mjs:161). Commit 0b lands prereg-MF-143-2.json (round 285, claimed in ~/Buildo-scratch/ids/round-285 by the lane by mkdir): prereg 1 without that rule, one rulings line added, every CoA total unchanged; prereg-MF-143-1.json is not edited. The five registered settings of migration 347 still apply the registered-tunables rule in substance. The Files line gains the prereg 2 path through the backlog CLI.
+
+2026-12-21 lane mchouseapi555 C1: the work commit, after commit 0b (prereg 2). The related run of the second attempt was green (10 files passed, 326 tests passed, 7 skipped); the card stays RUNNING for the green proof, the DB job MF143-347 rehearsal, the station and the output review.
 <!-- SECTION:NOTES:END -->
