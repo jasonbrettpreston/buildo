@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T02:49:00Z'
+updated_date: '2026-12-21T02:57:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -491,4 +491,6 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 2026-12-20 task-554 Files line, one more test path. The station on d0411172e failed increment5-fitted-family.logic.test.ts (3 cases, 1317 other files passed). The route grounder Sonnet-Route-554-C3 ruled (~/Buildo-scratch/lanes-20261220/mcreno554/ROUTE-RULING-C3.txt): lock R2b took every no-slash section as best-of; o7's new Back bindings (outside rows of renovation_addition, no roof arm) were red. R2b's best-of test narrows to fitted_family.headline_pairing.building_type with a new R2c on other no-slash sections; o3 and o4 held; twins both ways; red c3-red.txt; plan section 10's 'not changed' line for this file is corrected. Basis RR-1229, RR-1221; not a ruling. Told to the operator. Dated correction of plan section 10 (2026-12-20, lane mcreno554): the line 'src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts: not changed, ... the reno_back fields are outside that family' was wrong: the lock counted fitted_family.outside rows as family on every no-slash section; the file is changed by C3 as ruled. Note for task-276: a later card binding Back figures on o9 (renovation_addition) is green under R2c; o10 to o13 binding reno_back rows would be red, as the stored rows exist only for renovation_addition.
 
 2026-12-20 review inputs (lane mcreno554): STATION PASS on 74bd24127 (~/Buildo-scratch/push-station/pass/74bd24127b8340a9fb20a69c9bd735c0aaea847c.pass); the five is-it-current check forms pass; the review diff (check-lane-close.mjs --review-diff task-554 at 74bd24127) is 270,126 bytes / 269,895 characters over 30 files, within the 400,000-byte bound (AC14, notice only); saved once as docs/reports/lanes/2026-12-20/mcreno554/in-out-single.txt beside the TASK file. Lock change for the reviewer: increment5-fitted-family.logic.test.ts R2b narrowed to the best-of sections with a new R2c (Sonnet-Route-554-C3).
+
+2026-12-20 output review round 1 (single form): the separate reviewer Sonnet-Review-554 handed back 4 findings (review#1 to review#4, all LOW, all CONFIRMED) and 3 dropped after verifying; its file saved unedited by save-report (dry run first; 9781 bytes, byte-identical) as docs/reports/lanes/2026-12-20/mcreno554/GROUNDER.md and committed before any fix. One fix round follows for all four (RR-1221).
 <!-- SECTION:NOTES:END -->
