@@ -5,10 +5,11 @@ title: >-
   /api/parcels/house-details, its checks, the stored entry and stamp, its
   settings, contract and descriptors (card three of four with task-138; RR-1226,
   RR-1222)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mchouseapi555'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T15:51:00Z'
+updated_date: '2026-12-21T16:00:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -24,6 +25,16 @@ references:
   - docs/reports/reviews/task-555/seat-integration-1.md
   - docs/reports/reviews/task-555/seat-reality-check-1.md
   - docs/reports/reviews/task-555/seat-regression-1.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-6c backlog/docs/increments/doc-9 -
+    Increment-6c-requirements.md
+  - compliance:ms-6c backlog/milestones/m-8 - increment-6c-owner-inputs-[6c].md
 priority: high
 type: build
 ordinal: 226210
@@ -596,4 +607,6 @@ regression#11 MED folded once a lot has an en
 Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitting it is fine.. but you should just do it now"; RR-1222, operator, verbatim: "1 yes 2. I think this question is relevant for the back, back and up and expand envelope but not for the rest - the expand envelope is the same as detached house - but I think we should wait on this for a future iteration - its not urgent 3. yes 4. No 5. yes."; RR-1221, RR-1223; the orchestrator's decision of 2026-12-20 to cut each half once more at its inner seam, nothing dropped): this card is registered as card three of four. task-138's scope is built as four cards in a row, never side by side: task-138 (the six renovation sections), task-554 (the views and the Back figures), this card (the house-details server side) and task-556 (the house-details page). This card builds POST /api/parcels/house-details on the model of the lot-size entry route: the user, the switch, the entitlement, the checks of footprint, storeys in half steps and basement, the rate limit, the three rows of parcel_owner_inputs (migration 342) written in one transaction with who and when, and the record made current. It adds migration 347 (five settings, no table; the switch is seeded off), the input contract, the contract descriptor, the form's declared surface and their census copies. The body takes no lawfully-existing answer (RR-1222 item 4); the stored key and its unanswered behaviour stay. The reader of the stored entry exists already (read-stored.ts); only the writer was missing. No page file changes and nothing a user sees changes until task-556. It depends on TASK-97 and TASK-100; it runs after task-554 because the four cards share count pins and the register's next-id line. The plan is PLAN-555-v1.
 
 Dated note 2026-12-21 (orchestrator; plan review round 1, docs/reports/reviews/task-555/; RR-1238, RR-1235): the plan on this card is PLAN-555-v4, the one fold of the plan grounder's round 1 ruling (81 findings: 52 confirmed, 27 rejected, 2 conflict); the earlier note that names PLAN-555-v1 is of its day. Size, notice only: estimate about 250,000 bytes (GUESS), realistic upper about 425,000, review stop 480,000 bytes, a size-stop grounder above it, nothing cut and the card not split (RR-1238). The row-adding work commit names its new register row in words (RR-1235).
+
+2026-12-21 taken on the board at lane launch (lane mchouseapi555, worktree /Users/brettpreston_macmini/Buildo-wt-mchouseapi555, branch wf2/mchouseapi555), RR-0240
 <!-- SECTION:NOTES:END -->
