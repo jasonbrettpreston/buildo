@@ -1,0 +1,24 @@
+task-554 (MF-142) output review round 1 fix red proof (review#2, review#3 of Sonnet-Review-554). Lane mcreno554, 2026-12-20.
+HEAD: 2e3f2e498b03acc9316923591ee90efccaceb57b (the GROUNDER.md commit).
+Method: one planted copy, staged with the two changed test files and refused by the pre-commit related run (exit 1, HEAD unchanged); the planted copies were then replaced by the real files. Planted: (1) project.ts sends no est flag (the EST_OPTIONS loop over an empty list), for the new pin 8 twin (review#2); (2) the increment5-fitted-family helper with ONLY the R2c push disabled, bestOf kept, for the split R2c cases (review#3).
+The working tree also held the review#1 table comment edit before its goldens were regenerated, so three fingerprint locks (report-page.logic P2, two web-landing locks) were red in the same run for that reason only; they are green after the regeneration in the fix commit.
+
+## Failing tests (the related run)
+      Tests  13 passed (13)
+      Tests  14 failed | 1524 passed | 22 skipped | 1 todo (1561)
+ FAIL  src/tests/customer-report-read.logic.test.ts > T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number
+ FAIL  src/tests/customer-report-read.logic.test.ts > T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > pin 8 twin: the producer sends exactly the est flags the table declares (est_o7); a table copy that declares est_o9 fails the check
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA10 (a): a height row not_applicable back_below_min_depth (size computed 0) makes Addition Back not evaluated with that reason: See details reads No Back fits; no o7 cost, size or figure key; no picture storeys; est_o7 false
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA4: a sent Addition value whose stored row carries the assumed-depth word sets est_o7 and builds "(estimated)" under the Addition row of the size sheet only
+ FAIL  src/tests/customer-report-read.logic.test.ts > task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5, TA10) > TA5: no assumed-depth word, or the word on a row not computed (no Addition value sent), gives est_o7 false and no sub part; planted: the word on the Footprint row alone does not set it
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o10 binding reno_back_depth_fit_m is red (not an outside row of renovation_expand)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding storeys_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding units_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding upper_storey_depth_fit_m is red (not an outside row of renovation_addition)
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > P2 buildPage: the capture, the throw and Q-G4 a > capture twice writes identical bytes and equals the committed files
+ FAIL  src/tests/surfaces/web-landing.logic.test.ts > T8 the sample tree is regenerated, never hand-edited > the generator rebuilds the committed file byte for byte; the made-up address; the caption follows the sample
+ FAIL  src/tests/surfaces/web-landing.logic.test.ts > task-474 RR-0602 the sample reads as the artifact > the real report page goldens: capturePages rebuilds every committed golden byte for byte (the illustrative field is landing-only)
+
+Read: review#2: the new pin 8 twin case fails when the producer stops sending est_o7 (the prior tautology could not fail). review#3: each of the four R2c cases fails on its own with only R2c removed (o7 storeys_fit, o7 upper_storey_depth_fit_m, o7 units_fit, o10 reno_back_depth_fit_m); the o3 R2b twins stay green there, since bestOf is kept.

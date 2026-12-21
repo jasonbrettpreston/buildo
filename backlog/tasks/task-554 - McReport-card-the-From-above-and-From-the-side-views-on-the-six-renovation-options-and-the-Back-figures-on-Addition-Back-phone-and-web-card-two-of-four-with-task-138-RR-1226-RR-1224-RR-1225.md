@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreno554'
 created_date: '2026-12-20T16:58:00Z'
-updated_date: '2026-12-21T02:57:00Z'
+updated_date: '2026-12-21T03:00:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -493,4 +493,6 @@ Dated note 2026-12-20 (orchestrator; RR-1226, operator, verbatim: "great! splitt
 2026-12-20 review inputs (lane mcreno554): STATION PASS on 74bd24127 (~/Buildo-scratch/push-station/pass/74bd24127b8340a9fb20a69c9bd735c0aaea847c.pass); the five is-it-current check forms pass; the review diff (check-lane-close.mjs --review-diff task-554 at 74bd24127) is 270,126 bytes / 269,895 characters over 30 files, within the 400,000-byte bound (AC14, notice only); saved once as docs/reports/lanes/2026-12-20/mcreno554/in-out-single.txt beside the TASK file. Lock change for the reviewer: increment5-fitted-family.logic.test.ts R2b narrowed to the best-of sections with a new R2c (Sonnet-Route-554-C3).
 
 2026-12-20 output review round 1 (single form): the separate reviewer Sonnet-Review-554 handed back 4 findings (review#1 to review#4, all LOW, all CONFIRMED) and 3 dropped after verifying; its file saved unedited by save-report (dry run first; 9781 bytes, byte-identical) as docs/reports/lanes/2026-12-20/mcreno554/GROUNDER.md and committed before any fix. One fix round follows for all four (RR-1221).
+
+2026-12-20 output review round 1 fix (lane mcreno554), all four findings: review#1 the page table comment re-worded (six B17 owed entries task-288, six VIEW-S task-126) with a dated note keeping the prior text, every copy regenerated in the plan section 4 order and each check form 0; review#2 the pin 8 twin now plants est_o9 in a copy of the table and fails the producer-set check; review#3 the R2c twins split into four cases, each red on its own with only R2c disabled (fix1-red.txt, c3-red.txt part d); review#4 the R2c message and comment say what the check does (an outside row of the section's own building type), allow-list unchanged per Sonnet-Route-554-C3.
 <!-- SECTION:NOTES:END -->

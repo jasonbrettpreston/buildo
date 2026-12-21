@@ -28,3 +28,11 @@ AssertionError: expected [] to include 'R2b: o3 binds reno_back_depth_fit_m w…
 AssertionError: expected [] to include 'R2b: o3 binds storeys_fit without the…'
 AssertionError: expected [] to include 'R2b: o3 binds storeys_fit_pitched wit…'
 So with no best-of set and no R2c, the o3 twins (storeys_fit :261, reno_back_depth_fit_m :288, storeys_fit_pitched :341) are not caught: the protection the fix keeps is real.
+
+## (d) Added 2026-12-20 (output review round 1, review#3 of Sonnet-Review-554): the R2c twins red on their own
+The R2c twins are now four separate cases. With ONLY the R2c push disabled in the helper (bestOf kept), the related run refused the attempt and each R2c case failed on its own:
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o10 binding reno_back_depth_fit_m is red (not an outside row of renovation_expand)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding storeys_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding units_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding upper_storey_depth_fit_m is red (not an outside row of renovation_addition)
+Full run: docs/reports/red-evidence/MF-142/fix1-red.txt.

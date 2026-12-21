@@ -957,9 +957,19 @@ describe('task-554 the Back figures: est_o7 and the No Back fits rule (TA4, TA5,
     expect(pickRowOption(proj(rows(noBack('back_below_min_depth'))).lineage, 'P-554', 'o7')).toEqual({ optionId: 'o7', optionUnits: null, maxBuild: null });
     expect(pickRowOption(proj(rows()).lineage, 'P-554', 'o7').maxBuild).not.toBeNull();
   });
-  it('pin 8 twin: est_o7 is the only est flag; a planted est_o9 true is not the producer flag set', () => {
+  // Dated note 2026-12-20 (output review round 1, review#2 of Sonnet-Review-554; prior text kept): the twin was a tautology (a spread copy never equals its
+  // source). The check is now a function of the producer's flags and the table's declared est_ flags, and the twin plants est_o9 in a copy of the table: the
+  // producer sets no est_o9, so the check fails. Prior twin: expect({ ...r.response.flags, est_o9: true }).not.toEqual(r.response.flags).
+  it('pin 8 twin: the producer sends exactly the est flags the table declares (est_o7); a table copy that declares est_o9 fails the check', () => {
     const r = proj(rows());
+    const page = JSON.parse(read('scripts/surfaces/_schema/report-page.json')) as { flags: string[] };
+    const estProblems = (flags: Record<string, boolean>, declared: string[]): string[] => {
+      const sent = Object.keys(flags).filter((k) => k.startsWith('est_')).sort();
+      const want = declared.filter((k) => k.startsWith('est_')).sort();
+      return JSON.stringify(sent) === JSON.stringify(want) ? [] : [`est flags sent ${sent.join(',')} but declared ${want.join(',')}`];
+    };
+    expect(estProblems(r.response.flags, page.flags)).toEqual([]);
     expect(Object.keys(r.response.flags).filter((k) => k.startsWith('est_'))).toEqual(['est_o7']);
-    expect({ ...r.response.flags, est_o9: true }).not.toEqual(r.response.flags);
+    expect(estProblems(r.response.flags, [...page.flags, 'est_o9'])).toEqual(['est flags sent est_o7 but declared est_o7,est_o9']);
   });
 });
