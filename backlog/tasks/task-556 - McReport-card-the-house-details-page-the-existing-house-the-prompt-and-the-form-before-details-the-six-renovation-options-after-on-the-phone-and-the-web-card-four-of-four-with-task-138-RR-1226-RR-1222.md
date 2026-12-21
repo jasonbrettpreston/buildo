@@ -19,6 +19,12 @@ dependencies:
   - TASK-554
   - TASK-555
   - TASK-213
+references:
+  - docs/reports/reviews/task-556/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-556/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-556/seat-integration-1.md
+  - docs/reports/reviews/task-556/seat-reality-check-1.md
+  - docs/reports/reviews/task-556/seat-regression-1.md
 priority: high
 type: build
 ordinal: 227210
@@ -1275,6 +1281,46 @@ Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
 12: applies, §12 D4a and F1b. The layout is stated and checked at 360, 375 and the tablet on the golden before launch, and looked at on dev by the operator after C3.
 13: applies, §3.1 and §3.7. The placeholder 1,020 and the form words come from mock v28 :6206-6211, the failure lines from the F02 content file; the 429 and footprint-too-large lines are the orchestrator's wording shown to the operator.
 14: applies, §3.4, §3.12 and §8. task-555's fold carried the footprint bounds settled before the turn-on, the turn-on conditions and the footprint-against-lot limit; all three are in the plan.
+
+Plan review round 1: 54 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-556/GROUNDER-PLAN.md; triage docs/reports/reviews/task-556/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded entered: all three a
+plan-compliance-agents-s5-1to3#2 MED folded Every re-pin lands i
+plan-compliance-agents-s5-1to3#3 MED folded with no open card th
+plan-compliance-agents-s5-1to3#5 MED folded and the FORM profile
+plan-compliance-agents-s7-s11#2 HIGH folded F1b the operator's l
+plan-compliance-inc-6c#1 MED folded Every other row of t
+plan-compliance-inc-6c#2 MED folded Before C3, the ten c
+plan-compliance-inc-6c#5 HIGH folded The mobile platform
+plan-compliance-mobile-90#1 MED folded This is a dated exce
+plan-compliance-mobile-99-p1#1 MED folded Spec 99 dated note:
+plan-compliance-mobile-99-p1#2 HIGH folded The mock's step of 1
+plan-compliance-mobile-99-p2#1 HIGH folded 12. CHECKLIST (PRE-P
+plan-compliance-mobile-99-p2#2 HIGH folded On 200 and on 409, i
+plan-compliance-mobile-99-p2#5 MED folded everything in 4.1 an
+plan-compliance-step-132#6 MED folded TC8. src/tests/repor
+plan-compliance-surface-136#1 HIGH folded apiClient.ts keeps 4
+plan-engineering-eng-all#2 HIGH folded On 200 it calls succ
+plan-engineering-eng-all#3 MED folded Fewer storeys, More
+plan-error-paths#2 HIGH folded The 409 invalidate i
+plan-error-paths#7 MED folded Add details is disab
+plan-ux#1 HIGH folded That footprint looks
+plan-ux#3 MED folded Commas and spaces ar
+plan-ux#4 MED folded A partial set cannot
+integration#1 HIGH folded It joins the MaxBLD
+integration#2 HIGH folded The parcel-routes.se
+integration#3 MED folded the data switch is m
+integration#4 MED folded report-page.logic.te
+integration#5 MED folded surface-conformance.
+reality-check#1 HIGH folded Planned stop S1 (bef
+reality-check#2 MED folded For these bindings p
+reality-check#3 MED folded Partial set: logged,
+reality-check#4 MED folded This is the orchestr
+regression#1 HIGH folded This plan reads it a
+regression#2 MED folded the default mock at
+regression#3 MED folded 347's text equals a
+regression#4 MED folded In that commit the p
+regression#5 MED folded No check either when
+regression#6 MED folded mobile/src/lib/schem
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
