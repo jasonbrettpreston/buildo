@@ -79,7 +79,11 @@ export interface Lineage {
   freshness: Freshness;
   lot_size_implausible: boolean;
   /** `reason` is set only for the closed reasons this producer itself decides (MB-94 (c): `not_in_engine_population`; task-74: `lot_size_implausible`,
-   *  which wins); a stored row's own reason stays in `fields`. */
+   *  which wins), and, for a renovation option the other rules show, from the stored no_back_room or back_below_min_depth word of the row its
+   *  `<option>.side.height` part binds (task-554, MF-142, FE-72, dated 2026-12-20; RR-1025: that option reads not evaluated, and No Back fits for
+   *  back_below_min_depth); any other stored row's own reason stays in `fields`. Prior text (kept): "`reason` is set only for the closed reasons this
+   *  producer itself decides (MB-94 (c): `not_in_engine_population`; task-74: `lot_size_implausible`, which wins); a stored row's own reason stays in
+   *  `fields`." */
   options: Record<string, { building_type: string; stored_status: string | null; shown_as: 'shown' | 'hidden' | 'not_evaluated'; reason: string | null }>;
   unbound_types: string[];
   /** D-46: the page fields with a user_input source, projected as not evaluated (never a value). */
@@ -154,6 +158,8 @@ export const NEIGHBOUR_OPTIONS: readonly string[] = Object.freeze(Object.keys(NE
 /** task-522 (MF-127): the options whose size sheet draws Front yard with "(estimated)": the flags yard_<o> of the page table's closed flag list, in its order. */
 const flagOptions = (prefix: string): readonly string[] => Object.freeze(((reportPage as unknown as { flags: string[] }).flags).flatMap((f) => (f.startsWith(prefix) ? [f.slice(prefix.length)] : [])));
 export const YARD_OPTIONS: readonly string[] = flagOptions('yard_');
+/** task-554 (MF-142): the options whose size sheet marks the Addition row "(estimated)": the flags est_<o> of the closed flag list (Addition Back only). */
+export const EST_OPTIONS: readonly string[] = flagOptions('est_');
 /** task-522 (MF-127 commit 2): the options whose size sheet carries the notes list: the flags sheet_<o>, reason_<o> and exception_<o> of the page table's
  *  closed flag list, in its order; WIDTH_OPTIONS the options with the narrowest note (width_<o>: Option 2 only, draft v3 B-current.html:1845). */
 export const SHEET_OPTIONS: readonly string[] = flagOptions('sheet_');
@@ -317,6 +323,16 @@ const sizeFieldOf = (section: string): string | null => {
   const b = BINDINGS.find((x) => x.section === section && x.key === `${section}.size.value` && x.source.kind === 'catalogue');
   return b && b.source.kind === 'catalogue' ? b.source.field_id : null;
 };
+/** task-554 (MF-142; PLAN-554-v4 sections 3.6 and 3.11): the field id a section's part of key `<section>.<suffix>` binds (a catalogue binding), or null. */
+const boundFieldOf = (section: string, suffix: string): string | null => {
+  const b = BINDINGS.find((x) => x.section === section && x.key === `${section}.${suffix}` && x.source.kind === 'catalogue');
+  return b && b.source.kind === 'catalogue' ? b.source.field_id : null;
+};
+type RenovationWords = { renovation: { words: { not_applicable_reasons: string[]; flag: { existing_depth_assumed: string } } } };
+/** task-554 (RR-1025, FE-72): the stored height-row words that mean no Back fits (building-types.json renovation.words.not_applicable_reasons). */
+const NO_BACK_REASONS: ReadonlySet<string> = new Set((buildingTypes as unknown as RenovationWords).renovation.words.not_applicable_reasons);
+/** task-554 (RR-1022 Q2): the engine's word on a row whose existing depth was assumed from the footprint (building-types.json renovation.words.flag). */
+const DEPTH_ASSUMED: string = (buildingTypes as unknown as RenovationWords).renovation.words.flag.existing_depth_assumed;
 /** task-132 (MF-119; RR-0758, task-508): the types the houseplex unit floor applies to (more units than the pinned houseplex_min_units, the bt_units test of
  *  the gfa_max_m2 floor): a hidden state on their stored headline row hides the option whole (Option 3), as a hidden permitted row does. */
 const HOUSEPLEX_MIN_UNITS: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'houseplex_min_units');
@@ -620,10 +636,19 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const headlineStatus = HEADLINE_PAIRING && FLOOR_TYPES.has(o.building_type) ? rowOf(o.building_type, HEADLINE_PAIRING.row)?.status ?? null : null;
     if (shownAs === 'shown' && headlineStatus !== null && HIDDEN_STATES.includes(headlineStatus)) shownAs = 'hidden';
     if (implausible && shownAs === 'shown') shownAs = 'not_evaluated'; // task-74: gated, then hidden (stays hidden, default i), then the lot-size rule
+    // task-554 (MF-142, FE-72; PLAN-554-v4 section 3.11; RR-1025): a renovation option the lines above leave shown reads not evaluated when the stored row of
+    // the field its <option>.side.height part binds is not_applicable with a no-Back word (its size row is computed 0 then, so the size rule alone shows
+    // 0 sq ft); its reason is that word. An absent height row or any other status or word leaves the option as it is.
+    let noBack: string | null = null;
+    if (reno && shownAs === 'shown') {
+      const hf = boundFieldOf(o.id, 'side.height');
+      const h = hf === null ? undefined : rowOf(o.building_type, hf);
+      if (h && h.status === 'not_applicable' && typeof h.reason === 'string' && NO_BACK_REASONS.has(h.reason)) { shownAs = 'not_evaluated'; noBack = h.reason; }
+    }
     if (shownAs === 'hidden') hidden.push(o.id);
     if (shownAs === 'not_evaluated') notEvaluated.push(o.id);
     if (shownAs === 'shown') shownPermitted.add(o.id);
-    const reason = shownAs !== 'not_evaluated' ? null : implausible ? LOT_SIZE_IMPLAUSIBLE : noEngineRows ? NOT_IN_ENGINE_POPULATION : null; // RR-0612 2b: lot size wins
+    const reason = shownAs !== 'not_evaluated' ? null : implausible ? LOT_SIZE_IMPLAUSIBLE : noEngineRows ? NOT_IN_ENGINE_POPULATION : noBack; // RR-0612 2b: lot size wins
     options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason };
   }
 
@@ -743,6 +768,16 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   // task-522 (MF-127; fe.41): the Front yard "(estimated)" flag of Options 1 and 2, a total function of the sent values: true only when the option's
   // Front yard value is sent (a null value sends no key, so a dash row gives false). Nothing is stored (Not in scope: a stored flag for a later card).
   for (const o of YARD_OPTIONS) flags[`yard_${o}`] = typeof values[`${o}.row.front`] === 'string' && values[`${o}.row.front`] !== '';
+  // task-554 (MF-142; PLAN-554-v4 section 3.6; RR-1022 Q2, assumption shown): the Addition row "(estimated)" flag of the size sheet (est_<o>: Addition Back
+  // only), a total function of the sent Addition value and the stored word: true only when <o>.row.addition is sent and the row of the field it binds carries
+  // the engine's assumed-depth word. Nothing is stored. Footprint and Rear carry the same word and are not marked (plan ruling 3).
+  for (const o of EST_OPTIONS) {
+    const sentAdd = typeof values[`${o}.row.addition`] === 'string' && values[`${o}.row.addition`] !== '';
+    const bt = OPTIONS.find((x) => x.id === o)?.building_type;
+    const af = boundFieldOf(o, 'row.addition');
+    const r = sentAdd && bt !== undefined && af !== null ? rowOf(bt, af) : undefined;
+    flags[`est_${o}`] = Array.isArray(r?.flags) && (r?.flags ?? []).includes(DEPTH_ASSUMED);
+  }
   // task-522 (MF-127 commit 2; RR-0794, draft v3 B-current.html:1810 and :1845): the notes flags of the size sheet, each a total function of the option's
   // shown_as and the sent values (nothing is stored): sheet when the option is shown; reason when its not-evaluated reason sentence is sent; exception when
   // shown and the exception note is sent; width (Option 2) when its Buildable width value is sent (a null value sends no key, so a dash row gives false).

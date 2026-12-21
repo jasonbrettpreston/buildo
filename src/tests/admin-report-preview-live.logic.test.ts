@@ -202,7 +202,9 @@ const unwritten = (bindings: Bindings, rows: StoredRow[]): { findings: string[];
 describe('B1: every number in an option section is a McBylaws row the engine writes for that section\'s building type (fe.05, fe.18)', () => {
   const k = KEY[0] as Json;
   // task-138 (MF-141 C2, dated 2026-12-20): prior title '(a) control: the committed page and seeds give no finding, over at least 17 checked pairs (non-vacuous)'.
-  it('(a) control: the committed page and seeds (with a house entry) give no finding, over at least 71 checked pairs (non-vacuous)', () => {
+  // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 10; RR-1224, RR-1225): the seven Back pairs of o7 join (each a stored renovation_addition field the
+  // engine writes with a house entry), so the floor is re-pinned from the run; prior floor 71, prior title '... over at least 71 checked pairs (non-vacuous)'.
+  it('(a) control: the committed page and seeds (with a house entry) give no finding, over at least 78 checked pairs (non-vacuous)', () => {
     const rows = storedRowsWithEntryOf(k);
     const { findings, checked } = unwritten(pageBindings(), rows);
     expect(findings).toEqual([]);
@@ -210,11 +212,15 @@ describe('B1: every number in an option section is a McBylaws row the engine wri
     // the run reads 71 checked pairs. Prior floor 17.
     // task-138 (MF-141 C3, dated 2026-12-20; size-stop ruling Sonnet-Size-138, RULING 5 (i)): prior floor 17; 23 set in 7adbb28c2 by hand, corrected to the run value 71
     // (a floor of 23 would let 48 catalogue pairs disappear and stay green). Prior title '... over at least 23 checked pairs (non-vacuous)'.
-    expect(checked).toBeGreaterThanOrEqual(71);
+    expect(checked).toBeGreaterThanOrEqual(78); // task-554 C2: prior floor 71
   });
   // task-138 (MF-141 C2, dated 2026-12-20; route ruling Sonnet-Route-138-C2): B1 reads the harness run with a house entry (storedRowsWithEntryOf); prior: storedRowsOf(k) in (a) to (d2).
-  it('(a2) task-138: with no house entry the findings are exactly the six renovation size pairs (the permitted reason parts exempt); with the entry none', () => {
+  // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 10): with no house entry the seven o7 Back pairs are unwritten too (no renovation row exists
+  // before an entry), so the exact list gains them in table order; prior list: the six size pairs only; prior title '(a2) task-138: ... the six renovation size pairs ...'.
+  it('(a2) task-138: with no house entry the findings are exactly the six renovation size pairs and the seven o7 Back pairs (the permitted reason parts exempt); with the entry none', () => {
     expect(unwritten(pageBindings(), storedRowsOf(k)).findings).toEqual([
+      'o7 reno_back_depth_fit_m renovation_addition', 'o7 reno_back_width_m renovation_addition', 'o7 reno_back_rear_yard_m renovation_addition',
+      'o7 reno_back_footprint_fit_m2 renovation_addition', 'o7 reno_back_storeys renovation_addition', 'o7 reno_back_height_m renovation_addition', 'o7 reno_back_main_wall_m renovation_addition',
       'o7 reno_back_gfa_m2 renovation_addition', 'o9 reno_addition_gfa_m2 renovation_addition', 'o10 reno_expand_gain_m2 renovation_expand',
       'o11 reno_existing_gfa_m2 renovation_interior', 'o12 reno_basement_underpinned_m2 renovation_basement_underpinned', 'o13 reno_basement_finish_m2 renovation_basement_finish',
     ]);
@@ -593,6 +599,13 @@ describe('L4 and ST: the payload contract and the option states', () => {
       const { response, lineage } = run(withPermitted('detached_house', 'not_evaluated'));
       for (const o of pageOptions()) expect(lineage.options[o.id]?.reason).toBeNull();
       for (const key of reasonKeys) expect(response.values[key]).not.toBe(SENTENCE);
+    });
+    // task-554 (MF-142 C2, dated 2026-12-20; PLAN-554-v4 section 3.11, TA10 twin of the case above): the No Back fits arm is the one place a stored row's own word
+    // enters options.reason, and only for a renovation option the existing lines show; a no-Back word stored on a new-build option's row leaves its reason null.
+    it('task-554: a stored back_below_min_depth word on a new-build row leaves every new-build reason null (the arm is renovation only)', () => {
+      const rows = base().map((r) => (r.building_type === 'detached_house' && r.field_id === 'height_fit_pitched_m' ? { ...r, status: 'not_applicable', value: null, reason: 'back_below_min_depth' } : r));
+      const { lineage } = run(rows);
+      for (const o of NEW_BUILD) expect([o, lineage.options[o]?.reason]).toEqual([o, null]);
     });
     it('a lot with rows keeps its values: the reason keys are absent for the permitted options', () => {
       const { response } = run(base());

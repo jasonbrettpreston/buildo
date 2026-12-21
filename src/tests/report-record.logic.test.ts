@@ -124,7 +124,8 @@ describe('P3 the stored set is the page table\'s own', () => {
   // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 39, acceptance 20): the five renovation types join (o7 and o9 to o13 bind their size fields), eight types and 31 fields; RECORD_SHAPE_SHA
   // moves, so every stored report is recomputed on its next read. Prior title 'the three drawn types (detached house, detached houseplex, house with secondary
   // suite) and permitted plus the bound catalogue fields (twenty-six of them)'; prior pins three types and 25 fields.
-  it('the eight types (the three drawn new-build types and the five renovation types) and permitted plus the bound catalogue fields (thirty-one of them)', () => {
+  // task-554 (MF-142 C2, dated 2026-12-20): prior title '... (thirty-one of them)'.
+  it('the eight types (the three drawn new-build types and the five renovation types) and permitted plus the bound catalogue fields (thirty-eight of them)', () => {
     expect([...RECORD_TYPES]).toEqual(['detached_house', 'detached_houseplex', 'house_with_secondary_suite', 'renovation_addition', 'renovation_expand', 'renovation_interior', 'renovation_basement_underpinned', 'renovation_basement_finish']); // task-484: Option 4 joins the drawn types
     expect(RECORD_FIELDS).toContain('permitted');
     // task-491 (MF-108; RR-0663 "Absolutely  - approved Recommendation: the fitted house"; RR-0703 item 3), dated 2026-12-03, prior pin 11: footprint_max_m2 leaves
@@ -138,7 +139,14 @@ describe('P3 the stored set is the page table\'s own', () => {
     // (the fitted storeys pair replaces it) and houseplex_bedrooms (c5 draws no Bedrooms row), so 26 -> 23; C2 adds the two suite fields (25).
     // task-132 (MF-119 C2, dated 2026-12-19; RR-0632), prior pin 23: Option 4 binds suite_interior_sqm and suite_interior_pitched_sqm (the Suite Size box), 23 -> 25.
     // task-138 (MF-141 C2, dated 2026-12-20): + the six renovation size fields, 25 -> 31; prior pin 25.
-    expect(RECORD_FIELDS.length).toBe(31);
+    // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 9; RR-1224, RR-1225): + the seven Back fields the Addition Back faces and size sheet bind,
+    // 31 -> 38; RECORD_SHAPE_SHA moves, so every stored report is recomputed on its next read; prior pin 31.
+    expect(RECORD_FIELDS.length).toBe(38);
+    const BACK7 = ['reno_back_depth_fit_m', 'reno_back_width_m', 'reno_back_rear_yard_m', 'reno_back_footprint_fit_m2', 'reno_back_storeys', 'reno_back_height_m', 'reno_back_main_wall_m'];
+    for (const f of BACK7) expect(RECORD_FIELDS).toContain(f);
+    // pin 9 twin: a field set with one of the seven dropped fails the same check
+    const dropped = RECORD_FIELDS.filter((f) => f !== 'reno_back_storeys');
+    expect(BACK7.every((f) => dropped.includes(f))).toBe(false);
     // task-138 (review#1 of Sonnet-Review-138, dated 2026-12-20): the six renovation size fields by name beside the count; prior form: the count 31 alone.
     for (const f of ['reno_back_gfa_m2', 'reno_addition_gfa_m2', 'reno_expand_gain_m2', 'reno_existing_gfa_m2', 'reno_basement_underpinned_m2', 'reno_basement_finish_m2']) expect(RECORD_FIELDS).toContain(f);
     for (const f of ['suite_interior_sqm', 'suite_interior_pitched_sqm']) expect(RECORD_FIELDS).toContain(f);

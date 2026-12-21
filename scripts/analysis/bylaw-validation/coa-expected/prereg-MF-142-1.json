@@ -1,0 +1,117 @@
+{
+ "$comment": "Pre-registration, task MF-142 (task-554, the From above and From the side views on the six renovation options and the seven Back figures on Addition Back, phone and web, card two of four with task-138; regular path; lane mcreno554; plan PLAN-554-v4), prereg 1, round 282 (claimed in ~/Buildo-scratch/ids/round-282 by the orchestrator for this lane, 2026-12-20), committed alone with the card file and the panel record (commit 0) before any surface path of task-554 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-142-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card changes the page table (the view parts on the six renovation sections, the seven Back rows of o7 on the faces and in the size sheet, 35 waiting rows on o9 to o13, six side flags and est_o7), one page text, six status texts, the projection (the flag est_o7 and the No Back fits arm of the shown rule), the landing sample, generated copies, goldens, tests and spec records; no stored field, no migration and no stored row. Every CoA total is copied by script from prereg-MF-141-1.json (round 281, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-07, FE-15, FE-18, FE-24, FE-71).",
+ "schema": "coa-round-prereg-v1",
+ "round": 282,
+ "task": "MF-142",
+ "rules": [
+  "FE-05",
+  "FE-07",
+  "FE-15",
+  "FE-18",
+  "FE-24",
+  "FE-71"
+ ],
+ "rulings": [
+  "RR-1224 (\"what are the back figures - we sill want the from the side and from the top views - is this the question?\"): the six renovation options keep both views",
+  "RR-1225 (\"I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same\"): the From above and From the side views are standard on the six",
+  "RR-1226 (\"great! splitting it is fine.. but you should just do it now\"): card two of four",
+  "RR-1025 (\"1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)\"): a Back that cannot fit reads No Back fits",
+  "RR-1198 (\"let's use one phrase for everything - even dahsed lines\"): the one waiting phrase Not yet evaluated",
+  "RR-0602 (\"Yes, so the sample report should have all fakes number to illustrate what a real one would look like\"): the landing sample carries illustrative figures",
+  "RR-1018 (\"When you say not in this card you ned to find an existing card and add - but yes to all - im unclear what a badge card is and where it is on the mock report.  please explain\"): every owed item sits on an existing card (task-276, task-126, task-288)",
+  "RR-1229 (\"yes and stop asking - just move forward and if there is an issue let me know.. the practice is if the review is done then we dont want to move to another cards because then we need to re do the plan work\"): the output review bound 400,000 bytes, notice only"
+ ],
+ "plan_ref": "backlog task-554 Implementation Plan PLAN-554-v4, plan review round 1 ruled by docs/reports/reviews/task-554/GROUNDER-PLAN.md with TRIAGE-PLAN.md, GROUNDER-PLAN-2.md and FOLD-CHECK.md; design the built Option 1 and ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v26.html",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C1 (mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts): TA8 the phone placement of the view parts and the o7 Back rows on page_renovation; red by a run, saved under docs/reports/red-evidence/MF-142/",
+  "C2 (src/tests/surfaces/report-page.logic.test.ts): TA1 to TA3, TA11 and pins 1 to 6 with planted twins",
+  "C2 (src/tests/customer-report-read.logic.test.ts): TA4, TA5, TA10 (No Back fits, the six status texts, pickRowOption) and pin 8",
+  "C2 (src/tests/report-pictures.logic.test.ts): TA6 o7 reads the fitted Back storeys",
+  "C2 (src/tests/surfaces/report-page.ui.test.tsx): TA7 web faces on the renovation state and the 375 px class case",
+  "C2 (src/tests/surfaces/web-landing.logic.test.ts): TA9 sample fills agree",
+  "C2 (src/tests/surfaces/report-gallery.logic.test.ts): pin 7",
+  "C2: every re-pin of plan section 5 (pins 1 to 14), each with its prior pin in a dated comment"
+ ],
+ "expected_repin": [
+  "report-page.logic.test.ts owed length 33 to 39, PINNED_OWNERS loses task-554 and gains task-126 and task-288 (C2)",
+  "report-record.logic.test.ts 31 fields to 38 (C2)",
+  "report-schema.logic.test.ts 124 gaps to 165, 102 with a task to 143, 22 NO TASK, 173 rows to 214 (C2; the run confirms)",
+  "admin-report-preview-live.logic.test.ts B1 floor and list from the run (C2)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves on any golden lot; report-presentation.json and report-v2.decl.json by seed-report-v2, docs/reference/maxbld-report-v2-schema.md by report-schema, the report goldens, the page goldens, the page props goldens, the landing sample, Spec 136, the surface rule map and rule-lists-by-kind.md move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

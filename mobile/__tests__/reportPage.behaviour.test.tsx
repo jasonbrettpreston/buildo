@@ -1244,3 +1244,26 @@ describe('task-138 the six renovation options on the phone (MF-141)', () => {
     expect(within(screen.getByTestId('report-options')).getByText('13 Possibilities')).toBeTruthy();
   });
 });
+
+// TA8 (task-554, MF-142 C1; PLAN-554-v4 sections 3.1 to 3.4, AC12; RR-1224, RR-1225): the host draws the From above and From the side faces on each of the six
+// renovation options of page_renovation, o7 with its seven Back figures and the five waiting, and the seven Back rows in Addition Back's size sheet with
+// "(estimated)" under Addition. Booleans and texts only (a found element is never pretty-printed).
+describe('TA8 task-554 the two faces on the six renovation options (MF-142)', () => {
+  const SIX = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+  it('each of the six draws report-<id>-above and report-<id>-side; o7 shows its Back figures, the five read Not yet evaluated', () => {
+    show('page_renovation');
+    for (const id of SIX) for (const v of ['above', 'side']) expect([id, v, screen.queryByTestId(`report-${id}-${v}`) !== null]).toEqual([id, v, true]);
+    const above = screen.getByTestId('report-o7-above');
+    for (const t of ['From above', 'Addition', '14.2 ft (4.32 m)', 'Width', '19.1 ft (5.81 m)', 'Rear', '19.9 ft (6.08 m)', 'Footprint', '270 sq ft · 25 m²']) expect([t, within(above).queryByText(t) !== null]).toEqual([t, true]);
+    const side = screen.getByTestId('report-o7-side');
+    for (const t of ['From the side', 'Storeys', '2', 'Height', '18.2 ft (5.54 m)', 'Main wall height', '17.2 ft (5.24 m)']) expect([t, within(side).queryByText(t) !== null]).toEqual([t, true]);
+    expect(within(screen.getByTestId('report-o12-above')).queryAllByText('Not yet evaluated').length).toBe(4);
+    expect(within(screen.getByTestId('report-o12-side')).queryAllByText('Not yet evaluated').length).toBe(3);
+  });
+  it('the Addition Back size sheet holds the seven Back rows with (estimated) under Addition', () => {
+    show('page_renovation');
+    fireEvent.press(screen.getByTestId('report-o7-size-open'));
+    const panel = screen.getByTestId('report-o7-size-panel');
+    for (const t of ['Addition', '(estimated)', 'Width', 'Rear', 'Footprint', '270 sq ft (25 m²)', 'Storeys', 'Height', 'Main wall height']) expect([t, within(panel).queryAllByText(t).length > 0]).toEqual([t, true]);
+  });
+});

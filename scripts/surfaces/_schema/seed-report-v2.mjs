@@ -654,6 +654,14 @@ const pres = {
     'not_evaluated:coa_factor_unfitted': 'Not enough past Committee of Adjustment builds of this form to estimate.',
     'not_evaluated:not_in_engine_population': 'Not yet evaluated', // MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 (R-2 literal)
     'not_evaluated:lot_size_implausible': 'Not yet evaluated', // task-74 (MF-104), ONE-13 a, RR-0612; Spec 126 11a.3 dated note 2026-11-30
+    // task-554 (MF-142; PLAN-554-v4 section 3.11): the six Back reason words of renovation_addition (building-types.json renovation.words.reason). A Back that
+    // cannot fit (back_below_min_depth) reads No Back fits (RR-1025); the other five read the one waiting phrase (RR-1198 "let's use one phrase for everything").
+    'not_evaluated:back_below_min_depth': 'No Back fits',
+    'not_evaluated:no_back_room': 'Not yet evaluated',
+    'not_evaluated:fit_inputs_missing': 'Not yet evaluated',
+    'not_evaluated:existing_depth_beyond_lot': 'Not yet evaluated',
+    'not_evaluated:fitted_height_above_max': 'Not yet evaluated',
+    'not_evaluated:fitted_main_wall_above_max': 'Not yet evaluated',
     'not_evaluated:coa_factor_unfitted:suite': 'Not enough past Committee of Adjustment rear-suite builds to estimate (Q-4: calibrating).',
   },
   field_trust: { note: 'per-field trust is not generated yet: the catalogue rows carry no trust tier (McBylaws catalogue, row owed); never hand-listed' },

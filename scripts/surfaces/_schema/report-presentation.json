@@ -25,6 +25,12 @@
     "not_evaluated:coa_factor_unfitted": "Not enough past Committee of Adjustment builds of this form to estimate.",
     "not_evaluated:not_in_engine_population": "Not yet evaluated",
     "not_evaluated:lot_size_implausible": "Not yet evaluated",
+    "not_evaluated:back_below_min_depth": "No Back fits",
+    "not_evaluated:no_back_room": "Not yet evaluated",
+    "not_evaluated:fit_inputs_missing": "Not yet evaluated",
+    "not_evaluated:existing_depth_beyond_lot": "Not yet evaluated",
+    "not_evaluated:fitted_height_above_max": "Not yet evaluated",
+    "not_evaluated:fitted_main_wall_above_max": "Not yet evaluated",
     "not_evaluated:coa_factor_unfitted:suite": "Not enough past Committee of Adjustment rear-suite builds to estimate (Q-4: calibrating)."
   },
   "field_trust": {
@@ -453,6 +459,7 @@
     "above.front": "Front",
     "above.sides": "Sides",
     "above.rear": "Rear",
+    "above.addition": "Addition",
     "side.walls": "Main wall height",
     "lotview.caption": "Not from a survey. Illustrative.",
     "picture.caption": "Not from a survey. Illustrative.",

@@ -147,6 +147,9 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
   const base2pitched = (fam.pitched?.members ?? {}) as Record<string, string>;
   const pitched2base: Record<string, string> = Object.fromEntries(Object.entries(base2pitched).map(([b, p]) => [p, b]));
   const pageFlags = (page.flags ?? []) as string[];
+  // task-554 (C3): the best-of building types, read from the catalogue pairing key (o3 and o4 today).
+  const bestOf = new Set<string>((fam.headline_pairing?.building_type ?? []) as string[]);
+  const outsideIds = new Set<string>((fam.outside ?? []) as string[]);
   const armFlat: string[] = [];
   const armPitched: string[] = [];
   // R1: no page part binds a catalogue copy or a total (their stored values are the type's full-depth figures), nor a pitched input (MB-116)
@@ -168,8 +171,12 @@ function lineViolations(page: Json, cat: Json, bt: Json): string[] {
         // A base family row is allowed only when the part's when is roof_flat_<section>, a pitched member only when it is roof_pitched_<section>; every other
         // family row (the outside rows) is red; each when names a page flag; both arms are bound together per section (checked below the loop).
         // Prior form: if (familyIds.has(f) || copyIds.has(f) || (f === 'units_flat' && !(allow-list o3.row.units_flat))) out.push('R2b: ... under a best-of headline').
+        // task-554 (MF-142 C3, dated 2026-12-20; RR-1224, RR-1225; route ruling Sonnet-Route-554-C3): R2b's best-of test is narrowed from 'the scenario has no slash' to 'the scenario is a fitted_family.headline_pairing.building_type' (o3, o4). Prior form: `else if (!scenario.includes('/'))` treated every no-slash section as best-of; that was true while only o3 and o4 were such sections. A renovation section (o7) binds reno_back_depth_fit_m and reno_back_footprint_fit_m2, which are outside rows of renovation_addition with no roof arm (renovation.js computes one Back). On a non-best-of no-slash section a family row is allowed only if it is in fitted_family.outside and its building_type includes the section's scenario (R2c); copies and units_flat stay red on every no-slash section. o3 and o4 are held exactly as before. Dated note 2026-12-20 (task-554 output review round 1, review#4 of Sonnet-Review-554; prior text kept): R2c is keyed on the section's scenario, as the route ruling wrote it, so it allows any outside row of the section's own building type (today reno_back_depth_fit_m, reno_back_footprint_fit_m2 and reno_up_fit_gfa_m2 on renovation_addition: o7 and o9), not only the two Back figures o7 binds; its message says so (prior message '..., a family row that is not a Back figure of <scenario>').
         if (copyIds.has(f) || f === 'units_flat') out.push(`R2b: ${s.id} binds ${f} under a best-of headline`);
-        else if (familyIds.has(f)) {
+        else if (familyIds.has(f) && !bestOf.has(scenario)) {
+          const types = (rowsById.get(f) as Json | undefined)?.building_type;
+          if (!outsideIds.has(f) || !(Array.isArray(types) ? types : [types]).includes(scenario)) out.push(`R2c: ${s.id} binds ${f}, a family row that is not an outside row of its own building type ${scenario}`);
+        } else if (familyIds.has(f)) {
           const isBase = Object.prototype.hasOwnProperty.call(base2pitched, f);
           const isPitched = Object.prototype.hasOwnProperty.call(pitched2base, f);
           const want = isBase ? `roof_flat_${s.id}` : isPitched ? `roof_pitched_${s.id}` : null;
@@ -272,6 +279,25 @@ describe('R: the report-line locks (RR-0708, RR-0716 item 7)', () => {
     renamed.split.outputs.at_choice[0].row = 'storeys_fit';
     expect(lineViolations(PAGE(), cat, renamed)).toContain('R3: main_storeys_fit_with_suite reads storeys_fit, not a copy or a total');
   });
+  // task-554 (MF-142 C3, dated 2026-12-20; RR-1224, RR-1225; route ruling Sonnet-Route-554-C3): the best-of sections are the headline-pairing types (o3, o4), held
+  // exactly as before; a renovation section may bind only an outside row of its own building type, else R2c.
+  // Dated note 2026-12-20 (output review round 1, review#3 and review#4 of Sonnet-Review-554; prior text kept): the R2c twins are split into their own cases so
+  // each is reached on its own (a case stops at its first failed expect), and the message names an outside row of the section's own building type; prior form:
+  // one case holding every twin, message '..., a family row that is not a Back figure of <scenario>'.
+  it('task-554: R2b holds o3 and o4 (an outside row with no roof arm is red there); o7 binds its two Back figures green; units_flat on o7 stays red', () => {
+    const cat = CAT();
+    const bt = BT();
+    expect([...(cat.fitted_family.headline_pairing.building_type as string[])].sort()).toEqual(['detached_houseplex', 'house_with_secondary_suite']);
+    expect(lineViolations(planted('o3', 'reno_back_depth_fit_m'), cat, bt)).toContain('R2b: o3 binds reno_back_depth_fit_m without the roof arm the pairing key drives');
+    expect(lineViolations(planted('o7', 'reno_back_depth_fit_m'), cat, bt)).toEqual([]);
+    expect(lineViolations(planted('o7', 'reno_back_footprint_fit_m2'), cat, bt)).toEqual([]);
+    expect(lineViolations(planted('o7', 'units_flat'), cat, bt)).toContain('R2b: o7 binds units_flat under a best-of headline');
+  });
+  for (const [sid, f, type] of [['o7', 'storeys_fit', 'renovation_addition'], ['o7', 'upper_storey_depth_fit_m', 'renovation_addition'], ['o7', 'units_fit', 'renovation_addition'], ['o10', 'reno_back_depth_fit_m', 'renovation_expand']] as const) {
+    it(`task-554 R2c: ${sid} binding ${f} is red (not an outside row of ${type})`, () => {
+      expect(lineViolations(planted(sid, f), CAT(), BT())).toEqual([`R2c: ${sid} binds ${f}, a family row that is not an outside row of its own building type ${type}`]);
+    });
+  }
 });
 
 describe('F4: the pitched block (MB-116, RR-0708 rulings 1 to 3)', () => {

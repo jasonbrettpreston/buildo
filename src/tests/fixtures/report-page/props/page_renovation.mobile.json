@@ -135,6 +135,20 @@
       "o7.size.unit": "sq ft",
       "o7.size.m2": "50 m²",
       "o7.row.max": "540 sq ft (50 m²)",
+      "o7.above.addition": "14.2 ft (4.32 m)",
+      "o7.above.width": "19.1 ft (5.81 m)",
+      "o7.above.rear": "19.9 ft (6.08 m)",
+      "o7.above.footprint": "270 sq ft · 25 m²",
+      "o7.side.storeys": "2",
+      "o7.side.height": "18.2 ft (5.54 m)",
+      "o7.side.walls": "17.2 ft (5.24 m)",
+      "o7.row.addition": "14.2 ft (4.32 m)",
+      "o7.row.width": "19.1 ft (5.81 m)",
+      "o7.row.rear": "19.9 ft (6.08 m)",
+      "o7.row.footprint": "270 sq ft (25 m²)",
+      "o7.row.storeys": "2",
+      "o7.row.height": "18.2 ft (5.54 m)",
+      "o7.row.wall": "17.2 ft (5.24 m)",
       "o7.row.heritage": "No",
       "o7.row.ravine": "No",
       "o7.row.corner": "No",
@@ -256,7 +270,8 @@
       "sheet_o13": true,
       "reason_o13": false,
       "exception_o13": true,
-      "most_space_o13": false
+      "most_space_o13": false,
+      "est_o7": true
     },
     "projects": {
       "o1": {
@@ -7761,6 +7776,132 @@
             "text": "Addition Back"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "reno_back_depth_fit_m",
+            "key": "o7.above.addition",
+            "rule": "len_ft_m_paren",
+            "text": "14.2 ft (4.32 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "value",
+            "field": "reno_back_width_m",
+            "key": "o7.above.width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "reno_back_rear_yard_m",
+            "key": "o7.above.rear",
+            "rule": "len_ft_m_paren",
+            "text": "19.9 ft (6.08 m)"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "reno_back_footprint_fit_m2",
+            "key": "o7.above.footprint",
+            "rule": "area_sqft_m2_dot",
+            "text": "270 sq ft · 25 m²"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "reno_back_storeys",
+            "key": "o7.side.storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "reno_back_height_m",
+            "key": "o7.side.height",
+            "rule": "len_ft_m_paren",
+            "text": "18.2 ft (5.54 m)"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "reno_back_main_wall_m",
+            "key": "o7.side.walls",
+            "rule": "len_ft_m_paren",
+            "text": "17.2 ft (5.24 m)"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -7829,7 +7970,7 @@
             "brief": "B6",
             "kind": "content",
             "content": "tile.size.count",
-            "text": "5"
+            "text": "12"
           },
           {
             "role": "cost.label",
@@ -7966,6 +8107,125 @@
             "key": "o7.row.max",
             "rule": "area_sqft_m2_paren",
             "text": "540 sq ft (50 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "value",
+            "field": "reno_back_depth_fit_m",
+            "key": "o7.row.addition",
+            "rule": "len_ft_m_paren",
+            "text": "14.2 ft (4.32 m)"
+          },
+          {
+            "role": "size.row.sub",
+            "brief": "B9.17.1",
+            "kind": "content",
+            "content": "row.estimated",
+            "text": "(estimated)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.21",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.21",
+            "kind": "value",
+            "field": "reno_back_width_m",
+            "key": "o7.row.width",
+            "rule": "len_ft_m_paren",
+            "text": "19.1 ft (5.81 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "value",
+            "field": "reno_back_rear_yard_m",
+            "key": "o7.row.rear",
+            "rule": "len_ft_m_paren",
+            "text": "19.9 ft (6.08 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "value",
+            "field": "reno_back_footprint_fit_m2",
+            "key": "o7.row.footprint",
+            "rule": "area_sqft_m2_paren",
+            "text": "270 sq ft (25 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "value",
+            "field": "reno_back_storeys",
+            "key": "o7.row.storeys",
+            "rule": "int",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "value",
+            "field": "reno_back_height_m",
+            "key": "o7.row.height",
+            "rule": "len_ft_m_paren",
+            "text": "18.2 ft (5.54 m)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "value",
+            "field": "reno_back_main_wall_m",
+            "key": "o7.row.wall",
+            "rule": "len_ft_m_paren",
+            "text": "17.2 ft (5.24 m)"
           },
           {
             "role": "size.panel.ver",
@@ -8117,6 +8377,118 @@
             "kind": "content",
             "content": "option.o9.title",
             "text": "Addition Back/Up"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -8457,6 +8829,118 @@
             "kind": "content",
             "content": "option.o10.title",
             "text": "Expand Envelope · Full"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -8815,6 +9299,118 @@
             "text": "Full Gut Job"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -9171,6 +9767,118 @@
             "text": "Basement Reno · With Underpinning"
           },
           {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
             "role": "size.badge",
             "brief": "B6",
             "kind": "value",
@@ -9525,6 +10233,118 @@
             "kind": "content",
             "content": "option.o13.title",
             "text": "Basement Reno · No Underpinning"
+          },
+          {
+            "role": "above.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.above.label",
+            "text": "From above"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "above.addition",
+            "text": "Addition"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "above.width",
+            "text": "Width"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B17",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "above.rear",
+            "text": "Rear"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.15",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "above.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "above.row.value",
+            "brief": "B9.11",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.label",
+            "brief": "B17",
+            "kind": "content",
+            "content": "lotview.side.label",
+            "text": "From the side"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.2",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.3",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
+          },
+          {
+            "role": "side.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "side.walls",
+            "text": "Main wall height"
+          },
+          {
+            "role": "side.row.value",
+            "brief": "B9.18",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet evaluated"
           },
           {
             "role": "size.badge",
@@ -18459,6 +19279,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o7-above",
+                        "testID": "report-o7-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o7-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o7.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o7-side",
+                        "testID": "report-o7-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o7-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o7.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o7-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o7-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums"
+                              },
+                              "children": [
+                                {
+                                  "part": "o7.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o7-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -18479,7 +19574,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.1.size.badge"
+                                  "part": "o7.17.size.badge"
                                 }
                               ]
                             },
@@ -18491,7 +19586,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.2.size.label"
+                                  "part": "o7.18.size.label"
                                 }
                               ]
                             },
@@ -18503,7 +19598,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.3.size.sub"
+                                  "part": "o7.19.size.sub"
                                 }
                               ]
                             },
@@ -18522,7 +19617,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.5.size.value"
+                                      "part": "o7.21.size.value"
                                     }
                                   ]
                                 },
@@ -18534,7 +19629,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.6.size.unit"
+                                      "part": "o7.22.size.unit"
                                     }
                                   ]
                                 }
@@ -18548,7 +19643,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.7.size.m2"
+                                  "part": "o7.23.size.m2"
                                 }
                               ]
                             },
@@ -18568,7 +19663,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o7.4.size.suffix"
+                                  "part": "o7.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -18580,7 +19675,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.8.size.button"
+                                      "part": "o7.24.size.button"
                                     }
                                   ]
                                 },
@@ -18592,7 +19687,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.9.size.count"
+                                      "part": "o7.25.size.count"
                                     }
                                   ]
                                 }
@@ -18616,7 +19711,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.10.cost.label"
+                                  "part": "o7.26.cost.label"
                                 }
                               ]
                             },
@@ -18628,7 +19723,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.11.cost.sub"
+                                  "part": "o7.27.cost.sub"
                                 }
                               ]
                             },
@@ -18647,7 +19742,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.12.cost.value"
+                                      "part": "o7.28.cost.value"
                                     }
                                   ]
                                 }
@@ -18669,7 +19764,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o7.14.cost.suffix"
+                                  "part": "o7.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -18681,7 +19776,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o7.13.cost.button"
+                                      "part": "o7.29.cost.button"
                                     }
                                   ]
                                 }
@@ -18706,7 +19801,7 @@
                           },
                           "children": [
                             {
-                              "part": "o7.44.var_label"
+                              "part": "o7.75.var_label"
                             }
                           ]
                         },
@@ -18745,7 +19840,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.45.nbr.q"
+                                  "part": "o7.76.nbr.q"
                                 }
                               ]
                             },
@@ -18757,7 +19852,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o7.46.nbr.answer"
+                                  "part": "o7.77.nbr.answer"
                                 }
                               ]
                             }
@@ -18828,6 +19923,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o9-above",
+                        "testID": "report-o9-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o9-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o9.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o9-side",
+                        "testID": "report-o9-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o9-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o9.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o9-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o9-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o9.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o9-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -18848,7 +20218,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.1.size.badge"
+                                  "part": "o9.17.size.badge"
                                 }
                               ]
                             },
@@ -18860,7 +20230,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.2.size.label"
+                                  "part": "o9.18.size.label"
                                 }
                               ]
                             },
@@ -18872,7 +20242,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.3.size.sub"
+                                  "part": "o9.19.size.sub"
                                 }
                               ]
                             },
@@ -18891,7 +20261,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.5.size.value"
+                                      "part": "o9.21.size.value"
                                     }
                                   ]
                                 },
@@ -18903,7 +20273,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.6.size.unit"
+                                      "part": "o9.22.size.unit"
                                     }
                                   ]
                                 }
@@ -18917,7 +20287,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.7.size.m2"
+                                  "part": "o9.23.size.m2"
                                 }
                               ]
                             },
@@ -18937,7 +20307,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o9.4.size.suffix"
+                                  "part": "o9.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -18949,7 +20319,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.8.size.button"
+                                      "part": "o9.24.size.button"
                                     }
                                   ]
                                 },
@@ -18961,7 +20331,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.9.size.count"
+                                      "part": "o9.25.size.count"
                                     }
                                   ]
                                 }
@@ -18985,7 +20355,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.10.cost.label"
+                                  "part": "o9.26.cost.label"
                                 }
                               ]
                             },
@@ -18997,7 +20367,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.11.cost.sub"
+                                  "part": "o9.27.cost.sub"
                                 }
                               ]
                             },
@@ -19016,7 +20386,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.12.cost.value"
+                                      "part": "o9.28.cost.value"
                                     }
                                   ]
                                 }
@@ -19038,7 +20408,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o9.14.cost.suffix"
+                                  "part": "o9.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -19050,7 +20420,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o9.13.cost.button"
+                                      "part": "o9.29.cost.button"
                                     }
                                   ]
                                 }
@@ -19075,7 +20445,7 @@
                           },
                           "children": [
                             {
-                              "part": "o9.42.var_label"
+                              "part": "o9.58.var_label"
                             }
                           ]
                         },
@@ -19114,7 +20484,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.43.nbr.q"
+                                  "part": "o9.59.nbr.q"
                                 }
                               ]
                             },
@@ -19126,7 +20496,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o9.44.nbr.answer"
+                                  "part": "o9.60.nbr.answer"
                                 }
                               ]
                             }
@@ -19197,6 +20567,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o10-above",
+                        "testID": "report-o10-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o10-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o10.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o10-side",
+                        "testID": "report-o10-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o10-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o10.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o10-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o10-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o10.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o10-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -19217,7 +20862,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.1.size.badge"
+                                  "part": "o10.17.size.badge"
                                 }
                               ]
                             },
@@ -19229,7 +20874,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.2.size.label"
+                                  "part": "o10.18.size.label"
                                 }
                               ]
                             },
@@ -19241,7 +20886,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.3.size.sub"
+                                  "part": "o10.19.size.sub"
                                 }
                               ]
                             },
@@ -19260,7 +20905,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.5.size.value"
+                                      "part": "o10.21.size.value"
                                     }
                                   ]
                                 },
@@ -19272,7 +20917,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.6.size.unit"
+                                      "part": "o10.22.size.unit"
                                     }
                                   ]
                                 }
@@ -19286,7 +20931,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.7.size.m2"
+                                  "part": "o10.23.size.m2"
                                 }
                               ]
                             },
@@ -19306,7 +20951,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o10.4.size.suffix"
+                                  "part": "o10.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -19318,7 +20963,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.8.size.button"
+                                      "part": "o10.24.size.button"
                                     }
                                   ]
                                 },
@@ -19330,7 +20975,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.9.size.count"
+                                      "part": "o10.25.size.count"
                                     }
                                   ]
                                 }
@@ -19354,7 +20999,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.10.cost.label"
+                                  "part": "o10.26.cost.label"
                                 }
                               ]
                             },
@@ -19366,7 +21011,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.11.cost.sub"
+                                  "part": "o10.27.cost.sub"
                                 }
                               ]
                             },
@@ -19385,7 +21030,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.12.cost.value"
+                                      "part": "o10.28.cost.value"
                                     }
                                   ]
                                 }
@@ -19407,7 +21052,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o10.14.cost.suffix"
+                                  "part": "o10.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -19419,7 +21064,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o10.13.cost.button"
+                                      "part": "o10.29.cost.button"
                                     }
                                   ]
                                 }
@@ -19444,7 +21089,7 @@
                           },
                           "children": [
                             {
-                              "part": "o10.44.var_label"
+                              "part": "o10.60.var_label"
                             }
                           ]
                         },
@@ -19483,7 +21128,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.45.nbr.q"
+                                  "part": "o10.61.nbr.q"
                                 }
                               ]
                             },
@@ -19495,7 +21140,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o10.46.nbr.answer"
+                                  "part": "o10.62.nbr.answer"
                                 }
                               ]
                             }
@@ -19566,6 +21211,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o11-above",
+                        "testID": "report-o11-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o11-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o11.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o11-side",
+                        "testID": "report-o11-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o11-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o11.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o11-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o11-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o11.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o11-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -19586,7 +21506,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.1.size.badge"
+                                  "part": "o11.17.size.badge"
                                 }
                               ]
                             },
@@ -19598,7 +21518,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.2.size.label"
+                                  "part": "o11.18.size.label"
                                 }
                               ]
                             },
@@ -19610,7 +21530,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.3.size.sub"
+                                  "part": "o11.19.size.sub"
                                 }
                               ]
                             },
@@ -19629,7 +21549,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.5.size.value"
+                                      "part": "o11.21.size.value"
                                     }
                                   ]
                                 },
@@ -19641,7 +21561,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.6.size.unit"
+                                      "part": "o11.22.size.unit"
                                     }
                                   ]
                                 }
@@ -19655,7 +21575,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.7.size.m2"
+                                  "part": "o11.23.size.m2"
                                 }
                               ]
                             },
@@ -19675,7 +21595,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o11.4.size.suffix"
+                                  "part": "o11.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -19687,7 +21607,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.8.size.button"
+                                      "part": "o11.24.size.button"
                                     }
                                   ]
                                 },
@@ -19699,7 +21619,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.9.size.count"
+                                      "part": "o11.25.size.count"
                                     }
                                   ]
                                 }
@@ -19723,7 +21643,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.10.cost.label"
+                                  "part": "o11.26.cost.label"
                                 }
                               ]
                             },
@@ -19735,7 +21655,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.11.cost.sub"
+                                  "part": "o11.27.cost.sub"
                                 }
                               ]
                             },
@@ -19754,7 +21674,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.12.cost.value"
+                                      "part": "o11.28.cost.value"
                                     }
                                   ]
                                 }
@@ -19776,7 +21696,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o11.14.cost.suffix"
+                                  "part": "o11.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -19788,7 +21708,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o11.13.cost.button"
+                                      "part": "o11.29.cost.button"
                                     }
                                   ]
                                 }
@@ -19813,7 +21733,7 @@
                           },
                           "children": [
                             {
-                              "part": "o11.44.var_label"
+                              "part": "o11.60.var_label"
                             }
                           ]
                         },
@@ -19852,7 +21772,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.45.nbr.q"
+                                  "part": "o11.61.nbr.q"
                                 }
                               ]
                             },
@@ -19864,7 +21784,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o11.46.nbr.answer"
+                                  "part": "o11.62.nbr.answer"
                                 }
                               ]
                             }
@@ -19935,6 +21855,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o12-above",
+                        "testID": "report-o12-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o12-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o12.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o12-side",
+                        "testID": "report-o12-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o12-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o12.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o12-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o12-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o12.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o12-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -19955,7 +22150,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.1.size.badge"
+                                  "part": "o12.17.size.badge"
                                 }
                               ]
                             },
@@ -19967,7 +22162,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.2.size.label"
+                                  "part": "o12.18.size.label"
                                 }
                               ]
                             },
@@ -19979,7 +22174,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.3.size.sub"
+                                  "part": "o12.19.size.sub"
                                 }
                               ]
                             },
@@ -19998,7 +22193,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.5.size.value"
+                                      "part": "o12.21.size.value"
                                     }
                                   ]
                                 },
@@ -20010,7 +22205,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.6.size.unit"
+                                      "part": "o12.22.size.unit"
                                     }
                                   ]
                                 }
@@ -20024,7 +22219,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.7.size.m2"
+                                  "part": "o12.23.size.m2"
                                 }
                               ]
                             },
@@ -20044,7 +22239,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o12.4.size.suffix"
+                                  "part": "o12.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -20056,7 +22251,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.8.size.button"
+                                      "part": "o12.24.size.button"
                                     }
                                   ]
                                 },
@@ -20068,7 +22263,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.9.size.count"
+                                      "part": "o12.25.size.count"
                                     }
                                   ]
                                 }
@@ -20092,7 +22287,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.10.cost.label"
+                                  "part": "o12.26.cost.label"
                                 }
                               ]
                             },
@@ -20104,7 +22299,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.11.cost.sub"
+                                  "part": "o12.27.cost.sub"
                                 }
                               ]
                             },
@@ -20123,7 +22318,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.12.cost.value"
+                                      "part": "o12.28.cost.value"
                                     }
                                   ]
                                 }
@@ -20145,7 +22340,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o12.14.cost.suffix"
+                                  "part": "o12.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -20157,7 +22352,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o12.13.cost.button"
+                                      "part": "o12.29.cost.button"
                                     }
                                   ]
                                 }
@@ -20182,7 +22377,7 @@
                           },
                           "children": [
                             {
-                              "part": "o12.44.var_label"
+                              "part": "o12.60.var_label"
                             }
                           ]
                         },
@@ -20221,7 +22416,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.45.nbr.q"
+                                  "part": "o12.61.nbr.q"
                                 }
                               ]
                             },
@@ -20233,7 +22428,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o12.46.nbr.answer"
+                                  "part": "o12.62.nbr.answer"
                                 }
                               ]
                             }
@@ -20304,6 +22499,281 @@
                     {
                       "component": "View",
                       "props": {
+                        "key": "o13-above",
+                        "testID": "report-o13-above",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o13-above-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o13.1.above.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-above-row-2",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-l-2",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.2.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-v-3",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.3.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-above-row-4",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-l-4",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.4.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-v-5",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.5.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-above-row-6",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-l-6",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.6.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-v-7",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.7.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-above-row-8",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-l-8",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.8.above.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-above-row-v-9",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.9.above.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
+                        "key": "o13-side",
+                        "testID": "report-o13-side",
+                        "className": "mx-[2px] gap-[8px] rounded-[14px] border border-report-tile-border bg-report-tile p-[12px]"
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "key": "o13-side-label",
+                            "className": "text-[13px] leading-[18px] font-semibold text-report-muted"
+                          },
+                          "children": [
+                            {
+                              "part": "o13.10.side.label"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-side-row-11",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-l-11",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.11.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-v-12",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.12.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-side-row-13",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-l-13",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.13.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-v-14",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.14.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "View",
+                          "props": {
+                            "key": "o13-side-row-15",
+                            "className": "flex-row justify-between gap-[12px] border-b border-report-line py-[8px]"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-l-15",
+                                "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-muted"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.15.side.row.label"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "key": "o13-side-row-v-16",
+                                "className": "text-right text-[14px] leading-[20px] font-semibold text-report-ink tabular-nums text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                              },
+                              "children": [
+                                {
+                                  "part": "o13.16.side.row.value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "View",
+                      "props": {
                         "key": "o13-tiles",
                         "className": "flex-row flex-wrap gap-[8px]"
                       },
@@ -20324,7 +22794,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.1.size.badge"
+                                  "part": "o13.17.size.badge"
                                 }
                               ]
                             },
@@ -20336,7 +22806,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.2.size.label"
+                                  "part": "o13.18.size.label"
                                 }
                               ]
                             },
@@ -20348,7 +22818,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.3.size.sub"
+                                  "part": "o13.19.size.sub"
                                 }
                               ]
                             },
@@ -20367,7 +22837,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.5.size.value"
+                                      "part": "o13.21.size.value"
                                     }
                                   ]
                                 },
@@ -20379,7 +22849,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.6.size.unit"
+                                      "part": "o13.22.size.unit"
                                     }
                                   ]
                                 }
@@ -20393,7 +22863,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.7.size.m2"
+                                  "part": "o13.23.size.m2"
                                 }
                               ]
                             },
@@ -20413,7 +22883,7 @@
                                   "panel": "size"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o13.4.size.suffix"
+                                  "part": "o13.20.size.suffix"
                                 }
                               },
                               "children": [
@@ -20425,7 +22895,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.8.size.button"
+                                      "part": "o13.24.size.button"
                                     }
                                   ]
                                 },
@@ -20437,7 +22907,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.9.size.count"
+                                      "part": "o13.25.size.count"
                                     }
                                   ]
                                 }
@@ -20461,7 +22931,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.10.cost.label"
+                                  "part": "o13.26.cost.label"
                                 }
                               ]
                             },
@@ -20473,7 +22943,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.11.cost.sub"
+                                  "part": "o13.27.cost.sub"
                                 }
                               ]
                             },
@@ -20492,7 +22962,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.12.cost.value"
+                                      "part": "o13.28.cost.value"
                                     }
                                   ]
                                 }
@@ -20514,7 +22984,7 @@
                                   "panel": "cost"
                                 },
                                 "accessibilityLabel": {
-                                  "part": "o13.14.cost.suffix"
+                                  "part": "o13.30.cost.suffix"
                                 }
                               },
                               "children": [
@@ -20526,7 +22996,7 @@
                                   },
                                   "children": [
                                     {
-                                      "part": "o13.13.cost.button"
+                                      "part": "o13.29.cost.button"
                                     }
                                   ]
                                 }
@@ -20551,7 +23021,7 @@
                           },
                           "children": [
                             {
-                              "part": "o13.44.var_label"
+                              "part": "o13.60.var_label"
                             }
                           ]
                         },
@@ -20590,7 +23060,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.45.nbr.q"
+                                  "part": "o13.61.nbr.q"
                                 }
                               ]
                             },
@@ -20602,7 +23072,7 @@
                               },
                               "children": [
                                 {
-                                  "part": "o13.46.nbr.answer"
+                                  "part": "o13.62.nbr.answer"
                                 }
                               ]
                             }

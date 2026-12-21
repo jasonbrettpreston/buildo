@@ -1,0 +1,38 @@
+task-554 (MF-142) C3 red proof (route ruling Sonnet-Route-554-C3). Lane mcreno554, session 1, 2026-12-20.
+File: src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts (added to the card's Files line by the card tool with the ruling's note).
+
+## (a) The station on d0411172ebce2d591f2e985124d7d68a721b8cfe, the helper unchanged
+Fail file: ~/Buildo-scratch/push-station/fail/d0411172ebce2d591f2e985124d7d68a721b8cfe.fail; run log runs/d0411172e-20261220-211749/suite.log:4030-4090.
+FILE /Users/brettpreston_macmini/Buildo-wt-mcreno554/src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts failed=3
+  - R: the report-line locks (RR-0708, RR-0716 item 7) R1 to R4 are green on today's page and declarations: AssertionError: expected [ …(4) ] to deeply equal []
+  - R: the report-line locks (RR-0708, RR-0716 item 7) each planted line goes red at its own rule: AssertionError: expected [ …(4) ] to deeply equal []
+  - F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) R1, R2 and R2b on the pitched members (planted lines): AssertionError: expected [ …(4) ] to deeply equal []
+Received (each case): R2b: o7 binds reno_back_depth_fit_m / reno_back_footprint_fit_m2 without the roof arm the pairing key drives (twice each: face and sheet).
+
+## (b) The new twins staged with the card only, the helper unchanged: the pre-commit related run refused the attempt (exit 1, HEAD d0411172e unchanged)
+      Tests  13 passed (13)
+      Tests  4 failed | 11 passed (15)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > R1, R2 and R2b on the pitched members (planted lines)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > each planted line goes red at its own rule
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > R1 to R4 are green on today's page and declarations
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554: R2b holds o3 and o4 (an outside row with no roof arm is red there); o7 binds its two Back figures green; R2c refuses any other family row on a renovation section
+The new case fails on the helper unchanged: the o3 reno_back_depth_fit_m twin (R2b, red) passes, then 'o7 binds reno_back_depth_fit_m' expected [] received the baseline R2b lines. The runner stops a case at its first failed expect, so the R2c twins after it are not reached on the old helper; the old helper has no R2c line at all, so each would read red. They are shown green with the fix in the C3 commit's related run.
+
+## (c) The fixed helper with R2c removed and bestOf emptied (a planted copy, staged alone; the related run refused it, exit 1; the planted copy was then replaced by the fixed file)
+      Tests  13 passed (13)
+      Tests  3 failed | 12 passed (15)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > F4: the pitched block (MB-116, RR-0708 rulings 1 to 3) > R1, R2 and R2b on the pitched members (planted lines)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > each planted line goes red at its own rule
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554: R2b holds o3 and o4 (an outside row with no roof arm is red there); o7 binds its two Back figures green; R2c refuses any other family row on a renovation section
+AssertionError: expected [] to include 'R2b: o3 binds reno_back_depth_fit_m w…'
+AssertionError: expected [] to include 'R2b: o3 binds storeys_fit without the…'
+AssertionError: expected [] to include 'R2b: o3 binds storeys_fit_pitched wit…'
+So with no best-of set and no R2c, the o3 twins (storeys_fit :261, reno_back_depth_fit_m :288, storeys_fit_pitched :341) are not caught: the protection the fix keeps is real.
+
+## (d) Added 2026-12-20 (output review round 1, review#3 of Sonnet-Review-554): the R2c twins red on their own
+The R2c twins are now four separate cases. With ONLY the R2c push disabled in the helper (bestOf kept), the related run refused the attempt and each R2c case failed on its own:
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o10 binding reno_back_depth_fit_m is red (not an outside row of renovation_expand)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding storeys_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding units_fit is red (not an outside row of renovation_addition)
+ FAIL  src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts > R: the report-line locks (RR-0708, RR-0716 item 7) > task-554 R2c: o7 binding upper_storey_depth_fit_m is red (not an outside row of renovation_addition)
+Full run: docs/reports/red-evidence/MF-142/fix1-red.txt.
