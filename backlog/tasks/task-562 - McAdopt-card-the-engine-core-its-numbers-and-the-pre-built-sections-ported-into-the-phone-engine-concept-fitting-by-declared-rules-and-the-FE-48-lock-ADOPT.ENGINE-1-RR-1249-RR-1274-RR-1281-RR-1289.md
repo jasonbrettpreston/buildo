@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:15:00Z'
+updated_date: '2026-12-22T19:37:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -544,4 +544,6 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 taken on the board at lane launch (lane mcadoptengine, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptengine, branch wf2/mcadoptengine), RR-0240
 
 2026-12-22 commit 0 (lane mcadoptengine): prereg-MF-150-1.json (round 291) and docs/reports/panels/MF-150.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json, the newest prereg on this tip, whose totals equal those of prereg-MF-146-1.json named in plan section 6 (deviation recorded: the precedent form copies from the newest prereg).
+
+2026-12-22 C1 (lane mcadoptengine): the engine core port lands beside the old code with ENGINE_NUMBERS, ENGINE_MOTION, the port record, the scene frames and T1 with P1. Recorded deviations, each with its undo: (1) L1 (a) first failed on the settings file's page-text call L at v29-settings.js:43; a separate grounder ruled the stub-list route (GROUNDER-L1.txt in the lane folder; the generator stubs L = (k) => k; undo: drop the stub). (2) The join frames are in scene.parity.json at C1, but the join check needs makeSections, so it runs in the sections block of T1 at C2 (the C1 scene block checks the 72 non-join frames). (3) The join's materials are the sections MAT over a six-entry synthetic table for the body materials the mock's Build it glue takes from its look file (found, roof, trim, glass, door, gdoor), because MAT alone lacks them (the generator failed on the missing roof pair); the six pairs are repo-authored inputs in sections.parity.json, never the look file's values. (4) The tables enter as the mock's rows after its own re-timings (v29-engine.js :226-399 evaluated once by the scratch builder), with the garden-front y applied to g1, g2 and groof of option 5 by the port (the only difference between the two gardens, measured). (5) Inside the closure the mock's dynamic piece, face and skin shapes are typed by one documented alias Dyn; the public API (EngineConfig, Engine, EnginePiece, EngineRow, EngineReno, ENGINE_NUMBERS) is typed.
 <!-- SECTION:NOTES:END -->

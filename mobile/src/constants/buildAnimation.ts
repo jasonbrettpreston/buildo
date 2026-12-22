@@ -285,3 +285,144 @@ export const BUILD_STAGE = {
        meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
     fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
 } as const;
+
+// ===== ENGINE NUMBERS (task-562 C1; MF-150; PLAN-562-v4 section 3.2; RR-1278, RR-1281, RR-1289) =====
+// The tables of the approved phone report mock's engine core (v29-engine.js :57-135, :210-399, :838, :927, :945, :1051-1059; the motion grow and PV of
+// v29-settings.js :15 and v29-motion.js :19), named with their sha256 in engine-port-record.json. Typed constants, never page settings; the old tables
+// above stay byte-identical for the old engine (task-563 deletes them). BUILD_CITY and BUILD_MATERIALS equal the mock's and are reused by reference.
+// The sequences are the mock's rows after its own re-timings, before the pace, the renovation splice and the rows hook, for the garden at the back.
+export type EngineIn = {
+  d?: number; u?: number; from?: string; drop?: number; slide?: number[]; grow?: number[]; into?: number[]; lift?: number; was?: string; order?: number;
+};
+export type EnginePiece = {
+  id: string; k: string; b: number[]; m?: string; ax?: string; in?: EngineIn; face?: string; roof?: boolean; grp?: boolean;
+};
+export type EngineRow = { pieces: EnginePiece[]; out?: Record<string, EngineIn> };
+type DeepReadonly<T> = T extends (infer U)[] ? readonly DeepReadonly<U>[] : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
+const ENGINE_RAW = {
+  BUILD_TIMING: {approach: {end: 4300, slowAtStreet: 0.55}, blockGlow: {in: 450, out: 2300, fade: 450}, lotTint: {in: 1900, fade: 550},
+    reframe: {start: 4500, dur: 900}, cityOut: {start: 3900, dur: 600}, lift: {start: 4150, dur: 900, height: 4.6}, facts: [[0, 850], [1050, 550],
+    [1800, 550], [2550, 550], [3300, 550], [5200, 450], [5750, 450], [6300, 450], [7500, 450], [8200, 900]],
+    factIn: 320, factPop: 280, count: 420, factScroll: 340, bylaw: {in: 4900, inDur: 420, roll: 5000, rollDur: 900, check: 5900, checkStep: 60, checkDur: 240, out: 6720, outDur: 260},
+    options: {start: 7000, each: 3450, turn: 1100, turnDelay: 300, drift: 0.45, reframeDur: 800, reframeLead: 170, labelOut: 200, labelIn: 380, countFrom: 200, countDur: 1250, countStart: 0.5, frameDur: 900, driftTail: 700},
+    fold: {clear: 320, card: 60, cardDur: 560, head: 300, headDur: 360, flip: 120, flipDur: 640, discOut: 60, discDur: 360, deal: 480, dealStep: 60, dealDur: 520, labelOut: 220},
+    readyAfterFold: 1250, readyMove: 420, readyIn: 320, hold: 2500, sheet: 560},
+  BUILD_PIECE_MOTION: {outDefault: {lift: 6, d: 0, u: 360}, inDefault: {d: 0, u: 600}, retimeDrop: {drop: 6, d: 120, step: 190, u: 520}},
+  BUILD_ROLLER: {risePerSec: 480, peakShare: 0.75},
+  BUILD_OPTION_KEYS: ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'],
+  BUILD_STOPS: [118, 108, 100, 92, 80, 68, 56, 44],
+  BUILD_THETA_CITY: 128,
+  BUILD_THUMB_ANGLES: [116, 108, 100, 92, 80, 70, 96, 100],
+  BUILD_CAMERA: {city: {T: [-30, -150, 0], s: 0.5}, lot: {T: [3.8, 21, 2], s: 4.6}, opts: {s: 7.5},
+    turntableRadius: 20, sideGutter: 28, discGutter: 16, heightShare: 0.72, fy: {start: 0.5, card: 0.3, options: 0.54},
+    houseCap: 1, accessoryCap: 0.85, accessoryFy: 0.04},
+  BUILD_ACCESSORY_OPTIONS: [5, 6],
+  BUILD_CITY,
+  BUILD_MATERIALS,
+  /* the cover pictures' five own pairs; the rest of the table is BUILD_MATERIALS (v29-engine.js :210-213) */
+  BUILD_ISO_MATERIALS: {ctx: ['#f7f4ee', '#c9c0b0'], neu: ['#ffffff', '#d5ccbd'], add: ['#ffffff', '#d5ccbd'], suite: ['#ffe6b3', '#e0a54e'], slab: ['#f8f6f1', '#d8d0c2']},
+  BUILD_PLINTH: [-6.8, 14.4, -6, 43],
+  BUILD_NEIGHBOURS: [
+    {id: 'n1', k: 'box', b: [-6.7, -0.9, 6, 19, 0, 6.2], m: 'ctx'},
+    {id: 'n1r', k: 'gable', b: [-6.7, -0.9, 6, 19, 6.2, 8.6], ax: 'y', m: 'ctx'},
+    {id: 'n2', k: 'box', b: [8.5, 14.3, 6, 19, 0, 6.8], m: 'ctx'},
+    {id: 'n2r', k: 'gable', b: [8.5, 14.3, 6, 19, 6.8, 9], ax: 'y', m: 'ctx'},
+    {id: 'n3', k: 'box', b: [9.6, 13.4, 31.2, 36.6, 0, 2.6], m: 'ctx'},
+  ] as EnginePiece[],
+  BUILD_TREES: [[-3.8, -3.2, 2.5], [11.4, -3.2, 2.4], [-3.4, 31.5, 2.7], [11.9, 26.2, 2.1]],
+  /* the nine rows after the mock's re-timings (v29-engine.js :226-399), before the pace, the renovation splice and the rows hook; garden back */
+  BUILD_SEQUENCES: [
+    { pieces: [
+      {id: 'e1', k: 'box', b: [0.9, 6.7, 6, 17, 0, 3], m: 'ctx'},
+      {id: 'e2', k: 'box', b: [0.9, 6.7, 6, 17, 3, 6], m: 'ctx'},
+      {id: 'eroof', k: 'gable', b: [0.9, 6.7, 6, 17, 6, 8.4], ax: 'y', m: 'ctx'},
+    ] },
+    { pieces: [
+      {id: 'f1', k: 'box', b: [0.9, 6.7, 6, 23, 0, 2.8], m: 'neu', in: {slide: [0, -12], d: 120, u: 700}},
+      {id: 'f2', k: 'box', b: [0.9, 6.7, 6, 23, 2.8, 5.6], m: 'neu', in: {drop: 6, d: 420, u: 520}},
+      {id: 'f3', k: 'box', b: [0.9, 6.7, 6, 23, 5.6, 8.4], m: 'neu', in: {drop: 6, d: 610, u: 520}},
+      {id: 'roofP', k: 'gable', b: [0.9, 6.7, 6, 23, 8.4, 10.8], ax: 'y', m: 'neu', in: {drop: 5, d: 820, u: 480}},
+    ], out: {eroof: {lift: 7, d: 0, u: 380}, e2: {lift: 7, d: 80, u: 380}, e1: {lift: 7, d: 160, u: 380}} },
+    { pieces: [
+      {id: 'f1', k: 'box', b: [0.9, 6.7, 6, 23, 0, 2.8], m: 'neu'},
+      {id: 'f2', k: 'box', b: [0.9, 6.7, 6, 23, 2.8, 5.6], m: 'neu', in: {drop: 6, d: 300, u: 520}},
+      {id: 'f3', k: 'box', b: [0.9, 6.7, 6, 23, 5.6, 8.4], m: 'neu', in: {drop: 6, d: 480, u: 520}},
+      {id: 'f4', k: 'box', b: [0.9, 6.7, 6, 23, 8.4, 10.2], m: 'neu', in: {grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 680, u: 600}},
+      {id: 'roofF2', k: 'box', b: [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], m: 'neu', in: {drop: 5, d: 900, u: 440}},
+    ], out: {roofP: {lift: 6, d: 0, u: 340}, f3: {lift: 7, d: 60, u: 340}, f2: {lift: 7, d: 120, u: 340}} },
+    { pieces: [
+      {id: 'f1', k: 'box', b: [0.9, 6.7, 6, 14.6, 0, 3.1], m: 'neu', in: {from: 'f1', d: 200, u: 640}},
+      {id: 'f2', k: 'box', b: [0.9, 6.7, 6, 14.6, 3.1, 6.2], m: 'neu', in: {from: 'f2', d: 200, u: 640}},
+      {id: 'b1', k: 'box', b: [0.9, 6.7, 15, 24, 0, 3.1], m: 'neu', in: {grow: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 640, u: 620}},
+      {id: 'b2', k: 'box', b: [0.9, 6.7, 15, 24, 3.1, 6.2], m: 'neu', in: {grow: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2], d: 640, u: 620}},
+      {id: 'roofF', k: 'box', b: [0.7, 6.9, 5.8, 24.2, 6.2, 6.7], m: 'neu', in: {drop: 5, d: 1080, u: 440}},
+    ], out: {roofF2: {lift: 6, d: 0, u: 340}, f4: {lift: 6, d: 40, u: 340}, f3: {lift: 6, d: 80, u: 340}} },
+    { pieces: [
+      {id: 'f2', k: 'box', b: [0.9, 6.7, 6, 23, 2.8, 5.6], m: 'neu', in: {from: 'f1', d: 250, u: 600}},
+      {id: 'f3', k: 'box', b: [0.9, 6.7, 6, 23, 5.6, 8.4], m: 'neu', in: {from: 'f2', d: 250, u: 600}},
+      {id: 'su', k: 'box', b: [0.9, 6.7, 6, 23, 0, 2.8], m: 'suite', in: {slide: [0, -14], d: 550, u: 640}},
+      {id: 'roofP', k: 'gable', b: [0.9, 6.7, 6, 23, 8.4, 10.8], ax: 'y', m: 'neu', in: {drop: 5, d: 1000, u: 460}},
+    ], out: {roofF: {lift: 6, d: 0, u: 340}, b1: {into: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 0, u: 460}, b2: {into: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2],
+      d: 0, u: 460}} },
+    { pieces: [
+      {id: 'h1', k: 'box', b: [0.9, 6.7, 6, 20, 0, 3.5], m: 'neu', in: {from: 'su', d: 280, u: 620}},
+      {id: 'h2', k: 'box', b: [0.9, 6.7, 6, 20, 3.5, 7], m: 'neu', in: {from: 'f2', d: 280, u: 620}},
+      {id: 'hroof', k: 'gable', b: [0.9, 6.7, 6, 20, 7, 9.4], ax: 'y', m: 'neu', in: {from: 'roofP', d: 280, u: 620}},
+      {id: 'g1', k: 'box', b: [1.2, 6.4, 29.9, 36.4, 0, 2.7], m: 'neu', in: {grow: [1.2, 6.4, 29.9, 36.4, 0, 0.05], d: 400, u: 560}},
+      {id: 'g2', k: 'box', b: [1.2, 6.4, 29.9, 36.4, 2.7, 4.9], m: 'neu', in: {grow: [1.2, 6.4, 29.9, 36.4, 2.7, 2.75], d: 680, u: 400}},
+      {id: 'groof', k: 'gable', b: [1.2, 6.4, 29.9, 36.4, 4.9, 6.1], ax: 'x', m: 'neu', in: {grow: [1.2, 6.4, 29.9, 36.4, 4.9, 4.95], d: 880, u: 400}},
+    ], out: {f3: {into: [0.9, 6.7, 6, 20, 7, 7], d: 560, u: 620}} },
+    { pieces: [
+      {id: 'h1', k: 'box', b: [0.9, 6.7, 6, 20, 0, 3.5], m: 'neu'},
+      {id: 'h2', k: 'box', b: [0.9, 6.7, 6, 20, 3.5, 7], m: 'neu'},
+      {id: 'hroof', k: 'gable', b: [0.9, 6.7, 6, 20, 7, 9.4], ax: 'y', m: 'neu'},
+      {id: 'l1', k: 'box', b: [0.9, 6.7, 27.6, 36.4, 0, 3], m: 'neu', in: {from: 'g1', d: 260, u: 760}},
+      {id: 'l2', k: 'box', b: [0.9, 6.7, 27.6, 36.4, 3, 5.9], m: 'neu', in: {from: 'g2', d: 260, u: 760}},
+      {id: 'lroof', k: 'box', b: [0.8, 6.8, 27.5, 36.5, 5.9, 6.3], m: 'neu', in: {grow: [0.8, 6.8, 27.5, 36.5, 5.9, 5.95], d: 1000, u: 420}},
+    ], out: {groof: {lift: 5, d: 0, u: 340}} },
+    { pieces: [
+      {id: 'e1', k: 'box', b: [0.9, 6.7, 6, 17, 0, 3], m: 'ctx', in: {from: 'h1', d: 0, u: 600}},
+      {id: 'e2', k: 'box', b: [0.9, 6.7, 6, 17, 3, 6], m: 'ctx', in: {from: 'h2', d: 0, u: 600}},
+      {id: 'eroof', k: 'gable', b: [0.9, 6.7, 6, 17, 6, 8.4], ax: 'y', m: 'ctx', in: {from: 'hroof', d: 0, u: 600}},
+      {id: 'a1', k: 'box', b: [1.2, 6.4, 17, 23, 0, 3], m: 'add', in: {grow: [1.2, 6.4, 17, 17.05, 0, 3], d: 300, u: 700}},
+      {id: 'a2', k: 'box', b: [1.2, 6.4, 17, 23, 3, 5.7], m: 'add', in: {grow: [1.2, 6.4, 17, 17.05, 3, 5.7], d: 420, u: 700}},
+      {id: 'aroof', k: 'box', b: [1.1, 6.5, 17, 23.1, 5.7, 6.1], m: 'add', in: {drop: 4, d: 900, u: 420}},
+    ], out: {lroof: {lift: 5, d: 0, u: 320}, l2: {lift: 6, d: 80, u: 360}, l1: {lift: 6, d: 160, u: 360}} },
+    { pieces: [
+      {id: 'f1', k: 'box', b: [0.9, 6.7, 6, 15.3, 0, 3.1], m: 'neu', in: {from: 'f1', d: 160, u: 640}},
+      {id: 'f2', k: 'box', b: [0.9, 6.7, 6, 15.3, 3.1, 6.2], m: 'neu', in: {from: 'f2', d: 220, u: 640}},
+      {id: 'f3', k: 'box', b: [0.9, 6.7, 6, 15.3, 6.2, 9.3], m: 'neu', in: {from: 'f3', d: 280, u: 640}},
+      {id: 'b1', k: 'box', b: [0.9, 6.7, 16.1, 25.4, 0, 3.1], m: 'neu', in: {grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620}},
+      {id: 'b2', k: 'box', b: [0.9, 6.7, 16.1, 25.4, 3.1, 6.2], m: 'neu', in: {grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 710, u: 620}},
+      {id: 'b3', k: 'box', b: [0.9, 6.7, 16.1, 25.4, 6.2, 9.3], m: 'neu', in: {grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 780, u: 620}},
+      {id: 'roofF', k: 'box', b: [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], m: 'neu', in: {drop: 5, d: 1080, u: 440}},
+    ], out: {aroof: {lift: 5, d: 0, u: 320}, a2: {lift: 6, d: 60, u: 340}, a1: {lift: 6, d: 120, u: 340}, eroof: {lift: 6, d: 0, u: 340},
+      e2: {lift: 7, d: 80, u: 360}, e1: {lift: 7, d: 160, u: 360}} },
+  ] as EngineRow[],
+  BUILD_BPR_MARK: {viewBox: '0 0 32 32', rect: {x: 0.25, y: 0.25, w: 31.5, h: 31.5, rx: 7, fill: '#ffffff', stroke: '#e9e3d8', strokeWidth: 0.5},
+    paths: [{d: 'M3 21.5L16 29V30.7L3 23.2Z', fill: '#e6dfd2'}, {d: 'M16 29L29 21.5V23.2L16 30.7Z', fill: '#d8d0c2'},
+    {d: 'M3 21.5L16 14L29 21.5L16 29Z', fill: '#f8f6f1'},
+    {d: 'M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z', fill: '#f59e0b', fillOpacity: 0.22, stroke: '#d98a00', strokeWidth: 0.8},
+    {d: 'M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z', fill: '#46321e', fillOpacity: 0.16},
+    {d: 'M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z', fill: '#ffffff'}, {d: 'M16 25.6L22.93 21.6V14.6L16 18.6Z', fill: '#ddd4c6'},
+    {d: 'M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z', fill: '#efe8dc'},
+    {d: 'M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6', fill: 'none', stroke: '#8a8172', strokeOpacity: 0.55, strokeWidth: 0.55}]},
+  BUILD_STAGE: {label: {swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8}, city: {sink: 26, fadeTail: 450},
+    model: {appear: 400, fadeFrom: 0.9},
+    bylaw: {enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4},
+    cover: {cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300}},
+  BUILD_PACE: 2,
+  BUILD_SWING: {past: 12, back: 4, peakAt: 1700},
+  /* the garden suite's y (v29-engine.js :46, RR-1165): back (the tuner's rows) or front */
+  GARDEN_Y: { back: [29.9, 36.4], front: [26, 32.5] },
+  PHONE_VIEW: { W: 358, H: 440, K: 1 },
+  /* the corner lot's side street width and the west shift (:927), the ground veil over the basement (:945) */
+  CORNER: { SIDE: 6.0, WEST_SHIFT: -22.8, VEIL: 0.6 },
+  /* the resting angles and scales, the plate pin and the hand-over (:1051-1059) */
+  BUILD_CAMERA_V4: { stops: [116, 130, 90, 70, 40, 10, 0, 100], scales: [6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7], pinY: 0.672, pinBlend: [3650, 500] },
+};
+export type EngineNumbers = typeof ENGINE_RAW;
+/** The engine's tables, deeply readonly; an instance works on its own JSON copy. */
+export const ENGINE_NUMBERS: DeepReadonly<EngineNumbers> = ENGINE_RAW;
+/** The motion numbers the ported rowFix and liftH read: grow (m/s, v29-settings.js :15) and PV, the easing's peak speed (v29-motion.js :19). */
+export const ENGINE_MOTION = { grow: 14, PV: 1.875 } as const;

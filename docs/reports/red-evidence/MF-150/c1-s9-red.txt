@@ -1,0 +1,4 @@
+c1-s9-red (task-562 P1): mobile/__tests__/buildScene.logic.test.ts run on the tree with the engine port before S9 cuts the port region (npm --prefix mobile run test:ci -- --coverage=false __tests__/buildScene.logic.test.ts)
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S9 buildScene.ts types no number of the timing table (every length is read from BUILD_TIMING)
+Tests:       1 failed, 18 passed, 19 total
+    expect(typedIn(src)).toEqual(TYPED): Expected - 0, Received + 17 (0.5, 600, 600, 600, 600, 360, 360, 0.5, 120, 0.22, 0.5, 0.5, 0.5, 0.55, 450, 0.22, 0.5: the port region's inline literals)

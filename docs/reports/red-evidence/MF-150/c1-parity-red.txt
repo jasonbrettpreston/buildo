@@ -1,0 +1,8 @@
+c1-parity-red (task-562 T1): mobile/__tests__/engineParity.logic.test.ts run against the unchanged source (buildScene.ts and buildAnimation.ts at f03f55e00, the C0 head)
+  ● engine parity frames (task-562, PLAN-562-v4 3.6) › ENGINE_NUMBERS holds no undefined, NaN or Infinity
+    expect(received).toEqual(expected) // deep equality
+  ● engine parity frames (task-562, PLAN-562-v4 3.6) › the repo engine equals the scene frames of the six instance configurations
+    TypeError: (0 , _buildScene.makeEngine) is not a function
+  ● engine parity frames (task-562, PLAN-562-v4 3.6) › a planted change is caught: a piece moved by 1e-9 names its piece, one SVG character changes the sha
+    TypeError: (0 , _buildScene.makeEngine) is not a function
+Tests: 3 failed, 1 passed, 4 total (the passing one is the mocks-by-role check, which reads only the record and the frames file)

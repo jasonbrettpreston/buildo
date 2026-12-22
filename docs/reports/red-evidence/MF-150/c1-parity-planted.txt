@@ -1,0 +1,7 @@
+c1-parity-planted (task-562 T1, P1): the planted cases are asserted in the committed tests and pass green (each would fail if the guard missed it):
+- a piece coordinate moved by 1e-9 in a copy of the computed frame: the sha differs and firstDiff names the piece (engineParity, planted case)
+- one character changed in a copied SVG string: the sha differs (engineParity, planted case)
+- a mocks list holding a sha differing from the record, and an unknown role: refused by name (engineParity, mocks check)
+- S9b: a typed table decimal planted inside the port region is caught; a line after END is outside; a missing or doubled marker is refused
+Green run, the same files at C1:
+Tests:       24 passed, 24 total
