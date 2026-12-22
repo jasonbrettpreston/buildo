@@ -1,0 +1,65 @@
+---
+id: TASK-565
+title: >-
+  McAdopt card: the mock's report frame on the phone, with the back button at
+  the bottom left and the 430 px column removed (ADOPT.SHELL; RR-1263, RR-1286)
+status: LATER
+assignee: []
+created_date: '2026-12-22T14:58:00Z'
+updated_date: '2026-12-22T14:59:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-564
+priority: high
+ordinal: 236210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: the mock's report frame on the phone, with the back button at the bottom left and the 430 px column removed (ADOPT.SHELL; RR-1263, RR-1286)
+
+This card is ADOPT.SHELL, card 7 of the 11 McAdopt cards.
+
+What it builds:
+1. The frame of the approved phone report mock on the phone report.
+2. A new mobile/src/lib/reportSizing.ts, which sizes the frame to the phone the way the mock does.
+3. The 430 px column goes: it is removed at mobile/src/constants/reportPage.ts:66, with its pin at mobile/__tests__/reportScreens.golden.test.ts:573.
+4. The back button sits at the bottom left. The operator wrote "Back corner is Bottom Let" in RR-1286, ruled as bottom left.
+
+Not on this card: the loader (ADOPT.LOADER, task-564); the option component and the ad positions (ADOPT.OPTION, task-566); the concepts window (ADOPT.CONCEPTS, task-567); Build it (ADOPT.BUILDIT, task-568).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: expected about 220,000 bytes of review diff, stop 265,000. R 120k, D 15k, G 5k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order and dependencies: it depends on ADOPT.LOADER (task-564). Card zero (task-558) is built and folded. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.OPTION (task-566) waits on this card.
+
+Ids claimed in the ledger: MF-153, round-294. FE ids are claimed at plan time. No migration.
+
+Named readers: mobile/__tests__/reportScreens.golden.test.ts (the pin at :573); every reader of mobile/src/constants/reportPage.ts; the many tests that read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx. The reader list comes first, at A2.
+
+Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4); the cites above are from b80c87129. A removed pin is re-pinned with its prior value kept in a dated comment. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the frame's switch subset's evidence from ADOPT.COMPARE, phone width and height included, is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the frame touches.
+- [ ] #4 M4: the frame's words are page-text keys and its sizes are data in reportSizing.ts; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the 430 px column named as deleted and the existing components named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: the frame is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 reportSizing.ts exists and the 430 px column is gone; the golden pin is re-pinned with its prior value in a dated comment.
+- [ ] #9 The back button sits at the bottom left on every switch value.
+- [ ] #10 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->

@@ -1,0 +1,67 @@
+---
+id: TASK-566
+title: >-
+  McAdopt card: one option component carrying the standard elements, with up to
+  four ad positions stacked beneath today's slot (ADOPT.OPTION; RR-1260,
+  RR-1262, RR-1286, RR-1287)
+status: LATER
+assignee: []
+created_date: '2026-12-22T14:58:00Z'
+updated_date: '2026-12-22T14:59:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-565
+priority: high
+ordinal: 237210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: one option component carrying the standard elements, with up to four ad positions stacked beneath today's slot (ADOPT.OPTION; RR-1260, RR-1262, RR-1286, RR-1287)
+
+This card is ADOPT.OPTION, card 8 of the 11 McAdopt cards.
+
+What it builds:
+1. One option component that draws the standard elements ADOPT.GEN-1 (task-560) declares, the same for every option.
+2. The confidence word is a standard element. The carry line task-455 leaves on task-484 names it as an element of this card.
+3. The ad case at mobile/src/components/surfaces/ReportBinding.tsx:826 draws ad positions 1 to 4, stacked beneath today's slot, each with the Sponsored label (scripts/surfaces/_schema/report-presentation.json:193). An off or empty position draws nothing (RR-1286 item 5). Each position's sponsor comes from per-user data (RR-1287); until such data names a sponsor, every position draws nothing.
+4. The layout at 375 px and on a tablet is stated (trap 12).
+
+Not on this card: declaring the positions, their kinds and their switch (ADOPT.GEN-1, task-560); the contract slots and the placement seed (ADOPT.STORED, task-569); serving a sponsor (task-216); the concepts window (ADOPT.CONCEPTS, task-567).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: expected about 241,000 bytes of review diff, stop 295,000. R 136k, D 15k, G 5k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order and dependencies: it depends on ADOPT.SHELL (task-565). Card zero (task-558) is built and folded. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.CONCEPTS (task-567) waits on this card.
+
+Ids claimed in the ledger: MF-154, round-295. FE ids are claimed at plan time. No migration.
+
+Named readers: the reader list comes first, because many tests read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx; src/tests/surfaces/ad-slot.golden.test.ts and the report-page fixtures for the ad case. All traced at A2.
+
+Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4); the cites above are from b80c87129. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
+- [ ] #4 M4: every field the component shows traces to the signed field table or a page-text key, the confidence word and the Sponsored label included; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 One option component draws every option, and the confidence word is a standard element.
+- [ ] #9 Ad positions 1 to 4 draw stacked beneath today's slot, each with the Sponsored label; an off or empty position draws nothing, with no empty box.
+- [ ] #10 The 375 px and tablet layouts are stated and tested (trap 12).
+- [ ] #11 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->

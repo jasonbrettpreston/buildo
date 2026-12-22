@@ -1,0 +1,75 @@
+---
+id: TASK-567
+title: >-
+  McAdopt card: the 3D concepts window at best fit, the title beneath the
+  pictures when swiped up, no counter, the name bubble, the old gallery deleted
+  (ADOPT.CONCEPTS; RR-1264, RR-1268, RR-1272, RR-1286)
+status: LATER
+assignee: []
+created_date: '2026-12-22T14:58:00Z'
+updated_date: '2026-12-22T14:59:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-566
+  - TASK-544
+  - TASK-126
+priority: high
+ordinal: 238210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: the 3D concepts window at best fit, the title beneath the pictures when swiped up, no counter, the name bubble, the old gallery deleted (ADOPT.CONCEPTS; RR-1264, RR-1268, RR-1272, RR-1286)
+
+This card is ADOPT.CONCEPTS, card 9 of the 11 McAdopt cards.
+
+What it builds:
+1. The concepts window of the approved phone report mock. Concept pictures open at best fit (RR-1264).
+2. The style of each concept comes from p<position>-<style> in its image file name, the naming form on task-126.
+3. Swiped up, the title sits beneath the pictures in the BY-LAW SPECIFICATIONS type. The operator chose "Concepts Title - 1 Beneath the pictures" (RR-1286).
+4. No counter. The earlier plan's count inside the window at top right is struck. The operator wrote "The counter for the 3D concepts is not needed - remove" (RR-1286 review item 1).
+5. No heart on the resting concepts (RR-1286 review item 2).
+6. The name bubble, three lines (RR-1268 item O, "1 Three lines"; RR-1272; RR-1274). The approved mock keeps the lines whole at 200%.
+7. The old gallery is deleted: gallery() at mobile/src/components/surfaces/ReportBinding.tsx:468 onward, and selectSlide at mobile/src/components/surfaces/ReportPageHost.tsx:67.
+
+Not on this card: the concept hearts, in the swiped-up view and in the builder's top bubble, and their write (ADOPT.BUILDIT, task-568); Build it and the Build chip (task-568); the stored saved concept (ADOPT.STORED, task-569); the image import and its naming form (task-126).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: expected about 266,000 bytes of review diff, stop 325,000. R 148k, D 20k, G 10k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order and dependencies: it depends on ADOPT.OPTION (task-566), task-544 and task-126. Card zero (task-558) is built and folded. task-126 carries the older trap hash, so it needs a new plan review round with a 15: line when it is next taken. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.BUILDIT (task-568) waits on this card.
+
+Ids claimed in the ledger: MF-155, round-296. FE ids are claimed at plan time. No migration.
+
+Named readers: every reader of gallery() and selectSlide; the many tests that read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx. The reader list comes first, at A2.
+
+Known failure points: an expired cached image link; a concept read error must not take down the main picture. The plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4); the cites above are from b80c87129. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the concepts window's switch subset's evidence from ADOPT.COMPARE, text size and state included, is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option whose concepts it draws.
+- [ ] #4 M4: the title, the style and the bubble lines trace to the signed field table, the image file name or a page-text key; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with gallery() and selectSlide named as deleted and the existing components named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: the window is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 gallery() and selectSlide are deleted and every reader is changed or named not changed.
+- [ ] #9 Concept pictures open at best fit and the style is read from the file name.
+- [ ] #10 Swiped up, the title sits beneath the pictures in the BY-LAW SPECIFICATIONS type.
+- [ ] #11 No counter shows in any state, and no heart shows on the resting concepts.
+- [ ] #12 An expired cached link and a concept read error each show a visible state and leave the main picture drawn.
+- [ ] #13 The name bubble shows its three lines.
+- [ ] #14 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->

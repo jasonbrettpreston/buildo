@@ -1,0 +1,79 @@
+---
+id: TASK-568
+title: >-
+  McAdopt card: Build it on the one engine, the small Build chip that always
+  lets the user build again, the concept heart, plan sheets and the returning
+  open (ADOPT.BUILDIT; RR-1268, RR-1282, RR-1283, RR-1286, RR-1288, RR-1289)
+status: LATER
+assignee: []
+created_date: '2026-12-22T14:58:00Z'
+updated_date: '2026-12-22T14:59:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-567
+  - TASK-563
+  - TASK-569
+priority: high
+ordinal: 239210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: Build it on the one engine, the small Build chip that always lets the user build again, the concept heart, plan sheets and the returning open (ADOPT.BUILDIT; RR-1268, RR-1282, RR-1283, RR-1286, RR-1288, RR-1289)
+
+This card is ADOPT.BUILDIT, card 10 of the 11 McAdopt cards.
+
+What it builds:
+1. Build it on the one shared engine. For an uploaded concept, Build it draws from a short data file of pre-built sections (RR-1289). The form of the concept data files is not ruled; the plan settles it as an open point.
+2. The Build mark: the small chip, bottom left, reading Build with no arrow. The operator chose "Build  Mark - 1 Small Chip" (RR-1286; RR-1282 items a and h).
+3. The chip always lets the user build again. The operator wrote "the chip must always remain - Build" (RR-1286 review item 3). From every state after a build, one press builds: at rest, swiped up, after viewing the image, after the blueprints, and after changing concept and coming back.
+4. Written so either reading in RR-1286 fits with no scope change. The card builds a chip whose word per state is a page-text key chosen by one data value, and a small Blueprints mark that is drawn only when that value selects reading 1. Reading 1: the chip always reads Build, and Blueprints has its own mark. Reading 2: the chip reads Build while the concept image shows and Blueprints while the built model shows (RR-1283, "it should just say Blueprints"). The operator's pick sets the value; it is still open.
+5. The concept heart. It shows in the swiped-up view only, one per concept (RR-1286 review item 2). It also goes in the builder's top bubble on the main viewer. The operator wrote "Actually one change for the mock - the heart for saving favorite 3d concepts should also go in the builder top bubble on the main viewer" (RR-1288). Both hearts save the same concept and stay in step. Neither shows on the small resting concepts. Each sits where it never meets the chip; the next mock round measures the least gap. The heart writes through the hook ADOPT.STORED (task-569) adds in mobile/src/hooks/useTrackedLots.ts. It follows the option heart's existing form: heartButton at mobile/src/components/surfaces/ReportBinding.tsx:414-427, a busy state, the heart.failed line, and the heart.mark and heart.marked keys at mobile/src/generated/surfaces/mobile_parcel_detail.json:17-19.
+6. The window during Build it shows plan sheets. The operator wrote "1 plain sheets", ruled as 1 Plan sheets (RR-1286).
+7. The returning open: opened from Tracked Lots, the report opens on the saved option with the saved concept first (RR-1268, "the favorite option and favorite 3D concept displays"; RR-1286 answer on the Returning test).
+8. Blueprints are uploaded sheet images first (RR-1269 item 3).
+
+The drawn blueprint form is H2 (RR-1290, the operator wrote "I like H2"); it applies where a concept has no uploaded sheet. Open with the operator, which the card fits either way: what the chip reads after a build; where blueprints open.
+
+Not on this card: the stored column and its PATCH (ADOPT.STORED, task-569); the concepts window, title and bubble lines (ADOPT.CONCEPTS, task-567); the engine's motion (ADOPT.ENGINE-2, task-563); the pre-built sections code itself (ADOPT.ENGINE-1, task-562).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: expected about 182,000 bytes of review diff, stop 220,000. R 100k, D 5k, G 3k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order and dependencies: it depends on ADOPT.CONCEPTS (task-567), ADOPT.ENGINE-2 (task-563) and ADOPT.STORED (task-569), whose saved-concept write it uses. Card zero (task-558) is built and folded. It is planned only after ADOPT.CONCEPTS folds.
+
+Ids claimed in the ledger: MF-156, round-297. FE ids are claimed at plan time. No migration.
+
+Named readers: the many tests that read mobile/src/components/surfaces/ReportBinding.tsx and mobile/src/components/surfaces/ReportPageHost.tsx; readers of useTrackedLots.ts and of the heart keys. The reader list comes first, at A2.
+
+Known failure points: unverified at registration, whether the app already opens a tracked lot on its saved option. The plan goes stale after the previous fold, so every cite is re-read (trap 4); the cites above are from b80c87129. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the Build it switch subset's evidence from ADOPT.COMPARE, every state included, is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option where Build it draws.
+- [ ] #4 M4: the chip words, the Blueprints mark and the heart words are page-text keys; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the heartButton form and the engine named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: Build it is rebuilt with existing components on the one engine; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 For an uploaded concept, Build it draws from a short data file of pre-built sections; the plan records how it settled the concept data file form.
+- [ ] #9 The chip is small, bottom left, and reads Build with no arrow.
+- [ ] #10 One press builds again from every state after a build: at rest, swiped up, after viewing the image, after the blueprints, and after changing concept and coming back.
+- [ ] #11 The chip word per state comes from one data value, and both readings pass a test with that value switched.
+- [ ] #12 The concept heart shows in the swiped-up view and in the builder's top bubble, saves the same concept in both, stays in step, never shows on the resting concepts and never meets the chip; it has a busy state and the heart.failed line.
+- [ ] #13 The window during Build it shows plan sheets.
+- [ ] #14 Opened from Tracked Lots, the report opens on the saved option with the saved concept first.
+- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->
