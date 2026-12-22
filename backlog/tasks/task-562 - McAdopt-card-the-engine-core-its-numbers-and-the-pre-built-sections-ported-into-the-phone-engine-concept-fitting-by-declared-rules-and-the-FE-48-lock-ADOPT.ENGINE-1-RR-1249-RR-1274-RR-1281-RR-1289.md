@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:42:00Z'
+updated_date: '2026-12-22T19:45:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -548,4 +548,6 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 C1 (lane mcadoptengine): the engine core port lands beside the old code with ENGINE_NUMBERS, ENGINE_MOTION, the port record, the scene frames and T1 with P1. Recorded deviations, each with its undo: (1) L1 (a) first failed on the settings file's page-text call L at v29-settings.js:43; a separate grounder ruled the stub-list route (GROUNDER-L1.txt in the lane folder; the generator stubs L = (k) => k; undo: drop the stub). (2) The join frames are in scene.parity.json at C1, but the join check needs makeSections, so it runs in the sections block of T1 at C2 (the C1 scene block checks the 72 non-join frames). (3) The join's materials are the sections MAT over a six-entry synthetic table for the body materials the mock's Build it glue takes from its look file (found, roof, trim, glass, door, gdoor), because MAT alone lacks them (the generator failed on the missing roof pair); the six pairs are repo-authored inputs in sections.parity.json, never the look file's values. (4) The tables enter as the mock's rows after its own re-timings (v29-engine.js :226-399 evaluated once by the scratch builder), with the garden-front y applied to g1, g2 and groof of option 5 by the port (the only difference between the two gardens, measured). (5) Inside the closure the mock's dynamic piece, face and skin shapes are typed by one documented alias Dyn; the public API (EngineConfig, Engine, EnginePiece, EngineRow, EngineReno, ENGINE_NUMBERS) is typed.
 
 2026-12-22 C2 (lane mcadoptengine): buildSections.ts (makeSections, typed ConceptData), SECTION_MATERIALS and SECTION_SKINS, sections.parity.json (94 frames: 90 parts, 2 compiles, 2 refusals) and the sections block of T2 with the join check (the three join scene frames equal). The refusal frames store the port's messages with the mock's own error text beside them (the mock throws on both, with other words).
+
+2026-12-22 C3 (lane mcadoptengine): conceptFit.ts (pure), concept-fit-rules.json shipped unruled, fit.parity.json (77 frames: the 19 rule keys at, below and above their values = 57, basis flat and pitched, unruled and nulls, the basis figure null, NaN, 0, negative and Infinity, and the error refusals) and T3. Deviation: the fit frames were written by a separate scratch reading of plan 3.5 (fit-gen.mjs in the lane folder, never the repo function), not typed one by one; their claim stays internal consistency with the written spec.
 <!-- SECTION:NOTES:END -->

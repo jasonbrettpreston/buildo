@@ -11,6 +11,8 @@ import path from 'node:path';
 import { ENGINE_NUMBERS } from '../src/constants/buildAnimation';
 import { makeEngine, type Engine, type EngineConfig } from '../src/lib/buildScene';
 import { makeSections, type ConceptData, type Sections } from '../src/lib/buildSections';
+import { conceptFit, ELEMENT_KEYS, type FitConcept, type FitRules, type MaxBuild } from '../src/lib/conceptFit';
+import shippedRules from '../src/constants/concept-fit-rules.json';
 
 type Mock = { role: string; sha256: string };
 type RecordFile = { role: string; name: string; version: string; bytes: number; sha256: string; portedTo: string[]; scope: string };
@@ -161,6 +163,55 @@ describe('engine parity frames (task-562, PLAN-562-v4 3.6)', () => {
       expect({ city: shaOf(E.cityLayer()), land: [E.landAt(1)], marks: E.marks() }).toEqual(scene.consts.join);
       const got = [E.turnStart(1), E.turnStart(1) + each / 2, E.turnStart(1) + each - 16].map((t) => sceneFrame('join', E, 1, t, true));
       expect(got).toEqual(scene.frames.filter((f) => f.c === 'join'));
+    });
+  });
+
+  describe('fit frames: internal consistency with the written fit spec (no mock fit function, F5); inline rule sets, spec id checked (T3, C3)', () => {
+    type Patch = [(string | number)[], unknown] | null;
+    type FitFrame = { id: string; rules: Patch; maxBuild: Patch; concept: Patch; expect: unknown };
+    type FitFile = { schema: string; mock: null; spec: string; claim: string; rules: FitRules[]; maxBuild: MaxBuild[]; concept: FitConcept; frames: FitFrame[] };
+    /** A fit frames file is refused unless it carries the spec id and the inline rule sets (the fit has no mock to name). */
+    const fitFileProblems = (o: Partial<FitFile>): string[] => [!o.spec ? 'no spec id' : '', !Array.isArray(o.rules) || o.rules.length === 0 ? 'no inline rule sets' : ''].filter(Boolean);
+    const live = (v: unknown): unknown => (v === 'NaN' ? NaN : v === 'Infinity' ? Infinity : v);
+    const patch = <T>(base: T, p: Patch): T => {
+      const x = JSON.parse(JSON.stringify(base)) as Record<string | number, unknown>;
+      if (p) { let t = x; const path = p[0]; for (let i = 0; i < path.length - 1; i++) t = t[path[i]] as Record<string | number, unknown>; if (p[1] === '__delete') delete t[path[path.length - 1]]; else t[path[path.length - 1]] = live(p[1]); }
+      return x as T;
+    };
+    const run = (c: FitConcept, m: MaxBuild, r: FitRules): unknown => { try { return conceptFit(c, m, r); } catch (e) { return { error: (e as Error).message }; } };
+    const file = readJson<FitFile>(path.join(FIX, 'fit.parity.json'));
+
+    it('the fit frames carry the spec id and inline rule sets, name no mock, and a file without them is refused', () => {
+      expect(fitFileProblems(file)).toEqual([]);
+      expect(file.mock).toBeNull();
+      expect(file.spec).toBe('PLAN-562 3.5 conceptFit, RR-1274');
+      expect(fitFileProblems({ ...file, spec: '' })).toEqual(['no spec id']);
+      expect(fitFileProblems({ ...file, rules: [] })).toEqual(['no inline rule sets']);
+    });
+
+    it('conceptFit equals every fit frame (each rule key at, below and above its value; basis flat and pitched; every refusal)', () => {
+      expect(file.frames.length).toBeGreaterThanOrEqual(57);
+      for (const fr of file.frames) expect({ id: fr.id, got: run(patch(file.concept, fr.concept), patch(file.maxBuild[0], fr.maxBuild), patch(file.rules[0], fr.rules)) }).toEqual({ id: fr.id, got: fr.expect });
+    });
+
+    it('planted: an unruled set that returned a number, and a basis figure of null, NaN, 0 or below, are caught as evaluated false, never 0 or NaN', () => {
+      const r = file.rules[0], m = file.maxBuild[0], c = file.concept;
+      expect(conceptFit(c, m, { ...r, status: 'unruled' })).toEqual({ evaluated: false });
+      for (const v of [null, NaN, 0, -1]) expect(conceptFit(c, { ...m, gfa_max_m2: v }, r)).toEqual({ evaluated: false });
+      expect(() => conceptFit({ ...c, elements: { ...c.elements, chimney: 1 } as FitConcept['elements'] }, m, r)).toThrow('fit: no rule for element chimney');
+    });
+
+    it('the shipped rules file: unruled exactly while a value is null, every element key present, and the fit returns exactly evaluated false', () => {
+      const rules = shippedRules as FitRules;
+      const nulls = rules.body.basis === null || rules.body.targetShare === null || ELEMENT_KEYS.some((k) => Object.values(rules.elements[k]).some((v) => v === null));
+      expect(rules.status === 'unruled').toBe(nulls);
+      expect(Object.keys(rules.elements).sort()).toEqual([...ELEMENT_KEYS].sort());
+      expect(conceptFit(file.concept, file.maxBuild[0], rules)).toEqual({ evaluated: false });
+    });
+
+    it('the content key the bubble binds evaluated false to holds Not yet evaluated (task-568 binds it)', () => {
+      const detail = readJson<{ content: Record<string, string> }>(path.resolve(__dirname, '../src/generated/surfaces/mobile_parcel_detail.json'));
+      expect(detail.content['build.not_evaluated']).toBe('Not yet evaluated');
     });
   });
 });

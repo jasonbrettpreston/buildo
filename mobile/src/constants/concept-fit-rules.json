@@ -1,0 +1,19 @@
+{
+  "schema": "concept-fit-rules-v1",
+  "status": "unruled",
+  "source": "RR-1274",
+  "body": { "basis": null, "targetShare": null },
+  "elements": {
+    "deck": { "counts": null, "maxShare": null, "unit_m2": null },
+    "porch": { "counts": null, "maxShare": null, "unit_m2": null },
+    "steps": { "counts": null, "maxShare": null, "unit_m2": null },
+    "gutter": { "counts": null, "maxShare": null, "unit_m2": null },
+    "parapet": { "counts": null, "maxShare": null, "unit_m2": null },
+    "cornice": { "counts": null, "maxShare": null, "unit_m2": null }
+  },
+  "partElement": {
+    "parapet": "parapet", "cornice": "cornice", "roofdeck": "deck", "deck": "deck", "gutter": "gutter", "steps": "steps", "porch": "porch",
+    "gable": null, "wgroup": null, "wall": null, "floor": null, "roof": null, "window": null, "door": null, "garage": null, "band": null, "stair": null,
+    "openings": null
+  }
+}
