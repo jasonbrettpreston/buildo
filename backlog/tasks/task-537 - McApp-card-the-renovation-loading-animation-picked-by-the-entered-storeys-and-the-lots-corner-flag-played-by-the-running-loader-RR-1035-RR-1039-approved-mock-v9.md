@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-22T18:03:00Z'
+updated_date: '2026-12-22T18:46:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -62,4 +62,6 @@ Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" and "4. yes"; RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The design source moves from mock v9 to the approved phone report mock, drawn on the one shared engine: the renovation animation is played by the loader that task-564 (ADOPT.LOADER) builds on the engine that task-563 (ADOPT.ENGINE-2) lands, not by a second loader (the build rule of RR-1039 stands). Milestone m-8 (it had none). It now depends on task-563 and task-564 as well as task-138 and task-510. The selection rule of RR-1039 and the notes of 2026-12-09 to 2026-12-21 stay.
 
 Dated note 2026-12-22 (task-562 plan PLAN-562-v2): the engine factory carries reno as a typed hook interface only (ostart, plan, flat, N, extra, spin, cammod), off by default, with no renovation data and no reno frames; this card wires it and adds its frames.
+
+Dated note 2026-12-22 (from task-562's plan): task-562 frames corner true and no lane on the default and garden-back instances only; reno storeys and rows frames and the reno hook frames are this card's.
 <!-- SECTION:NOTES:END -->
