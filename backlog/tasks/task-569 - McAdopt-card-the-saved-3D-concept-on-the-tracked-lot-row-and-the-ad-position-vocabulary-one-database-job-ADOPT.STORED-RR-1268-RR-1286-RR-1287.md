@@ -3,10 +3,11 @@ id: TASK-569
 title: >-
   McAdopt card: the saved 3D concept on the tracked lot row and the ad position
   vocabulary, one database job (ADOPT.STORED; RR-1268, RR-1286, RR-1287)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptstored'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:33:00Z'
+updated_date: '2026-12-22T16:38:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -19,6 +20,17 @@ references:
   - docs/reports/reviews/task-569/seat-integration-1.md
   - docs/reports/reviews/task-569/seat-reality-check-1.md
   - docs/reports/reviews/task-569/seat-regression-1.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 240210
@@ -874,3 +886,9 @@ regression#2 MED folded P8 parcels-tracked.i
 regression#3 MED folded a stated departure f
 regression#4 MED folded T5 pins what keeps t
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 taken on the board at lane launch (lane mcadoptstored, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstored, branch wf2/mcadoptstored), RR-0240
+<!-- SECTION:NOTES:END -->
