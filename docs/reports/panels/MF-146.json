@@ -1,0 +1,28 @@
+{
+  "task": "MF-146",
+  "item": "task-558: McAdopt standard, card zero: the one adoption file docs/specs/02-web-admin/mcadopt-standard.md (the mock as the standard, the builder rules with sources, the two seat questions with instruments, checklist A to F, the fixed acceptance lines M1 to M7); the fifteenth known trap in Spec 137 section 7.6 naming it; the dated notes of 2026-12-21 on Spec 126 section 0b item 8 and its register row; Spec 136 and the system map regenerated; the trap-count pin re-pinned 14 to 15; and C3, the OWED branch of the C-T3 pattern in src/tests/surfaces/handbook-rule-map.logic.test.ts widened to the generator note-count suffix (a reader the plan missed, ruled route a).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "C1 the red evidence and the card; C2 the work; commit 0b, prereg-MF-146-1 (round 287) and this record (records only); C3 the one test line with the McFrontend trailer",
+  "cards": [
+    "Operator, verbatim (RR-1280): \"This is my concern - needs to be apart of the task plan or something added now - with the pre-checklist etc and all the planning\"",
+    "Operator, verbatim (RR-1281): \"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"",
+    "Operator, verbatim (RR-1278), first words: \"I agree if the grounder agrees\"",
+    "Operator, verbatim (RR-1242): \"are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen\""
+  ],
+  "plan": "The task-558 Implementation Plan (PLAN-558-v3), reviewed by the repo review tool on docs/reports/reviews/task-558/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-558/GROUNDER-PLAN.md and TRIAGE-PLAN.md; the station failure on da7dfcf4d ruled route (a) by a separate route grounder.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptstd/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate route grounder (station failure, route a)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptstd/",
+  "notes": []
+}

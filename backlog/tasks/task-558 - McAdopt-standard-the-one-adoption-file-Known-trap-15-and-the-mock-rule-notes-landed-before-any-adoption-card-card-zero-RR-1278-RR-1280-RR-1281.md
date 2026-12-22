@@ -3,11 +3,11 @@ id: TASK-558
 title: >-
   McAdopt standard: the one adoption file, Known trap 15 and the mock rule
   notes, landed before any adoption card (card zero; RR-1278, RR-1280, RR-1281)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:49:00Z'
+updated_date: '2026-12-22T03:35:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptstd/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptstd/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptstd/TRIAGE.md
 priority: high
 type: build
 ordinal: 229210
@@ -46,30 +49,30 @@ Not a tool change: no hook, gate or brief tool is edited (RR-1281: no tooling ca
 
 Sized at registration (RR-1238): expected about 59,000 bytes, stop 80,000. Ids claimed in the ledger: MF-146, round 287. No migration, no register row.
 
-Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-trap-15-and-the-mock-rule-notes-landed-before-any-adoption-card-card-zero-RR-1278-RR-1280-RR-1281.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, src/tests/backlog/rule-lists.logic.test.ts
+Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-trap-15-and-the-mock-rule-notes-landed-before-any-adoption-card-card-zero-RR-1278-RR-1280-RR-1281.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, src/tests/backlog/rule-lists.logic.test.ts, src/tests/surfaces/handbook-rule-map.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-146-1.json, docs/reports/panels/MF-146.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The file docs/specs/02-web-admin/mcadopt-standard.md exists at one path, with no second copy of its text anywhere in the repo outside this card own plan records (its card file and docs/reports/reviews/task-558), and holds the five parts: the mock as the standard, the builder rules with sources, the two seat questions with instruments, the checklist A to F, the fixed acceptance lines.
-- [ ] #2 Spec 137 section 7.6 holds trap 15 naming that file, under 320 characters with a path and line source; the test that counts the traps is re-pinned to 15 and proven red before the edit.
-- [ ] #3 Spec 126 line 79 and the FE-48 register row carry the dated note of 2026-12-21 on the same line, with no line moved; the surface handbook and the system map are regenerated and their drift locks pass.
-- [ ] #4 Every reader of what this card changes is listed in the plan with its path and line and is either on the Files line or named not changed with a reason.
-- [ ] #5 The plan carries the checklist A to F, every item, with the plan section that meets each and a result line for each (RR-1242).
+- [x] #2 Spec 137 section 7.6 holds trap 15 naming that file, under 320 characters with a path and line source; the test that counts the traps is re-pinned to 15 and proven red before the edit.
+- [x] #3 Spec 126 line 79 and the FE-48 register row carry the dated note of 2026-12-21 on the same line, with no line moved; the surface handbook and the system map are regenerated and their drift locks pass.
+- [x] #4 Every reader of what this card changes is listed in the plan with its path and line and is either on the Files line or named not changed with a reason.
+- [x] #5 The plan carries the checklist A to F, every item, with the plan section that meets each and a result line for each (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -542,4 +545,26 @@ regression#1 MED folded Mock 10, the loading
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 taken on the board at lane launch (lane mcadoptstd, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstd, branch wf2/mcadoptstd), RR-0240
+
+2026-12-22 C1 (lane mcadoptstd): the trap-count pin FP1 re-pinned 14 to 15 at rule-lists.logic.test.ts:1323 and :1326; red proven by the pre-commit related run before trap 15 lands (evidence docs/reports/lanes/2026-12-22/mcadoptstd/red-C1.out).
+
+2026-12-22 C1 form: the pre-commit related run refused the attempt (1 failed, 131 passed: FP1 expected 15, got 14), so, as the task-556 C1 precedent (4564c111d), C1 commits the red evidence and the card; the re-pinned test lands in C2 with trap 15.
+
+2026-12-22 C2 (lane mcadoptstd): new docs/specs/02-web-admin/mcadopt-standard.md (8,272 characters, the plan 3a text); trap 15 inserted at Spec 137 line 241 (306 characters); dated notes appended to Spec 126 line 79 and the FE-48 row (Spec 135 line 70), no line moved; generate-surface-handbook --write then --check exit 0 (74 rules), surface-rule-map.json byte-identical, fe.48 prints +1 dated note; npm run system-map: one row at 00_system_map.md:113 (122 specs); spec-split-check --check clean; rule-lists page --check current; planner brief prints 15 traps, hash a3e9643dc17f; FP1 re-pin lands here.
+
+2026-12-22 reader missed by the plan: src/tests/surfaces/handbook-rule-map.logic.test.ts :303-306, the OWED branch of C-T3 (its pattern ends at the lock path, so the FE-48 line with +1 dated note fails); found by the station on da7dfcf4d (1 failed of 31,215); ruled by the route grounder (lane folder GROUNDER-ROUTE-STATION-FAIL.txt), route (a): keep both notes, widen the one pattern. The test, prereg-MF-146-1.json (round 287) and docs/reports/panels/MF-146.json join the Files line; commit 0b lands the prereg and the panel record alone with the card, then C3 the one test line with McFrontend-Task: MF-146.
+
+2026-12-22 C3 (lane mcadoptstd): handbook-rule-map.logic.test.ts:306, the OWED branch of C-T3 ends with the lock and the optional suffix (?: · \+\d+ dated notes?)?$ (the generator prints +1 dated note and +N dated notes); a dated comment above it; red was the station on da7dfcf4d (FE-48), green by this commit's hooks and the station.
+
+2026-12-22 output review round 1 inputs (single form): check-lane-close.mjs --review-diff task-558 at 3bf3cdbbc, 53,336 bytes over 10 files, saved once as docs/reports/lanes/2026-12-22/mcadoptstd/in-out-single.txt beside the TASK file; STATION PASS on 3bf3cdbbc came first; the lane rules on no finding.
+
+2026-12-22 output review round 1: the separate reviewer (reviewer-558-out, single form, Reviewed 178eb9ef0) saved by save-report as docs/reports/lanes/2026-12-22/mcadoptstd/GROUNDER.md: 5 findings CONFIRMED (review#1, #2, #4, #5 LOW; review#3 NIT), 5 dropped after verifying, 0 CONFLICT; committed before any outcome.
+
+2026-12-22 output review round 1 outcomes in TRIAGE.md: review#1 pile; review#2 to review#5 wontfix; no fix after the review (no HIGH or MED); check-lane-close.mjs --outcomes: checked 5 ids (single form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 4 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-22/mcadoptstd/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptstd/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

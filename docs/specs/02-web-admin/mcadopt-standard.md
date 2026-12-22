@@ -1,0 +1,75 @@
+# McAdopt standard: adopting the approved phone report mock
+
+**Status:** ACTIVE
+
+> **Role: standard.** The one copy of the block every McAdopt card applies whole (Spec 137 section 7.6, trap 15; RR-1280, RR-1281). Cards name this file and never restate it. It condenses the rulings that apply (RR-1275) and replaces no handbook or rule list (the orchestrator's reading under RR-1276: the standard itself is unchanged, same handbooks, same suite).
+
+A McAdopt card's Description carries this one line, alone on its own line, exactly:
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+## 1. The mock is the standard
+Design and wording are fixed by the approved phone report mock, the fields by the signed field table, and done is measured against the mock (RR-1263 item 7, RR-1276). A question the mock answers is read from it, not asked. Only the engine core (engine, motion, the engine's numbers) enters the repo, once, as the one shared engine; the scene, page files, mock-only texts and trial data never do; the page is rebuilt with existing components (Spec 126 section 0b item 8, dated note 2026-12-21; RR-1248, RR-1278, RR-1281).
+
+## 2. Rules that bind a builder
+1. A card that changes what the report draws proves the app against the mock on its seven switches (text size, storeys, lot, lane, phone width, phone height, state) once ADOPT.COMPARE has folded; before that its plan says so (RR-1266).
+2. Text at 130% works as on the mock; at 200% cut text is accepted and no line is added (RR-1263 item 2, RR-1198).
+3. One standard element set for every option, in the existing report schema and its generator; no second structure (RR-1260, RR-1261, RR-1262).
+4. Existing components, bindings and patterns only; say what is deleted and reused (Spec 126 section 0b item 4; RR-1267).
+5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
+6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).
+7. An option shows only when its switch-on card adds it to the accepted list; the laneway option (o6) has no switch-on card and stays hidden (RR-1262, RR-1270 item 4).
+8. 3D concept images ship and open at best fit; the City trial plan never ships (RR-1264, RR-1251).
+9. The engine fits a concept to the option's max build by declared rules; the bubble shows style, fitted size and max build, never bedrooms or lot size; names come from the saved image file names (RR-1268, RR-1269, RR-1272, RR-1274).
+10. Navigation is a route, tunables are data, every failure has a visible state (fe.36, fe.47, fe.54).
+11. Nothing is cut; no card is split after its plan (RR-1221, RR-1238).
+12. A ruling is quoted verbatim and lands as a register row with one lock or a dated note (Spec 126 section 0b item 6).
+
+## 3. Seat questions (paste unchanged into the seat prompt)
+Integration. You are given the full mock (path and sha256), its signed field table, the whole McAdopt plan with every later card, and this card. Answer as finding lines. Backward: which existing files and tests read what this card moves, adds or deletes, and is each on the Files line or named not changed with a reason? Forward: do this card's parts fit the finished report as the mock and the later cards draw it, so that no later card must rework them? Name any part shaped only for this card.
+
+Reality check. Your instruments are the report schema generator (scripts/analysis/report-schema.mjs and its outputs, the page table and its declaration) and real stored data, read only; not the parcel audit scripts. Answer as finding lines. First: for every mock field this card shows, is there a schema field, and does real stored data fill it for every option, lot type and state? Where it does not, what does the page show, and does it match the mock's state? If the card shows no field, say so. Second: do the values look plausible on screen?
+
+## 4. Checklist A to F (RR-1242; the plan carries every item with the section that meets it and a result line)
+A1 Size at registration, file by file from git, tests apart, floor added; over the limits (build about 150,000 bytes, plan about 70,000 characters), split now.
+A2 Every file and reader gathered first (grep, path:line), before the planner starts.
+A3 Ids claimed in the ledger and each confirmed free at the board head.
+A4 Open operator choices settled before the planner starts; a grounder rules scope points first.
+A5 Spec 137 section 7.6 texts land before the plan is written or after the lane launches, never between.
+B1 Every not-changed reader traced by reading; a folder line only where one reason holds for all.
+B2 Generators: run order, flags from each header, every file written; an off-list write is restored and named.
+B3 Files line: plain paths, generated outputs, the system map for a new spec path; not the queue file.
+B4 An id row, its test and red evidence in one commit; the id left out of the message.
+B5 Size by group with the registration figures and the stop; no split after this.
+B6 Database steps scheduled: test-stack rehearsal; the dev apply is the operator's typed GO.
+B7 Known traps and the failure-path block in the tool's form.
+B8 No cite of the queue file or a card file in the plan or the grounder's brief.
+B9 Every prereg rule id read RULED, not OWED, in Spec 135; an OWED id is named in words.
+B10 A migration brings the step report refresh (paths on the Files line and in the size) and the DB job constants.
+C1 The real lens prompt measured before the first run; the bound set once.
+C2 plan-readers, then the plan-prep review dry run, before the real run. Ruling quotes sit under ## RR-NNNN ( headings.
+C3 Seats asked as in section 3; the integration seat is asked for all files and tests that read what the plan moves.
+C4 The grounder rules every finding before any fold; its brief carries the cite rules in full.
+C5 One planner fold, replacing text; plan length before and after.
+C6 A plan edit wipes the review block: run the post step again.
+D1 Queue row committed before the grounder's final re-issue and fold check.
+D2 Any card note before the fold check, never after.
+D3 Fold check and re-issue; save by dry run then save; plan-prep commit dry run then real.
+D4 Name scan of the brief text with the read-only scan function.
+D5 Launch dry run, launch, one Agent call with the BRIEF-FILE line; one Task trailer per card touched.
+E1 The lane copies this checklist into NEXT.md and ticks it in order; a wide related test run at the first edit.
+E2 Off-list path, size over the stop or a contradiction: a grounder rules; the lane goes on; not asked of the operator.
+E3 Station before the output review; the reviewer file committed before any fix.
+E4 Reviewer brief with the close rules in full and the fix commit's files from git; a re-issued record takes the next number.
+E5 Close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.
+E6 After the push line, no board write until he has pushed.
+F1 Counts from the file; nothing called done without its result line; unverified marked.
+
+## 5. Fixed acceptance lines (every McAdopt card; each answered met with its evidence, or not applicable with a reason)
+A card carries the ids M1 to M7, each with its answer; it does not copy the text of an M line.
+M1. The plan answers trap 15 and applies this file whole.
+M2. Where the card changes what the report draws, once ADOPT.COMPARE (card 1) has folded: its switch subset's evidence is generated, current to the page-table sha and green; each failed pair is fixed or ruled (RR-1266).
+M3. report-schema.mjs --check is green; once ADOPT.GEN-1 has landed gate RS-13, strict (RS-13) for every option the card touches (RR-1262).
+M4. Every shown field traces to the signed field table or a page-text key; no literal text or number in a binding (fe.05, fe.34).
+M5. The card reports lines added and removed in mobile/src, src/lib and src/components, and what it deleted and reused (RR-1267).
+M6. Both seat answers are on record as finding lines and ruled.
+M7. No mock page file, mock-only text or trial data is in the diff (Spec 126 section 0b item 8). Field keys in the manifest and engine parity frames are engine or schema data, not mock-only text; mock labels and sample values are.
