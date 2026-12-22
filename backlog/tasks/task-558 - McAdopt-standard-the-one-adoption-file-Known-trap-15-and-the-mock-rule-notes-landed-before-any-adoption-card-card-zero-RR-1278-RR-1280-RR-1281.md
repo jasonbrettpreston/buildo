@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:12:00Z'
+updated_date: '2026-12-22T02:41:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -61,7 +61,7 @@ Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-tra
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-558-v1 · task-558 · McAdopt standard (card zero) · McFrontend · lane mcadoptstd · board wf2/board at 9634b2713 (every cite below was re-read at this head)
+PLAN-558-v3 · task-558 · McAdopt standard (card zero) · McFrontend · lane mcadoptstd · board wf2/board at 41089b6bf (every cite below was re-read at this head)
 
 Six fixes to revision 8. Each is checked in the sections below.
 1. The new file needs a role banner. Without one, `spec-split-check.mjs --check` fails, and src/tests/spec-split.infra.test.ts runs that check on the real tree. The rule is arm (vii) at scripts/analysis/spec-split-check.mjs:529-552, and it walks every .md under docs/specs at :499-514.
@@ -74,7 +74,7 @@ Six fixes to revision 8. Each is checked in the sections below.
 Also corrected: plan-protocol.md is in 00-architecture, not 02-web-admin. No unnumbered file exists in 02-web-admin today.
 
 0. HEAD, IDS, PATH
-- Board head 9634b2713. Type build, milestone m-3, labels LANE-REPORT and McFrontend. The card has no McAdopt label, so card 1's McAdopt test does not judge it.
+- Board head 41089b6bf. Type build, milestone m-3, labels LANE-REPORT and McFrontend. The card has no McAdopt label, so card 1's McAdopt test does not judge it.
 - Ids: MF-146 is in ~/Buildo-scratch/ids. round-287 is also there, but no prereg is written, so it stays claimed and unused (ledger ids are never reused). FE id: none. Migration: none.
 - The orchestrator writes the queue row for this card before the fold check (D1); this plan cites the queue for nothing.
 - Path: full plan stage. Not light: docs/specs is not on light.allow.
@@ -100,20 +100,20 @@ Rule-list rows, checked against scripts/analysis/rule-lists.json by row glob:
 - Red evidence goes under docs/reports/lanes/ (exempt, always allowed).
 
 Is a NEW unnumbered .md in docs/specs/02-web-admin accepted?
-- spec-paths (src/tests/surfaces/spec-paths.infra.test.ts:17): only `NUMBERED_RE = /(?:^|\/)(13[56])_[^/]*\.md$/` is judged. An unnumbered file is outside it. Accepted.
-- System map: the prefix becomes '99' when there is no number (generate-system-map.mjs:41-42), as for plan-protocol (00_system_map.md:24). Sorting puts the row last in Web Admin, after :112.
+- spec-paths (src/tests/surfaces/spec-paths.infra.test.ts:16): only `NUMBERED_RE = /(?:^|\/)(13[56])_[^/]*\.md$/` is judged. An unnumbered file is outside it. Accepted.
+- System map: the prefix becomes '99' when there is no number (generate-system-map.mjs:41-42), as for plan-protocol (00_system_map.md:24) and two_client_architecture.md, the two unnumbered specs today, both in 00-architecture. Sorting puts the row last in Web Admin, after :112.
 - system-map.infra.test.ts:303 (canonical headings): accepted. The file has no Target Files headings.
-- system-map.infra.test.ts:328: skips unnumbered files (`if (!id …) continue`).
+- system-map.infra.test.ts:332: skips unnumbered files (`if (!id …) continue`).
 - spec-split arm (vii): accepted only with one banner `> **Role: standard.**` from ROLE_VOCAB (:477-479). The file carries it.
 - generate-target-files.mjs: no blocks, so no drift.
 - check-spec-diff: not triggered.
 - chk3: the globs are src/components/report/**, src/components/search/**, mobile/src/components/** and mobile/src/constants/report*. docs is not among them.
-- Home kept: docs/specs/02-web-admin is the McFrontend home (FE-16, spec-paths.infra.test.ts:1).
+- Home kept unnumbered: docs/specs/02-web-admin is the McFrontend home (FE-16, spec-paths.infra.test.ts:1), and spec-paths.infra.test.ts:16 judges only files named 135_ or 136_.
 
 3. THE EXACT TEXT OF EVERY EDIT
 
 3a. NEW docs/specs/02-web-admin/mcadopt-standard.md
-- 7,488 characters, measured with wc -m. This is over the "about 6,000" guide. The excess is section 4: the checklist keeps all 33 items (A1-A5, B1-B10, C1-C6, D1-D5, E1-E6, F1), one line each, in the checklist's own order.
+- 8,272 characters, measured with wc -m on the folded text. This is over the "about 6,000" guide. The excess is section 4 (the checklist keeps all 33 items, A1-A5, B1-B10, C1-C6, D1-D5, E1-E6, F1, one line each, in the checklist's own order) and the review's added riders.
 - Left out: task-556's "ADDED bound overlap" item, which is specific to that card.
 - Sources checked by reading:
 - fe.05 (136:46), fe.06 (:49), fe.18 (:85), fe.34 (:133), fe.36 (:139), fe.47 (:172), fe.54 (:193).
@@ -123,31 +123,32 @@ Is a NEW unnumbered .md in docs/specs/02-web-admin accepted?
 - scripts/analysis/report-schema.mjs (--check at :25), scripts/surfaces/_schema/report-page.json and report-v2.decl.json exist.
 - Changed from revision 8:
 - Rule 2 now matches RR-1263 item 2 and RR-1198 exactly.
-- The unsourced "operator 2026-11-20" rule is gone; the banner cites RR-1275 instead.
-- M2, M3 and M4 are conditional, so cards 1, 4 and 5 can answer them (section 10).
+- The unsourced "operator 2026-11-20" rule is gone; the banner cites RR-1275 and the orchestrator's reading under RR-1276 instead.
+- M2, M3 and M4 are conditional, so cards 1, 4 and 5 can answer them (section 10); Rule 1, Rule 7, M2 and M3 name the card or gate they wait on.
 - The reality-check seat question has a "shows no field" exit.
-- It names the Standard: line that card 1's test reads.
+- It names the Standard: line that card 1's test reads, alone on its own line.
 
 ```
 # McAdopt standard: adopting the approved phone report mock
 
 **Status:** ACTIVE
 
-> **Role: standard.** The one copy of the block every McAdopt card applies whole (Spec 137 section 7.6, trap 15; RR-1280, RR-1281). Cards name this file and never restate it. It condenses the rulings that apply and replaces no rule list (RR-1275).
+> **Role: standard.** The one copy of the block every McAdopt card applies whole (Spec 137 section 7.6, trap 15; RR-1280, RR-1281). Cards name this file and never restate it. It condenses the rulings that apply (RR-1275) and replaces no handbook or rule list (the orchestrator's reading under RR-1276: the standard itself is unchanged, same handbooks, same suite).
 
-A McAdopt card's Description carries the line: Standard: docs/specs/02-web-admin/mcadopt-standard.md
+A McAdopt card's Description carries this one line, alone on its own line, exactly:
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 ## 1. The mock is the standard
 Design and wording are fixed by the approved phone report mock, the fields by the signed field table, and done is measured against the mock (RR-1263 item 7, RR-1276). A question the mock answers is read from it, not asked. Only the engine core (engine, motion, the engine's numbers) enters the repo, once, as the one shared engine; the scene, page files, mock-only texts and trial data never do; the page is rebuilt with existing components (Spec 126 section 0b item 8, dated note 2026-12-21; RR-1248, RR-1278, RR-1281).
 
 ## 2. Rules that bind a builder
-1. Prove the app against the mock on its seven switches: text size, storeys, lot, lane, phone width, phone height, state (RR-1266).
+1. A card that changes what the report draws proves the app against the mock on its seven switches (text size, storeys, lot, lane, phone width, phone height, state) once ADOPT.COMPARE has folded; before that its plan says so (RR-1266).
 2. Text at 130% works as on the mock; at 200% cut text is accepted and no line is added (RR-1263 item 2, RR-1198).
 3. One standard element set for every option, in the existing report schema and its generator; no second structure (RR-1260, RR-1261, RR-1262).
 4. Existing components, bindings and patterns only; say what is deleted and reused (Spec 126 section 0b item 4; RR-1267).
 5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
 6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).
-7. Only built options show; each is turned on by its own switch-on card (RR-1262, RR-1270 item 4).
+7. An option shows only when its switch-on card adds it to the accepted list; the laneway option (o6) has no switch-on card and stays hidden (RR-1262, RR-1270 item 4).
 8. 3D concept images ship and open at best fit; the City trial plan never ships (RR-1264, RR-1251).
 9. The engine fits a concept to the option's max build by declared rules; the bubble shows style, fitted size and max build, never bedrooms or lot size; names come from the saved image file names (RR-1268, RR-1269, RR-1272, RR-1274).
 10. Navigation is a route, tunables are data, every failure has a visible state (fe.36, fe.47, fe.54).
@@ -160,7 +161,7 @@ Integration. You are given the full mock (path and sha256), its signed field tab
 Reality check. Your instruments are the report schema generator (scripts/analysis/report-schema.mjs and its outputs, the page table and its declaration) and real stored data, read only; not the parcel audit scripts. Answer as finding lines. First: for every mock field this card shows, is there a schema field, and does real stored data fill it for every option, lot type and state? Where it does not, what does the page show, and does it match the mock's state? If the card shows no field, say so. Second: do the values look plausible on screen?
 
 ## 4. Checklist A to F (RR-1242; the plan carries every item with the section that meets it and a result line)
-A1 Size at registration, file by file from git, tests apart, floor added; over the limits, split now.
+A1 Size at registration, file by file from git, tests apart, floor added; over the limits (build about 150,000 bytes, plan about 70,000 characters), split now.
 A2 Every file and reader gathered first (grep, path:line), before the planner starts.
 A3 Ids claimed in the ledger and each confirmed free at the board head.
 A4 Open operator choices settled before the planner starts; a grounder rules scope points first.
@@ -176,8 +177,8 @@ B8 No cite of the queue file or a card file in the plan or the grounder's brief.
 B9 Every prereg rule id read RULED, not OWED, in Spec 135; an OWED id is named in words.
 B10 A migration brings the step report refresh (paths on the Files line and in the size) and the DB job constants.
 C1 The real lens prompt measured before the first run; the bound set once.
-C2 plan-readers, then the plan-prep review dry run, then the real run.
-C3 Seats asked as in section 3.
+C2 plan-readers, then the plan-prep review dry run, before the real run. Ruling quotes sit under ## RR-NNNN ( headings.
+C3 Seats asked as in section 3; the integration seat is asked for all files and tests that read what the plan moves.
 C4 The grounder rules every finding before any fold; its brief carries the cite rules in full.
 C5 One planner fold, replacing text; plan length before and after.
 C6 A plan edit wipes the review block: run the post step again.
@@ -187,7 +188,7 @@ D3 Fold check and re-issue; save by dry run then save; plan-prep commit dry run 
 D4 Name scan of the brief text with the read-only scan function.
 D5 Launch dry run, launch, one Agent call with the BRIEF-FILE line; one Task trailer per card touched.
 E1 The lane copies this checklist into NEXT.md and ticks it in order; a wide related test run at the first edit.
-E2 Off-list path, size over the stop or a contradiction: a grounder rules; the lane goes on.
+E2 Off-list path, size over the stop or a contradiction: a grounder rules; the lane goes on; not asked of the operator.
 E3 Station before the output review; the reviewer file committed before any fix.
 E4 Reviewer brief with the close rules in full and the fix commit's files from git; a re-issued record takes the next number.
 E5 Close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.
@@ -195,17 +196,18 @@ E6 After the push line, no board write until he has pushed.
 F1 Counts from the file; nothing called done without its result line; unverified marked.
 
 ## 5. Fixed acceptance lines (every McAdopt card; each answered met with its evidence, or not applicable with a reason)
+A card carries the ids M1 to M7, each with its answer; it does not copy the text of an M line.
 M1. The plan answers trap 15 and applies this file whole.
-M2. Where the card changes what the report draws, once the comparison tool exists: its switch subset's evidence is generated, current to the page-table sha and green; each failed pair is fixed or ruled (RR-1266).
-M3. report-schema.mjs --check is green; once the per-option completeness view exists, strict for every option the card touches (RR-1262).
+M2. Where the card changes what the report draws, once ADOPT.COMPARE (card 1) has folded: its switch subset's evidence is generated, current to the page-table sha and green; each failed pair is fixed or ruled (RR-1266).
+M3. report-schema.mjs --check is green; once ADOPT.GEN-1 has landed gate RS-13, strict (RS-13) for every option the card touches (RR-1262).
 M4. Every shown field traces to the signed field table or a page-text key; no literal text or number in a binding (fe.05, fe.34).
 M5. The card reports lines added and removed in mobile/src, src/lib and src/components, and what it deleted and reused (RR-1267).
 M6. Both seat answers are on record as finding lines and ruled.
-M7. No mock page file, mock-only text or trial data is in the diff (Spec 126 section 0b item 8).
+M7. No mock page file, mock-only text or trial data is in the diff (Spec 126 section 0b item 8). Field keys in the manifest and engine parity frames are engine or schema data, not mock-only text; mock labels and sample values are.
 ```
 
 3b. Trap 15 in Spec 137
-- Inserted as new line 241, after trap 14 (137_mcqueue.md:240) and before the dated note of 2026-12-11 (now :241, moving to :242). 306 characters.
+- Inserted as new line 241, after trap 14 (137_mcqueue.md:240) and before the dated note of 2026-12-11 (now :241, moving to :242). 306 characters, at or under the 320 cap.
 ```
 15. A McAdopt card applies docs/specs/02-web-admin/mcadopt-standard.md whole: the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, the fixed acceptance lines M1 to M7 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6985, :6991; RR-1280; RR-1281).
 ```
@@ -219,37 +221,40 @@ Checked by reading against the test pattern (src/tests/backlog/backlog-brief.log
 3c. Spec 126 line 79 (item 8)
 - Appended after one space at the end of the line, as items 10 and 11 carry their notes. No line moves.
 - Line 79 is outside the mirror's generated blocks (126:208-354), so generate-spec-mirror.mjs cannot write it.
+- The note names the mock by its role; its file and sha256 go to each card's seats and to the engine lock (scope ruling d).
+- No backtick, no vertical bar, exactly one match of Dated note followed by a date.
 - Precedents of the form:
 - 126:81: "Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; MF-78..MF-82; operator, verbatim: …".
 - 126:82: "Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lanes G and R; MF-75)".
 ```
-Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1263 item 7, RR-1276, RR-1248, RR-1278, operator, verbatim: "I agree if the grounder agrees" (MORNING-DECISIONS.md:6974); RR-1281, operator, verbatim: "1 and 2 yes" (MORNING-DECISIONS.md:6991)): the approved phone report mock is the standard for the report; the rule above holds for every other mock, brief and export. Its engine core (engine, motion and the engine's numbers; not its scene, page files, mock-only texts or trial data) enters the repo once as the one shared engine (RR-1248), under tests and the full suite; the repo copy is then the source and the mock's build reads it from the repo path. Its page files are not copied: the page is rebuilt with the app's existing components and measured against the mock. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
+Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1263 item 7, RR-1276 (the mock as the standard for the report only), RR-1248, RR-1278, operator, verbatim, first words: "I agree if the grounder agrees" (MORNING-DECISIONS.md:6974); RR-1281, operator, verbatim: "1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it" (MORNING-DECISIONS.md:6991)): the approved phone report mock is the standard for the report (that one mock only; Mock 10, the loading-animation mock, and every other mock, brief and export stay references, never copied; the mock's file and sha256 are given to each card's seats and to the engine lock, not pinned here, so a revision of the mock does not change this note). Its engine core (engine, motion and the engine's numbers; not its scene, page files, mock-only texts or trial data) enters the repo once as the one shared engine (RR-1248), under tests and the full suite; the repo copy is then the source and the mock's build reads it from the repo path. Its page files are not copied: the page is rebuilt with the app's existing components and measured against the mock. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
 ```
 
 3d. FE-48 row (Spec 135 line 70)
 - Appended to the last (Status) cell after "Nothing checks the first sentence today.", before the closing " |".
+- No backtick, no vertical bar, exactly one match of Dated note followed by a date.
 - Precedents for a note in a Status cell:
 - 135:71 (FE-49): "Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0413, operator, verbatim …".
 - 135:93 (FE-71): "Dated note 2026-12-20 (M-246, prior text kept; FE-71 · McFrontend queue · lane mcreno554, task-554 C2; …".
 ```
-Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1278, operator, verbatim: "I agree if the grounder agrees"; RR-1281, operator, verbatim: "1 and 2 yes"): 126:79 now carries the dated note of this date: the approved phone report mock is the standard for the report; its engine core (engine, motion, the engine's numbers) enters the repo once as the one shared engine; its scene, page files, mock-only texts and trial data are never copied; the rule holds for every other mock, brief and export. This row's lock and status are unchanged; the first McAdopt engine card lands the lock. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
+Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1278, operator, verbatim, first words: "I agree if the grounder agrees"; RR-1281, operator, verbatim: "1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it"): 126:79 now carries the dated note of this date: the approved phone report mock is the standard for the report; its engine core (engine, motion, the engine's numbers) enters the repo once as the one shared engine; its scene, page files, mock-only texts and trial data are never copied; the rule holds for Mock 10 and every other mock, brief and export. This row's lock and status are unchanged; the lock is built by the first McAdopt engine card and is to allow exactly the engine core of the named mock and nothing else; the row's older words that the lock is task-434's are prior text, kept. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
 ```
 Why this text is safe for the parsers:
 - statusOf reads the leading word (OWED) first (scripts/analysis/mcbylaws/cite-parse.mjs:80-89), so the row stays OWED.
 - The note has no "OWED:" and no "OWED ->". It has no backtick, so locksOf (:68-75) gains no lock. It has no "|", so the row's cells do not change.
-- It holds one "Dated note \d{4}" match. The handbook then prints only "+1 dated note" (generate-surface-handbook.mjs:43, :146; generate-bylaw-handbook.mjs:128).
+- It holds one "Dated note \d{4}" match (the later words "the dated note of this date" are lower case and carry no date). The handbook then prints only "+1 dated note" (generate-surface-handbook.mjs:43, :146; generate-bylaw-handbook.mjs:128).
 - It is not a "Current reading" note, so READING_FRAME (:74) is not involved.
 - The note-length test does not apply. It joins only the six tooling-kind lists, and queue-137 is off (rule-lists.logic.test.ts:1010-1011). Neither Spec 126 nor Spec 135 is among them.
 
 3e. The re-pin, src/tests/backlog/rule-lists.logic.test.ts
-- :1323: the title "…gives the 7 failure cases and still 14 traps" becomes "…gives the 7 failure cases and 15 traps".
+- :1323: the title "…gives the 7 failure cases and still 14 traps" becomes "…gives the 7 failure cases and 15 traps (the failure-case lines are not traps)".
 - :1326: `toHaveLength(14)` becomes `toHaveLength(15)`.
 
 4. GENERATORS (B2), in order, in commit C2
 1. After the Spec 135 edit: `node scripts/surfaces/generate-surface-handbook.mjs --write`, then `--check` (usage at :20-21).
  - It writes 136 line 176, which becomes "Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts · +1 dated note".
  - The header stays "Rules rendered: 74" (136:28).
- - It also rewrites surface-rule-map.json, expected byte-identical. Check with `git diff --quiet scripts/surfaces/_schema/surface-rule-map.json`. If it differs: restore it, stop, and a grounder rules (E2).
+ - It also rewrites surface-rule-map.json, expected byte-identical. Check with `git diff --quiet scripts/surfaces/_schema/surface-rule-map.json`. If it differs: restore both outputs of this generator (136_mcfrontend_handbook.md and surface-rule-map.json) to their committed text, record the diff in the lane notes, and a grounder rules (E2) before 4.1 is run again.
  - At the head, `--check` exits 0, "up to date (74 rules)".
 2. After the new file: `npm run system-map`, which runs node scripts/generate-system-map.mjs (package.json:21). It has no --check; the check is system-map.infra.test.ts:28-31.
  - One row is appended after 00_system_map.md:112: "| 99 | `02-web-admin/mcadopt-standard.md` | McAdopt standard: adopting the approved phone report mock | — | — | ACTIVE |".
@@ -271,7 +276,7 @@ C1, red:
 C2, the work, in this order:
 1. Add the new file.
 2. Insert trap 15.
-3. Append the 126:79 note and the FE-48 note.
+3. Append the 126:79 note and the FE-48 note, each only if its line does not yet hold the text task-558 (grep the line first); a line found with the note twice is restored from the last commit and appended once.
 4. Run generator steps 4.1, 4.2 and 4.4.
 5. Run green, using the runner on these files:
  - rule-lists.logic.test.ts (FP1 now 15).
@@ -283,7 +288,7 @@ C2, the work, in this order:
  - src/tests/spec132-handbook-roles.logic.test.ts.
  - src/tests/surfaces/spec-paths.infra.test.ts.
  - src/tests/surfaces/contract-binding.logic.test.ts and src/tests/surfaces/render-smoke.logic.test.ts (both parse 135 rows).
-6. One-copy check: `git grep -n "Rules that bind a builder" -- . ':!backlog' ':!docs/reports'` returns the new file only.
+6. One-copy check: `git grep -n "Rules that bind a builder" -- . ':!backlog/tasks/task-558*' ':!docs/reports/reviews/task-558'` returns the new file only.
 7. Commit.
 Tests that turn red inside C2 and go green in the same commit: the system-map drift lock until step 4.2, and the handbook drift lock until step 4.1. No other count pin moves: git grep found no pin of the hash and no other "14 traps" pin in scripts or src/tests.
 Then: the station, the output review, close and fold by the tools (E3-E5).
@@ -321,50 +326,59 @@ C2:
 
 8. DATABASE: none.
 
-9. READERS (B1, traced by reading at 748160d1c; the tool list READERS-558-tool.out reconciled)
+9. READERS (B1, traced by reading at 41089b6bf; the tool list READERS-558-tool.out reconciled)
 On the Files line: src/tests/backlog/rule-lists.logic.test.ts (the trap-count pin, re-pinned to 15); docs/specs/02-web-admin/136_mcfrontend_handbook.md and docs/specs/00-architecture/00_system_map.md (generated; fe.48 gains +1 dated note and the map gains one row).
 
-src/tests/fixtures/surfaces/: not changed, these are captured render goldens of surfaces; screen-fixture.ts links them only because a golden holds the Spec 126 path as its spec field value (sections 11a.7 and 11b.2, neither edited here); none holds the text of Spec 126 line 79, the FE-48 row, the handbook line, Spec 137 or the system map, and neither generator this card runs writes any of them
-src/tests/fixtures/report-page/: not changed, these are page-capture goldens and props goldens written by report-page-capture and the phone golden test, not by this card; backlog-fold.logic.test.ts and rule-lists.logic.test.ts name this folder only as a path string in a temporary board or a light-path check, and no file here holds any text this card edits
-scripts/analysis/gates/rule-map.mjs: not changed, it holds the Spec 136 path as the constant SURFACE_HANDBOOK_REL and the generator registry; the path does not move, and Spec 136 has no generated size cap in the split manifest
-scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it parses Spec 135 rows only for FE ids a DONE queue row owns; FE-48 stays OWED with the same lock, so the MF-146 row owns no FE row (section 12 D1)
-scripts/analysis/rule-lists.mjs: not changed, knownTraps reads the 7.6 section at run time, so the count of 15 and the new hash come out with no code change
-scripts/violations/generate-surface-registry.mjs: not changed, it uses the Spec 126 path only as text inside the SPEC LINK lines it writes (lines 939 and 1308) and never reads the file
-src/tests/fixtures/mcbylaws-gate/gate-driver.mjs: not changed, it is a CLI driver for the gate tests, which build their own temporary repos with a synthetic Spec 135; the real register is not read
+src/tests/fixtures/surfaces/: not changed, these are captured render goldens of surfaces; screen-fixture.ts links them only because a golden holds the Spec 126 path as its spec field value (sections 11a.7 and 11b.2, neither edited here); none holds the text of Spec 126 line 79, the FE-48 row, the handbook line, Spec 137 or the system map, and neither generator this card runs writes any of them; read through screen-fixture.ts:48; one reason holds for all files: only the Spec 126 path with a section number is held
+src/tests/fixtures/report-page/: not changed, these are page-capture goldens and props goldens written by report-page-capture and the phone golden test, not by this card; backlog-fold.logic.test.ts and rule-lists.logic.test.ts name this folder only as a path string in a temporary board or a light-path check, and no file here holds any text this card edits; 56 files hold the Spec 126 path with a section number (11a.7 or 11b.2) as a spec field value, and neither the path nor those sections move; read at backlog-fold.logic.test.ts:84 and rule-lists.logic.test.ts:1463; one reason holds for all files: they are goldens this card does not write
+scripts/analysis/gates/rule-map.mjs: not changed, it holds the Spec 136 path as the constant SURFACE_HANDBOOK_REL and the generator registry; the path does not move, and Spec 136 has no generated size cap in the split manifest; read at rule-map.mjs:25
+scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it parses Spec 135 rows only for FE ids a DONE queue row owns; FE-48 stays OWED with the same lock, so the MF-146 row owns no FE row (section 12 D1); read at mcbylaws-queue-check.mjs:25
+scripts/analysis/rule-lists.mjs: not changed, knownTraps reads the 7.6 section at run time, so the count of 15 and the new hash come out with no code change; read at rule-lists.mjs:73 and :84-88
+scripts/violations/generate-surface-registry.mjs: not changed, it uses the Spec 126 path only as text inside the SPEC LINK lines it writes (lines 939 and 1308) and never reads the file; read at generate-surface-registry.mjs:92
+src/tests/fixtures/mcbylaws-gate/gate-driver.mjs: not changed, it is a CLI driver for the gate tests, which build their own temporary repos with a synthetic Spec 135; the real register is not read; read at mcbylaws-frontend.logic.test.ts:327 and mcbylaws-gate.logic.test.ts:22
 src/tests/backlog/backlog-brief.logic.test.ts: not changed, line 112 pins the cite 137_mcqueue.md:84, which does not move because the insert is at line 241; KT1 allows 15 traps, and KT2, KB1, PB1 and SP5 read the live section
 src/tests/backlog/backlog-fold.logic.test.ts: not changed, line 594 reads the 7.4 line that begins A lane is folded, which this card leaves alone; the goldens it names are written into a temporary board only
 src/tests/backlog/backlog-lane.logic.test.ts: not changed, line 441 counts the task-515 and task-483 dated notes, which this card leaves alone; ktBlock builds its expected block from the live trap list
 src/tests/backlog/check-backlog-task.logic.test.ts: not changed, line 60 writes a stand-in Spec 137 into a temporary repo to test the task hook; the real file is not read
+src/tests/backlog/rule-lists-table.logic.test.ts: not changed, line 338 counts the FE rows of the real register, and this card adds no FE row
+src/tests/mcbylaws-queue-fe.logic.test.ts: not changed, line 23 writes its own synthetic register into a temporary repo; the real Spec 135 is not read
 src/tests/deepseek-exec-policy-parity.infra.test.ts: not changed, line 74 checks that the system map path is on the reserved list of exec-policy.json; the path does not move
 src/tests/gate-spec-diff.infra.test.ts: not changed, line 99 feeds the system map path to specDiffDecision as a staged name; no file content is read
 src/tests/mcbylaws-frontend.logic.test.ts: not changed, line 279 writes its own synthetic REG135 register into a temporary repo; the real Spec 135 row text is not read
 src/tests/mcbylaws-gate.logic.test.ts: not changed, line 566 writes its own feRegister text into a temporary repo, so the real FE-48 row does not reach this test
 src/tests/spec-notes-1b.logic.test.ts: not changed, it reads the one Spec 126 line carrying the FIX.SPECS task-376 note marker, and the new note on line 79 does not hold that marker
 src/tests/spec134-resolve-bylaws.logic.test.ts: not changed, line 39 matches the Spec 134 row of the system map by its own text, and adding the new 02-web-admin row does not change that row
+src/tests/surfaces/build-animation-content.logic.test.ts: not changed, line 3 is a comment cite of item 8 naming Mock 10, and the exception in the new notes covers the phone report mock only
 src/tests/surfaces/contract-binding.logic.test.ts: not changed, it parses Spec 135 with parseRegisterRows, and FE-48 keeps status OWED and its one lock because the note has no backtick and no OWED marker
 src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, line 491 pins the Spec 136 path constant; the drift lock passes once the handbook is regenerated in step 4.1, and only fe.02 has a note-count pin
 src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Status block at the top of Spec 126 and the 11b.3 headings, not section 0b line 79
 src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it checks each lock path in the register; the FE-48 lock path and its OWED status are unchanged and the note adds no backticked path
 src/tests/surfaces/render-smoke.logic.test.ts: not changed, it parses Spec 135 rows for status and locks, both unchanged for FE-48 because the note starts after the existing OWED text
 src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, its note windows start at the RULES.ACC anchors at Spec 126 lines 814 and 1021 and at the FE-39 row; a note added at line 79 or on the FE-48 row lies outside those windows
-src/tests/surfaces/screen-fixture.ts: not changed, it is a fixture writer that puts the Spec 126 path string into temporary goldens as a spec field; the path does not move
-src/tests/surfaces/spec-paths.infra.test.ts: not changed, it judges only files named 135_ or 136_, so the unnumbered new file and the edited 135 and 136 at their ruled paths pass
-src/tests/system-map.infra.test.ts: not changed, its drift lock passes after npm run system-map, and the new file has no Target Files section and no number for the heading or step checks
-src/tests/spec-split.infra.test.ts: not changed, its real-tree check passes because the new file carries exactly one Role standard banner, as arm vii requires
+src/tests/surfaces/screen-fixture.ts: not changed, it is a fixture writer that puts the Spec 126 path string into temporary goldens as a spec field; the path does not move; read at screen-fixture.ts:48
+src/tests/surfaces/spec-paths.infra.test.ts: not changed, it judges only files named 135_ or 136_ (NUMBERED_RE at line 16), so the unnumbered new file and the edited 135 and 136 at their ruled paths pass
+src/tests/system-map.infra.test.ts: not changed, its drift lock passes after npm run system-map, and the new file has no Target Files section and no number for the heading or step checks; drift lock at :28-31, unnumbered files skipped at :332
+src/tests/spec-split.infra.test.ts: not changed, its real-tree check passes because the new file carries exactly one Role standard banner, as arm vii requires; the real-tree check is at :102-103
 src/tests/spec132-handbook-roles.logic.test.ts: not changed, it pins the role banners of Specs 122 to 132 by name and the role vocabulary, and neither moves
-scripts/analysis/backlog-brief.mjs: not changed, the planner brief prints the live 7.6 lines and the hash computed by knownTraps
-scripts/surfaces/generate-surface-handbook.mjs: not changed, it is the generator run in step 4.1; a dated note in a Status cell changes only the printed note count
+mobile/src/lib/buildScene.ts: not changed, line 11 cites Mock 10 as a reference never copied, and the exception in the new notes covers the phone report mock only
+mobile/src/lib/buildFrame.ts: not changed, lines 11 and 19 cite Mock 10 as a reference never copied, and the exception in the new notes covers the phone report mock only
+mobile/src/constants/buildAnimation.ts: not changed, line 10 cites Mock 10 as a reference never copied, and the exception in the new notes covers the phone report mock only
+.claude/review-templates/packs/fe-126-p1.md: not changed, it is a review pack snapshot of Spec 126 lines 1 to 105 taken at an earlier head (line 2), with item 8 at its line 85; this card does not rebuild review packs
+scripts/analysis/backlog-brief.mjs: not changed, the planner brief prints the live 7.6 lines and the hash computed by knownTraps; read at backlog-brief.mjs:47
+scripts/surfaces/generate-surface-handbook.mjs: not changed, it is the generator run in step 4.1; a dated note in a Status cell changes only the printed note count; read at generate-surface-handbook.mjs:35 and :43
 scripts/surfaces/_schema/surface-rule-map.json: not changed, its FE-48 entry holds id, kind, status and source with no note count, so the regenerated file is byte-identical (checked in step 4.1)
-scripts/analysis/spec-split-check.mjs: not changed, arm vii accepts the new file because it has the one standard banner, and none of the edited specs has a budget or a size cap
-scripts/analysis/generate-target-files.mjs: not changed, the new file carries no target-files or chain block, so nothing is planned or drifted for it
-scripts/generate-system-map.mjs: not changed, it is the generator run in step 4.2 and gives the unnumbered file prefix 99 and the status ACTIVE
+scripts/analysis/spec-split-check.mjs: not changed, arm vii accepts the new file because it has the one standard banner, and none of the edited specs has a budget or a size cap; read at spec-split-check.mjs:499-514 and :535-552
+scripts/analysis/generate-target-files.mjs: not changed, the new file carries no target-files or chain block, so nothing is planned or drifted for it; read at generate-target-files.mjs:330-332
+scripts/generate-system-map.mjs: not changed, it is the generator run in step 4.2 and gives the unnumbered file prefix 99 and the status ACTIVE; read at generate-system-map.mjs:42, :55-58 and :89-93
 scripts/violations/generate-spec-mirror.mjs: not changed, it writes only the generated blocks at Spec 126 lines 208 to 354, never line 79
-scripts/analysis/mcbylaws/cite-parse.mjs: not changed, statusOf reads the leading OWED of the FE-48 cell first, and locksOf finds no new backticked test path in the note
-scripts/analysis/policy-checks/chk3-nothing-new.mjs: not changed, docs/specs matches none of the chk3 component globs in policy-config.json
-scripts/hooks/pin-tests.mjs: not changed, it maps contract-binding and render-smoke as readers of Spec 135, and both are traced above as unaffected
+scripts/analysis/mcbylaws/cite-parse.mjs: not changed, statusOf reads the leading OWED of the FE-48 cell first, and locksOf finds no new backticked test path in the note; read at cite-parse.mjs:68 and :77
+scripts/analysis/policy-checks/chk3-nothing-new.mjs: not changed, docs/specs matches none of the chk3 component globs in policy-config.json; read at chk3-nothing-new.mjs:13 and :18
+scripts/hooks/pin-tests.mjs: not changed, it maps contract-binding and render-smoke as readers of Spec 135, and both are traced above as unaffected; read at pin-tests.mjs:54 and :59
 scripts/analysis/gates/mobile-literals.mjs: not changed, it cites Spec 136 lines 46 and 163, which keep their place since only line 176 changes in content
-scripts/analysis/rule-lists.json: not changed, no row or list moves, and the rule-lists page stays current with Spec 136 still one part
-docs/reports/generated/rule-lists-by-kind.md: not changed, page --check reports it current and the 136 list stays one part after the added note count
+scripts/audit_all_specs.mjs: not changed, it lists docs/specs without recursion (line 49), so a file in a subfolder such as 02-web-admin is not read
+scripts/harvest-tests.mjs: not changed, it lists docs/specs without recursion (line 68) and is run only by npm run spec:tests, which no test calls
+scripts/analysis/rule-lists.json: not changed, no row or list moves, and the rule-lists page stays current with Spec 136 still one part; the new file falls under the rows at rule-lists.json:240 and :252
+docs/reports/generated/rule-lists-by-kind.md: not changed, page --check reports it current and the 136 list stays one part after the added note count; the page path is read at rule-lists.mjs:898
 - Open plans carrying a trap hash: see section 13.
 
 10. SEAT QUESTIONS FOR THIS CARD'S REVIEW (operator's request; paste unchanged)
@@ -373,66 +387,68 @@ Reality check. Your instruments are the real files, read only. Answer as finding
 
 Forward fit as I read it:
 - M2, M3 and M4 are written conditionally for this reason: COMPARE is card 1, the per-option view lands in GEN-1 (card 2), the signed field table arrives in GEN-2 (card 3), and the engine cards show no field.
-- Card 1's test reads the line form `Standard: docs/specs/02-web-admin/mcadopt-standard.md` (revision 8 Part 1, "Every card").
+- Card 1's test reads the line form `Standard: docs/specs/02-web-admin/mcadopt-standard.md`, alone on its own line (revision 8 Part 1, "Every card").
 
 11. SIZE BY GROUP (bytes of review diff, with -U3 context measured from the files)
 | group | bytes |
 |---|---|
-| new file | 7,500 |
-| Spec 135 :70 (old and new row, plus context :67-73 of 13,603) | 16,700 |
-| Spec 126 :79 (old and new line, plus context :76-82 of 7,689) | 9,600 |
+| new file | 8,300 |
+| Spec 135 :70 (old and new row, plus context :67-73 of 13,603) | 17,000 |
+| Spec 126 :79 (old and new line, plus context :76-82 of 7,689) | 10,200 |
 | Spec 137 trap line (context 2,726) | 3,100 |
 | Spec 136 :176 (context 1,002) | 1,200 |
 | system map row (context 2,914) | 3,100 |
 | test re-pin | 1,500 |
 | card file (status, notes, summary) | 6,000 |
 | red evidence | 0 (docs/reports/lanes/** is exempt) |
-| Total | about 48,700 |
+| Total | about 50,400 |
+Estimate: one lane step of two commits (C1, C2), GUESS; the size, about 50,400 bytes, is MEASURED from the files by group, above.
 - Generated outputs counted: 2 (136 and the map).
 - Registration figures: expected 59,000, stop 80,000 (card). The measured groups come under the expected figure. The stop stays 80,000, within Spec 137:209's 80,000 per part. No split (RR-1238).
+- The range is measured at close with --review-diff; if it passes the stop, Spec 137:209 allows a second part.
 
-12. CHECKLIST (PRE-PLAN-CHECKLIST.txt, every item, in its own letters). Result column filled when the step runs.
+12. CHECKLIST (PRE-PLAN-CHECKLIST.txt, every item, in its own letters). Result column: A1 to A4, B4, B6, B9 and B10 carry their result now; every other row is filled when its step runs, in the lane NEXT.md ticks (E1) and the close record, never in this plan after review (C6); F1 checks at close that no row is blank.
 | item | met by | Result |
 |---|---|---|
-| A1 size at registration | card: 59k, stop 80k; section 11 | |
-| A2 files and readers first | A2-READERS.txt reconciled in section 9 | |
-| A3 ids claimed and free | MF-146 and round-287 in ~/Buildo-scratch/ids; section 0 | |
-| A4 operator choices settled | RR-1278, RR-1281 (no tool card); nothing open | |
-| A5 7.6 texts outside a plan window | section 13 (task-524 condition) | |
-| B1 not-changed lines traced by reading | section 9 | |
-| B2 generators: order, flags, written files | section 4 | |
-| B3 Files line | section 2 | |
-| B4 id row, test, red evidence in one commit | not applicable, no register row or id row is added | |
-| B5 size by group and stop | section 11 | |
-| B6 database steps | none, section 8 | |
-| B7 traps and failure paths in the tool's form | the tail | |
-| B8 no queue or card-file cites | whole plan (the queue's next-id line is named only as the orchestrator's D1 step) | |
-| B9 prereg ids RULED | not applicable, no prereg (section 7) | |
-| B10 migration step reports | not applicable, no migration | |
-| C1 lens prompt measured, bound set once | orchestrator | |
-| C2 plan-readers, then the dry run | orchestrator, after the Files line is written | |
-| C3 seats as asked | section 10 | |
-| C4 grounder rules every finding first | GROUNDER-PLAN.md | |
-| C5 one fold, length stated | planner | |
-| C6 post step re-run after any edit | orchestrator | |
-| D1 queue row for this card, owning no FE row (the FE-48 row stays OWED and mcbylaws-queue-check.mjs refuses a DONE row that owns an OWED FE id), and the next-free line, committed before the final re-issue | orchestrator | |
-| D2 card notes before the fold check (including the AC#1 note, section 15) | orchestrator | |
-| D3 fold check, save, plan-prep commit | orchestrator | |
-| D4 name scan of the brief | orchestrator | |
-| D5 launch dry run, launch, one Agent call | orchestrator | |
-| E1 checklist in NEXT.md; wide related run at the first edit | lane (the section 5 test list) | |
-| E2 off-list write or size goes to a grounder | lane (rule map in 4.1) | |
-| E3 station before the output review; reviewer file first | lane | |
-| E4 reviewer brief and Fixed lines from git | orchestrator | |
-| E5 close, fold, queue row BUILT, station, push check, push line | orchestrator; fold only under section 13 | |
-| E6 no board write until he pushes | orchestrator | |
-| F1 counts from files; result lines; unverified marked | whole plan | |
+| A1 size at registration | card: 59k, stop 80k; section 11 | measured 50,400 bytes by group (section 11), expected 59,000, stop 80,000, under both |
+| A2 files and readers first | A2-READERS.txt reconciled in section 9 | section 9 lists every reader found by grep and by the tool |
+| A3 ids claimed and free | MF-146 and round-287 in ~/Buildo-scratch/ids; section 0 | MF-146 and round-287 are claimed in the ledger; MF-146 is in no spec at the head; round-287 stays unused |
+| A4 operator choices settled | RR-1278, RR-1281 (no tool card); nothing open | RR-1278 and RR-1281 settle the choices; no tool card; nothing open |
+| A5 7.6 texts outside a plan window | section 13 (task-524 condition); result ticked by the orchestrator at this step, recorded at close | |
+| B1 not-changed lines traced by reading | section 9; result ticked by the orchestrator at this step, recorded at close | |
+| B2 generators: order, flags, written files | section 4; result ticked by the lane in NEXT.md at this step | |
+| B3 Files line | section 2; result ticked by the orchestrator at this step, recorded at close | |
+| B4 id row, test, red evidence in one commit | not applicable, no register row or id row is added | not applicable, no row is added |
+| B5 size by group and stop | section 11; result ticked by the lane in NEXT.md at this step | |
+| B6 database steps | none, section 8 | none, section 8 |
+| B7 traps and failure paths in the tool's form | the tail; result ticked by the orchestrator at this step, recorded at close | |
+| B8 no queue or card-file cites | whole plan (the queue's next-id line is named only as the orchestrator's D1 step); result ticked by the orchestrator at this step, recorded at close | |
+| B9 prereg ids RULED | not applicable, no prereg (section 7) | not applicable, no prereg |
+| B10 migration step reports | not applicable, no migration | not applicable, no migration |
+| C1 lens prompt measured, bound set once | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| C2 plan-readers, then the dry run | orchestrator, after the Files line is written; result ticked by the orchestrator at this step, recorded at close | |
+| C3 seats as asked | section 10; result ticked by the orchestrator at this step, recorded at close | |
+| C4 grounder rules every finding first | GROUNDER-PLAN.md; result ticked by the orchestrator at this step, recorded at close | |
+| C5 one fold, length stated | planner; result ticked by the orchestrator at this step, recorded at close | |
+| C6 post step re-run after any edit | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| D1 queue row for this card, owning no FE row (the FE-48 row stays OWED and mcbylaws-queue-check.mjs refuses a DONE row that owns an OWED FE id), and the next-free line, committed before the final re-issue | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| D2 card notes before the fold check (including the AC#1 note, section 15) | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| D3 fold check, save, plan-prep commit | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| D4 name scan of the brief | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| D5 launch dry run, launch, one Agent call | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| E1 checklist in NEXT.md; wide related run at the first edit | lane (the section 5 test list); result ticked by the lane in NEXT.md at this step | |
+| E2 off-list write or size goes to a grounder | lane (rule map in 4.1); result ticked by the lane in NEXT.md at this step | |
+| E3 station before the output review; reviewer file first | lane; result ticked by the lane in NEXT.md at this step | |
+| E4 reviewer brief and Fixed lines from git | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| E5 close, fold, queue row BUILT, station, push check, push line | orchestrator; fold only under section 13; result ticked by the orchestrator at this step, recorded at close | |
+| E6 no board write until he pushes | orchestrator; result ticked by the orchestrator at this step, recorded at close | |
+| F1 counts from files; result lines; unverified marked | whole plan; result ticked by the orchestrator at this step, recorded at close | |
 
 13. PLANS IN FLIGHT WHOSE TRAP HASH THIS MOVES
 - The board holds fada09fc2c1c. No open card carries it; only BUILT cards do. Open cards carry the older dd765dcdab10: task-126, 505, 524 and 546 (LATER) and task-496 (RUNNING).
 - The hash is checked only in plan-prep review (rule-lists.mjs:1024-1030). backlog-lane.mjs, check-lane-close.mjs and backlog-fold.mjs do not read it (grep: none).
 - This card's Spec 137 edit reaches the board only at its fold.
-- What must be true before the fold: task-524 (LATER, PLAN-IN-REVIEW, refresh record docs/reports/reviews/task-524/REFRESH-PLAN-7.md at 1d712ba4c) is either launched, or has no plan-prep run (review, post or commit) in progress. The same holds for any other card the orchestrator has between review and launch. The orchestrator checks this at E5 with backlog-next.
+- Nothing must happen to task-524 first; folding is allowed. At E5 the orchestrator checks with backlog-next that no plan-prep run (review, post or commit) is in progress for task-524 (LATER, PLAN-IN-REVIEW, refresh record docs/reports/reviews/task-524/REFRESH-PLAN-7.md at 1d712ba4c) or any other card between review and launch; if one starts before the fold, the fold waits until it ends.
 - After the fold:
 - Any open plan that is reviewed again (524, 126, 505, 546) takes the new line from `backlog-brief.mjs --planner` and adds a "15:" line ("15: not applicable, …" for a non-adoption card). That is a plan edit, so it goes through `plan-prep review --new-round` (C6).
 - `plan-prep refresh` moves cites only. None of these cards' grounder files cites Spec 137 at line 241 or later (grep: only task-556's do).
@@ -441,7 +457,7 @@ Forward fit as I read it:
 14. NOT BUILT
 - The tool card (RR-1281). No hook, gate, brief or rule-lists.json row is edited, so the grounder's whole-list row option is not taken.
 - The McAdopt card test: card 1 builds it.
-- The FE-48 lock src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts: card 4 builds it, extended by the grounder's purity and sha checks.
+- The FE-48 lock src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts: card 4 builds it, extended by the grounder's purity and sha checks and limited to the engine-core exception; card 4's FE-48 lock skips card files and review records, which quote the mock markers.
 - A seat-prompt generator; the seat questions stay pasted by hand from section 3 of the file.
 - The Spec 08 A7 note (the grounder called it optional).
 - An edit to the pipeline-reality-check agent definition (overridden by the brief instead).
@@ -450,7 +466,7 @@ Forward fit as I read it:
 
 15. POINT FOR THE ORCHESTRATOR (before D2)
 - AC#1 says there is "no second copy of its text anywhere in the repo". This plan holds the full file text on the card (backlog/tasks), and the review records (docs/reports/reviews/task-558/) will copy it too.
-- Recommended: a card note before the fold check reading AC#1 as "outside this card's own plan records (its card file and docs/reports/reviews/task-558/)". Card 1's McAdopt test should exclude backlog/ and docs/reports/ in the same way.
+- Recommended: a card note before the fold check reading AC#1 as "outside this card's own plan records (its card file and docs/reports/reviews/task-558/)". For card 1: the test reads the ids M1 to M7 and the line Standard: <path> alone on a line in the Description; the one-copy scan excludes only this card's file and docs/reports/reviews/task-558.
 
 16. WHAT I COULD NOT VERIFY
 - That none of the long-stale RUNNING cards (236, 307, 366 and others) changes 137, 126, 135, 136 or the map. The orchestrator re-checks at launch (trap 4).
@@ -458,9 +474,10 @@ Forward fit as I read it:
 - That the handbook prints exactly "+1 dated note" on fe.48. Inferred from the generator code.
 - That the rule map is byte-identical after --write. Inferred from the code; checked in 4.1.
 - That the pre-commit run accepts the red-only C1 commit. task-556 C1 is the precedent.
-- That no test runs audit_all_specs.mjs or harvest-tests.mjs over the folder.
+- Checked by reading: neither script recurses into docs/specs subfolders and no test in src/tests names them.
 - That every tool that might re-read the closed task-556 and task-528 records' cites to Spec 137:241 does not exist.
 - plan-readers output: not run, because there is no Files line on the card yet.
+- The existing text of 126:79 cites :1058 for the report sub-note item 5; at the head that line is the 11b.6 heading; the prior text is kept and not corrected here.
 
 Failure-path block:
 null: not applicable, this card changes spec text and one count pin; no code path reads a value that could be null.
@@ -479,7 +496,7 @@ Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
 1: applies, section 5 C1. The trap-count pin moves once, 14 to 15, in C1 only; no second commit moves it, so one re-pin is planned.
 2: applies, sections 2 and 4. Spec 136 and the system map are on the Files line with their generators and order; the rule map is checked byte-identical.
 3: applies, section 7. The messages name the row in words, with no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE-n token.
-4: applies, the plan heading and section 16. Every cite was re-read at 9634b2713; the orchestrator re-checks the running lanes at launch.
+4: applies, the plan heading and section 16. Every cite was re-read at 41089b6bf; the orchestrator re-checks the running lanes at launch.
 5: not applicable, no page-table key is added or removed; the card edits spec text and one backlog test pin only.
 6: not applicable, the one new file is docs/specs/02-web-admin/mcadopt-standard.md, outside every chk3 component glob in policy-config.json.
 7: applies, sections 5 and 9. The count pin rule-lists.logic.test.ts:1326 is re-pinned and every other pin found by grep is named not changed.
