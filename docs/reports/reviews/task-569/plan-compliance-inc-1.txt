@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T16:00:28.500Z file_sha256=d8e925f63fab5261cf262ca60b00950ef3328fb174ce364d662f0f47ef5bc6e4 prompt_sha256=313e4e73b738b26d585ae46e84b0441ec4b298e1dd4b1033f4856b72fd85fa30
+🔍 Lens review of docs/reports/reviews/task-569/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #13 "One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed." — Implementation Plan §4 "Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects)" — clause unmet: the plan never runs npm run db:generate after the apply and hand-follows schema.ts and relations.ts from rehearsal introspect, leaving any dev difference to a chore outside the fold — have the orchestrator run npm run db:generate after the apply and commit the generated schema artifacts in C3 or a follow-up, or obtain an operator ruling amending AC #13.
+DEFER severity=MED — RR-1268 "So when they come back to look again from the tracked lot - the favorite option and favorite 3D concept displays." — Implementation Plan §3.5 "Nothing is drawn; the phone binding is task-568's." and §9 "TrackedBinding.tsx: not changed, it reads lots[].favourite and the row fields only; the optional concept key is not read or drawn by the Tracked Lots row on this card" — the saved concept and favorite option are stored and listed but not displayed on the tracked lot row in this card — the card AC #2 says this card draws nothing and task-568 owns the returning open, so confirm the display is allocated and amend the RR-1268 trace, or add the tracked-row display here.
+DEFER severity=MED — RR-1286 "I just want to ability to add these - switch on and off." — Implementation Plan §3.7 "The on switch is data in report-presentation.json, not an admin control (RR-1286 item 5 read with task-560 item 3); a later card may add an admin toggle." — the ruling's on/off ability is only a seeded data flag with all four positions false and no operator-facing switch in this card — confirm whether the data flag satisfies the switch ruling or schedule the admin toggle before fold.
+DEFER severity=MED — Card Description "Design source: the approved phone report mock (the saved concept and the ad positions)." — Implementation Plan §15 "Which mock version is the approved one (v33 is the newest in scratch); the orchestrator names it with its sha256 for the seats." and §1 "the mock in progress (v33) is not yet accepted and is not quoted." — the plan does not identify or quote the approved mock for the ad positions and the four kind values, which are attributed to a scope grounder and RR-1286 item 5 not pasted — quote the approved mock's position and kind lines, or record the grounder ruling that settles those values before plan-lock.
+MET — AC #8 — Implementation Plan §3.1 — migration 349 only adds the nullable saved_concept_asset_id column with inline FK and states Class B RLS and REVOKE are unchanged; no index, policy or grant.
+MET — AC #9 — Implementation Plan §3.3, §3.4, §3.5 — the PATCH body schema, response schema and phone echo change together; conceptServed checks the asset against servedConceptIds for the served option.
+MET — AC #10 — Implementation Plan §3.3(b), §3.5 — TRACKED_LIST_SQL selects saved_concept_asset_id; useTrackedLots.ts adds the concept write and useConceptHeart.
+MET — AC #11 — Implementation Plan §3.2, §3.6 — ad-contract slots and seed-report-v2 placements gain ad_position_1..4 with max_slots 1, Sponsored, on false and kind; migration 350 seeds the four placement rows.
+MET — AC #12 — Implementation Plan §5 T4, T5 — admin-placements-seed reads 350 beside 302; ad-targeting-keys and placements-contract check the new ids.
+MET — AC #14 — Implementation Plan §3.2, §3.6, §8 — migration 350 and the contract carry slot vocabulary only; no serving or sponsor data is added.
+MET — AC #15 — Implementation Plan §14 — checklist stages A through F are present with result lines.
+MET — AC #3 — Implementation Plan §12 M3 and §4 — report-schema and seed-report-v2 checks are run; strict RS-13 is stated not applicable because ADOPT.GEN-1 has not landed.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 1
+Rules met: none
+
+---
+⏱  140359ms (140.4s)
+📊 Tokens — total: 74905, input: 36006, output: 38899, reasoning: 37916

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T16:00:28.499Z file_sha256=7c0cb1491916e4ce1ed966f0b1fb5665e9af7008d1b42f4d16b2c3c334773153 prompt_sha256=b823496c652927532034a59f4df013865cbce9e8644d849d0568298afa3df87b
+🔍 Lens review of docs/reports/reviews/task-569/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #13 "One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed." — PLAN-569-v2 §4 "Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects)" — clause unmet: the plan never runs npm run db:generate after the apply and instead hand-follows schema.ts and relations.ts from the rehearsal introspect in C3 — run npm run db:generate after the dev apply and commit its output, or record an operator-grounded deviation.
+BUG severity=HIGH — Description "the phone's writeFavourite and useHeart (mobile/src/hooks/useTrackedLots.ts:102-109, :151-171)" — PLAN-569-v2 §3.5 "useHeart is unchanged ... this departs from the ruling's 'useHeart pass it through'" — the card names useHeart as the phone write path, but the plan leaves it unchanged and adds a sibling hook useConceptHeart — extend useHeart to accept and send the concept, or record an operator-grounded ruling for the sibling hook.
+DEFER severity=MED — RR-1286 "I just want to ability to add these - switch on and off." — PLAN-569-v2 §3.7 "The on switch is data in report-presentation.json, not an admin control (RR-1286 item 5 read with task-560 item 3); a later card may add an admin toggle." — the operator's on/off switch is only a data flag set false, with no admin control on this card — add the switch or record an operator-approved deferral with task-560.
+DEFER severity=LOW — Design source "the approved phone report mock (the saved concept and the ad positions)" — PLAN-569-v2 §15 "Which mock version is the approved one (v33 is the newest in scratch); the orchestrator names it with its sha256 for the seats." — the plan quotes a scratch mock in §1 while the approved mock identity and sha are unverified — name the approved mock path and sha256 in the plan and pin the quoted line to it before the seats.
+MET — AC #8 — PLAN-569-v2 §3.1 "ALTER TABLE user_tracked_lots ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL" — one nullable column, no grant, Class B unchanged.
+MET — AC #9 — PLAN-569-v2 §3.3 and §3.4 — body and response schemas gain concept, the phone echo compares concept, and conceptServed refuses an asset not served for that option.
+MET — AC #10 — PLAN-569-v2 §3.3(b) and §3.5 — TRACKED_LIST_SQL selects saved_concept_asset_id and useTrackedLotWrites.favourite writes concept through useTrackedLots.ts.
+MET — AC #11 — PLAN-569-v2 §3.6 and §3.2 — contract slots, seed placements entries with max_slots 1, Sponsored disclosure, on false and kind, and migration 350 seeds the four keys.
+MET — AC #12 — PLAN-569-v2 §5 T4 and T5 — admin-placements-seed reads 302 and 350; placements-contract and ad-targeting-keys read the real files.
+MET — AC #3 — PLAN-569-v2 §12 M3 — seed-report-v2 --check and report-schema --check are in section 4; RS-13 is stated not to apply before task-560 lands.
+MET — AC #14 — PLAN-569-v2 §3.6 and §8 — no serving and no sponsor data are added; caller_resolved_slots only marks the slots.
+MET — AC #15 — PLAN-569-v2 §14 — checklist A to F is present with result lines.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 3
+Rules met: none
+
+---
+⏱  171371ms (171.4s)
+📊 Tokens — total: 72032, input: 46128, output: 25904, reasoning: 25024

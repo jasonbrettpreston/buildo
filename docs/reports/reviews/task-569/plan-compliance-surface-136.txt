@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T16:00:28.496Z file_sha256=cdf20052f8a97bb567aab328fb2951cb69820395bdd03844dacab82abdb3de97 prompt_sha256=ca5fcf91ec5c81b158eaf284d11a8781099170017ce7b7296487374f3fb4c580
+🔍 Lens review of docs/reports/reviews/task-569/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #13 "One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed." — PLAN-569-v2 §4 "Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects)" — the card's post-apply generator step is never run, the generated files are hand-followed from the test-stack introspect before the dev apply, so the AC is discharged by substitution — name who runs npm run db:generate on dev after the operator's GO and where that diff lands, or record the AC as closed by C3
+
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — PLAN-569-v2 §3.7 "admin_placements.content.json and admin_offers.content.json gain four option keys each" — the plan edits two admin pages' content and the admin_offers descriptor with no recorded read of those pages' §11b.3 rows or §11b.7 rules — add the admin_placements and admin_offers page-row reads to section 9 or 3.7
+
+DEFER severity=LOW — AC #9 "the server refuses an asset that is not a concept picture of that lot's served options" — PLAN-569-v2 §3.4 "The plan runs the same selection without signing: pictures.ts extracts the selection part of chooseConcepts" — an unsigned selection accepts a concept whose signing would have failed and so dropped it from the served report, so the PATCH set and the served set differ on a signing failure — state that divergence as intended or add the signable filter, and let T2 cover a failed sign
+
+DEFER severity=LOW — RR-1286 "I just want to ability to add these - switch on and off." — PLAN-569-v2 §3.7 "The on switch is data in report-presentation.json, not an admin control ... a later card may add an admin toggle" — the operator's quoted on/off ability is met only as a seed data key with on false, and no card or task is named for the toggle — name the card or task that carries the admin on/off control, or state the scope ruling's reading that the data key is the whole answer
+
+DEFER severity=LOW — fe.23 "Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list." — PLAN-569-v2 §3.6 "{ key: 'ad_position_N', position: 'beneath the option, position N'" — the plan fixes a per-option position string and defers the page-table section to task-560 without binding it to the R-34 outside-the-card-list rule — add a line in section 8 that task-560 must place ad_position_N outside the card list per R-34
+
+MET — fe.18 — PLAN-569-v2 §3.6 "declared_on: null, max_slots: 1, targeting: []" — the four new fields bind the existing ad_slot source and binding-sources.json is untouched
+
+MET — fe.22 — PLAN-569-v2 §3.6 "No key holds target, identity, user, income or audience." — no targeting key is added and no user-entered fact is used, with T5 guarding the refused words
+
+MET — fe.23 — PLAN-569-v2 §3.6 "disclosure: { label: 'Sponsored', check_id: 'report_ad_position_N_offers_disclosure', severity: 'FAIL', blocking: true }" — every new placement carries the Sponsored disclosure
+
+MET — fe.31 — PLAN-569-v2 §3.7 "admin_placements.content.json and admin_offers.content.json gain four option keys each" — the new admin strings are content keys and the admin goldens are rerun by buildGoldens
+
+MET — fe.46 — PLAN-569-v2 §3.5 "useHeart is unchanged, so HeartState and ReportBinding.tsx (a frontend path) do not move" — no new library, component kind or hand-built node is added
+
+MET — fe.48 — PLAN-569-v2 §12 M7 "no mock page file, mock-only text or trial data; the four kind ids are schema data that equal the mock's data-kind values" — no scratch mock content enters the repo
+
+MET — fe.54 — PLAN-569-v2 §3.8 "preview.ts throws ReportRenderError(['RR-SLOT <key>: not drawn on the report yet'])" — an offer on an undrawn slot gets a visible refusal state, not a crashed page
+
+MET — fe.63 — PLAN-569-v2 §3.5 "the cache is written only after a 200" — the concept write follows the Track pattern, host state only, busy guard, no offline queue and no instant flip
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 0
+Rules met: fe.05, fe.13, fe.18, fe.22, fe.23, fe.31, fe.46, fe.48, fe.54, fe.63
+
+---
+⏱  156603ms (156.6s)
+📊 Tokens — total: 68294, input: 45033, output: 23261, reasoning: 22088

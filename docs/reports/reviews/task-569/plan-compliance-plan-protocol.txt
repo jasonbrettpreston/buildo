@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T16:00:28.500Z file_sha256=fbb3709842d57058b070f5bb8bbbee86a19149be4954815d7945667d4436fa8c prompt_sha256=a3ab567244cf0242d96f4d1594433fb33c9841ac425587bc9ab7ee32a7814e85
+🔍 Lens review of docs/reports/reviews/task-569/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol dated note M-246 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — Implementation Plan section 10 "Integration seat: as the standard writes it; asked for every file and test that reads user_tracked_lots" and "Reality-check seat: as the standard writes it." — The single-lane plan lists only the standard's two seat questions and never schedules the Spec 08 section 7 lens set, so the required lane review set is unmet — Add the Spec 08 section 7 lens set and its launch/close enforcement plus the separate grounder to section 10/C1.
+BUG severity=HIGH — Acceptance #13 "One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed." — Implementation Plan section 4 "Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects)" and section 6 C3 "schema.ts and relations.ts hand-followed from the rehearsal introspect" — The plan replaces the required post-dev-apply db:generate with hand-following from rehearsal introspect, so the acceptance command is unmet — Add a post-GO step that runs npm run db:generate (or records a governing operator departure) after the dev apply.
+BUG severity=MED — Acceptance #3 "the schema check is green at the first step and at close, with seed-report-v2 --check green" — Implementation Plan section 4 "GENERATORS (B2), in C1, in this order; each check form after its write" — Both required checks are scheduled only in C1, with no close step re-running them after C2/C3, so the close half is only asserted in M3 — Add a close re-run of report-schema.mjs --check and seed-report-v2.mjs --check after C3.
+MET — Acceptance #8 — Implementation Plan 3.1 — one nullable saved_concept_asset_id column, ON DELETE SET NULL, with Class B RLS/REVOKE unchanged.
+MET — Acceptance #10 — Implementation Plan 3.3(b) and 3.5 — TRACKED_LIST_SQL selects saved_concept_asset_id and useTrackedLots.ts writes concept.
+MET — Acceptance #11 — Implementation Plan 3.6 and 3.2 — seed entries carry position, max_slots 1, Sponsored disclosure, on false and kind; migration 350 seeds four placement keys.
+MET — Acceptance #12 — Implementation Plan T4 and T5 — admin-placements-seed reads 302 and 350; placements-contract and ad-targeting-keys cases added.
+MET — Acceptance #14 — Implementation Plan 3.2 and 3.6 — slot vocabulary only, no sponsor data and no serving.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 3
+Rules met: none
+
+---
+⏱  50583ms (50.6s)
+📊 Tokens — total: 47994, input: 34022, output: 13972, reasoning: 13288

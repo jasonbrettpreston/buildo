@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T16:00:28.499Z file_sha256=e62e51d1a890e6bf6728773939a7df6a9b514c01deb9e80955771f90eebca856 prompt_sha256=5b79ad386469e20caa923f47c306f5fa36d9c4ecaaa5e194ad4756a39701ab95
+🔍 Lens review of docs/reports/reviews/task-569/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #13 "One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed." — plan section 4 "Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects)" and C3 "schema.ts and relations.ts hand-followed from the rehearsal introspect" — clause unmet: the generator is never run after the apply and the generated schema is hand-written from a rehearsal introspect taken before the operator's dev apply — fix: add a step that runs npm run db:generate after the dev apply (operator or a named chore before the card's close), or record a grounder ruling on the card that the hand-follow replaces it
+DEFER severity=MED — card "the hearts (ADOPT.BUILDIT, task-568)" — plan 3.5 "New hook useConceptHeart(parcelId, list, tracked) beside useHeart, for task-568" and T8 "mobile/__tests__/useConceptHeart.hook.test.tsx (new" — the plan adds the concept heart hook and its test, which the card places on task-568 and no pasted clause names — fix: move the hook and T8 to task-568 or log the boundary shift as a grounder ruling on this card
+DEFER severity=MED — card "Design source: the approved phone report mock (the saved concept and the ad positions)." — plan 1 "the mock in progress (v33) is not yet accepted and is not quoted" and 15 "Which mock version is the approved one (v33 is the newest in scratch)" — the four kind ids and the "Beneath each option, position N" labels are authored from a ruling while the approved mock the card names as the design source is unidentified — fix: name the approved mock with its sha256 before plan-lock and re-read the kinds and labels against it
+DEFER severity=LOW — AC #7 "the diff holds migrations, contract data and code only; no mock page file, mock-only text or trial data." — card Files line "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-157-1.json, docs/reports/panels/MF-157.json, docs/reports/red-evidence/MF-157/" — the diff also carries records, tests and generated docs, which the clause's "only" does not list (step reports are required by AC #13) — fix: have the grounder read AC #7 as the no-mock / no-trial rule, or state the records and generated outputs in the clause
+MET — AC #8 — plan 3.1 "ALTER TABLE user_tracked_lots ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL" with "Class B unchanged (335:39 RLS on, 335:43 REVOKE ALL; adding a column grants nothing)" — one nullable column, no index, no grant, REVOKE class kept
+MET — AC #11 — plan 3.6 "the placements array (:721-724) gains four entries after scenario_card" with "max_slots: 1" and "disclosure: { label: 'Sponsored'" and "on: false, kind: <position N's kind>", plus 3.2 migration 350 seed — slots and placements entries gain the positions, seeded by a migration
+MET — AC #12 — plan T4 "reads 302 and 350 (MIGRATION list at :22)" — admin-placements-seed reads the new migration beside 302
+MET — AC #14 — plan 8 "Not built: serving and any sponsor data (RR-1287; tripwire unchanged)" — no serving and no sponsor data added
+MET — AC #15 — plan 14 "14. CHECKLIST A TO F (item: met by; result)" — checklist stages A to F are in the plan
+MET — AC #3 — plan M3 "strict RS-13 does not apply, because ADOPT.GEN-1 (task-560) has not landed and waits on this card" — RS-13 stated as not applying, by whether task-560 has landed
+MET — AC #9 — plan 3.3(a) "the body schema, the response schema and the phone's echo check change together" with 3.4 servedConceptIds — the three move together and the server refuses a concept not served for the option
+MET — rule "One plan only" — plan 11 "registered expected 220,000, stop 250,000, RR-1238 and RR-1270 item 1; no split" — one plan, no split
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 3
+Rules met: none
+
+---
+⏱  72037ms (72.0s)
+📊 Tokens — total: 42969, input: 32256, output: 10713, reasoning: 9654

@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-22T16:00:28.509Z file_sha256=f64373e64d4b9fd809b72c49fabd1405f870918d50310ed8b385b1a8a8c0243a prompt_sha256=ffb00bdba425c75b7f7badd41f908d1daa6a22de31051dc7cca15a0c88980372
+🔍 Lens review of docs/reports/reviews/task-569/context-r2.md (model: deepseek-reasoner)
+
+Surfaces touched: auth, admin
+
+DEFER severity=LOW — plan 3.3 "PATCH: after the body, when concept is set, conceptServed (3.4) runs; 'no_record' answers notFound('Lot report not stored') and writes nothing" — any signed-in caller can PATCH an arbitrary parcelId with a concept and read back three distinct answers (400 INVALID_CONCEPT, 404 "Lot report not stored", 404 not_found), learning which lots have a stored report record and which options are served without ever having tracked the lot — check the (user_id, parcel_id) row exists before conceptServed runs, or return one uniform 404 for any lot the caller does not track.
+
+REJECT — plan 3.3 "FAVOURITE_SQL (:111) becomes UPDATE user_tracked_lots SET favourite_scenario_key = $3, saved_concept_asset_id = $4 WHERE user_id = $1 AND parcel_id = $2" — the client-supplied parcel_id and concept look like a cross-user write (IDOR) — every write is scoped by the session user_id and the parcel_id parameter, a foreign lot matches zero rows and answers 404, no other user's row can be changed.
+
+REJECT — plan 3.4 "A concept is accepted exactly when the report would offer it" — the raw uuid in the body looks like an unvalidated FK write to media_assets — conceptServed selects the served concept pictures of the lot's named option before setFavourite, refuses anything else with 400 INVALID_CONCEPT, and the 23503 race maps to bad_concept, so no asset outside the served concept set can be stored.
+
+VERDICT: PASS
+Surfaces touched: auth, admin
+
+---
+⏱  22777ms (22.8s)
+📊 Tokens — total: 53213, input: 48629, output: 4584, reasoning: 4209
