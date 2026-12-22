@@ -76,6 +76,8 @@
     "babel-preset-expo": "~58.0.27",
     "jest": "^30.3.0",
     "jest-expo": "~58.0.16",
+    "react-dom": "19.3.0",
+    "react-native-web": "~0.21.4",
     "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"
   },
