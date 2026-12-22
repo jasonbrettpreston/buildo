@@ -26,6 +26,7 @@ import {
   BUILD_STAGE,
   BUILD_STOPS,
   BUILD_TIMING,
+  ENGINE_NUMBERS,
 } from '@/constants/buildAnimation';
 import {
   camAt,
@@ -54,6 +55,19 @@ const range = (a: number, b: number, step = STEP): number[] => { const out: numb
 // the typed decimals in buildScene.ts that equal a table value: geometry and easing, not timing (the light, the projection, the easing midpoint,
 // the highlight radius, the turntable ellipse; 0.22 is the drop's fade-in share in piecesAt, landed, not the tint's fadeTo), pinned by count
 const TYPED = [0.5, 0.5, 0.5, 0.55, 0.22, 0.5];
+// Dated 2026-12-22 (task-562 P1, MF-150; PLAN-562-v4 section 5): S9 now cuts the engine core port region (the ENGINE CORE PORT BEGIN and END
+// lines, each exactly once) before typedIn; TYPED stays as it was for the old code. S9b applies the same guard to the port region against
+// ENGINE_NUMBERS.BUILD_TIMING: PORT_TYPED is a measured pin of the mock function text ported as written (its inline literals, plan 3.1), not a derived
+// one. The comment-strip blind spot (a // inside a string) is pre-existing and unchanged. task-563 deletes the old region and the two cases merge.
+const PORT_TYPED = [0.5, 600, 600, 600, 600, 360, 360, 0.5, 120, 0.5, 0.5, 0.5, 0.55, 450, 0.5];
+const PORT_BEGIN = '// ENGINE CORE PORT BEGIN', PORT_END = '// ENGINE CORE PORT END';
+/** The source split at the port markers: the old code (outside) and the port region (inside); refused unless each marker is there exactly once. */
+const splitPort = (src: string): { old: string; port: string } => {
+  const nb = src.split(PORT_BEGIN).length - 1, ne = src.split(PORT_END).length - 1;
+  if (nb !== 1 || ne !== 1) throw new Error(`port markers: BEGIN x${nb}, END x${ne}`);
+  const b = src.indexOf(PORT_BEGIN), e = src.indexOf(PORT_END) + PORT_END.length;
+  return { old: src.slice(0, b) + src.slice(e), port: src.slice(b, e) };
+};
 
 describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts)', () => {
   it('S1 eight options in the ruled order, both houseplexes among them (options 3 and 8)', () => {
@@ -149,12 +163,28 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
     walk(BUILD_TIMING);
     const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
-    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
+    const src = splitPort(fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8')).old;
     // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
     // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
     expect(typedIn(src)).toEqual(TYPED);
     // the guard catches a typed table decimal: planted in a copy of the source, never in the file
     expect(typedIn(`${src}\nconst h = 4.6, k = 0.22;`)).toEqual([...TYPED, 4.6, 0.22]);
+  });
+
+  it('S9b the engine core port region types no number of ENGINE_NUMBERS.BUILD_TIMING beyond the measured PORT_TYPED (task-562 P1)', () => {
+    const nums = new Set<number>();
+    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+    walk(ENGINE_NUMBERS.BUILD_TIMING);
+    const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
+    const full = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
+    const { port } = splitPort(full);
+    expect(typedIn(port)).toEqual(PORT_TYPED);
+    // planted in copies, never in the file: a typed table decimal inside the region is caught; a line after END is not the region's
+    expect(typedIn(port.replace(PORT_END, `const h = 4.6;\n${PORT_END}`))).toEqual([...PORT_TYPED, 4.6]);
+    expect(splitPort(`${full}\nconst h = 4.6;`).port).toBe(port);
+    // a missing or doubled marker is refused by both cases
+    expect(() => splitPort(full.replace(PORT_END, ''))).toThrow('port markers: BEGIN x1, END x0');
+    expect(() => splitPort(`${full}\n${PORT_BEGIN}`)).toThrow('port markers: BEGIN x2, END x1');
   });
 
   it('S10 the stops and the resting scales equal the operator\'s (RR-0726, RR-0728 (3) and (4), RR-0739)', () => {

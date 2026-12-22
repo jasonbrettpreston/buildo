@@ -1,0 +1,84 @@
+{
+  "schema": "engine-port-record-v1",
+  "standard": {
+    "path": "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html",
+    "version": "v32",
+    "sha256": "c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2"
+  },
+  "mockLane": "~/Buildo-scratch/lanes-20261221/mock-phone-report-v29 (engine, motion, settings, sections); ~/Buildo-scratch/lanes-20261222/mock-phone-report-v33 (sections extension and its splice, RR-1289)",
+  "files": [
+    {
+      "role": "engine",
+      "name": "~/Buildo-scratch/lanes-20261221/mock-phone-report-v29/src/v29-engine.js",
+      "version": "v29",
+      "bytes": 92639,
+      "sha256": "28f5dab513a05daa1abb86a69414a06b9774813394da37476b27b3f8700eec39",
+      "portedTo": [
+        "mobile/src/lib/buildScene.ts",
+        "mobile/src/constants/buildAnimation.ts"
+      ],
+      "scope": "whole: the primitives, the tilt and the engine factory; its tables into buildAnimation.ts"
+    },
+    {
+      "role": "motion",
+      "name": "~/Buildo-scratch/lanes-20261221/mock-phone-report-v29/src/v29-motion.js",
+      "version": "v29",
+      "bytes": 17884,
+      "sha256": "e098715e98995bd5d15ddcca1348f3df21a559c9db525992987458b34f603670",
+      "portedTo": [
+        "mobile/src/lib/buildScene.ts",
+        "mobile/src/constants/buildAnimation.ts"
+      ],
+      "scope": "ease (:18), xy, restsOn, growU, rowFix (:103-135), liftH (:137) and PV (:19); PA and every other motion function stay with task-563"
+    },
+    {
+      "role": "settings",
+      "name": "~/Buildo-scratch/lanes-20261221/mock-phone-report-v29/src/v29-settings.js",
+      "version": "v29",
+      "bytes": 18427,
+      "sha256": "c48b8751c98f9e88bb5ed045a8deef6473fc155bff3888c151a725a08d62c69e",
+      "portedTo": [
+        "mobile/src/constants/buildAnimation.ts"
+      ],
+      "scope": "the motion grow number (:15) and the look26 stone and shingle numbers (:107-108)"
+    },
+    {
+      "role": "sections",
+      "name": "~/Buildo-scratch/lanes-20261221/mock-phone-report-v29/src/v29-parts.js",
+      "version": "v29",
+      "bytes": 16487,
+      "sha256": "cc29e56610ad49589cd562f673a7c9464ef73594aed39dddca82a1cf3d5500ad",
+      "portedTo": [
+        "mobile/src/lib/buildSections.ts"
+      ],
+      "scope": "lines 14-68 and the parts, MAT, num and compile members of the return at :80"
+    },
+    {
+      "role": "sections-ext",
+      "name": "~/Buildo-scratch/lanes-20261222/mock-phone-report-v33/src/v33-parts.js",
+      "version": "v33 (sections extension, RR-1289)",
+      "bytes": 10554,
+      "sha256": "37789bbc4685e3cbec8e5010cf258a24204dbceedb97889faed5c8d88481f2cb",
+      "portedTo": [
+        "mobile/src/lib/buildSections.ts"
+      ],
+      "scope": "lines 7-63"
+    },
+    {
+      "role": "splice",
+      "name": "~/Buildo-scratch/lanes-20261222/mock-phone-report-v33/build-v33.mjs",
+      "version": "v33",
+      "bytes": 18605,
+      "sha256": "e0bd992d80a78c16665bd8edb9b8e3cdee7cc53c57a6bd7788ff8fd2d1ba9607",
+      "portedTo": [
+        "mobile/src/lib/buildSections.ts"
+      ],
+      "scope": "edits at :66, :67-68, :69-70 and :71"
+    }
+  ],
+  "spliceRule": "sections: lines 11-81 of the sections file with the splice edits at :66, :67-68, :69-70 and :71 applied in that order; the extension file is inserted whole at :71 and its lines 7-63 are ported",
+  "generator": "node ~/Buildo-scratch/lanes-20261222/mcadoptengine/gen-parity.mjs scene|sections (scratch only, never in the repo; it refuses on a missing pinned file or a sha mismatch and renames over the frames file only after the whole run succeeds)",
+  "dated": [
+    "2026-12-22 (task-562, MF-150, lane mcadoptengine): written once at C1; the six files hashed with shasum -a 256 at the plan and again at the lane first step, all equal"
+  ]
+}

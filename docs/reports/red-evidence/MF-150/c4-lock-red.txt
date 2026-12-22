@@ -1,0 +1,5 @@
+c4-lock-red (task-562 T4, P2, P3)
+P2 red: src/tests/surfaces/register-locks-resolve.infra.test.ts with FE-48 on FLIP_PENDING before the lock file was written:
+"FE-48: on FLIP_PENDING but its lock is not landed",
+      Tests  4 failed | 11 passed (15)
+T4 planted cases (a)-(f) are asserted red-detecting in the committed lock (each case expects its named problem list). A separate red run of the lock before its code was complete was not made: the lane's direct test-runner call was refused by the session's permission classifier at C4; the lock ran first in the commit hook's related run and then in the station suite.

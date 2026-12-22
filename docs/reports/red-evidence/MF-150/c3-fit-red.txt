@@ -1,0 +1,8 @@
+c3-fit-red (task-562 T3): mobile/__tests__/engineParity.logic.test.ts run with mobile/src/lib/conceptFit.ts absent (conceptFit absent)
+FAIL __tests__/engineParity.logic.test.ts
+    Cannot find module '../src/lib/conceptFit' from '__tests__/engineParity.logic.test.ts'
+Test Suites: 1 failed, 1 total
+Planted, asserted green in the committed test: an unruled set gives evaluated false; a basis figure of null, NaN, 0 and -1 each gives evaluated false (never 0 or NaN); targetShare 1.05 (the boundary plus one step) gives fit: bad rule targetShare; a concept element with no rule gives fit: no rule for element <key>; a frames file with no spec id or no inline rule sets is refused.
+Green at C3:
+Test Suites: 2 passed, 2 total
+Tests:       34 passed, 34 total

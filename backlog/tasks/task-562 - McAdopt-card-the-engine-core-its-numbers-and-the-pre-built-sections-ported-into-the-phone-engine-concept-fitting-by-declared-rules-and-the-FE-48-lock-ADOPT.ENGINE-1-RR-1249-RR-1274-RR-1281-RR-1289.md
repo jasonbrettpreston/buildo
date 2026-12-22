@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the engine core, its numbers and the pre-built sections ported
   into the phone engine, concept fitting by declared rules, and the FE-48 lock
   (ADOPT.ENGINE-1; RR-1249, RR-1274, RR-1281, RR-1289)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:15:00Z'
+updated_date: '2026-12-22T20:18:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptengine/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptengine/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptengine/TRIAGE.md
 priority: high
 type: build
 ordinal: 233210
@@ -75,21 +78,21 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-150-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard, with section 1 read together with this card's own dated note.
-- [ ] #2 M2: applies to any Build it frame the port changes; if ADOPT.COMPARE has folded, that switch subset's evidence is regenerated and green; if not, the plan says so and the engine parity frames stand as the proof.
-- [ ] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
-- [ ] #4 M4: the engine shows no report field; its numbers are typed constants and the fit rules are data in concept-fit-rules.json, with no literal in a binding.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the ported engine added beside the old engine code (ADOPT.ENGINE-2, task-563, deletes the old code) and the constants file reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds the engine core, the pre-built sections code, the engine's numbers and the engine parity frames only; the City laneway trial data file, the mock's scene, page files, mock-only texts and other trial data are absent.
-- [ ] #8 The port record names every mock engine and sections file, its version and its sha256.
-- [ ] #9 The pre-built sections code is ported typed alongside the engine and covered by engine parity frames.
-- [ ] #10 The fit function is pure and its rules live in concept-fit-rules.json; a value not yet ruled shows Not yet evaluated.
-- [ ] #11 The engine parity frames are committed and a test holds the repo engine equal to them, proven red on a planted change.
-- [ ] #12 The dated notes quoting RR-1289 are on Spec 126:79, the FE-48 row at Spec 135:70 and section 1 of the standard, prior text kept; the handbook and the system map are regenerated and handbook-rule-map passes.
-- [ ] #13 The FE-48 lock exists, fails on a planted mock page file in the repo, and passes with the pre-built sections code in place; a prereg file, a panel record and the McFrontend-Task trailer cover it.
-- [ ] #14 The Hermes and web-build result of the engine is recorded.
-- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard, with section 1 read together with this card's own dated note.
+- [x] #2 M2: applies to any Build it frame the port changes; if ADOPT.COMPARE has folded, that switch subset's evidence is regenerated and green; if not, the plan says so and the engine parity frames stand as the proof.
+- [x] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
+- [x] #4 M4: the engine shows no report field; its numbers are typed constants and the fit rules are data in concept-fit-rules.json, with no literal in a binding.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the ported engine added beside the old engine code (ADOPT.ENGINE-2, task-563, deletes the old code) and the constants file reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds the engine core, the pre-built sections code, the engine's numbers and the engine parity frames only; the City laneway trial data file, the mock's scene, page files, mock-only texts and other trial data are absent.
+- [x] #8 The port record names every mock engine and sections file, its version and its sha256.
+- [x] #9 The pre-built sections code is ported typed alongside the engine and covered by engine parity frames.
+- [x] #10 The fit function is pure and its rules live in concept-fit-rules.json; a value not yet ruled shows Not yet evaluated.
+- [x] #11 The engine parity frames are committed and a test holds the repo engine equal to them, proven red on a planted change.
+- [x] #12 The dated notes quoting RR-1289 are on Spec 126:79, the FE-48 row at Spec 135:70 and section 1 of the standard, prior text kept; the handbook and the system map are regenerated and handbook-rule-map passes.
+- [x] #13 The FE-48 lock exists, fails on a planted mock page file in the repo, and passes with the pre-built sections code in place; a prereg file, a panel record and the McFrontend-Task trailer cover it.
+- [x] #14 The Hermes and web-build result of the engine is recorded.
+- [x] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -544,4 +547,28 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 taken on the board at lane launch (lane mcadoptengine, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptengine, branch wf2/mcadoptengine), RR-0240
 
 2026-12-22 commit 0 (lane mcadoptengine): prereg-MF-150-1.json (round 291) and docs/reports/panels/MF-150.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json, the newest prereg on this tip, whose totals equal those of prereg-MF-146-1.json named in plan section 6 (deviation recorded: the precedent form copies from the newest prereg).
+
+2026-12-22 C1 (lane mcadoptengine): the engine core port lands beside the old code with ENGINE_NUMBERS, ENGINE_MOTION, the port record, the scene frames and T1 with P1. Recorded deviations, each with its undo: (1) L1 (a) first failed on the settings file's page-text call L at v29-settings.js:43; a separate grounder ruled the stub-list route (GROUNDER-L1.txt in the lane folder; the generator stubs L = (k) => k; undo: drop the stub). (2) The join frames are in scene.parity.json at C1, but the join check needs makeSections, so it runs in the sections block of T1 at C2 (the C1 scene block checks the 72 non-join frames). (3) The join's materials are the sections MAT over a six-entry synthetic table for the body materials the mock's Build it glue takes from its look file (found, roof, trim, glass, door, gdoor), because MAT alone lacks them (the generator failed on the missing roof pair); the six pairs are repo-authored inputs in sections.parity.json, never the look file's values. (4) The tables enter as the mock's rows after its own re-timings (v29-engine.js :226-399 evaluated once by the scratch builder), with the garden-front y applied to g1, g2 and groof of option 5 by the port (the only difference between the two gardens, measured). (5) Inside the closure the mock's dynamic piece, face and skin shapes are typed by one documented alias Dyn; the public API (EngineConfig, Engine, EnginePiece, EngineRow, EngineReno, ENGINE_NUMBERS) is typed.
+
+2026-12-22 C2 (lane mcadoptengine): buildSections.ts (makeSections, typed ConceptData), SECTION_MATERIALS and SECTION_SKINS, sections.parity.json (94 frames: 90 parts, 2 compiles, 2 refusals) and the sections block of T2 with the join check (the three join scene frames equal). The refusal frames store the port's messages with the mock's own error text beside them (the mock throws on both, with other words).
+
+2026-12-22 C3 (lane mcadoptengine): conceptFit.ts (pure), concept-fit-rules.json shipped unruled, fit.parity.json (77 frames: the 19 rule keys at, below and above their values = 57, basis flat and pitched, unruled and nulls, the basis figure null, NaN, 0, negative and Infinity, and the error refusals) and T3. Deviation: the fit frames were written by a separate scratch reading of plan 3.5 (fit-gen.mjs in the lane folder, never the repo function), not typed one by one; their claim stays internal consistency with the written spec.
+
+2026-12-22 C4 (lane mcadoptengine): the FE-48 lock scratch-mocks-not-in-repo.logic.test.ts (mockProblems over ls-files, data lists at the top, planted cases a-f in temporary git repos, plus a portedTo case), P2 FE-48 on FLIP_PENDING, P3 BUILT_BY_367 and the C-T2 title. Deviation: the direct red run of the lock before its code was complete was refused by the session permission classifier; the lock runs first in the commit hook's related run and in the station suite (c4-lock-red.txt says so; P2 red was captured).
+
+2026-12-22 C4 found in the first commit try: the hook's related run inherited GIT_INDEX_FILE, so the lock's temporary repos wrote the lane index (the commit was refused; the index was rebuilt from HEAD with read-tree, the work tree untouched). The lock now runs every git call with no GIT_ variables.
+
+2026-12-22 C5 (lane mcadoptengine): the three dated notes (126:79, 135:70 last cell, mcadopt-standard.md:11), Spec 136 regenerated; the system map did not move. Coverage (statements/branches/functions/lines): buildScene.ts 84.31/74.28/80.75/89.45 (old and port together), buildSections.ts 99.25/78.04/100/98.9, conceptFit.ts 100/100/100/100. Commit messages name no register id: arm C refuses an id the prereg rules do not list (C4 first try, FAIL:C:cite-not-in-rules).
+
+2026-12-22 output review round 1 (single form, grounder Output-Reviewer-K4, reviewed dd5057946): 7 findings, all CONFIRMED, all LOW or NIT, 4 dropped after verifying, 0 CONFLICT; saved as issued by save-report as GROUNDER.md (8,097 bytes, byte-identical) and committed before any outcome.
+
+2026-12-22 round 1 outcomes (TRIAGE.md): review#1 to review#7 piled (four LOW, three NIT; no HIGH or MED; no code fix after the last round). Carried: review#2 a dated line on the port record naming the fit frames' script origin, by the next card that edits the record; review#3 narrow basis to the area keys with the first ruling of the rule values (task-568); review#4 the web-import proof is task-563's first step. check-lane-close.mjs --outcomes: checked 7 ids (single form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 7 pile; grounder docs/reports/lanes/2026-12-22/mcadoptengine/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptengine/TRIAGE.md
+
+M5: mobile/src +1426 -1 (buildScene.ts +956 -1 with the port beside the old engine between markers, buildAnimation.ts +161 reused, buildSections.ts +145 new, conceptFit.ts +61 new, engine-port-record.json +84 new, concept-fit-rules.json +19 new), src/lib 0, src/components 0 (git diff --numstat ea280099c..HEAD); reused BUILD_CITY, BUILD_MATERIALS and the build.not_evaluated key; deleted nothing (task-563 deletes the old code). M6: the integration and reality-check seat answers are finding lines review#6 and review#7, each ruled by the grounder. M2 not applicable (this card draws nothing); M3 report-schema --check green at the first step and at close, strict RS-13 not applicable (ADOPT.GEN-1 has not landed). AC14: Hermes export passed with the port in the bundle; the web bundle failed on react-native-web missing from the linked node_modules, not on the engine (REPORT.md). Rule 18 breach and the missing separate red run of the lock are stated in REPORT.md (review#1).
+<!-- SECTION:FINAL_SUMMARY:END -->
