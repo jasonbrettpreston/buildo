@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:52:00Z'
+updated_date: '2026-12-22T19:54:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -554,4 +554,6 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 C4 (lane mcadoptengine): the FE-48 lock scratch-mocks-not-in-repo.logic.test.ts (mockProblems over ls-files, data lists at the top, planted cases a-f in temporary git repos, plus a portedTo case), P2 FE-48 on FLIP_PENDING, P3 BUILT_BY_367 and the C-T2 title. Deviation: the direct red run of the lock before its code was complete was refused by the session permission classifier; the lock runs first in the commit hook's related run and in the station suite (c4-lock-red.txt says so; P2 red was captured).
 
 2026-12-22 C4 found in the first commit try: the hook's related run inherited GIT_INDEX_FILE, so the lock's temporary repos wrote the lane index (the commit was refused; the index was rebuilt from HEAD with read-tree, the work tree untouched). The lock now runs every git call with no GIT_ variables.
+
+2026-12-22 C5 (lane mcadoptengine): the three dated notes (126:79, 135:70 last cell, mcadopt-standard.md:11), Spec 136 regenerated; the system map did not move. Coverage (statements/branches/functions/lines): buildScene.ts 84.31/74.28/80.75/89.45 (old and port together), buildSections.ts 99.25/78.04/100/98.9, conceptFit.ts 100/100/100/100. Commit messages name no register id: arm C refuses an id the prereg rules do not list (C4 first try, FAIL:C:cite-not-in-rules).
 <!-- SECTION:NOTES:END -->
