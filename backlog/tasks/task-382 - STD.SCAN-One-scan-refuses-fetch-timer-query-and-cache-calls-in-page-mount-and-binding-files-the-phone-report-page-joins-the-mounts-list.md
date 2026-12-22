@@ -3,10 +3,10 @@ id: TASK-382
 title: >-
   STD.SCAN One scan refuses fetch, timer, query and cache calls in page mount
   and binding files; the phone report page joins the mounts list
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 labels:
   - dead
 milestone: m-1
@@ -19,6 +19,7 @@ ordinal: 82012
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Plan section B2; after STD.HOOKS. Form: the nav-by-route lock (src/tests/surfaces/nav-by-route.logic.test.ts): compiler API, planted case per rule with a passing sibling, fail-closed allow-list. Scope: every file in scripts/surfaces/_schema/bindings.json mounts[] and modules[]; add mobile/app/(app)/parcel-tool/[parcelId].tsx to mounts[] (not listed today, so C-2 never scans it). Refuses: fetch, fetchWithAuth, setTimeout, setInterval, useQuery, useMutation, queryClient calls, setQueryData, AbortController. Rule home: Spec 99 B1 (:220), Spec 128 Rule 2 (:29), Spec 126 section 0b item 3 (:74); the new rule line goes into the McFrontend register by its generator (task MF.RULES). Operator 2026-11-20 (verbatim): "1. yes. add the tasks to incr 1b and remove the ones we dont need 2. fold ... d. just add the review enforcement not the others. e. fine". Plan: ~/Buildo-scratch/lanes-20261119/inc1b/enforce/PLAN-3-ONE-PLAN.md; reviewer evidence in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md entries of 2026-11-20 (plan grounder; page-runner measurement; page-by-page schema check). Each gate or scan: a committed planted-defect test, red first through the real hooks; a separate agent attacks it, results reported as refused or STILL OPEN. Lens set with the rule lists whole and the rulings pasted; grounder launched by the orchestrator, never the lane. Files: src/tests/surfaces/nav-by-route.logic.test.ts, scripts/surfaces/_schema/bindings.json, mobile/app/(app)/parcel-tool/[parcelId].tsx
+merged-into: task-388
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -39,4 +40,6 @@ Plan section B2; after STD.HOOKS. Form: the nav-by-route lock (src/tests/surface
 
 <!-- SECTION:NOTES:BEGIN -->
 McFix V2 review 2026-11-20 (orchestrator recommendation, not a ruling; status not changed by hand): Still relevant, with a changed basis: keep as one small accident guard (no fetch, timer, query or cache call in a mount or binding file), named as that, only after task-388 writes the rule it enforces; not hardened further.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; RR-1270, operator, verbatim: "1-4 yes" (item 3: task-388 and task-382 one card for the no-fetch rule)): this card is the same task as task-388 (this card is the lock of the rule task-388 writes; this card's note of 2026-11-20 says it comes only after task-388 writes that rule). MERGED into task-388. Carried: the STD.SCAN lock is built on task-388.
 <!-- SECTION:NOTES:END -->

@@ -1,17 +1,18 @@
 ---
 id: TASK-67
 title: 'CHK.6 Automatic check: design fit (RS-12 in report-schema.mjs: D1-D5 over...'
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-19T20:48:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - F
   - plan:CHK.6
   - evidence:planned
   - unverified
+  - dead
 milestone: m-0
 dependencies:
   - TASK-62
@@ -44,6 +45,7 @@ Plan text at the snapshot: NOT COMPLETE: moves into the repo as RS-12 of report-
 slicePart: measured check
 planNote: reuse: status NOT COMPLETE: moves into the repo as RS-12 of report-schema.mjs; home check in the Increment 1·A panel ((operator 2026-11-18, MORNING-DECISIONS.md:744 "Add to the named list.." and :750 "yes to re-use obviosouly, yes drop"; shape decided by the Increment 1·A panel, lanes-20261117/inc1a-review/p1))
 who (plan text): lane
+merged-into: task-345
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -84,4 +86,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0303 · task-67 · Backlog; op
 Dated note 2026-11-19 (M-246, prior text kept; RR-0306 · task-67 · Backlog; operator, verbatim: "I would agree")
 
 2026-11-19 (R15, task-346): stays LATER by RR-0305 and RR-0306 (decision-91); task-68 no longer depends on it; tied up from the Loose ends task (task-343).
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-345 (task-345's Description: "Task-67 is joined into this card."; queue row MF-120: task-67 joined; RR-0863). MERGED into task-345. Carried: nothing; its design-fit check is built on task-345.
 <!-- SECTION:NOTES:END -->

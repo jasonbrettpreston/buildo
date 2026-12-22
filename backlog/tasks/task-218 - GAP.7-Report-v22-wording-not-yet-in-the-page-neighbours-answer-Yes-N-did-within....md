@@ -3,11 +3,11 @@ id: TASK-218
 title: >-
   GAP.7 Report v22 wording not yet in the page: neighbours answer 'Yes, N did
   (within...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:45:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -48,6 +48,7 @@ landingPush: push 12 (L.11)
 slicePart: (4) display text / (3) binding
 who (plan text): McFrontend lane; counts and reach are MF-71 and 7.2a (linked, not redone)
 element ids delivered: B14, B15
+merged-into: task-487
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -80,4 +81,6 @@ element ids delivered: B14, B15
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card joins task-487 (CoA answer and neighbours); it is labelled dead and is no longer its own work.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-487 (this card's dated note of 2026-12-02; task-487's Joins sentence names it). MERGED into task-487. Carried: nothing.
 <!-- SECTION:NOTES:END -->

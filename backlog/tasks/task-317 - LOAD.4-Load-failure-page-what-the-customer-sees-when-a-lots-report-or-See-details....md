@@ -3,10 +3,10 @@ id: TASK-317
 title: >-
   LOAD.4 Load-failure page: what the customer sees when a lot's report or See
   details...
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T01:07:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 labels:
   - McFixV2
   - dead
@@ -54,6 +54,7 @@ who (plan text): lane
 Stage 1 plan (2026-11-19, lane BL-LOAD4): docs/reports/lanes/2026-11-19/BL-LOAD4/PLAN.md and IMPACT.md. Smallest now: the report screen draws the small-page failure frame (address in the bar, one line, Try again only where it can help, a way back) for a failed, timed-out or refused lookup and for a miss; mobile only; the web report render is not built. Waits on task-267 stage 2 (address source) and operator answers LD-1, LD-2, LD-3, LD-5.
 
 Files: mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/constants/reportPage.ts, mobile/src/hooks/useParcelLookup.ts, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/surfaces/report-page-capture.ts, src/tests/fixtures/report-page/props, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/report-failure.logic.test.ts, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreen.mount.behaviour.test.tsx, docs/specs/02-web-admin/126_maxbld_surface_standard.md, .cursor/MCFRONTEND-QUEUE.md
+merged-into: task-267
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -124,4 +125,6 @@ McFixV2 addition 2026-11-25 (operator phone walk; rulings RR-0483, RR-0485, RR-0
 2026-11-25 (RR-0494, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2575, operator verbatim "A"): a lot with no report shows the no-report screen at once, not after the lines. Confirms RR-0493.
 
 2026-11-25 (RR-0488, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2547, operator verbatim: "Are the tasks now belong in a larger task? Is that correct?, if so they will be completed in the larger task.  The original task is dead.  But tasks that finish and are pushed then move through as normal as done."): built and completed inside task-267 (lane BL-MCFIX267, work 41fe484d3, round 1 fix ef05ba130, closed BUILT with task-267); dead as a separate card, its close is task-267's.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-267 (commit 41fe484d3, task-267 LOAD.2 with task-317 LOAD.4; task-267 records that task-317 was built in its lane). MERGED into task-267. Carried: scripts/analysis/proof-slices.json:14 still names task-317 as blockedBy; task-564 (ADOPT.LOADER) repoints it in its own code commit, not in this board commit.
 <!-- SECTION:NOTES:END -->

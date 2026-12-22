@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-22T15:02:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -71,3 +71,9 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1286 item 5, operator, verbatim: "(5) Can we add up to 3  more Ad slots beneath the one with today on each option - ideally - we have a land survey, validate plans/design architect, developer/contractor and a real estate agent. I just want to ability to add these - switch on and off."; RR-1287, operator, verbatim: "The linked accounts is not report adoption - agreed - when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option."; RR-1018; RR-0544): task-560 (ADOPT.GEN-1) declares up to four ad positions on each option, each switched on or off and each with a kind, and task-569 (ADOPT.STORED) adds their slot vocabulary; neither serves an offer. This card stays the serving card. After task-560 folds, its dead label comes off and it is rescoped to: serve each declared ad position its sponsor per user, filled at request time after the record read, and rework the admin scenario_card targeting. It waits on a later product decision of what per-user data names a sponsor (RR-1287). It covers no linked accounts: no agent accounts, codes or billing. Status and labels are unchanged now, because the dead-example test in src/tests/surfaces/report-page.logic.test.ts reads this card until task-560 points it at a made-up card.
+<!-- SECTION:NOTES:END -->

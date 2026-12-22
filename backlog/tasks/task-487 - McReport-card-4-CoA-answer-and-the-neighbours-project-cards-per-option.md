@@ -5,13 +5,11 @@ status: BUILT
 assignee:
   - '@lane-mcreport487'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-02T16:01:00Z'
+updated_date: '2026-12-22T15:01:00Z'
 labels:
   - McFrontend
 milestone: m-3
-dependencies:
-  - TASK-218
-  - TASK-219
+dependencies: []
 references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
@@ -419,6 +417,8 @@ Items for the new page-half card (RR-0691):
 3. RR-0691 widens the secondary-suite family: tag OR 2 Unit - Detached OR 2 Unit - Semi-detached OR the permit work type Second Suite (New); Converted House stays out. Update the seed and migration 338 description of nearby_coa_reach_m_secondary_suite, the family data and its test, before the operator's typed GO for the DB job (migration is not applied). The work-type line needs the permit read, so a permit row type is new data.
 4. Acceptance #1 (page shows decided applications) and the rendering of acceptance #2 (lines with no stored source left off) are the page half.
 5. The Spec 126 item 12 dated note adding the fifth key, cards_max and the since form is still owed before the typed GO (card note F5).
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; grounder ruling on adoption plan revision 9, change 7): tasks 218 and 219, already joined into this card, are now status MERGED with merged-into: task-487, and are removed from its dependencies, so no dependency points at a card merged into this one. Status BUILT is unchanged.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -3,13 +3,12 @@ id: TASK-388
 title: >-
   MF.RULES McFrontend register and handbook updated: the page-behaviour rule,
   the report renderer under the checks, the login and terms contradictions
-status: RUNNING
+status: LATER
 assignee:
   - '@lane-BL-MFRULES'
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-11-24T18:41:00Z'
-labels:
-  - dead
+updated_date: '2026-12-22T15:01:00Z'
+labels: []
 milestone: m-1
 dependencies: []
 type: build
@@ -46,4 +45,6 @@ Correction: the register file is docs/specs/02-web-admin/135_mcfrontend_decision
 Operator 2026-11-20, verbatim: "FE-45 - yes we dont want spagetti code - what is the probelm" (MORNING-DECISIONS.md, entry "Operator CONFIRMS the FE-45 wording"): the FE-45 wording is confirmed; the WORDING UNCONFIRMED marks come off in the next fix round; the lock stays owed to task-382.
 
 2026-11-23 RR-0437 (MORNING-DECISIONS.md:2247): left out of the McFixReborn folds. Its new register row took an id the board has since given to another rule, and its wording is unconfirmed; to be finished as its own task with the wording put to the operator. Branch wf1/inc1b-mfrules is untouched.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 3: task-388 and task-382 become one card for the no-fetch rule); RR-1267, operator, verbatim: "2. yes"): status corrected from RUNNING to LATER: no lane runs it and its worktree /Users/brettpreston_macmini/Buildo-wt-mfrules is gone. The dead label comes off. task-382 (STD.SCAN) is merged into this card. Scope: the no-fetch register row (no fetch, timer, query or cache call in a mount or binding file; its FE id is claimed at plan time), the STD.SCAN lock carried from task-382, and a disposition of the 4 commits on branch wf1/inc1b-mfrules that are not on the board (e467590a6, d242ab887, 102d85e4b, 292ddab0f; git rev-list --count wf2/board..wf1/inc1b-mfrules = 4 at b80c87129).
 <!-- SECTION:NOTES:END -->

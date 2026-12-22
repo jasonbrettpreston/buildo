@@ -1,10 +1,10 @@
 ---
 id: TASK-455
 title: 'SEARCHFIX.7 Report confidence: each reading carries its own confidence word'
-status: LATER
+status: DROPPED
 assignee: []
 created_date: '2026-11-24T14:47:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 labels:
   - SEARCHFIX-LATER
   - dead
@@ -27,6 +27,7 @@ Finding folded: G2 Q1. Must not: change the confidence values themselves.
 Runs after SEARCHFIX.4 (goldens).
 
 Files: src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/fixtures/report-page/
+merged-into: task-484
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -54,4 +55,6 @@ Files: src/lib/report-projection/project.ts, src/lib/report-projection/format.ts
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-24: moved to Increment 1·D (milestone m-3) beside task-76 (RR-0465, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2407; operator, verbatim: "B"). Not built in 1·B. Planner Cairn-Plan-455 and grounder Cairn-Ground-Q455: the page table has one confidence word per tile (scripts/surfaces/_schema/report-page.json), so the per-reading display is report page work; the dependency on task-452 shares no file.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-484 (task-484 records the join of task-455: the confidence word on the frame's reading; the per-row words in See details move to each option card; the values are unchanged). MERGED into task-484. Carried: the per-reading confidence word is a standard element, built by task-566 (ADOPT.OPTION).
 <!-- SECTION:NOTES:END -->

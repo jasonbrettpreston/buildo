@@ -1,11 +1,11 @@
 ---
 id: TASK-255
 title: 'L.2 Rule: lot views in live layout? (parcel_lot_view step)'
-status: WAITS
+status: DROPPED
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-06T19:05:00Z'
+updated_date: '2026-12-22T15:02:00Z'
 due_date: '2026-11-22'
 labels:
   - L
@@ -18,6 +18,7 @@ labels:
   - comp:STAT
   - comp:DN
   - comp:REN
+  - dead
 milestone: m-13
 dependencies:
   - TASK-97
@@ -81,3 +82,9 @@ plan source tags: MB-109:decision
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1176 (2026-12-16), operator, verbatim: "Lot views in report - yes"; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card asks whether lot views are in the live layout; RR-1176 answers yes. DROPPED. TASK-255 is removed from the dependencies of task-256 and task-290 in the commit before this one.
+<!-- SECTION:NOTES:END -->

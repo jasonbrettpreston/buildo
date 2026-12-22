@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-24T00:29:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-19'
 labels:
   - L
@@ -112,4 +112,8 @@ Dated note 2026-11-18 (M-246, prior text kept; RR-0178 · task-285 · Backlog; o
 2026-11-19 (BL-R7b, draft-18 part 2): queue row MB-44 (MCBYLAWS-QUEUE.md:776) NOT set DONE: no landing commit grounds it. The loader's LANDED flag rests on commits that mention MB-44 (status.json queueFlags; the commits are queue upkeep, partial parts or the tip, not a completing commit) and the row's own Status line still names open work (Spec 137 137_mcqueue.md:63 'The work landed and the evidence exists'). Row left as is; needs the operator or the row's lane.
 
 2026-11-23 RR-0438 (operator, verbatim: 'okay great! We have answer - later', MORNING-DECISIONS.md:2253; task-349 D3 answer A): this task owns the public web report mount; it must exist before the web switch flips (LS.12). Estimate rises by about 1 day (a guess).
+
+Dated note 2026-12-22 (M-246; board record by the orchestrator; RR-1018): owed line carried from task-384, which is closed BUILT in the adoption batch of this date: its three owed shrink-only pin holes (task-384 card, the owed lines near :100) are owed by this card.
+
+Correction 2026-12-22: task-384 was not closed in the batch (see its correction note); the owed line above stands.
 <!-- SECTION:NOTES:END -->

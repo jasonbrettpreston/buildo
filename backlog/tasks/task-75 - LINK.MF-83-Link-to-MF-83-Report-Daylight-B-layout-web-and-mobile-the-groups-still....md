@@ -3,11 +3,11 @@ id: TASK-75
 title: >-
   LINK.MF-83 Link to MF-83 (Report Daylight B layout, web and mobile): the
   groups still...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-04T22:22:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -43,6 +43,7 @@ landingPush: push 7 (landing set with the report side)
 slicePart: (3) page section and binding (link to a queue row the plan did not carry)
 planNote: holistic-r1: status PLANNED (approved: S1/S2/Q-H4 a, 2026-11-18) (operator answers 2026-11-18 on the answer page (MORNING-DECISIONS.md, "Operator answers saved on the answer page": Q-H1 a, Q-H2 a, Q-H3 a, Q-H4 a, Q-H5 a, S1 a, S2 a))
 who (plan text): McFrontend lane (E); the queue row stays the home of the work, this item only lets the plan schedule and prove it
+merged-into: task-484
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -75,4 +76,6 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-04 (orchestrator; RR-0800, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:4207, operator, verbatim: "The switch currently doenst work - but I rather have this option - reduces clutter. this is a feature which we can build later. I want it but its not a priority we need to get the thing working."): the units switch of the approved report draft v3 (pub-v3/B-current.html:1083, one unit at a time) is wanted and is later work. Until this card builds it, the report face shows both units, feet first (RR-0706; task-491, task-497, task-503). When built, the switch replaces the both-units form on the face.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-484 (task-484 lists it among its joined cards and built the report shell it linked to; task-484 names the rest as task-75's remaining part, answered by its operator question 6: no units switch, rail or options sheet on that card). MERGED into task-484. Carried: the wide-web rail, the options sheet and the units switch go to the later web mount, task-285 or task-287.
 <!-- SECTION:NOTES:END -->

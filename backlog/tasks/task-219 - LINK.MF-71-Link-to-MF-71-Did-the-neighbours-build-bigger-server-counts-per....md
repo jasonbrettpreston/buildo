@@ -3,11 +3,11 @@ id: TASK-219
 title: >-
   LINK.MF-71 Link to MF-71 (Did the neighbours build bigger? server counts
   per...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:45:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -44,6 +44,7 @@ landingPush: push 9
 slicePart: (3) page section and binding (link to a queue row the plan did not carry)
 planNote: holistic-r1: status PLANNED (approved: S1/S2/Q-H4 a, 2026-11-18) (operator answers 2026-11-18 on the answer page (MORNING-DECISIONS.md, "Operator answers saved on the answer page": Q-H1 a, Q-H2 a, Q-H3 a, Q-H4 a, Q-H5 a, S1 a, S2 a))
 who (plan text): McFrontend lane (E); the queue row stays the home of the work, this item only lets the plan schedule and prove it
+merged-into: task-487
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -76,4 +77,6 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 
 <!-- SECTION:NOTES:BEGIN -->
 DATED NOTE 2026-12-02 (board record by the orchestrator; RR-0667 DEFAULTS APPROVED, task-487 dated note on Joins): this card joins task-487; the neighbour card rows fold into it there. Labelled dead; no longer its own work.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-487 (this card's dated note of 2026-12-02; task-487's Joins sentence names it). MERGED into task-487. Carried: nothing.
 <!-- SECTION:NOTES:END -->

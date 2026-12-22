@@ -7,18 +7,12 @@ status: BUILT
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-03T21:19:00Z'
+updated_date: '2026-12-22T15:01:00Z'
 labels:
   - McFrontend
   - LANE-REPORT
 milestone: m-3
-dependencies:
-  - TASK-75
-  - TASK-76
-  - TASK-127
-  - TASK-128
-  - TASK-129
-  - TASK-455
+dependencies: []
 references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
@@ -681,6 +675,8 @@ Option 8 name commit (2026-12-01, lane mcreport484, session 10; RR-0674, RR-0676
 2026-12-02 session 16 (orchestrator decision, MORNING-DECISIONS.md item 32): the Files line drops docs/reports/red-evidence/MF-106/heart-row-lock-red.txt and docs/reports/red-evidence/MF-106/footer-date-lock-red.txt. The closing commit was refused: "check-lane-close: task-484: Files path(s) matched by no row of scripts/analysis/rule-lists.json: docs/reports/red-evidence/MF-106/heart-row-lock-red.txt, docs/reports/red-evidence/MF-106/footer-date-lock-red.txt (add a row to the table, or fix the Files line); no silent "no rules apply"". Why: the two paths are not on the launch Files line (e0a5e4c22; added in 884ce675b and e549652e2 for check-task-files); they were in the review chunks of rounds 1 to 3 (off the Files line they are optional docs/reports paths, check-lane-close.mjs:160 and :131-133); the operator's ruled row for that folder (RR-0666 item 2) carries no rule lists and lives in lane mcreport486 until it folds.
 
 2026-12-03 label added in the records pass the operator ordered (RR-0731: "all tasks should have lane labels"; RR-0732: "yes yes (RR-0693)"); no scope change.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; grounder ruling on adoption plan revision 9, change 7): tasks 75, 76, 127, 128, 129 and 455, already joined into this card, are now status MERGED with merged-into: task-484, and are removed from its dependencies, so no dependency points at a card merged into this one. Status BUILT is unchanged.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

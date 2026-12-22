@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-FIXFOOT'
 created_date: '2026-11-20T13:33:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 labels:
   - dead
 milestone: m-1
@@ -66,4 +66,8 @@ Grounder verdict 2026-11-20 (separate read-only agent, launched by the orchestra
 2026-11-20 grounder fold: D8 width. The footer link also gets min-w-11 and justify-center (standards 1.1: 44px x 44px, finding out-compliance-eng-s1#1).
 
 Retro review by a separate grounder 2026-11-20 (task-405), work as on the board: file ~/Buildo-scratch/lanes-20261119/inc1b/retro/BL-FIXFOOT/RETRO-374.md. The code is sound: every web footer link is a router link through the one footerNode.ts builder; 44 px holds for the classes applied; red proved; no golden moved. DEFECTS before a push: (1) Files line omits src/tests/surfaces/site-footer-route.ui.test.tsx. (2) TASK and the 29 lens files sit in lens/. (3) rule-list set stale (now eng-all, five-words, plan-protocol, inc-S, ms-S). (4) no grounder file although a note records a verdict; 129 findings ungrounded (the three fingerprint HIGH findings are false: ReportPage.tsx is not in FP_FILES). (5) three comments contradict the code: ReportPage.tsx:9 and :236, footerNode.ts:7 ('plain tags'; the footer renders next/link). (6) the 44 px test pins class tokens only; the planned static-footer control was not written.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branch wf1/inc1b-fixfoot holds no commit that is not on the board (git rev-list --count wf2/board..wf1/inc1b-fixfoot = 0 at b80c87129). Its work is on the board in 49fb1bd92 (report footer links reach 44 px wide as well as tall).
+
+Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
 <!-- SECTION:NOTES:END -->

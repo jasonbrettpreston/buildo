@@ -3,11 +3,11 @@ id: TASK-127
 title: >-
   GAP.4 Card-level server fields the page cannot compute: option position
   (label), card...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-04T23:15:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -48,6 +48,7 @@ planNote: gaps-r1: status READY: the cost-panel Calculated line is dropped (oper
 planNote: review-fix: title Card-level server fields the page cannot compute: option position (label), card title values (display_label), notes count (disclosure_count), and one version line (the by-law data table version with its date) that also feeds the footer 'Data as of'; the cost-panel Calculated line is dropped (MORNING-DECISIONS.md:682); the Sources sentence stays dropped (no source, brief v4 open item 5); the line 'Building only. Excludes land, permits and design.' is fixed text in See details (CURRENT-REPORT.md:96) (finding 1-9, 1-8: stale Q-GAP-7 clause; Not included lives in See details)
 who (plan text): lane (producer, same tree family as MB-94 c; text in the registry)
 element ids delivered: B1, B2, B6, B9, B10, G2, B9.23
+merged-into: task-484
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -91,4 +92,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0273 · task-127 · Backlog; o
 - Option 4 "Notes (4)" (B-current.html:1914-1915);
 - Option 3 "Notes (6)" (B-current.html:1879-1880), including "4 units share ... of living space (basement included ...)" and "The front yard depth is estimated; a survey confirms it" (the "(estimated)" qualifier on Front yard);
 - with the notes count that card already owns.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-484 (task-484 records the join of task-127 with what it contributes and its correction). MERGED into task-484. Carried: nothing beyond what task-484 records (the notes count and the version line sit inside the option cards).
 <!-- SECTION:NOTES:END -->

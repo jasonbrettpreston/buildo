@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T17:10:00Z'
+updated_date: '2026-12-22T15:02:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -82,4 +82,6 @@ element ids delivered: RULING
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (RR-0937; grounder Sonnet-Rule-COSTSET, ~/Buildo-scratch/queues-20261113/grounder-costset-1208.txt.last): the cost face is answered: House: Cost to Build and Garden suite: Cost to Build, as the approved draft v3 of 2026-11-30 draws them. The classes and the flag and refuse texts remain open.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1269, operator, verbatim: "4. yes", read as list B item 4 (close task-17 once his signed field table shows the garden-suite card's face) and confirmed by RR-1270, operator, verbatim: "1-4 yes"): this card closes, status DONE, when the operator's signed field table is recorded: the latest mock field table whose sha256 his sign-off ruling names. Until then it stays WAITS. task-134 depends on it.
 <!-- SECTION:NOTES:END -->

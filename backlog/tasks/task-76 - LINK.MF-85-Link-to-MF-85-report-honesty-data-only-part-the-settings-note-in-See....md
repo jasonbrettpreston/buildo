@@ -3,11 +3,11 @@ id: TASK-76
 title: >-
   LINK.MF-85 Link to MF-85 (report honesty, data-only part: the settings note in
   See...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T18:12:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -43,6 +43,7 @@ landingPush: push 7
 slicePart: (3) page section and binding (link to a queue row the plan did not carry)
 planNote: holistic-r1: status PLANNED (approved: S1/S2/Q-H4 a, 2026-11-18) (operator answers 2026-11-18 on the answer page (MORNING-DECISIONS.md, "Operator answers saved on the answer page": Q-H1 a, Q-H2 a, Q-H3 a, Q-H4 a, Q-H5 a, S1 a, S2 a))
 who (plan text): McFrontend lane (E); the queue row stays the home of the work, this item only lets the plan schedule and prove it
+merged-into: task-484
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -75,4 +76,6 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (task-79, PLAN-79-v5 section 8 O1; plan review ruled by grounder Sonnet-Rule-PG79, fold check PASS, evidence commit 5a9c86111): the stored laneway estimate is retired (RR-0938, RR-0934, both later than the 2026-11-15 'a' reading); R+23 shows the laneway scenario card with no number until MB-107. Pending, his word only: if he wants the stored laneway estimate kept in See details, that reverses RR-0938 and RR-0934 for that line.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-484 (task-484 records the join of task-76 / MF-85 with what it contributes and its correction). MERGED into task-484. Carried: nothing beyond what task-484 records (the settings note and the unit-size basis sit inside the option cards).
 <!-- SECTION:NOTES:END -->

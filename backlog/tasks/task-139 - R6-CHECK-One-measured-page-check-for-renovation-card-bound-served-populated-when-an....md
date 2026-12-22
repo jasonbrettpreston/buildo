@@ -3,11 +3,11 @@ id: TASK-139
 title: >-
   R6-CHECK One measured page check for renovation: card bound, served, populated
   when an...
-status: WAITS
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-08T22:20:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - 6c
@@ -25,6 +25,7 @@ labels:
   - comp:HS
   - R09
   - LANE-REPORT
+  - dead
 milestone: m-8
 dependencies:
   - TASK-138
@@ -55,6 +56,7 @@ landingPush: with 1.3 (W): push 9 (8.33) if RES-R10/R11 are approved, else push 
 slicePart: (9) measured check
 planNote: integrate: landingPush with 1.3 (W): push 9 (8.33) if RES-R10/R11 are approved, else push 12 (L.11) (R6-CHECK depends on 1.3, which is after J9 (8.28); the lane placement (push 7 or 8) precedes J9)
 who (plan text): lane
+merged-into: task-282
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -87,4 +89,6 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-08 (orchestrator; operator ruling RR-0960, verbatim: "Also all the report tasks should be referencing the mock design not that other weird built code you assemebled - we need to build the actual mock"; RR-0794): the design this card builds is the approved mock report, ~/Buildo-scratch/mcfrontend/report-themes/pub-v3/B-current.html (draft v3, 2026-11-30, built by build.mjs beside it). The planner starts from that file and names the frames and elements of it this card builds. The built-page render of 2026-12-08 (lanes-20261208/report-current-1208) is not a design reference for any card. A v4 candidate with the titles ruled since 2026-11-30 exists at ~/Buildo-scratch/lanes-20261208/report-draft-v4/B-draft-v4-candidate.html and is not approved; it replaces nothing until the operator approves it.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; RR-1269, operator, verbatim: "1. yes", read as list B item 1 (merge the three older check cards 139, 212 and 220 into the switch-on card of the same increment) and confirmed by RR-1270, operator, verbatim: "1-4 yes"): this card is the same task as task-282 (the switch-on card for the renovation options; its criterion (f) is the bound, served and populated check). MERGED into task-282. Carried: this measured check is criterion (f) of task-282.
 <!-- SECTION:NOTES:END -->

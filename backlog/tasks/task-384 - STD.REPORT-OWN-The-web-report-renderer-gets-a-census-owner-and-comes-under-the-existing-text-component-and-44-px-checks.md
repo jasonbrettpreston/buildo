@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-REPORTOWN2'
 created_date: '2026-11-20T15:08:00Z'
-updated_date: '2026-11-24T18:41:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 labels:
   - dead
 milestone: m-1
@@ -102,4 +102,8 @@ Grounder read of part two 2026-11-20 (branch wf1/inc1b-reportown2, b1fff68cd; re
 2026-11-20 dated note (BL-REPORTOWN2, after the rebase onto wf2/board): the commit trailer McFrontend-Task: MF-57 was the lane's choice under RR-0332, the operator ruling at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1431-1432 on the McFrontend row for a fix, Operator, verbatim: "2. y 1 a" (1 (a): a McFix task may file its commits under the McFrontend row that built what it fixes). ReportView.tsx was built under MF-14 (MF-14, the one REPORT renderer, DONE 2026-11-09). The choice of MF-57 is the lane's own and is not an operator ruling.
 
 2026-11-21 dated note (BL-REPORTOWN2): the push-station suite at board head d9f2143a7 failed src/tests/surfaces/auth-class-parity.infra.test.ts (2 failures: R-18 P-1 SURFACE binding_web_report: declares no auth_class_parity check). Cause: the descriptor created by ec063fd58 held only a components_owned check; Spec 128 R-18 (128_surface_standard_policy.md:220) needs an auth_class_parity check at FAIL for a scope A-C descriptor, and the exceptions list may only shrink. Fix: the check binding_web_report_auth_class_parity (FAIL, blocking, when pre) added to the census entry and the descriptor (same form as binding_web_static); registry doc regenerated. Not shown red by this lane through the hook (the related run selects src and scripts code files only, not a descriptor json): the suite log is the red.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1270, operator, verbatim: "1-4 yes" (item 2: task-372, 374 and 384 marked built rather than dropped); RR-1267, operator, verbatim: "2. yes"): BUILT, closing note. No lane runs this card and branches wf1/inc1b-reportown and wf1/inc1b-reportown2 hold no commit that is not on the board (git rev-list --count = 0 for each at b80c87129). Its work is on the board in c8121a5e3 and the commits before it. Carried: the three holes in the shrink-only pin named in this card's grounder read of 2026-11-20 (owed before a close) go to task-285 as an owed line.
+
+Correction 2026-12-22 (board record by the orchestrator): the status was not changed. The close check refused BUILT for this card in the adoption batch, because a build or fix card closes only with its lane close evidence. The note above stands as the record of where the work landed. The status correction (RR-1270 item 2) is owed and its route is to be ruled by a grounder.
 <!-- SECTION:NOTES:END -->

@@ -3,11 +3,11 @@ id: TASK-129
 title: >-
   GAP.11 Most space tag as a stored rule: server flag from a data rule (largest
   size...
-status: LATER
+status: DROPPED
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-02T14:38:00Z'
+updated_date: '2026-12-22T15:04:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -46,6 +46,7 @@ slicePart: (3) page section and binding
 planNote: gaps-r1: status READY: every option, tie to the lowest option number (operator 'yes' 2026-11-18) (Q-GAP-2 yes)
 who (plan text): lane (producer rule as data)
 element ids delivered: B3
+merged-into: task-484
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -73,3 +74,9 @@ element ids delivered: B3
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"): this card is the same task as task-484 (task-484 records the join of task-129: the most-space tag over every option, a tie to the lowest). MERGED into task-484. Carried: nothing.
+<!-- SECTION:NOTES:END -->
