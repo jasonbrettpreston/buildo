@@ -1,0 +1,7 @@
+# c4 ads green: the pre-commit related run of commit 31e2fc99f (C4); the phone golden re-pin (P11) runs in the phone suite at the station
+      Tests  13 passed (13)
+      Tests  138 passed (138)
+ ✓ src/tests/surfaces/report-page.logic.test.ts (200 tests) 1605ms
+ ✓ src/tests/surfaces/ad-targeting-keys.logic.test.ts (18 tests) 28ms
+ ✓ src/tests/surfaces/report-mobile.logic.test.ts (9 tests) 216ms
+      Tests  2277 passed | 24 skipped | 1 todo (2302)

@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:09:00Z'
+updated_date: '2026-12-22T20:18:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -765,4 +765,6 @@ C2 (standard, ready, accepted, RS-13, RS-15, --dry-report; plan 3.1 to 3.3): red
 C3 (o5, o6, o8 hidden by ready in project.ts; the tracked favourite fallback; plan 3.4, 3.4a): red by a commit attempt with the re-pinned tests and card only, then the code.
 
 C4 (ad positions and the option anchor; plan 3.5, 3.6): re-grep done before the first edit (report-page.logic, report-mobile.logic, report-compare.logic, ad-targeting-keys, web-landing.logic and .ui, the four hidden-pin tests, parcels-tracked.infra): no hit beyond the plan's pin table (P1 to P12, P19, P20, P20b, P22); web-landing.logic and web-landing.ui hold no ad id, Sponsored text or ad count. Red by a commit attempt with the re-pinned tests and card only, then the code.
+
+C5 (the option-literal scan, plan 3.8): baseline of four files and five lines (pictures.ts two lines, tracked/types.ts, ReportBinding.tsx, trackedLots.ts). Red by a commit attempt with the scan holding a baseline short of the trackedLots.ts entry (the lock fires on the real tree), then the full baseline.
 <!-- SECTION:NOTES:END -->
