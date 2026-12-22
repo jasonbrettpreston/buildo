@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.202Z file_sha256=b60a5aafb3319ee00a2374dc95971c00a7398eef201b026f3d89e1795a27cdf7 prompt_sha256=04d96e09944c59387d0a56098dffbc92e1beb690cd02a265b67c7fccb1493384
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — rule 11.9 dated note 2026-11-21 "the tool-having seats (Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head) run on the PLAN only, as Claude Sonnet agents with tools, and the launch gate (`scripts/analysis/backlog-lane.mjs`, `planGateErrors` in `scripts/hooks/check-lane-close.mjs`) requires their Seat lines in GROUNDER-PLAN.md." — plan section 10 "Both seats get section 3 of the standard unchanged, the mock path and sha, the field table, this plan with every later card, and the card (C3)." while the Files line names tracked paths "src/lib/surfaces/report/core.ts" and "src/lib/report-projection/project.ts" — the plan provisions only Integration and Reality check, so the Regression seat that the rule requires when the Files line names a tracked-at-board-head path is missing and the gate's Seat line in GROUNDER-PLAN.md cannot be written — add a third seat question (Regression: fence archaeology on the deleted scenarioOf anchoring at core.ts:943-968 and the new project.ts ready loop) to section 10, on Sonnet with tools, and record its Seat line for GROUNDER-PLAN.md.
+
+DEFER severity=LOW — acceptance criterion #12 "with an owed row naming task-216" — plan section 3.6 "task-216 stays out of the Task cell. Its card is labelled dead, TG3 refuses a dead owner, PINNED_OWNERS is 6, and report-schema.logic :352 refuses task-216 in a Task cell." — task-216 is named only in the row's why cell, so AC 12 read as a Task-cell name is met only by the why text — ask the grounder for one ruling line accepting the why-cell naming (and cite it beside the section 3.6 undo) so the AC 12 result line is not later read as unmet.
+
+DEFER severity=LOW — plan section 13 standard rule 7 "ready hides o5, o6 and o8; o6 stays hidden; wording tension flagged." — plan section 1 "A note is owed to the standard's owner; see section 8." against section 8 "LEFT TO OTHER CARDS" which names no owner and no card for that note — the owed note on standard rule 7 wording has no home in section 8, so the flagged tension can be lost at fold — add the owed standard-note entry, with its owner and card, to section 8 or state that the grounder files it.
+
+DEFER severity=LOW — acceptance criterion #3 "the schema check is green at the first step and at close" — plan 3.3 "The dry report for ready options is a new read-only mode, report-schema.mjs --dry-report." — a new CLI mode (and the RS-13 WARN channel) is behaviour the card's criteria do not name — name the dry-report mode under M3 in section 12 and in the M3 result line, or drop the mode and keep the existing read.
+
+MET — AC #11 "positions 2 to 4 default to off, and an off or empty position draws no section" — plan 3.5 "seed-report-v2.mjs:734: `on: i === 0`" and "core.ts slotOf (:84-91): it returns null when ctx.content.ad_placements.placements[key === member].on === false" — satisfied.
+
+MET — AC #9 "ready and accepted exist in report-page.json; o5, o6 and o8 start outside ready and project.ts hides them" — plan 3.1 "ready is o1, o2, o3, o4, o7, o9, o10, o11, o12, o13, in table order" and 3.4 "each id of ALL_OPTION_IDS (:339) that is not in reportPage.ready and not already hidden is pushed to hidden" — satisfied.
+
+MET — AC #8 "RS-13 refuses a planted accepted option with an empty standard element cell, and RS-15 refuses a planted accepted option with missing, stale or red evidence; each proven red then green" — section 5 "an accepted o5 with empty cells is not refused" and "with a stale drawnSha it passes", "with verdict \"open 3\" it passes" — satisfied.
+
+MET — AC #13 "The per-user ad fields pass the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 unchanged" — plan 3.5 "Their names and sources hold none of the words user, identity, target, income or audience, so the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 passes unchanged" — satisfied.
+
+MET — AC #14 "The dated notes on FE-23, on Spec 126 section 11a.10 and on the :208 text each quote RR-1287 verbatim" — plan 3.9 "Dated notes (each quotes RR-1287 verbatim, with no backtick, no OWED marker and no path)" and "The handbook is regenerated" — satisfied.
+
+MET — AC #15 "The checklist stages A to F are in the plan (RR-1242)" — plan section 14 "CHECKLIST A TO F (copied into NEXT.md and ticked in order, E1)" — satisfied.
+
+MET — AC #10 "The option-literal scan fails on a planted option literal in code" — plan 3.8 "A new literal, in a new file or above the count, fails." with "c5-scan-red.txt ... a planted 'o3' literal in a fresh file under src/lib passes" — satisfied.
+
+MET — rule 11.4 "The failing tests — cases, fixtures, red/green expectations, invocation mode — are written INTO the plan and reviewed at PLAN altitude" — section 5 "Red evidence rule: before any source file of a commit is staged, that commit's new and re-pinned tests run against the unchanged source." — satisfied.
+
+VERDICT: FAIL
+Clauses checked: 22   Unmet: 1
+Rules met: none
+
+---
+⏱  56281ms (56.3s)
+📊 Tokens — total: 52532, input: 36965, output: 15567, reasoning: 14219

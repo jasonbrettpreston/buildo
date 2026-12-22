@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.207Z file_sha256=02a2cc376592b3d66488b0c11d82969b6256b0b646e641c9975916eaaeae4560 prompt_sha256=18a835d70b70333ecc45b93bbdaaf80a757f73e344a45e7b7f4c01c83f39c5ff
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC#3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option this card touches once it lands here." — plan section 15 "That the RS-13 dry report matches section 3.2: lane, --dry-report in C2; reality seat." and section 3.2 "The ad cell is filled when an ad section has option equal to the id and position 1 is declared" — the C2 dry report cannot equal section 3.2 (o1 to o4: no empty cell) because the 13 ad sections carrying option keys are added in C4, so at C2 the ad cell is empty for every ready option and the planned confirmation fails — run and save --dry-report after C4 (L12/C7), or state the C2 expectation with the ad cell empty.
+DEFER severity=LOW — AC#3 "RS-13 runs strict for every option this card touches once it lands here." — plan L3 "report-schema current, with RS-13 WARN and RS-15 PASS" — with accepted [] (AC#9) no option this card touches (o1 to o13) is ever under a failing RS-13, and the plan never states its reading of strict — add a line in section 3.2 or 12 M3 that RS-13 fails for accepted and warns for ready as the reading of AC#3, for the grounder to rule.
+DEFER severity=LOW — AC#12 "the per-scenario fields and scenario_card targeting remain, with an owed row naming task-216." — plan 3.6 "task-216 stays out of the Task cell." and "NO TASK (owed: per-user sponsor serving and scenario_card targeting rework)" — the owed row names task-216 only in its why text while P8 pins it as ad_o2 D1 owed, so the table pin shows no owner — state in the commit body or plan that the why text is the naming AC#12 asks for, for the grounder.
+DEFER severity=LOW — AC#11 "positions 2 to 4 default to off" — plan 3.5 "An absent on means on, so the three older placements are unchanged." — the fallback for a missing on is on, the inverse of the default-off AC#11 sets for the four positions, so a position entry that loses its on draws instead of staying off — have RS-13 refuse a position entry with no on, or default per position.
+DEFER severity=LOW — AC#14 "the handbook and the system map are regenerated and their locks pass." — plan L11 "node scripts/generate-system-map.mjs, then git diff on 00_system_map.md: expected no change. A diff is an off-list path for the grounder (E2)." — the Files line names no system map path, so the required regeneration has no pre-named home in the diff if the map moves — add the system map path to the Files line or record the grounder ruling before C6.
+DEFER severity=NIT — card item 1 "The standard element set declared once in a standard block of report-page.json, with ready and accepted." — plan 3.3 "The dry report for ready options is a new read-only mode, report-schema.mjs --dry-report." — a new CLI mode, usage-line change and a drawnSha parity test are added that no pasted clause or ruling names — name the mode and its test as evidence tooling in section 2, or drop the mode and rely on report-schema --check plus the c2 planted reds.
+MET — AC#8 — plan section 5 "an accepted o5 with empty cells is not refused" and "with a stale drawnSha it passes" — planted reds then greens for empty cells and for missing, stale and red evidence.
+MET — AC#9 — plan 3.1 "o5, o6 and o8 are left out (RR-1270 item 4)" and 3.4 "each id of ALL_OPTION_IDS (:339) that is not in reportPage.ready and not already hidden is pushed to hidden" — ready and accepted exist and project.ts hides the three.
+MET — AC#10 — plan 3.8 "A new literal, in a new file or above the count, fails. A stale baseline entry fails." — the option-literal scan is specified with a planted red.
+MET — AC#11 — plan 3.5 "Position 1 (kind land_surveyor) is on; positions 2 to 4 stay off (AC 11)" and 3.2 "An off position is not a gap." — four positions declared, 2 to 4 off, empty draws nothing (P5).
+MET — AC#12 — plan 3.6 "ad_o2 at :2913 is rebound in place to field ad_position_1" and "Twelve new sections ad_o1 and ad_o3 to ad_o13" — ad_o2 rebound, every other option gains a position-1 section, per-scenario fields kept, owed row naming task-216 in its why.
+MET — AC#13 — plan 3.5 "so the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 passes unchanged (AC 13)" — the FE-22 lock is left unchanged.
+MET — AC#14 — plan 3.9 "each quotes RR-1287 verbatim, with no backtick, no OWED marker and no path" and L5 handbook — the three notes, seed --check and handbook regeneration are placed.
+MET — AC#15 — plan section 14 "A1: sized; plan under 70,000" through "F1: counts from files; unverified items marked." — checklist stages A to F are in the plan text.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 0
+Rules met: none
+
+---
+⏱  145217ms (145.2s)
+📊 Tokens — total: 68704, input: 27270, output: 41434, reasoning: 40150

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.203Z file_sha256=afa2b77dec0df7b571d6de05a37dec4848d601d48e3ddd33b0ff37537d9875cc prompt_sha256=9c7e68092ca51e62ca377562916bc2efcd1d66aa8959b411dbfadbb1337553c9
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC 3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option this card touches once it lands here" — plan section 3.2 "Warnings list every empty cell of a ready but not accepted option" plus section 5 "report-schema.logic :49-52 (no FAIL; RS-13 is WARN, which is not FAIL)" — with accepted [] the strict path refuses nothing this card touches, so o7 and o9 to o13 (whose bylaw_specs and bigger cells the plan's own dry report calls empty) are warnings only and no grounder ruling on that reading is named — fix: record the reading in section 12 M3 and have the grounder rule it, or make the touched ready options fail with the ruling stated.
+DEFER severity=MED — card "Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (sections 12, 13 and 14)" — plan section 1 "A note is owed to the standard's owner; see section 8." — section 8 carries no owed note and no owner, so the rule 7 wording tension the plan flags (ready as display switch against "when its switch-on card adds it to the accepted list") has no row anywhere — fix: add the owed note row with owner and task to section 8 and name it under rule 7 in section 13.
+DEFER severity=LOW — AC 5 "lines added and removed in the three named source trees are reported" — plan section 12 M5 "lines added and removed are reported in mobile/src (0), src/lib (core.ts, project.ts) and src/components (0)" — the three trees are named but no added and removed line counts are reported — fix: give per-tree added and removed line counts in M5, or state that the lane fills them at close and where they land.
+DEFER severity=LOW — AC 12 "the per-scenario fields and scenario_card targeting remain, with an owed row naming task-216" — plan section 3.6 "task-216 stays out of the Task cell" with Task cell "NO TASK (owed: per-user sponsor serving and scenario_card targeting rework)" — task-216 is named only in the why cell, so AC 12 is met only under that reading and no ruling is recorded — fix: record the reading (why cell names task-216) for the grounder in section 3.6 or section 12.
+DEFER severity=LOW — rule "keep it simple; no scope creep" and "A task that serves neither a designed element nor a supporting function is most likely not relevant" — plan section 3.3 "The dry report for ready options is a new read-only mode, report-schema.mjs --dry-report" — a new CLI mode in the schema gate that neither the card's What it builds nor any acceptance criterion names — fix: keep it only if the grounder accepts it as a supporting check, otherwise produce the section 3.2 verification from a lane script outside the repo.
+MET — AC 9 "ready and accepted exist in report-page.json; o5, o6 and o8 start outside ready and project.ts hides them" — plan sections 3.1 and 3.4 — ready omits o5, o6, o8 and projectStoredPage pushes every non-ready id of ALL_OPTION_IDS to hidden at read.
+MET — AC 11 "positions 2 to 4 default to off, and an off or empty position draws no section" — plan section 3.5 "seed-report-v2.mjs:734: `on: i === 0`" and "slotOf (:84-91): it returns null when ... on === false" — position 1 on, 2 to 4 off, off or empty draws nothing.
+MET — AC 14 "The dated notes on FE-23, on Spec 126 section 11a.10 and on the :208 text each quote RR-1287 verbatim" — plan sections 3.5 and 3.9 — three dated notes each quoting RR-1287 verbatim, with L2, L5 and L11 checks.
+MET — AC 15 "The checklist stages A to F are in the plan (RR-1242)" — plan section 14 — A1 to A5, B1 to B9, C1 to C6, D1 to D5, E1 to E6 and F1 sit in the plan text.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 5
+Rules met: none
+
+---
+⏱  55559ms (55.6s)
+📊 Tokens — total: 38875, input: 23520, output: 15355, reasoning: 14357

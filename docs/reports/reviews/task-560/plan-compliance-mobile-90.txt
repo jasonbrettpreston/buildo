@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.202Z file_sha256=6b0e86230e88506877dc8ea0100e69be74e843419cffe734d74aa23143503af7 prompt_sha256=eccae2cbe9fad649127f80aa208fa0d42553335f4b19880303b24f0298343b58
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #1 / standard rule 7 "an option shows when its switch-on card adds it to the accepted list" — PLAN §1 "Wording tension, flagged with no edit: standard rule 7 says an option shows "when its switch-on card adds it to the accepted list". ... A note is owed to the standard's owner; see section 8." and PLAN §8 lists no such row — the owed note to the standard's owner is pointed at section 8, which records no owner, no wording fix and no card, so the debt is dropped — add the owed row (owner, wording, card) to section 8 or drop the pointer and record it in the card notes
+DEFER severity=MED — AC #3 "RS-13 runs strict for every option this card touches once it lands here" — PLAN §3.2 "Failing lists every empty cell of an accepted option. Warnings list every empty cell of a ready but not accepted option." with §3.1 "accepted is [] (only a switch-on card adds to it)" — because accepted is empty on this card, RS-13 fails on no option the card touches (o7 and o9 to o13 only warn on bylaw_specs and bigger), so the strict run the clause asks for is never exercised here — obtain a grounder ruling that WARN is the strict reading, or name which touched option is strict-checked
+DEFER severity=LOW — card "RS-13 and RS-15 in scripts/analysis/report-schema.mjs" — PLAN §3.3 "The dry report for ready options is a new read-only mode, report-schema.mjs --dry-report." — a new CLI mode and its usage line are added that no pasted clause or ruling names — fold the dry report into the existing --check output or record a grounder ruling that names the mode
+DEFER severity=LOW — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — PLAN §3.5 "Goldens carry a value only through the fixture rename F4 (section 4)." — the renamed response value key ad_position_1 reaches the mobile props goldens, and the Files line names no mobile schema file that admits or blocks it — name the mobile schema path and state whether ad_position_1 is parsed, or that the runtime value is absent so nothing reaches the UI
+REJECT — AC #13 FE-22 lock — the new targeting_excludes text contains "user" and "targeting" — the existing :208 text already holds those words and PLAN §3.5 states the lock reads field sources and slot property names, so no lock change is owed
+REJECT — AC #7 "the diff holds schema data and page-text keys only" — the plan edits report-schema.mjs, core.ts and project.ts — AC #9, #11 and #12 require those edits and no mock page file, mock-only text or trial data is added
+REJECT — AC #12 "an owed row naming task-216" — task-216 is kept out of the Task cell — the row's why text names task-216 and PLAN §3.6 records that report-schema.logic :352 refuses task-216 in a Task cell, so the row does name it
+MET — AC #11 — PLAN §3.5 "seed-report-v2.mjs:734: `on: i === 0`" and "it returns null when ctx.content.ad_placements.placements[key === member].on === false" — positions 2 to 4 default off and an off or empty position draws no section
+MET — AC #8 — PLAN §5 "c2-rs13-red.txt and c2-rs13-green.txt" and "c2-rs15-red.txt and c2-rs15-green.txt" — RS-13 and RS-15 are proven red then green on planted accepted options
+MET — AC #9 — PLAN §3.1 "ready is o1, o2, o3, o4, o7, o9, o10, o11, o12, o13" and §3.4 "each id of ALL_OPTION_IDS (:339) that is not in reportPage.ready and not already hidden is pushed to hidden" — ready and accepted exist and o5, o6, o8 are hidden
+MET — AC #14 — PLAN §3.9 "each quotes RR-1287 verbatim, with no backtick, no OWED marker and no path" with L2 and L11 — notes, seed --check, handbook and system map re-run are named
+MET — AC #15 — PLAN §14 "CHECKLIST A TO F (copied into NEXT.md and ticked in order, E1)" — stages A to F sit in the plan text
+MET — AC #10 — PLAN §3.8 "A new literal, in a new file or above the count, fails." with §5 "a planted 'o3' literal in a fresh file under src/lib passes" — the option-literal scan and its planted red are named
+MET — Spec 90 §5 "NO HTML/DOM ... NO useEffect for Fetching ... NO Inline renderItem ... NO standard <Image>" — PLAN §9 "src/components/report/ReportPage.tsx: not changed, its ad case renders any ad section with a value" — no forbidden web paradigm or inline renderItem is added
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 0
+Rules met: none
+
+---
+⏱  62913ms (62.9s)
+📊 Tokens — total: 44646, input: 27741, output: 16905, reasoning: 15710

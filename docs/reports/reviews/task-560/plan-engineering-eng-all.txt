@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-22T19:01:13.201Z file_sha256=895dc91e01e71d00e4ad0036c04ac5ca0b1b8cb810b60102454985aee6bf9fee prompt_sha256=0bba8468396ed9c780009f23e8aff546543139e0ec650c4e2f71f5b3cfc8fcf4
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §10.2 and §11 Frontend Boundary Check "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." / "No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)" — plan "0. HEAD, IDS, PATH, ORDER" "labels LANE-REPORT, McFrontend, McAdopt" and Files line "scripts/analysis/report-schema.mjs, scripts/analysis/report-compare.mjs, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/seed-report-v2.mjs" — a McFrontend card edits scripts/analysis and scripts/surfaces with neither the §11 Frontend Boundary Check nor a §10.2 exemption named anywhere in sections 0 to 15 — add one line to section 0/8 stating this card is a schema/gate card rather than a frontend WF, or record the §10.2 exemption, and add the §11 Frontend Boundary Check tick.
+
+DEFER severity=LOW — §13.5 "Any new user-facing feature MUST be wrapped in a feature flag check at the route level." — plan 3.1 "ready is o1, o2, o3, o4, o7, o9, o10, o11, o12, o13, in table order. o5, o6 and o8 are left out" — the visible removal of three options and twelve new ad sections ships with no route-level flag, only a data list — name the ready list as the deliberate data switch or plan a flag; blast radius is bounded because revert is a data edit.
+
+DEFER severity=LOW — §5.2 test pattern table "*.logic.test.ts | Pure functions, scoring, classification | Any pure/derivation logic" — plan 3.8 "It scans non-test files under src/lib, src/components, src/app and mobile/src for quoted literals 'o1' to 'o13' and 'ad_oN'" — a source-scan guard is filed as a logic test while §4.1 places source scans in `api.infra.test.ts`, a layer mismatch under §5.5 — move it to `*.infra.test.ts` or justify the layer in the plan.
+
+MET — §5.3 "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — plan section 5 "before any source file of a commit is staged, that commit's new and re-pinned tests run against the unchanged source" — c1 to c5 red and green evidence files are named per commit.
+
+MET — §5.5 "generated doc ↔ its generator (the drift guard, regenerate to a buffer, diff the committed file)" — plan 3.3 "A parity test in report-schema.logic.test.ts asserts that both functions give the same value" and L2/L3/L5 run `--write, then --check` — generated schema page, handbook and inventory are regenerate-and-diff gated.
+
+MET — §3.2 "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" / §12.8 no DROP or non-CONCURRENT index — plan section 7 "No migration, table, column, index or policy" — Database Impact is no, so UP/DOWN, sqlfluff and validate-migration are not triggered.
+
+MET — §11 Cross-Layer Contracts "not duplicated as a literal across files (§12.10)" — plan 3.2 "The positions list equals ad-contract.json caller_resolved_slots in both directions, so it has one home" and 3.5 "a new lock in ad-targeting-keys positionFindings: every position_kinds entry has an ad.kind.<kind> key" — the four positions and kinds cannot drift.
+
+MET — §2.3 "Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed" — plan section 9 "src/tests/non-null-assertion-comment.logic.test.ts: not changed, it scans for unexplained non-null assertions; new code adds none" — no `!` is introduced.
+
+MET — §8.1 "Next.js App Router `route.ts` files may ONLY export HTTP handler functions" — Files line holds no `src/app/api/**/route.ts` and section 9 "src/app/admin/placements-preview/page.tsx: not changed" — no non-handler export is added to a route file.
+
+REJECT — §9.4 "All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK" — editing scripts/analysis/report-schema.mjs and report-compare.mjs — neither is a `.js` DB pipeline script: both only parse and write JSON, no `Pool` and no transaction is introduced.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 18   Unmet: 3
+
+---
+⏱  36787ms (36.8s)
+📊 Tokens — total: 44470, input: 34857, output: 9613, reasoning: 8540

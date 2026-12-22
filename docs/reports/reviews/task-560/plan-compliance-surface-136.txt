@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.205Z file_sha256=1430618d3f9e01a96c8f32b27b4808992b59479809c3d797aa8c01194afa61b1 prompt_sha256=46b9b1585f99ceffa785eadb4a1aa0efb7bc30619dd4124521aa49601f69f10b
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC #3 "RS-13 runs strict for every option this card touches once it lands here." — plan 3.2 "Failing lists every empty cell of an accepted option. Warnings list every empty cell of a ready but not accepted option." beside 3.1 "accepted is [] (only a switch-on card adds to it)." — this card touches all 13 option sections (twelve new ad sections, ad_o2 rebound) yet none is in accepted, so RS-13 refuses nothing on any option the card touches, and the plan flags only the standard rule 7 wording tension, not this AC conflict — name the conflict for a grounder ruling (or make RS-13 fail on the ready options this card touches) and record the reading in section 12 M3.
+DEFER severity=LOW — fe.22 "Ad targeting only on declared database keys; never on user-entered facts without consent." — plan 4 "(g) What data names a user's sponsor is a later product decision outside adoption (RR-1287)" — the per-user sponsor is deferred with no record of FE-22's obligation that the targeting key be a declared database key, and section 8's task-216 list names no key declaration — add the declared-key obligation to the ad_o2 owed row or the task-216 note.
+DEFER severity=LOW — card AC #12 "the per-scenario fields and scenario_card targeting remain, with an owed row naming task-216" — plan 3.6 "task-216 stays out of the Task cell. Its card is labelled dead, TG3 refuses a dead owner, PINNED_OWNERS is 6, and report-schema.logic :352 refuses task-216 in a Task cell." — the owed row's Task cell reads "NO TASK (owed: per-user sponsor serving and scenario_card targeting rework)" and task-216 appears only in the why text; the AC is met only in the body and the plan overrides it without a grounder ruling — record the TG3 and :352 pin conflict as a grounder ruling and keep the task-216 name in the owed row.
+DEFER severity=LOW — fe.34 "The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json ... (an ad section reuses its $defs/slot)" — plan section 2 "Not added: report-page.schema.json. The built-page schema does not move: the option anchor is table only, like after_option." — the plan asserts the new option key on ad sections never reaches the closed page tree but names no step or assertion showing buildPage drops it — name the check (assertPage or report-page-capture --check at L7) that shows the closed page schema still passes with the new option key.
+MET — fe.23 — plan 3.5 and 3.6 — ad sections keep source ad_slot, the Sponsored label stays in ad_placements, and each is placed as a sibling section after its option ("placed after oN"), not inside the option card.
+MET — fe.56 — section 5 — red evidence files c1 to c5 for each new and re-pinned lock, run against unchanged source before any commit stages.
+MET — fe.71, fe.74 — plan 3.6 table order "house_details, o7, ad_o7, o9 ... o13, ad_o13, ad_reno, o8" keeps house_details before o7 and ad_reno after o13.
+MET — fe.08, fe.09 — plan 3.9 "the note goes at the end of the Status cell, in-cell ... with no backtick, no OWED marker and no path" and the handbook regenerated at L5.
+REJECT — mcadopt-standard.md sections 12 to 14 — judged as if the standard's part-by-part rules were in the context — the standard document is not pasted, cannot see, not judged.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 1
+Rules met: fe.05, fe.08, fe.09, fe.18, fe.23, fe.41, fe.48, fe.54, fe.56, fe.63, fe.71, fe.72, fe.74
+
+---
+⏱  73041ms (73.0s)
+📊 Tokens — total: 55775, input: 36297, output: 19478, reasoning: 18550

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.211Z file_sha256=6985608d4793d2e389d1ea0e4bc946be4863b80fd5d73b641bd5ea24c78c628c prompt_sha256=13a980a04148f400c2e924aaf9bdbdf515c54511dbe0393f9a340f4c08f6df36
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — AC #14 "the handbook and the system map are regenerated and their locks pass." — plan L11 "node scripts/generate-system-map.mjs, then git diff on 00_system_map.md: expected no change." — the plan checks a system-map diff but names no system-map lock test, so the lock-pass half is not shown — name the system-map lock and add its run to L11.
+DEFER severity=LOW — card item (b) "A dated note on the report-presentation.json:208 text, written in seed-report-v2.mjs: the sponsor is per user, and targeting still never uses user-entered facts (FE-22, Spec 135:44)." — plan 3.5 "It is followed by a dated note, 2026-12-22, that quotes RR-1287 verbatim." — the plan describes the note as quoting RR-1287 only and does not say it also states the FE-22 user-entered-facts exclusion — add that sentence to the dated note.
+MET — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan §4 L8 — the mobile golden is an existing props member and the plan runs the existing file normally, adding no new UI snapshot test.
+MET — Spec 98 §5 note task-463 "there is no phone lint step." — plan §9 ".husky/pre-commit-checks.sh: not changed" — no phone lint step or mobile lint script is introduced.
+MET — MF-147 note "The measurement is a lane or local step, not a CI step." — plan §4 L12 — report-compare is run in the lane and writes under docs/reports/lanes.
+REJECT — MF-147 note "writes evidence tables of keys and measures only, never a mock page, text or snapshot." — plan adds ruled metadata to report-compare tables — the note bans mock page, mock text or snapshot, not operator ruling metadata; no mock content is written.
+REJECT — Spec 98 §4.1 §8.5 "every create<*Store>( in mobile/src/store/*.ts has a .getState().reset() call" — plan changes project.ts and core.ts — no new Zustand store is created, so the store-enumeration mandate is untouched.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 0
+Rules met: none
+
+---
+⏱  80756ms (80.8s)
+📊 Tokens — total: 49993, input: 26722, output: 23271, reasoning: 22745

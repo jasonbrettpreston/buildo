@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-22T19:01:13.220Z file_sha256=c9f7159c01fcc165b2665b04de8a589b337fd25651ff68140a0c963a1fb63654 prompt_sha256=d53c6855488caeb33fa112474d5371848eaf38bdd79a09dd2ee6dd5fb806fe03
+🔍 Lens review of docs/reports/reviews/task-560/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 1 "standard rule 7 says an option shows" vs design "when its switch-on card adds it to the accepted list" and plan section 1 "ready is the display switch, and accepted gates RS-13 and RS-15 only" with "accepted is []" — A person opening the report sees o1 to o4 and o7, o9 to o13 even though accepted is empty, while the approved standard says showing waits for the switch-on card's accepted entry; the plan flags the tension and leaves the standard unchanged — Before plan lock, get the standard owner's edit to rule 7 or align the display gate with accepted so the approved text and the drawn page agree.
+
+DEFER severity=MED — plan section 3.5 "the four ad positions resolve their sponsor per signed-in caller on the server" vs card "Until then every position shows nothing" — A reader of the presentation text is told the four positions resolve a sponsor per signed-in caller, while this card builds no serving path and no data names a sponsor; the copy promises a live per-user sponsor no person can get — Reword the note to say the sponsor is per user in the target design and is not served until task-216.
+
+DEFER severity=MED — section 9 "a favourite on a hidden option already falls back to Option 1" — A person whose tracked favourite is o5, o6 or o8 now opens the report and sees Option 1 with no notice and no way to see the option they saved; design text is silent on this fallback — Add an owed notice or clear the favourite when its option leaves ready, before o5, o6 and o8 are hidden.
+
+DEFER severity=MED — plan section 3.6 "the admin's scenario_card targeting ... stay until task-216 reworks serving" and "ad_o2 is rebound to its per-user field" — An admin can still choose and save a scenario_card target, but the customer report no longer binds the scenario field and draws no ad, so the control produces no visible result; design text is silent — Mark the control as not serving until task-216 or add a visible notice instead of leaving a working-looking control that does nothing.
+
+VERDICT: FAIL on the person's experience
+States checked: first report view with ready options, empty ad position, hidden option with saved favourite, admin scenario_card targeting; loading/error/offline unchanged   Dead ends found: 1
+
+---
+⏱  60221ms (60.2s)
+📊 Tokens — total: 56416, input: 41171, output: 15245, reasoning: 14730

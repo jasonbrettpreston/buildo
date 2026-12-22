@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T19:01:13.199Z file_sha256=fd0c74b7651e1332f889de6f4feb48fbd41fb582c77d27c1573b34d842ac0a96 prompt_sha256=3fdb3687d0ccec9cf294e5f45f49d7fc5b9140203e4bb47b239980be1c354f1c
+🔍 Lens review of docs/reports/reviews/task-560/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — AC #3 "#3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option this card touches once it lands here." — plan section 3.2 "Warnings list every empty cell of a ready but not accepted option." — o5, o6 and o8 are touched by this card (3.6 "Twelve new sections ad_o1 and ad_o3 to ad_o13", 3.4 hiding) yet get neither FAIL nor WARN from RS-13, and with 3.1 "accepted is [] (only a switch-on card adds to it)" no option runs strict, so AC #3's every-touched-option read rests only on the dry report — extend the RS-13 read to every option in the table (warn tier over all not accepted) or record a grounder ruling that touched means ready or accepted.
+DEFER severity=LOW — AC #12 "with an owed row naming task-216" — plan section 3.6 "the per-scenario ad_scenario_* fields and scenario_card targeting stay until task-216 reworks serving per user (RR-1287)" — the id lands only in the why cell while the Task cell reads NO TASK (the plan cites report-schema.logic :352 refusing task-216 in a Task cell), so a gate reading the Task cell will not see the name — cite the :352 refusal in the ruling record or get a grounder ruling that the why cell satisfies naming task-216.
+DEFER severity=LOW — plan-protocol "keep it simple; no scope creep" — plan section 3.3 "The dry report for ready options is a new read-only mode, report-schema.mjs --dry-report" — a new CLI mode and a usage-line change are added to report-schema.mjs by no pasted clause of the card (the card names RS-13, RS-15 and the gaps-table pin only) — drop the mode and read the cells from --check output, or name the mode in the card scope.
+DEFER severity=LOW — card item 4(b) "A dated note on the report-presentation.json:208 text, written in seed-report-v2.mjs: the sponsor is per user, and targeting still never uses user-entered facts (FE-22, Spec 135:44)." — plan section 3.5 "the four ad positions resolve their sponsor per signed-in caller on the server" — the rewritten declaration states live per-caller resolution while the same plan says "Serving a sponsor is task-216's" and the card says nothing serves an offer yet — word the text as the declared source, or leave the resolution statement to the dated note.
+REJECT — AC #13 "The per-user ad fields pass the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 unchanged, or the plan names and makes the lock change." — accused of changing the FE-22 lock — plan 3.5 says the :53-57 lock passes unchanged while P12 moves a GREEN pin and adds a kind-key case, separate assertions in the same file, so no un-named change touches the lock.
+REJECT — AC #7 "the diff holds schema data and page-text keys only; no mock page file, mock-only text or trial data." — accused of a diff beyond data — the card itself orders code in RS-13, RS-15, project.ts and core.ts, and plan section 12 M7 names no mock file, mock text or trial data.
+MET — AC #8 — plan section 5 "c2-rs13-red.txt and c2-rs13-green.txt" and "c2-rs15-red.txt and c2-rs15-green.txt" — planted accepted options with empty cells and with missing, stale and open 3 evidence each get a red and a green run.
+MET — AC #9 — plan section 3.1 "ready is o1, o2, o3, o4, o7, o9, o10, o11, o12, o13" with "o5, o6 and o8 are left out" — section 3.4 pushes every ALL_OPTION_IDS id not in ready to hidden in project.ts.
+MET — AC #11 — plan section 3.1 "ad: positions ad_position_1 to ad_position_4" and section 3.5 "seed-report-v2.mjs:734: on: i === 0" — section 3.6 "An off or empty position draws nothing, never an empty box."
+MET — AC #14 — plan section 3.9 "each quotes RR-1287 verbatim" — L2 runs seed --check, L5 regenerates the handbook, L11 re-runs the system map.
+MET — AC #15 — plan section 14 — lists the A1 to A5, B1 to B9, C1 to C6, D1 to D5, E1 to E6 and F1 checklist stages in the plan text.
+MET — AC #10 — plan section 3.8 baseline scan over src/lib, src/components, src/app and mobile/src — c5 plants "a planted 'o3' literal in a fresh file under src/lib".
+MET — AC #4 — plan section 3.5 "Page-text keys ad.kind.land_surveyor, ad.kind.architect_designer, ad.kind.developer_contractor and ad.kind.real_estate_agent" — decl entries keep the source "ad_slot:<slot>".
+MET — AC #2 — plan L12 runs report-compare for o1 to o13 "only after the LAST report-page.json edit" — the grounder rules each failed group through the new --ruled flag.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 31   Unmet: 0
+Rules met: none
+
+---
+⏱  127636ms (127.6s)
+📊 Tokens — total: 61864, input: 25286, output: 36578, reasoning: 35307
