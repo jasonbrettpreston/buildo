@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T18:50:00Z'
+updated_date: '2026-12-22T19:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -486,14 +486,13 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 14: applies, sections 3.7 and 9 (task-558's carried items: the lock built by the first engine card, and handbook-rule-map named and re-pinned)
 15: applies, sections 12, 13 and 14 (the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, M1 to M7)
 
-Plan review round 1: 53 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-562/GROUNDER-PLAN.md; triage docs/reports/reviews/task-562/TRIAGE-PLAN.md
+Plan Review round 1: 59 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-562/GROUNDER-PLAN.md; triage docs/reports/reviews/task-562/TRIAGE-PLAN.md
 plan-compliance-inc-1#1 MED folded The showing half of
 plan-compliance-inc-1#2 MED folded holding a planted mo
 plan-compliance-mobile-90#4 MED folded because no bubble co
 plan-compliance-mobile-98#2 MED folded The lock's own marke
 plan-compliance-mobile-98#3 MED folded T3 reads mobile/src/
 plan-compliance-mobile-98#5 MED folded each hold { schema,
-plan-compliance-mobile-99#1 MED folded is what task-568's b
 plan-compliance-ms-1#1 MED folded This card shows noth
 plan-compliance-ms-1#2 MED folded (a) a temporary git
 plan-compliance-plan-protocol#3 MED folded Rule 6: applied in p
@@ -516,6 +515,10 @@ reality-check#4 MED folded FitRules = { schema,
 reality-check#5 MED folded | buildScene.ts (moc
 regression#1 MED folded S3 and S10 header (F
 regression#2 MED folded One rule: barred pat
+plan-compliance-mobile-99-p1#1 MED folded This card adds no ca
+plan-compliance-mobile-99-p1#2 MED folded is not in the functi
+plan-compliance-mobile-99-p4#2 MED folded the shown binding is
+plan-compliance-mobile-99-p4#6 MED folded (b) the same file al
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
