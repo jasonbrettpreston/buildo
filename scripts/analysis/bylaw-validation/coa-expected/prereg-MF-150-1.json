@@ -1,0 +1,111 @@
+{
+ "$comment": "Pre-registration, task MF-150 (task-562, ADOPT.ENGINE-1, McAdopt card 4: the engine core, its numbers and the pre-built sections ported typed into mobile/src/lib beside the old engine code, the port record, concept fitting as a pure function over declared rules shipped unruled, the engine parity frames, the scratch-mock lock under src/tests/surfaces with its id on the flip-pending list and the handbook lock list, and the dated notes quoting RR-1289 on Spec 126 section 0b item 8, the scratch-mock register row and section 1 of the standard; lane mcadoptengine; plan PLAN-562-v4), prereg 1, round 291 (claimed in ~/Buildo-scratch/ids by the orchestrator for this card), committed alone with the card file and the panel record (commit 0) before any frontend path of task-562 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-150-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip; its totals equal those of prereg-MF-146-1.json the plan names), not typed. rules[] holds the RULED Spec 135 rows FE-05, FE-06, FE-15 and FE-54, each read RULED at the commit 0 parent; the scratch-mock rule and the tunables rule are OWED and are named in words only, not in rules[].",
+ "schema": "coa-round-prereg-v1",
+ "round": 291,
+ "task": "MF-150",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-15",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-1289 (\"yes\"): the pre-built sections enter the app with the engine in card 4; the City trial concept stays out",
+  "RR-1249 (\"I like 2\"): our own pre-built sections on the one engine, no outside 3D library",
+  "RR-1253 (\"proceed with the new mock including the hybrid engine design for more details\"): the hybrid engine design the sections come from",
+  "RR-1274 (\"we just make the plans fit the max build or close to it.. with rules for decks etc.\"): concept fitting by declared rules, the values the operator gives",
+  "RR-1281 (\"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"): the engine core enters the repo once",
+  "RR-1238 (\"seperating a card after the plan\"): no split after the plan",
+  "RR-1270 (\"1 card size up to about 350,000 for about 9 new cards rather than 250,000 for 13\"): the card size",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): each open choice grounded, logged with its undo",
+  "RR-1297 (\"yes\"): one card, no split; the review-diff stop for this card is 356,000 bytes"
+ ],
+ "plan_ref": "backlog task-562 Implementation Plan PLAN-562-v4, plan review round 1 ruled by docs/reports/reviews/task-562/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 (mobile/__tests__/engineParity.logic.test.ts, scene block): red while the engine factory is absent, green in C1",
+  "T2 (engineParity, sections block): red while the sections factory is absent, green in C2",
+  "T3 (engineParity, fit block): red while the fit function is absent, green in C3",
+  "T4 (src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts): planted cases a to f red, the real tree green, in C4"
+ ],
+ "expected_repin": [
+  "P1 mobile/__tests__/buildScene.logic.test.ts S9 cuts the port region, S9b added (C1)",
+  "P2 src/tests/surfaces/register-locks-resolve.infra.test.ts FLIP_PENDING gains the scratch-mock row id (C4)",
+  "P3 src/tests/surfaces/handbook-rule-map.logic.test.ts BUILT_BY_367 gains scratch-mocks-not-in-repo and the C-T2 title is extended (C4)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves; Spec 136 (one note count) moves as its writer rewrites it; the system map only if its writer moves it; surface-rule-map.json byte-identical"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
