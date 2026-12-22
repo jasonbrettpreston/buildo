@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-22T21:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -640,6 +640,8 @@ mobile/src/components/surfaces/ReportPageHost.tsx: not changed, it imports Build
 mobile/src/lib/buildSections.ts: not changed, it imports SECTION_MATERIALS and SECTION_SKINS (:11), which stay byte-identical
 src/components/surfaces/web/StaticBinding.tsx: not changed, it imports LandingSampleAnimation (:83) whose props and export stay the same
 src/components/surfaces/web/landing-sample.css: changed in C4 only to remove the dead :79 .lsa-defs rule (RR-1306); its :16 rule gives the stage paths screen width and gives .rc-th .rc-svg its box; read by the pins at web-landing.ui.test.tsx:840-841
+src/tests/surfaces/report-page.ui.test.tsx: not changed, :727-730 read landing-sample.css as lines and need the cover-hiding rule (css :105) on the line after the section rule (css :104); removing the :79 rule leaves both lines adjacent
+src/app/globals.css: not changed, :6 imports landing-sample.css whole and pins no line of it
 scripts/analysis/gates/rule-map.mjs: not changed, it reads Spec 136 as text and this card no longer edits Spec 136
 scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads Spec 135 as text and this card no longer edits Spec 135
 scripts/surfaces/generate-surface-handbook.mjs: not changed, it reads Spec 135 as text and this card no longer edits Spec 135
