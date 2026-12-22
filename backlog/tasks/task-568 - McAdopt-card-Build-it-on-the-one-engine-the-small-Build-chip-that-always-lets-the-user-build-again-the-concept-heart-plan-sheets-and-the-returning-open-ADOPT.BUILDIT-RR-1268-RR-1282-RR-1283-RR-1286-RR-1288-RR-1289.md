@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T16:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -78,3 +78,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #14 Opened from Tracked Lots, the report opens on the saved option with the saved concept first.
 - [ ] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (task-569, from its plan grounder's ruling: reality-check#1, #3, #4, ux#3): the concept heart writes through useConceptHeart, the hook task-569 adds in mobile/src/hooks/useTrackedLots.ts. A 409 REPORT_NOT_CURRENT from the concept save is a normal state: this card shows heart.failed and reopens the lookup so the record is written. Four states: 1 no concept saved (list concept null, option heart on); 2 concept saved (PATCH 200 echoes it, the list carries the id); 3 saved but no longer offered (the list still sends the id, the page's concepts lack it, this card falls back to the first concept); 4 signed out (the gate answers before any read, the hook returns null). Pressing the option heart clears the saved concept; this card's plan says whether a notice shows then.
+<!-- SECTION:NOTES:END -->

@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T16:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -66,3 +66,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #10 The 375 px and tablet layouts are stated and tested (trap 12).
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (task-569): stacked beneath today's slot reads as four positions in all, ad_position_1 taking today's slot's place and positions 2 to 4 added beneath it, not five boxes (v33 field table: today's slot 130, the added slots 78; unaccepted). The preview refusal for the four positions stays until a later card adds the four position fields to the ad_present fixture. From the plan grounder's ruling on task-569 (integration#1, integration#6).
+<!-- SECTION:NOTES:END -->

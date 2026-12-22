@@ -7,13 +7,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:12:00Z'
+updated_date: '2026-12-22T16:18:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McAdopt
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-559/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-559/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-559/seat-integration-1.md
+  - docs/reports/reviews/task-559/seat-reality-check-1.md
+  - docs/reports/reviews/task-559/seat-regression-1.md
 priority: high
 type: build
 ordinal: 230210
@@ -678,4 +684,62 @@ Known traps block:
 - That the production export drops the body (checked at C2, section 5).
 - Whether npm writes ~0.21.4 directly, and whether the lane links mobile/node_modules (both handled).
 - Reader census: the orchestrator ran plan-readers on the Files line (READERS-PLAN.md). Section 14 covers its list, including the five lines integration#9 asked for.
+
+Plan review round 1: 82 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-559/GROUNDER-PLAN.md; triage docs/reports/reviews/task-559/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded C2 runs one producti
+plan-compliance-agents-s5-1to3#2 MED folded three header-only st
+plan-compliance-agents-s7-s11#1 HIGH folded The regression seat
+plan-compliance-agents-s7-s11#2 HIGH folded TRIAL.md records tha
+plan-compliance-agents-s7-s11#3 MED folded Ruled in advance (gr
+plan-compliance-agents-s7-s11#4 MED folded 13 files, one per op
+plan-compliance-agents-s7-s11#5 MED folded Phone: npm --prefix
+plan-compliance-inc-1#1 HIGH folded The route stays a re
+plan-compliance-inc-1#2 HIGH folded 13 option sections a
+plan-compliance-inc-1#3 MED folded Section 14 covers it
+plan-compliance-mobile-90#1 HIGH folded The route reads one
+plan-compliance-mobile-90#2 HIGH folded Removal of the route
+plan-compliance-mobile-90#3 MED folded compare-o1-baseline-
+plan-compliance-mobile-90#5 MED folded This is a measuremen
+plan-compliance-mobile-98#1 HIGH folded The route body and t
+plan-compliance-mobile-98#2 MED folded at most four distinc
+plan-compliance-mobile-99-p1#1 HIGH folded This is the form of
+plan-compliance-mobile-99-p1#3 MED folded records the gap, no
+plan-compliance-mobile-99-p2#1 HIGH folded Hermes and Metro con
+plan-compliance-mobile-99-p2#2 HIGH folded It acts only when pl
+plan-compliance-mobile-99-p2#3 MED folded o5 and o8 (stub, no
+plan-compliance-ms-1#1 HIGH folded If the export cannot
+plan-compliance-ms-1#2 HIGH folded M7: tables hold keys
+plan-compliance-ms-1#3 MED folded Each table header's
+plan-compliance-plan-protocol#1 HIGH folded That name is used on
+plan-compliance-plan-protocol#2 MED folded Each commit runs the
+plan-compliance-surface-136#1 HIGH folded The flags are read f
+plan-compliance-surface-136#2 MED folded The two dev dependen
+plan-engineering-eng-all#1 MED folded The property file (e
+plan-error-paths#1 MED folded After the run, and b
+plan-error-paths#2 MED folded On a refusal it retu
+plan-error-paths#3 MED folded writeRun(dir, tables
+plan-error-paths#4 MED folded Before anything is l
+plan-error-paths#5 MED folded by text inside a pai
+plan-error-paths#6 MED folded The switch map is da
+plan-error-paths#7 MED folded An untracked off-lis
+integration#1 HIGH folded The drivers (R1, rea
+integration#2 HIGH folded drawnSha: the sha256
+integration#3 HIGH folded ruled: a list of key
+integration#4 HIGH folded The tool holds an el
+integration#5 MED folded The first browser st
+integration#6 MED folded The object carries t
+integration#7 MED folded File name: compare-O
+integration#8 MED folded This card names no e
+reality-check#1 CRITICAL folded For checking and hol
+reality-check#2 HIGH folded Keyed pairing is not
+reality-check#3 HIGH folded are counts for the m
+reality-check#4 HIGH folded Baseline (R5; realit
+reality-check#5 HIGH folded Each header carries
+reality-check#6 MED folded Caveats (reality-che
+reality-check#7 MED folded page_v21 is the sour
+reality-check#8 MED folded the text values meas
+regression#1 MED folded It wraps finalConfig
+regression#2 MED folded The host require and
+regression#3 MED folded It returns a sourceF
+regression#4 MED folded Stand-ins are .js fi
 <!-- SECTION:PLAN:END -->
