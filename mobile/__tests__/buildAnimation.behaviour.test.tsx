@@ -35,9 +35,12 @@ import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE } from '@/constants/buildAni
 import { BUILD_STAGE_LAYOUT, REPORT_PAGE_LAYOUT, REPORT_PENDING } from '@/constants/reportPage';
 import { REPORT_SLICE, reportProps, type CheckedView, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
 import { ReportPageHost, type StoryStage } from '@/components/surfaces/ReportPageHost';
-import { landAt, marks, turnStart } from '@/lib/buildScene';
+import { loaderEngine } from '@/lib/buildScene';
+import { marks } from '@/lib/buildFrame';
 import * as frameLib from '@/lib/buildFrame';
 import { BuildAnimation, type BuildAnimationProps } from '@/components/surfaces/BuildAnimation';
+// task-563 C2 (MF-151; PLAN-563-v4 P4): landings and turns from the one shared engine, the marks from the frame's thin layer
+const { landAt, turnStart } = loaderEngine();
 
 // task-510 BA22: the host's loading branch (no sheet drawn); the published mock has no __esModule flag (the reportPage.behaviour form)
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));

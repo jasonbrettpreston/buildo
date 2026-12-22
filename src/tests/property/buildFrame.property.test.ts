@@ -10,6 +10,11 @@
 // task-510 (MF-133; PLAN-510-v3b section D; RR-1017): the loading cover placed in the stage, for any width 320-1024, slot 450-1300, bar 60-120 and
 // cover 560-760 points: the fit is in (0, 1]; a cover fitted below 1 fits whole in the stage less 20; the grown stage is max(base, room) and never
 // below the base; option 8's picture (the flip's target) is inside the stage; the Reduce Motion stage is the cover plus 24.
+// task-563 C2 (MF-151; PLAN-563-v4 P6 and fold F-30): the frame runs the one shared engine: the turn, landing, angle and camera come from loaderEngine(),
+// the thin functions (sampleOf, rollerAt, marks) from the frame, the stops and scales from ENGINE_NUMBERS.BUILD_CAMERA_V4. New: the motion rules
+// (Spec 00 section 12.12): wrap stays in [-180, 180) and has period 360; ease is 0 at 0, 1 at 1, monotone and clamped; a travel's needed time allows
+// that travel, needT grows with the travel and allow with the time; an unlocked one-channel track's moves last at least the time their travel needs,
+// with f at least 1, in time order; the size class is monotone in height.
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 
@@ -26,19 +31,28 @@ const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as {
   stageGrowOf: (s: number, base: number, room: number | null) => { share: number; stageH: number };
   coverPlaceOf: (stageW: number, stageH: number, coverH: number | null) => { fit: number; y: number; target: Flip };
   stillStageHOf: (coverH: number) => number;
+  rollerAt: (t: number, k: number, target: number | null) => number; sampleOf: (k: number) => number; marks: () => { HOLD_AT: number };
+  MOTION: Motion; SIZE: { cls: (h: number) => string };
 };
-const scene = (await import(`${PHONE}lib/buildScene.ts`)) as {
-  landAt: (k: number) => number; turnStart: (k: number) => number; rollerAt: (t: number, k: number, target: number | null) => number;
-  sampleOf: (k: number) => number; thetaAt: (t: number) => number; camAt: (t: number) => { s: number };
+type Lim = { v: number; a: number };
+type Motion = {
+  wrap: (d: number) => number; ease: (x: number) => number; needT: (d: number, L: Lim) => number; allow: (T: number, L: Lim) => number;
+  lims: (w?: number) => { th: Lim; lz: Lim; P: Lim };
+  govern: (S: { t: number; th: number; tl: number; lz: number; X: number; Y: number }[], opt?: Record<string, unknown>) => { moves: { a: number; b: number; from: Record<string, number>; to: Record<string, number> }[]; f: number };
 };
+const E = ((await import(`${PHONE}lib/buildScene.ts`)) as {
+  loaderEngine: () => { landAt: (k: number) => number; turnStart: (k: number) => number; thetaAt: (t: number) => number; holdNow: () => number;
+    camAt: (t: number, view: { W: number; H: number; K: number; Hn: number }) => { s: number } };
+}).loaderEngine();
 const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
-  BUILD_STOPS: readonly number[]; BUILD_CAMERA: { restScales: readonly number[]; holdMs: number }; BUILD_TIMING: { options: { each: number } };
-  BUILD_STAGE: { stageGrow: { dur: number } };
+  ENGINE_NUMBERS: { BUILD_CAMERA_V4: { stops: readonly number[]; scales: readonly number[] } }; BUILD_TIMING: { options: { each: number } };
+  BUILD_STAGE: { stageGrow: { dur: number } }; ENGINE_MOTION: { turn: number; turnAcc: number };
 };
-const marks = ((await import(`${PHONE}lib/buildScene.ts`)) as { marks: () => { HOLD_AT: number } }).marks;
-const { elapsedAt, STORY_END_MS } = frame;
-const { landAt, turnStart, rollerAt, sampleOf, thetaAt, camAt } = scene;
-const { BUILD_STOPS, BUILD_CAMERA, BUILD_TIMING } = rows;
+const { elapsedAt, STORY_END_MS, rollerAt, sampleOf, marks, MOTION, SIZE } = frame;
+const { landAt, turnStart, thetaAt } = E;
+const camAt = (t: number): { s: number } => E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
+const { BUILD_TIMING } = rows;
+const { stops: BUILD_STOPS, scales: REST_SCALES } = rows.ENGINE_NUMBERS.BUILD_CAMERA_V4;
 
 describe('task-492 F18 and task-499 F the stage frame, property', () => {
   it('elapsedAt is never below 0 and never above STORY_MS, for any now and mark', () => {
@@ -61,8 +75,8 @@ describe('task-492 F18 and task-499 F the stage frame, property', () => {
   });
   it('thetaAt and camAt hold each option\'s stop and resting scale from the end of its move to the next option', () => {
     fc.assert(fc.property(fc.integer({ min: 1, max: 7 }), fc.double({ min: 0, max: 1, noNaN: true }), (k, x) => {
-      const t = turnStart(k) + BUILD_TIMING.options.each - BUILD_CAMERA.holdMs + x * (BUILD_CAMERA.holdMs - 1);
-      return Math.abs(thetaAt(t) - (BUILD_STOPS[k - 1] ?? NaN)) < 1e-9 && Math.abs(camAt(t).s - (BUILD_CAMERA.restScales[k - 1] ?? NaN)) < 1e-9;
+      const t = turnStart(k) + BUILD_TIMING.options.each - E.holdNow() + x * (E.holdNow() - 1);
+      return Math.abs(thetaAt(t) - (BUILD_STOPS[k - 1] ?? NaN)) < 1e-9 && Math.abs(camAt(t).s - (REST_SCALES[k - 1] ?? NaN)) < 1e-9;
     }));
     expect(BUILD_STOPS).toHaveLength(8);
   });
@@ -77,6 +91,57 @@ describe('task-492 F18 and task-499 F the stage frame, property', () => {
       const stageOk = Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01;
       const inside = p.target.x > 0 && p.target.x < w && p.target.y > 0 && p.target.y < stageH;
       return fitOk && stageOk && inside && stillStageHOf(coverH) === coverH + 24;
+    }));
+  });
+});
+
+describe('task-563 the motion rules (MOTION, SIZE), property', () => {
+  const L = MOTION.lims(390);
+  const wrapHolds = (wrap: (d: number) => number) => fc.property(fc.integer({ min: -100_000, max: 100_000 }), fc.double({ min: 0, max: 1, noNaN: true }), (i, f) => {
+    const x = i + f, w = wrap(x);
+    return w >= -180 && w < 180 && Math.abs(wrap(x + 360) - w) < 1e-6;
+  });
+  it('wrap(x) is in [-180, 180) and wrap(x + 360) equals wrap(x); a planted copy shifted by 1e-6 is reported failed', () => {
+    fc.assert(wrapHolds(MOTION.wrap));
+    // planted (never in the file): a copy whose period drifts, so the period check fails
+    expect(fc.check(wrapHolds((d) => MOTION.wrap(d) + (d > 0 ? 1e-6 * Math.floor(d / 360) * 10 : 0))).failed).toBe(true);
+  });
+  it('ease is 0 at 0 and 1 at 1, monotone, and clamped outside 0..1', () => {
+    expect([MOTION.ease(0), MOTION.ease(1)]).toEqual([0, 1]);
+    fc.assert(fc.property(fc.double({ min: -2, max: 3, noNaN: true }), fc.double({ min: -2, max: 3, noNaN: true }), (a, b) => {
+      const [lo, hi] = a <= b ? [a, b] : [b, a];
+      return MOTION.ease(lo) <= MOTION.ease(hi) && MOTION.ease(lo) >= 0 && MOTION.ease(hi) <= 1;
+    }));
+  });
+  it('a travel\'s needed time allows it; needT grows with the travel and allow with the time (each channel)', () => {
+    fc.assert(fc.property(fc.constantFrom(L.th, L.lz, L.P), fc.double({ min: -500, max: 500, noNaN: true }), fc.double({ min: 0, max: 500, noNaN: true }), fc.double({ min: 0.01, max: 10, noNaN: true }), fc.double({ min: 0.01, max: 10, noNaN: true }), (lim, d, d2, T1, T2) => {
+      const ok = MOTION.allow(MOTION.needT(d, lim), lim) >= Math.abs(d) - 1e-9 * Math.max(1, Math.abs(d));
+      const [a, b] = Math.abs(d) <= d2 ? [Math.abs(d), d2] : [d2, Math.abs(d)], [s, t] = T1 <= T2 ? [T1, T2] : [T2, T1];
+      return ok && MOTION.needT(a, lim) <= MOTION.needT(b, lim) && MOTION.allow(s, lim) <= MOTION.allow(t, lim);
+    }));
+  });
+  it('an unlocked one-channel track: every governed move lasts at least the time its travel needs, f is at least 1, the moves in time order', () => {
+    fc.assert(fc.property(fc.array(fc.double({ min: -60, max: 60, noNaN: true }), { minLength: 2, maxLength: 5 }), fc.integer({ min: 300, max: 1500 }), (ths, gap) => {
+      const S: { t: number; th: number; tl: number; lz: number; X: number; Y: number }[] = [];
+      const keys = ths.map((th, i) => ({ t: i * gap, th }));
+      const end = keys[keys.length - 1]?.t ?? 0;
+      for (let i = 0; (i * 1000) / 60 <= end; i++) {
+        const t = (i * 1000) / 60, j = Math.min(keys.length - 1, Math.floor(t / gap) + 1), a = keys[j - 1] ?? keys[0], b = keys[j] ?? a;
+        S.push({ t, th: a && b ? a.th + (b.th - a.th) * (b.t === a.t ? 0 : (t - a.t) / (b.t - a.t)) : 0, tl: 0, lz: 0, X: 0, Y: 0 });
+      }
+      const G = MOTION.govern(S, { w: 390 });
+      const long = G.moves.every((m) => (m.b - m.a) / 1000 >= MOTION.needT((m.to.th ?? 0) - (m.from.th ?? 0), L.th) - 1e-6);
+      const ordered = G.moves.every((m, i) => m.b >= m.a && (i === 0 || m.a >= (G.moves[i - 1]?.b ?? -Infinity) - 1e-6));
+      return G.f >= 1 && long && ordered;
+    }));
+    expect(rows.ENGINE_MOTION.turn).toBe(55);
+    expect(rows.ENGINE_MOTION.turnAcc).toBe(110);
+  });
+  it('the size class is monotone in height (Shorter below 770, Standard to 899, Large from 900)', () => {
+    const rank: Record<string, number> = { Shorter: 0, Standard: 1, Large: 2 };
+    fc.assert(fc.property(fc.integer({ min: 300, max: 1500 }), fc.integer({ min: 300, max: 1500 }), (a, b) => {
+      const [lo, hi] = a <= b ? [a, b] : [b, a];
+      return (rank[SIZE.cls(lo)] ?? -1) <= (rank[SIZE.cls(hi)] ?? -1);
     }));
   });
 });

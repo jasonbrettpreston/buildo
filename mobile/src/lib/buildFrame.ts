@@ -25,15 +25,73 @@
 // by at most fitPasses re-measures (coverMeasureOf); coverPlaceOf moves the card so its title line meets the bubble title's line, never above minTop
 // from the stage top, and returns the title's size, line and inline mark (the signature and the fields fit, y and target are kept); option 8 is the
 // middle item of the left-aligned grid; roomOf takes the list window's gap; listSizeOf picks the list rows' 14 pt keys or their 13 pt twins.
-import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING, ENGINE_MOTION, ENGINE_SIZES } from '@/constants/buildAnimation';
+// task-563 C2 (MF-151; PLAN-563-v4 sections 1.2 and 4.2; RR-1248, RR-1305): the frame draws the one shared engine (loaderEngine, buildScene.ts):
+// its option, turn, landing, angle, camera, pieces, model, city and cover pictures. The loader's own inputs stay here as thin functions on top of it:
+// marks (the hold and the 35 s list end, RR-0750 (2), on the engine's fold), sceneAt, titleAt, sampleOf, lotFillAt and rollerAt (the counter never
+// rolls back, RR-0769 (6); the engine's own roller can), moved from the old engine unchanged in body. atScreenWidth keeps every line at its screen width
+// (RR-0787, RR-0789): the engine draws in model units, the pass divides each path and group width by the points per unit; the block outline is glowOf.
 import {
-  camAt, cityLayer, ease, growU, ISO_VB, landAt, liftH, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, restsOn, rollerAt, rowFix, sceneAt, thetaAt, thumbSVG,
-  titleAt, turnStart,
-} from '@/lib/buildScene';
+  BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
+} from '@/constants/buildAnimation';
+import { ease, glowOf, growU, liftH, loaderEngine, restsOn, rowFix } from '@/lib/buildScene';
 
-const { T_FOLD, HOLD_AT, HOLD_MS, STORY_MS } = marks();
+const E = loaderEngine();
+const PHONE_VIEW = ENGINE_NUMBERS.PHONE_VIEW;
 const TM = BUILD_TIMING, OP = TM.options, FD = TM.fold, ST = BUILD_STAGE;
 const NOPT = BUILD_OPTION_KEYS.length;
+const { optionAt, turnStart, landAt, thetaAt, piecesAt } = E;
+/** The camera at drawing time t in the phone view (358 by 440): the plate held at pinY of the 424-point stage, fy = 0.672 x 424 / 440. */
+const camAt = (t: number): { s: number; fy: number; ts: number[] } => E.camAt(t, { W: PHONE_VIEW.W, H: PHONE_VIEW.H, K: 1, Hn: PHONE_VIEW.H });
+
+/* ---------- the loader's marks and its thin functions over the engine ---------- */
+/** The story's marks: the engine's fold and ready line; HOLD_AT, the drawing time at which the build's last frame holds (fold.clear before the fold),
+ *  HOLD_MS, how long it holds so the list's last tick lands at list.end and the window leaves one beat later; STORY_MS, the engine's story end plus the hold. */
+export function marks(): { T_FOLD: number; T_READY: number; HOLD_AT: number; HOLD_MS: number; STORY_MS: number } {
+  const m = E.marks(), T_FOLD = m.T_FOLD, HOLD_AT = T_FOLD - TM.fold.clear;
+  const HOLD_MS = Math.max(0, TM.list.end + TM.list.beat - HOLD_AT);
+  return { T_FOLD, T_READY: m.T_READY, HOLD_AT, HOLD_MS, STORY_MS: m.STORY_MS + HOLD_MS };
+}
+const { T_FOLD, HOLD_AT, HOLD_MS, STORY_MS } = marks();
+/** The drawing's time at wall time t: t before the hold, HOLD_AT during it, then t less the hold. */
+export function sceneAt(t: number): number {
+  return t < HOLD_AT ? t : t < HOLD_AT + HOLD_MS ? HOLD_AT : t - HOLD_MS;
+}
+/** When option k's name comes in, in ms from its turn start (L1, RR-0739 (3)): with its first new block, never before label.swapAt. */
+export const titleAt = (k: number): number => Math.max(ST.label.swapAt, E.firstInAt(k));
+/** Option k's illustrative sample size in whole sq ft (R2; RR-0728 counter (a); RR-0601 to RR-0603): for each stack of boxes on one footprint, the
+ *  footprint area times its storeys (the stack's wall height over sampleStoreyM, rounded, at least 1), summed. Roofs and lids under 1 m are not floors.
+ *  A drawing figure, never a lot figure: the counter rolls to it only when the lot has no number for the option. */
+export function sampleOf(k: number): number {
+  const cols = new Map<string, { w: number; d: number; top: number }>();
+  for (const p of E.specAt(k).pieces as { k: string; b: number[] }[]) {
+    if (p.k !== 'box' || p.b[5] - p.b[4] < 1) continue;
+    const key = p.b.slice(0, 4).join(',');
+    const c = cols.get(key) ?? { w: p.b[1] - p.b[0], d: p.b[3] - p.b[2], top: 0 };
+    c.top = Math.max(c.top, p.b[5]); cols.set(key, c);
+  }
+  let m2 = 0;
+  for (const c of cols.values()) m2 += c.w * c.d * Math.max(1, Math.round(c.top / BUILD_ROLLER.sampleStoreyM));
+  return Math.round(m2 * BUILD_ROLLER.sampleSqftPerM2);
+}
+/** The lot tint's fill share at t (P5): full, then down to fadeTo as the options start, so the builds read over the lot. */
+export function lotFillAt(t: number): number {
+  const LT = TM.lotTint;
+  return lerp(1, LT.fadeTo, eInOut(prog(t, OP.start - LT.fadeLead, LT.fadeDur)));
+}
+/**
+ * The counter under option `turn` at drawing time t: 0 until roll.lead ms after the option's name, then a quartic ease-out to the target that lands
+ * exactly on it as the turn's last piece lands and stays there (RR-0728 (4)(b), (c)). It never passes the target and never rolls back (RR-0769 (6)).
+ * With no target (null) it rolls to the option's sample size (R2, sampleOf). Whole sq ft.
+ */
+export function rollerAt(t: number, turn: number, target: number | null): number {
+  const tg = target ?? sampleOf(turn);
+  const tl = t - turnStart(turn), L = landAt(turn), R0 = titleAt(turn) + ST.roll.lead;
+  if (tl >= L) return tg;
+  return Math.min(tg, Math.round(tg * eOut(prog(tl, R0, L - R0))));
+}
+/** Every path and group width of an engine svg string at screen width: x becomes x / ppu, to 4 places (ellipse and circle widths stay in model units). */
+export const atScreenWidth = (xml: string, ppu: number): string =>
+  xml.replace(/<(?:path|g)\b[^>]*>/g, (tag) => tag.replace(/ stroke-width="([\d.]+)"/, (_m, x: string) => ` stroke-width="${Math.round((Number(x) / ppu) * 1e4) / 1e4}"`));
 
 const cl = (x: number, a = 0, b = 1): number => (x < a ? a : x > b ? b : x);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -186,12 +244,12 @@ export function listAt(t: number, words: ListWords, still = false): ListRow[] {
 const wrap = (body: string): string => `<svg viewBox="0 0 ${PHONE_VIEW.W} ${PHONE_VIEW.H}">${body}</svg>`;
 let cityXml: string | null = null;
 /** The city in its own svg root, built once (the string never changes, so SvgXml parses it once; the camera moves through the view box prop). */
-export const cityXmlOf = (): string => (cityXml ??= wrap(cityLayer()));
+export const cityXmlOf = (): string => (cityXml ??= wrap(E.cityLayer().replace(' stroke-width=".5"', ''))); // task-563: the width comes from the root prop (city.stroke), never the group
 let thumbs: { scale: number; xmls: string[] } | null = null;
 /** The eight cover pictures in option order (index 0 is option 1), built once per drawn scale (task-499 lines: `scale` the points per unit of a
  *  cell's picture, frame.cover.thumbScale; the scale changes only when the stage is laid out again). */
 export const thumbXmls = (scale = 1): readonly string[] => {
-  if (thumbs === null || thumbs.scale !== scale) thumbs = { scale, xmls: BUILD_OPTION_KEYS.map((_, i) => thumbSVG(i + 1, scale)) };
+  if (thumbs === null || thumbs.scale !== scale) thumbs = { scale, xmls: BUILD_OPTION_KEYS.map((_, i) => atScreenWidth(E.thumbSVG(i + 1), scale)) };
   return thumbs.xmls;
 };
 let markXml: string | null = null;
@@ -303,7 +361,7 @@ export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number
 export function coverPlaceOf(stageW: number, stageH: number, coverH: number | null): CoverPlace {
   const C = ST.cover, T = C.thumb, L = C.live, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
   const fit = f4(measured ? Math.min(1, (stageH - C.fitPad) / h) : 1);
-  const vw = ISO_VB[2] ?? 1, vh = ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
+  const vw = E.ISO_VB[2] ?? 1, vh = E.ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
   const lx = L.left + L.col * (itemW + L.gapX) + itemW / 2, ly = h - L.bottom - L.item + T.h / 2;
   // task-550 (Mock 10 :8779-8784): the scale is about the card's centre, so its drawn top is y + h (1 - fit) / 2; the drawn top puts the title line on
   // the bubble title's line, never above minTop. Before the cover is measured: no shift (the stage draws its first frame before the fold).
@@ -361,7 +419,8 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
   const st = { dz: Math.max(0, lift - 0.6), g: 0.35 + lift, disc: appear * (1 - eInOut(prog(s, T_FOLD + FD.discOut, FD.discDur))), plinth: appear,
     lot: eOut(prog(s, TM.lotTint.in, TM.lotTint.fade)), ctx: r2(1 - cl((fdq - 0.7) / 0.3)), fill: r2(lotFillAt(s)), glow: blockGlowOf(s) };
   const ppu = (c.s * size.w) / PHONE_VIEW.W; // task-499 lines: the points one model unit is drawn at this frame (the view box is PHONE_VIEW.W / c.s wide)
-  const xml = modelOp > 0.003 ? wrap(modelSVG(th, st, piecesAt(s), false, ppu)) : wrap('');
+  // task-563: the block outline (glowOf) under the engine's model, then every line to its screen width at this frame's ppu
+  const xml = modelOp > 0.003 ? wrap(atScreenWidth((st.glow > 0.001 ? glowOf(th, st.glow, ST.lines.glow) : '') + E.modelSVG(th, st, piecesAt(s), false), ppu)) : wrap('');
   // the by-law card: in, roll the fourteen, settle the four with ticks, out (DEMO:841-853)
   const bin = eOut(prog(s, B.in, B.inDur)), bout = prog(s, B.out, B.outDur);
   const rp = prog(s, B.roll, B.rollDur), re = 1 - Math.pow(1 - rp, ST.bylaw.rollPow);

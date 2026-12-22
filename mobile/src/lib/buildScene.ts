@@ -1465,6 +1465,7 @@ const ENGINE_PORT = (() => {
   // TUNER ADDITION: setCorner switches the corner-lot sketch
   return { optionAt, turnStart, marks, reno: RENO, ostart: O.start, setCityX: (x: Dyn) => { __CITYX = +x || 0; }, discX: () => __DISCX(), plinth: () => (__CORNER ? __PLINTH_CORNER : BUILD_PLINTH), PIV, cityLayer,
     scope: () => ({ BUILD_CITY, setTheta, BUILD_THETA_CITY, flatD, faces, boxS, MAT, gableS, LW, LD, BW, BD, ST, LANE, BX0, MODEL_LOTS, R, S, sphereShadow, shadowD, BUILD_TIMING, BUILD_OPTION_KEYS }),
+    thumbSVG, ISO_VB,   // task-563 C2 (MF-151; PLAN-563-v4 1.3): the cover picture and its frame, already in this closure, returned for the loader and the landing
     setOverlays: (u: Dyn, o: Dyn, gr: Dyn) => { __UNDER = u || null; __OVER = o || null; __GRP = gr || null; }, proj: (x: Dyn, y: Dyn, z: Dyn) => { const r = R(x, y, z); return S(r[0], r[1], r[2]); }, faces, boxS, MAT,   // TUNER ADDITION, RR-0836
     setCorner: (v: Dyn) => { __CORNER = !!v; }, setLane: (v: Dyn) => { __LANE = !!v; }, setNeighbours: (list: Dyn) => { __NBS = list; }, neighbourRows: BUILD_NEIGHBOURS, thetaAt, camAt: camAt4, piecesAt, landAt, modelSVG, setTheta, flatD, rollerAt, specAt, firstInAt: (k: number) => { let m = Infinity; for (const p of specAt(k).pieces) if (p.in) m = Math.min(m, p.in.d ?? 0); return m === Infinity ? 0 : m; }, setHold, holdNow, slotLen, setScales, scalesNow, stopsNow, lotRel, newRel, dzAt, plateC, moveLen, cyc: () => __CYC, faded: () => __FADED, BUILD_CAMERA_V4, getCamVariant: () => '', neighbours: BUILD_NEIGHBOURS, order: () => __ORDER, sbs: () => __SBS, lastCyc: () => __LASTCYC };
   })();
@@ -1484,3 +1485,19 @@ export const rowFix = ENGINE_PORT.rowFix;
 export const growU = ENGINE_PORT.growU;
 export const restsOn = ENGINE_PORT.restsOn;
 // ENGINE CORE PORT END
+// task-563 C2 (MF-151; PLAN-563-v4 sections 1.2 and 4.3; RR-1248 "The policy is one engine as we have done with Mock"): the one engine instance the
+// phone loader (buildFrame.ts) and the web landing (sampleScene.ts) run, built at its first read and kept (task-537 turns it into a keyed getter);
+// glowOf, the block's amber outline the mock draws in page code over the engine's own flatD (v34 :6088-6090), one copy for the phone and the web;
+// MODEL_ROWS, the engine's row count (the existing house and the eight options), read without building an engine.
+let LOADER: Engine | null = null;
+/** The one shared engine instance (no options: the default loader). */
+export const loaderEngine = (): Engine => (LOADER ??= makeEngine());
+/** The block's amber outline at turntable angle th, opacity op (rounded to 2 places) and stroke width widthPt (the caller's units). */
+export function glowOf(th: number, op: number, widthPt: number): string {
+  const E = loaderEngine();
+  E.setTheta(th);
+  const { BX0, BW, BD } = E.scope();
+  return `<path d="${E.flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${Math.round(op * 100) / 100}" stroke-width="${widthPt}"/>`;
+}
+/** The engine's model rows: the existing house at 0, then the animated options. */
+export const MODEL_ROWS = ENGINE_NUMBERS.BUILD_SEQUENCES.length;

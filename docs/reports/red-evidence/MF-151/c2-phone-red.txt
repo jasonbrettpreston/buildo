@@ -1,0 +1,5 @@
+task-563 C2 phone red (tests re-pointed, source at a24e6bdaf): npm --prefix mobile run test:ci -- --coverage=false <5 files>
+   2     TypeError: (0 , _buildFrame.marks) is not a function
+   3     TypeError: (0 , _buildScene.loaderEngine) is not a function
+   1 Test Suites: 5 failed, 5 total
+   1 Tests:       0 total

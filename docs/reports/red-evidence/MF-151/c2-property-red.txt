@@ -1,0 +1,5 @@
+task-563 C2 root red: a commit attempt with only src/tests/property/buildFrame.property.test.ts and the card file staged (pre-commit hook, related tests); exit 1
+ FAIL  src/tests/property/buildFrame.property.test.ts [ src/tests/property/buildFrame.property.test.ts ]
+TypeError: (intermediate value).loaderEngine is not a function
+ Test Files  1 failed (1)
+      Tests  no tests

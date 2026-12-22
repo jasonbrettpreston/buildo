@@ -25,13 +25,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
+import { ISO_VB, loaderEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
-  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
-  readyParts, roomOf, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type CoverMeasure, type ListWords,
-  type StoryRow,
+  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
+  marks, readyParts, roomOf, sampleOf, sceneAt, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, titleAt, wordmarkParts, type AlertView,
+  type CoverMeasure, type ListWords, type StoryRow,
 } from '@/lib/buildFrame';
+
+// task-563 C2 (MF-151; PLAN-563-v4 P3): the frame draws the one shared engine; its option, turn, landing and camera come from loaderEngine() (the camera
+// in the phone view, 358 by 440), the thin functions from buildFrame.ts.
+const E = loaderEngine();
+const { landAt, optionAt, turnStart } = E;
+const camAt = (t: number) => E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
 
 const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
 const CARD = { roll: 14, settled: 4 };
@@ -232,8 +238,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
   });
 
   it('F17 section one: the ten rows at their landed times scaled to end one beat before Option 1\'s name (RR-0756 (2))', () => {
-    const starts = [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63];
-    const ticks = [648.24, 1220.22, 1792.20, 2364.18, 2936.15, 4308.90, 4728.35, 5147.80, 6062.97, 6940.00];
+    // task-563 re-pin: Option 1's name now comes in at 7,540 (the engine rows, BUILD_PACE 2), so the facts scale by 7240 / 9100 (prior: 6940 / 9100,
+    // starts [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63], ticks [648.24, 1220.22, ..., 6062.97, 6940.00])
+    const starts = [0, 835.38, 1432.09, 2028.79, 2625.49, 4137.14, 4574.73, 5012.31, 5967.03, 6523.96];
+    const ticks = [676.26, 1272.97, 1869.67, 2466.37, 3063.08, 4495.16, 4932.75, 5370.33, 6325.05, 7240.00];
     BUILD_LIST.forEach((r, i) => {
       const a = starts[i] ?? NaN, tk = ticks[i] ?? NaN, key = `s1-${r.key}`;
       if (a > 0) expect([key, rowAt(a - 0.5, key)]).toEqual([key, undefined]);
@@ -241,7 +249,7 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
       expect([key, rowAt(tk - 0.5, key)?.on, rowAt(tk + 0.5, key)?.on]).toEqual([key, true, false]);
     });
     // each option's section starts with its name (titleAt); the mock's 0.06 s is its 320 ms fade crossing half opacity
-    expect(turnStart(1) + titleAt(1)).toBe(7240);
+    expect(turnStart(1) + titleAt(1)).toBe(7540); // task-563 re-pin (prior 7240)
   });
 
   it('F18 each option\'s section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms', () => {
@@ -370,6 +378,13 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
     }
     expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
   });
+  it('F27 task-563: no outline before blockGlow.in; the city group carries no width attribute, and a planted copy that keeps the engine\'s fails', () => {
+    expect(frameOf(BUILD_TIMING.blockGlow.in - 1, CARD).model.xml).not.toMatch(GLOW);
+    expect(frameOf(glowT, CARD).model.xml).toMatch(GLOW);
+    const noGroupWidth = (xml: string): boolean => !/<g [^>]*stroke-width=/.test(xml);
+    expect(noGroupWidth(cityXmlOf())).toBe(true);
+    expect(noGroupWidth(`<svg viewBox="0 0 358 440">${E.cityLayer()}</svg>`)).toBe(false);
+  });
   it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
     for (const size of sizes) {
       const f = frameOf(marks().STORY_MS - 100, CARD, size);
@@ -385,6 +400,17 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
       near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
       near(width(xml, TRUNK) * ppu, LN.trunk);
     }
+  });
+  it('F28 task-563: the cover pictures are the engine\'s picture through the width pass, at two scales; ellipse and circle widths untouched', () => {
+    for (const sc of [0.8, 1.7]) {
+      const xml = thumbXmls(sc)[2] ?? '';
+      expect(xml).toBe(atScreenWidth(E.thumbSVG(3), sc));
+      near(width(xml, EDGE) * sc, LN.edge);
+      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * sc, LN.lotIso);
+      near(width(xml, TRUNK) * sc, LN.trunk);
+      expect(width(xml, CROWN)).toBe(0.5);
+    }
+    expect(atScreenWidth('<path stroke-width="1.5"/><g stroke-width=".7"><ellipse stroke-width=".6"/>', 2)).toBe('<path stroke-width="0.75"/><g stroke-width="0.35"><ellipse stroke-width=".6"/>');
   });
 });
 

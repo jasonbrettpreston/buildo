@@ -1,0 +1,8 @@
+M2 compare before C2 (PLAN-563-v4 M2), at a24e6bdaf: NOT RUN TO A RESULT (blocked by the environment).
+Command: node scripts/analysis/report-compare.mjs run --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html --sha 156fcf35...d076 --out docs/reports/lanes/2026-12-22/mcadoptmotion/compare --set subset --states slow --card task-563
+[WebServer] react-native-web is not installed. Some React Native components may not work on web without it.
+Running 120 tests using 1 worker
+  x 1 tests/e2e/report-compare.measure.ts:137:7 > o1 100/2/i/0/0/390/s (2.0m)
+Stopped by the lane after the first pair timed out (120 pairs x 2 min). Cause: the worktree's mobile/node_modules is a link to another worktree's,
+which has no react-native-web (the same gap the mcadoptengine lane recorded). Nothing was written to the compare folder.
+Remedy (not the lane's: it may not install into a linked node_modules it does not own): install react-native-web in that node_modules, then re-run.

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:03:00Z'
+updated_date: '2026-12-22T22:20:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -966,4 +966,8 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 commit 0 (lane mcadoptmotion): prereg-MF-151-1.json (round 292) and docs/reports/panels/MF-151.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json (round 298), the newest prereg on this tip. E1 web-import probe done before any edit: the relative import of buildScene.ts resolves and bundles in next build (webpack stage green); the root type stage shows 170 errors on 50 lines, all in the port region (old region 0, buildAnimation.ts 0), to be fixed in C4 as planned (under the 60-line bound). Deviation: the probe imported makeEngine, because loaderEngine does not exist before C2. Phone coverage at base 85.55/81.19/85.07/85.84, at or above 80.
 
 2026-12-22 C1 (lane mcadoptmotion): the motion rules and size table ported into buildFrame.ts between the MOTION PORT lines (makeMotion, MOTION, makeSize, SIZE), ENGINE_MOTION gains the ceilings and ENGINE_SIZES the size table, motion.parity.json 93 records (14,769 bytes) from the scratch generator gen-motion.mjs; red taken with the phone script (MOTION undefined, motion markers BEGIN x0, END x0), green 51 of 51; a planted KEEP 41 in windows() fails M5.govern. Deviation: makeSize(Z) is exported beside SIZE so the planted narrow 0.93 case (p5) can build a changed table; the buildScene import list in buildFrame.ts gains ease, growU, liftH, restsOn and rowFix in C1 (the plan lists the import edit under C2).
+
+2026-12-22 size ruling after C1 (Size-Grounder-M3, under RR-1292; adopt563/SIZE-RULING-C1.txt): continue on a re-priced path, after C2 about 119,900, C3 180,000, C4 251,200, C5 256,300, stop 340,000; new caps: previous reading plus 1.15 x the commit's re-priced delta (C2 50,200; C3 60,100; C4 71,200; C5 5,100), any reading over 322,000, or a re-projected high over 340,000, stops and reports. M2 compare before C2 not run to a result: the linked mobile/node_modules has no react-native-web, the first pair timed out at 2.0 min (m2-compare-before.txt).
+
+2026-12-22 C2: phone loader on loaderEngine(); thin marks/sceneAt/titleAt/sampleOf/lotFillAt/rollerAt and atScreenWidth in buildFrame.ts; glowOf, MODEL_ROWS below END; port returns thumbSVG, ISO_VB. Plan differences: S12 the engine rows measure 0 m3 in Options 1, 2 and 8 (plan assumed overlap kept; re-pinned to 0 with a planted case); S14 samples unchanged (plan expected moves); titles move only for Options 1, 4 and 8; F17 re-scaled to 7240. Evidence c2-phone-red, c2-property-red, c2-before-after. M2 after C2 blocked as before.
 <!-- SECTION:NOTES:END -->

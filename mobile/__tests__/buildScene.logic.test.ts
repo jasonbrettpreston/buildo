@@ -19,34 +19,23 @@
 // (RR-0769 (6) "retirn the roll back"; RR-0580's roll-back is retired by the dated note in Spec 100).
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  BUILD_CAMERA,
-  BUILD_OPTION_KEYS,
-  BUILD_SEQUENCES,
-  BUILD_STAGE,
-  BUILD_STOPS,
-  BUILD_TIMING,
-  ENGINE_NUMBERS,
-} from '@/constants/buildAnimation';
-import {
-  camAt,
-  cityLayer,
-  dzAt,
-  firstInAt,
-  landAt,
-  lotFillAt,
-  marks,
-  modelSVG,
-  PHONE_VIEW,
-  piecesAt,
-  rollerAt,
-  sampleOf,
-  sortCycleCount,
-  thetaAt,
-  thumbSVG,
-  turnStart,
-} from '@/lib/buildScene';
-import { frameOf } from '@/lib/buildFrame';
+import { BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING, ENGINE_NUMBERS } from '@/constants/buildAnimation';
+import { loaderEngine, thumbSVG } from '@/lib/buildScene';
+import { frameOf, lotFillAt, marks, rollerAt, sampleOf } from '@/lib/buildFrame';
+
+// task-563 C2 (MF-151; PLAN-563-v4 P2): the loader runs the one shared engine; the drawing names come from loaderEngine(), the thin functions (marks,
+// sampleOf, rollerAt, lotFillAt) from buildFrame.ts, the stops, scales and pin from ENGINE_NUMBERS.BUILD_CAMERA_V4 (the old BUILD_STOPS, restScales and
+// pinY rows, the same values) and the phone view from ENGINE_NUMBERS.PHONE_VIEW. The engine paces every piece by BUILD_PACE 2, so S11, S12 and S14
+// are measured (prior pins kept in comments; rows in docs/reports/red-evidence/MF-151/c2-before-after.txt).
+const E = loaderEngine();
+const { cityLayer, dzAt, firstInAt, landAt, thetaAt, turnStart } = E;
+type Piece = { b: number[]; op: number };
+const piecesAt = (t: number): Piece[] => E.piecesAt(t) as Piece[];
+const PHONE_VIEW = ENGINE_NUMBERS.PHONE_VIEW, V4 = ENGINE_NUMBERS.BUILD_CAMERA_V4;
+/** The engine camera in the phone view (358 by 440; Hn the stage height the pin is held in, 440 as the loader draws it). */
+const camAt = (t: number, Hn: number = PHONE_VIEW.H) => E.camAt(t, { W: PHONE_VIEW.W, H: PHONE_VIEW.H, K: 1, Hn });
+const modelSVG = (th: number, st: Record<string, number>, pcs: unknown[]): string => E.modelSVG(th, st, pcs, false);
+const sortCycleCount = (): number => E.cyc();
 
 const STEP = 16;
 const EACH = BUILD_TIMING.options.each;
@@ -74,14 +63,17 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     expect(BUILD_OPTION_KEYS).toEqual(['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6']);
     expect(BUILD_OPTION_KEYS[2]).toBe('houseplex_4');
     expect(BUILD_OPTION_KEYS[7]).toBe('houseplex_6');
-    expect(BUILD_SEQUENCES).toHaveLength(BUILD_OPTION_KEYS.length + 1);
+    expect(ENGINE_NUMBERS.BUILD_SEQUENCES).toHaveLength(BUILD_OPTION_KEYS.length + 1);
   });
 
   it('S2 the marks are 34,600 and 35,850 ms (drawing time), the hold 34,280 for 1,020 ms, and the story 39,790 ms, computed from the table', () => {
     expect(marks()).toEqual({ T_FOLD: 34600, T_READY: 35850, HOLD_AT: 34280, HOLD_MS: 1020, STORY_MS: 39790 });
+    // task-563 (F-9): the hold sits on the engine's own marks, so a list.end retune cannot desync it
+    const em = E.marks(), L = BUILD_TIMING.list;
+    expect(marks().STORY_MS).toBe(em.STORY_MS + Math.max(0, L.end + L.beat - (em.T_FOLD - BUILD_TIMING.fold.clear)));
   });
 
-  const MOVE = EACH - BUILD_CAMERA.holdMs;
+  const MOVE = EACH - E.holdNow();
   const restsAt = (stops: readonly number[]): boolean => {
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
       const end = k < BUILD_OPTION_KEYS.length ? turnStart(k + 1) : marks().T_FOLD;
@@ -91,8 +83,8 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   };
   it('S3 each option reaches its stop 3,050 ms into its turn and holds it to the next option (RR-0730, RR-0732 3)', () => {
     expect(MOVE).toBe(3050);
-    expect(restsAt(BUILD_STOPS)).toBe(true);
-    expect(thetaAt(turnStart(1) + MOVE / 2)).not.toBe(BUILD_STOPS[0]);
+    expect(restsAt(V4.stops)).toBe(true);
+    expect(thetaAt(turnStart(1) + MOVE / 2)).not.toBe(V4.stops[0]);
   });
   it('S3 lock, the other way: the landed stops (RR-0667 item 4, retired by RR-0714 (3)) are not where the turn rests', () => {
     expect(restsAt([118, 108, 100, 92, 80, 68, 56, 44])).toBe(false);
@@ -105,17 +97,19 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   it('S4 in each option\'s turn the camera scale moves one way only and rests on the operator\'s scale (RR-0728 (4), RR-0739)', () => {
     for (let k = 1; k <= BUILD_OPTION_KEYS.length; k++) {
       expect({ k, oneWay: oneWay(range(turnStart(k), turnStart(k) + EACH).map((t) => camAt(t).s)) }).toEqual({ k, oneWay: true });
-      expect(camAt(turnStart(k) + MOVE).s).toBeCloseTo(BUILD_CAMERA.restScales[k - 1] ?? NaN, 9);
+      expect(camAt(turnStart(k) + MOVE).s).toBeCloseTo(V4.scales[k - 1] ?? NaN, 9);
     }
     expect(oneWay([6.5, 7, 6.8])).toBe(false);
   });
   const pinOf = (t: number): [number, number] => { const c = camAt(t); return [c.ts[0] - 0, c.ts[1] + dzAt(t) + c.fy]; };
   it('S4b from the options on, the plate\'s centre stays at one point of the stage (RR-0726 "the plate should not appear to move")', () => {
     const t0 = BUILD_TIMING.options.start - BUILD_TIMING.options.reframeLead + BUILD_TIMING.options.reframeDur;
-    const pin = (BUILD_CAMERA.pinY * BUILD_CAMERA.stageH) / PHONE_VIEW.H;
+    const pin = (V4.pinY * 424) / PHONE_VIEW.H;
     for (const t of range(t0, marks().T_FOLD)) expect(pinOf(t)).toEqual([0, pin]);
     // the other way: before the hand-over the target is the lot framing, not the plate
     expect(pinOf(5000)).not.toEqual([0, pin]);
+    // task-563 (F-32): the pin is held in points from the top whatever the stage height Hn: fy x Hn is 0.672 x 424 at 440 and at 480
+    for (const t of [t0, turnStart(3) + 1000, marks().T_FOLD - 1]) for (const Hn of [440, 480]) expect(camAt(t, Hn).fy * Hn).toBeCloseTo(V4.pinY * 424, 9);
   });
 
   it('S5 with no target the counter rolls to the option\'s sample, never down, and lands on it with the last block (R2)', () => {
@@ -188,16 +182,19 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   });
 
   it('S10 the stops and the resting scales equal the operator\'s (RR-0726, RR-0728 (3) and (4), RR-0739)', () => {
-    expect(BUILD_STOPS).toEqual([116, 130, 90, 70, 40, 10, 0, 100]);
-    expect(BUILD_CAMERA.restScales).toEqual([6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]);
+    expect(V4.stops).toEqual([116, 130, 90, 70, 40, 10, 0, 100]);
+    expect(V4.scales).toEqual([6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7]);
   });
 
   const titles = (first: (k: number) => number): number[] => BUILD_OPTION_KEYS.map((_, i) => turnStart(i + 1) + Math.max(BUILD_STAGE.label.swapAt, first(i + 1)));
-  it('S11 each option\'s first new block, and its name comes in with it (L1): 7.24, 11.05, 14.30, 17.85, 21.36, 24.77, 27.88, 31.39 s', () => {
-    expect(BUILD_OPTION_KEYS.map((_, i) => firstInAt(i + 1))).toEqual([240, 600, 400, 500, 560, 520, 0, 240]);
-    expect(titles(firstInAt)).toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+  // task-563 re-pin (measured on the engine rows, BUILD_PACE 2; prior: first [240, 600, 400, 500, 560, 520, 0, 240], titles [7240, 11050, 14300, 17850,
+  // 21360, 24770, 27880, 31390]): Options 1, 4 and 8 start later at the engine's pace, the rest are unchanged
+  const r2 = (xs: number[]): number[] => xs.map((x) => Math.round(x * 100) / 100);
+  it('S11 each option\'s first new block, and its name comes in with it (L1): 7.54, 11.05, 14.30, 18.80, 21.36, 24.77, 27.88, 31.59 s', () => {
+    expect(r2(BUILD_OPTION_KEYS.map((_, i) => firstInAt(i + 1)))).toEqual([540, 600, 400, 1454.04, 560, 520, 0, 435.75]);
+    expect(r2(titles(firstInAt))).toEqual([7540, 11050, 14300, 18804.04, 21360, 24770, 27880, 31585.75]);
     // the other way: a planted wrong first block (Option 3 at 160, the landed row) moves its title
-    expect(titles((k) => (k === 3 ? 160 : firstInAt(k)))).not.toEqual([7240, 11050, 14300, 17850, 21360, 24770, 27880, 31390]);
+    expect(r2(titles((k) => (k === 3 ? 160 : firstInAt(k))))).not.toEqual([7540, 11050, 14300, 18804.04, 21360, 24770, 27880, 31585.75]);
   });
 
   // S12 (grounder ruling build#2): two blocks inside each other were the glitches the mock review fixed in Options 3 to 7 (RR-0714 (4b), RR-0728,
@@ -217,16 +214,18 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     }
     return r;
   };
-  it('S12 in Options 3 to 7 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)', () => {
-    for (const k of [3, 4, 5, 6, 7]) expect({ k, max: overlapRun(k, landAt(k)).max }).toEqual({ k, max: 0 });
+  // task-563 re-pin (PLAN-563-v4 S12; measured on the engine rows): the first case widens to Options 1 to 8 (prior: 3 to 7); every option measures 0
+  it('S12 in Options 1 to 8 no two blocks are ever inside each other by more than 0.5 m3 (every 16 ms frame to the last landing)', () => {
+    for (const k of [1, 2, 3, 4, 5, 6, 7, 8]) expect({ k, max: overlapRun(k, landAt(k)).max }).toEqual({ k, max: 0 });
   });
-  it('S12 Options 1, 2 and 8 keep the approved rows\' measured overlap (109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms)', () => {
-    const rec: Record<number, Run> = { 1: { max: 109.5, from: 260, to: 400 }, 2: { max: 12, from: 1370, to: 1430 }, 8: { max: 156.8, from: 250, to: 470 } };
-    for (const k of [1, 2, 8]) {
-      // read on the 10 ms grid the figures were measured on (at 16 ms frames the same rows show 256, 1366 and 474 ms and 158.5 m3)
-      const r = overlapRun(k, EACH, 10), w = rec[k];
-      expect({ k, inside: !!w && r.max > 0 && r.from < Infinity && r.max <= w.max + 0.05 && r.from >= w.from && r.to <= w.to }).toEqual({ k, inside: true });
-    }
+  // task-563 re-pin: the case is kept on the 10 ms grid over the whole turn. The engine's rows (mock v34, the approved rows) measure no overlap in
+  // Options 1, 2 and 8 (prior pins on the old rows: 109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms); a planted shifted block must show
+  it('S12 Options 1, 2 and 8 on the 10 ms grid over the whole turn: 0 m3 (the engine rows); a block planted inside another reports more than 0.5 m3', () => {
+    for (const k of [1, 2, 8]) expect({ k, max: overlapRun(k, EACH, 10).max }).toEqual({ k, max: 0 });
+    const t = turnStart(1) + landAt(1), ps = piecesAt(t).filter((p) => p.op > 0.05), a = ps[0]?.b ?? [];
+    const planted = [...ps, { ...ps[0], b: a.map((x, i) => x + (i % 2 === 0 ? 0.5 : -0.5) * (i < 4 ? 1 : 0)) }];
+    const inside = (u: number[], v: number[]): number => [0, 2, 4].map((n) => Math.min(u[n + 1] ?? 0, v[n + 1] ?? 0) - Math.max(u[n] ?? 0, v[n] ?? 0)).reduce((m, d) => m * Math.max(0, d), 1);
+    expect(inside(planted[0]?.b ?? [], planted[planted.length - 1]?.b ?? [])).toBeGreaterThan(0.5);
   });
 
   it('S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)', () => {

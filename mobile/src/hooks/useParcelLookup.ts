@@ -19,7 +19,7 @@ import { AccountDeletedError, ApiError, RateLimitError } from '@/lib/errors';
 import { useAuthStore } from '@/store/authStore';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { playsStory, type SemiAnswer } from '@/lib/lotForm';
-import { marks } from '@/lib/buildScene';
+import { marks } from '@/lib/buildFrame';
 import { boundedWait, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import searchSlice from '@/generated/surfaces/mobile_parcel_search.json';
 import { sliceNumber } from '@/lib/sliceConfig';

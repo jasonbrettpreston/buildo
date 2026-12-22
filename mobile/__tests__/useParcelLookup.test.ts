@@ -41,7 +41,7 @@ import {
   dropExpiredImages,
   dropExpiredConcepts,
 } from '@/hooks/useParcelLookup';
-import { marks } from '@/lib/buildScene';
+import { marks } from '@/lib/buildFrame';
 
 const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
 // Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
@@ -374,6 +374,12 @@ describe('task-499 W the story gate', () => {
     expect(storyDoneOf({ ...q, story: false, elapsedMs: 0 })).toBe(true);
     expect(storyDoneOf({ ...q, elapsedMs: S - 1 })).toBe(false);
     expect(storyDoneOf({ ...q, elapsedMs: S })).toBe(true);
+  });
+  it('task-563 (P5): the hook reads the thin marks() with the hold (39,790 ms), not the engine\'s own story end (38,770 ms)', () => {
+    const q = { story: true, linesFull: false, ended: false, stageFailed: false };
+    expect(marks().STORY_MS).toBe(39790);
+    expect(storyDoneOf({ ...q, elapsedMs: 39789 })).toBe(false);
+    expect(storyDoneOf({ ...q, elapsedMs: 39790 })).toBe(true);
   });
   it('storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)', () => {
     const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
