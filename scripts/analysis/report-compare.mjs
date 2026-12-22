@@ -360,6 +360,9 @@ export const parseArgs = (argv) => {
 /** The layouts of a set. */
 export const layoutsOf = (set, states) => (set === 'baseline' ? [{ ...DEFAULT_LAYOUT }] : set === 'subset' ? subset(states) : fullSet());
 
+/** A path as written into a table: under the home folder it is written from ~, so no machine user name enters the repo. */
+export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`${home}${path.sep}`) ? `~${p.slice(home.length)}` : p);
+
 const readOrNull = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
 
 /** The test pages a run reads (hashed before and after the run). */
@@ -403,7 +406,7 @@ export const run = (argv, deps = {}) => {
     if (after === null || sha256(after) !== a.sha) return refuse('report-compare: the mock changed during the run; nothing written');
     for (const f of pages) { const b = readOrNull(f); if (b === null || sha256(b) !== pageSha[f]) return refuse(`report-compare: the test page ${path.relative(root, f)} changed during the run; nothing written`); }
     const measured = (readOrNull(resultsFile) ?? Buffer.from('')).toString('utf8').split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l));
-    const header = { mockPath: a.mock, mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
+    const header = { mockPath: homeRel(path.resolve(a.mock)), mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
       // plan section 8 (R5): the baseline is a record, not a pass or a fail.
       ...(a.set === 'baseline' ? { lines: ['records the gap, no pass claim'] } : {}) };
     const tables = a.options.map((option) => {

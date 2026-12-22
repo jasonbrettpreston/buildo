@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  DEFAULT_LAYOUT, OPTION_IDS, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, run, sha256, shaRefusal, subset,
+  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, run, sha256, shaRefusal, subset,
   tableFor, tableName, viewportOf, writeRun,
 } from '../../../scripts/analysis/report-compare.mjs';
 
@@ -293,6 +293,8 @@ describe('the tool: run refusals, nothing spawned and nothing written (MF-147 C3
       const o1 = JSON.parse(fs.readFileSync(w0, 'utf8'));
       expect(o1.header.mockSha).toBe(PINNED);
       expect(o1.header.lines).toEqual(['records the gap, no pass claim']);
+      expect(homeRel('/home/u/Buildo-scratch/m.html', '/home/u')).toBe('~/Buildo-scratch/m.html');
+      expect(homeRel('/tmp/m.html', '/home/u')).toBe('/tmp/m.html');
       expect(o1.header.notPaired).toEqual(['100/2/i/0/0/390/s: not paired: harness drew nothing']);
       const o5 = JSON.parse(fs.readFileSync(w1, 'utf8'));
       expect(o5.header.stub).toBe(true);
