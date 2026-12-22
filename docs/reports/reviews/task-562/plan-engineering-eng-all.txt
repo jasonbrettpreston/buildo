@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-22T18:11:34.407Z file_sha256=10652f8aefa87957f6709d3e147f79cd41fd5134a82e43a187b9d27703c14991 prompt_sha256=3be1e0e07954e5e0cab9e432e8dd7a78a3b4209efca08bf4145d2fb2e9c571ef
+🔍 Lens review of docs/reports/reviews/task-562/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — Files line "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-150-1.json" and C0 "Contents: the card file; prereg-MF-150-1.json; docs/reports/panels/MF-150.json." — clause unmet, this frontend phone WF creates a file under scripts/ — have the orchestrator land the prereg record outside the frontend WF, or record a dated operator exception to 10.2 before C0.
+
+MET — 2.3 Assumption Documentation — plan 3.1 "has no bare !. A needed ! carries an inline why-comment (non-null-assertion-comment.logic.test.ts)" — satisfies the documented non-null rule.
+MET — 5.3 Red-Green Test Cycle — plan section 5 "New tests, each red before its code" — failing tests are run and saved before implementation.
+MET — 5.5 Test-Layer Map (parity battery) — plan 3.6 "It runs the repo engine on each input and compares the frames" — parity is locked by a logic test at the right layer.
+MET — 8.1 API Route Export Rule — Files line has no route.ts — no route-file exports are introduced.
+MET — 3.2 Migration Rollback Safety — plan 7 "DATABASE: none. No migration" — no migration deliverable is owed.
+MET — 6.1 logError Mandate — Files line has no API route or server module — no server error-logging path is touched.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 8   Unmet: 1
+
+---
+⏱  59340ms (59.3s)
+📊 Tokens — total: 50498, input: 35635, output: 14863, reasoning: 14470

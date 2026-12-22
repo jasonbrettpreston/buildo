@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-22T18:11:34.430Z file_sha256=42c7b2c12d63fc3d31d2fad0f4cfdeef0ed64376001ba6e68071fd8da820a436 prompt_sha256=a718f3bdd31b149843954b45bffbcb74c5e3cbc7107bb8ebc14a05a21e5408dd
+🔍 Lens review of docs/reports/reviews/task-562/context-r2.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan 3.5 "The existing content key build.not_evaluated (mobile/src/generated/surfaces/mobile_parcel_detail.json:37) is what task-568's bubble binds evaluated false to (standard rule 6, M4)." vs design "Until he rules them, the bubble's middle line shows Not yet evaluated." — the copy the approved card says the person sees is bound by task-568, not this card, so at landing nothing shows the person "Not yet evaluated" and AC10 "a value not yet ruled shows Not yet evaluated" is true only of a return value nobody reads — state in the plan (or a dated note) that the bubble line and its binding belong to task-568, or bind evaluated false to build.not_evaluated here.
+
+DEFER severity=MED — plan 3.8 "the mock's scene, page files, mock-only texts and other trial data, stay out." vs design card item 5 "the mock's scene, page files, texts and other trial data stay out." — the operator reading the Spec 126, Spec 135 and standard notes is told a narrower exclusion than was ruled, since mock text that is not "mock-only" reads as allowed — use the card's word "texts" in the common note text.
+
+DEFER severity=LOW — plan 3.8 "The earlier note's mock build reading the repo copy is not built yet; until it is, the engine parity frames hold the repo copy equal to the pinned mock files." vs plan 3.6 "The fit frames name no mock file, because the mock has no fit function (F5)." — a reader of Spec 126 is told all engine parity frames hold the repo copy equal to a pinned mock, which is false for the fit frames — qualify that sentence as the scene and sections frames, or name the fit's internal-consistency claim beside it.
+
+REJECT — failure-path block "null: applies, section 3.5 (an unruled file or any null rule value returns exactly evaluated false with no number)" — the customer reaching the unruled state gets a copy with no number and no way to resolve it themselves, which looks like a dead end — it matches the approved design, which rules that until the operator gives the values the middle line shows Not yet evaluated.
+
+VERDICT: PASS on the person's experience
+States checked: none drawn by this change (Files line holds no UI file, engine has no caller, nothing rendered at 375 px or tablet); the only human-owned copy is the three dated notes, the regenerated handbook line and the unruled fit return (evaluated false) consumed by task-568   Dead ends found: 0
+
+---
+⏱  22413ms (22.4s)
+📊 Tokens — total: 46226, input: 40736, output: 5490, reasoning: 4915

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-22T18:11:34.419Z file_sha256=42c7b2c12d63fc3d31d2fad0f4cfdeef0ed64376001ba6e68071fd8da820a436 prompt_sha256=7cf84df6884181b3c8b1870f73cf9032cb01090b28c29fa22fbcd7f7fa6ce879
+🔍 Lens review of docs/reports/reviews/task-562/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §3.5 "When ruled, it returns { evaluated: true, fitted_m2, scale, elements }, at or under maxBuild" — the null guard is stated only for status and rule values, so a null, zero or NaN maxBuild (a lot whose size is not yet estimated, RR-0167) has no named refusal and can return evaluated true with a NaN or 0 fitted size, a fail-open wrong number — add: a maxBuild that is not a positive finite number returns { evaluated: false } (or a named refusal), and frame that case in fit.parity.json
+
+BUG severity=MED — plan §3.5 "the element keys are the optional sections of 3.3, from RR-1274" — the behaviour is defined only for a rule value that is null, so a concept carrying a section whose key is absent from concept-fit-rules.json (undefined, not null) is silently uncounted while the fit still returns evaluated true — refuse any concept element with no rule entry by a named Error, and add a planted missing-key case to T3
+
+BUG severity=MED — plan §5 T3 "Also asserted: concept-fit-rules.json has status unruled with every value null, and conceptFit returns exactly { evaluated: false } on it" — the file's own stated undo is "Undo: fill the JSON and add frames", so the day the operator gives values this repo test goes red on a data-only edit with no card named to fix it, blocking every lane — assert the frames' recorded rules sha against the file instead of hard-coding unruled and all-null
+
+BUG severity=MED — plan §3.7 "It fails on any barred path or marker, and on a mock sha256 found as a tracked blob" — engine-port-record.json lands at C1 in mobile/src/constants (a scan root) and holds all six mock sha256 strings, and the "checked absent from mobile, src and scripts at head by git grep" was run before that file existed, so the lock can go red at C4 on its own allow-list file — state that the sha check hashes each tracked blob's content and excludes the port record, or scope the scan to code files
+
+DEFER severity=LOW — plan §4 "In C1 to C3, gen-parity.mjs writes each frames file once" and "writes frames[] into those files, once" — a run that fails after the first file is written leaves one frames file updated and the others stale, with git status the only detector — write to temp files and rename after all three succeed, or assert all three were written
+
+REJECT — plan §3.6 "reads engine-port-record.json and the six pinned files by path, and refuses with nothing written on a missing file or any sha256 mismatch" — a re-run of the scratch generator could overwrite committed frames with different bytes — handled: it verifies the record and pinned shas before writing and the parity test holds the repo engine to the committed frames
+
+REJECT — plan §3.3 "A missing number throws a named Error('sections: no number <name>'), the mock's :17 refusal" — throwing on empty or partial concept data could take a caller down — handled for this card: no caller exists yet, the parity test asserts the named refusal, and a loud refusal beats drawing a zero-size part
+
+VERDICT: FAIL on error-path safety
+Paths walked: conceptFit inputs (null status, null rule values, maxBuild, element keys), buildSections (missing number, unknown part, empty concept), buildScene option index past table and null options, parity test (unreadable frames or record), scratch generator (missing file, sha mismatch, partial write, stubbed globals), FE-48 lock (missing record, planted path and marker, scan of its own port record), S9 marker cut, database and network (none)   Unguarded: 3
+
+---
+⏱  34648ms (34.6s)
+📊 Tokens — total: 48936, input: 40737, output: 8199, reasoning: 7367

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T18:11:34.419Z file_sha256=61e2811bda58551a9aa7bcbde1935126a229ed1712459864edd9a02cf670031d prompt_sha256=3be9d21efc922836285ebd6d432e90ea4be9f9e23e628a2072c0fc256944e805
+🔍 Lens review of docs/reports/reviews/task-562/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The fit function is pure and its rules live in concept-fit-rules.json; a value not yet ruled shows Not yet evaluated." — plan §3.5 "The existing content key build.not_evaluated (mobile/src/generated/surfaces/mobile_parcel_detail.json:37) is what task-568's bubble binds evaluated false to" and §8 "the bubble's binding of evaluated false to build.not_evaluated" is listed as task-568's — the card returns evaluated false but defers the visible "Not yet evaluated" binding, so AC #10's "shows Not yet evaluated" is unmet on this card — add that binding here or prove the existing bubble already shows it before plan-lock.
+BUG severity=HIGH — AC #13 "The FE-48 lock exists, fails on a planted mock page file in the repo, and passes with the pre-built sections code in place; a prereg file, a panel record and the McFrontend-Task trailer cover it." — plan §3.7 "Plant: a planted mock page file path in a synthetic list" — the red proof never plants a mock page file in the repo, only a synthetic files list, so the "fails on a planted mock page file in the repo" clause is unproven — add a red test that plants a mock page file in a temp or tracked repo tree and shows the lock fails, then passes with buildSections.ts present.
+MET — AC #8 — plan §3.4 — the port record lists engine, motion, settings, sections, v33-parts and splice with version, bytes and sha256.
+MET — AC #9 — plan §3.3, plan §3.6 — buildSections.ts is ported typed and sections.parity.json frames the section parts.
+MET — AC #11 — plan §3.6, plan §5 T1/T2 — engineParity.logic.test.ts compares the repo engine to committed frames and planted-change cases are specified.
+MET — AC #12 — plan §3.8, plan §4 steps 3-4, plan §5 P3 — dated notes are placed on 126:79, 135:70 and standard section 1, the handbook and system map generators run, and handbook-rule-map is re-pinned.
+MET — AC #14 — plan §3.9 — expo export Hermes and web bundler results are recorded.
+MET — AC #15 — plan §14 — checklist stages A to F are in the plan.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 2
+Rules met: none
+
+---
+⏱  43791ms (43.8s)
+📊 Tokens — total: 40703, input: 28048, output: 12655, reasoning: 12089

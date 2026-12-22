@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T18:11:34.418Z file_sha256=dfc27a7ae10db96bd51ad623ca90c89ee2e54da4e477ac5438313ca6207ec777 prompt_sha256=387e2f02c50bd7eaa295b5889c639188c91d1860e8a0981b4131e6cf1ea784f6
+🔍 Lens review of docs/reports/reviews/task-562/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The fit function is pure and its rules live in concept-fit-rules.json; a value not yet ruled shows Not yet evaluated." — Implementation Plan 3.5 "The existing content key build.not_evaluated (mobile/src/generated/surfaces/mobile_parcel_detail.json:37) is what task-568's bubble binds evaluated false to" and Implementation Plan 8 "task-568 must add: ... the bubble's binding of evaluated false to build.not_evaluated, and the fitted-size line." — clause unmet: this card lands evaluated:false only and defers the required "Not yet evaluated" display to task-568 — add the binding of evaluated:false to build.not_evaluated, with a render or assertion test for "Not yet evaluated", in this card, or record a dated grounder or operator ruling narrowing AC #10 to the function return alone
+MET — AC #8 — Implementation Plan 3.4 — port record names six entries with name, version, bytes, sha256 and portedTo
+MET — AC #9 — Implementation Plan 3.3 and 3.6 — buildSections.ts is ported typed and sections.parity.json holds the sections frames
+MET — AC #11 — Implementation Plan 3.6 and 5 — engineParity.logic.test.ts compares repo engine to committed frames and T1/T2/T3 planted cases are named red
+MET — AC #13 — Implementation Plan 3.7 and 6 — lock file exists, planted cases fail, buildSections.ts passes, C0 prereg and panel record plus C4 McFrontend-Task trailer cover it
+MET — AC #14 — Implementation Plan 3.9 — Hermes expo export and web target bundle result are recorded in NEXT.md
+MET — AC #15 — Implementation Plan 14 — checklist stages A to F with result lines are in the plan
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 1
+Rules met: none
+
+---
+⏱  37459ms (37.5s)
+📊 Tokens — total: 60378, input: 50256, output: 10122, reasoning: 9687
