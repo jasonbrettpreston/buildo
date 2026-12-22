@@ -5,10 +5,11 @@ title: >-
   with up to four ad positions per option, the ready and accepted lists and the
   gates RS-13 and RS-15 (ADOPT.GEN-1; RR-1260, RR-1262, RR-1270, RR-1286,
   RR-1287)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:39:00Z'
+updated_date: '2026-12-22T19:44:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -23,6 +24,18 @@ references:
   - docs/reports/reviews/task-560/seat-integration-1.md
   - docs/reports/reviews/task-560/seat-reality-check-1.md
   - docs/reports/reviews/task-560/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 231210
@@ -740,4 +753,6 @@ regression#4 MED folded keeps verbatim the p
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (task-569, ADOPT.STORED): item 3's 'Today's slot is position 1' is read as: ad_position_1 is a new per-user slot that takes today's slot's place (the ad_o2 rebound of AC 12); task-569 seeds all four positions with on false and kind; turning position 1 on, with its kind, is this card's edit in the same seed block; positions 2 to 4 stay off. 'Kinds are a closed list in data' is read as declared by task-569 (position_kinds) and used by this card; caller_resolved_slots, the four slots, the four placements entries and migration 350 are task-569's and are not re-declared here (RR-1286 item 5, RR-1287). Undo: three new keys instead of four, one tuple. The preview refusal for the four positions stays until a later card adds the four position fields to the ad_present fixture. From the plan grounder's ruling on task-569 (integration#1, integration#6).
+
+2026-12-22 taken on the board at lane launch (lane mcadoptgen, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptgen, branch wf2/mcadoptgen), RR-0240
 <!-- SECTION:NOTES:END -->
