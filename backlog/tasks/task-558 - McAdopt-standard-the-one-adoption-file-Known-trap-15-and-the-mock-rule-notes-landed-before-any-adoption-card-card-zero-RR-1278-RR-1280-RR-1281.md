@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T03:13:00Z'
+updated_date: '2026-12-22T03:27:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -552,4 +552,6 @@ regression#1 MED folded Mock 10, the loading
 2026-12-22 reader missed by the plan: src/tests/surfaces/handbook-rule-map.logic.test.ts :303-306, the OWED branch of C-T3 (its pattern ends at the lock path, so the FE-48 line with +1 dated note fails); found by the station on da7dfcf4d (1 failed of 31,215); ruled by the route grounder (lane folder GROUNDER-ROUTE-STATION-FAIL.txt), route (a): keep both notes, widen the one pattern. The test, prereg-MF-146-1.json (round 287) and docs/reports/panels/MF-146.json join the Files line; commit 0b lands the prereg and the panel record alone with the card, then C3 the one test line with McFrontend-Task: MF-146.
 
 2026-12-22 C3 (lane mcadoptstd): handbook-rule-map.logic.test.ts:306, the OWED branch of C-T3 ends with the lock and the optional suffix (?: · \+\d+ dated notes?)?$ (the generator prints +1 dated note and +N dated notes); a dated comment above it; red was the station on da7dfcf4d (FE-48), green by this commit's hooks and the station.
+
+2026-12-22 output review round 1 inputs (single form): check-lane-close.mjs --review-diff task-558 at 3bf3cdbbc, 53,336 bytes over 10 files, saved once as docs/reports/lanes/2026-12-22/mcadoptstd/in-out-single.txt beside the TASK file; STATION PASS on 3bf3cdbbc came first; the lane rules on no finding.
 <!-- SECTION:NOTES:END -->
