@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-22T18:46:00Z'
+updated_date: '2026-12-22T21:30:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -64,4 +64,6 @@ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator;
 Dated note 2026-12-22 (task-562 plan PLAN-562-v2): the engine factory carries reno as a typed hook interface only (ostart, plan, flat, N, extra, spin, cammod), off by default, with no renovation data and no reno frames; this card wires it and adds its frames.
 
 Dated note 2026-12-22 (from task-562's plan): task-562 frames corner true and no lane on the default and garden-back instances only; reno storeys and rows frames and the reno hook frames are this card's.
+
+Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 builds one default engine, loaderEngine(), with no reno hook; the renovation loader of mock v34 (:3672, :4005) needs a second instance built with EngineReno (buildScene.ts:546-557) selected per lot, so loaderEngine() and the module constant E in buildFrame.ts must become a keyed getter; o9 to o13 draw the existing house until then.
 <!-- SECTION:NOTES:END -->

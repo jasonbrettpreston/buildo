@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T19:57:00Z'
+updated_date: '2026-12-22T21:30:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -82,4 +82,6 @@ who (plan text): lane
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1264, operator, verbatim: "Isn't the mock then also valuable if we do proceed with the web version or the sample for the landing page because this is the web copy we can use."; adoption plan revision 9, Part 2): moving the web landing onto the one shared engine is the job of task-563 (ADOPT.ENGINE-2), not this card. This card depends on task-563 and keeps its own job: the landing sample regenerated from one typical real lot. It stays at m-13.
 
 Dated note 2026-12-22 (from the scope grounder for task-563): the one-engine job for the landing is done in task-563 (the engine copy in sampleScene.ts is deleted; the file stays as glue and player); the sponsor boxes are in the sample json and ReportView.tsx, not in the scene.
+
+Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 moved the landing onto the one engine; the web keeps its own timing through engineTimeOf (2400 ms each mapped onto the engine's 3450, 1.4375 times faster; retune is yours); on a built subset (T13) the engine grows an option from its own previous row; the sponsor boxes are drawn by ReportView.tsx and the sample json, not by the scene; report-no-maths.logic.test.ts:82 and the FE-05 note still call sampleScene.ts the one web scene engine module and need rewording.
 <!-- SECTION:NOTES:END -->

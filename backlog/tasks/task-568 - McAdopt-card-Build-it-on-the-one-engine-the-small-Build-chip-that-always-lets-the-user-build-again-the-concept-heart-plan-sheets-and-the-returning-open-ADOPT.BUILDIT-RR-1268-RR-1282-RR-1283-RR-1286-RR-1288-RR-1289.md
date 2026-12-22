@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:57:00Z'
+updated_date: '2026-12-22T21:30:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -95,4 +95,6 @@ Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts ti
 Dated note 2026-12-22 (RR-1304, operator, verbatim: "that the heart colur when it is pressed"): the heart colour note of RR-1303 is about the pressed (saved) heart only: its fill takes the report brand colour from the existing design tokens; the unpressed outline stays as mock v34 shows it.
 
 Dated note 2026-12-22 (from the scope grounder for task-563): ADOPT.ENGINE-2 keeps eight model rows and draws nothing for o9 to o13 (hasModel); the report's 13 options against the engine's 8 rows, and the stage-height gap (camAt4 takes the live Hn), are task-568's.
+
+Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 keeps eight model rows and draws nothing for o9 to o13 (hasModel reads MODEL_ROWS); the report's 13 options against the engine's 8 rows, and the stage-height gap (camAt4 takes Hn; the loader and the landing pass the constant 440), are task-568's.
 <!-- SECTION:NOTES:END -->
