@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:00:00Z'
+updated_date: '2026-12-22T23:06:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -14,6 +14,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-560
+references:
+  - docs/reports/reviews/task-561/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-561/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-561/seat-integration-1.md
+  - docs/reports/reviews/task-561/seat-reality-check-1.md
+  - docs/reports/reviews/task-561/seat-regression-1.md
 priority: high
 type: build
 ordinal: 232210
@@ -413,6 +419,56 @@ Parts shaped only for this card (integration item 7): the above-or-side rule for
 The heart-colour note is already on task-567 and task-568 (A4 section 6).
 
 Ids claimed: MF-149
+
+Plan review round 1: 75 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-561/GROUNDER-PLAN.md; triage docs/reports/reviews/task-561/TRIAGE-PLAN.md
+integration#1 HIGH folded transition (a) (D3):
+integration#2 MED folded lot_size and lot_det
+integration#3 MED folded at :413-420 it runs
+integration#4 MED folded C2 lands after task-
+integration#5 MED folded owner is one of task
+reality-check#4 MED folded Expected manifest si
+reality-check#7 MED folded a key behind (+N) is
+regression#1 MED folded A missing manifest o
+regression#2 MED folded No copy of the signe
+plan-compliance-agents-s5-1to3#1 HIGH folded Not met for the lega
+plan-compliance-agents-s5-1to3#2 HIGH folded the plan grounder ru
+plan-compliance-agents-s5-1to3#3 MED folded no table copy, mock
+plan-compliance-agents-s7-s11#1 HIGH folded Regression: question
+plan-compliance-agents-s7-s11#2 HIGH folded The bindings outside
+plan-compliance-agents-s7-s11#3 HIGH folded (AC #4 not met for t
+plan-compliance-agents-s7-s11#4 MED folded C0 commits no table
+plan-compliance-agents-s7-s11#5 MED folded no runner is called
+plan-compliance-agents-s7-s11#6 MED folded met on the Reading.
+plan-compliance-inc-1#1 HIGH folded not a field-table ro
+plan-compliance-inc-1#2 HIGH folded are owed to task-564
+plan-compliance-inc-1#3 HIGH folded No mock text is quot
+plan-compliance-inc-1#4 MED folded RS-14 compares the p
+plan-compliance-ms-1#1 HIGH folded Met for table rows a
+plan-compliance-ms-1#2 HIGH folded The manifest and the
+plan-compliance-ms-1#3 HIGH folded Both files hold valu
+plan-compliance-ms-1#4 MED folded The sha is named in
+plan-compliance-plan-protocol#1 HIGH folded because the signed t
+plan-compliance-plan-protocol#2 HIGH folded The manifest and the
+plan-compliance-plan-protocol#3 HIGH folded Operator-only items
+plan-compliance-plan-protocol#4 HIGH folded RS-14 governs bindin
+plan-compliance-plan-protocol#5 MED folded Sources of the refus
+plan-compliance-plan-protocol#8 MED folded (iii) AC #3 M3: --ch
+plan-compliance-surface-136#1 HIGH folded (vi) The manifest re
+plan-compliance-surface-136#2 HIGH folded every string in the
+plan-compliance-surface-136#3 HIGH folded those rows name decl
+plan-compliance-surface-136#4 MED folded c1-rs14-planted.txt
+plan-compliance-surface-136#5 MED folded Undo: A4's undo, add
+plan-compliance-surface-136#6 MED folded an operator confirm
+plan-compliance-surface-136#7 MED folded the standard is appl
+plan-engineering-eng-all#1 MED folded Every planted input
+plan-engineering-eng-all#2 MED folded E1b named step, owne
+plan-error-paths#1 MED folded the parsed manifest,
+plan-error-paths#2 MED folded RS-14 reads only _sc
+plan-error-paths#3 MED folded It reads the committ
+plan-ux#1 MED folded in the sections addr
+plan-ux#2 MED folded RS-14 reads only _sc
+plan-ux#3 MED folded Confirm that RR-1303
+plan-ux#4 MED folded Legacy majority, pla
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
