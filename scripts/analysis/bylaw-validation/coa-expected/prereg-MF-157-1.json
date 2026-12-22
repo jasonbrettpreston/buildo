@@ -1,0 +1,117 @@
+{
+ "$comment": "Pre-registration, task MF-157 (task-569, McAdopt card 11, ADOPT.STORED: the saved 3D concept on the tracked lot row (migration 349, one nullable column saved_concept_asset_id on user_tracked_lots; the PATCH body, the response, the list read and the phone echo extended together; a served-concept check on the server) and the four ad positions declared as data (migration 350 seeds ad_position_1 to ad_position_4 into placements; ad-contract.json slots, caller_resolved_slots and position_kinds; the four ad_placements entries authored in seed-report-v2.mjs, all on false); regular path; lane mcadoptstored; plan PLAN-569-v3), prereg 1, round 298 (claimed in ~/Buildo-scratch/ids/round-298 by the orchestrator for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-569 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-157-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card stores a value and declares slot vocabulary; it draws nothing. Every CoA total is copied by script from prereg-MF-146-1.json (round 287, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-22, FE-23, FE-54, FE-63), each read RULED at the commit 0 parent by cite-parse.mjs isRuled.",
+ "schema": "coa-round-prereg-v1",
+ "round": 298,
+ "task": "MF-157",
+ "rules": [
+  "FE-22",
+  "FE-23",
+  "FE-54",
+  "FE-63"
+ ],
+ "rulings": [
+  "RR-1268 (\"So when they come back to look again from the tracked lot - the favorite option and favorite 3D concept displays.\"): the saved concept is stored on the tracked lot row and returned by the list read",
+  "RR-1286 (\"Saving the 3D concepts is on\"; \"I just want to ability to add these - switch on and off.\"): the concept write and the four ad positions as data, each with an on switch seeded false",
+  "RR-1287 (\"each slot's sponsor should come from data per user, not per option.\"): the positions are caller-resolved slots; no sponsor data and no serving on this card",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the open choices of the plan are grounded and logged with their undo",
+  "RR-1238: no split after the plan; the review-diff stop 250,000 bytes"
+ ],
+ "plan_ref": "backlog task-569 Implementation Plan PLAN-569-v3, plan review round 1 ruled by docs/reports/reviews/task-569/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 src/tests/parcels-tracked.infra.test.ts describe H concept arms (red: the strict body refuses concept; green in C1)",
+  "T2 src/tests/report-pictures.logic.test.ts servedConceptIds (red: export absent)",
+  "T3 src/tests/migration-349-350-adopt-stored.infra.test.ts (red: files absent)",
+  "T4 src/tests/admin-placements-seed.logic.test.ts reads 302 and 350 (red: four keys not seeded)",
+  "T5 src/tests/surfaces/ad-targeting-keys.logic.test.ts caller_resolved_slots and position_kinds (red: keys absent)",
+  "T6 src/tests/placements-preview.logic.test.ts the caller-resolved refusal (red: plain Error)",
+  "T7 mobile/__tests__/useTrackedLots.test.ts writeFavourite concept and echo (red: third argument ignored)",
+  "T8 mobile/__tests__/useConceptHeart.hook.test.tsx (red: export absent)",
+  "T9 src/tests/db/user-tracked-lots.db.test.ts (live DB, the orchestrator rehearsal only)"
+ ],
+ "expected_repin": [
+  "P1 parcels-tracked.infra.test.ts lot keys gain concept",
+  "P2 parcels-tracked.infra.test.ts 200 bodies gain concept null; params gain a fourth item",
+  "P3 parcel-routes.security.test.ts UPDATE fake and four params",
+  "P4 mobile useTrackedLots.test.ts keep-every-field compare blanks concept",
+  "P5 surface-validate.logic.test.ts S-sbind string count to the measured count",
+  "P6 surface-conformance.logic.test.ts the same string and count",
+  "P7 user-tracked-lots.db.test.ts arms 6 to 7",
+  "P8 parcels-tracked.infra.test.ts pool fake UPDATE returns saved_concept_asset_id"
+ ],
+ "expected_other_moves": [
+  "no engine value moves; the report, page and admin goldens restamp their fingerprints only; report-v2.decl.json gains four ui.ad_slots rows and report-presentation.json four ad_placements entries by seed-report-v2.mjs; the reference docs, census, descriptors, ledger, 127 pages and 29 step reports move as their writers rewrite them"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

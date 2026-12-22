@@ -1,0 +1,27 @@
+{
+  "task": "MF-157",
+  "item": "task-569: McAdopt card 11, ADOPT.STORED: migration 349 adds one nullable column saved_concept_asset_id (uuid, REFERENCES media_assets(asset_id) ON DELETE SET NULL) on user_tracked_lots, Class B unchanged; the tracked PATCH body, its response, the list read and the phone echo gain concept together, with a server check that the asset is a concept the report selects for that option (servedConceptIds in pictures.ts, no signing); the phone write and a useConceptHeart hook for task-568; migration 350 seeds the four ad positions ad_position_1 to ad_position_4 into placements; ad-contract.json gains the four slots, caller_resolved_slots and position_kinds; seed-report-v2.mjs authors the four ad_placements entries on false; the admin labels, census, descriptors, goldens, reference docs, ledger and step reports follow their writers. Nothing is drawn and nothing serves.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "C0 prereg-MF-157-1 (round 298), this record and the card (records only); C1 the work; C2 the step-report refresh; C3 schema.ts and relations.ts hand-followed after the rehearsal",
+  "cards": [
+    "Operator, verbatim (RR-1268): \"So when they come back to look again from the tracked lot - the favorite option and favorite 3D concept displays.\"",
+    "Operator, verbatim (RR-1286): \"Saving the 3D concepts is on\"",
+    "Operator, verbatim (RR-1286): \"I just want to ability to add these - switch on and off.\"",
+    "Operator, verbatim (RR-1287): \"each slot's sponsor should come from data per user, not per option.\""
+  ],
+  "plan": "The task-569 Implementation Plan (PLAN-569-v3), reviewed by the repo review tool on docs/reports/reviews/task-569/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-569/GROUNDER-PLAN.md and TRIAGE-PLAN.md (57 folded).",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass and the rehearsal pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptstored/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptstored/",
+  "notes": []
+}
