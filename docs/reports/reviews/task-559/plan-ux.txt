@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-22T15:48:12.915Z file_sha256=04e618c3c781dbe3b525816d0687c23db5b67174d4ee774556de797f88e21df9 prompt_sha256=b450825adea0b18ee59a47fce50ddc7908c52344f2a575c4e6fd95814720dd9d
+🔍 Lens review of docs/reports/reviews/task-559/context-r2.md (model: deepseek-reasoner)
+
+DEFER severity=LOW — plan section 5 "With no window.__REPORT_COMPARE__ it renders the host with view null, which draws the host's existing loading state (ReportPageHost.tsx:240-243). No new text is added." and "onRetry={noop} onBack={noop}" — a developer who opens the dev route without setting window.__REPORT_COMPARE__ sees the host loading state indefinitely with no message naming the missing fixture and its own retry/back are no-ops; the only exit is the browser's Back (cannot see ReportPageHost.tsx:240-243 to confirm any control in that loading state) — dev-only route and this null-to-loading behavior is the card's explicitly approved design text, so it is a bounded developer hazard, not a merge blocker.
+
+REJECT — plan section 4 note "with a stop of at most about 350,000 bytes of review diff, and reviews of that size are divided into parts" — the sized-at-registration and 350k stop could look like an internal size change with no visible effect — it matches the card's AC #8 and the operator rulings RR-1270 item 1 and RR-1238 quoted verbatim, so harmless to the person.
+
+VERDICT: PASS on the person's experience
+States checked: harness with fixture (report host drawn), harness no fixture (host loading state), production non-dev redirect to sign-in, tool refusal on sha mismatch or unreadable input (non-zero exit, no table written), stub baseline header line, back (onBack noop, browser Back available), repeat visit (fixture set before load each time)   Dead ends found: 1 (dev-only, browser Back still works)
+
+---
+⏱  40221ms (40.2s)
+📊 Tokens — total: 45908, input: 40444, output: 5464, reasoning: 5099

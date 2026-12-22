@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.893Z file_sha256=c7af085422ca854591024891a43cb6add724b1ea3b5e00a665b51718e3189fa3 prompt_sha256=e904e2c09b117268a30e5a4d65a647915f025f2352574adc235e50a52f4a3500
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC #10 "The harness route is dev-only and absent from a production build." — plan section 5 "The route name stays in the route table and only redirects." and plan section 22 "A real production export is not run (UNVERIFIED that the bundle drops the body; the ruling rests on Metro's __DEV__ replacement)." — clause unmet: the plan ships a route that stays in the production route table and defers the production export check to the operator (plan section 16 "A production export check of the harness, and removal of the route name from the production route table, if the operator wants it"), and the only proof is a static text assertion — add a card step that runs a production web export and asserts the harness body is absent from the bundle, or record an operator ruling that amends AC #10 and quote it in section 1.
+DEFER severity=MED — plan-protocol section 4 "3. BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)." — plan section 11 lists C0 to C6 with contents and trailers only, and "Then: the station, the output review, close and fold by the tools (E3 to E5)." — no per-push suite/gates line and no operator tty step is named anywhere in the plan — add a push-review table naming, per push, its contents, the suite and gates run, the ids, and the operator tty step.
+DEFER severity=LOW — plan-protocol section 5.5 "5. TIME: every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan section 19 A1 "sized at registration before any plan, expected 153,000, stop 185,000 (R 84k, D 0, G 0, F 44k); commit 21d7ff731; RR-1238, RR-1270 item 1" — the estimate carries no MEASURED or GUESS label and the plan states no time figure for the task — label the size line MEASURED with its source or GUESS, and add the task's time estimate with the same label.
+DEFER severity=LOW — pasted decision "RR-0413 task-367: the three handbook rows flip to RULED with their tests; the operator confirms the three rows" — plan NONE — the plan carries no line recording whether the three handbook rows named in RR-0413 are touched or already RULED by this card — add a reader line in section 14 stating the three rows and their tests are not edited by this card.
+DEFER severity=NIT — card AC #12 "fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy of the standard" — plan section 10 "so all six planted cases fail" against plan section 9 which lists five planted board faults — the planted-case count differs between section 9 and section 10 — reconcile the count to one list.
+REJECT — plan-protocol section 4 "seats R,C,I,D,G,O,W,X then F; every task gets a verdict" — accused: the plan runs only the two standard seat questions (section 15 Integration and Reality check) — not a real issue, the pasted dated note says "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce", so the nine-seat roster does not bind this lane task.
+REJECT — plan-protocol section 0 "The ONLY plan is ~/Buildo-scratch/plan-gen/sequence.json (and the board)." — accused: this lane plan is not in sequence.json — not a real issue, the pasted dated note supersedes that bullet "the board is the plan", and the plan pins its head "Board head 8642414b3".
+MET — AC #8 — plan section 4 "C1, the standard note (section 4)" after "C0, records only" — the dated note on A1 is the first work commit, prior text kept, quoting RR-1270 item 1 and RR-1238 verbatim.
+MET — AC #14 — plan section 19 checklist table "A1 to A5 carry the pre-plan results" — stages A to F are in the plan text (RR-1242).
+MET — AC #13 — plan section 11 C0 "docs/reports/panels/MF-147.json (plan ruled, output owed)" and trailer "McFrontend-Task: MF-147" — prereg, panel record and trailer named for the two src/tests/surfaces paths.
+MET — AC #11 — plan section 7e "The baseline is one table per scenario option: ten tables." — one baseline table per option is committed.
+MET — AC #9 — plan section 6f and 6g "Each result is recorded in NEXT.md" and "If point 1 is not met within the bound, the lane stops at that step" — trial result and the grounder route on failure are recorded.
+MET — AC #3 — plan section 6a "node scripts/analysis/report-schema.mjs --check is green (M3, first step)" — schema check named green at first step and close.
+MET — AC #1 — plan "15: applies, section 17 M1 and sections 3 to 19" — trap 15 line plus a result line per part of the standard, A1 read with the dated note.
+MET — plan-protocol section 5.6 "INFRASTRUCTURE ... is fixed only where it blocks this plan (infra freeze rule)" — plan section 18 "so nothing in .husky, .github, scripts/hooks, rule-lists.json, check-lane-close or the root e2e config changes" — the freeze is kept.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 1
+Rules met: none
+
+---
+⏱  65176ms (65.2s)
+📊 Tokens — total: 36227, input: 26026, output: 10201, reasoning: 8900

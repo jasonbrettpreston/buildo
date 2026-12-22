@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.885Z file_sha256=92b82a5b24655c1bda32cf1f6291eb606ca1bca120145ed689782c97eb4a8345 prompt_sha256=3de311eef40ff454bf07cad99747e066f52de16120d1640e9595fc8fbec46b07
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The harness route is dev-only and absent from a production build." — PLAN-559-v1 section 5 "The route name stays in the route table and only redirects." and section 16 "A production export check of the harness, and removal of the route name from the production route table, if the operator wants it." — the plan concedes the route name stays in the production route table and defers the export check to an operator wish, so "absent from a production build" is unmet — add a step (or named commit) that runs a production export and proves the route body and name are gone, or get an operator ruling amending AC #10 and record it.
+BUG severity=HIGH — Spec 99 §5.3 "1. !user → /(auth)/sign-in" and "Any change to AuthGate's branches requires updating this section." — PLAN-559-v1 section 5 "With no user, AuthGate returns wait only inside (auth) (decideAuthGateRoute.ts:74-95)." — the harness is reachable only through a signed-out-in-(auth) wait that the pasted routing matrix does not contain and the plan adds no §5.3 note, so under the pasted arm 1 the trial's first point can land on sign-in — add a dated §5.3 note naming the dev-only report-compare wait (with the §8.2 arm count and its Jest case), or cite the pasted text that permits it.
+DEFER severity=MED — AC #11 "A baseline table for today's app is committed, one per option." — PLAN-559-v1 section 7e "The baseline is one table per scenario option: ten tables." and "The three stubs get one header line" — o5, o6 and o8 get no per-option baseline table, so the committed evidence covers ten of thirteen option sections — write one baseline table per option with the stub tables carrying only the not-compared header, or record a ruling that stubs are excluded.
+MET — AC #8 "The dated note on A1 quoting RR-1270 item 1 and RR-1238 is the card's first work commit, prior text kept." — PLAN-559-v1 section 11 "C1, the standard note (section 4)" — the note text quotes RR-1270 item 1 and RR-1238 verbatim and C1 precedes every work commit (C0 is records only).
+MET — RR-1266 "text size, storeys, lot, lane, phone width and phone height as well as sstate" — PLAN-559-v1 section 3a lists "1. Text ... 2. Storeys ... 3. Lot ... 4. Lane ... 5. Width ... 6. Height ... 7. State" — the seven switches name all seven items of the ruling.
+MET — RR-1242 "are A thru F in the plan" — PLAN-559-v1 section 19 "| item | met by | Result |" — the checklist stages A to F are carried in the plan text.
+MET — AC #9 "The trial result is recorded; if it fails, the route the grounder ruled is recorded." — PLAN-559-v1 section 6g "a grounder rules the simulator route (E2)" — the failure path and its grounder-ruled route record are named.
+MET — AC #13 "A prereg file, a panel record and the McFrontend-Task trailer cover the two src/tests/surfaces paths." — PLAN-559-v1 section 11 "C0, records only: ... prereg-MF-147-1.json (round 288), docs/reports/panels/MF-147.json" with "McFrontend-Task: MF-147" on C2 to C4.
+MET — AC #3 "the schema check is run green at the first step and at close" — PLAN-559-v1 section 6a "node scripts/analysis/report-schema.mjs --check is green (M3, first step)" and section 12b "run at close: report-schema.mjs --check (M3)".
+MET — AC #12 "fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy" — PLAN-559-v1 section 9 planted board lists "a McAdopt card without the Standard line", "one lacking M4", "a second copy of the standard at docs/specs/03-mobile/copy.md".
+MET — AC #1 "answered by the plan's trap 15 line and a result line for every part of the standard" — PLAN-559-v1 section 17 "M1: met by the trap 15 line and by sections 3 to 19".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 3
+Rules met: none
+
+---
+⏱  116513ms (116.5s)
+📊 Tokens — total: 59715, input: 42041, output: 17674, reasoning: 16614

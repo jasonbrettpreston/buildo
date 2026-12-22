@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-22T15:48:12.916Z file_sha256=04e618c3c781dbe3b525816d0687c23db5b67174d4ee774556de797f88e21df9 prompt_sha256=0429ac550837fca1248738cd52aca87508065c0315dc07ee1d724711af49e69b
+🔍 Lens review of docs/reports/reviews/task-559/context-r2.md (model: deepseek-reasoner)
+
+Touches auth: adds a dev-only route under mobile/app/(auth) and a __DEV__ redirect; no money, entitlements, PII, or admin surfaces.
+
+DEFER severity=LOW — plan §5 "A real production export is not run (UNVERIFIED that the bundle drops the body; the ruling rests on Metro's __DEV__ replacement)." — An unauthenticated visitor to a build where __DEV__ is true or the Metro replacement fails can open /report-compare and feed window.__REPORT_COMPARE__, but only to render a client-side ReportPageHost, not server data — Add the production export smoke check or build-time route removal that AC #10 promises, so the route redirects before rendering in every production build.
+
+REJECT — plan §5 "With no user, AuthGate returns wait only inside (auth)" — Looks like an unauthenticated route inside the auth group — The route is dev-only, has a first-statement __DEV__ redirect, and renders only a test host with no server reads.
+
+REJECT — plan §5 "the spec sets window.__REPORT_COMPARE__ = { view, content } before load" — Looks like client-controlled content injection into the report host — It is a dev-only Playwright init script, not production input, and the host already parses the view with ReportPageViewSchema.
+
+REJECT — plan §8 "the mock path and sha256" — Looks like PII in a committed evidence table — The path is a build-machine path already cited by the plan, not customer PII, and the tables store keys and numbers only.
+
+REJECT — plan §7a "writeOnce(dir, name, table), which never overwrites; a second write in the same folder takes the next round suffix" — Looks like replay could overwrite evidence or double count — It is a local file writer with no server effect, and a second write creates a new suffix rather than altering the original.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth
+
+---
+⏱  84733ms (84.7s)
+📊 Tokens — total: 52053, input: 40435, output: 11618, reasoning: 11199

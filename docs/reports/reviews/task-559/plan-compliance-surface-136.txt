@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.899Z file_sha256=cb3a0dda9aa88bdac29c92dea7e07b1aa62a9fd2bdc837b3807502bf92ff0445 prompt_sha256=b659071e45721c43c9a5ecb098b9cd182120224aee00e84e6c9ceba34665dae5
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The harness route is dev-only and absent from a production build." — PLAN-559-v1 §5 "A real production export is not run (UNVERIFIED that the bundle drops the body; the ruling rests on Metro's __DEV__ replacement)." — the plan's own text says "The route name stays in the route table and only redirects", so the route is present in a production build and its body drop is unverified; the offered proof is a text assertion on the guard being the first statement, not a build result — run one production export in the trial and assert the harness body is not in the bundle, and either drop the route name from the production route table or record the route-table entry as the ruled form with that export result
+DEFER severity=MED — fe.46 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — PLAN-559-v1 §6b "npm install --legacy-peer-deps --save-dev --save-exact react-dom@19.3.0 react-native-web@0.21.4" — two libraries enter mobile/package.json with only the scope grounder (A4) and RR-1292's general delegation cited, no operator ruling naming them — cite the operator ruling that permits react-native-web and react-dom, or record the grounder's line as made under the operator's RR-1292 words
+DEFER severity=LOW — fe.54 "a surface declares what the user sees when it fails" — PLAN-559-v1 §5 "With no window.__REPORT_COMPARE__ it renders the host with view null, which draws the host's existing loading state (ReportPageHost.tsx:240-243)" — the new route under mobile/app declares a loading state, not a failure state, and §14's reader trace does not name src/tests/surfaces/failure-state-declared.logic.test.ts, the lock fe.54 names — add that lock to §14 with the result of its walk over the new route and state the route's visible failure state
+REJECT — fe.40 — a new tests/e2e spec names switch cases in code instead of rows of tests/e2e/scenarios.json — not a real issue: the measure is a lane-only comparison run on Metro web against a scratch mock, not a McTest layer of the real app, and the plan records "the measure is not a McTest scenario"
+REJECT — fe.02 — a hand-coded route mobile/app/(auth)/report-compare.tsx is added though "a screen is a descriptor; the only code is the shared archetype components" — not a real issue: it is a __DEV__-guarded mount of the existing ReportPageHost, adds no display code, binds no field, and redirects in production
+MET — fe.48 — PLAN-559-v1 §8 "Keys and numbers only. No mock label, sample value, text or page file is committed." — the mock is read from its scratch path by sha, nothing is copied into the repo, and a zero-hit grep over 20 mock label strings guards the tables
+MET — fe.56 — PLAN-559-v1 §10 "Each behaviour has a test, red before its change" — every new behaviour has a saved red run and planted twins before its code (c2-route-guard-red.txt to c5-measure-refusal.txt)
+MET — fe.18 — PLAN-559-v1 §5 "The test pages are real PageViews: reportPage.behaviour.test.tsx:531 and :569 parse view('page_v21') with ReportPageViewSchema." — the harness adds no field and no binding source and renders the existing host from contract-parsed test pages
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 1
+Rules met: fe.05, fe.15, fe.18, fe.34, fe.36, fe.47, fe.48, fe.56, fe.71, fe.74
+
+---
+⏱  142201ms (142.2s)
+📊 Tokens — total: 59240, input: 37037, output: 22203, reasoning: 21334

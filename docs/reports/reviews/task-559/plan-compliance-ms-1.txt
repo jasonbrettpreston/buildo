@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.889Z file_sha256=5337489fd29c73ca31f1f617c1a216bde2e6012b65c13defe55ea2ed42d6264e prompt_sha256=0856d4eb634249694e5ee1cbb9682b461765a52a0b571b9eb84b2ce2ccd84369
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The harness route is dev-only and absent from a production build." — PLAN-559-v1 §5 "The route name stays in the route table and only redirects." — Clause unmet: the harness route remains in the production route table and only redirects; the body is dead code, not absent from the build. — Add a verified production exclusion that removes the route entry, or amend the card and AC to permit a redirect-only route.
+BUG severity=HIGH — AC #11 "A baseline table for today's app is committed, one per option." — PLAN-559-v1 §7e "The baseline is one table per scenario option: ten tables." — Clause unmet: the plan lists 13 option sections but commits tables only for the ten scenario options, leaving o5, o6 and o8 without a baseline table. — Write a baseline table for each of the 13 option sections, with stub rows for options with no scenario.
+DEFER severity=MED — Card Description "each card pins it by sha at its plan" — PLAN-559-v1 §0 "If v33 is accepted before C6 runs, the lane runs C6 on v33 with its path and sha, and records that in a dated line in NEXT.md. No plan edit is needed" — The measured mock can differ from the plan-pinned sha without re-pinning at plan. — Require a plan re-pin or a grounder ruling if the accepted mock changes before C6.
+MET — AC #8 "The dated note on A1 quoting RR-1270 item 1 and RR-1238 is the card's first work commit, prior text kept." — PLAN-559-v1 §4 and §11 C1 — the exact note quotes both rulings and C1 follows records-only C0 as the first work commit.
+MET — AC #12 "The McAdopt card test passes on the board and fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy of the standard." — PLAN-559-v1 §9 — planted faults include a missing Standard line, missing M4, missing ADOPT.COMPARE stem, and a second standard copy.
+MET — AC #14 "The checklist stages A to F are in the plan (RR-1242)." — PLAN-559-v1 §19 — the checklist table lists stages A through F.
+MET — AC #13 "A prereg file, a panel record and the McFrontend-Task trailer cover the two src/tests/surfaces paths." — PLAN-559-v1 §11 C0, C3 and C4 — prereg and panel record are at C0, and McFrontend-Task trailers cover the surface-path commits.
+MET — AC #7 "The diff holds evidence tables of keys and measures only; the tool reads the mock from its scratch path by sha and commits no page file, mock-only text or trial data." — PLAN-559-v1 §8 — tables store keys and numbers only, and the 53 text-paired bypasses store the app testID only.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 2
+Rules met: none
+
+---
+⏱  120009ms (120.0s)
+📊 Tokens — total: 43144, input: 24260, output: 18884, reasoning: 18201

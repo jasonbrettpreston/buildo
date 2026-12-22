@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.886Z file_sha256=22afdc8dcd2630cb0613b5c27c1d22ed1d4ef09e7d5c32a7cc1e1154574a9de8 prompt_sha256=fc8fd8684a09f53b78645bb911ea0dbef747411889942295eef3e6e803da7ce8
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The harness route is dev-only and absent from a production build." — plan §5 "The route name stays in the route table and only redirects." — the plan keeps the dev route in the production route table and only redirects, so the route is not absent, and the plan itself says "UNVERIFIED that the bundle drops the body" — fix: add a production-export proof and exclude the route from the production route table or strip it at bundle time.
+BUG severity=HIGH — AC #11 "A baseline table for today's app is committed, one per option." — plan §7e "The baseline is one table per scenario option: ten tables." — the plan commits only ten scenario tables and gives o5, o6 and o8 one header line, so not one per option — fix: write a baseline table for each option section or explicitly justify the option set and cover the stubs.
+DEFER severity=MED — Known failure points "readers are written in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295)." — plan §22 "plan-readers output: not run, because the card has no Files line yet." — the required plan-readers form is unverified and the stated reason conflicts with the pasted card Files line — fix: run plan-readers against the Files line and record its output.
+MET — AC #8 — plan §4 — dated note on A1 quotes RR-1270 item 1 and RR-1238 verbatim, prior text kept, C1 first work commit.
+MET — AC #9 — plan §6 — trial result recorded in TRIAL.md and stop with grounder route.
+MET — AC #12 — plan §9 — card test with planted failures and one-copy check.
+MET — AC #13 — plan §11 — prereg, panel record and McFrontend-Task trailers cover both src/tests/surfaces paths.
+MET — AC #14 — plan §19 — checklist A to F present.
+MET — AC #3 — plan §6a, §12b — report-schema --check at first step and close, RS-13 not applicable.
+MET — AC #7 — plan §8 — evidence tables keys and measures only, mock read by sha, zero-hit grep.
+MET — AC #1 — plan §17 and trap 15 — M1 line and standard sections, A1 read with note.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 2
+Rules met: none
+
+---
+⏱  229662ms (229.7s)
+📊 Tokens — total: 67658, input: 28010, output: 39648, reasoning: 39092

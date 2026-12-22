@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T15:48:12.927Z file_sha256=203987d1ae50c38bb696ae3688a2b5cc0a6213c433f87549ac3d9ef054c86f1d prompt_sha256=7320bf1ad300875ea3b7444e5055c974c41fcb5db49fa216338b47d422cfd0f3
+🔍 Lens review of docs/reports/reviews/task-559/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #10 "The harness route is dev-only and absent from a production build." — plan §5 "The route name stays in the route table and only redirects." and "A real production export is not run (UNVERIFIED that the bundle drops the body; the ruling rests on Metro's __DEV__ replacement)." — clause unmet: the route stays in the production route table and no production export is run or checked, and §16 pushes "A production export check of the harness, and removal of the route name from the production route table" to a later card — fix: keep the harness out of the production route table at build time (metro resolver exclusion or platform/extension split) and add a production-export absence check (grep the exported bundle for the route path) to the close evidence instead of deferring it.
+
+BUG severity=HIGH — §7.6 "Production events (low-frequency, high-signal, fire in both DEV and PROD)" and §7.7 "Drift here corrupts the ratio silently" — plan §6c "They live in mobile/metro.config.js as a resolver.resolveRequest that acts only when platform === \"web\"." with "for posthog, a class whose capture, identify and reset do nothing" — clause at risk: the web stand-in is gated on platform only, not on __DEV__, so any production web bundle silently drops every §7.6 funnel event and every §7.7 auth outcome event — fix: gate the stand-in resolver on process.env.NODE_ENV !== 'production' (or an explicit env flag) so production web bundles resolve the real posthog-react-native and async-storage.
+
+DEFER severity=MED — AC #11 "A baseline table for today's app is committed, one per option." — plan §7e "The baseline is one table per scenario option: ten tables." and "The three stubs get one header line, \"stub, no scenario, not compared\"" — claim: options o5, o6 and o8 get no committed baseline table, so "one per option" is short by three — fix: commit a one-row baseline table per stub option marked not compared (numbers only, zero rows), or record the operator ruling that exempts the stubs.
+
+DEFER severity=LOW — §8.5 "A vitest at `mobile/__tests__/storeReset.coverage.test.ts` MUST glob `mobile/src/store/*.ts`" and §8.6 "A pre-commit script `mobile/scripts/check-spec99-matrix.mjs` MUST parse the Zod object keys" — plan §12c "Phone: expoSdkPins.test.ts, appShell.test.ts, routerHygiene.lint.test.ts, spec99.mandates.lint.test.ts, surfaceRenderer.smoke.test.tsx, reportPage.behaviour.test.tsx, accountScreens.golden.test.ts, nitroJsiHook.test.ts, appIcon.test.ts." and "Checks that write nothing, run at close: report-schema.mjs --check (M3), rule-lists.mjs page --check, spec-split-check.mjs --check" — claim: the close run names neither storeReset.coverage.test.ts nor check-spec99-matrix.mjs, so both mandates rest only on the spec99 lint grep — rationale: adding them to the §12c close list is two lines and they write nothing.
+
+MET — §10 Out-of-Scope Files "All `mobile/app/**/_layout.tsx`" — plan §14 "mobile/app/(app)/_layout.tsx: not changed, the harness sits in the auth group, outside the gate mounted at :303 and outside its reanimated import at :26" — no out-of-scope layout edit is planned.
+
+MET — §7.5 "`Sentry.setUser(null)` MUST be called inside `clearLocalSessionState()`" — plan §14 "mobile/app/_layout.tsx: not changed, its providers at :493-535 are what the trial loads on the web; any stand-in is resolved by metro on the web platform only" — the auth listener and the §B5 fan-out are untouched by this card.
+
+MET — §7.2 "Every `queryClient.invalidateQueries` call MUST be paired with" — plan §5 "The route renders <ReportPageHost view={view} lifecycle=\"loading\" content={content} onRetry={noop} onBack={noop} />" — no query invalidation is added by the harness, tool or tests, so no pairing obligation arises.
+
+MET — AC #8 "The dated note on A1 quoting RR-1270 item 1 and RR-1238 is the card's first work commit, prior text kept." — plan §4 "Lines 1-33 do not move." with C0 "records only" and C1 "the standard note (section 4)": first work commit, prior text kept, both rulings quoted verbatim.
+
+MET — AC #12 "fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy of the standard." — plan §9 "a McAdopt card without the Standard line; ... one lacking M4; a task-559 lacking the ADOPT.COMPARE stem; a second copy of the standard at docs/specs/03-mobile/copy.md." — all four planted faults are named with their expected problem lines.
+
+MET — AC #14 "The checklist stages A to F are in the plan (RR-1242)." — plan §19 "19. CHECKLIST A TO F (mcadopt-standard.md section 4; RR-1242)" — stages A to F are in the plan text.
+
+REJECT — §7.3 "every `router.replace` / `router.push` from AuthGate or AppLayout MUST emit `track('route_decision', ...)`" — the harness adds a routing path with no route_decision telemetry — §7.3 binds only replace/push issued by AuthGate or AppLayout, the harness asserts "no navigation call", and the production Redirect is not one of the four events that must emit, so emitting none is compliant.
+
+REJECT — §8.1 "Each bridge in §4 MUST have a Jest test asserting that calling it twice with identical input produces zero observable mutations" — no bridge idempotency test is planned for the new mount — the card adds no bridge, only a second dev-only mount of the existing host, so no §8.1 obligation arises.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 3
+Rules met: none
+
+---
+⏱  60980ms (61.0s)
+📊 Tokens — total: 48721, input: 31914, output: 16807, reasoning: 15390
