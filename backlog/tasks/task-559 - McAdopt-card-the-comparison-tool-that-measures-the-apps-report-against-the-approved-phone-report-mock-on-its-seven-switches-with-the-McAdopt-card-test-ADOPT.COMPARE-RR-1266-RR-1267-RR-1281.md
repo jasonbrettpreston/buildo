@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T17:14:00Z'
+updated_date: '2026-12-22T17:31:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -777,4 +777,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 C5c (lane mcadoptcompare): the table header writes the mock path from ~ (homeRel), so no machine user name enters a table; found on the second baseline run, whose tables were removed uncommitted.
 
 2026-12-22 C6 (lane mcadoptcompare): the baseline tables for today's app, one per option (10 full, 3 stubs), docs/reports/lanes/2026-12-22/mcadoptcompare/compare-oN-baseline-task-559-c7bb8211.json; label grep 0 of 20 outside key values (1 inside the key name BUILD_CARD_PAIRS.Height).
+
+2026-12-22 output review round 1 inputs (lane mcadoptcompare): STATION PASS 52938a889 (12:15:43 to 12:28:05); in-out-single.txt 115,366 bytes over 18 files beside TASK; the one separate reviewer is owed by the orchestrator (backlog-brief.mjs --reviewer --task task-559 --lane mcadoptcompare).
 <!-- SECTION:NOTES:END -->
