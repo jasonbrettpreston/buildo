@@ -1,0 +1,28 @@
+{
+  "task": "MF-151",
+  "item": "task-563: McAdopt card 5, ADOPT.ENGINE-2: the mock engine's motion rules and size table ported typed into mobile/src/lib/buildFrame.ts with their numbers (ENGINE_MOTION, ENGINE_SIZES) and the motion parity frames; the phone loader and the web landing sample moved onto the one shared engine (loaderEngine in mobile/src/lib/buildScene.ts); the old phone engine region of buildScene.ts and its rows in buildAnimation.ts deleted; the engine copy inside src/components/surfaces/web/sampleScene.ts deleted (the file keeps the landing glue and player); the dated note on section 1 of docs/specs/02-web-admin/mcadopt-standard.md.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "commit 0, prereg-MF-151-1 (round 292) and this record (records only); C1 motion port; C2 loader on the one engine; C3 old engine deleted; C4 web landing on the one engine with the McFrontend trailer; C5 the dated note",
+  "cards": [
+    "Operator, verbatim (RR-1305): \"I gotta go - I'll take your recommendation on split ruling for task-563\"",
+    "Operator, verbatim (RR-1248), part: \"The policy is one engine as we have done with Mock\"",
+    "Operator, verbatim (RR-1281): \"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"",
+    "Operator, verbatim (RR-1292): \"move forward on a grounded recommendation - that we can reverse later if I disagree\"",
+    "Operator, verbatim (RR-1306): \"are you talking about how the sample report looks on the new engine on the web  - it should look like the mock\""
+  ],
+  "plan": "The task-563 Implementation Plan (PLAN-563-v4), reviewed by the repo review tool on docs/reports/reviews/task-563/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-563/GROUNDER-PLAN.md and TRIAGE-PLAN.md, re-issued as GROUNDER-PLAN-3.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptmotion/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptmotion/",
+  "notes": []
+}
