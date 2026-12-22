@@ -30,7 +30,10 @@ const SENTINEL = 'FE-01';
 // Dated 2026-11-23 (task-367, MF-98, lane BL-HB367): FE-51 joined it in the MF-98 work commit (its lock src/tests/surfaces/nav-tab-switch.logic.test.ts landed while
 // RR-0413 did not cover RULED with the lock's two named, owned tab-push exceptions) and left it in the MF-98 fix commit once the operator said yes (RR-0417),
 // so the list is FE-39 alone again (the MF-37 pattern above).
-const FLIP_PENDING: readonly string[] = ['FE-39'];
+// Dated 2026-12-22 (task-562, MF-150, lane mcadoptengine): FE-48 joins it. Its lock src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts landed in the
+// MF-150 lock commit while the row stays OWED until the operator approves the flip (the MF-37 pattern above); the flip commit removes the id and the list
+// shrinks back to FE-39 alone. Prior value: ['FE-39'].
+const FLIP_PENDING: readonly string[] = ['FE-39', 'FE-48'];
 
 type Row = { status: string; locks: string[] };
 

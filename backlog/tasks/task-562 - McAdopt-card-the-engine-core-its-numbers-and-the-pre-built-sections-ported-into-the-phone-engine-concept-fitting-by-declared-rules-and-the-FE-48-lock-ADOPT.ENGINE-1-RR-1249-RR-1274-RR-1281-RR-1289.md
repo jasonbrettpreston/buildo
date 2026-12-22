@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:45:00Z'
+updated_date: '2026-12-22T19:52:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -550,4 +550,8 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 C2 (lane mcadoptengine): buildSections.ts (makeSections, typed ConceptData), SECTION_MATERIALS and SECTION_SKINS, sections.parity.json (94 frames: 90 parts, 2 compiles, 2 refusals) and the sections block of T2 with the join check (the three join scene frames equal). The refusal frames store the port's messages with the mock's own error text beside them (the mock throws on both, with other words).
 
 2026-12-22 C3 (lane mcadoptengine): conceptFit.ts (pure), concept-fit-rules.json shipped unruled, fit.parity.json (77 frames: the 19 rule keys at, below and above their values = 57, basis flat and pitched, unruled and nulls, the basis figure null, NaN, 0, negative and Infinity, and the error refusals) and T3. Deviation: the fit frames were written by a separate scratch reading of plan 3.5 (fit-gen.mjs in the lane folder, never the repo function), not typed one by one; their claim stays internal consistency with the written spec.
+
+2026-12-22 C4 (lane mcadoptengine): the FE-48 lock scratch-mocks-not-in-repo.logic.test.ts (mockProblems over ls-files, data lists at the top, planted cases a-f in temporary git repos, plus a portedTo case), P2 FE-48 on FLIP_PENDING, P3 BUILT_BY_367 and the C-T2 title. Deviation: the direct red run of the lock before its code was complete was refused by the session permission classifier; the lock runs first in the commit hook's related run and in the station suite (c4-lock-red.txt says so; P2 red was captured).
+
+2026-12-22 C4 found in the first commit try: the hook's related run inherited GIT_INDEX_FILE, so the lock's temporary repos wrote the lane index (the commit was refused; the index was rebuilt from HEAD with read-tree, the work tree untouched). The lock now runs every git call with no GIT_ variables.
 <!-- SECTION:NOTES:END -->

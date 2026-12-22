@@ -260,7 +260,9 @@ const NEW_LOCKS = ['client-glass-boundary', 'ui-library-set', 'tunables-are-data
 // task-367 (MF-98, lane BL-HB367; RR-0413 "yes to both"): the three locks it builds. A row on this list has its lock TRACKED and reads RULED, or
 // reads OWED and is on FLIP_PENDING of register-locks-resolve.infra.test.ts (none today: RR-0417 let FE-51 read RULED). FLIP_PENDING is read from
 // that file's text, not copied, so the two locks cannot disagree. Every other row of the thirteen stays OWED with no lock file.
-const BUILT_BY_367 = ['failure-state-declared', 'scope-fence', 'nav-tab-switch'].map((n) => `src/tests/surfaces/${n}.logic.test.ts`);
+// Dated 2026-12-22 (task-562 C4, MF-150, lane mcadoptengine): the wording "the three locks it builds" and "none today" above is superseded; the list also
+// holds task-562's scratch-mock lock (FE-48, tracked, OWED, on FLIP_PENDING); that name is not a task-367 claim. Prior value: the three names alone.
+const BUILT_BY_367 = ['failure-state-declared', 'scope-fence', 'nav-tab-switch', 'scratch-mocks-not-in-repo'].map((n) => `src/tests/surfaces/${n}.logic.test.ts`);
 const FLIP_PENDING_SRC = /const FLIP_PENDING: readonly string\[\] = \[([^\]]*)\];/.exec(read('src/tests/surfaces/register-locks-resolve.infra.test.ts'));
 // the ! is safe: the pattern has one capture group, so every match holds m[1]
 const flipPending = (): string[] => [...(FLIP_PENDING_SRC?.[1] ?? '').matchAll(/'(FE-\d+)'/g)].map((m) => m[1]!);
@@ -271,7 +273,7 @@ describe('MF-95 C — the thirteen RR-0384 rows', () => {
   const rows = realRows();
   const fresh = rows.filter((r: Row) => r.locks.length === 1 && NEW_LOCKS.includes(r.locks[0]!));
 
-  it('C-T2 RED: thirteen rows, in item order, are contiguous, in item order (task-446 appends after them), each with exactly its one lock path; OWED with no lock file, or (task-367) tracked and RULED or OWED on FLIP_PENDING', () => {
+  it('C-T2 RED: thirteen rows, in item order, are contiguous, in item order (task-446 appends after them), each with exactly its one lock path; OWED with no lock file, or (task-367) tracked and RULED or OWED on FLIP_PENDING; the scratch-mock lock (task-562) is tracked and OWED on FLIP_PENDING', () => {
     expect(fresh.map((r: Row) => r.locks[0])).toEqual(NEW_LOCKS);
     // the ! is safe: the first expect of this case proves fresh holds the thirteen locks
     const at = rows.findIndex((r: Row) => r.id === fresh[0]!.id);
