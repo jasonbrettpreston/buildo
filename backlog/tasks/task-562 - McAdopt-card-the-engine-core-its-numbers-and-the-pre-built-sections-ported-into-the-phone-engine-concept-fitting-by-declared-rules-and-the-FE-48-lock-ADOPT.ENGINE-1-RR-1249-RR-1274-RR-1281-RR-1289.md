@@ -7,13 +7,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T18:45:00Z'
+updated_date: '2026-12-22T18:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
   - McAdopt
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-562/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-562/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-562/seat-integration-1.md
+  - docs/reports/reviews/task-562/seat-reality-check-1.md
+  - docs/reports/reviews/task-562/seat-regression-1.md
 priority: high
 type: build
 ordinal: 233210
@@ -479,6 +485,37 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 13: applies, section 3.5 (no number while unruled; the copy is the existing key build.not_evaluated, Not yet evaluated, asserted by T3 and bound by task-568, sourced to standard rule 6 and card item 4)
 14: applies, sections 3.7 and 9 (task-558's carried items: the lock built by the first engine card, and handbook-rule-map named and re-pinned)
 15: applies, sections 12, 13 and 14 (the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, M1 to M7)
+
+Plan review round 1: 53 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-562/GROUNDER-PLAN.md; triage docs/reports/reviews/task-562/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded The showing half of
+plan-compliance-inc-1#2 MED folded holding a planted mo
+plan-compliance-mobile-90#4 MED folded because no bubble co
+plan-compliance-mobile-98#2 MED folded The lock's own marke
+plan-compliance-mobile-98#3 MED folded T3 reads mobile/src/
+plan-compliance-mobile-98#5 MED folded each hold { schema,
+plan-compliance-mobile-99#1 MED folded is what task-568's b
+plan-compliance-ms-1#1 MED folded This card shows noth
+plan-compliance-ms-1#2 MED folded (a) a temporary git
+plan-compliance-plan-protocol#3 MED folded Rule 6: applied in p
+plan-compliance-surface-136#1 MED folded so no deviations row
+plan-compliance-surface-136#2 MED folded Check 1, paths: ever
+plan-error-paths#1 HIGH folded or the basis figure
+plan-error-paths#2 MED folded A concept element wi
+plan-error-paths#3 MED folded The shipped file, ch
+plan-error-paths#4 MED folded Check 2, hashes: eve
+plan-ux#1 MED folded lands with the bubbl
+integration#1 MED folded Imports (F-2): build
+integration#2 MED folded MARKER_EXCLUDED, by
+integration#3 MED folded MaxBuild = nullable
+integration#4 MED folded The join (F-1): a te
+integration#5 MED folded The test checks ever
+reality-check#1 HIGH folded Stop 350,000. Margin
+reality-check#2 MED folded Units (F-6): EngineC
+reality-check#3 MED folded narrow lot 4.5 x 30,
+reality-check#4 MED folded FitRules = { schema,
+reality-check#5 MED folded | buildScene.ts (moc
+regression#1 MED folded S3 and S10 header (F
+regression#2 MED folded One rule: barred pat
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
