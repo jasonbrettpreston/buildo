@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T17:19:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -72,3 +72,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #14 The Hermes and web-build result of the engine is recorded.
 - [ ] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (scope grounder for task-562, before the plan; RR-1238, RR-1292; not an operator ruling, each point has its undo): (1) item 1 and AC 5 'replaced' is read as: the ported engine is ADDED BESIDE the old exports in mobile/src/lib/buildScene.ts under names that do not collide; no old export changes; task-563 (ENGINE-2) deletes the old code. (2) Engine parity frames store sha256 plus byte length per drawn frame, numbers and piece lists whole, in mobile/__tests__/fixtures/engine/; they count toward the review size. (3) Size, file by file with tests: expected about 221,800 bytes, high about 320,700, stop 350,000; the card is not split. (4) From the mock's motion file only ease, liftH and rowFix enter this card; every other motion function is task-563's. (5) Concept fit ships unruled: the rules file has status unruled and empty values, and the function returns evaluated false with no number until the operator gives the values. (6) The id is MF-150, round-291.
+<!-- SECTION:NOTES:END -->
