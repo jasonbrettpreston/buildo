@@ -42,6 +42,7 @@ const NOPT = BUILD_OPTION_KEYS.length;
 /** task-563 review#1: the two shadow blurs the engine's model reads by url(#soft) and url(#softer), in the model's own svg as the mock's defs give
  *  them (v34: soft 0.45, softer 2.2, box -30 % and 160 %; BUILD_STAGE.blur, task-499 P4); the cover pictures draw no blur. */
 const BL = ST.blur, FBOX = `x="${BL.box[0] * 100}%" y="${BL.box[0] * 100}%" width="${BL.box[1] * 100}%" height="${BL.box[1] * 100}%"`;
+// task-563 review fix-2: the review fix files (buildFrame.ts, buildScene.ts, engine-port-record.json and the evidence) are listed together in one commit.
 const SHADOW_DEFS = `<defs><filter id="soft" ${FBOX}><feGaussianBlur stdDeviation="${BL.soft}"/></filter><filter id="softer" ${FBOX}><feGaussianBlur stdDeviation="${BL.softer}"/></filter></defs>`;
 const { optionAt, turnStart, landAt, thetaAt, piecesAt } = E;
 /** The camera at drawing time t in the phone view (358 by 440): the plate held at pinY of the 424-point stage, fy = 0.672 x 424 / 440. */

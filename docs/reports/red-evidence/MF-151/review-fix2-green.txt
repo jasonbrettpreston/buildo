@@ -1,0 +1,4 @@
+task-563 review fix-2 green, before the commit: the rule's own function (findUndocumentedBangs, src/tests/non-null-assertion-comment.logic.test.ts:84-111, the same TypeScript trivia rule copied into the lane's scratch bangs.cjs) on mobile/src/lib/buildScene.ts:
+undocumented 0 lines 0
+(before fix-2 the same script read: undocumented 108 lines 38). The station on the fix-2 commit runs the test itself.
+phone wide set (9 suites): Tests:       238 passed, 238 total; phone and root typecheck 0; coverage 85.02 / 81.61 / 84.85 / 85.26.

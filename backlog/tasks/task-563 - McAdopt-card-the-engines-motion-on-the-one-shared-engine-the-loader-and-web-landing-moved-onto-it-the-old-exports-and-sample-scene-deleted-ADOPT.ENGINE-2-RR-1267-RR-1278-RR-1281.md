@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:14:00Z'
+updated_date: '2026-12-22T23:30:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -986,4 +986,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 output review (Output-Reviewer-N2): 6 findings, review#1-#4 MED, review#5-#6 NIT, all to be fixed in one commit; GROUNDER.md saved by save-report, byte-identical. Coverage floor 80 under RR-1311 (coordinator).
 
 2026-12-22 review fix (one commit, review#1-#6): frameOf draws the mock's soft/softer filter defs; S12 planted case through overlapOf; the C4 fallbacks replaced by non-null assertions (branches 81.61, at or above 80; reversible: the fallback form is kept in the lane folder, buildScene.withfallbacks.ts); ISO_VB top-level export dropped, engineBuilt added, an import builds no engine; two comments reworded.
+
+2026-12-22 review fix-2 (RR-1311 decision): the first fix (2ffd96455) replaced the C4 fallbacks with non-null assertions; the station refused on the Spec 00 section 2.3 non-null comment rule (buildScene.ts: not in the pin, 108); fix-2 documents each assertion with a why comment on its line (no code change) and lists every review fix path together, so one sha stands on every Fixed line.
 <!-- SECTION:NOTES:END -->

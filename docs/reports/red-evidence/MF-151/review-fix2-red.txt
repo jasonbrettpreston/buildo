@@ -1,0 +1,7 @@
+task-563 review fix-2 red: STATION FAIL 2ffd96455 (suite, ~/Buildo-scratch/push-station/runs/2ffd96455-20261222-181453/suite.log:1255-1261, :4058-4062)
+§2.3: scanned 583 files, 260 undocumented ! in 57 files, pin sum 166
+ FAIL  src/tests/non-null-assertion-comment.logic.test.ts > §2.3: every non-null assertion carries a why comment (per-file ceiling for the known breaks) > A. the real tree holds no undocumented `!` above the ceiling
+ FAIL  src/tests/search-parser-guard.logic.test.ts > §2.3: every non-null assertion carries a why comment (per-file ceiling for the known breaks) > A. the real tree holds no undocumented `!` above the ceiling
+AssertionError: §2.3 (00_engineering_standards.md:47) undocumented non-null assertions above the ceiling:
+  mobile/src/lib/buildScene.ts: not in the pin, 108
+Document the `!` with a why comment on the line or the line above; do not raise the number.: expected [ { …(3) } ] to deeply equal []
