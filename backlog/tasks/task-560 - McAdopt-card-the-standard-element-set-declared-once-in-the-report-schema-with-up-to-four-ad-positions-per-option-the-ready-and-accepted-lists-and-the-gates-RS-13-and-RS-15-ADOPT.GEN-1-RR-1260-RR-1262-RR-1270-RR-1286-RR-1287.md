@@ -8,7 +8,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:32:00Z'
+updated_date: '2026-12-22T19:39:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -17,6 +17,12 @@ milestone: m-3
 dependencies:
   - TASK-559
   - TASK-569
+references:
+  - docs/reports/reviews/task-560/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-560/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-560/seat-integration-1.md
+  - docs/reports/reviews/task-560/seat-reality-check-1.md
+  - docs/reports/reviews/task-560/seat-regression-1.md
 priority: high
 type: build
 ordinal: 231210
@@ -696,6 +702,38 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 13: applies, section 3.5 (the kind words name RR-1286 item 5 as their source; an absent sponsor draws nothing, never a placeholder)
 14: applies, section 8 (what task-561, 564, 566, 216 and 278 to 284 carry)
 15: applies, sections 12, 13 and 14 (the standard applied whole: the mock, the seat questions, checklist A to F, M1 to M7)
+
+Plan review round 1: 69 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-560/GROUNDER-PLAN.md; triage docs/reports/reviews/task-560/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#4 MED folded RS-13 is strict (FAI
+plan-compliance-agents-s7-s11#3 MED folded A note is owed, with
+plan-compliance-inc-1#1 MED folded At C2 no ad section
+plan-compliance-mobile-90#1 MED folded The standard file an
+plan-compliance-mobile-90#2 MED folded accepted is empty on
+plan-compliance-ms-1#1 MED folded making ready options
+plan-compliance-ms-1#2 MED folded C0 writes the note t
+plan-compliance-plan-protocol#1 MED folded --dry-report covers
+plan-compliance-surface-136#1 MED folded On this card ready i
+plan-error-paths#1 MED folded count is required: t
+plan-error-paths#3 MED folded core.ts slotOf: it r
+plan-error-paths#4 MED folded or when header.shaEx
+plan-ux#1 HIGH folded The reading that rea
+plan-ux#2 MED folded the four ad position
+plan-ux#3 MED folded favouritePick return
+integration#1 HIGH folded P19, C4, report-page
+integration#2 MED folded One entry shape: {op
+integration#3 MED folded the confidence word,
+integration#4 MED folded Position K, for K fr
+integration#5 MED folded This is accepted as
+reality-check#1 MED folded This is a customer-v
+reality-check#2 MED folded src/lib/parcels/trac
+reality-check#3 MED folded hiddenProblems locks
+reality-check#4 MED folded The dry report print
+reality-check#5 MED folded Total expected about
+reality-check#6 MED folded Every ad group fails
+regression#1 MED folded noLineagePick takes
+regression#2 MED folded o5 is named by neith
+regression#3 MED folded an entry's matched r
+regression#4 MED folded keeps verbatim the p
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
