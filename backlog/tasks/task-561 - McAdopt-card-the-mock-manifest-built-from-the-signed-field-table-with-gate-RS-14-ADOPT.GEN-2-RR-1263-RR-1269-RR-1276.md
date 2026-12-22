@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:35:00Z'
+updated_date: '2026-12-22T23:57:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -499,4 +499,6 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 2026-12-22 C1 green capture (E1 result line): the whole C1 set staged less the evidence files with a message lacking the Task trailer; the pre-commit hook passed (31 files, 1762 tests passed, RS-14 PASS) and then the commit-msg hook (check-backlog-task.mjs, .husky/commit-msg step 5) refused the message, so the hook order is confirmed and the D6 fallback is not needed. Builder counts: 381 rows (table 91, legacy 212, mock_only 78; content 279, field 98, position 4); table pairs by the same-element rule 27 content, 15 field, 1 position; legacy pairs 135 content, 77 field; legacy_max 212; 73 parts outside the 12 elements; hidden (+N) total 658 over 81 lists. mock_only rows 78 against the plan's 57 to 67 (above the plan's high; the builder counts govern).
 
 2026-12-22 C2 (lane mcadoptmanifest): built BEFORE the task-563 fold, a difference from the plan grounder's D7 item 2 (C2 after task-563 folds, rebased), under the orchestrator's order ruling ~/Buildo-scratch/lanes-20261222/adopt561/ORDER-RULING-C2.txt (Order-Grounder-Q4): no board merge and no rebase before this lane's close (Spec 137 section 7.4, the standard is a covered path); the two inserts are anchored on the rule 7 text and the M3 line, separate hunks from task-563's one dated note in section 1, which this lane did not touch. Files: mcadopt-standard.md (two dated lines), Spec 135 FE-34 in-cell note, Spec 136 by generate-surface-handbook.mjs --write (only the fe.34 Status line, +2 to +3 dated notes; surface-rule-map.json rewritten byte-equal). Review inputs wait until the orchestrator says task-563 has folded (fold rule R5). For the output reviewer.
+
+2026-12-22 review inputs (lane mcadoptmanifest): after task-563 folded into the board (912f1bfa0), with no merge into this lane, the single-form review diff (check-lane-close.mjs --review-diff task-561 at 90b938788, 178,075 bytes over 17 files) is saved once as docs/reports/lanes/2026-12-22/mcadoptmanifest/in-out-single.txt beside the TASK file. STATION PASS 90b938788 came first. For the reviewer, the differences from the plan: 381 rows (mock_only 78 above the plan's 57 to 67), the key extract 21,698 B, the C2 spec diff 32,958 B (the FE-34 row rewritten whole), C2 built before the task-563 fold under ORDER-RULING-C2.txt, and the logged choices in the lane REPORT.md.
 <!-- SECTION:NOTES:END -->
