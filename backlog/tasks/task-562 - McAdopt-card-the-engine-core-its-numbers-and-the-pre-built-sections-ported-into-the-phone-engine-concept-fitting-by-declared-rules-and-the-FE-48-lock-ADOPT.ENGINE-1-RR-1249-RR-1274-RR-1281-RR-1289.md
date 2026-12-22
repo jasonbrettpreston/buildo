@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:14:00Z'
+updated_date: '2026-12-22T20:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -558,4 +558,6 @@ Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middl
 2026-12-22 C5 (lane mcadoptengine): the three dated notes (126:79, 135:70 last cell, mcadopt-standard.md:11), Spec 136 regenerated; the system map did not move. Coverage (statements/branches/functions/lines): buildScene.ts 84.31/74.28/80.75/89.45 (old and port together), buildSections.ts 99.25/78.04/100/98.9, conceptFit.ts 100/100/100/100. Commit messages name no register id: arm C refuses an id the prereg rules do not list (C4 first try, FAIL:C:cite-not-in-rules).
 
 2026-12-22 output review round 1 (single form, grounder Output-Reviewer-K4, reviewed dd5057946): 7 findings, all CONFIRMED, all LOW or NIT, 4 dropped after verifying, 0 CONFLICT; saved as issued by save-report as GROUNDER.md (8,097 bytes, byte-identical) and committed before any outcome.
+
+2026-12-22 round 1 outcomes (TRIAGE.md): review#1 to review#7 piled (four LOW, three NIT; no HIGH or MED; no code fix after the last round). Carried: review#2 a dated line on the port record naming the fit frames' script origin, by the next card that edits the record; review#3 narrow basis to the area keys with the first ruling of the rule values (task-568); review#4 the web-import proof is task-563's first step. check-lane-close.mjs --outcomes: checked 7 ids (single form).
 <!-- SECTION:NOTES:END -->
