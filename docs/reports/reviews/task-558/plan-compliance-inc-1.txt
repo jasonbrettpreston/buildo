@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T02:13:35.005Z file_sha256=0d6dd546678b84ea8ce818ccd3a64f3c2791c4744d878bfb07f60baf73f4b7af prompt_sha256=703ffd0ad3ae4bb16237248329230e36cd639bf1446fd77433bc374665924062
+🔍 Lens review of docs/reports/reviews/task-558/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#4 "Every reader of what this card changes is listed in the plan with its path and line and is either on the Files line or named not changed with a reason." — plan §9 "scripts/analysis/gates/rule-map.mjs: not changed, it holds the Spec 136 path as the constant SURFACE_HANDBOOK_REL and the generator registry; the path does not move, and Spec 136 has no generated size cap in the split manifest" — several §9 readers (rule-map.mjs, gate-driver.mjs, mcbylaws-queue-check.mjs, screen-fixture.ts, spec-split.infra.test.ts, backlog-brief.mjs) are listed with a path only and no line number anywhere in the plan, so AC#4 is unmet for them — add the path:line for each of these §9 entries.
+DEFER severity=MED — AC#5 "The plan carries the checklist A to F, every item, with the plan section that meets each and a result line for each (RR-1242)." — plan §12 "Result column filled when the step runs." with every Result cell blank, e.g. "| A1 size at registration | card: 59k, stop 80k; section 11 | |" — the plan carries all 33 items and their meeting sections but no result line is yet written for any item — fill the results already settled at plan time (A1, A3, A4, B4, B6, B9, B10) and state where the rest are recorded at close.
+MET — AC#1 — plan §3a and §5.6 — the new file text holds the five parts (mock as standard, 12 builder rules with sources, two seat questions with instruments, checklist A to F, lines M1 to M7) and the one-copy check excludes backlog and docs/reports.
+MET — AC#2 — plan §3b and §5 C1 — trap 15 names docs/specs/02-web-admin/mcadopt-standard.md, starts "15. ", is about 309 characters with MORNING-DECISIONS.md:6985 matching /\S+:\d+/, and the trap-count pin is re-pinned to 15 and required red before the trap lands.
+MET — AC#3 — plan §3c §3d §4 §6 — dated note 2026-12-21 appended in place on Spec 126 line 79 and the FE-48 row, with the handbook and system map generators run and their drift locks named.
+MET — Description "Not a tool change: no hook, gate or brief tool is edited (RR-1281: no tooling card)." — Files line and plan §14 — no hook, gate or brief tool path is on the Files line; §14 records the tool card as not built.
+MET — Description "Land it while no other card's plan is between review and launch." — plan §13 — the plan names the in-flight task-524 condition and the orchestrator check at E5 before the fold.
+MET — Description "Not on the light path: spec files are not on the light list." — plan §0 — "Path: full plan stage. Not light: docs/specs is not on light.allow."
+REJECT — Description item 1 "the single copy of the adoption block" — the plan pastes the whole file text and says the review records will copy it — not a real issue because AC#1 excludes the card's own plan records (its card file and docs/reports/reviews/task-558).
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 1
+Rules met: none
+
+---
+⏱  76816ms (76.8s)
+📊 Tokens — total: 41805, input: 20494, output: 21311, reasoning: 20516

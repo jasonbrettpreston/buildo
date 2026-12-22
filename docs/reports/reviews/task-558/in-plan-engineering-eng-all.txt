@@ -1,0 +1,930 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:0ebbf29221c17be173a83b1111e775ec5009a46a179c3608a1602026472f0b77 part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Card zero of the phone report adoption (McAdopt). It puts into the repo what the operator ruled on 2026-12-21, so that no adoption card is registered the old way (RR-1280, operator, verbatim: "This is my concern - needs to be apart of the task plan or something added now - with the pre-checklist etc and all the planning"; RR-1281, operator, verbatim: "1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it").
+
+What it lands, text only, no code beyond one test re-pin:
+1. One new file, docs/specs/02-web-admin/mcadopt-standard.md, the single copy of the adoption block: the approved phone report mock as the standard (RR-1263 item 7, RR-1266, RR-1276); the rules that bind a builder, each with its source; the integration seat's backward and forward questions and the reality-check seat's schema and data question with their instruments, written to be pasted into a seat prompt unchanged (RR-1277, RR-1279); the checklist A to F (RR-1242); the fixed acceptance lines every McAdopt card carries.
+2. Known trap 15 in Spec 137 section 7.6, naming that file, so the plan review refuses any plan that does not answer it (RR-1281). The list is then full at 15.
+3. A dated note on Spec 126 section 0b item 8 (the same line) and on the FE-48 register row: the approved phone report mock is the standard for the report; its engine core only (engine, motion and the engine's numbers) enters the repo once as the one shared engine; its scene, page files, mock-only texts and trial data are never copied; the rule holds for every other mock, brief and export (RR-1278, operator, verbatim: "I agree if the grounder agrees"; the grounder agreed with that change; RR-1281).
+4. The regenerated copies (the surface handbook, the system map) and the re-pin of the test that counts the traps.
+
+Not a tool change: no hook, gate or brief tool is edited (RR-1281: no tooling card). Not on the light path: spec files are not on the light list. Land it while no other card's plan is between review and launch.
+
+Sized at registration (RR-1238): expected about 59,000 bytes, stop 80,000. Ids claimed in the ledger: MF-146, round 287. No migration, no register row.
+
+Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-trap-15-and-the-mock-rule-notes-landed-before-any-adoption-card-card-zero-RR-1278-RR-1280-RR-1281.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, src/tests/backlog/rule-lists.logic.test.ts
+
+
+## Acceptance criteria
+- #1 The file docs/specs/02-web-admin/mcadopt-standard.md exists at one path, with no second copy of its text anywhere in the repo outside this card own plan records (its card file and docs/reports/reviews/task-558), and holds the five parts: the mock as the standard, the builder rules with sources, the two seat questions with instruments, the checklist A to F, the fixed acceptance lines.
+- #2 Spec 137 section 7.6 holds trap 15 naming that file, under 320 characters with a path and line source; the test that counts the traps is re-pinned to 15 and proven red before the edit.
+- #3 Spec 126 line 79 and the FE-48 register row carry the dated note of 2026-12-21 on the same line, with no line moved; the surface handbook and the system map are regenerated and their drift locks pass.
+- #4 Every reader of what this card changes is listed in the plan with its path and line and is either on the Files line or named not changed with a reason.
+- #5 The plan carries the checklist A to F, every item, with the plan section that meets each and a result line for each (RR-1242).
+
+
+## Implementation Plan
+PLAN-558-v1 · task-558 · McAdopt standard (card zero) · McFrontend · lane mcadoptstd · board wf2/board at 9634b2713 (every cite below was re-read at this head)
+
+Six fixes to revision 8. Each is checked in the sections below.
+1. The new file needs a role banner. Without one, `spec-split-check.mjs --check` fails, and src/tests/spec-split.infra.test.ts runs that check on the real tree. The rule is arm (vii) at scripts/analysis/spec-split-check.mjs:529-552, and it walks every .md under docs/specs at :499-514.
+2. The Status line must hold one word. The system map takes the whole rest of the line as the status (scripts/generate-system-map.mjs:55-58). Also keep backticks off src/ paths in the file, because the fallback scan at :86-93 would pick them up.
+3. Files-line entries cannot carry "(NEW)". filesEntries splits on commas and uses each piece as a literal path (scripts/analysis/rule-lists.mjs:406-409). The card file goes on the line, as the last closed card did.
+4. "round-287" cannot go on the Ids line. idsClaimed reads only MF, FE, MB and "migration N" (rule-lists.mjs:221-227).
+5. A "15: …" line in this plan would be refused, because the board holds 14 traps at review time (rule-lists.mjs:240-241). Trap 15 is therefore answered in plain text, not in the n: form.
+6. surface-rule-map.json comes off the Files line. The register-row entries carry no note count (scripts/surfaces/_schema/surface-rule-map.json:846-856). `--check` is clean at the head. Leaving it off means no McFrontend surface path is staged, so no prereg or panel record is needed (section 7).
+
+Also corrected: plan-protocol.md is in 00-architecture, not 02-web-admin. No unnumbered file exists in 02-web-admin today.
+
+0. HEAD, IDS, PATH
+- Board head 9634b2713. Type build, milestone m-3, labels LANE-REPORT and McFrontend. The card has no McAdopt label, so card 1's McAdopt test does not judge it.
+- Ids: MF-146 is in ~/Buildo-scratch/ids. round-287 is also there, but no prereg is written, so it stays claimed and unused (ledger ids are never reused). FE id: none. Migration: none.
+- The orchestrator writes the queue row for this card before the fold check (D1); this plan cites the queue for nothing.
+- Path: full plan stage. Not light: docs/specs is not on light.allow.
+
+1. RULES QUOTED
+- RR-1280, MORNING-DECISIONS.md:6985: "This is my concern - needs to be apart of the task plan or something added now - with the pre-checklist etc and all the planning".
+- RR-1281, :6991: "1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it".
+- RR-1278, :6974: "I agree if the grounder agrees …". The grounder's changed point 2 is recorded under RR-1280 at :6988.
+- RR-1242, :6762: "are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen".
+- RR-1238, :6742: no split after the plan.
+- Spec 137 7.6 join rule (137_mcqueue.md:226): "At most 15 traps, one line each with its source. A trap joins on two cards or by name in an operator ruling". RR-1281 names trap 15.
+
+2. THE FILES LINE (written once, into the Description, by the card tool)
+The Files line is written once, in the Description; this plan refers to it and does not repeat it. It holds the card file, the new file docs/specs/02-web-admin/mcadopt-standard.md, Spec 137, Spec 126, Spec 135, Spec 136, the system map and the trap-count test.
+
+Rule-list rows, checked against scripts/analysis/rule-lists.json by row glob:
+- Card file: queue-records (no list).
+- 137_mcqueue.md and 00_system_map.md: queue-records and specs-docs (eng-all).
+- mcadopt-standard.md, 126, 135 and 136: specs-docs (eng-all) and specs-web-admin (surface-136).
+- rule-lists.logic.test.ts: tests (eng-all). The compute-import row needs an import from scripts/lib/compute, which this file does not have.
+- Resolved lists: eng-all, surface-136, plan-protocol (every_task), plus the m-3 increment and milestone lists.
+- Generated outputs on the line: 136_mcfrontend_handbook.md and 00_system_map.md.
+- Red evidence goes under docs/reports/lanes/ (exempt, always allowed).
+
+Is a NEW unnumbered .md in docs/specs/02-web-admin accepted?
+- spec-paths (src/tests/surfaces/spec-paths.infra.test.ts:17): only `NUMBERED_RE = /(?:^|\/)(13[56])_[^/]*\.md$/` is judged. An unnumbered file is outside it. Accepted.
+- System map: the prefix becomes '99' when there is no number (generate-system-map.mjs:41-42), as for plan-protocol (00_system_map.md:24). Sorting puts the row last in Web Admin, after :112.
+- system-map.infra.test.ts:303 (canonical headings): accepted. The file has no Target Files headings.
+- system-map.infra.test.ts:328: skips unnumbered files (`if (!id …) continue`).
+- spec-split arm (vii): accepted only with one banner `> **Role: standard.**` from ROLE_VOCAB (:477-479). The file carries it.
+- generate-target-files.mjs: no blocks, so no drift.
+- check-spec-diff: not triggered.
+- chk3: the globs are src/components/report/**, src/components/search/**, mobile/src/components/** and mobile/src/constants/report*. docs is not among them.
+- Home kept: docs/specs/02-web-admin is the McFrontend home (FE-16, spec-paths.infra.test.ts:1).
+
+3. THE EXACT TEXT OF EVERY EDIT
+
+3a. NEW docs/specs/02-web-admin/mcadopt-standard.md
+- 7,488 characters, measured with wc -m. This is over the "about 6,000" guide. The excess is section 4: the checklist keeps all 33 items (A1-A5, B1-B10, C1-C6, D1-D5, E1-E6, F1), one line each, in the checklist's own order.
+- Left out: task-556's "ADDED bound overlap" item, which is specific to that card.
+- Sources checked by reading:
+- fe.05 (136:46), fe.06 (:49), fe.18 (:85), fe.34 (:133), fe.36 (:139), fe.47 (:172), fe.54 (:193).
+- fe.39 (:148) holds "An empty field shows "Not yet evaluated", never 0".
+- Spec 126 section 0b item 4 (126:75), item 6 (:77), item 8 (:79).
+- RR-1198, 1221, 1238, 1248, 1251, 1260-1270, 1272, 1274-1276, 1278 and 1280-1281: each heading read in MORNING-DECISIONS.md.
+- scripts/analysis/report-schema.mjs (--check at :25), scripts/surfaces/_schema/report-page.json and report-v2.decl.json exist.
+- Changed from revision 8:
+- Rule 2 now matches RR-1263 item 2 and RR-1198 exactly.
+- The unsourced "operator 2026-11-20" rule is gone; the banner cites RR-1275 instead.
+- M2, M3 and M4 are conditional, so cards 1, 4 and 5 can answer them (section 10).
+- The reality-check seat question has a "shows no field" exit.
+- It names the Standard: line that card 1's test reads.
+
+```
+#### McAdopt standard: adopting the approved phone report mock
+
+**Status:** ACTIVE
+
+> **Role: standard.** The one copy of the block every McAdopt card applies whole (Spec 137 section 7.6, trap 15; RR-1280, RR-1281). Cards name this file and never restate it. It condenses the rulings that apply and replaces no rule list (RR-1275).
+
+A McAdopt card's Description carries the line: Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+#### 1. The mock is the standard
+Design and wording are fixed by the approved phone report mock, the fields by the signed field table, and done is measured against the mock (RR-1263 item 7, RR-1276). A question the mock answers is read from it, not asked. Only the engine core (engine, motion, the engine's numbers) enters the repo, once, as the one shared engine; the scene, page files, mock-only texts and trial data never do; the page is rebuilt with existing components (Spec 126 section 0b item 8, dated note 2026-12-21; RR-1248, RR-1278, RR-1281).
+
+#### 2. Rules that bind a builder
+1. Prove the app against the mock on its seven switches: text size, storeys, lot, lane, phone width, phone height, state (RR-1266).
+2. Text at 130% works as on the mock; at 200% cut text is accepted and no line is added (RR-1263 item 2, RR-1198).
+3. One standard element set for every option, in the existing report schema and its generator; no second structure (RR-1260, RR-1261, RR-1262).
+4. Existing components, bindings and patterns only; say what is deleted and reused (Spec 126 section 0b item 4; RR-1267).
+5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
+6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).
+7. Only built options show; each is turned on by its own switch-on card (RR-1262, RR-1270 item 4).
+8. 3D concept images ship and open at best fit; the City trial plan never ships (RR-1264, RR-1251).
+9. The engine fits a concept to the option's max build by declared rules; the bubble shows style, fitted size and max build, never bedrooms or lot size; names come from the saved image file names (RR-1268, RR-1269, RR-1272, RR-1274).
+10. Navigation is a route, tunables are data, every failure has a visible state (fe.36, fe.47, fe.54).
+11. Nothing is cut; no card is split after its plan (RR-1221, RR-1238).
+12. A ruling is quoted verbatim and lands as a register row with one lock or a dated note (Spec 126 section 0b item 6).
+
+#### 3. Seat questions (paste unchanged into the seat prompt)
+Integration. You are given the full mock (path and sha256), its signed field table, the whole McAdopt plan with every later card, and this card. Answer as finding lines. Backward: which existing files and tests read what this card moves, adds or deletes, and is each on the Files line or named not changed with a reason? Forward: do this card's parts fit the finished report as the mock and the later cards draw it, so that no later card must rework them? Name any part shaped only for this card.
+
+Reality check. Your instruments are the report schema generator (scripts/analysis/report-schema.mjs and its outputs, the page table and its declaration) and real stored data, read only; not the parcel audit scripts. Answer as finding lines. First: for every mock field this card shows, is there a schema field, and does real stored data fill it for every option, lot type and state? Where it does not, what does the page show, and does it match the mock's state? If the card shows no field, say so. Second: do the values look plausible on screen?
+
+#### 4. Checklist A to F (RR-1242; the plan carries every item with the section that meets it and a result line)
+A1 Size at registration, file by file from git, tests apart, floor added; over the limits, split now.
+A2 Every file and reader gathered first (grep, path:line), before the planner starts.
+A3 Ids claimed in the ledger and each confirmed free at the board head.
+A4 Open operator choices settled before the planner starts; a grounder rules scope points first.
+A5 Spec 137 section 7.6 texts land before the plan is written or after the lane launches, never between.
+B1 Every not-changed reader traced by reading; a folder line only where one reason holds for all.
+B2 Generators: run order, flags from each header, every file written; an off-list write is restored and named.
+B3 Files line: plain paths, generated outputs, the system map for a new spec path; not the queue file.
+B4 An id row, its test and red evidence in one commit; the id left out of the message.
+B5 Size by group with the registration figures and the stop; no split after this.
+B6 Database steps scheduled: test-stack rehearsal; the dev apply is the operator's typed GO.
+B7 Known traps and the failure-path block in the tool's form.
+B8 No cite of the queue file or a card file in the plan or the grounder's brief.
+B9 Every prereg rule id read RULED, not OWED, in Spec 135; an OWED id is named in words.
+B10 A migration brings the step report refresh (paths on the Files line and in the size) and the DB job constants.
+C1 The real lens prompt measured before the first run; the bound set once.
+C2 plan-readers, then the plan-prep review dry run, then the real run.
+C3 Seats asked as in section 3.
+C4 The grounder rules every finding before any fold; its brief carries the cite rules in full.
+C5 One planner fold, replacing text; plan length before and after.
+C6 A plan edit wipes the review block: run the post step again.
+D1 Queue row committed before the grounder's final re-issue and fold check.
+D2 Any card note before the fold check, never after.
+D3 Fold check and re-issue; save by dry run then save; plan-prep commit dry run then real.
+D4 Name scan of the brief text with the read-only scan function.
+D5 Launch dry run, launch, one Agent call with the BRIEF-FILE line; one Task trailer per card touched.
+E1 The lane copies this checklist into NEXT.md and ticks it in order; a wide related test run at the first edit.
+E2 Off-list path, size over the stop or a contradiction: a grounder rules; the lane goes on.
+E3 Station before the output review; the reviewer file committed before any fix.
+E4 Reviewer brief with the close rules in full and the fix commit's files from git; a re-issued record takes the next number.
+E5 Close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.
+E6 After the push line, no board write until he has pushed.
+F1 Counts from the file; nothing called done without its result line; unverified marked.
+
+#### 5. Fixed acceptance lines (every McAdopt card; each answered met with its evidence, or not applicable with a reason)
+M1. The plan answers trap 15 and applies this file whole.
+M2. Where the card changes what the report draws, once the comparison tool exists: its switch subset's evidence is generated, current to the page-table sha and green; each failed pair is fixed or ruled (RR-1266).
+M3. report-schema.mjs --check is green; once the per-option completeness view exists, strict for every option the card touches (RR-1262).
+M4. Every shown field traces to the signed field table or a page-text key; no literal text or number in a binding (fe.05, fe.34).
+M5. The card reports lines added and removed in mobile/src, src/lib and src/components, and what it deleted and reused (RR-1267).
+M6. Both seat answers are on record as finding lines and ruled.
+M7. No mock page file, mock-only text or trial data is in the diff (Spec 126 section 0b item 8).
+```
+
+3b. Trap 15 in Spec 137
+- Inserted as new line 241, after trap 14 (137_mcqueue.md:240) and before the dated note of 2026-12-11 (now :241, moving to :242). 306 characters.
+```
+15. A McAdopt card applies docs/specs/02-web-admin/mcadopt-standard.md whole: the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, the fixed acceptance lines M1 to M7 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6985, :6991; RR-1280; RR-1281).
+```
+Checked by reading against the test pattern (src/tests/backlog/backlog-brief.logic.test.ts:127-133):
+- The pattern: `items.forEach((l, k) => { if (!l.startsWith(`${k + 1}. `)) …; if (l.length > 320) …; if (!/\S+:\d+/.test(l)) … })` with `if (items.length < 1 || items.length > 15)`.
+- The line starts "15. ", is 306 characters (ASCII) and matches \S+:\d+ ("MORNING-DECISIONS.md:6985"). With it, 7.6 holds exactly 15 numbered lines.
+- The source lines, re-read now: RR-1280's verbatim line is :6985 (heading :6984); RR-1281's is :6991 (heading :6990).
+- No "(one card)" marker: there are two sources and a ruling names the trap.
+- SP5 (backlog-brief.logic.test.ts:449) is unaffected: the new line repeats none of its fragments.
+
+3c. Spec 126 line 79 (item 8)
+- Appended after one space at the end of the line, as items 10 and 11 carry their notes. No line moves.
+- Line 79 is outside the mirror's generated blocks (126:208-354), so generate-spec-mirror.mjs cannot write it.
+- Precedents of the form:
+- 126:81: "Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; MF-78..MF-82; operator, verbatim: …".
+- 126:82: "Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lanes G and R; MF-75)".
+```
+Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1263 item 7, RR-1276, RR-1248, RR-1278, operator, verbatim: "I agree if the grounder agrees" (MORNING-DECISIONS.md:6974); RR-1281, operator, verbatim: "1 and 2 yes" (MORNING-DECISIONS.md:6991)): the approved phone report mock is the standard for the report; the rule above holds for every other mock, brief and export. Its engine core (engine, motion and the engine's numbers; not its scene, page files, mock-only texts or trial data) enters the repo once as the one shared engine (RR-1248), under tests and the full suite; the repo copy is then the source and the mock's build reads it from the repo path. Its page files are not copied: the page is rebuilt with the app's existing components and measured against the mock. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
+```
+
+3d. FE-48 row (Spec 135 line 70)
+- Appended to the last (Status) cell after "Nothing checks the first sentence today.", before the closing " |".
+- Precedents for a note in a Status cell:
+- 135:71 (FE-49): "Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0413, operator, verbatim …".
+- 135:93 (FE-71): "Dated note 2026-12-20 (M-246, prior text kept; FE-71 · McFrontend queue · lane mcreno554, task-554 C2; …".
+```
+Dated note 2026-12-21 (M-246, prior text kept; MF-146 · McFrontend queue · lane mcadoptstd, task-558; RR-1278, operator, verbatim: "I agree if the grounder agrees"; RR-1281, operator, verbatim: "1 and 2 yes"): 126:79 now carries the dated note of this date: the approved phone report mock is the standard for the report; its engine core (engine, motion, the engine's numbers) enters the repo once as the one shared engine; its scene, page files, mock-only texts and trial data are never copied; the rule holds for every other mock, brief and export. This row's lock and status are unchanged; the first McAdopt engine card lands the lock. The adoption block is docs/specs/02-web-admin/mcadopt-standard.md.
+```
+Why this text is safe for the parsers:
+- statusOf reads the leading word (OWED) first (scripts/analysis/mcbylaws/cite-parse.mjs:80-89), so the row stays OWED.
+- The note has no "OWED:" and no "OWED ->". It has no backtick, so locksOf (:68-75) gains no lock. It has no "|", so the row's cells do not change.
+- It holds one "Dated note \d{4}" match. The handbook then prints only "+1 dated note" (generate-surface-handbook.mjs:43, :146; generate-bylaw-handbook.mjs:128).
+- It is not a "Current reading" note, so READING_FRAME (:74) is not involved.
+- The note-length test does not apply. It joins only the six tooling-kind lists, and queue-137 is off (rule-lists.logic.test.ts:1010-1011). Neither Spec 126 nor Spec 135 is among them.
+
+3e. The re-pin, src/tests/backlog/rule-lists.logic.test.ts
+- :1323: the title "…gives the 7 failure cases and still 14 traps" becomes "…gives the 7 failure cases and 15 traps".
+- :1326: `toHaveLength(14)` becomes `toHaveLength(15)`.
+
+4. GENERATORS (B2), in order, in commit C2
+1. After the Spec 135 edit: `node scripts/surfaces/generate-surface-handbook.mjs --write`, then `--check` (usage at :20-21).
+ - It writes 136 line 176, which becomes "Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts · +1 dated note".
+ - The header stays "Rules rendered: 74" (136:28).
+ - It also rewrites surface-rule-map.json, expected byte-identical. Check with `git diff --quiet scripts/surfaces/_schema/surface-rule-map.json`. If it differs: restore it, stop, and a grounder rules (E2).
+ - At the head, `--check` exits 0, "up to date (74 rules)".
+2. After the new file: `npm run system-map`, which runs node scripts/generate-system-map.mjs (package.json:21). It has no --check; the check is system-map.infra.test.ts:28-31.
+ - One row is appended after 00_system_map.md:112: "| 99 | `02-web-admin/mcadopt-standard.md` | McAdopt standard: adopting the approved phone report mock | — | — | ACTIVE |".
+ - The lines after it shift down by one.
+ - At the head the committed map equals buildSystemMap().md (checked read-only; 121 specs).
+3. Spec 137: nothing is written. The hash is computed (rule-lists.mjs:88) and moves from fada09fc2c1c to a new value.
+4. Checks that write nothing:
+ - `node scripts/analysis/spec-split-check.mjs --check` (arm vii, role banner).
+ - `node scripts/analysis/rule-lists.mjs page --check` (current at the head; 136 stays 1 part).
+ - `node scripts/analysis/backlog-brief.mjs --task task-558 --lane mcadoptstd --planner`: prints 15 traps and the new hash line.
+5. Not run: generate-spec-mirror.mjs. Line 79 is outside its blocks, no test calls it (git grep in src/tests: none), and 126:275 records that it throws at the tip.
+
+5. TESTS FIRST AND STEPS
+C1, red:
+- Re-pin :1323 and :1326 to 15.
+- Run that file with the repo's unit test runner, filtered to FP1 (the -t FP1 form). It must fail with "expected length 15, received 14". Save the output to docs/reports/lanes/<date>/mcadoptstd/red-C1.out.
+- Commit (form in section 7).
+- No other test turns red in C1.
+C2, the work, in this order:
+1. Add the new file.
+2. Insert trap 15.
+3. Append the 126:79 note and the FE-48 note.
+4. Run generator steps 4.1, 4.2 and 4.4.
+5. Run green, using the runner on these files:
+ - rule-lists.logic.test.ts (FP1 now 15).
+ - backlog-brief.logic.test.ts (KT1 :137, KT2 :169, KB1 :338, PB1 :419, SP5 :449).
+ - backlog-lane.logic.test.ts (ktBlock :767-769, :1397).
+ - system-map.infra.test.ts.
+ - src/tests/surfaces/handbook-rule-map.logic.test.ts.
+ - src/tests/spec-split.infra.test.ts.
+ - src/tests/spec132-handbook-roles.logic.test.ts.
+ - src/tests/surfaces/spec-paths.infra.test.ts.
+ - src/tests/surfaces/contract-binding.logic.test.ts and src/tests/surfaces/render-smoke.logic.test.ts (both parse 135 rows).
+6. One-copy check: `git grep -n "Rules that bind a builder" -- . ':!backlog' ':!docs/reports'` returns the new file only.
+7. Commit.
+Tests that turn red inside C2 and go green in the same commit: the system-map drift lock until step 4.2, and the handbook drift lock until step 4.1. No other count pin moves: git grep found no pin of the hash and no other "14 traps" pin in scripts or src/tests.
+Then: the station, the output review, close and fold by the tools (E3-E5).
+
+6. DRIFT LOCKS
+- system-map.infra.test.ts:28-31.
+- handbook-rule-map.logic.test.ts. Its only note-count pin is fe.02 at :189.
+- spec-split.infra.test.ts, which runs the real-tree --check.
+- rule-lists page --check.
+All green at C2.
+
+7. COMMITS AND TRAILERS
+Commit 0 / prereg / panel: none.
+- Gate rule, panel.mjs:11-13: "a McFrontend surface path (the policy's `frontend` list) also needs `docs/reports/panels/<MF-n>.json`, named by `McFrontend-Task`".
+- cite-arms.mjs:7-9: "a commit touching a McFrontend surface path … gets a SECOND, independent judgement: `McFrontend-Task: MF-n`, the task's newest prereg-<MF-n>-<k>.json in the PARENT tree".
+- The commit gate's fast path (scripts/analysis/mcbylaws/gate.mjs:322) runs only for layer23, literal-scope, DB-scope or frontend paths. The frontend globs are scripts/surfaces/**, src/lib/surfaces/**, src/tests/surfaces/**, src/tests/fixtures/surfaces/**, src/components/surfaces/**, mobile/src/components/surfaces/**, mobile/src/vendor/rnr/**, mobile/components.json, src/app/(maxbld)/** and src/components/report/** (mcbylaws/protected-paths.json). No path on this Files line is among them.
+- Spec 135 is on the "protected" list. That list only adds the push-time "Approve this push?" prompt (gate.mjs:625-640), which the operator answers.
+- Precedent: 49c2b7226 (task-536) added dated notes to Spec 135 rows with Spec 136 regenerated, with no prereg and no McFrontend-Task trailer.
+- If 4.1 ever changes surface-rule-map.json, that path is a frontend path and needs the prereg and panel. That is why it is restored and sent to a grounder, not committed.
+
+C1:
+- Message: "test(137_mcqueue): task-558 C1, the known-traps count pin moves from 14 to 15, proven red before the fifteenth trap lands"
+- Trailers: Task: task-558; Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>.
+- Precedent for a red-only commit: commit 4564c111d (a red-only test commit).
+
+C2:
+- Message: "docs(137_mcqueue): task-558 C2, the one McAdopt standard file, the fifteenth known trap naming it, and the dated notes on the mock rule in Spec 126 item 8 and its register row; Spec 136 and the system map regenerated"
+- Trailers:
+- Operator-Ruling: RR-1280 (2026-12-21, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6985, "This is my concern - needs to be apart of the task plan or something added now - with the pre-checklist etc and all the planning"), RR-1281 (2026-12-21, :6991, "1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it"), RR-1278 (2026-12-21, :6974, "I agree if the grounder agrees"), RR-1242 (2026-12-21, :6762)
+- Spec-diff: Spec 137 section 7.6 gains one trap line; Spec 126 item 8 and its register row gain one dated note each; one new spec file; Spec 136 and the system map regenerated
+- Task: task-558
+- Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+- Both messages avoid every M-n, LC-n, R-XX, INV-n, BOOT-1 and FE-n token (cite-parse.mjs:11, :31). The row is named in words ("its register row"). "M-246" stays only in the spec text.
+- A refused hook means stop and report; never bypass.
+
+8. DATABASE: none.
+
+9. READERS (B1, traced by reading at 748160d1c; the tool list READERS-558-tool.out reconciled)
+On the Files line: src/tests/backlog/rule-lists.logic.test.ts (the trap-count pin, re-pinned to 15); docs/specs/02-web-admin/136_mcfrontend_handbook.md and docs/specs/00-architecture/00_system_map.md (generated; fe.48 gains +1 dated note and the map gains one row).
+
+src/tests/fixtures/surfaces/: not changed, these are captured render goldens of surfaces; screen-fixture.ts links them only because a golden holds the Spec 126 path as its spec field value (sections 11a.7 and 11b.2, neither edited here); none holds the text of Spec 126 line 79, the FE-48 row, the handbook line, Spec 137 or the system map, and neither generator this card runs writes any of them
+src/tests/fixtures/report-page/: not changed, these are page-capture goldens and props goldens written by report-page-capture and the phone golden test, not by this card; backlog-fold.logic.test.ts and rule-lists.logic.test.ts name this folder only as a path string in a temporary board or a light-path check, and no file here holds any text this card edits
+scripts/analysis/gates/rule-map.mjs: not changed, it holds the Spec 136 path as the constant SURFACE_HANDBOOK_REL and the generator registry; the path does not move, and Spec 136 has no generated size cap in the split manifest
+scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it parses Spec 135 rows only for FE ids a DONE queue row owns; FE-48 stays OWED with the same lock, so the MF-146 row owns no FE row (section 12 D1)
+scripts/analysis/rule-lists.mjs: not changed, knownTraps reads the 7.6 section at run time, so the count of 15 and the new hash come out with no code change
+scripts/violations/generate-surface-registry.mjs: not changed, it uses the Spec 126 path only as text inside the SPEC LINK lines it writes (lines 939 and 1308) and never reads the file
+src/tests/fixtures/mcbylaws-gate/gate-driver.mjs: not changed, it is a CLI driver for the gate tests, which build their own temporary repos with a synthetic Spec 135; the real register is not read
+src/tests/backlog/backlog-brief.logic.test.ts: not changed, line 112 pins the cite 137_mcqueue.md:84, which does not move because the insert is at line 241; KT1 allows 15 traps, and KT2, KB1, PB1 and SP5 read the live section
+src/tests/backlog/backlog-fold.logic.test.ts: not changed, line 594 reads the 7.4 line that begins A lane is folded, which this card leaves alone; the goldens it names are written into a temporary board only
+src/tests/backlog/backlog-lane.logic.test.ts: not changed, line 441 counts the task-515 and task-483 dated notes, which this card leaves alone; ktBlock builds its expected block from the live trap list
+src/tests/backlog/check-backlog-task.logic.test.ts: not changed, line 60 writes a stand-in Spec 137 into a temporary repo to test the task hook; the real file is not read
+src/tests/deepseek-exec-policy-parity.infra.test.ts: not changed, line 74 checks that the system map path is on the reserved list of exec-policy.json; the path does not move
+src/tests/gate-spec-diff.infra.test.ts: not changed, line 99 feeds the system map path to specDiffDecision as a staged name; no file content is read
+src/tests/mcbylaws-frontend.logic.test.ts: not changed, line 279 writes its own synthetic REG135 register into a temporary repo; the real Spec 135 row text is not read
+src/tests/mcbylaws-gate.logic.test.ts: not changed, line 566 writes its own feRegister text into a temporary repo, so the real FE-48 row does not reach this test
+src/tests/spec-notes-1b.logic.test.ts: not changed, it reads the one Spec 126 line carrying the FIX.SPECS task-376 note marker, and the new note on line 79 does not hold that marker
+src/tests/spec134-resolve-bylaws.logic.test.ts: not changed, line 39 matches the Spec 134 row of the system map by its own text, and adding the new 02-web-admin row does not change that row
+src/tests/surfaces/contract-binding.logic.test.ts: not changed, it parses Spec 135 with parseRegisterRows, and FE-48 keeps status OWED and its one lock because the note has no backtick and no OWED marker
+src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, line 491 pins the Spec 136 path constant; the drift lock passes once the handbook is regenerated in step 4.1, and only fe.02 has a note-count pin
+src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Status block at the top of Spec 126 and the 11b.3 headings, not section 0b line 79
+src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it checks each lock path in the register; the FE-48 lock path and its OWED status are unchanged and the note adds no backticked path
+src/tests/surfaces/render-smoke.logic.test.ts: not changed, it parses Spec 135 rows for status and locks, both unchanged for FE-48 because the note starts after the existing OWED text
+src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, its note windows start at the RULES.ACC anchors at Spec 126 lines 814 and 1021 and at the FE-39 row; a note added at line 79 or on the FE-48 row lies outside those windows
+src/tests/surfaces/screen-fixture.ts: not changed, it is a fixture writer that puts the Spec 126 path string into temporary goldens as a spec field; the path does not move
+src/tests/surfaces/spec-paths.infra.test.ts: not changed, it judges only files named 135_ or 136_, so the unnumbered new file and the edited 135 and 136 at their ruled paths pass
+src/tests/system-map.infra.test.ts: not changed, its drift lock passes after npm run system-map, and the new file has no Target Files section and no number for the heading or step checks
+src/tests/spec-split.infra.test.ts: not changed, its real-tree check passes because the new file carries exactly one Role standard banner, as arm vii requires
+src/tests/spec132-handbook-roles.logic.test.ts: not changed, it pins the role banners of Specs 122 to 132 by name and the role vocabulary, and neither moves
+scripts/analysis/backlog-brief.mjs: not changed, the planner brief prints the live 7.6 lines and the hash computed by knownTraps
+scripts/surfaces/generate-surface-handbook.mjs: not changed, it is the generator run in step 4.1; a dated note in a Status cell changes only the printed note count
+scripts/surfaces/_schema/surface-rule-map.json: not changed, its FE-48 entry holds id, kind, status and source with no note count, so the regenerated file is byte-identical (checked in step 4.1)
+scripts/analysis/spec-split-check.mjs: not changed, arm vii accepts the new file because it has the one standard banner, and none of the edited specs has a budget or a size cap
+scripts/analysis/generate-target-files.mjs: not changed, the new file carries no target-files or chain block, so nothing is planned or drifted for it
+scripts/generate-system-map.mjs: not changed, it is the generator run in step 4.2 and gives the unnumbered file prefix 99 and the status ACTIVE
+scripts/violations/generate-spec-mirror.mjs: not changed, it writes only the generated blocks at Spec 126 lines 208 to 354, never line 79
+scripts/analysis/mcbylaws/cite-parse.mjs: not changed, statusOf reads the leading OWED of the FE-48 cell first, and locksOf finds no new backticked test path in the note
+scripts/analysis/policy-checks/chk3-nothing-new.mjs: not changed, docs/specs matches none of the chk3 component globs in policy-config.json
+scripts/hooks/pin-tests.mjs: not changed, it maps contract-binding and render-smoke as readers of Spec 135, and both are traced above as unaffected
+scripts/analysis/gates/mobile-literals.mjs: not changed, it cites Spec 136 lines 46 and 163, which keep their place since only line 176 changes in content
+scripts/analysis/rule-lists.json: not changed, no row or list moves, and the rule-lists page stays current with Spec 136 still one part
+docs/reports/generated/rule-lists-by-kind.md: not changed, page --check reports it current and the 136 list stays one part after the added note count
+- Open plans carrying a trap hash: see section 13.
+
+10. SEAT QUESTIONS FOR THIS CARD'S REVIEW (operator's request; paste unchanged)
+Integration. You are given the whole of revision 8 (~/Buildo-scratch/plan-phone-adoption-20261216/PLAN-PHONE-ADOPTION-revision8-planner-handback.txt, Part 1, its ten cards), this plan, and the board at its head. Answer as finding lines. Backward: which existing files and tests read what this card adds or changes (the new spec file in docs/specs/02-web-admin, Spec 137 section 7.6 and its hash, Spec 126 line 79, the FE-48 row, Spec 136, the system map, the trap-count pin), and is each on the Files line or named not changed with a reason? Forward: can each of the ten adoption cards answer trap 15 and carry M1 to M7 exactly as written? Name any line that does not fit a card: for example COMPARE, which builds the comparison tool (M2); ENGINE-1 and ENGINE-2, which show no report field (M4, the reality-check question); or GEN-1, which lands the per-option view M3 waits for. Can card 1's McAdopt test read the Standard: line as this file states it? Does trap 15's wording leave every non-adoption card a clean "not applicable"?
+Reality check. Your instruments are the real files, read only. Answer as finding lines. For every source the new file, the trap line and the two notes cite (each fe id in Spec 136, each RR id in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, each Spec 126 item, each path, the two MORNING-DECISIONS.md line numbers), does it exist, and does it say what the text claims? Then: is each checklist line in section 4 of the file the same item as PRE-PLAN-CHECKLIST.txt's line of the same letter?
+
+Forward fit as I read it:
+- M2, M3 and M4 are written conditionally for this reason: COMPARE is card 1, the per-option view lands in GEN-1 (card 2), the signed field table arrives in GEN-2 (card 3), and the engine cards show no field.
+- Card 1's test reads the line form `Standard: docs/specs/02-web-admin/mcadopt-standard.md` (revision 8 Part 1, "Every card").
+
+11. SIZE BY GROUP (bytes of review diff, with -U3 context measured from the files)
+| group | bytes |
+|---|---|
+| new file | 7,500 |
+| Spec 135 :70 (old and new row, plus context :67-73 of 13,603) | 16,700 |
+| Spec 126 :79 (old and new line, plus context :76-82 of 7,689) | 9,600 |
+| Spec 137 trap line (context 2,726) | 3,100 |
+| Spec 136 :176 (context 1,002) | 1,200 |
+| system map row (context 2,914) | 3,100 |
+| test re-pin | 1,500 |
+| card file (status, notes, summary) | 6,000 |
+| red evidence | 0 (docs/reports/lanes/** is exempt) |
+| Total | about 48,700 |
+- Generated outputs counted: 2 (136 and the map).
+- Registration figures: expected 59,000, stop 80,000 (card). The measured groups come under the expected figure. The stop stays 80,000, within Spec 137:209's 80,000 per part. No split (RR-1238).
+
+12. CHECKLIST (PRE-PLAN-CHECKLIST.txt, every item, in its own letters). Result column filled when the step runs.
+| item | met by | Result |
+|---|---|---|
+| A1 size at registration | card: 59k, stop 80k; section 11 | |
+| A2 files and readers first | A2-READERS.txt reconciled in section 9 | |
+| A3 ids claimed and free | MF-146 and round-287 in ~/Buildo-scratch/ids; section 0 | |
+| A4 operator choices settled | RR-1278, RR-1281 (no tool card); nothing open | |
+| A5 7.6 texts outside a plan window | section 13 (task-524 condition) | |
+| B1 not-changed lines traced by reading | section 9 | |
+| B2 generators: order, flags, written files | section 4 | |
+| B3 Files line | section 2 | |
+| B4 id row, test, red evidence in one commit | not applicable, no register row or id row is added | |
+| B5 size by group and stop | section 11 | |
+| B6 database steps | none, section 8 | |
+| B7 traps and failure paths in the tool's form | the tail | |
+| B8 no queue or card-file cites | whole plan (the queue's next-id line is named only as the orchestrator's D1 step) | |
+| B9 prereg ids RULED | not applicable, no prereg (section 7) | |
+| B10 migration step reports | not applicable, no migration | |
+| C1 lens prompt measured, bound set once | orchestrator | |
+| C2 plan-readers, then the dry run | orchestrator, after the Files line is written | |
+| C3 seats as asked | section 10 | |
+| C4 grounder rules every finding first | GROUNDER-PLAN.md | |
+| C5 one fold, length stated | planner | |
+| C6 post step re-run after any edit | orchestrator | |
+| D1 queue row for this card, owning no FE row (the FE-48 row stays OWED and mcbylaws-queue-check.mjs refuses a DONE row that owns an OWED FE id), and the next-free line, committed before the final re-issue | orchestrator | |
+| D2 card notes before the fold check (including the AC#1 note, section 15) | orchestrator | |
+| D3 fold check, save, plan-prep commit | orchestrator | |
+| D4 name scan of the brief | orchestrator | |
+| D5 launch dry run, launch, one Agent call | orchestrator | |
+| E1 checklist in NEXT.md; wide related run at the first edit | lane (the section 5 test list) | |
+| E2 off-list write or size goes to a grounder | lane (rule map in 4.1) | |
+| E3 station before the output review; reviewer file first | lane | |
+| E4 reviewer brief and Fixed lines from git | orchestrator | |
+| E5 close, fold, queue row BUILT, station, push check, push line | orchestrator; fold only under section 13 | |
+| E6 no board write until he pushes | orchestrator | |
+| F1 counts from files; result lines; unverified marked | whole plan | |
+
+13. PLANS IN FLIGHT WHOSE TRAP HASH THIS MOVES
+- The board holds fada09fc2c1c. No open card carries it; only BUILT cards do. Open cards carry the older dd765dcdab10: task-126, 505, 524 and 546 (LATER) and task-496 (RUNNING).
+- The hash is checked only in plan-prep review (rule-lists.mjs:1024-1030). backlog-lane.mjs, check-lane-close.mjs and backlog-fold.mjs do not read it (grep: none).
+- This card's Spec 137 edit reaches the board only at its fold.
+- What must be true before the fold: task-524 (LATER, PLAN-IN-REVIEW, refresh record docs/reports/reviews/task-524/REFRESH-PLAN-7.md at 1d712ba4c) is either launched, or has no plan-prep run (review, post or commit) in progress. The same holds for any other card the orchestrator has between review and launch. The orchestrator checks this at E5 with backlog-next.
+- After the fold:
+- Any open plan that is reviewed again (524, 126, 505, 546) takes the new line from `backlog-brief.mjs --planner` and adds a "15:" line ("15: not applicable, …" for a non-adoption card). That is a plan edit, so it goes through `plan-prep review --new-round` (C6).
+- `plan-prep refresh` moves cites only. None of these cards' grounder files cites Spec 137 at line 241 or later (grep: only task-556's do).
+- task-496 is RUNNING and unaffected.
+
+14. NOT BUILT
+- The tool card (RR-1281). No hook, gate, brief or rule-lists.json row is edited, so the grounder's whole-list row option is not taken.
+- The McAdopt card test: card 1 builds it.
+- The FE-48 lock src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts: card 4 builds it, extended by the grounder's purity and sha checks.
+- A seat-prompt generator; the seat questions stay pasted by hand from section 3 of the file.
+- The Spec 08 A7 note (the grounder called it optional).
+- An edit to the pipeline-reality-check agent definition (overridden by the brief instead).
+- The mock build's sha check against the repo copy (scratch only; CI cannot see it).
+- Carried items (trap 14): GROUNDER-MOCK-RULE's lock extension and the module form go to cards 4 and 5 (revision 8 Part 1). The sampleScene.ts path correction is already in revision 8 card 5.
+
+15. POINT FOR THE ORCHESTRATOR (before D2)
+- AC#1 says there is "no second copy of its text anywhere in the repo". This plan holds the full file text on the card (backlog/tasks), and the review records (docs/reports/reviews/task-558/) will copy it too.
+- Recommended: a card note before the fold check reading AC#1 as "outside this card's own plan records (its card file and docs/reports/reviews/task-558/)". Card 1's McAdopt test should exclude backlog/ and docs/reports/ in the same way.
+
+16. WHAT I COULD NOT VERIFY
+- That none of the long-stale RUNNING cards (236, 307, 366 and others) changes 137, 126, 135, 136 or the map. The orchestrator re-checks at launch (trap 4).
+- That spec-split-check's other arms (budgets, citations) pass for the new file. They are run in step 4.4.
+- That the handbook prints exactly "+1 dated note" on fe.48. Inferred from the generator code.
+- That the rule map is byte-identical after --write. Inferred from the code; checked in 4.1.
+- That the pre-commit run accepts the red-only C1 commit. task-556 C1 is the precedent.
+- That no test runs audit_all_specs.mjs or harvest-tests.mjs over the folder.
+- That every tool that might re-read the closed task-556 and task-528 records' cites to Spec 137:241 does not exist.
+- plan-readers output: not run, because there is no Files line on the card yet.
+
+Failure-path block:
+null: not applicable, this card changes spec text and one count pin; no code path reads a value that could be null.
+link expired: not applicable, this card adds no signed link and no cached link; it is spec text and one test re-pin only.
+request fails: not applicable, no request is made by anything this card adds; the generators read local files only.
+row absent: not applicable, no database row is read or written; the register row FE-48 gains a note and keeps its status.
+user not entitled: not applicable, no user-facing path or entitlement check is added or changed by these text edits.
+Reduce Motion: not applicable, there is no animation or UI change; the engine and motion rules are text for later cards.
+read error: not applicable, no runtime read is added; the generators already fail closed on a bad input file.
+
+Database: adds no table, the card edits spec text, regenerates two documents and re-pins one test count
+
+Ids claimed: MF-146
+
+Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
+1: applies, section 5 C1. The trap-count pin moves once, 14 to 15, in C1 only; no second commit moves it, so one re-pin is planned.
+2: applies, sections 2 and 4. Spec 136 and the system map are on the Files line with their generators and order; the rule map is checked byte-identical.
+3: applies, section 7. The messages name the row in words, with no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE-n token.
+4: applies, the plan heading and section 16. Every cite was re-read at 9634b2713; the orchestrator re-checks the running lanes at launch.
+5: not applicable, no page-table key is added or removed; the card edits spec text and one backlog test pin only.
+6: not applicable, the one new file is docs/specs/02-web-admin/mcadopt-standard.md, outside every chk3 component glob in policy-config.json.
+7: applies, sections 5 and 9. The count pin rule-lists.logic.test.ts:1326 is re-pinned and every other pin found by grep is named not changed.
+8: not applicable, the card adds no flag; nothing reads a new data source or holds a new value at run time.
+9: not applicable, no golden is captured or carried over; the two generated documents are written by their own generators.
+10: applies, section 2. The Files list is written once, in the Description, by the card tool.
+11: not applicable, the card writes no loop round or tool record of its own; review records follow the tools' next-number rule.
+12: not applicable, there is no UI change; the file only states rules that later cards apply to the phone layout.
+13: applies, section 3a rule 6. "Not yet evaluated" is copied from fe.39 (136:148) and RR-1198 and names both sources.
+14: applies, section 14. The GROUNDER-MOCK-RULE items (lock extension, module form, sampleScene path) are carried to cards 4 and 5 in the not-built list.
+Trap 15 (added by this card; the board holds 14 until the fold, so it takes no numbered line here): this card is its source and lands it. It is not a McAdopt card, so the file's acceptance lines do not bind it. It still meets RR-1242 and RR-1279 through sections 10 and 12.
+

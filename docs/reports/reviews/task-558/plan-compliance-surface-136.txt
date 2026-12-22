@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T02:13:35.005Z file_sha256=9da31826e784eff27a7dd9676c64358c65ca4adb5e52b8b29e68c73435238b26 prompt_sha256=a261aa15d579a7800adc0343d624a1e2d9518922a1905114dc9fe1f2d8afe075
+🔍 Lens review of docs/reports/reviews/task-558/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#5 "with the plan section that meets each and a result line for each" — plan section 12 "Result column filled when the step runs" and rows like "| A1 size at registration | card: 59k, stop 80k; section 11 | |" — the Result column is empty for all 33 items, so no result line exists for each item, AC#5 unmet (a TODO placeholder per the UNMET rule) — fill a result/evidence line for every checklist item (or the verification that will produce it) before plan-lock
+DEFER severity=MED — AC#4 "Every reader of what this card changes is listed in the plan with its path and line and is either on the Files line or named not changed with a reason" — plan section 16 "That no test runs audit_all_specs.mjs or harvest-tests.mjs over the folder." — the plan admits possible unlisted readers of docs/specs, so AC#4 completeness is unproven — confirm audit_all_specs.mjs and harvest-tests.mjs do not read the new file or edited specs and name them not changed with a reason
+DEFER severity=LOW — AC#4 "listed in the plan with its path and line" — plan section 9 "READERS (B1, traced by reading at 748160d1c; the tool list READERS-558-tool.out reconciled)" vs plan opening "board wf2/board at 9634b2713 (every cite below was re-read at this head)" — reader path:line cites were traced at an older commit than the stated head, so line numbers may be stale — re-trace section 9 at 9634b2713 or state the commit used consistently
+MET — fe.08 — docs/specs/02-web-admin/mcadopt-standard.md — new spec placed in the McFrontend doc home and 136 handbook regenerated
+MET — fe.09 — plan section 3d "the FE-48 lock path and its OWED status are unchanged and the note adds no backticked path" — register lock still resolves
+MET — fe.16 — plan section 2 "mcadopt-standard.md, 126, 135 and 136: specs-docs (eng-all) and specs-web-admin (surface-136)" — new spec in docs/specs/02-web-admin, 135/136 stay, no tooling change
+MET — fe.48 — plan section 3c dated note 2026-12-21 lands the ruled approved-mock standard and keeps the reference-only rule for every other mock, brief and export
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 84   Unmet: 2
+Rules met: fe.08, fe.09, fe.16, fe.48
+
+---
+⏱  55451ms (55.5s)
+📊 Tokens — total: 43750, input: 29518, output: 14232, reasoning: 13623

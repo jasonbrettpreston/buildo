@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-22T02:13:35.005Z file_sha256=3fe648becb349fdb573839a2ed463a8980dc843427bd0f4667ee5ec992a2e1e5 prompt_sha256=c2629ead362d5d83d9813a1afbca17e76d21d16a0ed5da1dc0a7a8e2a255da6a
+🔍 Lens review of docs/reports/reviews/task-558/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan §5 C2 step 3 "3. Append the 126:79 note and the FE-48 note." — A retry or partial rerun has no dedup key, so the same dated note can be appended twice to Spec 126 line 79 and the FE-48 row, and the regenerated handbook will silently print +2 dated note. — Make the append conditional on a grep for the task id and dated note before writing, or restore both files before re-running.
+DEFER severity=MED — plan §15 "Card 1's McAdopt test should exclude backlog/ and docs/reports/ in the same way." — The planned one-copy guard excludes whole backlog/ and docs/reports/ trees, so a second copy in another task card or another task's review record is not caught and AC#1's single-copy rule is not enforced. — Exclude only the task-558 card file and docs/reports/reviews/task-558, and run the grep over the rest of the repo.
+DEFER severity=MED — plan §4.1 "If it differs: restore it, stop, and a grounder rules (E2)." — On an unexpected surface-rule-map.json diff the plan restores only that file after the multi-file --write has already rewritten 136_mcfrontend_handbook.md, leaving generated handbook and map out of sync for any later resume. — Restore all outputs of the generator (136 and surface-rule-map.json) before stopping, or run the write in a clean worktree and discard it wholly.
+
+VERDICT: PASS on error-path safety
+Paths walked: dated-note append, generator --write/--check, trap-count re-pin, one-copy dedup, red-only commit, hook refusal   Unguarded: 3
+
+---
+⏱  55019ms (55.0s)
+📊 Tokens — total: 45433, input: 32920, output: 12513, reasoning: 12128
