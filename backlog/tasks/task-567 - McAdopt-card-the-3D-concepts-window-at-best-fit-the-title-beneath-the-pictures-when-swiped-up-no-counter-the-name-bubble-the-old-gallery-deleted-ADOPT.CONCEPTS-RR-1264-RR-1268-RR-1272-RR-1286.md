@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:39:00Z'
+updated_date: '2026-12-22T19:51:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -79,4 +79,6 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (grounder, RR-1294, RR-1298): this card takes the Tracked Lots row showing the saved option and a small picture of the saved concept, signed through src/lib/media/storage.ts; it needs the next Small Pages round to draw frame 14 with that picture before this card's plan. Files add TrackedBinding.tsx, mobile_tracked_lots descriptor and content, tracked.ts, types.ts, trackedLots.ts, the fixtures. Size re-registered: expected about 326,000, stop 336,000. Operator ruling RR-1302 (2026-12-22), verbatim, the part on this: "2. yes add" (in reply to the proposal to join this work to this card with the raised stop). RR-1298: the row shows the saved option and a small picture of the saved concept.
+
+Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts title (swiped up) - 5 DESgin Concepts above (2) Bubble heart - 1 Beside the title (3) Bold figure - Figure as the main bubble figures.  Only possible improvements - the heart colour - on brand for the report (b) add more trial material and concepts for the engine - can we also add this later.  Let's sign off on the mock - if you can just include a note to change the heart colour than we are good.  No new mock"): the signed mock is phone report mock v34 (report-phone-v34.html sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) read with Concepts title 5, Bubble heart 1 and Bold figure 2. This card draws the concepts window as v34 shows it on every option (RR-1293, RR-1295, RR-1296): counter N of M swiped up on every concept image and never at rest; swiped up, DESIGN CONCEPTS above the pictures and the centre concept name beneath; an option shows the window only when its own concepts exist as data, never another option's pictures. Heart colour: every heart takes the report brand colour from the existing design tokens (his note; no new mock).
 <!-- SECTION:NOTES:END -->
