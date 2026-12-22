@@ -6,13 +6,19 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:28:00Z'
+updated_date: '2026-12-22T16:33:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
   - McAdopt
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-569/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-569/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-569/seat-integration-1.md
+  - docs/reports/reviews/task-569/seat-reality-check-1.md
+  - docs/reports/reviews/task-569/seat-regression-1.md
 priority: high
 type: build
 ordinal: 240210
@@ -838,4 +844,33 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 13: applies, section 3.7 (the admin labels name their source, RR-1286 item 5 and A4 point 6, and say not shown yet), 3.3 (refusal texts) and 3.8 (the plain preview sentence)
 14: applies, section 8 (what task-560 and task-568 carry, and the not-built list)
 15: applies, sections 12, 13 and 14 (the standard applied whole: the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, M1 to M7)
+
+Plan review round 1: 57 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-569/GROUNDER-PLAN.md; triage docs/reports/reviews/task-569/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded c4, typed after his
+plan-compliance-mobile-90#1 MED folded After REHEARSAL.pass
+plan-compliance-mobile-90#2 MED folded The concept write ta
+plan-compliance-mobile-98#1 MED folded named on the card as
+plan-compliance-mobile-99-p1#1 MED folded appended after the M
+plan-compliance-mobile-99-p1#3 MED folded c1 to c4 typed in hi
+plan-compliance-mobile-99-p2#1 MED folded A mismatch is a fix
+plan-compliance-mobile-99-p2#3 MED folded No ownership, bridge
+plan-compliance-ms-1#1 MED folded which a generator ru
+plan-compliance-plan-protocol#2 MED folded its output saved in
+plan-compliance-step-132#1 MED folded The lane never runs
+plan-compliance-surface-136#1 MED folded It diffs the output
+plan-engineering-eng-all#3 MED folded npm run typecheck af
+plan-engineering-eng-all#4 MED folded The stored-record or
+plan-error-paths#2 MED folded a module-level set o
+integration#1 MED folded Open choice, pending
+integration#2 MED folded The generator alread
+integration#3 MED folded C2 is re-run on the
+integration#4 MED folded Known wrong-refusal
+reality-check#1 HIGH folded answers err('REPORT_
+reality-check#3 MED folded Route 1, an admin re
+reality-check#4 MED folded signed out: the gate
+reality-check#7 MED folded All eight read 'Bene
+regression#1 MED folded An untracked lot ans
+regression#2 MED folded P8 parcels-tracked.i
+regression#3 MED folded a stated departure f
+regression#4 MED folded T5 pins what keeps t
 <!-- SECTION:PLAN:END -->
