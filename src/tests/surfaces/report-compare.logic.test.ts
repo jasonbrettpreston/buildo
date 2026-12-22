@@ -7,9 +7,18 @@
 // locks, each red on a planted file: (1) the host require and every use of the globalThis input sit only inside the positive if (__DEV__) block, and the
 // path after it returns the Redirect; (2) no top-level import or require of ReportPageHost or of src/tests/fixtures; (3) no Image import from
 // react-native; (4) no navigation call and no window. or document. token; (5) no hook is called.
+// C3 (plan 7a, section 10): the tool blocks test the pure parts of scripts/analysis/report-compare.mjs with no browser: the sha refusal and the post-run
+// re-hash refusal; the switch map refusing an unknown value; argument refusals with nothing spawned and nothing written; the three pair tiers with
+// ambiguous text left unpaired; judge at 2 and 2.5 px, 4% and 4.5%, cut at 1.5 px, overlap, hit at 47.5 and 48; drawnSha; writeRun one suffix per run,
+// never over a file; no planted mock text in any table. Pairs and boxes are built by the two typed builders below (no factories entry).
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import {
+  DEFAULT_LAYOUT, OPTION_IDS, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, run, sha256, shaRefusal, subset,
+  tableFor, tableName, viewportOf, writeRun,
+} from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
 const ROUTE = 'mobile/app/(auth)/report-compare.tsx';
@@ -84,5 +93,210 @@ describe('the harness route (MF-147 C2; plan section 5): five locks on mobile/ap
   });
   it('comments are stripped before the locks are read (a header comment naming window. is not a problem)', () => {
     expect(routeProblems(`// window.location and router.push are named in this comment only\n${real()}`)).toEqual([]);
+  });
+});
+
+// ---- C3: the tool (plan 7a) ----
+type Box = { x: number; y: number; w: number; h: number };
+/** Builder 1: a box. */
+const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
+/** Builder 2: a pair row with the mock box at the origin and the app box moved by dx and widened by dw (text widths given when a text pair). */
+const pairRow = (dx: number, dw = 0, text?: [number, number]): Record<string, unknown> => ({
+  kind: 'pair', tier: text ? 'text' : 'map', key: 'k', group: 'title', testID: 'report-o1-title-row',
+  mock: box(0, 0, 100, 20), app: box(dx, 0, 100 + dw, 20), ...(text ? { mockTextWidth: text[0], appTextWidth: text[1] } : {}),
+});
+const MOCK_BYTES = Buffer.from('<html>planted mock words: Detached House Pitched Roof</html>');
+const PINNED = sha256(MOCK_BYTES);
+const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'report-compare-test-'));
+
+describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
+  it('the sha check passes the pinned bytes and refuses any other bytes or a malformed sha', () => {
+    expect(shaRefusal(MOCK_BYTES, PINNED, 'the mock')).toBeNull();
+    expect(shaRefusal(Buffer.from('changed'), PINNED, 'the mock')).toMatch(/does not match the pinned/);
+    expect(shaRefusal(MOCK_BYTES, 'abc', 'the mock')).toMatch(/64 lower-case hex/);
+  });
+  it('the switch map refuses an unknown value, an unknown switch and a missing switch', () => {
+    expect(layoutProblems({ ...DEFAULT_LAYOUT })).toEqual([]);
+    expect(layoutProblems({ ...DEFAULT_LAYOUT, text: '150' })).toEqual(['switch text: value 150 is not in the map (100, 130, 160, 200)']);
+    expect(layoutProblems({ ...DEFAULT_LAYOUT, zoom: '1' })).toEqual(['unknown switch zoom']);
+    const { lane: _lane, ...noLane } = DEFAULT_LAYOUT;
+    expect(layoutProblems(noLane)).toEqual(['switch lane missing']);
+  });
+  it('the viewport follows the mock host (l is 430 by 932; s is 780 at 360) and the query carries only non-default switches', () => {
+    expect(viewportOf({ ...DEFAULT_LAYOUT })).toEqual({ width: 390, height: 844 });
+    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360' })).toEqual({ width: 360, height: 780 });
+    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360', height: 'l' })).toEqual({ width: 430, height: 932 });
+    expect(viewportOf({ ...DEFAULT_LAYOUT, height: 'm' })).toEqual({ width: 390, height: 667 });
+    expect(mockQuery({ ...DEFAULT_LAYOUT }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1');
+    expect(mockQuery({ ...DEFAULT_LAYOUT, text: '130', state: 'part' }, 'o7')).toBe('?report&hint=0&ld=0&at=option-r1&hd=1&tsz=130&stt=part');
+  });
+  it('the subset is text 100 and 130 over three viewports, normal plus the card states; every full-set layout is valid', () => {
+    expect(subset([]).length).toBe(6);
+    expect(subset(['part', 'rm']).length).toBe(18);
+    for (const l of fullSet()) expect(layoutProblems(l)).toEqual([]);
+    expect(fullSet().length).toBeGreaterThanOrEqual(36);
+    expect(fullSet().length).toBeLessThanOrEqual(60);
+  });
+  it('layouts with no app test page, and the three stub options, are named not paired', () => {
+    expect(notPairedReason({ ...DEFAULT_LAYOUT }, 'o1')).toBeNull();
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBe('not paired: no app test page');
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
+    for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
+    expect(OPTION_IDS.length).toBe(13);
+  });
+});
+
+describe('the tool: pair tiers and judge (MF-147 C3)', () => {
+  const mock = { container: box(0, 100, 390, 600), els: [
+    { key: 'option.o1.title', el: 'title', text: 'Detached House', box: box(16, 120, 200, 24), drawn: true },
+    { key: 'tile.size.label', el: 'bylaw_specs', text: 'Max build size', box: box(16, 200, 150, 18), drawn: true },
+    { key: null, el: 'other', text: 'Twice', box: box(16, 300, 50, 18), drawn: true },
+    { key: null, el: 'other', text: 'Once', box: box(16, 330, 50, 18), drawn: true },
+    { key: 'x.hidden', el: 'cost', text: 'Hidden', box: box(0, 0, 0, 0), drawn: false },
+  ] };
+  const app = { container: box(16, 500, 358, 700), els: [
+    { testID: 'report-o1-title-row', text: '', box: box(16, 510, 330, 30) },
+    { testID: 'report-o1-title-row', text: 'Detached House', box: box(32, 518, 200, 24) },
+    { testID: 'report-o1-size-tile', text: 'Max build size', box: box(32, 600, 150, 18) },
+    { testID: 'report-o1-cost-tile', text: '', box: box(200, 600, 150, 80) },
+    { testID: 'report-o1', text: 'Twice', box: box(20, 700, 50, 18) },
+    { testID: 'report-o1', text: 'Twice', box: box(20, 730, 50, 18) },
+    { testID: 'report-o1', text: 'Once', box: box(20, 760, 50, 18) },
+  ] };
+  it('tier 1 pairs a mapped group by the element map; tier 2 pairs one-to-one text; a text twice on the app side stays unpaired with its reason', () => {
+    const r = pair(mock, app, 'o1');
+    expect(r.pairs.filter((p) => p.tier === 'map').map((p) => p.key).sort()).toEqual(['bylaw_specs', 'title']);
+    expect(r.pairs.filter((p) => p.tier === 'text').map((p) => p.key).sort()).toEqual(['option.o1.title', 'other#bypass', 'tile.size.label']);
+    expect(r.unpaired).toEqual([{ tier: 'text', key: 'other#bypass', group: 'other', reason: 'ambiguous: the text twice on the app side' }]);
+    expect(r.counts).toEqual({ byMap: 2, byText: 3, unpaired: 1 });
+  });
+  it('a mapped group whose app testID is absent is unpaired with the testIDs named; an undrawn mock element is not a row', () => {
+    const r = pair(mock, { ...app, els: app.els.filter((e) => e.testID !== 'report-o1-title-row') }, 'o1');
+    expect(r.unpaired).toContainEqual({ tier: 'map', key: 'title', group: 'title', reason: 'app testID absent (report-o1-title-row)' });
+    expect(JSON.stringify(r)).not.toContain('x.hidden');
+  });
+  it('the pair output holds keys, testIDs and boxes, never the text', () => {
+    const s = JSON.stringify(pair(mock, app, 'o1'));
+    for (const t of ['Detached House', 'Max build size', 'Twice', 'Once']) expect(s).not.toContain(t);
+  });
+  it('judge: edges pass at 2 px and fail at 2.5; text width passes at 4% and fails at 4.5%', () => {
+    expect(judge(pairRow(2))).toEqual([]);
+    expect(judge(pairRow(2.5))).toEqual(['edge']);
+    expect(judge(pairRow(0, 0, [100, 104]))).toEqual([]);
+    expect(judge(pairRow(0, 0, [100, 104.5]))).toEqual(['text width']);
+  });
+  it('judge: a cut counts above 1.5 px; any overlap fails; a hit area passes at 48 and fails at 47.5', () => {
+    expect(judge({ kind: 'cut', px: 1.5 })).toEqual([]);
+    expect(judge({ kind: 'cut', px: 1.6 })).toEqual(['cut']);
+    expect(judge({ kind: 'overlap', px: 3 })).toEqual(['overlap']);
+    expect(judge({ kind: 'overlap', px: 0 })).toEqual([]);
+    expect(judge({ kind: 'hit', w: 48, h: 60 })).toEqual([]);
+    expect(judge({ kind: 'hit', w: 47.5, h: 60 })).toEqual(['hit']);
+    expect(judge({ kind: 'snapshot' })).toEqual(['unknown row kind snapshot']);
+    expect(TOLERANCES).toEqual({ edgePx: 2, textWidthShare: 0.04, cutPx: 1.5, hitMinPx: 48 });
+  });
+});
+
+describe('the tool: drawnSha, tables and writeRun (MF-147 C3)', () => {
+  const page = JSON.stringify({ sections: [{ id: 'o1' }], layout: { w: 1 } });
+  it('drawnSha is unchanged by an excluded-key edit and changed by any other edit', () => {
+    const base = drawnSha(page);
+    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), accepted: ['o1'], ready: [], standard: { a: 1 } }))).toBe(base);
+    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), layout: { w: 2 } }))).not.toBe(base);
+    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), accepted: ['o1'] }), [])).not.toBe(base);
+  });
+  const header = { mockPath: '/scratch/mock.html', mockSha: PINNED, drawnSha: drawnSha(page), card: 'task-559', startedAt: 1, ruled: [] };
+  const results = [
+    { layout: { ...DEFAULT_LAYOUT }, pairs: [pairRow(1), pairRow(3)], unpaired: [{ tier: 'text', key: 'k2', group: 'other', reason: 'no app text inside the paired container' }], cut: [{ kind: 'cut', testID: 'report-o1-title-row', px: 4 }], overlap: [], hit: [{ kind: 'hit', testID: 'report-o1-size-open', w: 40, h: 40 }] },
+    { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, notPaired: 'not paired: no app test page' },
+  ];
+  it('a table counts the tiers, the failed rows by group, tier and measure, and reads open as failed minus ruled', () => {
+    const t = tableFor('o1', 'baseline', results, header);
+    expect(t.header.counts.byMap).toBe(2);
+    expect(t.header.counts.unpaired).toBe(1);
+    expect(t.header.counts.failed).toBe(3);
+    expect(t.header.failedBy.measure).toEqual({ edge: 1, cut: 1, hit: 1 });
+    expect(t.header.open).toBe(3);
+    expect(t.header.verdict).toBe('open 3');
+    expect(t.header.notPaired).toEqual(['100/2/c/0/0/390/s: not paired: no app test page']);
+    expect(t.header.textMeasured).toEqual(['100']);
+    expect(tableName('o1', 'baseline', 'task-559', PINNED)).toBe(`compare-o1-baseline-task-559-${PINNED.slice(0, 8)}`);
+  });
+  it('no planted mock text reaches a table', () => {
+    const s = JSON.stringify(tableFor('o1', 'baseline', results, header));
+    expect(s).not.toContain('planted mock words');
+    expect(s).not.toContain('Detached House');
+  });
+  it('writeRun writes every table of a run with one suffix (none, then -r2, -r3) and never over a file', () => {
+    const d = tmp();
+    try {
+      const tables = [{ name: 'compare-o1-baseline-task-559-aaaaaaaa', table: { a: 1 } }, { name: 'compare-o2-baseline-task-559-aaaaaaaa', table: { a: 2 } }];
+      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa.json', 'compare-o2-baseline-task-559-aaaaaaaa.json']);
+      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa-r2.json', 'compare-o2-baseline-task-559-aaaaaaaa-r2.json']);
+      fs.writeFileSync(path.join(d, 'compare-o2-baseline-task-559-aaaaaaaa-r3.json'), 'kept');
+      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa-r4.json', 'compare-o2-baseline-task-559-aaaaaaaa-r4.json']);
+      expect(fs.readFileSync(path.join(d, 'compare-o2-baseline-task-559-aaaaaaaa-r3.json'), 'utf8')).toBe('kept');
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+});
+
+describe('the tool: run refusals, nothing spawned and nothing written (MF-147 C3, C5 refusals)', () => {
+  const setup = (): { d: string; mock: string; out: string } => { const d = tmp(); const mock = path.join(d, 'mock.html'); fs.writeFileSync(mock, MOCK_BYTES); return { d, mock, out: path.join(d, 'out') }; };
+  const call = (argv: string[], spawnResult = { status: 0 }, mutate?: () => void): { r: ReturnType<typeof run>; spawned: number; logs: string[] } => {
+    let spawned = 0; const logs: string[] = [];
+    const r = run(argv, { spawn: () => { spawned += 1; mutate?.(); return spawnResult; }, now: () => 7, root: ROOT, log: (m: string) => logs.push(m) });
+    return { r, spawned, logs };
+  };
+  it('a wrong --sha, a missing mock, an unknown, empty or duplicate --states or --options value, and a bad --set each refuse before any spawn', () => {
+    const { d, mock, out } = setup();
+    try {
+      const base = ['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline'];
+      const cases: [string[], RegExp][] = [
+        [['run', '--mock', mock, '--sha', '0'.repeat(64), '--out', out, '--set', 'baseline'], /does not match the pinned/],
+        [['run', '--mock', path.join(d, 'none.html'), '--sha', PINNED, '--out', out, '--set', 'baseline'], /unreadable/],
+        [[...base, '--states', 'slow,dusk'], /value dusk is not in the switch map/],
+        [[...base, '--states', 'slow,'], /empty value/],
+        [[...base, '--options', 'o1,o1'], /duplicate value/],
+        [[...base, '--options', 'o14'], /value o14 is not in the switch map/],
+        [['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'most'], /--set most is not one of/],
+        [['run', '--mock', mock, '--sha', PINNED, '--out', out], /--set is required/],
+        [['measure'], /usage/],
+      ];
+      for (const [argv, msg] of cases) {
+        const { r, spawned } = call(argv);
+        expect(r.refusal).toMatch(msg);
+        expect(r.code).toBe(1);
+        expect(spawned).toBe(0);
+        expect(fs.existsSync(out)).toBe(false);
+      }
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+  it('a failed measure run and a mock changed during the run each refuse with nothing written', () => {
+    const { d, mock, out } = setup();
+    try {
+      const argv = ['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline', '--options', 'o1'];
+      const failed = call(argv, { status: 1 });
+      expect(failed.r.refusal).toMatch(/the measure run failed/);
+      expect(failed.spawned).toBe(1);
+      const changed = call(argv, { status: 0 }, () => fs.writeFileSync(mock, 'edited during the run'));
+      expect(changed.r.refusal).toBe('report-compare: the mock changed during the run; nothing written');
+      expect(fs.existsSync(out)).toBe(false);
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+  it('a clean run with no measured result writes one table per option, headed by the post-run mock sha, with harness-drew-nothing lines and stubs', () => {
+    const { d, mock, out } = setup();
+    try {
+      const { r } = call(['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline', '--options', 'o1,o5', '--card', 'task-559']);
+      expect(r.code).toBe(0);
+      expect(r.written.map((p) => path.basename(p))).toEqual([`compare-o1-baseline-task-559-${PINNED.slice(0, 8)}.json`, `compare-o5-baseline-task-559-${PINNED.slice(0, 8)}.json`]);
+      const [w0, w1] = r.written as [string, string];
+      const o1 = JSON.parse(fs.readFileSync(w0, 'utf8'));
+      expect(o1.header.mockSha).toBe(PINNED);
+      expect(o1.header.notPaired).toEqual(['100/2/i/0/0/390/s: not paired: harness drew nothing']);
+      const o5 = JSON.parse(fs.readFileSync(w1, 'utf8'));
+      expect(o5.header.stub).toBe(true);
+      expect(o5.rows).toEqual([]);
+      expect(fs.readFileSync(w0, 'utf8')).not.toContain('planted mock words');
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
   });
 });

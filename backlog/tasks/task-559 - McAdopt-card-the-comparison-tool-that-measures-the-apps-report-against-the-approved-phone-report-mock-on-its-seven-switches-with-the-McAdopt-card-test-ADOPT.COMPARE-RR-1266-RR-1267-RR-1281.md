@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:51:00Z'
+updated_date: '2026-12-22T16:58:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -765,4 +765,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 session 1 (lane mcadoptcompare): commit 0 lands prereg-MF-147-1 (round 288) and the panel record docs/reports/panels/MF-147.json, records only, with the launch review context docs/reports/reviews/task-559/context-r3.md, before any frontend path moves; first checks in docs/reports/lanes/2026-12-22/mcadoptcompare/NEXT.md (schema check green, node v24.22.0 against Spec 98 Node 22, mobile/node_modules a link to the board checkout).
 
 2026-12-22 C2 (lane mcadoptcompare): trial PASS (docs/reports/lanes/2026-12-22/mcadoptcompare/TRIAL.md): page_v21 drawn at 390 by 844 through the dev-only route, one fix (react-native-maps web stand-in), 4,990 bytes of the about 21,000 bound; the production export holds no harness input. C1 message scope docs(137_mcqueue): the commit-msg hook refused docs(mcadopt-standard).
+
+2026-12-22 C3 (lane mcadoptcompare): the tool scripts/analysis/report-compare.mjs (switch map, subset, pairwise full set, three-tier pair, judge, drawnSha, tableFor, writeRun, run with injected spawn), its logic test blocks and the property test; red by the refused attempt with the module absent (docs/reports/red-evidence/MF-147/c3-tool-red.txt).
 <!-- SECTION:NOTES:END -->
