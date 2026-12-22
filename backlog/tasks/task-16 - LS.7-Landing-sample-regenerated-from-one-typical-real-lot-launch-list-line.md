@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T21:36:00Z'
+updated_date: '2026-12-22T21:37:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -86,4 +86,6 @@ Dated note 2026-12-22 (from the scope grounder for task-563): the one-engine job
 Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 moved the landing onto the one engine; the web keeps its own timing through engineTimeOf (2400 ms each mapped onto the engine's 3450, 1.4375 times faster; retune is yours); on a built subset (T13) the engine grows an option from its own previous row; the sponsor boxes are drawn by ReportView.tsx and the sample json, not by the scene; report-no-maths.logic.test.ts:82 and the FE-05 note still call sampleScene.ts the one web scene engine module and need rewording.
 
 Dated note 2026-12-22 (RR-1306, RR-1307, operator, verbatim: "the mock itself is a web version and it is what the sample report should look like. the user should be able to use it like I do on the mock. teh only difference is its not connected to the database we have a sample for one address."): the landing sample is the signed mock (v34, RR-1303) as a working web report for one sample address, not connected to the database. Orchestrator reading, reversible: this card owns the working sample (options, concepts window, swipe up, Build, hearts, blueprints, bubbles as the mock shows them), re-sized at registration before its plan (RR-1238) and built after the drawing cards task-564 to task-568 so it reuses their schema fields and the one engine; task-563 only moves the build animation onto the engine with the mock look and pace. Mock page files are not copied into the repo (FE-48).
+
+Dated note 2026-12-22 (RR-1308, operator, verbatim: "essentially an exact replica of the mock.."; and from the plan grounder for task-563 under RR-1306, replacing the pace part of the note above): the landing sample is essentially an exact replica of the signed mock, measured by the comparison against it. ADOPT.ENGINE-2 moved the landing onto the one engine at the engine own pace (each 3450, RR-1306), so the sample looks like the mock; engineTimeOf now only maps a built subset onto the engine rows, and its web fold is 34,600 ms (prior 2400 each, 26,200 ms).
 <!-- SECTION:NOTES:END -->

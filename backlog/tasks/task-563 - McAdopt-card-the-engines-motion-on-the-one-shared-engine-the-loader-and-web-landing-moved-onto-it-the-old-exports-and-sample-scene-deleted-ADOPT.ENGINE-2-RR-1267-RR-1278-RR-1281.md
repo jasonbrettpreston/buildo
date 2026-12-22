@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:30:00Z'
+updated_date: '2026-12-22T21:37:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -51,7 +51,7 @@ Known failure points: a missed importer of a deleted export. Unverified at regis
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-151-1.json, docs/reports/panels/MF-151.json, docs/reports/red-evidence/MF-151/, mobile/src/lib/buildFrame.ts, mobile/src/lib/buildScene.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/hooks/useParcelLookup.ts, src/components/surfaces/web/sampleScene.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, mobile/__tests__/fixtures/engine/, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/useParcelLookup.test.ts, src/tests/property/buildFrame.property.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/00_system_map.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-151-1.json, docs/reports/panels/MF-151.json, docs/reports/red-evidence/MF-151/, mobile/src/lib/buildFrame.ts, mobile/src/lib/buildScene.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/hooks/useParcelLookup.ts, src/components/surfaces/web/sampleScene.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, src/components/surfaces/web/landing-sample.css, mobile/__tests__/fixtures/engine/, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/useParcelLookup.test.ts, src/tests/property/buildFrame.property.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/00_system_map.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -123,11 +123,11 @@ Domain: Admin (mobile/ and src/components). Execution provider: claude.
 - its engine copy, lines 108-465 (projection, faces, city, rows specsAll, modelSVG, thumbSVG);
 - the player's own piecesAt, camAt, thetaAt, optFrame and SPECS (lines 509-607).
 - Kept:
-- the glue, lines 1-107 (sceneOptionsOf, sceneCoverOf, TIMING with options.each 2400, timesOf, LOT_STEPS);
+- the glue, lines 1-107 (sceneOptionsOf, sceneCoverOf, TIMING with options.each read from ENGINE_NUMBERS.BUILD_TIMING.options.each (3450; prior 2400, RR-1306), timesOf, LOT_STEPS);
 - fillThumbs (466-478);
 - the DOM player.
 - The player calls loaderEngine() from '../../../../mobile/src/lib/buildScene' by relative path. The precedent is src/components/surfaces/web/SearchBinding.tsx:36-39.
-- The web keeps its own timing as the player's input through engineTimeOf(t, ns) (4.5).
+- The web takes the engine's pace (RR-1306) and plays the engine through engineTimeOf(t, ns), which now only maps a built subset onto the engine's rows (4.5).
 - Eight model rows are kept. o9 to o13 draw nothing (hasModel, sampleScene.ts:26), as today.
 
 1.5 Motion parity frames: mobile/__tests__/fixtures/engine/motion.parity.json (new), checked by a motion block in mobile/__tests__/engineParity.logic.test.ts. A property block goes in src/tests/property/buildFrame.property.test.ts (F-30).
@@ -261,13 +261,13 @@ Where the tree differs from the ruling and the sizer:
 - engineTimeOf(t, ns), with ns the built options' engine numbers (o.n) and n = ns.length:
 - if n is 0, it returns min(t, E.turnStart(1));
 - before TIMING.options.start (7000) it returns t;
-- in web option i (0-based) it returns E.turnStart(ns[j]) + (t - (TIMING.options.start + i x TIMING.options.each)) x (E.each / TIMING.options.each), with j = min(i, n - 1). Both each values are read from the tables, never typed; E.each is the engine's BUILD_TIMING.options.each from ENGINE_NUMBERS;
+- in web option i (0-based) it returns E.turnStart(ns[j]) + (t - (TIMING.options.start + i x TIMING.options.each)), with j = min(i, n - 1). TIMING.options.each is read from ENGINE_NUMBERS.BUILD_TIMING.options.each, never typed, so the scale is 1 and on a full set the map is the identity (RR-1306);
 - after the web fold it returns E.turnStart(ns[n - 1]) + E.each + (t - webT_FOLD). For ns ending in 8 this equals E.marks().T_FOLD + (t - webT_FOLD).
 - (folded plan-error-paths#1 under F-12)
-- The time map is MINE (grounder ruling F-12, kept).
-- Reason: the approved landing timing (each 2400, T_FOLD 26,200) and its pins (web-landing.ui.test.tsx:583 and the seek cases :630-:680) stay. No ruling permits a visible length change on the approved artifact (RR-0545, RR-0546, RR-0601 to RR-0603).
-- Undo: adopt the engine's 3450 each in TIMING.options.each, re-pin :583 and :630-:680, and retire engineTimeOf (task-16's call).
-- The landing runs the engine 1.4375 times faster than the phone loader. This is a visible change and an operator look item (section 17).
+- The pace is the engine's (RR-1306: the sample looks like the mock; grounder ruling F-12 as amended).
+- Reason: RR-1306 says the sample on the new engine looks like the mock; the mock's pace is the engine's each 3450. The web fold moves from 26,200 ms to 34,600 ms (+8.4 s), equal to E.marks().T_FOLD. The pins :583 and the seek cases :633-:680 are re-pinned with the change named (section 6).
+- Undo: restore the scale E.each / TIMING.options.each and each 2400, with the prior pins kept in comments.
+- The landing runs at the engine's own pace, the same as the phone loader; its length rises from 26,200 ms to 34,600 ms at the fold (RR-1306).
 - (folded plan-compliance-mobile-98#2 under F-12; folded plan-ux#2 under F-12; folded reality-check#5 under F-12; folded plan-compliance-inc-1#5 under F-12)
 - Known approximation: on a built subset (T13: o6, o7, o8), the engine draws each option from its own previous row n-1, not from the previous built option. This is named in the task-16 note (F-38). (folded plan-ux#3 under F-13; folded plan-compliance-surface-136#4 under F-12 and F-13)
 - Camera inputs:
@@ -278,21 +278,21 @@ Where the tree differs from the ruling and the sizer:
 - dz, g, disc, plinth, lot, ctx and fill pass by name;
 - block becomes a glowOf(th, block, 1.5) prefix, with no ppu because the css rule gives screen width;
 - body below 0.999 wraps the engine string in a group with opacity f1(body);
-- sink, discScale and lane are not read by the engine and are dropped. Each is listed in c4-before-after.txt as a landing change for the operator's look pass.
+- sink, discScale and lane are not read by the engine and are dropped. Each is listed in c4-before-after.txt as the mock's look under RR-1306.
 - The engine's camera uses its own rows and stops (RR-1248, RR-1278).
 - New export webCameraOf(te, W, H) returns { s: c.s x K, fy: c.fy, ts: c.ts, y: H x c.fy }, with K = min(W / 358, H / 360). The player's render calls it. (folded regression#6 under F-6 and F-7)
 - THUMB[i].p (sampleScene.ts:611-617) is set to [0, 0] for every cell. The engine's ts is the plate centre (0, -dz) (buildScene.ts:1426), and the picture is drawn with dz 0, so its plate centre is the projection origin. optFrame and the SPECS arrays are deleted with it. Undo: keep optFrame for THUMB only, rewritten over E.proj, E.setTheta and E.specAt (about +1,500 characters).
 - builtShare reads E.specAt(n).pieces at the mapped tl. The city is E.cityLayer(), which takes its width from the css rule, as before.
 - Cover pictures: sampleScene.ts exports its own thumbSVG(n), the engine string after three edits, and web-landing.ui.test.tsx:26 still imports it from sampleScene. The three edits:
 - the root tag becomes <svg class="rc-svg" viewBox="..." preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">, with attributes in exactly the order :737 matches;
-- the crown circle fill #dfe3d2 with stroke rgba(110,92,64,.14) becomes fill url(#lsa-sage) with stroke rgba(92,104,72,.18);
-- url(#soft) and url(#softer) become url(#lsa-soft) and url(#lsa-softer).
-- n = 0 draws the existing house. Pins :737 and :826-838 stay as written and are never re-pinned. The engine's iso lot already draws #d98a00 at 1.3 with fill-opacity .2 (buildScene.ts:1313), so :827-828 hold.
-- If another pinned palette line (:831-834) fails at the C4 red run, the wrapper maps it by string edit and the pin stays. A failure no string edit can map goes to the grounder at E2 and is not re-pinned.
-- Rule: RR-0545, RR-0546 and RR-0601 to RR-0603 (the approved landing look). Undo: ask the operator to re-pin :737 and :826-838 with the look change named; this lane does not do it. BUILD_THUMB_ANGLES equals ISO_TH (buildAnimation.ts:79, :315 against sampleScene.ts:105), so the picture angles do not change. (folded integration#1 under F-5; folded plan-ux#4 under F-5)
+- no palette edit: the engine's crown fill and stroke stand (RR-1306); the wrapper does not touch colours;
+- url(#soft) and url(#softer) become url(#lsa-soft) and url(#lsa-softer) only if the C4 red run shows a duplicate or dangling id; the iso thumbs draw no filter (buildScene.ts:522), so this edit is expected not to be needed.
+- n = 0 draws the existing house. Pin :737 (the root tag) stays as written. Pins :826-834 are re-pinned to the engine's measured strings with the prior pins in comments and each change named in c4-before-after.txt (RR-1306). The engine's iso lot already draws #d98a00 at 1.3 with fill-opacity .2 (buildScene.ts:1313), so :827-828 are expected to hold.
+- A pinned palette line (:829-834) that fails at the C4 red run is re-pinned to the engine's measured value, named in c4-before-after.txt. A warm colour is accepted only where it comes from an engine row. :835-838 and :841 (the lsa-defs svg, lsa-sage, lsa-sph and lsa-soft, and the css rule at landing-sample.css:79) are re-pinned: when a grep finds no url(#lsa- consumer after C4, the defs svg and that rule are removed and the pins assert their absence.
+- Rule: RR-1306 (the landing sample looks like the mock; the mock wins over the earlier pinned look, RR-0545 and RR-0546; sample content stays illustrative, RR-0601 to RR-0603). Undo: restore the wrapper's palette mapping and the defs from the prior lines kept in comments, and ask the operator to re-pin. BUILD_THUMB_ANGLES equals ISO_TH (buildAnimation.ts:79, :315 against sampleScene.ts:105), so the picture angles do not change. (folded integration#1 under F-5; folded plan-ux#4 under F-5)
 - hasModel reads MODEL_ROWS (buildScene.ts below END, ENGINE_NUMBERS.BUILD_SEQUENCES.length), so the server render of sceneOptionsOf builds no engine.
 - Sponsor boxes: the scene draws none. The sponsor slots are drawn by ReportView.tsx from the sample json for the shown options. This card changes neither, and the shown set (thirteen cards, web-landing.ui.test.tsx:815) is pinned and unchanged. (folded plan-compliance-inc-1#1 under F-23; folded plan-compliance-surface-136#6 under F-23)
-- LandingSampleAnimation.tsx is expected unchanged. It is on the Files line only so that a defs change is not off-list.
+- LandingSampleAnimation.tsx loses the always-drawn 0x0 defs svg (lsa-sph, lsa-sage, lsa-soft, lsa-softer) when the C4 grep finds no consumer; landing-sample.css loses its rule at :79 with it. Both are on the Files line.
 
 4.6 What the deletion leaves unread. BUILD_STAGE.lines edge, lot, trunk and glow stay as screen widths, read by the width pass and F26 to F28.
 
@@ -444,25 +444,25 @@ C3 old engine deleted.
 - Re-pinned: P7. The root property test runs again at the C4 related run and at the station. Reading about 144,000.
 
 C4 web landing on the one engine.
-- Subject: feat(126_maxbld_surface_standard): MF-151 C4, the web landing sample played by the one engine at its own timing, its engine copy deleted.
+- Subject: feat(126_maxbld_surface_standard): MF-151 C4, the web landing sample played by the one engine at its pace and look, its engine copy deleted.
 - Files:
 - sampleScene.ts (engineTimeOf with the clamp, webCameraOf, the state map, the thumbSVG wrapper, THUMB p [0, 0], hasModel on MODEL_ROWS);
 - web-landing.ui.test.tsx;
 - buildScene.ts and engine-port-record.json only if E1 found root-typecheck fixes;
-- LandingSampleAnimation.tsx only if a defs change is needed;
+- LandingSampleAnimation.tsx and landing-sample.css: the dead lsa defs svg and its rule are removed when the grep finds no consumer;
 - red evidence: c4-web-red-a.txt, c4-web-red-b.txt, c4-before-after.txt.
 - Red, root, in two steps:
 - a: the inverted split, the re-pointed Option 2 test, the wrapper's dangling-url case and the webCameraOf cases, staged with the task file; the related run fails;
 - b: the engineTimeOf cases; typecheck refuses the missing export.
 - c4-before-after.txt: the mid-build seek numbers re-measured and judged against the engine rows, plus the dropped sink, discScale and lane.
-- Re-pinned: P8 and P9. Green: the whole web-landing file; the root typecheck now covers buildScene.ts. Reading about 200,000.
+- Re-pinned: P8 and P9, and the RR-1306 pins (section 6). Green: the whole web-landing file; the root typecheck now covers buildScene.ts. Reading about 202,000.
 
 C5 records and notes.
 - Subject: docs(126_maxbld_surface_standard): MF-151 C5, the dated note on the standard: the motion entered and the loader and the landing run the one engine.
 - Files:
 - mcadopt-standard.md: one dated note on section 1 quoting RR-1248 and RR-1305, prior text kept;
 - the system map only if node scripts/generate-system-map.mjs moves it (recorded "moved" or "not moved").
-- No test change (mcadopt-cards.logic.test.ts:18-20 reads marker lines that stay). Reading about 202,000.
+- No test change (mcadopt-cards.logic.test.ts:18-20 reads marker lines that stay). Reading about 204,000.
 Then the station, output review and close, per E3 to E5.
 
 ==================================================================
@@ -529,14 +529,16 @@ P9 (C4) web-landing.ui.test.tsx:656-662: the text search for Option 2's piece st
 - The prior strings stay in a comment.
 Survives in web-landing.ui.test.tsx:
 - :26 (sampleScene's own thumbSVG);
-- :583 26200, 27450, 29250;
 - :619;
-- :630;
-- :640-650 and the end figures '4,137' and '5,420' (:650, :679);
+- the 5 s seek (:633-642) and the end figures '4,137' and '5,420' (:650, :679);
 - :663-664;
-- :737 and :826-838 as written (F-5);
+- :737 as written (the root tag, F-5);
 - :815 thirteen cards.
 The mid-build seek numbers are re-measured into c4-before-after.txt.
+Re-pinned in web-landing.ui.test.tsx for RR-1306 (prior pins in comments, each change named in c4-before-after.txt):
+- :583 timesOf 26200, 27450, 29250 become 34600, 35850, 37650 (the lane measures; offsets over the fold as before);
+- the seeks at :630-:680 keep their offset in the window: 10400 to 11450, 14100 to 17250, 24800 to 32150, 26100 to 34500, and the NaN loop :664 to [9500, 11450, 13900, 14100, 15100];
+- :826-834, :835-838 and :841 as ruled in 4.5 (palette, defs svg and css rule).
 New in web-landing.ui.test.tsx (C4):
 - Dangling references: every url(#X) in the rendered .lsa markup has an element with id="X" in the same container.
 - T13 (:902): ENGINE_NUMBERS.BUILD_SEQUENCES.length toBe 9, MODEL_ROWS toBe 9, and o9 not built. No planted 10-row copy, because hasModel reads a number, not a table. (folded regression#7 under F-28)
@@ -553,8 +555,8 @@ No test-count pin exists for these files.
 ==================================================================
 - P8, P9, the dangling-url case and T13 (section 6).
 - engineTimeOf:
-- controller.TIMING.options.each is 2400 while ENGINE_NUMBERS.BUILD_TIMING.options.each is 3450;
-- engineTimeOf(8200, [1..8]) is 8725;
+- controller.TIMING.options.each equals ENGINE_NUMBERS.BUILD_TIMING.options.each (3450; prior 2400, RR-1306);
+- engineTimeOf(8200, [1..8]) is 8200;
 - engineTimeOf(webT_FOLD, ns) is E.marks().T_FOLD (34600);
 - engineTimeOf(5000, ns) is 5000;
 - for ns [6, 7, 8], web option 1 maps into E.turnStart(6);
@@ -565,7 +567,7 @@ No test-count pin exists for these files.
 - for engine time at or after options.start - reframeLead + reframeDur (7630, read from ENGINE_NUMBERS), fy equals 0.672 x 424 / 440 to 6 places, and 0.5 x H <= y <= 0.75 x H;
 - at the web fold, thetaAt of the engine time equals ENGINE_NUMBERS.BUILD_THUMB_ANGLES[last built n - 1] to within 0.05 degree (the player rounds theta to 0.05, sampleScene.ts:646). For [1 to 8] and [6, 7, 8] both sides are 100. The prior ISO_TH value is kept in a comment. A gap above 0.5 degree goes to E2.
 - jsdom has no layout, so the cell landing is a browser look item (section 17).
-- Every seek case (:614-700) runs with no NaN. The fold, Skip, Replay and calm cases (:700-899) run unchanged; the calm path is the Reduce Motion case.
+- Every seek case (:614-700) runs with no NaN, at the re-pinned times (section 6). The fold, Skip, Replay and calm cases (:700-899) run unchanged; the calm path is the Reduce Motion case.
 - report-no-maths runs at the station. The root related run at C4 covers web-landing.ui and every importer of sampleScene.
 
 ==================================================================
@@ -600,23 +602,24 @@ Records and docs:
 - system map (contingent): 0 / 12,000
 Added by the grounder folds (F-11 table, carried):
 - F-1, F-3, F-4 (pass, city string, glow, F28 and F27 cases): 4,000 / 7,000
-- F-5 (web wrapper and its tests): 4,000 / 7,000
+- F-5 (web wrapper and its tests; the palette mapping is gone, RR-1306): 3,000 / 5,500
 - F-6, F-7 (state map, webCameraOf, pins): 3,500 / 7,000
 - F-8 (hook case, comment edits): 500 / 1,000
 - F-9 (before and after record, hold assertion): 3,000 / 6,000
 - F-10 (frames): 1,800 / 2,500 (already in the motion.parity.json row above)
-- F-12 (clamp and tests): 1,000 / 2,000
+- F-12 (clamp and tests; scale gone, RR-1306): 800 / 1,500
+- RR-1306 (pace and look re-pins, the seek and fold pins, the defs and css removal): 3,000 / 5,500
 - F-19, F-27 to F-29, F-32 (assertions): 2,500 / 5,000
 - F-30 (property block): 2,500 / 5,000
 - F-25, F-26 (comments, P9 form): 1,200 / 2,000
 - prereg growth: 1,000 / 2,000
-- Total added: about 26,000 / about 48,000
-Total: about 202,000 expected / about 318,000 high, against the stop of 340,000.
-- The high is under the stop by about 22,000; nothing is cut.
+- Total added: about 28,000 / about 51,000
+Total: about 204,000 expected / about 322,000 high, against the stop of 340,000.
+- The high is under the stop by about 18,000; nothing is cut.
 - The grounder rules the plan's measured rows stand over A4's pre-measurement 222k / 312k basis.
-Expected path of the readings: C0 9.4k, C1 53k, C2 89k, C3 144k, C4 200k, C5 202k.
+Expected path of the readings: C0 9.4k, C1 53k, C2 89k, C3 144k, C4 202k, C5 204k.
 Decision point:
-- A reading more than 15% over its path, or any reading over 318,000 (the high), stops new work until a grounder rules (E2). Options then: the grounder re-prices; the stop is the operator's (precedent RR-1297, 355.9k accepted on card 4); no split (RR-1238, RR-1305) and nothing cut (RR-1221).
+- A reading more than 15% over its path, or any reading over 322,000 (the high), stops new work until a grounder rules (E2). Options then: the grounder re-prices; the stop is the operator's (precedent RR-1297, 355.9k accepted on card 4); no split (RR-1238, RR-1305) and nothing cut (RR-1221).
 - A reading over 340,000 is the stop.
 
 ==================================================================
@@ -636,7 +639,7 @@ mobile/src/components/surfaces/ReportBinding.tsx: not changed, its type import o
 mobile/src/components/surfaces/ReportPageHost.tsx: not changed, it imports BuildAnimation and markXmlOf and readyParts from buildFrame, all kept with the same signatures
 mobile/src/lib/buildSections.ts: not changed, it imports SECTION_MATERIALS and SECTION_SKINS (:11), which stay byte-identical
 src/components/surfaces/web/StaticBinding.tsx: not changed, it imports LandingSampleAnimation (:83) whose props and export stay the same
-src/components/surfaces/web/landing-sample.css: not changed, its :16 rule gives the stage paths screen width and gives .rc-th .rc-svg its box; read by the pin at web-landing.ui.test.tsx:840
+src/components/surfaces/web/landing-sample.css: changed in C4 only to remove the dead :79 .lsa-defs rule (RR-1306); its :16 rule gives the stage paths screen width and gives .rc-th .rc-svg its box; read by the pins at web-landing.ui.test.tsx:840-841
 scripts/analysis/gates/rule-map.mjs: not changed, it reads Spec 136 as text and this card no longer edits Spec 136
 scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads Spec 135 as text and this card no longer edits Spec 135
 scripts/surfaces/generate-surface-handbook.mjs: not changed, it reads Spec 135 as text and this card no longer edits Spec 135
@@ -711,7 +714,7 @@ fe.53 is prose-only. Spec 126 is not changed (trap 4), so the landing page's row
 A1 Size at registration. Result:
 - sized at 333k/448k on the rewrite basis (A1-SIZE-AND-DRAFT-FILES.txt);
 - re-based by the scope ruling to 222k/312k (one card, RR-1305);
-- re-priced after the grounder folds at about 202k / about 318k (section 8). Stop 340,000. No split.
+- re-priced after the grounder folds and RR-1306 at about 204k / about 322k (section 8). Stop 340,000. No split.
 A2 Readers gathered first. Result: plan-readers exit 0, A2-READERS-tool-2.out (2,108 lines) at 2d43a3305, and READERS-PLAN.md at the review; all in section 9.
 A3 Ids. Result: MF-151 and round-292 are owned in ~/Buildo-scratch/ids ("adoption card 5, ADOPT.ENGINE-2"), and no prereg-MF-151-* exists at head. No FE id is claimed: no register row is added (B4), so no FE id is due at plan time; the FE ids in the prereg rules are existing rows. (folded plan-compliance-inc-1#3 under F-16)
 A4 Scope ruled. Result: A4-SCOPE-RULING.txt (RR-1305), re-verified in section 3, and the round-1 grounder ruling folded (F-1 to F-38).
@@ -788,13 +791,13 @@ Integration-1 Backward: every reader is on the line or named in section 9.
 Integration-2 task-564: it needs MOTION.govern (locked, anchor 'end'), finish, at, rawT, SIZE.of, loaderEngine and E.marks(). It replaces the hold inputs kept here; only the hold arithmetic in marks() changes.
 Integration-3 task-568: it needs makeEngine(cfg) (engineParity.logic.test.ts:57-65), MOTION.govern unlocked and finish. It owns 13 options against 8 rows and the height gap. This card passes Hn = 440 only.
 Integration-4 task-537: it needs EngineReno (buildScene.ts:546-557) and MOTION.govern with accShare and knots. loaderEngine() must become a keyed getter (F-38).
-Integration-5 task-16: engineTimeOf is the seam shaped for today's 2400 ms timing; task-16 may retune it. The sponsor boxes stay in the sample json and ReportView.tsx.
+Integration-5 task-16: the landing runs at the engine's pace (RR-1306); engineTimeOf maps a built subset only. The sponsor boxes stay in the sample json and ReportView.tsx.
 Integration-6 Process: phone red is taken with the phone package script, as task-562 did (the hook never runs phone tests).
 Ruled lines from the plan grounder (F-34):
-- the time map is kept with undo (F-12);
+- the time map is reduced to the subset seam; the pace is the engine's (F-12 as amended by RR-1306, undo given);
 - the computed width pass is kept (F-1);
 - rollerAt, sampleOf, titleAt, lotFillAt, sceneAt, marks and glowOf are thin functions (F-4, F-14);
-- the web wrapper keeps the landing's pinned look (F-5).
+- the web wrapper changes only the root tag and, if needed, filter ids; the engine's palette stands (F-5 as amended by RR-1306).
 - (folded plan-compliance-mobile-90#3 under F-14, F-1 and F-12)
 Reality check. Instruments: report-schema.mjs --check; the page table (read only, task-560 running); the before-and-after records c2-before-after.txt and c4-before-after.txt.
 Reality-1: no mock field is shown; no schema field or stored value is added.
@@ -803,7 +806,7 @@ Reality-2: the values on screen are engine geometry and timing.
 - The pieces' rows move: BUILD_PACE 2 (buildScene.ts:751) changes the label times (firstInAt, titleAt), the landing times and the counter's illustrative sample numbers.
 - The cover pictures come from the engine's thumb string at the same angles. The block outline is drawn by the thin layer (F-4).
 - Each moved value is judged against the mock engine's row in c2-before-after.txt, never accepted by reflection.
-- The landing runs 1.4375 times faster than the phone loader (F-12), a visible change for the browser look.
+- The landing runs at the engine's own pace (F-12 as amended by RR-1306); the fold moves from 26,200 ms to 34,600 ms.
 - (folded reality-check#1 under F-9)
 Reality-3: the counter's no-number form still rolls to the drawing's sample (sampleOf over the engine rows). Its values move (S14) and are illustrative only (buildScene.ts:396-398 text, carried to buildFrame). o9 to o13 draw the existing house on the loader and the landing (cover thumbSVG(0), no build step), which differs from mock v34's renovation loader (v34 :3672 and :4005 play RENO rows in place of the eight options) until task-537. (folded reality-check#3 under F-9 and F-38)
 
@@ -849,7 +852,7 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 4: applies, sections 3 and 9. Cites re-read at 2d43a3305 and held at 168073afc. The running task-560's files are not cited by line and left the Files line.
 5: not applicable, no page-table key is added or removed; the card changes engine code, frames and the landing player only
 6: not applicable, the only added file is motion.parity.json under mobile/__tests__/, which chk3 counts as a test (policy-checks/lib.mjs:18)
-7: applies, section 6. Every pin found by grep is on the Files line and re-pinned with prior-pin comments. The web look pins :737 and :826-838 are kept, not re-pinned.
+7: applies, section 6. Every pin found by grep is on the Files line and re-pinned with prior-pin comments. :737 is kept; the look and pace pins (:583, :630-:680, :826-841) are re-pinned under RR-1306.
 8: applies, sections 4.3 and 4.5:
 - hasModel reads MODEL_ROWS, a number fixed at import;
 - loaderEngine memoises its first build (at buildFrame import on the phone, at startSample on the web);
@@ -888,13 +891,13 @@ Ruling: RR-1267 "reduce the code - reduce the errors"
 ==================================================================
 Operator-only items (device pass; none is a close gate):
 1. The phone device pass on Hermes. It checks the lines at screen width drawn by the computed pass, the motion code running, and whether react-native-svg's SvgXml honours vector-effect (to retire the pass). Pass mark: 30 frames a second with no stall over 100 ms on a Release build (Spec 90 section 12, dated 2026-12-04, 90_mobile_engineering_protocol.md:112). The figure is recorded in docs/reports/red-evidence/MF-151/device-pass.txt. (folded plan-compliance-mobile-90#5 under F-35)
-2. A browser look at the landing at 360 and 1280 pixels wide. It checks the fold landing in its cell, the plate's vertical place, the 1.44 times faster motion, and the dropped turntable scale-in, lane slide and neighbour sink.
+2. A browser look at the landing at 360 and 1280 pixels wide. It checks that the sample reads like the mock (RR-1306): the fold landing in its cell, the plate's vertical place, and the engine's pace, with the turntable scale-in, lane slide and neighbour sink dropped.
 - The default is built and pending these items. If either pass finds a fault, the lane's fix is a follow-up under the same card ruling.
 UNVERIFIED (each measured at the step named):
 - the root tsc on the port region, and next build resolving the import (E1);
 - S11, S12, S14 and F3 :219 on the engine rows; S1 length 9, S7 :147 0, and S13 delta 0 (C2);
 - camAt at Hn 440 reproducing old camAt at all eight times (C2 record);
-- the engine iso palette against the web's pinned look beyond :737 and :826-838 (C4 red run);
+- the engine iso palette against the re-pinned :826-838 (C4 red run, RR-1306);
 - thetaAt at the fold equalling the thumb angle to 0.05 degree (C4);
 - the jsdom seeks at 5 s, 10.4 s, 14.1 s, 24.8 s and 26.1 s under the time map (C4);
 - whether report-compare's checking page draws the loader (M2 runs);
