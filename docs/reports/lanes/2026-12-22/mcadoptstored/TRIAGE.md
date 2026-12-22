@@ -1,0 +1,1 @@
+review#1 pile:"station1-red.txt:20 holds the lane worktree's absolute home path in the station FILE line; the red proof itself is sound, and an edit to a file in the reviewed diff after the last review round would move the review; the evidence-only fix (rewrite that path from ~ or repo-relative) is piled to the next card that touches docs/reports/red-evidence/MF-157"

@@ -903,4 +903,6 @@ regression#4 MED folded T5 pins what keeps t
 2026-12-22 output review round 1 inputs: STATION PASS on 15377cbdd (2026-12-22T18:01:32Z); the review diff at 15377cbdd, 228,723 bytes, saved once as docs/reports/lanes/2026-12-22/mcadoptstored/in-out-single.txt beside the TASK file; the single form applies.
 
 2026-12-22 output review round 1 grounder file (reviewer-569-out) saved as issued by save-report as docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md: 1 finding (review#1 CONFIRMED, LOW), 6 dropped after verifying.
+
+2026-12-22 output review round 1 records: TRIAGE.md, review#1 piled (the absolute home path in station1-red.txt:20; evidence-only fix piled to the next card that touches that folder). check-lane-close.mjs --outcomes: checked 1 ids (single form).
 <!-- SECTION:NOTES:END -->
