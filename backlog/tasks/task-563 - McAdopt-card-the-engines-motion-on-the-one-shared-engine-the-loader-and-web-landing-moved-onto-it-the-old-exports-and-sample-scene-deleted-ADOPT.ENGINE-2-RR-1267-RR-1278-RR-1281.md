@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the engine's motion on the one shared engine, the loader and web
   landing moved onto it, the old exports and sample scene deleted
   (ADOPT.ENGINE-2; RR-1267, RR-1278, RR-1281)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:45:00Z'
+updated_date: '2026-12-22T21:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -21,6 +22,16 @@ references:
   - docs/reports/reviews/task-563/seat-integration-1.md
   - docs/reports/reviews/task-563/seat-reality-check-1.md
   - docs/reports/reviews/task-563/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 234210
@@ -949,4 +960,6 @@ Dated note 2026-12-22 (from task-562's plan): PV enters task-562 with growU, res
 Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the landing sample draws one sponsor box per shown option after the ad_position_1 rename; this card inherits that when it moves the landing onto the shared engine.
 
 Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; not an operator ruling, each point has its undo): (1) Size re-based with tests (the review diff counts tests): expected about 222,000, high about 312,000, stop 340,000; one card, no split. (2) The loader keeps its hold, list end and STORY_MS 39,790 as inputs over the engine's marks; the mock loader's timings are task-564's. (3) sampleScene.ts is edited in place; AC10 and item 3 read: the engine copy in it is deleted; the file stays as the landing's glue and player (a renamed file counts twice in the review diff and would pass the stop). Undo: rename later as its own card. (4) The web imports buildScene.ts by relative path; buildFrame.ts's two @/ lines are not changed. The whole ruling is at lanes-20261222/adopt563/A4-SCOPE-RULING.txt.
+
+2026-12-22 taken on the board at lane launch (lane mcadoptmotion, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmotion, branch wf2/mcadoptmotion), RR-0240
 <!-- SECTION:NOTES:END -->
