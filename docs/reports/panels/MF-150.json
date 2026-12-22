@@ -1,0 +1,27 @@
+{
+  "task": "MF-150",
+  "item": "task-562: McAdopt card 4, ADOPT.ENGINE-1: the engine core, its numbers and the pre-built sections ported typed into mobile/src/lib beside the old engine code (buildScene.ts, buildSections.ts, buildAnimation.ts), the port record mobile/src/constants/engine-port-record.json, concept fitting as a pure function over declared rules shipped unruled (conceptFit.ts, concept-fit-rules.json), the engine parity frames, the scratch-mock lock src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts with its row on the flip-pending list and the handbook lock list, and the dated notes quoting RR-1289 on Spec 126 section 0b item 8, the scratch-mock register row and section 1 of docs/specs/02-web-admin/mcadopt-standard.md; Spec 136 regenerated.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "commit 0, prereg-MF-150-1 (round 291) and this record (records only); C1 engine; C2 sections; C3 fit; C4 the lock with the McFrontend trailer; C5 the dated notes and Spec 136",
+  "cards": [
+    "Operator, verbatim (RR-1289): \"yes\"",
+    "Operator, verbatim (RR-1249), first words: \"I like 2\"",
+    "Operator, verbatim (RR-1274), part: \"we just make the plans fit the max build or close to it.. with rules for decks etc.\"",
+    "Operator, verbatim (RR-1297): \"yes\""
+  ],
+  "plan": "The task-562 Implementation Plan (PLAN-562-v4), reviewed by the repo review tool on docs/reports/reviews/task-562/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-562/GROUNDER-PLAN.md and TRIAGE-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptengine/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptengine/",
+  "notes": []
+}

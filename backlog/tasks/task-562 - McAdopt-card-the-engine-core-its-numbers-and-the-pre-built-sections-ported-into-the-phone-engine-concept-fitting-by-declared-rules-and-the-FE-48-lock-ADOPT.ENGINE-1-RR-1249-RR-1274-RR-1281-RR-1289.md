@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:12:00Z'
+updated_date: '2026-12-22T19:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -542,4 +542,6 @@ Dated note 2026-12-22 (scope follow-up ruling 4e): the mock has no fit function 
 Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middle line) lands with task-568; this card returns evaluated false while unruled and asserts that build.not_evaluated holds Not yet evaluated. AC11's name and sha256 of the mock engine file do not apply to the fit frames (the mock has no fit function); they carry inline rule sets and the spec id. AC13's planted mock page file is planted in a temporary git repo. Items 1 and AC5: replaced becomes added beside; ENGINE-2 deletes the old code. Size line: expected 268,000, high 355,900 against the stop 350,000, pending the operator's answer. Dated note 2026-12-22 (RR-1297, operator, in reply to the question whether to accept one card with a worst case of 355,900 against the 350,000 stop or split in two: "yes"): one card, no split; the stop for this card is 356,000; the lane measures after every commit and stops and reports if a measured review diff passes 356,000.
 
 2026-12-22 taken on the board at lane launch (lane mcadoptengine, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptengine, branch wf2/mcadoptengine), RR-0240
+
+2026-12-22 commit 0 (lane mcadoptengine): prereg-MF-150-1.json (round 291) and docs/reports/panels/MF-150.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json, the newest prereg on this tip, whose totals equal those of prereg-MF-146-1.json named in plan section 6 (deviation recorded: the precedent form copies from the newest prereg).
 <!-- SECTION:NOTES:END -->
