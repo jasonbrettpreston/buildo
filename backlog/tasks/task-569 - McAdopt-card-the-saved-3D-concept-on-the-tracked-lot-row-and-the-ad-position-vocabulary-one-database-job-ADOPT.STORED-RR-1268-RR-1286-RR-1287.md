@@ -3,11 +3,11 @@ id: TASK-569
 title: >-
   McAdopt card: the saved 3D concept on the tracked lot row and the ad position
   vocabulary, one database job (ADOPT.STORED; RR-1268, RR-1286, RR-1287)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptstored'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T18:07:00Z'
+updated_date: '2026-12-22T18:09:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/TRIAGE.md
 priority: high
 type: build
 ordinal: 240210
@@ -80,21 +83,21 @@ Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placem
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: not applicable; this card draws nothing. It stores a value and declares slot vocabulary.
-- [ ] #3 M3: the schema check is green at the first step and at close, with seed-report-v2 --check green; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
-- [ ] #4 M4: not applicable; the card shows no field. The new slot fields come from the ad contract.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the lot heart's row, setFavourite and the PATCH named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds migrations, contract data and code only; no mock page file, mock-only text or trial data.
-- [ ] #8 One nullable column on user_tracked_lots holds the saved concept; the migration only adds a column and keeps the row's REVOKE class.
-- [ ] #9 The PATCH body schema, the response schema and the phone's echo check change together; the server refuses an asset that is not a concept picture of that lot's served options.
-- [ ] #10 The list read returns the saved concept and the phone writes it through useTrackedLots.ts.
-- [ ] #11 The contract slots and the placements entries (authored in seed-report-v2.mjs) gain the positions with max_slots 1, the Sponsored disclosure, on false and kind; a migration seeds them.
-- [ ] #12 admin-placements-seed reads the new migration as well as 302; placements-contract and ad-targeting-keys pass.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: not applicable; this card draws nothing. It stores a value and declares slot vocabulary.
+- [x] #3 M3: the schema check is green at the first step and at close, with seed-report-v2 --check green; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
+- [x] #4 M4: not applicable; the card shows no field. The new slot fields come from the ad contract.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the lot heart's row, setFavourite and the PATCH named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds migrations, contract data and code only; no mock page file, mock-only text or trial data.
+- [x] #8 One nullable column on user_tracked_lots holds the saved concept; the migration only adds a column and keeps the row's REVOKE class.
+- [x] #9 The PATCH body schema, the response schema and the phone's echo check change together; the server refuses an asset that is not a concept picture of that lot's served options.
+- [x] #10 The list read returns the saved concept and the phone writes it through useTrackedLots.ts.
+- [x] #11 The contract slots and the placements entries (authored in seed-report-v2.mjs) gain the positions with max_slots 1, the Sponsored disclosure, on false and kind; a migration seeds them.
+- [x] #12 admin-placements-seed reads the new migration as well as 302; placements-contract and ad-targeting-keys pass.
 - [ ] #13 One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed.
-- [ ] #14 No serving and no sponsor data are added.
-- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+- [x] #14 No serving and no sponsor data are added.
+- [x] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -906,3 +909,11 @@ regression#4 MED folded T5 pins what keeps t
 
 2026-12-22 output review round 1 records: TRIAGE.md, review#1 piled (the absolute home path in station1-red.txt:20; evidence-only fix piled to the next card that touches that folder). check-lane-close.mjs --outcomes: checked 1 ids (single form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptstored/TRIAGE.md
+
+M5: mobile/src +61 -16, src/lib +125 -31 (11 lines are the hand-followed generated schema.ts and relations.ts), src/components 0 (git diff --numstat b09102b4a..15377cbdd); reused: the lot heart's row, setFavourite, the PATCH and its gate, readOrComputeLot, the concept selection of chooseConcepts, useTrackedLotWrites and the useHeart form; deleted: nothing. M6: the integration, reality-check and regression seat answers are on record as finding lines ruled by the grounder in docs/reports/reviews/task-569/GROUNDER-PLAN.md, GROUNDER-PLAN-2.md and GROUNDER-PLAN-3.md. AC#13: done, the one job MF157-349 applied both migrations in the test-stack rehearsal (REHEARSAL.pass names 349 sha256 d155f002c0ee and 350 sha256 df155497b15e, restore PASS), the generator ran on the test stack after it and schema.ts and relations.ts follow it (C3), and the step reports are refreshed (C2); not done, the dev apply, which is the operator's own typed GO after the fold, so AC#13 is left unticked. Plan miss: ad-slot.golden.test.ts was listed as not moved; station 1 found it; a re-pin of two assertions by grounder ruling (F1 15377cbdd). Piled LOW: review#1 (the absolute path in station1-red.txt:20, to be rewritten from ~ by the next card that touches that folder).
+<!-- SECTION:FINAL_SUMMARY:END -->
