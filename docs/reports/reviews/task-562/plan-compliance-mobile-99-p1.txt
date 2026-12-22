@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T18:56:45.040Z file_sha256=6ac2d8ef24c2a05574b2793bf085bf34871e593134c3e8a5002a4f09c5706e58 prompt_sha256=0e0145b5c59e7473b0316b6fa149790a4fb9521937f5c8008f5c78e5991c1b22
+🔍 Lens review of docs/reports/reviews/task-562/.remake-57030-in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 AMENDMENT 2026-09-15 "Anything else computed on the client is a Spec 128 rule-2 violation needing a dated `deviations[]` row." — plan 3.5 "When ruled, it returns { evaluated: true, fitted_m2, scale, elements }, at or under maxBuild." and plan 8 "an answer, in its plan, on whether the fit runs where standard rule 5 allows (a fitted size computed on the phone is client maths; UNVERIFIED)" — the card adds conceptFit.ts computing fitted_m2 and scale on the phone, outside the five client-side boundaries (device state, optimistic UI, 24 h MMKV cache, animation/gesture, navigation position), with no dated deviations[] row; the plan only punts the question to task-568 — fix: add the dated deviations[] row for the fit to this plan, or withhold conceptFit.ts until the grounder rules its boundary
+DEFER severity=MED — Acceptance criterion #10 "The fit function is pure and its rules live in concept-fit-rules.json; a value not yet ruled shows Not yet evaluated." — plan 8 "the bubble's binding of evaluated false to build.not_evaluated, and the fitted-size line" is listed under task-568, and plan 3.5 says "The literal \"Not yet evaluated\" is not in the function." — nothing in this card's diff renders the not-yet-evaluated state, and the card's Not-on-this-card line does not name the bubble as out of scope — record a description correction or grounder ruling that the bubble binding belongs to task-568 and the card text is read that way
+MET — §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending this spec." — plan 9 "the new engine factory has no caller on this card" — the card adds no store, no MMKV blob, no hydration bridge and no routing effect
+MET — §2.1 "Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror" — plan 3.2 "The numbers are typed constants, never page settings." — no store mirrors server state; the numbers and rules are module constants and a JSON file
+MET — §2.1 "Layer 4a (MMKV) is NEVER read directly outside Zustand `persist` middleware or TanStack `Persister`." — plan 3.1 "The port imports no DOM or React Native module, uses no window or document" — no new direct MMKV access
+MET — §2.1 "Layer 4a (MMKV) is UNENCRYPTED. Anything sensitive ... MUST go into Layer 4b" — plan 3.4 "It holds names and hashes only, no mock text." — nothing sensitive is persisted; the new files carry no credentials, PII or addresses
+MET — §2.1 "The `['user-profile']` TanStack query is excluded from MMKV persistence" — plan 9 "mobile/src/generated/surfaces/mobile_parcel_detail.json: not changed" — the profile query, its dehydrate filter and the persister are untouched
+MET — §2.1 "Layer 5 (Reanimated SharedValues) NEVER drives routing, gating, or business logic." — plan 12 M2 "no Build it frame and nothing the report draws changes (the port has no caller, and the old exports are kept)" — no SharedValues, routing or gate logic changes
+MET — §3 "Adding a field to the mobile app requires adding a row here." — plan 3.5 "mobile/src/constants/concept-fit-rules.json (new; the first .json in constants)" — the two new JSON files are rule data and a port record, not state fields, so no matrix row is owed
+MET — §3.4c dated note 2026-12-01 "Notifies no subscriber (§6.3, §8.1)" requirement does not apply — plan 3.5 "It is pure: no I/O, no clock, no module state." — no new Zustand store or persistence blob is added that would need a sign-out reset
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 1
+Rules met: none
+
+---
+⏱  52136ms (52.1s)
+📊 Tokens — total: 45702, input: 31800, output: 13902, reasoning: 12937

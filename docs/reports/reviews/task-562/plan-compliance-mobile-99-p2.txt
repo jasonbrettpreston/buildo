@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T18:56:45.040Z file_sha256=3445f364197a6fbde66bc2064229d7b9d70897a91105be0c6e3ca580c0f9dba3 prompt_sha256=6568c1a3bd9b6879aba5030fafa323ba9d23d7ef052a71d87ccb4d381039f414
+🔍 Lens review of docs/reports/reviews/task-562/.remake-57030-in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+MET — Spec 99 §4 B1 "Every server fetch MUST go through TanStack Query" — PLAN-562-v3 §3.5 and §7 — no server fetch or query key is added; "conceptFit(concept, maxBuild, rules)" is "pure: no I/O, no clock, no module state" and "nothing on this card makes a request", so the registry-row rule is not triggered.
+MET — Spec 99 §4 B2 "Hydrate MUST NOT call router.replace" — PLAN-562-v3 §3.1 — no TanStack to Zustand hydration effect is added; the port has "no app importer yet", so the single-hook hydrate and no-navigation rules are untouched.
+MET — Spec 99 §4 B3 "Rollback MUST be paired with every optimistic write" — PLAN-562-v3 §8 — no mutation or optimistic write is added; "Not built: any caller of the new engine", so B3 is not engaged.
+MET — Spec 99 §4 B4 "lastKnownUid is NOT reset on sign-out" — PLAN-562-v3 §3.5 and §8 — no auth listener or authStore file is changed; "nothing on this card makes a request", so B4 is untouched.
+MET — Spec 99 §4 B5 "All in-memory Zustand stores MUST be enumerated in clearLocalSessionState()" — PLAN-562-v3 §8 and Files — no new Zustand store is added and no store file appears on the Files line, so the reset enumeration and queryClient.clear rules are untouched.
+MET — Spec 99 §4 B6 "401 from server MUST trigger `auth().currentUser?.getIdToken(true)` (force-refresh) exactly once" — PLAN-562-v3 §7 and §3.5 — no apiClient or auth code is changed; "nothing on this card makes a request" and the failure-path block records "request fails: not applicable".
+MET — Spec 99 §5.1 "Other layouts MUST NOT have routing useEffects" — PLAN-562-v3 §9 — no layout or routing file is edited by this card; task-559's report-compare screen is named as part of the folded base, not as a change here.
+MET — Spec 99 §5.2 and §5.3 and §5.4 "Routers MUST NOT make a routing decision against a `profile` whose `user_id !== authStore.user?.uid`" — PLAN-562-v3 §3, §9 and Files — no AuthGate, router, profile read or routing dependency array is changed; the added files are pure libs, constants, JSON and tests.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 0
+Rules met: none
+
+---
+⏱  20651ms (20.7s)
+📊 Tokens — total: 36861, input: 31519, output: 5342, reasoning: 4746

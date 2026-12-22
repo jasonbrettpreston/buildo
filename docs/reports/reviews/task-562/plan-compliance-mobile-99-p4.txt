@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T18:56:45.039Z file_sha256=d78b2c59e083924c0bc2cbcdbb92095c4e438af09bd01f8f8412ad3561e9723e prompt_sha256=6e9a2e883ab851711cfe43a2bef8fd865324ce1b61949501ac9a68268b0517d9
+🔍 Lens review of docs/reports/reviews/task-562/.remake-57030-in-plan-compliance-mobile-99-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — grounder note (4) "From the mock's motion file only ease, liftH and rowFix enter this card; every other motion function is task-563's." — plan section 3.1 "rowFix calls growU (:109, :118), restsOn (:122) and the local xy (:103). So these three come with it. S2 lists growU and restsOn as task-563's." or NONE — clause unmet as pasted: the plan ports two motion functions beyond ease, liftH and rowFix (growU, restsOn) plus xy and PV from v29-motion.js, and only offers an undo, no pasted ruling amends note (4) — before C1 land a grounder dated amendment to note (4) naming growU, restsOn, xy and PV as entering with rowFix, or keep them out and have task-563 supply them to rowFix
+
+DEFER severity=MED — AC #10 "a value not yet ruled shows Not yet evaluated" — plan 3.5 "The existing content key build.not_evaluated (mobile/src/generated/surfaces/mobile_parcel_detail.json:37) is what task-568's bubble binds evaluated false to" or NONE — the display half of AC #10 is deferred to task-568; this card produces only evaluated false and an unruled JSON, nothing shows the key — state in the plan that task-568 closes AC #10's shows clause and cite the bubble line that already binds build.not_evaluated, or record the card note
+
+DEFER severity=MED — AC #12 "the handbook and the system map are regenerated and handbook-rule-map passes" — plan section 2 "Not on the line: docs/specs/00-architecture/00_system_map.md: expected not to move" or NONE — AC #12 names the system map regenerated but the card Files line omits 00_system_map.md, so any real diff is an off-list write stopped at E2 — add docs/specs/00-architecture/00_system_map.md to the Files line, or state the run is regeneration-only with no diff as the sole permitted outcome
+
+DEFER severity=MED — Spec 99 section 10 "This spec is a dependency of: every future mobile WF that adds state, a store, or a router." — plan 3.1 "setEngineTilt and engineTiltNow (the mock's page-wide setTilt and tiltNow)" and "The port takes a deep copy of the frozen constants per instance" or NONE — the card adds module-level mutable state and per-instance mutable tables under mobile/src/lib and never cites Spec 99 or says whether a store, router or Field Ownership Matrix field is involved — add a plan line stating no store, router or section 3 field is added and naming the owner of the page-wide tilt state or keeping it instance-local
+
+DEFER severity=LOW — AC #2 "if ADOPT.COMPARE has folded, that switch subset's evidence is regenerated and green" — plan 12 M2 "ADOPT.COMPARE folded at 88775af50 ... so the tool is not re-run as proof, and the engine parity frames stand as the proof" or NONE — the plan declares M2 not applicable while the folded branch's word is regenerate; it should record the switch subset as empty by fact — write that the switch subset the port changes is empty (no Build it frame changes) so nothing is regenerated, instead of not applicable
+
+DEFER severity=LOW — AC #13 "fails on a planted mock page file in the repo" — plan 3.7 "Planted cases: a planted mock page file path in a synthetic list" or NONE — the red proof plants a path in a synthetic files list, not a mock page file in the repo, so the real git ls-files scan is only shown green — add a planted removable file under a scanned tree so the lock is shown red on a real repo path
+
+DEFER severity=NIT — plan section 14 "D2: description corrections D-1 to D-3 before the fold check" — plan section 2 "Both paths are added to the Files line by the description correction D-1" or NONE — the plan announces two further Description edits, D-2 and D-3, and names neither anywhere — name D-2 and D-3 with their text, or state that only D-1 exists
+
+MET — AC #8 — plan section 3.4 — the port record lists six entries (engine, motion, settings, sections, sections-ext, splice) each with role, name, version, bytes, sha256, portedTo and scope
+MET — AC #9 — plan sections 3.3 and 3.6 — buildSections.ts is ported typed and the sections parity frames cover every part function once per wall material
+MET — AC #11 — plan 3.6 and section 5 T1 to T3 — scene, sections and fit frames are committed and each test is shown red on a planted change, with the mock sha check against the record
+MET — AC #12 (notes half) — plan 3.8 — the three dated notes quote RR-1289 verbatim, are appended at 126:79, 135:70 and standard section 1, prior text kept, no backtick
+MET — AC #13 (records half) — plan 3.7 and section 6 C0, C4 — prereg-MF-150-1.json, docs/reports/panels/MF-150.json and the McFrontend-Task trailer cover the lock commit, and FE-48 stays OWED on FLIP_PENDING
+MET — AC #14 — plan 3.9 — the Hermes export and the web bundle result (bundles or first error line) are recorded in NEXT.md, with the device run named unverified
+MET — AC #15 — plan section 14 — checklist stages A1 to A5, B1 to B10, C1 to C6, D1 to D5, E1 to E6 and F1 are in the plan text with results
+MET — grounder note (5) — plan 3.5 — concept-fit-rules.json ships status unruled with null values and conceptFit returns exactly evaluated false with no number
+
+REJECT — AC #11 "the name and sha256 of the mock engine file" for the fit frames — the plan 3.6 fit.parity.json carries no mock name — not a real issue: the pasted follow-up ruling 4e says the mock has no fit function, the fit frames carry the rules file sha and the plan spec id, and AC11's mock-name words do not apply to the fit
+REJECT — Spec 99 section 9 P0 rows 9.4a and 9.8 — the plan implements neither — not a real issue: section 9's preamble says "Each is a separate WF — this Spec 99 only authorizes the work; it does not perform it" and this card is not their WF
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 35   Unmet: 1
+Rules met: none
+
+---
+⏱  98275ms (98.3s)
+📊 Tokens — total: 57333, input: 28726, output: 28607, reasoning: 27064
