@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the comparison tool that measures the app's report against the
   approved phone report mock on its seven switches, with the McAdopt card test
   (ADOPT.COMPARE; RR-1266, RR-1267, RR-1281)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:24:00Z'
+updated_date: '2026-12-22T17:37:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -33,6 +33,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptcompare/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptcompare/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptcompare/TRIAGE.md
 priority: high
 type: build
 ordinal: 230210
@@ -78,20 +81,20 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-147-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard, with A1 read together with this card's own dated note.
-- [ ] #2 M2: not applicable; this card changes nothing the report draws. It builds the tool and the baseline table that later cards answer M2 with.
-- [ ] #3 M3: the schema check is run green at the first step and at close; strict RS-13 is not applicable because ADOPT.GEN-1 comes after this card.
-- [ ] #4 M4: not applicable; the harness route shows no new field and binds nothing new.
-- [ ] #5 M5: the lines added and removed in the three named source trees are reported, with the harness route as new and the ReportPageHost view prop and the test pages as reused.
-- [ ] #6 M6: the integration seat and the reality-check seat answers are on record as finding lines, each ruled by the grounder.
-- [ ] #7 M7: the diff holds evidence tables of keys and measures only; the tool reads the mock from its scratch path by sha and commits no page file, mock-only text or trial data.
-- [ ] #8 The dated note on A1 quoting RR-1270 item 1 and RR-1238 is the card's first work commit, prior text kept.
-- [ ] #9 The trial result is recorded; if it fails, the route the grounder ruled is recorded.
-- [ ] #10 The harness route is dev-only and absent from a production build.
-- [ ] #11 A baseline table for today's app is committed, one per option.
-- [ ] #12 The McAdopt card test passes on the board and fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy of the standard.
-- [ ] #13 A prereg file, a panel record and the McFrontend-Task trailer cover the two src/tests/surfaces paths.
-- [ ] #14 The checklist stages A to F are in the plan (RR-1242).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard, with A1 read together with this card's own dated note.
+- [x] #2 M2: not applicable; this card changes nothing the report draws. It builds the tool and the baseline table that later cards answer M2 with.
+- [x] #3 M3: the schema check is run green at the first step and at close; strict RS-13 is not applicable because ADOPT.GEN-1 comes after this card.
+- [x] #4 M4: not applicable; the harness route shows no new field and binds nothing new.
+- [x] #5 M5: the lines added and removed in the three named source trees are reported, with the harness route as new and the ReportPageHost view prop and the test pages as reused.
+- [x] #6 M6: the integration seat and the reality-check seat answers are on record as finding lines, each ruled by the grounder.
+- [x] #7 M7: the diff holds evidence tables of keys and measures only; the tool reads the mock from its scratch path by sha and commits no page file, mock-only text or trial data.
+- [x] #8 The dated note on A1 quoting RR-1270 item 1 and RR-1238 is the card's first work commit, prior text kept.
+- [x] #9 The trial result is recorded; if it fails, the route the grounder ruled is recorded.
+- [x] #10 The harness route is dev-only and absent from a production build.
+- [x] #11 A baseline table for today's app is committed, one per option.
+- [x] #12 The McAdopt card test passes on the board and fails on a planted card that lacks the Standard line, an M id or a forward-name sentence, and on a planted second copy of the standard.
+- [x] #13 A prereg file, a panel record and the McFrontend-Task trailer cover the two src/tests/surfaces paths.
+- [x] #14 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -761,4 +764,34 @@ regression#4 MED folded Stand-ins are .js fi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 taken on the board at lane launch (lane mcadoptcompare, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptcompare, branch wf2/mcadoptcompare), RR-0240
+
+2026-12-22 session 1 (lane mcadoptcompare): commit 0 lands prereg-MF-147-1 (round 288) and the panel record docs/reports/panels/MF-147.json, records only, with the launch review context docs/reports/reviews/task-559/context-r3.md, before any frontend path moves; first checks in docs/reports/lanes/2026-12-22/mcadoptcompare/NEXT.md (schema check green, node v24.22.0 against Spec 98 Node 22, mobile/node_modules a link to the board checkout).
+
+2026-12-22 C2 (lane mcadoptcompare): trial PASS (docs/reports/lanes/2026-12-22/mcadoptcompare/TRIAL.md): page_v21 drawn at 390 by 844 through the dev-only route, one fix (react-native-maps web stand-in), 4,990 bytes of the about 21,000 bound; the production export holds no harness input. C1 message scope docs(137_mcqueue): the commit-msg hook refused docs(mcadopt-standard).
+
+2026-12-22 C3 (lane mcadoptcompare): the tool scripts/analysis/report-compare.mjs (switch map, subset, pairwise full set, three-tier pair, judge, drawnSha, tableFor, writeRun, run with injected spawn), its logic test blocks and the property test; red by the refused attempt with the module absent (docs/reports/red-evidence/MF-147/c3-tool-red.txt).
+
+2026-12-22 C4 (lane mcadoptcompare): the McAdopt card test src/tests/surfaces/mcadopt-cards.logic.test.ts, green on the board, red with cardProblems stubbed on the five planted faults (docs/reports/red-evidence/MF-147/c4-cards-red.txt).
+
+2026-12-22 C5 (lane mcadoptcompare): the measure spec tests/e2e/report-compare.measure.ts, its config tests/e2e/report-compare.config.ts (own Metro web server on 8099 with the lane flag; runner output to the system temp folder) and the Spec 98 section 4 note; refusals recorded in docs/reports/red-evidence/MF-147/c5-measure-refusal.txt; a subset trial run (o1, o7; states slow and part; 36 layouts) passed to a scratch folder, not committed.
+
+2026-12-22 C5b (lane mcadoptcompare): the baseline header carries the plan section 8 line records the gap, no pass claim (found when the first baseline run was read; those tables were removed unread into the repo and the run is made again after this commit).
+
+2026-12-22 C5c (lane mcadoptcompare): the table header writes the mock path from ~ (homeRel), so no machine user name enters a table; found on the second baseline run, whose tables were removed uncommitted.
+
+2026-12-22 C6 (lane mcadoptcompare): the baseline tables for today's app, one per option (10 full, 3 stubs), docs/reports/lanes/2026-12-22/mcadoptcompare/compare-oN-baseline-task-559-c7bb8211.json; label grep 0 of 20 outside key values (1 inside the key name BUILD_CARD_PAIRS.Height).
+
+2026-12-22 output review round 1 inputs (lane mcadoptcompare): STATION PASS 52938a889 (12:15:43 to 12:28:05); in-out-single.txt 115,366 bytes over 18 files beside TASK; the one separate reviewer is owed by the orchestrator (backlog-brief.mjs --reviewer --task task-559 --lane mcadoptcompare).
+
+2026-12-22 output review round 1 grounder file (reviewer-559-out) saved as issued through save-report: 10 findings, review#1, review#6 and review#10 CONFIRMED (LOW), 7 REJECTED, 4 dropped, 0 CONFLICT.
+
+2026-12-22 output review round 1 records: TRIAGE.md piles review#1, review#6 and review#10 (all LOW); no fix; outcomes check: checked 3 ids (single form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/lanes/2026-12-22/mcadoptcompare/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptcompare/TRIAGE.md
+
+M5: mobile/src +23 -0 (mobile/src/mocks/web/react-native-maps.js, new), src/lib 0, src/components 0; the harness route mobile/app/(auth)/report-compare.tsx +37 -0 is new; the ReportPageHost view prop and the test pages are reused unchanged (git diff --numstat 482fe9e6a..HEAD). M6: the integration and reality-check seat answers are on record as finding lines ruled by the grounder in docs/reports/reviews/task-559/GROUNDER-PLAN.md, GROUNDER-PLAN-2.md and GROUNDER-PLAN-3.md (seat reports seat-integration-1.md, seat-reality-check-1.md). Piled LOW: review#1, review#6, review#10.
+<!-- SECTION:FINAL_SUMMARY:END -->

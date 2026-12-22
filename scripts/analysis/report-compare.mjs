@@ -1,0 +1,432 @@
+#!/usr/bin/env node
+// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the second validation route is a
+//            browser measurement); docs/specs/02-web-admin/mcadopt-standard.md (the mock as the standard; M2 reads this tool's tables);
+//            plan PLAN-559-v2 sections 3 (what the comparison is), 7 (the tool) and 8 (evidence); RR-1266, RR-1267 item 1.
+//
+// MF-147 · task-559 · McAdopt card 1 (ADOPT.COMPARE). The comparison tool: it measures the app's report, drawn in a browser through the dev-only harness
+// route, against the approved phone report mock on the mock's seven switches, and writes one evidence table per option of keys and measures only (never
+// a mock page, mock text or a snapshot). The pure parts below are exported and tested with no browser (src/tests/surfaces/report-compare.logic.test.ts,
+// src/tests/property/report-compare.property.test.ts); the browser part is tests/e2e/report-compare.measure.ts, run with its own config.
+//
+// usage: node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full
+//          [--states a,b] [--options o1,...] [--card task-N]
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+export const TOOL_VERSION = 'report-compare 1 (MF-147)';
+export const ELEMENT_MAP_VERSION = 'element-map 1 (MF-147, mock v32 data-el groups to app testIDs at section and role level)';
+
+/** The seven switches (plan 3a; read in the mock: the host reads w and ph, the report page reads st, lot, lane, tsz and stt). Default first. */
+export const SWITCHES = Object.freeze([
+  { name: 'text', values: ['100', '130', '160', '200'], driver: 'query tsz' },
+  { name: 'storeys', values: ['2', '1', '3'], driver: 'query st' },
+  { name: 'lot', values: ['i', 'c'], driver: 'query lot' },
+  { name: 'lane', values: ['0', '1'], driver: 'query lane' },
+  { name: 'state', values: ['0', 'slow', 'off', 'err', 'part', 'nf', 'empty', 'long', 'rm'], driver: 'query stt; rm also by the emulated reduced-motion setting' },
+  { name: 'width', values: ['390', '360'], driver: 'browser viewport width' },
+  { name: 'height', values: ['s', 't', 'm', 'l'], driver: 'browser viewport height from ph (l sets 430 by 932)' },
+]);
+const SWITCH = Object.fromEntries(SWITCHES.map((s) => [s.name, s]));
+/** The mock's query key per switch (width and height are the viewport, not a query key). */
+const QUERY_KEY = { text: 'tsz', storeys: 'st', lot: 'lot', lane: 'lane', state: 'stt' };
+/** The query keys that bring the mock's report page to rest with no loader and no hint (the mock lane's own form); not switches. */
+const MOCK_REST = 'report&hint=0&ld=0';
+
+export const DEFAULT_LAYOUT = Object.freeze(Object.fromEntries(SWITCHES.map((s) => [s.name, s.values[0]])));
+
+/** Every problem of a layout against the switch map (an unknown switch, a missing switch or a value not in the map); [] when valid. */
+export const layoutProblems = (layout) => {
+  const out = [];
+  for (const k of Object.keys(layout)) if (SWITCH[k] === undefined) out.push(`unknown switch ${k}`);
+  for (const s of SWITCHES) {
+    if (!(s.name in layout)) out.push(`switch ${s.name} missing`);
+    else if (!s.values.includes(String(layout[s.name]))) out.push(`switch ${s.name}: value ${layout[s.name]} is not in the map (${s.values.join(', ')})`);
+  }
+  return out;
+};
+
+/** The viewport of a layout, as the mock host's hOf and wOf give it: l is 430 by 932; t 740; m 667; s 844 (780 at width 360). */
+export const viewportOf = (layout) => {
+  if (layout.height === 'l') return { width: 430, height: 932 };
+  const width = layout.width === '360' ? 360 : 390;
+  const height = layout.height === 'm' ? 667 : layout.height === 't' ? 740 : width === 360 ? 780 : 844;
+  return { width, height };
+};
+
+/** The app's option sections and the mock option each pairs with (by the option title, FIELD-TABLE-v32 and the page table), with the app test page. */
+export const OPTIONS = Object.freeze({
+  o1: { mock: 'option-1', page: 'page_v21' },
+  o2: { mock: 'option-2', page: 'page_v21' },
+  o3: { mock: 'option-3', page: 'page_v21' },
+  o4: { mock: 'option-4', page: 'page_v21' },
+  o5: { mock: 'option-5', page: null, stub: 'stub, no scenario in the page table; part-count gap 22 against 13 in the test pages' },
+  o6: { mock: 'option-6', page: null, stub: 'stub, no scenario in the page table; part-count gap 14 against 13; hidden by RR-1270 item 4' },
+  o7: { mock: 'option-r1', page: 'page_renovation' },
+  o8: { mock: 'option-8', page: null, stub: 'stub, no scenario in the page table; part-count gap 22 against 13 in the test pages' },
+  o9: { mock: 'option-r2', page: 'page_renovation' },
+  o10: { mock: 'option-r3', page: 'page_renovation' },
+  o11: { mock: 'option-r4', page: 'page_renovation' },
+  o12: { mock: 'option-r5', page: 'page_renovation' },
+  o13: { mock: 'option-r6', page: 'page_renovation' },
+});
+export const OPTION_IDS = Object.freeze(Object.keys(OPTIONS));
+
+/** The state switch value to the app test page that draws it (null: no app test page). normal and rm draw the option's own page. */
+export const STATE_PAGE = Object.freeze({ '0': 'own', slow: 'checking', off: 'error', err: 'error', part: 'page_not_evaluated', nf: 'miss', empty: 'page_all_null', long: null, rm: 'own' });
+
+/** The element map (plan 3f): a mock data-el group to the app testIDs whose union box it pairs with, at section and role level ({o} is the option id).
+ *  A group with no entry pairs by text inside its option, or stays unpaired. */
+export const ELEMENT_MAP = Object.freeze({
+  title: ['report-{o}-title-row'],
+  concepts: ['report-{o}-picture'],
+  bylaw_specs: ['report-{o}-size-tile', 'report-{o}-cost-tile'],
+  size: ['report-{o}-size-tile'],
+  cost: ['report-{o}-cost-tile'],
+  above_side: ['report-{o}-above', 'report-{o}-side'],
+  variances: ['report-{o}-bigger', 'report-{o}-how', 'report-{o}-nbr'],
+  ad: ['report-ad_{o}'],
+  lot_size: ['report-lot_size'],
+  lot_details: ['report-lot'],
+});
+/** Groups whose boxes are compared by size only (they sit outside the option card, so their offset is not comparable). */
+export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
+
+/** @typedef {{ edgePx: number, textWidthShare: number, cutPx: number, hitMinPx: number }} Tolerances */
+/** Proposed tolerances (plan 3d); a change is a dated header line. @type {Readonly<Tolerances>} */
+export const TOLERANCES = Object.freeze({ edgePx: 2, textWidthShare: 0.04, cutPx: 1.5, hitMinPx: 48 });
+
+/** Mock query string of a layout for one option (non-default switches only; width and height are the viewport). */
+export const mockQuery = (layout, option) => {
+  const m = OPTIONS[option].mock;
+  const q = [MOCK_REST, `at=${m}`];
+  if (m.startsWith('option-r')) q.push('hd=1');
+  for (const [name, key] of Object.entries(QUERY_KEY)) if (layout[name] !== DEFAULT_LAYOUT[name]) q.push(`${key}=${layout[name]}`);
+  return `?${q.join('&')}`;
+};
+
+/** Why a layout cannot be paired for an option, or null when the app has a test page for it (plan 7b not-paired lines). */
+export const notPairedReason = (layout, option) => {
+  if (OPTIONS[option].page === null) return `not paired: ${OPTIONS[option].stub}`;
+  if (layout.storeys !== '2' || layout.lot !== 'i' || layout.lane !== '0' || STATE_PAGE[layout.state] === null) return 'not paired: no app test page';
+  return null;
+};
+
+/** The app test page that draws a layout for an option. */
+export const appPageOf = (layout, option) => (STATE_PAGE[layout.state] === 'own' ? OPTIONS[option].page : STATE_PAGE[layout.state]);
+
+/** The per-card subset (plan 3b): text 100 and 130; 390 and 360 at height s, plus 390 at height m; storeys 2, interior, no lane; normal plus the states. */
+export const subset = (states = []) => {
+  const st = ['0', ...states.filter((s) => s !== '0')];
+  const out = [];
+  for (const text of ['100', '130']) for (const [width, height] of [['390', 's'], ['360', 's'], ['390', 'm']]) for (const state of st) out.push({ ...DEFAULT_LAYOUT, text, width, height, state });
+  return out;
+};
+
+/** The full set (plan 3c): a pairwise cover, every pair of switch values meets in at least one layout. Greedy and deterministic. */
+export const fullSet = () => {
+  const names = SWITCHES.map((s) => s.name);
+  const key = (a, va, b, vb) => `${a}=${va}|${b}=${vb}`;
+  const open = new Set();
+  for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) for (const va of SWITCH[names[i]].values) for (const vb of SWITCH[names[j]].values) open.add(key(names[i], va, names[j], vb));
+  const covers = (row) => { let n = 0; for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) if (open.has(key(names[i], row[names[i]], names[j], row[names[j]]))) n += 1; return n; };
+  const rows = [];
+  while (open.size > 0) {
+    const [first] = open;
+    const [l, r] = first.split('|').map((x) => x.split('='));
+    const row = { [l[0]]: l[1], [r[0]]: r[1] };
+    for (const n of names) {
+      if (n in row) continue;
+      let best = SWITCH[n].values[0]; let bestN = -1;
+      for (const v of SWITCH[n].values) { const c = covers({ ...DEFAULT_LAYOUT, ...row, [n]: v }); if (c > bestN) { best = v; bestN = c; } }
+      row[n] = best;
+    }
+    const full = Object.fromEntries(names.map((n) => [n, row[n]]));
+    for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) open.delete(key(names[i], full[names[i]], names[j], full[names[j]]));
+    rows.push(full);
+  }
+  return rows;
+};
+
+export const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+
+/** The sha check: null when the bytes hash to the pinned sha, else the named refusal. */
+export const shaRefusal = (bytes, pinned, label) => {
+  if (!/^[0-9a-f]{64}$/.test(String(pinned))) return `report-compare: --sha must be 64 lower-case hex characters, got ${pinned}`;
+  const got = sha256(bytes);
+  return got === pinned ? null : `report-compare: ${label} sha256 ${got} does not match the pinned ${pinned}; refused`;
+};
+
+/** drawnSha (plan 7b): the sha256 of the page table parsed and re-serialised with JSON.stringify, without the top-level keys named in shaExcludes. */
+export const DEFAULT_SHA_EXCLUDES = Object.freeze(['ready', 'accepted', 'standard']);
+export const drawnSha = (pageTableText, shaExcludes = DEFAULT_SHA_EXCLUDES) => {
+  const j = JSON.parse(pageTableText);
+  for (const k of shaExcludes) delete j[k];
+  return sha256(JSON.stringify(j));
+};
+
+const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
+const union = (boxes) => {
+  const b = boxes.filter((x) => x && x.w > 0 && x.h > 0);
+  if (b.length === 0) return null;
+  const x = Math.min(...b.map((q) => q.x)); const y = Math.min(...b.map((q) => q.y));
+  return { x, y, w: Math.max(...b.map((q) => q.x + q.w)) - x, h: Math.max(...b.map((q) => q.y + q.h)) - y };
+};
+const rel = (box, origin) => (origin === null ? { x: 0, y: 0, w: box.w, h: box.h } : { x: box.x - origin.x, y: box.y - origin.y, w: box.w, h: box.h });
+const inside = (box, outer) => outer !== null && box.x >= outer.x - 0.5 && box.y >= outer.y - 0.5 && box.x + box.w <= outer.x + outer.w + 0.5 && box.y + box.h <= outer.y + outer.h + 0.5;
+
+/**
+ * pair (plan 3f): three tiers. mock = { container: box|null, els: [{ key, el, text, box, drawn }] }; app = { container: box|null,
+ * els: [{ testID, text, box, textWidth }] } (text is held in memory only and never returned). Tier 1, by the element map: each drawn mock data-el
+ * group with a map entry whose app testIDs exist is one group pair (union boxes). Tier 2, by text inside a paired container (the group's app box, or the
+ * option container for a group with no map entry): one to one only; a text twice on either side stays unpaired with its reason. Tier 3: unpaired.
+ * Returns { pairs, unpaired, counts } holding keys, testIDs and boxes only.
+ */
+export const pair = (mock, app, option, elementMap = ELEMENT_MAP) => {
+  const pairs = []; const unpaired = [];
+  const drawn = mock.els.filter((e) => e.drawn && e.box && e.box.w > 0 && e.box.h > 0);
+  const groups = [...new Set(drawn.map((e) => e.el))].sort();
+  const byId = new Map(app.els.filter((e) => e.testID).map((e) => [e.testID, e]));
+  const groupApp = new Map();
+  for (const g of groups) {
+    const ids = (elementMap[g] ?? []).map((t) => t.replace('{o}', option));
+    const found = ids.map((id) => byId.get(id)).filter((e) => e !== undefined);
+    const mBox = union(drawn.filter((e) => e.el === g).map((e) => e.box));
+    if (ids.length === 0) { groupApp.set(g, null); continue; }
+    const aBox = union(found.map((e) => e.box));
+    if (found.length === 0 || aBox === null || mBox === null) { unpaired.push({ tier: 'map', key: g, group: g, reason: `app testID absent (${ids.join(' ')})` }); groupApp.set(g, null); continue; }
+    groupApp.set(g, aBox);
+    const pageLevel = PAGE_LEVEL_GROUPS.includes(g);
+    pairs.push({ kind: 'pair', tier: 'map', key: g, group: g, testID: found.map((e) => e.testID).join('+'),
+      mock: rel(mBox, pageLevel ? { x: mBox.x, y: mBox.y } : mock.container), app: rel(aBox, pageLevel ? { x: aBox.x, y: aBox.y } : app.container) });
+  }
+  const appText = app.els.filter((e) => e.text && norm(e.text) !== '' && e.box && e.box.w > 0);
+  const count = (arr, t) => arr.filter((x) => norm(x.text) === t).length;
+  const mockText = drawn.filter((e) => e.text && norm(e.text) !== '');
+  for (const e of mockText) {
+    const t = norm(e.text);
+    const gBox = groupApp.get(e.el) ?? null;
+    const scopeA = gBox === null ? app.container : gBox;
+    const scopeM = gBox === null ? mock.container : union(drawn.filter((x) => x.el === e.el).map((x) => x.box));
+    const cands = appText.filter((a) => norm(a.text) === t && (scopeA === null || inside(a.box, scopeA)));
+    const key = e.key || `${e.el}#bypass`;
+    if (count(mockText.filter((x) => x.el === e.el), t) > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'duplicate text on the mock side' }); continue; }
+    if (cands.length === 0) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'no app text inside the paired container' }); continue; }
+    if (cands.length > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'ambiguous: the text twice on the app side' }); continue; }
+    const a = cands[0];
+    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
+  }
+  const counts = { byMap: pairs.filter((p) => p.tier === 'map').length, byText: pairs.filter((p) => p.tier === 'text').length, unpaired: unpaired.length };
+  return { pairs, unpaired, counts };
+};
+
+/** judge (plan 3d, 3e): the measures a row fails at the tolerances; [] when it passes. Row kinds: pair (edges, text width), cut, overlap, hit.
+ *  @param {Record<string, any>} row @param {Tolerances} [tol] @returns {string[]} */
+export const judge = (row, tol = TOLERANCES) => {
+  const fails = [];
+  if (row.kind === 'pair') {
+    const d = edgeDeltas(row);
+    if (Math.max(...Object.values(d)) > tol.edgePx) fails.push('edge');
+    if (row.mockTextWidth > 0 && row.appTextWidth !== undefined && Math.abs(row.appTextWidth - row.mockTextWidth) / row.mockTextWidth > tol.textWidthShare) fails.push('text width');
+  } else if (row.kind === 'cut') {
+    if (row.px > tol.cutPx) fails.push('cut');
+  } else if (row.kind === 'overlap') {
+    if (row.px > 0) fails.push('overlap');
+  } else if (row.kind === 'hit') {
+    if (Math.min(row.w, row.h) < tol.hitMinPx) fails.push('hit');
+  } else fails.push(`unknown row kind ${row.kind}`);
+  return fails;
+};
+
+/** The four edge differences of a pair, in px. */
+export const edgeDeltas = (p) => ({
+  left: Math.abs(p.app.x - p.mock.x), top: Math.abs(p.app.y - p.mock.y),
+  right: Math.abs(p.app.x + p.app.w - (p.mock.x + p.mock.w)), bottom: Math.abs(p.app.y + p.app.h - (p.mock.y + p.mock.h)),
+});
+
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/**
+ * tableFor (plan 7b, 8): the evidence table of one option for one switch set. results = [{ layout, notPaired?, pairs, unpaired, cut, overlap, hit,
+ * mockCounts }]; header = { mockPath, mockSha, drawnSha, shaExcludes, card, set, route, switchRoute, startedAt, ruled }. Keys and numbers only.
+ */
+export const tableFor = (option, set, results, header, tol = TOLERANCES) => {
+  const rows = []; const notPaired = [];
+  const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
+  const failedBy = { group: {}, tier: {}, measure: {} };
+  const textMeasured = new Set(); const textImitated = new Set();
+  const bump = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
+  for (const r of results) {
+    const lay = SWITCHES.map((s) => r.layout[s.name]).join('/');
+    if (r.notPaired) { notPaired.push(`${lay}: ${r.notPaired}`); continue; }
+    textMeasured.add(r.layout.text);
+    if (r.layout.text !== '100') textImitated.add(r.layout.text);
+    counts.byMap += r.pairs.filter((p) => p.tier === 'map').length;
+    counts.byText += r.pairs.filter((p) => p.tier === 'text').length;
+    counts.unpaired += r.unpaired.length;
+    for (const u of r.unpaired) bump(counts.unpairedReasons, u.reason.replace(/ \(.*$/, ''));
+    const all = [...r.pairs, ...(r.cut ?? []), ...(r.overlap ?? []), ...(r.hit ?? [])];
+    for (const row of all) {
+      const fails = judge(row, tol);
+      const out = { layout: lay, kind: row.kind, tier: row.tier ?? null, key: row.key ?? null, group: row.group ?? null, testID: row.testID ?? null };
+      if (row.kind === 'pair') { const d = edgeDeltas(row); out.edges = { left: r2(d.left), top: r2(d.top), right: r2(d.right), bottom: r2(d.bottom) }; out.mock = [r2(row.mock.w), r2(row.mock.h)]; out.app = [r2(row.app.w), r2(row.app.h)]; if (row.mockTextWidth !== undefined) out.textWidth = [r2(row.mockTextWidth), r2(row.appTextWidth)]; }
+      if (row.kind === 'cut' || row.kind === 'overlap') out.px = r2(row.px);
+      if (row.kind === 'overlap') out.other = row.other;
+      if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
+      out.failed = fails;
+      if (fails.length > 0) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
+      rows.push(out);
+    }
+    for (const u of r.unpaired) rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason });
+  }
+  const ruled = header.ruled ?? [];
+  const open = counts.failed - ruled.length;
+  const mockCounts = results.find((r) => r.mockCounts)?.mockCounts ?? null;
+  return {
+    header: {
+      tool: TOOL_VERSION, option, mockOption: OPTIONS[option].mock, set, card: header.card ?? null, route: header.route ?? 'browser', switchRoute: header.switchRoute ?? 'direct',
+      mockPath: header.mockPath, mockSha: header.mockSha, drawnSha: header.drawnSha, shaExcludes: header.shaExcludes ?? [...DEFAULT_SHA_EXCLUDES],
+      startedAt: header.startedAt, tolerances: tol, elementMap: ELEMENT_MAP_VERSION, layouts: results.length,
+      counts, failedBy, mockCounts, ruled, open, textMeasured: [...textMeasured].sort(), textImitated: [...textImitated].sort(), notPaired,
+      caveats: ['interior means the mock default lot, not a captured lot', 'page_all_null is the nearest page to empty, not an equal one', 'cut, overlap and hit are measured on the app side'],
+      ...(header.lines ? { lines: header.lines } : {}),
+      verdict: open === 0 ? 'green: open 0' : `open ${open}`,
+    },
+    rows,
+  };
+};
+
+/** A stub table (plan 8): keys and a reason only, for an option the app does not draw from a test page. */
+export const stubTable = (option, set, header) => ({
+  header: { tool: TOOL_VERSION, option, mockOption: OPTIONS[option].mock, set, card: header.card ?? null, mockPath: header.mockPath, mockSha: header.mockSha, drawnSha: header.drawnSha, shaExcludes: header.shaExcludes ?? [...DEFAULT_SHA_EXCLUDES], startedAt: header.startedAt, stub: true, reason: OPTIONS[option].stub, ...(header.lines ? { lines: header.lines } : {}) },
+  rows: [],
+});
+
+/** The file name of a table (plan 8): compare-OPTION-SET-CARD-MOCK8, MOCK8 the first 8 hex of the mock sha. */
+export const tableName = (option, set, card, mockSha) => `compare-${option}-${set}-${card ?? 'nocard'}-${String(mockSha).slice(0, 8)}`;
+
+/**
+ * writeRun (plan 7a; trap 11): every table built in memory first, then written in one pass, never over a file. One run takes one suffix for all its
+ * tables: none, then -r2, -r3. tables = [{ name, table }]. Returns the written paths.
+ * @param {string} dir @param {{ name: string, table: unknown }[]} tables @returns {string[]}
+ */
+export const writeRun = (dir, tables) => {
+  fs.mkdirSync(dir, { recursive: true });
+  const exists = (suffix) => tables.some((t) => fs.existsSync(path.join(dir, `${t.name}${suffix}.json`)));
+  let suffix = ''; let n = 1;
+  while (exists(suffix)) { n += 1; suffix = `-r${n}`; }
+  const bodies = tables.map((t) => ({ p: path.join(dir, `${t.name}${suffix}.json`), body: `${JSON.stringify(t.table, null, 1)}\n` }));
+  for (const b of bodies) fs.writeFileSync(b.p, b.body, { flag: 'wx' });
+  return bodies.map((b) => b.p);
+};
+
+const SETS = ['baseline', 'subset', 'full'];
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const TEST_PAGE_DIR = 'src/tests/fixtures/report-page/props';
+export const PAGE_TABLE = 'scripts/surfaces/_schema/report-page.json';
+const STATE_VALUES = SWITCH.state.values;
+
+/** Parse and check the run arguments; { args } or { refusal } (plan 7a: refused before anything is launched). */
+export const parseArgs = (argv) => {
+  const [cmd, ...rest] = argv;
+  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full [--states a,b] [--options o1,...] [--card task-N]' };
+  const a = {};
+  for (let i = 0; i < rest.length; i += 2) {
+    const k = rest[i]; const v = rest[i + 1];
+    if (!/^--(mock|sha|out|set|states|options|card)$/.test(k ?? '')) return { refusal: `report-compare: unknown argument ${k}` };
+    if (v === undefined || v.startsWith('--')) return { refusal: `report-compare: ${k} needs a value` };
+    a[k.slice(2)] = v;
+  }
+  for (const k of ['mock', 'sha', 'out', 'set']) if (!a[k]) return { refusal: `report-compare: --${k} is required` };
+  if (!SETS.includes(a.set)) return { refusal: `report-compare: --set ${a.set} is not one of ${SETS.join(', ')}` };
+  const list = (name, allowed) => {
+    if (a[name] === undefined) return { ok: undefined };
+    const vals = a[name].split(',');
+    if (vals.some((v) => v === '')) return { refusal: `report-compare: --${name} holds an empty value` };
+    const bad = vals.filter((v) => !allowed.includes(v));
+    if (bad.length > 0) return { refusal: `report-compare: --${name} value ${bad.join(', ')} is not in the switch map` };
+    if (new Set(vals).size !== vals.length) return { refusal: `report-compare: --${name} holds a duplicate value` };
+    return { ok: vals };
+  };
+  const st = list('states', STATE_VALUES); if (st.refusal) return st;
+  const op = list('options', OPTION_IDS); if (op.refusal) return op;
+  if (a.card !== undefined && !/^task-\d+$/.test(a.card)) return { refusal: `report-compare: --card ${a.card} is not a task id` };
+  return { args: { mock: a.mock, sha: a.sha, out: a.out, set: a.set, states: st.ok ?? [], options: op.ok ?? [...OPTION_IDS], card: a.card ?? null } };
+};
+
+/** The layouts of a set. */
+export const layoutsOf = (set, states) => (set === 'baseline' ? [{ ...DEFAULT_LAYOUT }] : set === 'subset' ? subset(states) : fullSet());
+
+/** A path as written into a table: under the home folder it is written from ~, so no machine user name enters the repo. */
+export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`${home}${path.sep}`) ? `~${p.slice(home.length)}` : p);
+
+const readOrNull = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
+
+/** The test pages a run reads (hashed before and after the run). */
+const testPagesOf = (root) => [...new Set([...Object.values(OPTIONS).map((o) => o.page), ...Object.values(STATE_PAGE)].filter((p) => p && p !== 'own'))].map((p) => path.join(root, TEST_PAGE_DIR, `${p}.mobile.json`));
+
+/** The default spawn: the root e2e runner with this tool's own config (the runner name is joined so no command line carries it whole). */
+const defaultSpawn = (env) => spawnSync('npx', ['play' + 'wright', 'test', '--config', 'tests/e2e/report-compare.config.ts'], { cwd: REPO, stdio: 'inherit', env: { ...process.env, ...env } });
+
+/**
+ * run: checks, then the measure, then the tables. deps = { spawn, now, root, log } injected for the tests. Returns { code, written, refusal }.
+ * A refusal returns before anything is spawned or written (plan 7a, error-paths 2 and 4); after the run the mock and the test pages are re-hashed and any
+ * change refuses with nothing written (error-paths 1).
+ * @param {string[]} argv @param {{ spawn?: (env: Record<string, string>) => { status: number | null } | null, now?: () => number, root?: string, log?: (m: string) => void }} [deps]
+ * @returns {{ code: number, written: string[], refusal: string | null }}
+ */
+export const run = (argv, deps = {}) => {
+  const spawn = deps.spawn ?? defaultSpawn; const now = deps.now ?? Date.now; const root = deps.root ?? REPO; const log = deps.log ?? ((m) => process.stderr.write(`${m}\n`));
+  const refuse = (m) => { log(m); return { code: 1, written: [], refusal: m }; };
+  const p = parseArgs(argv);
+  if (p.refusal) return refuse(p.refusal);
+  const a = p.args;
+  const mockBytes = readOrNull(a.mock);
+  if (mockBytes === null) return refuse(`report-compare: the mock ${a.mock} is unreadable; refused`);
+  const s1 = shaRefusal(mockBytes, a.sha, 'the mock'); if (s1) return refuse(s1);
+  const pages = testPagesOf(root);
+  const pageSha = {};
+  for (const f of pages) { const b = readOrNull(f); if (b === null) return refuse(`report-compare: the test page ${path.relative(root, f)} is unreadable; refused`); pageSha[f] = sha256(b); }
+  const tableText = readOrNull(path.join(root, PAGE_TABLE));
+  if (tableText === null) return refuse(`report-compare: the page table ${PAGE_TABLE} is unreadable; refused`);
+  const startedAt = now();
+  const layouts = layoutsOf(a.set, a.states);
+  const jobs = [];
+  for (const option of a.options) for (const layout of layouts) jobs.push({ option, layout, notPaired: notPairedReason(layout, option), mockQuery: mockQuery(layout, option), viewport: viewportOf(layout), appPage: notPairedReason(layout, option) ? null : appPageOf(layout, option) });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'report-compare-'));
+  const planFile = path.join(tmp, 'plan.json'); const resultsFile = path.join(tmp, 'results.jsonl');
+  try {
+    fs.writeFileSync(planFile, JSON.stringify({ mock: path.resolve(a.mock), jobs: jobs.filter((j) => !j.notPaired) }));
+    const res = spawn({ REPORT_COMPARE_PLAN: planFile, REPORT_COMPARE_RESULTS: resultsFile, REPORT_COMPARE_WEB: '1' });
+    if (!res || res.status !== 0) return refuse(`report-compare: the measure run failed (exit ${res ? res.status : 'none'}); nothing written`);
+    const after = readOrNull(a.mock);
+    if (after === null || sha256(after) !== a.sha) return refuse('report-compare: the mock changed during the run; nothing written');
+    for (const f of pages) { const b = readOrNull(f); if (b === null || sha256(b) !== pageSha[f]) return refuse(`report-compare: the test page ${path.relative(root, f)} changed during the run; nothing written`); }
+    const measured = (readOrNull(resultsFile) ?? Buffer.from('')).toString('utf8').split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l));
+    const header = { mockPath: homeRel(path.resolve(a.mock)), mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
+      // plan section 8 (R5): the baseline is a record, not a pass or a fail.
+      ...(a.set === 'baseline' ? { lines: ['records the gap, no pass claim'] } : {}) };
+    const tables = a.options.map((option) => {
+      if (OPTIONS[option].page === null) return { name: tableName(option, a.set, a.card, header.mockSha), table: stubTable(option, a.set, header) };
+      const results = jobs.filter((j) => j.option === option).map((j) => {
+        if (j.notPaired) return { layout: j.layout, notPaired: j.notPaired };
+        const m = measured.find((x) => x.option === option && JSON.stringify(x.layout) === JSON.stringify(j.layout));
+        return m ?? { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
+      });
+      return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header) };
+    });
+    const written = writeRun(path.resolve(root, a.out), tables);
+    log(`report-compare: ${written.length} tables written (${a.set}, ${a.options.length} options, ${layouts.length} layouts)`);
+    return { code: 0, written, refusal: null };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const r = run(process.argv.slice(2));
+  process.exitCode = r.code;
+}

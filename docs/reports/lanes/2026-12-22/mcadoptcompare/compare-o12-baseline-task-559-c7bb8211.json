@@ -1,0 +1,1806 @@
+{
+ "header": {
+  "tool": "report-compare 1 (MF-147)",
+  "option": "o12",
+  "mockOption": "option-r5",
+  "set": "baseline",
+  "card": "task-559",
+  "route": "browser",
+  "switchRoute": "direct",
+  "mockPath": "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html",
+  "mockSha": "c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2",
+  "drawnSha": "5319a9c8c5853aff3f1464b7a36e1151e603e32bf022401e1316125f703e3c53",
+  "shaExcludes": [
+   "ready",
+   "accepted",
+   "standard"
+  ],
+  "startedAt": 1797959567349,
+  "tolerances": {
+   "edgePx": 2,
+   "textWidthShare": 0.04,
+   "cutPx": 1.5,
+   "hitMinPx": 48
+  },
+  "elementMap": "element-map 1 (MF-147, mock v32 data-el groups to app testIDs at section and role level)",
+  "layouts": 1,
+  "counts": {
+   "byMap": 8,
+   "byText": 18,
+   "unpaired": 106,
+   "failed": 28,
+   "unpairedReasons": {
+    "app testID absent": 1,
+    "no app text inside the paired container": 71,
+    "duplicate text on the mock side": 34
+   }
+  },
+  "failedBy": {
+   "group": {
+    "above_side": 8,
+    "bylaw_specs": 6,
+    "cost": 2,
+    "lot_details": 1,
+    "lot_size": 1,
+    "size": 3,
+    "title": 2,
+    "variances": 2,
+    "bubble": 1
+   },
+   "tier": {
+    "map": 8,
+    "text": 18,
+    "hit": 2
+   },
+   "measure": {
+    "edge": 26,
+    "text width": 13,
+    "hit": 2
+   }
+  },
+  "mockCounts": {
+   "withText": 152,
+   "keyed": 128,
+   "bypass": 24,
+   "drawn": 123,
+   "groups": 12
+  },
+  "ruled": [],
+  "open": 28,
+  "textMeasured": [
+   "100"
+  ],
+  "textImitated": [],
+  "notPaired": [],
+  "caveats": [
+   "interior means the mock default lot, not a captured lot",
+   "page_all_null is the nearest page to empty, not an equal one",
+   "cut, overlap and hit are measured on the app side"
+  ],
+  "lines": [
+   "records the gap, no pass claim"
+  ],
+  "verdict": "open 28"
+ },
+ "rows": [
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "above_side",
+   "group": "above_side",
+   "testID": "report-o12-above+report-o12-side",
+   "edges": {
+    "left": 8,
+    "top": 3,
+    "right": 16,
+    "bottom": 0.28
+   },
+   "mock": [
+    338,
+    418.28
+   ],
+   "app": [
+    314,
+    415
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "bylaw_specs",
+   "group": "bylaw_specs",
+   "testID": "report-o12-size-tile+report-o12-cost-tile",
+   "edges": {
+    "left": 16,
+    "top": 708,
+    "right": 24,
+    "bottom": 685
+   },
+   "mock": [
+    358,
+    229
+   ],
+   "app": [
+    318,
+    206
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "cost",
+   "group": "cost",
+   "testID": "report-o12-cost-tile",
+   "edges": {
+    "left": 21.17,
+    "top": 1319,
+    "right": 33.19,
+    "bottom": 1481
+   },
+   "mock": [
+    100.64,
+    44
+   ],
+   "app": [
+    155,
+    206
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "lot_details",
+   "group": "lot_details",
+   "testID": "report-lot",
+   "edges": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 675
+   },
+   "mock": [
+    358,
+    121
+   ],
+   "app": [
+    358,
+    796
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "lot_size",
+   "group": "lot_size",
+   "testID": "report-lot_size",
+   "edges": {
+    "left": 0,
+    "top": 0,
+    "right": 28,
+    "bottom": 60
+   },
+   "mock": [
+    330,
+    116
+   ],
+   "app": [
+    358,
+    176
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "size",
+   "group": "size",
+   "testID": "report-o12-size-tile",
+   "edges": {
+    "left": 50.41,
+    "top": 1319,
+    "right": 22.42,
+    "bottom": 1481
+   },
+   "mock": [
+    82.17,
+    44
+   ],
+   "app": [
+    155,
+    206
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "title",
+   "group": "title",
+   "testID": "report-o12-title-row",
+   "edges": {
+    "left": 4,
+    "top": 8,
+    "right": 12,
+    "bottom": 67
+   },
+   "mock": [
+    358,
+    25
+   ],
+   "app": [
+    342,
+    84
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "map",
+   "key": "variances",
+   "group": "variances",
+   "testID": "report-o12-bigger+report-o12-nbr",
+   "edges": {
+    "left": 16,
+    "top": 295.88,
+    "right": 24,
+    "bottom": 161.88
+   },
+   "mock": [
+    358,
+    211
+   ],
+   "app": [
+    318,
+    77
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "report.basement_reno_underpinning",
+   "group": "bubble",
+   "testID": "report-o12-title-row>t0",
+   "edges": {
+    "left": 40.27,
+    "top": 613,
+    "right": 54.27,
+    "bottom": 651
+   },
+   "mock": [
+    223.47,
+    18
+   ],
+   "app": [
+    318,
+    56
+   ],
+   "textWidth": [
+    223.47,
+    217.66
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "build.unit",
+   "group": "size",
+   "testID": "report-o12-size-tile>t3",
+   "edges": {
+    "left": 16,
+    "top": 78,
+    "right": 26.06,
+    "bottom": 84
+   },
+   "mock": [
+    49.36,
+    30
+   ],
+   "app": [
+    59.42,
+    36
+   ],
+   "textWidth": [
+    49.36,
+    59.42
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "build.unit",
+   "group": "size",
+   "testID": "report-o12-size-tile>t4",
+   "edges": {
+    "left": 26.06,
+    "top": 81,
+    "right": 27.92,
+    "bottom": 83
+   },
+   "mock": [
+    28.81,
+    18
+   ],
+   "app": [
+    30.67,
+    20
+   ],
+   "textWidth": [
+    28.81,
+    30.67
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "tile.cost.label",
+   "group": "cost",
+   "testID": "report-o12-cost-tile>t0",
+   "edges": {
+    "left": 16,
+    "top": 6,
+    "right": 18.39,
+    "bottom": 0
+   },
+   "mock": [
+    100.64,
+    14
+   ],
+   "app": [
+    103.03,
+    20
+   ],
+   "textWidth": [
+    85.64,
+    103.03
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "report.basement_reno_underpinning",
+   "group": "title",
+   "testID": "report-o12-title-row>t0",
+   "edges": {
+    "left": 12,
+    "top": 12,
+    "right": 28,
+    "bottom": 43
+   },
+   "mock": [
+    358,
+    25
+   ],
+   "app": [
+    318,
+    56
+   ],
+   "textWidth": [
+    332.88,
+    217.66
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "tile.size",
+   "group": "bylaw_specs",
+   "testID": "report-o12-size-tile>t1",
+   "edges": {
+    "left": 1,
+    "top": 23,
+    "right": 1,
+    "bottom": 23
+   },
+   "mock": [
+    28.41,
+    20
+   ],
+   "app": [
+    28.41,
+    20
+   ],
+   "textWidth": [
+    28.41,
+    28.41
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "build.unit",
+   "group": "bylaw_specs",
+   "testID": "report-o12-size-tile>t3",
+   "edges": {
+    "left": 1,
+    "top": 9,
+    "right": 5.69,
+    "bottom": 9
+   },
+   "mock": [
+    54.73,
+    36
+   ],
+   "app": [
+    59.42,
+    36
+   ],
+   "textWidth": [
+    54.73,
+    59.42
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "build.unit",
+   "group": "bylaw_specs",
+   "testID": "report-o12-size-tile>t4",
+   "edges": {
+    "left": 5.69,
+    "top": 9,
+    "right": 5.69,
+    "bottom": 9
+   },
+   "mock": [
+    30.67,
+    20
+   ],
+   "app": [
+    30.67,
+    20
+   ],
+   "textWidth": [
+    30.67,
+    30.67
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "tile.up",
+   "group": "bylaw_specs",
+   "testID": "report-o12-size-tile>t2",
+   "edges": {
+    "left": 24.58,
+    "top": 55,
+    "right": 21.92,
+    "bottom": 53
+   },
+   "mock": [
+    38.23,
+    16
+   ],
+   "app": [
+    40.89,
+    18
+   ],
+   "textWidth": [
+    38.23,
+    40.89
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "tile.cost.sub",
+   "group": "bylaw_specs",
+   "testID": "report-o12-cost-tile>t1",
+   "edges": {
+    "left": 149.75,
+    "top": 161,
+    "right": 153.8,
+    "bottom": 159
+   },
+   "mock": [
+    57.64,
+    16
+   ],
+   "app": [
+    61.69,
+    18
+   ],
+   "textWidth": [
+    57.64,
+    61.69
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "lotview.above.label",
+   "group": "above_side",
+   "testID": "report-o12-above>t0",
+   "edges": {
+    "left": 13,
+    "top": 13,
+    "right": 37,
+    "bottom": 15
+   },
+   "mock": [
+    338,
+    16
+   ],
+   "app": [
+    288,
+    18
+   ],
+   "textWidth": [
+    88.53,
+    73.66
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "above.width",
+   "group": "above_side",
+   "testID": "report-o12-above>t3",
+   "edges": {
+    "left": 167.77,
+    "top": 43.63,
+    "right": 109.13,
+    "bottom": 41.63
+   },
+   "mock": [
+    103.95,
+    22
+   ],
+   "app": [
+    162.59,
+    20
+   ],
+   "textWidth": [
+    36.69,
+    38.19
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "above.rear",
+   "group": "above_side",
+   "testID": "report-o12-above>t5",
+   "edges": {
+    "left": 182.93,
+    "top": 22.42,
+    "right": 115.85,
+    "bottom": 24.42
+   },
+   "mock": [
+    95.52,
+    22
+   ],
+   "app": [
+    162.59,
+    20
+   ],
+   "textWidth": [
+    28.25,
+    29.41
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "row.footprint",
+   "group": "above_side",
+   "testID": "report-o12-above>t7",
+   "edges": {
+    "left": 175.06,
+    "top": 78.75,
+    "right": 66.94,
+    "bottom": 84.75
+   },
+   "mock": [
+    54.47,
+    14
+   ],
+   "app": [
+    162.59,
+    20
+   ],
+   "textWidth": [
+    54.47,
+    58.89
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "lotview.side.label",
+   "group": "above_side",
+   "testID": "report-o12-side>t0",
+   "edges": {
+    "left": 13,
+    "top": 22.94,
+    "right": 37,
+    "bottom": 24.94
+   },
+   "mock": [
+    338,
+    16
+   ],
+   "app": [
+    288,
+    18
+   ],
+   "textWidth": [
+    104.53,
+    86.2
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "above_side",
+   "testID": "report-o12-side>t3",
+   "edges": {
+    "left": 158.22,
+    "top": 21.45,
+    "right": 104.06,
+    "bottom": 23.45
+   },
+   "mock": [
+    108.44,
+    22
+   ],
+   "app": [
+    162.59,
+    20
+   ],
+   "textWidth": [
+    41.17,
+    42.81
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "bylaw.target.main_wall_height_m",
+   "group": "above_side",
+   "testID": "report-o12-side>t5",
+   "edges": {
+    "left": 203.06,
+    "top": 5.28,
+    "right": 158.48,
+    "bottom": 25.28
+   },
+   "mock": [
+    118.02,
+    40
+   ],
+   "app": [
+    162.59,
+    20
+   ],
+   "textWidth": [
+    100.02,
+    104.06
+   ],
+   "failed": [
+    "edge",
+    "text width"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "pair",
+   "tier": "text",
+   "key": "q.neighbours",
+   "group": "variances",
+   "testID": "report-o12-nbr>t0",
+   "edges": {
+    "left": 0,
+    "top": 132,
+    "right": 40,
+    "bottom": 132
+   },
+   "mock": [
+    358,
+    24
+   ],
+   "app": [
+    318,
+    24
+   ],
+   "textWidth": [
+    273.64,
+    273.64
+   ],
+   "failed": [
+    "edge"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "hit",
+   "tier": null,
+   "key": null,
+   "group": null,
+   "testID": "report-o12-size-open",
+   "reach": [
+    121,
+    44
+   ],
+   "failed": [
+    "hit"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "hit",
+   "tier": null,
+   "key": null,
+   "group": null,
+   "testID": "report-o12-cost-open",
+   "reach": [
+    121,
+    44
+   ],
+   "failed": [
+    "hit"
+   ]
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "map",
+   "key": "ad",
+   "group": "ad",
+   "testID": null,
+   "reason": "app testID absent (report-ad_o12)"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "PARCEL_TAB_LABEL.lookup",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "PARCEL_TAB_LABEL.lookup",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "PARCEL_TAB_LABEL.tracked",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "PARCEL_TAB_LABEL.account",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "other#bypass",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "other#bypass",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_HEADER.name",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_HEADER.place",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Length",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Length",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Frontage",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Frontage",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Floor_Area",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Length",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Length",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Height",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Setbacks",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Lot_Coverage",
+   "group": "other",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Depth",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "BUILD_CARD_PAIRS.Building_Depth",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "row.max_build_size",
+   "group": "size",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "tile.cost.label",
+   "group": "cost",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.add",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.back_up",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "back.text",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.envelope",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.inside",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.gut_job",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "row.basement",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.underpinning",
+   "group": "chips",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "spec.label",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "btn.see_details",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "tile.basement_underpinning",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "tile.cost.label",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "tile.cost.sub",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "btn.see_details",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "tile.basement_underpinning",
+   "group": "bylaw_specs",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lotview.street",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above.depth",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above.front",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above.sides",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "v30.storeys",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "option.o2.number",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "above_side#bypass",
+   "group": "above_side",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "var.label",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "q.bigger",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "pending.available",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "btn.how",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "variances#bypass",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "q.neighbours",
+   "group": "variances",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "sponsored_label",
+   "group": "ad",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ad#bypass",
+   "group": "ad",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ad#bypass",
+   "group": "ad",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ad.opens_advertiser_s_site",
+   "group": "ad",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ls.title",
+   "group": "lot_size",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ls.body",
+   "group": "lot_size",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "ls.button",
+   "group": "lot_size",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.h",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.size",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.size",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.fd",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.fd",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.zone",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "lot.zone",
+   "group": "lot_details",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "checked.skip",
+   "group": "other",
+   "testID": null,
+   "reason": "no app text inside the paired container"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.new_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.renovate_existing",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.rental_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.new_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.renovate_existing",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.rental_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.new_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.renovate_existing",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  },
+  {
+   "layout": "100/2/i/0/0/390/s",
+   "kind": "unpaired",
+   "tier": "text",
+   "key": "report.rental_build",
+   "group": "chips",
+   "testID": null,
+   "reason": "duplicate text on the mock side"
+  }
+ ]
+}

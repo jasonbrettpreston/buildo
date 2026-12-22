@@ -1,0 +1,16 @@
+# MF-147 C3 red evidence: src/tests/surfaces/report-compare.logic.test.ts (tool blocks) and src/tests/property/report-compare.property.test.ts, staged alone on 2026-12-22 with scripts/analysis/report-compare.mjs absent; the pre-commit hook refused the commit (exit 1) at the typecheck step: the module the tests import is missing. Excerpt of the hook output: the typecheck errors.
+
+> buildo@0.1.0 typecheck
+> tsc --noEmit
+src/tests/property/report-compare.property.test.ts(9,54): error TS2307: Cannot find module '../../../scripts/analysis/report-compare.mjs' or its corresponding type declarations.
+src/tests/property/report-compare.property.test.ts(32,33): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/tests/property/report-compare.property.test.ts(38,25): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(21,8): error TS2307: Cannot find module '../../../scripts/analysis/report-compare.mjs' or its corresponding type declarations.
+src/tests/surfaces/report-compare.logic.test.ts(168,28): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(168,57): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(169,28): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(169,58): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(234,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(235,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(237,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/tests/surfaces/report-compare.logic.test.ts(291,29): error TS7006: Parameter 'p' implicitly has an 'any' type.

@@ -1,0 +1,62 @@
+# MF-147 C2 red evidence: the route block of src/tests/surfaces/report-compare.logic.test.ts, run by the pre-commit related run on 2026-12-22 with the route file mobile/app/(auth)/report-compare.tsx absent (only the test staged); the commit was refused (exit 1). Excerpt of the hook output: the related-run section.
+
+ ❯ src/tests/surfaces/report-compare.logic.test.ts (7 tests | 7 failed) 3ms
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > the route file exists and every lock holds 2ms
+     → expected false to be true // Object.is equality
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 2: red on a top-level import of the host or of the fixtures 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 3: red on an Image import from react-native 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 4: red on a navigation call or a window or document token 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 5: red when a hook is called 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > comments are stripped before the locks are read (a header comment naming window. is not a problem) 0ms
+     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > the route file exists and every lock holds
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ src/tests/surfaces/report-compare.logic.test.ts:61:51
+     59|   const real = (): string => fs.readFileSync(path.join(ROOT, ROUTE), '…
+     60|   it('the route file exists and every lock holds', () => {
+     61|     expect(fs.existsSync(path.join(ROOT, ROUTE))).toBe(true);
+       |                                                   ^
+     62|     expect(routeProblems(real())).toEqual([]);
+     63|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect
+Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
+     63|       const original = fsTable[name] as FsFn;
+     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
+     65|         return original.call(this, mapBeforeImagePath(first), ...rest);
+       |                         ^
+     66|       };
+     67|     }
+ ❯ real src/tests/surfaces/report-compare.logic.test.ts:59:33
+ ❯ src/tests/surfaces/report-compare.logic.test.ts:65:18
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 2: red on a top-level import of the host or of the fixtures
+Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
+     63|       const original = fsTable[name] as FsFn;
+     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
+     65|         return original.call(this, mapBeforeImagePath(first), ...rest);
+       |                         ^
+     66|       };
+     67|     }
+ ❯ real src/tests/surfaces/report-compare.logic.test.ts:59:33
+ ❯ src/tests/surfaces/report-compare.logic.test.ts:72:101
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 3: red on an Image import from react-native
+Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
+ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
+     63|       const original = fsTable[name] as FsFn;
+     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
+     65|         return original.call(this, mapBeforeImagePath(first), ...rest);

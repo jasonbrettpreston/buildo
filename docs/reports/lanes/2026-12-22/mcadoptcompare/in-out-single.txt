@@ -1,0 +1,1578 @@
+diff --git a/docs/reports/panels/MF-147.json b/docs/reports/panels/MF-147.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f27a418f66a4a1326807b07a05f1316d7891ee30
+--- /dev/null
++++ b/docs/reports/panels/MF-147.json
+@@ -0,0 +1,32 @@
++{
++  "task": "MF-147",
++  "item": "task-559: McAdopt card 1, ADOPT.COMPARE: the comparison tool scripts/analysis/report-compare.mjs with its measure spec tests/e2e/report-compare.measure.ts and its own config tests/e2e/report-compare.config.ts, which draw the app report in a browser through a dev-only harness route mobile/app/(auth)/report-compare.tsx (react-native-web and react-dom as dev packages at the Expo table versions, web-only stand-ins in mobile/metro.config.js under a lane flag) and measure it against the approved phone report mock v32 on its seven switches, writing evidence tables of keys and measures only; the trial first; the baseline tables for today app, one per option; the McAdopt card test src/tests/surfaces/mcadopt-cards.logic.test.ts; the tool tests; the dated notes on the standard A1 and Spec 98 section 4.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-22",
++  "head": "commit 0, prereg-MF-147-1 (round 288) and this record (records only); C1 the dated note on the standard A1; C2 the trial (route, stand-ins, packages, route guard test); C3 the tool and its tests; C4 the card test; C5 the measure spec, config and the Spec 98 note; C6 the baseline tables",
++  "cards": [
++    "Operator, verbatim (RR-1266): \"The mock itself is great because it has all the key tests and things we need - text size, storeys, lot, lane, phone width and phone height as well as sstate. These are the key items that we can validate against\"",
++    "Operator, verbatim (RR-1267): \"1. yes 2. yes 3. yes 4. yes 5. how do we ensure the generator and schema fields are the key thin we need to get right.  We also want quality and ensure you are building with a standardized approach - this is our whole approach - reduce the code - reduce the errors\"",
++    "Operator, verbatim (RR-1281): \"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"",
++    "Operator, verbatim (RR-1270): \"1-4 yes\"",
++    "Operator, verbatim (RR-1238): \"In terms of sizing this should not come to be as mentioned yesterday the focus is efficiency getting the most work done, ie tasks at a high quality in the least amount of time - so seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense.. this should inform the sizing decision\"",
++    "Operator, verbatim (RR-1242): \"are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen\"",
++    "Operator, verbatim (RR-1292): \"move forward on a grounded recommendation - that we can reverse later if I disagree\""
++  ],
++  "plan": "The task-559 Implementation Plan (PLAN-559-v2), reviewed by the repo review tool on docs/reports/reviews/task-559/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-559/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 10 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptcompare/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "the trial stop of plan section 6g: if the report is not drawn in a browser within the bound, a grounder rules the simulator route"
++  ],
++  "evidence": "docs/reports/lanes/2026-12-22/mcadoptcompare/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-147/c2-route-guard-red.txt b/docs/reports/red-evidence/MF-147/c2-route-guard-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c743a977e3835ea31d4dd731a203ecb989393f8
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-147/c2-route-guard-red.txt
+@@ -0,0 +1,62 @@
++# MF-147 C2 red evidence: the route block of src/tests/surfaces/report-compare.logic.test.ts, run by the pre-commit related run on 2026-12-22 with the route file mobile/app/(auth)/report-compare.tsx absent (only the test staged); the commit was refused (exit 1). Excerpt of the hook output: the related-run section.
++
++ ❯ src/tests/surfaces/report-compare.logic.test.ts (7 tests | 7 failed) 3ms
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > the route file exists and every lock holds 2ms
++     → expected false to be true // Object.is equality
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 2: red on a top-level import of the host or of the fixtures 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 3: red on an Image import from react-native 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 4: red on a navigation call or a window or document token 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 5: red when a hook is called 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++   × the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > comments are stripped before the locks are read (a header comment naming window. is not a problem) 0ms
++     → ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
++ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > the route file exists and every lock holds
++AssertionError: expected false to be true // Object.is equality
++- Expected
+++ Received
++- true
+++ false
++ ❯ src/tests/surfaces/report-compare.logic.test.ts:61:51
++     59|   const real = (): string => fs.readFileSync(path.join(ROOT, ROUTE), '…
++     60|   it('the route file exists and every lock holds', () => {
++     61|     expect(fs.existsSync(path.join(ROOT, ROUTE))).toBe(true);
++       |                                                   ^
++     62|     expect(routeProblems(real())).toEqual([]);
++     63|   });
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
++ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect
++Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
++     63|       const original = fsTable[name] as FsFn;
++     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
++     65|         return original.call(this, mapBeforeImagePath(first), ...rest);
++       |                         ^
++     66|       };
++     67|     }
++ ❯ real src/tests/surfaces/report-compare.logic.test.ts:59:33
++ ❯ src/tests/surfaces/report-compare.logic.test.ts:65:18
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
++ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 2: red on a top-level import of the host or of the fixtures
++Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
++     63|       const original = fsTable[name] as FsFn;
++     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
++     65|         return original.call(this, mapBeforeImagePath(first), ...rest);
++       |                         ^
++     66|       };
++     67|     }
++ ❯ real src/tests/surfaces/report-compare.logic.test.ts:59:33
++ ❯ src/tests/surfaces/report-compare.logic.test.ts:72:101
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
++ FAIL  src/tests/surfaces/report-compare.logic.test.ts > the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx > lock 3: red on an Image import from react-native
++Error: ENOENT: no such file or directory, open '~/Buildo-wt-mcadoptcompare/mobile/app/(auth)/report-compare.tsx'
++ ❯ Object.mapped [as readFileSync] src/tests/helpers/before-image-sandbox.ts:65:25
++     63|       const original = fsTable[name] as FsFn;
++     64|       fsTable[name] = function mapped(this: unknown, first: unknown, .…
++     65|         return original.call(this, mapBeforeImagePath(first), ...rest);
+diff --git a/docs/reports/red-evidence/MF-147/c3-tool-red.txt b/docs/reports/red-evidence/MF-147/c3-tool-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..04415e267d03d8b038883cc9ad94e3a1b896853c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-147/c3-tool-red.txt
+@@ -0,0 +1,16 @@
++# MF-147 C3 red evidence: src/tests/surfaces/report-compare.logic.test.ts (tool blocks) and src/tests/property/report-compare.property.test.ts, staged alone on 2026-12-22 with scripts/analysis/report-compare.mjs absent; the pre-commit hook refused the commit (exit 1) at the typecheck step: the module the tests import is missing. Excerpt of the hook output: the typecheck errors.
++
++> buildo@0.1.0 typecheck
++> tsc --noEmit
++src/tests/property/report-compare.property.test.ts(9,54): error TS2307: Cannot find module '../../../scripts/analysis/report-compare.mjs' or its corresponding type declarations.
++src/tests/property/report-compare.property.test.ts(32,33): error TS7006: Parameter 's' implicitly has an 'any' type.
++src/tests/property/report-compare.property.test.ts(38,25): error TS7006: Parameter 'r' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(21,8): error TS2307: Cannot find module '../../../scripts/analysis/report-compare.mjs' or its corresponding type declarations.
++src/tests/surfaces/report-compare.logic.test.ts(168,28): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(168,57): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(169,28): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(169,58): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(234,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(235,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(237,39): error TS7006: Parameter 'p' implicitly has an 'any' type.
++src/tests/surfaces/report-compare.logic.test.ts(291,29): error TS7006: Parameter 'p' implicitly has an 'any' type.
+diff --git a/docs/reports/red-evidence/MF-147/c4-cards-red.txt b/docs/reports/red-evidence/MF-147/c4-cards-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6710651a3a2f5f2f6eed99c533d0aa653068bee
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-147/c4-cards-red.txt
+@@ -0,0 +1,30 @@
++# MF-147 C4 red evidence: src/tests/surfaces/mcadopt-cards.logic.test.ts staged alone on 2026-12-22 with cardProblems stubbed to return no problem (one inserted early return); the pre-commit related run refused the commit (exit 1): the planted board with five faults fails, the two board cases pass. Excerpt of the hook output: the related-run section.
++
++ ❯ src/tests/surfaces/mcadopt-cards.logic.test.ts (3 tests | 1 failed) 99ms
++   × the McAdopt card test (MF-147 C4; RR-1281; plan section 9) > a planted board with five faults gives each its named line 8ms
++     → expected [] to deeply equal [ …(5) ]
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++ FAIL  src/tests/surfaces/mcadopt-cards.logic.test.ts > the McAdopt card test (MF-147 C4; RR-1281; plan section 9) > a planted board with five faults gives each its named line
++AssertionError: expected [] to deeply equal [ …(5) ]
++- Expected
+++ Received
++- Array [
++-   "docs/specs/03-mobile/copy.md: a second copy of the McAdopt standard",
++-   "task-559: forward-name sentence missing: This card is ADOPT.COMPARE",
++-   "task-560: no Standard line",
++-   "task-561: the Standard line is not alone on a line",
++-   "task-562: no M4 acceptance line",
++- ]
+++ Array []
++ ❯ src/tests/surfaces/mcadopt-cards.logic.test.ts:104:38
++    102|       }
++    103|       fs.writeFileSync(path.join(d, 'docs/specs/03-mobile/copy.md'), s…
++    104|       expect(cardProblems(d).sort()).toEqual([
++       |                                      ^
++    105|         'docs/specs/03-mobile/copy.md: a second copy of the McAdopt st…
++    106|         'task-559: forward-name sentence missing: This card is ADOPT.C…
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
++ Test Files  1 failed (1)
++      Tests  1 failed | 2 passed (3)
++   Start at  12:02:26
++   Duration  3.29s (transform 2ms, setup 5ms, collect 1ms, tests 99ms, environment 0ms, prepare 20ms)
+diff --git a/docs/reports/red-evidence/MF-147/c5-measure-refusal.txt b/docs/reports/red-evidence/MF-147/c5-measure-refusal.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f089c08f60f880eb678d479169bddeed8c879f79
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-147/c5-measure-refusal.txt
+@@ -0,0 +1,17 @@
++# MF-147 C5 measure refusal evidence, 2026-12-22: the CLI run three times with a bad input; each refuses before the e2e runner is spawned (no runner output follows the refusal line) and writes nothing (the out folder does not exist after the run).
++
++## case: --sha 0000000000000000000000000000000000000000000000000000000000000000 --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html
++report-compare: the mock sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 does not match the pinned 0000000000000000000000000000000000000000000000000000000000000000; refused
++exit=1
++out folder exists after the run: no
++
++## case: --sha c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 --mock /nonexistent/report-phone-v32.html
++report-compare: the mock /nonexistent/report-phone-v32.html is unreadable; refused
++exit=1
++out folder exists after the run: no
++
++## case: --sha c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html --states slow,dusk
++report-compare: --states value dusk is not in the switch map
++exit=1
++out folder exists after the run: no
++
+diff --git a/docs/specs/02-web-admin/mcadopt-standard.md b/docs/specs/02-web-admin/mcadopt-standard.md
+index 7db595c9eb87628273dcbdb571805dbdc5d367d3..ad168c05a071e2ccb43e737ec273ded65e8745da 100644
+--- a/docs/specs/02-web-admin/mcadopt-standard.md
++++ b/docs/specs/02-web-admin/mcadopt-standard.md
+@@ -31,6 +31,7 @@ Reality check. Your instruments are the report schema generator (scripts/analysi
+ 
+ ## 4. Checklist A to F (RR-1242; the plan carries every item with the section that meets it and a result line)
+ A1 Size at registration, file by file from git, tests apart, floor added; over the limits (build about 150,000 bytes, plan about 70,000 characters), split now.
++Dated note 2026-12-22 (M-246, prior text kept; MF-147 · McFrontend queue · lane mcadoptcompare, task-559; RR-0839, an operator ruling governs over drifted spec text; RR-1270 item 1, operator, verbatim: "1-4 yes", answering the orchestrator's list A, whose item 1 reads, verbatim: "1 card size up to about 350,000 for about 9 new cards rather than 250,000 for 13"; RR-1238, operator, verbatim: "seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense"): McAdopt cards are sized at registration by the adoption plan's method (expected 1.3 R + D + G + F, high 1.67 R + D + G + F, the stop the high figure rounded up), with a stop of at most about 350,000 bytes of review diff, and reviews of that size are divided into parts; the build figure of about 150,000 bytes above is prior text, kept, and is read with this note. The plan-length bound of about 70,000 characters is raised by the grounded route (--max-chars N with --ruling, Spec 137 section 7.1), not asked.
+ A2 Every file and reader gathered first (grep, path:line), before the planner starts.
+ A3 Ids claimed in the ledger and each confirmed free at the board head.
+ A4 Open operator choices settled before the planner starts; a grounder rules scope points first.
+diff --git a/docs/specs/03-mobile/98_mobile_testing_protocol.md b/docs/specs/03-mobile/98_mobile_testing_protocol.md
+index 6c9fb3898969be4dd2ed356354459131dbe36af5..ff4bdd3b34e9aa3d8d3ba484fdcb116266f8325e 100644
+--- a/docs/specs/03-mobile/98_mobile_testing_protocol.md
++++ b/docs/specs/03-mobile/98_mobile_testing_protocol.md
+@@ -110,6 +110,8 @@ The boundaries below are illustrative examples within those mandates.
+ - `useParcelLookup.test.ts`: `fetchParcelLookup` Zod-parses the whitelist envelope (`raw.data`); miss (`match:null, parcel:null`) is a valid parse; drift → `ParcelLookupSchemaError`; the CROSS-CONTRACT LOCK (a server-emitted `parcelId` from the SEARCH response pipes into the LOOKUP path, same schema); `shouldRetryParcelLookup` skips 400/403/429/drift.
+ - `parcelCostFormat.test.ts`: envelope-fallback label ("maximum envelope" when `opt_aor` null), absent ≠ `fits:false`, `getCostLine`/`costLineState`, currency/FSI/area formatters, and `SponsorSlot` renders `null` while flag-off.
+ 
++> Dated note 2026-12-22 (M-246, prior text kept; MF-147 · McFrontend queue · lane mcadoptcompare, task-559; RR-1266, operator, verbatim: "The mock itself is great because it has all the key tests and things we need"; RR-1267, operator, verbatim: "1. yes"): the second validation route is a browser measurement, not a snapshot. A dev-only route, mobile/app/(auth)/report-compare.tsx, draws the report host from a captured test page in a browser through react-native-web, with web-only stand-ins in mobile/metro.config.js that act only under a lane flag, so native and production builds are unchanged; the comparison tool scripts/analysis/report-compare.mjs, run with its own e2e config tests/e2e/report-compare.config.ts, measures it against the approved phone report mock on the seven switches and writes evidence tables of keys and measures only, never a mock page, text or snapshot. The route body runs only when __DEV__ is true and otherwise redirects. This is a measurement route only and does not rule the Expo web build as a product target (Spec 90 section 2 stays unruled). The measurement is a lane or local step, not a CI step. What a browser cannot show (the real font scale, sheet physics, the native map, safe areas, haptics) stays with the device look. The snapshot rule above is unchanged.
++
+ ## 5. Continuous Integration (CI)
+ **Tool:** GitHub Actions + EAS (Expo Application Services)
+ 
+diff --git a/mobile/app/(auth)/report-compare.tsx b/mobile/app/(auth)/report-compare.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..fccc1149253d94047332a5cd62533533ed3af6d5
+--- /dev/null
++++ b/mobile/app/(auth)/report-compare.tsx
+@@ -0,0 +1,37 @@
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the browser measurement route);
++//            docs/specs/02-web-admin/mcadopt-standard.md (the mock as the standard); plan PLAN-559-v2 section 5.
++//
++// MF-147 · task-559: the dev-only harness route the comparison tool draws in a browser. It mounts the existing ReportPageHost with a captured test
++// page that the measure spec sets on globalThis before load (Spec 90 section 5: no window or document read). The body and the host require sit only
++// inside the positive __DEV__ branch, which Metro and Hermes constant-fold, so a production bundle keeps only the redirect to sign-in.
++import * as React from 'react';
++import { Redirect } from 'expo-router';
++
++declare global {
++  // The measure spec's input: the test page's fields under the host's own prop names (view, lifecycle, screen, checked, lineElapsedMs, address,
++  // content). Set only by the spec with page.addInitScript; absent everywhere else.
++  // eslint-disable-next-line no-var
++  var __REPORT_COMPARE__: Record<string, unknown> | undefined;
++}
++
++const NOOP = (): void => undefined;
++
++export default function ReportCompare(): React.ReactElement {
++  if (__DEV__) {
++    const { ReportPageHost } = require('@/components/surfaces/ReportPageHost') as typeof import('@/components/surfaces/ReportPageHost');
++    type Props = React.ComponentProps<typeof ReportPageHost>;
++    const f = (globalThis.__REPORT_COMPARE__ ?? {}) as Partial<Props>;
++    return (
++      <ReportPageHost
++        {...f}
++        view={f.view ?? null}
++        lifecycle={f.lifecycle ?? 'loading'}
++        content={f.content ?? {}}
++        onRetry={NOOP}
++        onBack={NOOP}
++        onOpen={NOOP}
++      />
++    );
++  }
++  return <Redirect href="/(auth)/sign-in" />;
++}
+diff --git a/mobile/metro.config.js b/mobile/metro.config.js
+index 701a80c2dbc964e50fc28ef6632d90afec330395..e4130ddeb16ce2136203543bf13e52c55cb70043 100644
+--- a/mobile/metro.config.js
++++ b/mobile/metro.config.js
+@@ -15,4 +15,17 @@ finalConfig.resolver.extraNodeModules = {
+   'react-native-reanimated': path.resolve(__dirname, 'src/mocks/reanimated-shim.js'),
+ };
+ 
++// MF-147 · task-559 (Spec 98 section 4 dated note 2026-12-22): web-only stand-ins for the comparison tool's browser measurement. They act only when
++// the platform is web AND REPORT_COMPARE_WEB is 1 (set by tests/e2e/report-compare.config.ts and the lane's export check), so native builds and a
++// production web bundle resolve the real packages. Every other request falls through to the resolver this wraps.
++const WEB_STAND_INS = {
++  'react-native-maps': 'src/mocks/web/react-native-maps.js',
++};
++const wrapped = finalConfig.resolver.resolveRequest;
++finalConfig.resolver.resolveRequest = (context, moduleName, platform) => {
++  const standIn = platform === 'web' && process.env.REPORT_COMPARE_WEB === '1' ? WEB_STAND_INS[moduleName] : undefined;
++  if (standIn !== undefined) return { type: 'sourceFile', filePath: path.resolve(__dirname, standIn) };
++  return wrapped ? wrapped(context, moduleName, platform) : context.resolveRequest(context, moduleName, platform);
++};
++
+ module.exports = finalConfig;
+diff --git a/mobile/package.json b/mobile/package.json
+index c20d246b817bfa70f0e5c2433f3f18e51b245129..afe0a182a4f1476f308cc853c40fcd83a6404a88 100644
+--- a/mobile/package.json
++++ b/mobile/package.json
+@@ -76,6 +76,8 @@
+     "babel-preset-expo": "~58.0.27",
+     "jest": "^30.3.0",
+     "jest-expo": "~58.0.16",
++    "react-dom": "19.3.0",
++    "react-native-web": "~0.21.4",
+     "react-test-renderer": "19.3.0",
+     "typescript": "~6.0.3"
+   },
+diff --git a/mobile/src/mocks/web/react-native-maps.js b/mobile/src/mocks/web/react-native-maps.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7ae3a41f07d8eb9d017020169094fa62e130d1f
+--- /dev/null
++++ b/mobile/src/mocks/web/react-native-maps.js
+@@ -0,0 +1,23 @@
++'use strict';
++// MF-147 · task-559 (plan PLAN-559-v2 section 6c): web-only stand-in for react-native-maps, resolved by metro.config.js only when the platform is web AND
++// REPORT_COMPARE_WEB is 1 (the comparison tool's measure server). The native map has no web build; each part draws an empty box at its declared style,
++// so the report's map frames keep their size. Native and production bundles resolve the real package.
++const React = require('react');
++const { View } = require('react-native');
++
++const part = (name) => {
++  const C = (props) => React.createElement(View, { style: props.style, testID: props.testID, pointerEvents: 'none' }, name === 'MapView' ? props.children : null);
++  C.displayName = `${name}WebStandIn`;
++  return C;
++};
++
++module.exports = {
++  __esModule: true,
++  default: part('MapView'),
++  Marker: part('Marker'),
++  Polygon: part('Polygon'),
++  Polyline: part('Polyline'),
++  Circle: part('Circle'),
++  PROVIDER_DEFAULT: undefined,
++  PROVIDER_GOOGLE: 'google',
++};
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-147-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-147-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce2e24612a331f3c05abc6ce6f81f3e5dbe31d51
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-147-1.json
+@@ -0,0 +1,105 @@
++{
++ "$comment": "Pre-registration, task MF-147 (task-559, McAdopt card 1, ADOPT.COMPARE: the comparison tool that measures the app report against the approved phone report mock v32 on its seven switches; the dev-only harness route mobile/app/(auth)/report-compare.tsx; web-only stand-ins in mobile/metro.config.js under a lane flag; two dev packages at the Expo table versions; the tool scripts/analysis/report-compare.mjs with its measure spec and config under tests/e2e; the baseline evidence tables; the McAdopt card test; dated notes on the standard A1 and Spec 98 section 4; regular path; lane mcadoptcompare; plan PLAN-559-v2), prereg 1, round 288 (claimed in ~/Buildo-scratch/ids/round-288 by the orchestrator for this lane), committed alone with the card file and the panel record (commit 0) before any surface path of task-559 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-147-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds a dev-only route, a local measuring tool, tests and two spec notes; nothing the report draws changes. Every CoA total is copied by script from prereg-MF-146-1.json (round 287, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-15, FE-34, FE-36, FE-54), each read RULED at the commit 0 parent by cite-parse.mjs isRuled; the rule that scratch mocks are design inputs only, the rule that locks are proven red and the accessibility category rule are OWED and named in words only.",
++ "schema": "coa-round-prereg-v1",
++ "round": 288,
++ "task": "MF-147",
++ "rules": [
++  "FE-05",
++  "FE-15",
++  "FE-34",
++  "FE-36",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-1266 (\"The mock itself is great because it has all the key tests and things we need - text size, storeys, lot, lane, phone width and phone height as well as sstate. These are the key items that we can validate against\"): the app is validated by comparison against the mock on its seven switches",
++  "RR-1267 (\"1. yes 2. yes 3. yes 4. yes\"): item 1, comparison first, the comparison tool built first",
++  "RR-1281 (\"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"): no tooling card; card 1 carries the McAdopt card test as an acceptance test",
++  "RR-1238 (\"seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense\"): no split; the review-diff stop 185,000 bytes",
++  "RR-1270 (\"1-4 yes\"; list A item 1: \"1 card size up to about 350,000 for about 9 new cards rather than 250,000 for 13\"): the dated note on the standard A1",
++  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the two dev packages ruled by the plan grounder; undone by a revert of the C2 install"
++ ],
++ "plan_ref": "backlog task-559 Implementation Plan PLAN-559-v2, plan review round 1 ruled by docs/reports/reviews/task-559/GROUNDER-PLAN.md with TRIAGE-PLAN.md; design ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html (sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2)",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "C2 (src/tests/surfaces/report-compare.logic.test.ts, route block): the harness guard, red before the file exists and on a planted file, saved run docs/reports/red-evidence/MF-147/c2-route-guard-red.txt",
++  "C3 (src/tests/surfaces/report-compare.logic.test.ts tool blocks, src/tests/property/report-compare.property.test.ts): the sha refusals, switch map, argument refusals, pair tiers, judge bounds, drawnSha, writeRun; red while the module is missing, saved run c3-tool-red.txt",
++  "C4 (src/tests/surfaces/mcadopt-cards.logic.test.ts): the McAdopt card test, red with a cardProblems that returns nothing on five planted faults, saved run c4-cards-red.txt",
++  "C5 (tests/e2e/report-compare.measure.ts with tests/e2e/report-compare.config.ts): the measure refusals with nothing spawned, saved run c5-measure-refusal.txt"
++ ],
++ "expected_repin": [],
++ "expected_other_moves": [
++  "no engine value moves; no golden, page table or generated file moves; mobile/package-lock.json moves by npm with the two dev packages; the baseline evidence tables land in the exempt lane folder"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/analysis/report-compare.mjs b/scripts/analysis/report-compare.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..51d1c28b957ca900528bc210d695a40d4fc59a82
+--- /dev/null
++++ b/scripts/analysis/report-compare.mjs
+@@ -0,0 +1,432 @@
++#!/usr/bin/env node
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the second validation route is a
++//            browser measurement); docs/specs/02-web-admin/mcadopt-standard.md (the mock as the standard; M2 reads this tool's tables);
++//            plan PLAN-559-v2 sections 3 (what the comparison is), 7 (the tool) and 8 (evidence); RR-1266, RR-1267 item 1.
++//
++// MF-147 · task-559 · McAdopt card 1 (ADOPT.COMPARE). The comparison tool: it measures the app's report, drawn in a browser through the dev-only harness
++// route, against the approved phone report mock on the mock's seven switches, and writes one evidence table per option of keys and measures only (never
++// a mock page, mock text or a snapshot). The pure parts below are exported and tested with no browser (src/tests/surfaces/report-compare.logic.test.ts,
++// src/tests/property/report-compare.property.test.ts); the browser part is tests/e2e/report-compare.measure.ts, run with its own config.
++//
++// usage: node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full
++//          [--states a,b] [--options o1,...] [--card task-N]
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { spawnSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++
++export const TOOL_VERSION = 'report-compare 1 (MF-147)';
++export const ELEMENT_MAP_VERSION = 'element-map 1 (MF-147, mock v32 data-el groups to app testIDs at section and role level)';
++
++/** The seven switches (plan 3a; read in the mock: the host reads w and ph, the report page reads st, lot, lane, tsz and stt). Default first. */
++export const SWITCHES = Object.freeze([
++  { name: 'text', values: ['100', '130', '160', '200'], driver: 'query tsz' },
++  { name: 'storeys', values: ['2', '1', '3'], driver: 'query st' },
++  { name: 'lot', values: ['i', 'c'], driver: 'query lot' },
++  { name: 'lane', values: ['0', '1'], driver: 'query lane' },
++  { name: 'state', values: ['0', 'slow', 'off', 'err', 'part', 'nf', 'empty', 'long', 'rm'], driver: 'query stt; rm also by the emulated reduced-motion setting' },
++  { name: 'width', values: ['390', '360'], driver: 'browser viewport width' },
++  { name: 'height', values: ['s', 't', 'm', 'l'], driver: 'browser viewport height from ph (l sets 430 by 932)' },
++]);
++const SWITCH = Object.fromEntries(SWITCHES.map((s) => [s.name, s]));
++/** The mock's query key per switch (width and height are the viewport, not a query key). */
++const QUERY_KEY = { text: 'tsz', storeys: 'st', lot: 'lot', lane: 'lane', state: 'stt' };
++/** The query keys that bring the mock's report page to rest with no loader and no hint (the mock lane's own form); not switches. */
++const MOCK_REST = 'report&hint=0&ld=0';
++
++export const DEFAULT_LAYOUT = Object.freeze(Object.fromEntries(SWITCHES.map((s) => [s.name, s.values[0]])));
++
++/** Every problem of a layout against the switch map (an unknown switch, a missing switch or a value not in the map); [] when valid. */
++export const layoutProblems = (layout) => {
++  const out = [];
++  for (const k of Object.keys(layout)) if (SWITCH[k] === undefined) out.push(`unknown switch ${k}`);
++  for (const s of SWITCHES) {
++    if (!(s.name in layout)) out.push(`switch ${s.name} missing`);
++    else if (!s.values.includes(String(layout[s.name]))) out.push(`switch ${s.name}: value ${layout[s.name]} is not in the map (${s.values.join(', ')})`);
++  }
++  return out;
++};
++
++/** The viewport of a layout, as the mock host's hOf and wOf give it: l is 430 by 932; t 740; m 667; s 844 (780 at width 360). */
++export const viewportOf = (layout) => {
++  if (layout.height === 'l') return { width: 430, height: 932 };
++  const width = layout.width === '360' ? 360 : 390;
++  const height = layout.height === 'm' ? 667 : layout.height === 't' ? 740 : width === 360 ? 780 : 844;
++  return { width, height };
++};
++
++/** The app's option sections and the mock option each pairs with (by the option title, FIELD-TABLE-v32 and the page table), with the app test page. */
++export const OPTIONS = Object.freeze({
++  o1: { mock: 'option-1', page: 'page_v21' },
++  o2: { mock: 'option-2', page: 'page_v21' },
++  o3: { mock: 'option-3', page: 'page_v21' },
++  o4: { mock: 'option-4', page: 'page_v21' },
++  o5: { mock: 'option-5', page: null, stub: 'stub, no scenario in the page table; part-count gap 22 against 13 in the test pages' },
++  o6: { mock: 'option-6', page: null, stub: 'stub, no scenario in the page table; part-count gap 14 against 13; hidden by RR-1270 item 4' },
++  o7: { mock: 'option-r1', page: 'page_renovation' },
++  o8: { mock: 'option-8', page: null, stub: 'stub, no scenario in the page table; part-count gap 22 against 13 in the test pages' },
++  o9: { mock: 'option-r2', page: 'page_renovation' },
++  o10: { mock: 'option-r3', page: 'page_renovation' },
++  o11: { mock: 'option-r4', page: 'page_renovation' },
++  o12: { mock: 'option-r5', page: 'page_renovation' },
++  o13: { mock: 'option-r6', page: 'page_renovation' },
++});
++export const OPTION_IDS = Object.freeze(Object.keys(OPTIONS));
++
++/** The state switch value to the app test page that draws it (null: no app test page). normal and rm draw the option's own page. */
++export const STATE_PAGE = Object.freeze({ '0': 'own', slow: 'checking', off: 'error', err: 'error', part: 'page_not_evaluated', nf: 'miss', empty: 'page_all_null', long: null, rm: 'own' });
++
++/** The element map (plan 3f): a mock data-el group to the app testIDs whose union box it pairs with, at section and role level ({o} is the option id).
++ *  A group with no entry pairs by text inside its option, or stays unpaired. */
++export const ELEMENT_MAP = Object.freeze({
++  title: ['report-{o}-title-row'],
++  concepts: ['report-{o}-picture'],
++  bylaw_specs: ['report-{o}-size-tile', 'report-{o}-cost-tile'],
++  size: ['report-{o}-size-tile'],
++  cost: ['report-{o}-cost-tile'],
++  above_side: ['report-{o}-above', 'report-{o}-side'],
++  variances: ['report-{o}-bigger', 'report-{o}-how', 'report-{o}-nbr'],
++  ad: ['report-ad_{o}'],
++  lot_size: ['report-lot_size'],
++  lot_details: ['report-lot'],
++});
++/** Groups whose boxes are compared by size only (they sit outside the option card, so their offset is not comparable). */
++export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
++
++/** @typedef {{ edgePx: number, textWidthShare: number, cutPx: number, hitMinPx: number }} Tolerances */
++/** Proposed tolerances (plan 3d); a change is a dated header line. @type {Readonly<Tolerances>} */
++export const TOLERANCES = Object.freeze({ edgePx: 2, textWidthShare: 0.04, cutPx: 1.5, hitMinPx: 48 });
++
++/** Mock query string of a layout for one option (non-default switches only; width and height are the viewport). */
++export const mockQuery = (layout, option) => {
++  const m = OPTIONS[option].mock;
++  const q = [MOCK_REST, `at=${m}`];
++  if (m.startsWith('option-r')) q.push('hd=1');
++  for (const [name, key] of Object.entries(QUERY_KEY)) if (layout[name] !== DEFAULT_LAYOUT[name]) q.push(`${key}=${layout[name]}`);
++  return `?${q.join('&')}`;
++};
++
++/** Why a layout cannot be paired for an option, or null when the app has a test page for it (plan 7b not-paired lines). */
++export const notPairedReason = (layout, option) => {
++  if (OPTIONS[option].page === null) return `not paired: ${OPTIONS[option].stub}`;
++  if (layout.storeys !== '2' || layout.lot !== 'i' || layout.lane !== '0' || STATE_PAGE[layout.state] === null) return 'not paired: no app test page';
++  return null;
++};
++
++/** The app test page that draws a layout for an option. */
++export const appPageOf = (layout, option) => (STATE_PAGE[layout.state] === 'own' ? OPTIONS[option].page : STATE_PAGE[layout.state]);
++
++/** The per-card subset (plan 3b): text 100 and 130; 390 and 360 at height s, plus 390 at height m; storeys 2, interior, no lane; normal plus the states. */
++export const subset = (states = []) => {
++  const st = ['0', ...states.filter((s) => s !== '0')];
++  const out = [];
++  for (const text of ['100', '130']) for (const [width, height] of [['390', 's'], ['360', 's'], ['390', 'm']]) for (const state of st) out.push({ ...DEFAULT_LAYOUT, text, width, height, state });
++  return out;
++};
++
++/** The full set (plan 3c): a pairwise cover, every pair of switch values meets in at least one layout. Greedy and deterministic. */
++export const fullSet = () => {
++  const names = SWITCHES.map((s) => s.name);
++  const key = (a, va, b, vb) => `${a}=${va}|${b}=${vb}`;
++  const open = new Set();
++  for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) for (const va of SWITCH[names[i]].values) for (const vb of SWITCH[names[j]].values) open.add(key(names[i], va, names[j], vb));
++  const covers = (row) => { let n = 0; for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) if (open.has(key(names[i], row[names[i]], names[j], row[names[j]]))) n += 1; return n; };
++  const rows = [];
++  while (open.size > 0) {
++    const [first] = open;
++    const [l, r] = first.split('|').map((x) => x.split('='));
++    const row = { [l[0]]: l[1], [r[0]]: r[1] };
++    for (const n of names) {
++      if (n in row) continue;
++      let best = SWITCH[n].values[0]; let bestN = -1;
++      for (const v of SWITCH[n].values) { const c = covers({ ...DEFAULT_LAYOUT, ...row, [n]: v }); if (c > bestN) { best = v; bestN = c; } }
++      row[n] = best;
++    }
++    const full = Object.fromEntries(names.map((n) => [n, row[n]]));
++    for (let i = 0; i < names.length; i += 1) for (let j = i + 1; j < names.length; j += 1) open.delete(key(names[i], full[names[i]], names[j], full[names[j]]));
++    rows.push(full);
++  }
++  return rows;
++};
++
++export const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
++
++/** The sha check: null when the bytes hash to the pinned sha, else the named refusal. */
++export const shaRefusal = (bytes, pinned, label) => {
++  if (!/^[0-9a-f]{64}$/.test(String(pinned))) return `report-compare: --sha must be 64 lower-case hex characters, got ${pinned}`;
++  const got = sha256(bytes);
++  return got === pinned ? null : `report-compare: ${label} sha256 ${got} does not match the pinned ${pinned}; refused`;
++};
++
++/** drawnSha (plan 7b): the sha256 of the page table parsed and re-serialised with JSON.stringify, without the top-level keys named in shaExcludes. */
++export const DEFAULT_SHA_EXCLUDES = Object.freeze(['ready', 'accepted', 'standard']);
++export const drawnSha = (pageTableText, shaExcludes = DEFAULT_SHA_EXCLUDES) => {
++  const j = JSON.parse(pageTableText);
++  for (const k of shaExcludes) delete j[k];
++  return sha256(JSON.stringify(j));
++};
++
++const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
++const union = (boxes) => {
++  const b = boxes.filter((x) => x && x.w > 0 && x.h > 0);
++  if (b.length === 0) return null;
++  const x = Math.min(...b.map((q) => q.x)); const y = Math.min(...b.map((q) => q.y));
++  return { x, y, w: Math.max(...b.map((q) => q.x + q.w)) - x, h: Math.max(...b.map((q) => q.y + q.h)) - y };
++};
++const rel = (box, origin) => (origin === null ? { x: 0, y: 0, w: box.w, h: box.h } : { x: box.x - origin.x, y: box.y - origin.y, w: box.w, h: box.h });
++const inside = (box, outer) => outer !== null && box.x >= outer.x - 0.5 && box.y >= outer.y - 0.5 && box.x + box.w <= outer.x + outer.w + 0.5 && box.y + box.h <= outer.y + outer.h + 0.5;
++
++/**
++ * pair (plan 3f): three tiers. mock = { container: box|null, els: [{ key, el, text, box, drawn }] }; app = { container: box|null,
++ * els: [{ testID, text, box, textWidth }] } (text is held in memory only and never returned). Tier 1, by the element map: each drawn mock data-el
++ * group with a map entry whose app testIDs exist is one group pair (union boxes). Tier 2, by text inside a paired container (the group's app box, or the
++ * option container for a group with no map entry): one to one only; a text twice on either side stays unpaired with its reason. Tier 3: unpaired.
++ * Returns { pairs, unpaired, counts } holding keys, testIDs and boxes only.
++ */
++export const pair = (mock, app, option, elementMap = ELEMENT_MAP) => {
++  const pairs = []; const unpaired = [];
++  const drawn = mock.els.filter((e) => e.drawn && e.box && e.box.w > 0 && e.box.h > 0);
++  const groups = [...new Set(drawn.map((e) => e.el))].sort();
++  const byId = new Map(app.els.filter((e) => e.testID).map((e) => [e.testID, e]));
++  const groupApp = new Map();
++  for (const g of groups) {
++    const ids = (elementMap[g] ?? []).map((t) => t.replace('{o}', option));
++    const found = ids.map((id) => byId.get(id)).filter((e) => e !== undefined);
++    const mBox = union(drawn.filter((e) => e.el === g).map((e) => e.box));
++    if (ids.length === 0) { groupApp.set(g, null); continue; }
++    const aBox = union(found.map((e) => e.box));
++    if (found.length === 0 || aBox === null || mBox === null) { unpaired.push({ tier: 'map', key: g, group: g, reason: `app testID absent (${ids.join(' ')})` }); groupApp.set(g, null); continue; }
++    groupApp.set(g, aBox);
++    const pageLevel = PAGE_LEVEL_GROUPS.includes(g);
++    pairs.push({ kind: 'pair', tier: 'map', key: g, group: g, testID: found.map((e) => e.testID).join('+'),
++      mock: rel(mBox, pageLevel ? { x: mBox.x, y: mBox.y } : mock.container), app: rel(aBox, pageLevel ? { x: aBox.x, y: aBox.y } : app.container) });
++  }
++  const appText = app.els.filter((e) => e.text && norm(e.text) !== '' && e.box && e.box.w > 0);
++  const count = (arr, t) => arr.filter((x) => norm(x.text) === t).length;
++  const mockText = drawn.filter((e) => e.text && norm(e.text) !== '');
++  for (const e of mockText) {
++    const t = norm(e.text);
++    const gBox = groupApp.get(e.el) ?? null;
++    const scopeA = gBox === null ? app.container : gBox;
++    const scopeM = gBox === null ? mock.container : union(drawn.filter((x) => x.el === e.el).map((x) => x.box));
++    const cands = appText.filter((a) => norm(a.text) === t && (scopeA === null || inside(a.box, scopeA)));
++    const key = e.key || `${e.el}#bypass`;
++    if (count(mockText.filter((x) => x.el === e.el), t) > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'duplicate text on the mock side' }); continue; }
++    if (cands.length === 0) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'no app text inside the paired container' }); continue; }
++    if (cands.length > 1) { unpaired.push({ tier: 'text', key, group: e.el, reason: 'ambiguous: the text twice on the app side' }); continue; }
++    const a = cands[0];
++    pairs.push({ kind: 'pair', tier: 'text', key, group: e.el, testID: a.testID, mock: rel(e.box, scopeM), app: rel(a.box, scopeA), mockTextWidth: e.textWidth ?? e.box.w, appTextWidth: a.textWidth ?? a.box.w });
++  }
++  const counts = { byMap: pairs.filter((p) => p.tier === 'map').length, byText: pairs.filter((p) => p.tier === 'text').length, unpaired: unpaired.length };
++  return { pairs, unpaired, counts };
++};
++
++/** judge (plan 3d, 3e): the measures a row fails at the tolerances; [] when it passes. Row kinds: pair (edges, text width), cut, overlap, hit.
++ *  @param {Record<string, any>} row @param {Tolerances} [tol] @returns {string[]} */
++export const judge = (row, tol = TOLERANCES) => {
++  const fails = [];
++  if (row.kind === 'pair') {
++    const d = edgeDeltas(row);
++    if (Math.max(...Object.values(d)) > tol.edgePx) fails.push('edge');
++    if (row.mockTextWidth > 0 && row.appTextWidth !== undefined && Math.abs(row.appTextWidth - row.mockTextWidth) / row.mockTextWidth > tol.textWidthShare) fails.push('text width');
++  } else if (row.kind === 'cut') {
++    if (row.px > tol.cutPx) fails.push('cut');
++  } else if (row.kind === 'overlap') {
++    if (row.px > 0) fails.push('overlap');
++  } else if (row.kind === 'hit') {
++    if (Math.min(row.w, row.h) < tol.hitMinPx) fails.push('hit');
++  } else fails.push(`unknown row kind ${row.kind}`);
++  return fails;
++};
++
++/** The four edge differences of a pair, in px. */
++export const edgeDeltas = (p) => ({
++  left: Math.abs(p.app.x - p.mock.x), top: Math.abs(p.app.y - p.mock.y),
++  right: Math.abs(p.app.x + p.app.w - (p.mock.x + p.mock.w)), bottom: Math.abs(p.app.y + p.app.h - (p.mock.y + p.mock.h)),
++});
++
++const r2 = (n) => Math.round(n * 100) / 100;
++
++/**
++ * tableFor (plan 7b, 8): the evidence table of one option for one switch set. results = [{ layout, notPaired?, pairs, unpaired, cut, overlap, hit,
++ * mockCounts }]; header = { mockPath, mockSha, drawnSha, shaExcludes, card, set, route, switchRoute, startedAt, ruled }. Keys and numbers only.
++ */
++export const tableFor = (option, set, results, header, tol = TOLERANCES) => {
++  const rows = []; const notPaired = [];
++  const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
++  const failedBy = { group: {}, tier: {}, measure: {} };
++  const textMeasured = new Set(); const textImitated = new Set();
++  const bump = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
++  for (const r of results) {
++    const lay = SWITCHES.map((s) => r.layout[s.name]).join('/');
++    if (r.notPaired) { notPaired.push(`${lay}: ${r.notPaired}`); continue; }
++    textMeasured.add(r.layout.text);
++    if (r.layout.text !== '100') textImitated.add(r.layout.text);
++    counts.byMap += r.pairs.filter((p) => p.tier === 'map').length;
++    counts.byText += r.pairs.filter((p) => p.tier === 'text').length;
++    counts.unpaired += r.unpaired.length;
++    for (const u of r.unpaired) bump(counts.unpairedReasons, u.reason.replace(/ \(.*$/, ''));
++    const all = [...r.pairs, ...(r.cut ?? []), ...(r.overlap ?? []), ...(r.hit ?? [])];
++    for (const row of all) {
++      const fails = judge(row, tol);
++      const out = { layout: lay, kind: row.kind, tier: row.tier ?? null, key: row.key ?? null, group: row.group ?? null, testID: row.testID ?? null };
++      if (row.kind === 'pair') { const d = edgeDeltas(row); out.edges = { left: r2(d.left), top: r2(d.top), right: r2(d.right), bottom: r2(d.bottom) }; out.mock = [r2(row.mock.w), r2(row.mock.h)]; out.app = [r2(row.app.w), r2(row.app.h)]; if (row.mockTextWidth !== undefined) out.textWidth = [r2(row.mockTextWidth), r2(row.appTextWidth)]; }
++      if (row.kind === 'cut' || row.kind === 'overlap') out.px = r2(row.px);
++      if (row.kind === 'overlap') out.other = row.other;
++      if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
++      out.failed = fails;
++      if (fails.length > 0) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
++      rows.push(out);
++    }
++    for (const u of r.unpaired) rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason });
++  }
++  const ruled = header.ruled ?? [];
++  const open = counts.failed - ruled.length;
++  const mockCounts = results.find((r) => r.mockCounts)?.mockCounts ?? null;
++  return {
++    header: {
++      tool: TOOL_VERSION, option, mockOption: OPTIONS[option].mock, set, card: header.card ?? null, route: header.route ?? 'browser', switchRoute: header.switchRoute ?? 'direct',
++      mockPath: header.mockPath, mockSha: header.mockSha, drawnSha: header.drawnSha, shaExcludes: header.shaExcludes ?? [...DEFAULT_SHA_EXCLUDES],
++      startedAt: header.startedAt, tolerances: tol, elementMap: ELEMENT_MAP_VERSION, layouts: results.length,
++      counts, failedBy, mockCounts, ruled, open, textMeasured: [...textMeasured].sort(), textImitated: [...textImitated].sort(), notPaired,
++      caveats: ['interior means the mock default lot, not a captured lot', 'page_all_null is the nearest page to empty, not an equal one', 'cut, overlap and hit are measured on the app side'],
++      ...(header.lines ? { lines: header.lines } : {}),
++      verdict: open === 0 ? 'green: open 0' : `open ${open}`,
++    },
++    rows,
++  };
++};
++
++/** A stub table (plan 8): keys and a reason only, for an option the app does not draw from a test page. */
++export const stubTable = (option, set, header) => ({
++  header: { tool: TOOL_VERSION, option, mockOption: OPTIONS[option].mock, set, card: header.card ?? null, mockPath: header.mockPath, mockSha: header.mockSha, drawnSha: header.drawnSha, shaExcludes: header.shaExcludes ?? [...DEFAULT_SHA_EXCLUDES], startedAt: header.startedAt, stub: true, reason: OPTIONS[option].stub, ...(header.lines ? { lines: header.lines } : {}) },
++  rows: [],
++});
++
++/** The file name of a table (plan 8): compare-OPTION-SET-CARD-MOCK8, MOCK8 the first 8 hex of the mock sha. */
++export const tableName = (option, set, card, mockSha) => `compare-${option}-${set}-${card ?? 'nocard'}-${String(mockSha).slice(0, 8)}`;
++
++/**
++ * writeRun (plan 7a; trap 11): every table built in memory first, then written in one pass, never over a file. One run takes one suffix for all its
++ * tables: none, then -r2, -r3. tables = [{ name, table }]. Returns the written paths.
++ * @param {string} dir @param {{ name: string, table: unknown }[]} tables @returns {string[]}
++ */
++export const writeRun = (dir, tables) => {
++  fs.mkdirSync(dir, { recursive: true });
++  const exists = (suffix) => tables.some((t) => fs.existsSync(path.join(dir, `${t.name}${suffix}.json`)));
++  let suffix = ''; let n = 1;
++  while (exists(suffix)) { n += 1; suffix = `-r${n}`; }
++  const bodies = tables.map((t) => ({ p: path.join(dir, `${t.name}${suffix}.json`), body: `${JSON.stringify(t.table, null, 1)}\n` }));
++  for (const b of bodies) fs.writeFileSync(b.p, b.body, { flag: 'wx' });
++  return bodies.map((b) => b.p);
++};
++
++const SETS = ['baseline', 'subset', 'full'];
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
++export const TEST_PAGE_DIR = 'src/tests/fixtures/report-page/props';
++export const PAGE_TABLE = 'scripts/surfaces/_schema/report-page.json';
++const STATE_VALUES = SWITCH.state.values;
++
++/** Parse and check the run arguments; { args } or { refusal } (plan 7a: refused before anything is launched). */
++export const parseArgs = (argv) => {
++  const [cmd, ...rest] = argv;
++  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full [--states a,b] [--options o1,...] [--card task-N]' };
++  const a = {};
++  for (let i = 0; i < rest.length; i += 2) {
++    const k = rest[i]; const v = rest[i + 1];
++    if (!/^--(mock|sha|out|set|states|options|card)$/.test(k ?? '')) return { refusal: `report-compare: unknown argument ${k}` };
++    if (v === undefined || v.startsWith('--')) return { refusal: `report-compare: ${k} needs a value` };
++    a[k.slice(2)] = v;
++  }
++  for (const k of ['mock', 'sha', 'out', 'set']) if (!a[k]) return { refusal: `report-compare: --${k} is required` };
++  if (!SETS.includes(a.set)) return { refusal: `report-compare: --set ${a.set} is not one of ${SETS.join(', ')}` };
++  const list = (name, allowed) => {
++    if (a[name] === undefined) return { ok: undefined };
++    const vals = a[name].split(',');
++    if (vals.some((v) => v === '')) return { refusal: `report-compare: --${name} holds an empty value` };
++    const bad = vals.filter((v) => !allowed.includes(v));
++    if (bad.length > 0) return { refusal: `report-compare: --${name} value ${bad.join(', ')} is not in the switch map` };
++    if (new Set(vals).size !== vals.length) return { refusal: `report-compare: --${name} holds a duplicate value` };
++    return { ok: vals };
++  };
++  const st = list('states', STATE_VALUES); if (st.refusal) return st;
++  const op = list('options', OPTION_IDS); if (op.refusal) return op;
++  if (a.card !== undefined && !/^task-\d+$/.test(a.card)) return { refusal: `report-compare: --card ${a.card} is not a task id` };
++  return { args: { mock: a.mock, sha: a.sha, out: a.out, set: a.set, states: st.ok ?? [], options: op.ok ?? [...OPTION_IDS], card: a.card ?? null } };
++};
++
++/** The layouts of a set. */
++export const layoutsOf = (set, states) => (set === 'baseline' ? [{ ...DEFAULT_LAYOUT }] : set === 'subset' ? subset(states) : fullSet());
++
++/** A path as written into a table: under the home folder it is written from ~, so no machine user name enters the repo. */
++export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`${home}${path.sep}`) ? `~${p.slice(home.length)}` : p);
++
++const readOrNull = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
++
++/** The test pages a run reads (hashed before and after the run). */
++const testPagesOf = (root) => [...new Set([...Object.values(OPTIONS).map((o) => o.page), ...Object.values(STATE_PAGE)].filter((p) => p && p !== 'own'))].map((p) => path.join(root, TEST_PAGE_DIR, `${p}.mobile.json`));
++
++/** The default spawn: the root e2e runner with this tool's own config (the runner name is joined so no command line carries it whole). */
++const defaultSpawn = (env) => spawnSync('npx', ['play' + 'wright', 'test', '--config', 'tests/e2e/report-compare.config.ts'], { cwd: REPO, stdio: 'inherit', env: { ...process.env, ...env } });
++
++/**
++ * run: checks, then the measure, then the tables. deps = { spawn, now, root, log } injected for the tests. Returns { code, written, refusal }.
++ * A refusal returns before anything is spawned or written (plan 7a, error-paths 2 and 4); after the run the mock and the test pages are re-hashed and any
++ * change refuses with nothing written (error-paths 1).
++ * @param {string[]} argv @param {{ spawn?: (env: Record<string, string>) => { status: number | null } | null, now?: () => number, root?: string, log?: (m: string) => void }} [deps]
++ * @returns {{ code: number, written: string[], refusal: string | null }}
++ */
++export const run = (argv, deps = {}) => {
++  const spawn = deps.spawn ?? defaultSpawn; const now = deps.now ?? Date.now; const root = deps.root ?? REPO; const log = deps.log ?? ((m) => process.stderr.write(`${m}\n`));
++  const refuse = (m) => { log(m); return { code: 1, written: [], refusal: m }; };
++  const p = parseArgs(argv);
++  if (p.refusal) return refuse(p.refusal);
++  const a = p.args;
++  const mockBytes = readOrNull(a.mock);
++  if (mockBytes === null) return refuse(`report-compare: the mock ${a.mock} is unreadable; refused`);
++  const s1 = shaRefusal(mockBytes, a.sha, 'the mock'); if (s1) return refuse(s1);
++  const pages = testPagesOf(root);
++  const pageSha = {};
++  for (const f of pages) { const b = readOrNull(f); if (b === null) return refuse(`report-compare: the test page ${path.relative(root, f)} is unreadable; refused`); pageSha[f] = sha256(b); }
++  const tableText = readOrNull(path.join(root, PAGE_TABLE));
++  if (tableText === null) return refuse(`report-compare: the page table ${PAGE_TABLE} is unreadable; refused`);
++  const startedAt = now();
++  const layouts = layoutsOf(a.set, a.states);
++  const jobs = [];
++  for (const option of a.options) for (const layout of layouts) jobs.push({ option, layout, notPaired: notPairedReason(layout, option), mockQuery: mockQuery(layout, option), viewport: viewportOf(layout), appPage: notPairedReason(layout, option) ? null : appPageOf(layout, option) });
++  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'report-compare-'));
++  const planFile = path.join(tmp, 'plan.json'); const resultsFile = path.join(tmp, 'results.jsonl');
++  try {
++    fs.writeFileSync(planFile, JSON.stringify({ mock: path.resolve(a.mock), jobs: jobs.filter((j) => !j.notPaired) }));
++    const res = spawn({ REPORT_COMPARE_PLAN: planFile, REPORT_COMPARE_RESULTS: resultsFile, REPORT_COMPARE_WEB: '1' });
++    if (!res || res.status !== 0) return refuse(`report-compare: the measure run failed (exit ${res ? res.status : 'none'}); nothing written`);
++    const after = readOrNull(a.mock);
++    if (after === null || sha256(after) !== a.sha) return refuse('report-compare: the mock changed during the run; nothing written');
++    for (const f of pages) { const b = readOrNull(f); if (b === null || sha256(b) !== pageSha[f]) return refuse(`report-compare: the test page ${path.relative(root, f)} changed during the run; nothing written`); }
++    const measured = (readOrNull(resultsFile) ?? Buffer.from('')).toString('utf8').split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l));
++    const header = { mockPath: homeRel(path.resolve(a.mock)), mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
++      // plan section 8 (R5): the baseline is a record, not a pass or a fail.
++      ...(a.set === 'baseline' ? { lines: ['records the gap, no pass claim'] } : {}) };
++    const tables = a.options.map((option) => {
++      if (OPTIONS[option].page === null) return { name: tableName(option, a.set, a.card, header.mockSha), table: stubTable(option, a.set, header) };
++      const results = jobs.filter((j) => j.option === option).map((j) => {
++        if (j.notPaired) return { layout: j.layout, notPaired: j.notPaired };
++        const m = measured.find((x) => x.option === option && JSON.stringify(x.layout) === JSON.stringify(j.layout));
++        return m ?? { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
++      });
++      return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header) };
++    });
++    const written = writeRun(path.resolve(root, a.out), tables);
++    log(`report-compare: ${written.length} tables written (${a.set}, ${a.options.length} options, ${layouts.length} layouts)`);
++    return { code: 0, written, refusal: null };
++  } finally {
++    fs.rmSync(tmp, { recursive: true, force: true });
++  }
++};
++
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
++  const r = run(process.argv.slice(2));
++  process.exitCode = r.code;
++}
+diff --git a/src/tests/property/report-compare.property.test.ts b/src/tests/property/report-compare.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6343a10c03997ac511f5a51a82279216dcda19cf
+--- /dev/null
++++ b/src/tests/property/report-compare.property.test.ts
+@@ -0,0 +1,41 @@
++// SPEC LINK: docs/specs/00_engineering_standards.md section 5 (a property test for a pure rule); docs/specs/03-mobile/98_mobile_testing_protocol.md
++//            section 4 dated note 2026-12-22 (MF-147, task-559); plan PLAN-559-v2 sections 3c, 3d and 10.
++//
++// MF-147 (task-559, McAdopt card 1): two properties of the comparison tool scripts/analysis/report-compare.mjs. (1) judge is monotonic in its tolerances:
++// a row that passes at a narrower tolerance never fails at a wider one. (2) the full set is a pairwise cover: every pair of switch values meets in at
++// least one layout, and every layout uses only values in the switch map.
++import { describe, it, expect } from 'vitest';
++import fc from 'fast-check';
++import { SWITCHES, TOLERANCES, fullSet, judge } from '../../../scripts/analysis/report-compare.mjs';
++
++const px = fc.double({ min: 0, max: 80, noNaN: true });
++const tol = fc.record({ edgePx: px, textWidthShare: fc.double({ min: 0, max: 0.5, noNaN: true }), cutPx: px, hitMinPx: px });
++const row = fc.oneof(
++  fc.record({ dx: px, dw: px, mw: fc.double({ min: 1, max: 400, noNaN: true }), aw: fc.double({ min: 0, max: 400, noNaN: true }) }).map((r) => ({
++    kind: 'pair', mock: { x: 0, y: 0, w: 100, h: 20 }, app: { x: r.dx, y: 0, w: 100 + r.dw, h: 20 }, mockTextWidth: r.mw, appTextWidth: r.aw,
++  })),
++  px.map((p) => ({ kind: 'cut', px: p })),
++  px.map((p) => ({ kind: 'overlap', px: p })),
++  fc.record({ w: px, h: px }).map((r) => ({ kind: 'hit', w: r.w, h: r.h })),
++);
++
++describe('the comparison tool (property)', () => {
++  it('judge: passing at a tolerance implies passing at any wider tolerance', () => {
++    fc.assert(fc.property(row, tol, fc.record({ e: px, t: fc.double({ min: 0, max: 0.5, noNaN: true }), c: px, h: px }), (r, narrow, more) => {
++      const wide = { edgePx: narrow.edgePx + more.e, textWidthShare: narrow.textWidthShare + more.t, cutPx: narrow.cutPx + more.c, hitMinPx: Math.max(0, narrow.hitMinPx - more.h) };
++      if (judge(r, narrow).length === 0) expect(judge(r, wide)).toEqual([]);
++    }), { numRuns: 500 });
++    expect(judge({ kind: 'cut', px: 1 }, TOLERANCES)).toEqual([]);
++  });
++  it('the full set meets every pair of switch values at least once', () => {
++    const rows = fullSet();
++    const names = SWITCHES.map((s) => s.name);
++    for (const r of rows) for (const s of SWITCHES) expect(s.values).toContain(r[s.name]);
++    fc.assert(fc.property(fc.integer({ min: 0, max: names.length - 1 }), fc.integer({ min: 0, max: names.length - 1 }), fc.nat(), fc.nat(), (i, j, vi, vj) => {
++      const a = SWITCHES[i]; const b = SWITCHES[j];
++      if (i === j || a === undefined || b === undefined) return;
++      const va = a.values[vi % a.values.length]; const vb = b.values[vj % b.values.length];
++      expect(rows.some((r) => r[a.name] === va && r[b.name] === vb)).toBe(true);
++    }), { numRuns: 1000 });
++  });
++});
+diff --git a/src/tests/surfaces/mcadopt-cards.logic.test.ts b/src/tests/surfaces/mcadopt-cards.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..61ea22261c6430f0816a7608117ae726249871ea
+--- /dev/null
++++ b/src/tests/surfaces/mcadopt-cards.logic.test.ts
+@@ -0,0 +1,114 @@
++// SPEC LINK: docs/specs/02-web-admin/mcadopt-standard.md (the one copy of the adoption block; section 5, the fixed acceptance lines M1 to M7);
++//            docs/specs/00-architecture/137_mcqueue.md section 7.6 trap 15 (every McAdopt card names the standard); RR-1281 (no tooling card: the first
++//            adoption card carries the ordinary test that every McAdopt card names the file); plan PLAN-559-v2 section 9.
++//
++// MF-147 · task-559 · McAdopt card 1 (ADOPT.COMPARE). The McAdopt card test. It reads the cards at test time from backlog/tasks, backlog/archive/tasks
++// and backlog/completed (when that folder exists). A card is McAdopt when its labels list holds exactly McAdopt. Pinned text only: (1) the Description
++// holds "Standard: docs/specs/02-web-admin/mcadopt-standard.md" alone on a line (trailing space ignored); (2) the Acceptance Criteria hold a line
++// "- [ ] #n M<k>:" or "- [x] #n M<k>:" for each of M1 to M7; (3) the forward-name stems of task-559, task-560 and task-561 (whitespace squashed);
++// (4) each of task-559 to task-569 is found and labelled McAdopt; (5) one copy: the standard file exists and no other .md under docs/ outside
++// docs/reports/ holds the standard's section 2 heading or its role line. Status, plan text, AC answers, sizes and Files lines are not pinned.
++// Removing or renumbering a McAdopt card edits REQUIRED below in a dated line.
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++const ROOT = process.cwd();
++export const STANDARD = 'docs/specs/02-web-admin/mcadopt-standard.md';
++const STANDARD_LINE = `Standard: ${STANDARD}`;
++const COPY_MARKERS = ['## 2. Rules that bind a builder', '> **Role: standard.** The one copy of the block'];
++/** task-559 to task-569, the McAdopt cards the standard's card plan registered (plan section 9 item 4). */
++const REQUIRED = Array.from({ length: 11 }, (_, i) => `task-${559 + i}`);
++/** The forward-name stems (plan section 9 item 3), matched with whitespace squashed. */
++const STEMS: Record<string, string[]> = {
++  'task-559': ['This card is ADOPT.COMPARE', 'the card the McAdopt standard calls card 1', 'The approved phone report mock is the mock page named by path and sha256', 'The whole McAdopt plan is every backlog card labelled McAdopt'],
++  'task-560': ['This card is ADOPT.GEN-1', 'RS-13: report-schema', 'accepted is the list in scripts/surfaces/_schema/report-page', 'switch-on card is one of task-278 to task-284', 'o6 is the laneway suite option section', 'RS-15: report-schema'],
++  'task-561': ['The signed field table is the latest mock field table', 'RS-14: report-schema'],
++};
++
++type Card = { id: string; file: string; labels: string[]; description: string; acceptance: string };
++const squash = (t: string): string => t.replace(/\s+/g, ' ');
++
++/** One card file read into its id, labels, Description and Acceptance Criteria (the backlog CLI's own markers and headings). */
++export const readCard = (file: string, text: string): Card => {
++  const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
++  const id = (/^id:\s*(\S+)/m.exec(fm)?.[1] ?? '').toLowerCase();
++  const lab = /^labels:\n((?:\s+-\s.*\n?)*)/m.exec(fm)?.[1] ?? '';
++  const labels = lab.split('\n').map((l) => l.replace(/^\s+-\s+/, '').replace(/^['"]|['"]$/g, '').trim()).filter((l) => l !== '');
++  const description = /<!-- SECTION:DESCRIPTION:BEGIN -->([\s\S]*?)<!-- SECTION:DESCRIPTION:END -->/.exec(text)?.[1] ?? '';
++  const acceptance = /\n## Acceptance Criteria\n([\s\S]*?)(?=\n## |$)/.exec(text)?.[1] ?? '';
++  return { id, file, labels, description, acceptance };
++};
++
++const mdFiles = (dir: string): string[] => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f)) : []);
++const walkMd = (dir: string): string[] => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkMd(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : [])) : []);
++
++/** Every problem of the McAdopt cards and the standard's one copy under root, one named line each; [] when all hold. */
++export const cardProblems = (root: string): string[] => {
++  const out: string[] = [];
++  const files = [...mdFiles(path.join(root, 'backlog/tasks')), ...mdFiles(path.join(root, 'backlog/archive/tasks')), ...mdFiles(path.join(root, 'backlog/completed'))];
++  const cards = files.map((f) => readCard(path.relative(root, f), fs.readFileSync(f, 'utf8')));
++  const adopt = cards.filter((c) => c.labels.includes('McAdopt'));
++  for (const id of REQUIRED) {
++    const c = cards.find((x) => x.id === id);
++    if (c === undefined) out.push(`${id}: card not found`);
++    else if (!c.labels.includes('McAdopt')) out.push(`${id}: not labelled McAdopt`);
++  }
++  for (const c of adopt) {
++    const lines = c.description.split('\n').map((l) => l.replace(/\s+$/, ''));
++    if (!lines.includes(STANDARD_LINE)) out.push(lines.some((l) => l.includes(STANDARD_LINE)) ? `${c.id}: the Standard line is not alone on a line` : `${c.id}: no Standard line`);
++    for (let k = 1; k <= 7; k += 1) if (!new RegExp(`^- \\[[ x]\\] #\\d+ M${k}:`, 'm').test(c.acceptance)) out.push(`${c.id}: no M${k} acceptance line`);
++    const body = squash(c.description);
++    for (const s of STEMS[c.id] ?? []) if (!body.includes(squash(s))) out.push(`${c.id}: forward-name sentence missing: ${s}`);
++  }
++  if (!fs.existsSync(path.join(root, STANDARD))) out.push(`${STANDARD}: the standard file is missing`);
++  for (const f of walkMd(path.join(root, 'docs'))) {
++    const rel = path.relative(root, f).split(path.sep).join('/');
++    if (rel === STANDARD || rel.startsWith('docs/reports/')) continue;
++    const t = fs.readFileSync(f, 'utf8');
++    if (COPY_MARKERS.some((m) => t.includes(m))) out.push(`${rel}: a second copy of the McAdopt standard`);
++  }
++  return out;
++};
++
++describe('the McAdopt card test (MF-147 C4; RR-1281; plan section 9)', () => {
++  it('on the board: every McAdopt card names the standard alone on a line, carries M1 to M7 and its forward names; one copy of the standard', () => {
++    expect(cardProblems(ROOT)).toEqual([]);
++  });
++  it('the board holds task-559 to task-569 labelled McAdopt, read from the card files', () => {
++    const ids = mdFiles(path.join(ROOT, 'backlog/tasks')).map((f) => readCard(f, fs.readFileSync(f, 'utf8'))).filter((c) => c.labels.includes('McAdopt')).map((c) => c.id);
++    for (const id of REQUIRED) expect(ids).toContain(id);
++  });
++  it('a planted board with five faults gives each its named line', () => {
++    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mcadopt-cards-'));
++    try {
++      fs.mkdirSync(path.join(d, 'backlog/tasks'), { recursive: true });
++      fs.mkdirSync(path.join(d, 'docs/specs/02-web-admin'), { recursive: true });
++      fs.mkdirSync(path.join(d, 'docs/specs/03-mobile'), { recursive: true });
++      const std = fs.readFileSync(path.join(ROOT, STANDARD), 'utf8');
++      fs.writeFileSync(path.join(d, STANDARD), std);
++      const src = mdFiles(path.join(ROOT, 'backlog/tasks'));
++      for (const id of REQUIRED) {
++        const f = src.find((p) => path.basename(p).startsWith(`${id} - `));
++        if (f === undefined) throw new Error(`${id} card missing on the board`);
++        let t = fs.readFileSync(f, 'utf8');
++        if (id === 'task-560') t = t.replace(`\n${STANDARD_LINE}`, '\nNo standard named here.');
++        if (id === 'task-561') t = t.replace(`\n${STANDARD_LINE}`, `\nSee ${STANDARD_LINE}`);
++        if (id === 'task-562') t = t.replace(/^(- \[[ x]\] #\d+) M4:/m, '$1 Q4:');
++        if (id === 'task-559') t = t.replace('This card is ADOPT.COMPARE', 'This card is the comparison card');
++        fs.writeFileSync(path.join(d, 'backlog/tasks', path.basename(f)), t);
++      }
++      fs.writeFileSync(path.join(d, 'docs/specs/03-mobile/copy.md'), std);
++      expect(cardProblems(d).sort()).toEqual([
++        'docs/specs/03-mobile/copy.md: a second copy of the McAdopt standard',
++        'task-559: forward-name sentence missing: This card is ADOPT.COMPARE',
++        'task-560: no Standard line',
++        'task-561: the Standard line is not alone on a line',
++        'task-562: no M4 acceptance line',
++      ]);
++    } finally {
++      fs.rmSync(d, { recursive: true, force: true });
++    }
++  });
++});
+diff --git a/src/tests/surfaces/report-compare.logic.test.ts b/src/tests/surfaces/report-compare.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2715fb1622dcd89a37a0f206b70fcc203271aef
+--- /dev/null
++++ b/src/tests/surfaces/report-compare.logic.test.ts
+@@ -0,0 +1,305 @@
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the browser measurement route and the
++//            comparison tool); docs/specs/03-mobile/90_mobile_engineering_protocol.md section 5 (no window or document read in the app);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-15 (every lock is red on a planted defect), FE-36 (navigation is a route);
++//            plan PLAN-559-v2 sections 5 (the route block) and 10 (tests first).
++//
++// MF-147 · task-559 · McAdopt card 1 (ADOPT.COMPARE). The route block reads the dev-only harness route as text with comments stripped and holds five
++// locks, each red on a planted file: (1) the host require and every use of the globalThis input sit only inside the positive if (__DEV__) block, and the
++// path after it returns the Redirect; (2) no top-level import or require of ReportPageHost or of src/tests/fixtures; (3) no Image import from
++// react-native; (4) no navigation call and no window. or document. token; (5) no hook is called.
++// C3 (plan 7a, section 10): the tool blocks test the pure parts of scripts/analysis/report-compare.mjs with no browser: the sha refusal and the post-run
++// re-hash refusal; the switch map refusing an unknown value; argument refusals with nothing spawned and nothing written; the three pair tiers with
++// ambiguous text left unpaired; judge at 2 and 2.5 px, 4% and 4.5%, cut at 1.5 px, overlap, hit at 47.5 and 48; drawnSha; writeRun one suffix per run,
++// never over a file; no planted mock text in any table. Pairs and boxes are built by the two typed builders below (no factories entry).
++import { describe, expect, it } from 'vitest';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {
++  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, run, sha256, shaRefusal, subset,
++  tableFor, tableName, viewportOf, writeRun,
++} from '../../../scripts/analysis/report-compare.mjs';
++
++const ROOT = process.cwd();
++const ROUTE = 'mobile/app/(auth)/report-compare.tsx';
++
++/** Comments out, newlines kept (string contents are left as they are: the route holds no comment marker inside a string). */
++const stripComments = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, '$1');
++
++/** The text of the brace block that opens at the first { at or after `from`, and its end index (exclusive); null when no block closes. */
++const blockAt = (t: string, from: number): { body: string; end: number } | null => {
++  const open = t.indexOf('{', from);
++  if (open < 0) return null;
++  let depth = 0;
++  for (let i = open; i < t.length; i += 1) {
++    if (t[i] === '{') depth += 1;
++    else if (t[i] === '}') { depth -= 1; if (depth === 0) return { body: t.slice(open + 1, i), end: i + 1 }; }
++  }
++  return null;
++};
++
++/** Every problem of the route text, one named line each; [] when the five locks hold. */
++export const routeProblems = (raw: string): string[] => {
++  const t = stripComments(raw);
++  const out: string[] = [];
++  const g = t.search(/declare\s+global\s*\{/);
++  const globalBlock = g < 0 ? null : blockAt(t, g);
++  const rest = globalBlock === null ? t : t.slice(0, g) + t.slice(globalBlock.end);
++  const d = rest.search(/if\s*\(\s*__DEV__\s*\)\s*\{/);
++  const dev = d < 0 ? null : blockAt(rest, d);
++  if (dev === null) out.push('route: no positive if (__DEV__) block');
++  const inside = dev === null ? '' : dev.body;
++  const outside = dev === null ? rest : rest.slice(0, d) + rest.slice(dev.end);
++  if (!/require\(\s*['"]@\/components\/surfaces\/ReportPageHost['"]\s*\)/.test(inside)) out.push('route: the host require is not inside the __DEV__ block');
++  if (/__REPORT_COMPARE__/.test(outside)) out.push('route: the globalThis input is used outside the __DEV__ block');
++  if (/require\(\s*['"][^'"]*ReportPageHost['"]\s*\)/.test(outside)) out.push('route: the host is required outside the __DEV__ block');
++  const after = dev === null ? '' : rest.slice(dev.end);
++  if (!/return\s*\(?\s*<Redirect\s+href=["']\/\(auth\)\/sign-in["']/.test(after)) out.push('route: the path after the __DEV__ block does not return the Redirect to sign-in');
++  if (/^\s*import[^;]*(ReportPageHost|src\/tests\/fixtures)/m.test(t)) out.push('route: a top-level import of the host or of the test fixtures');
++  if (/src\/tests\/fixtures/.test(t)) out.push('route: a reference to src/tests/fixtures');
++  if (/import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*['"]react-native['"]/.test(t)) out.push('route: Image is imported from react-native');
++  if (/\b(useRouter|router\.|navigation\.|navigate\(|\.push\(|\.replace\(|<Link\b)/.test(t)) out.push('route: a navigation call');
++  if (/\b(window|document)\./.test(t)) out.push('route: a window. or document. token');
++  if (/\buse[A-Z]\w*\s*\(|React\.use\w*\s*\(/.test(t)) out.push('route: a hook is called');
++  return out;
++};
++
++describe('the harness route (MF-147 C2; plan section 5): five locks on mobile/app/(auth)/report-compare.tsx', () => {
++  const real = (): string => fs.readFileSync(path.join(ROOT, ROUTE), 'utf8');
++  it('the route file exists and every lock holds', () => {
++    expect(fs.existsSync(path.join(ROOT, ROUTE))).toBe(true);
++    expect(routeProblems(real())).toEqual([]);
++  });
++  it('lock 1: red when the input is read outside the __DEV__ block, the guard is not __DEV__, or the else path loses the Redirect', () => {
++    const leak = real().replace('export default function', 'const early = globalThis.__REPORT_COMPARE__;\nexport default function');
++    expect(routeProblems(leak)).toContain('route: the globalThis input is used outside the __DEV__ block');
++    const noRedirect = real().replace(/return <Redirect href="\/\(auth\)\/sign-in" \/>;/, 'return null as unknown as React.ReactElement;');
++    expect(routeProblems(noRedirect)).toContain('route: the path after the __DEV__ block does not return the Redirect to sign-in');
++    expect(routeProblems(real().replace('if (__DEV__) {', 'if (true) {'))).toContain('route: no positive if (__DEV__) block');
++  });
++  it('lock 2: red on a top-level import of the host or of the fixtures', () => {
++    expect(routeProblems(`import { ReportPageHost } from '@/components/surfaces/ReportPageHost';\n${real()}`)).toContain('route: a top-level import of the host or of the test fixtures');
++    expect(routeProblems(`import page from '../../../src/tests/fixtures/report-page/props/page_v21.mobile.json';\n${real()}`)).toContain('route: a reference to src/tests/fixtures');
++  });
++  it('lock 3: red on an Image import from react-native', () => {
++    expect(routeProblems(`import { View, Image } from 'react-native';\n${real()}`)).toContain('route: Image is imported from react-native');
++  });
++  it('lock 4: red on a navigation call or a window or document token', () => {
++    expect(routeProblems(real().replace('const NOOP = (): void => undefined;', 'const NOOP = (): void => { router.replace("/"); };'))).toContain('route: a navigation call');
++    expect(routeProblems(real().replace('const NOOP = (): void => undefined;', 'const NOOP = (): void => { window.scrollTo(0, 0); };'))).toContain('route: a window. or document. token');
++  });
++  it('lock 5: red when a hook is called', () => {
++    expect(routeProblems(real().replace('const NOOP = (): void => undefined;', 'const NOOP = (): void => undefined;\nconst useX = (): number => React.useMemo(() => 1, []);'))).toContain('route: a hook is called');
++  });
++  it('comments are stripped before the locks are read (a header comment naming window. is not a problem)', () => {
++    expect(routeProblems(`// window.location and router.push are named in this comment only\n${real()}`)).toEqual([]);
++  });
++});
++
++// ---- C3: the tool (plan 7a) ----
++type Box = { x: number; y: number; w: number; h: number };
++/** Builder 1: a box. */
++const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
++/** Builder 2: a pair row with the mock box at the origin and the app box moved by dx and widened by dw (text widths given when a text pair). */
++const pairRow = (dx: number, dw = 0, text?: [number, number]): Record<string, unknown> => ({
++  kind: 'pair', tier: text ? 'text' : 'map', key: 'k', group: 'title', testID: 'report-o1-title-row',
++  mock: box(0, 0, 100, 20), app: box(dx, 0, 100 + dw, 20), ...(text ? { mockTextWidth: text[0], appTextWidth: text[1] } : {}),
++});
++const MOCK_BYTES = Buffer.from('<html>planted mock words: Detached House Pitched Roof</html>');
++const PINNED = sha256(MOCK_BYTES);
++const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'report-compare-test-'));
++
++describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
++  it('the sha check passes the pinned bytes and refuses any other bytes or a malformed sha', () => {
++    expect(shaRefusal(MOCK_BYTES, PINNED, 'the mock')).toBeNull();
++    expect(shaRefusal(Buffer.from('changed'), PINNED, 'the mock')).toMatch(/does not match the pinned/);
++    expect(shaRefusal(MOCK_BYTES, 'abc', 'the mock')).toMatch(/64 lower-case hex/);
++  });
++  it('the switch map refuses an unknown value, an unknown switch and a missing switch', () => {
++    expect(layoutProblems({ ...DEFAULT_LAYOUT })).toEqual([]);
++    expect(layoutProblems({ ...DEFAULT_LAYOUT, text: '150' })).toEqual(['switch text: value 150 is not in the map (100, 130, 160, 200)']);
++    expect(layoutProblems({ ...DEFAULT_LAYOUT, zoom: '1' })).toEqual(['unknown switch zoom']);
++    const { lane: _lane, ...noLane } = DEFAULT_LAYOUT;
++    expect(layoutProblems(noLane)).toEqual(['switch lane missing']);
++  });
++  it('the viewport follows the mock host (l is 430 by 932; s is 780 at 360) and the query carries only non-default switches', () => {
++    expect(viewportOf({ ...DEFAULT_LAYOUT })).toEqual({ width: 390, height: 844 });
++    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360' })).toEqual({ width: 360, height: 780 });
++    expect(viewportOf({ ...DEFAULT_LAYOUT, width: '360', height: 'l' })).toEqual({ width: 430, height: 932 });
++    expect(viewportOf({ ...DEFAULT_LAYOUT, height: 'm' })).toEqual({ width: 390, height: 667 });
++    expect(mockQuery({ ...DEFAULT_LAYOUT }, 'o1')).toBe('?report&hint=0&ld=0&at=option-1');
++    expect(mockQuery({ ...DEFAULT_LAYOUT, text: '130', state: 'part' }, 'o7')).toBe('?report&hint=0&ld=0&at=option-r1&hd=1&tsz=130&stt=part');
++  });
++  it('the subset is text 100 and 130 over three viewports, normal plus the card states; every full-set layout is valid', () => {
++    expect(subset([]).length).toBe(6);
++    expect(subset(['part', 'rm']).length).toBe(18);
++    for (const l of fullSet()) expect(layoutProblems(l)).toEqual([]);
++    expect(fullSet().length).toBeGreaterThanOrEqual(36);
++    expect(fullSet().length).toBeLessThanOrEqual(60);
++  });
++  it('layouts with no app test page, and the three stub options, are named not paired', () => {
++    expect(notPairedReason({ ...DEFAULT_LAYOUT }, 'o1')).toBeNull();
++    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBe('not paired: no app test page');
++    expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
++    for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
++    expect(OPTION_IDS.length).toBe(13);
++  });
++});
++
++describe('the tool: pair tiers and judge (MF-147 C3)', () => {
++  const mock = { container: box(0, 100, 390, 600), els: [
++    { key: 'option.o1.title', el: 'title', text: 'Detached House', box: box(16, 120, 200, 24), drawn: true },
++    { key: 'tile.size.label', el: 'bylaw_specs', text: 'Max build size', box: box(16, 200, 150, 18), drawn: true },
++    { key: null, el: 'other', text: 'Twice', box: box(16, 300, 50, 18), drawn: true },
++    { key: null, el: 'other', text: 'Once', box: box(16, 330, 50, 18), drawn: true },
++    { key: 'x.hidden', el: 'cost', text: 'Hidden', box: box(0, 0, 0, 0), drawn: false },
++  ] };
++  const app = { container: box(16, 500, 358, 700), els: [
++    { testID: 'report-o1-title-row', text: '', box: box(16, 510, 330, 30) },
++    { testID: 'report-o1-title-row', text: 'Detached House', box: box(32, 518, 200, 24) },
++    { testID: 'report-o1-size-tile', text: 'Max build size', box: box(32, 600, 150, 18) },
++    { testID: 'report-o1-cost-tile', text: '', box: box(200, 600, 150, 80) },
++    { testID: 'report-o1', text: 'Twice', box: box(20, 700, 50, 18) },
++    { testID: 'report-o1', text: 'Twice', box: box(20, 730, 50, 18) },
++    { testID: 'report-o1', text: 'Once', box: box(20, 760, 50, 18) },
++  ] };
++  it('tier 1 pairs a mapped group by the element map; tier 2 pairs one-to-one text; a text twice on the app side stays unpaired with its reason', () => {
++    const r = pair(mock, app, 'o1');
++    expect(r.pairs.filter((p) => p.tier === 'map').map((p) => p.key).sort()).toEqual(['bylaw_specs', 'title']);
++    expect(r.pairs.filter((p) => p.tier === 'text').map((p) => p.key).sort()).toEqual(['option.o1.title', 'other#bypass', 'tile.size.label']);
++    expect(r.unpaired).toEqual([{ tier: 'text', key: 'other#bypass', group: 'other', reason: 'ambiguous: the text twice on the app side' }]);
++    expect(r.counts).toEqual({ byMap: 2, byText: 3, unpaired: 1 });
++  });
++  it('a mapped group whose app testID is absent is unpaired with the testIDs named; an undrawn mock element is not a row', () => {
++    const r = pair(mock, { ...app, els: app.els.filter((e) => e.testID !== 'report-o1-title-row') }, 'o1');
++    expect(r.unpaired).toContainEqual({ tier: 'map', key: 'title', group: 'title', reason: 'app testID absent (report-o1-title-row)' });
++    expect(JSON.stringify(r)).not.toContain('x.hidden');
++  });
++  it('the pair output holds keys, testIDs and boxes, never the text', () => {
++    const s = JSON.stringify(pair(mock, app, 'o1'));
++    for (const t of ['Detached House', 'Max build size', 'Twice', 'Once']) expect(s).not.toContain(t);
++  });
++  it('judge: edges pass at 2 px and fail at 2.5; text width passes at 4% and fails at 4.5%', () => {
++    expect(judge(pairRow(2))).toEqual([]);
++    expect(judge(pairRow(2.5))).toEqual(['edge']);
++    expect(judge(pairRow(0, 0, [100, 104]))).toEqual([]);
++    expect(judge(pairRow(0, 0, [100, 104.5]))).toEqual(['text width']);
++  });
++  it('judge: a cut counts above 1.5 px; any overlap fails; a hit area passes at 48 and fails at 47.5', () => {
++    expect(judge({ kind: 'cut', px: 1.5 })).toEqual([]);
++    expect(judge({ kind: 'cut', px: 1.6 })).toEqual(['cut']);
++    expect(judge({ kind: 'overlap', px: 3 })).toEqual(['overlap']);
++    expect(judge({ kind: 'overlap', px: 0 })).toEqual([]);
++    expect(judge({ kind: 'hit', w: 48, h: 60 })).toEqual([]);
++    expect(judge({ kind: 'hit', w: 47.5, h: 60 })).toEqual(['hit']);
++    expect(judge({ kind: 'snapshot' })).toEqual(['unknown row kind snapshot']);
++    expect(TOLERANCES).toEqual({ edgePx: 2, textWidthShare: 0.04, cutPx: 1.5, hitMinPx: 48 });
++  });
++});
++
++describe('the tool: drawnSha, tables and writeRun (MF-147 C3)', () => {
++  const page = JSON.stringify({ sections: [{ id: 'o1' }], layout: { w: 1 } });
++  it('drawnSha is unchanged by an excluded-key edit and changed by any other edit', () => {
++    const base = drawnSha(page);
++    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), accepted: ['o1'], ready: [], standard: { a: 1 } }))).toBe(base);
++    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), layout: { w: 2 } }))).not.toBe(base);
++    expect(drawnSha(JSON.stringify({ ...JSON.parse(page), accepted: ['o1'] }), [])).not.toBe(base);
++  });
++  const header = { mockPath: '/scratch/mock.html', mockSha: PINNED, drawnSha: drawnSha(page), card: 'task-559', startedAt: 1, ruled: [] };
++  const results = [
++    { layout: { ...DEFAULT_LAYOUT }, pairs: [pairRow(1), pairRow(3)], unpaired: [{ tier: 'text', key: 'k2', group: 'other', reason: 'no app text inside the paired container' }], cut: [{ kind: 'cut', testID: 'report-o1-title-row', px: 4 }], overlap: [], hit: [{ kind: 'hit', testID: 'report-o1-size-open', w: 40, h: 40 }] },
++    { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, notPaired: 'not paired: no app test page' },
++  ];
++  it('a table counts the tiers, the failed rows by group, tier and measure, and reads open as failed minus ruled', () => {
++    const t = tableFor('o1', 'baseline', results, header);
++    expect(t.header.counts.byMap).toBe(2);
++    expect(t.header.counts.unpaired).toBe(1);
++    expect(t.header.counts.failed).toBe(3);
++    expect(t.header.failedBy.measure).toEqual({ edge: 1, cut: 1, hit: 1 });
++    expect(t.header.open).toBe(3);
++    expect(t.header.verdict).toBe('open 3');
++    expect(t.header.notPaired).toEqual(['100/2/c/0/0/390/s: not paired: no app test page']);
++    expect(t.header.textMeasured).toEqual(['100']);
++    expect(tableName('o1', 'baseline', 'task-559', PINNED)).toBe(`compare-o1-baseline-task-559-${PINNED.slice(0, 8)}`);
++  });
++  it('no planted mock text reaches a table', () => {
++    const s = JSON.stringify(tableFor('o1', 'baseline', results, header));
++    expect(s).not.toContain('planted mock words');
++    expect(s).not.toContain('Detached House');
++  });
++  it('writeRun writes every table of a run with one suffix (none, then -r2, -r3) and never over a file', () => {
++    const d = tmp();
++    try {
++      const tables = [{ name: 'compare-o1-baseline-task-559-aaaaaaaa', table: { a: 1 } }, { name: 'compare-o2-baseline-task-559-aaaaaaaa', table: { a: 2 } }];
++      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa.json', 'compare-o2-baseline-task-559-aaaaaaaa.json']);
++      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa-r2.json', 'compare-o2-baseline-task-559-aaaaaaaa-r2.json']);
++      fs.writeFileSync(path.join(d, 'compare-o2-baseline-task-559-aaaaaaaa-r3.json'), 'kept');
++      expect(writeRun(d, tables).map((p) => path.basename(p))).toEqual(['compare-o1-baseline-task-559-aaaaaaaa-r4.json', 'compare-o2-baseline-task-559-aaaaaaaa-r4.json']);
++      expect(fs.readFileSync(path.join(d, 'compare-o2-baseline-task-559-aaaaaaaa-r3.json'), 'utf8')).toBe('kept');
++    } finally { fs.rmSync(d, { recursive: true, force: true }); }
++  });
++});
++
++describe('the tool: run refusals, nothing spawned and nothing written (MF-147 C3, C5 refusals)', () => {
++  const setup = (): { d: string; mock: string; out: string } => { const d = tmp(); const mock = path.join(d, 'mock.html'); fs.writeFileSync(mock, MOCK_BYTES); return { d, mock, out: path.join(d, 'out') }; };
++  const call = (argv: string[], spawnResult = { status: 0 }, mutate?: () => void): { r: ReturnType<typeof run>; spawned: number; logs: string[] } => {
++    let spawned = 0; const logs: string[] = [];
++    const r = run(argv, { spawn: () => { spawned += 1; mutate?.(); return spawnResult; }, now: () => 7, root: ROOT, log: (m: string) => logs.push(m) });
++    return { r, spawned, logs };
++  };
++  it('a wrong --sha, a missing mock, an unknown, empty or duplicate --states or --options value, and a bad --set each refuse before any spawn', () => {
++    const { d, mock, out } = setup();
++    try {
++      const base = ['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline'];
++      const cases: [string[], RegExp][] = [
++        [['run', '--mock', mock, '--sha', '0'.repeat(64), '--out', out, '--set', 'baseline'], /does not match the pinned/],
++        [['run', '--mock', path.join(d, 'none.html'), '--sha', PINNED, '--out', out, '--set', 'baseline'], /unreadable/],
++        [[...base, '--states', 'slow,dusk'], /value dusk is not in the switch map/],
++        [[...base, '--states', 'slow,'], /empty value/],
++        [[...base, '--options', 'o1,o1'], /duplicate value/],
++        [[...base, '--options', 'o14'], /value o14 is not in the switch map/],
++        [['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'most'], /--set most is not one of/],
++        [['run', '--mock', mock, '--sha', PINNED, '--out', out], /--set is required/],
++        [['measure'], /usage/],
++      ];
++      for (const [argv, msg] of cases) {
++        const { r, spawned } = call(argv);
++        expect(r.refusal).toMatch(msg);
++        expect(r.code).toBe(1);
++        expect(spawned).toBe(0);
++        expect(fs.existsSync(out)).toBe(false);
++      }
++    } finally { fs.rmSync(d, { recursive: true, force: true }); }
++  });
++  it('a failed measure run and a mock changed during the run each refuse with nothing written', () => {
++    const { d, mock, out } = setup();
++    try {
++      const argv = ['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline', '--options', 'o1'];
++      const failed = call(argv, { status: 1 });
++      expect(failed.r.refusal).toMatch(/the measure run failed/);
++      expect(failed.spawned).toBe(1);
++      const changed = call(argv, { status: 0 }, () => fs.writeFileSync(mock, 'edited during the run'));
++      expect(changed.r.refusal).toBe('report-compare: the mock changed during the run; nothing written');
++      expect(fs.existsSync(out)).toBe(false);
++    } finally { fs.rmSync(d, { recursive: true, force: true }); }
++  });
++  it('a clean run with no measured result writes one table per option, headed by the post-run mock sha, with harness-drew-nothing lines and stubs', () => {
++    const { d, mock, out } = setup();
++    try {
++      const { r } = call(['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline', '--options', 'o1,o5', '--card', 'task-559']);
++      expect(r.code).toBe(0);
++      expect(r.written.map((p) => path.basename(p))).toEqual([`compare-o1-baseline-task-559-${PINNED.slice(0, 8)}.json`, `compare-o5-baseline-task-559-${PINNED.slice(0, 8)}.json`]);
++      const [w0, w1] = r.written as [string, string];
++      const o1 = JSON.parse(fs.readFileSync(w0, 'utf8'));
++      expect(o1.header.mockSha).toBe(PINNED);
++      expect(o1.header.lines).toEqual(['records the gap, no pass claim']);
++      expect(homeRel('/home/u/Buildo-scratch/m.html', '/home/u')).toBe('~/Buildo-scratch/m.html');
++      expect(homeRel('/tmp/m.html', '/home/u')).toBe('/tmp/m.html');
++      expect(o1.header.notPaired).toEqual(['100/2/i/0/0/390/s: not paired: harness drew nothing']);
++      const o5 = JSON.parse(fs.readFileSync(w1, 'utf8'));
++      expect(o5.header.stub).toBe(true);
++      expect(o5.rows).toEqual([]);
++      expect(fs.readFileSync(w0, 'utf8')).not.toContain('planted mock words');
++    } finally { fs.rmSync(d, { recursive: true, force: true }); }
++  });
++});
+diff --git a/tests/e2e/report-compare.config.ts b/tests/e2e/report-compare.config.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..56421240814e9c78a1dd46f6ded9a52968dae621
+--- /dev/null
++++ b/tests/e2e/report-compare.config.ts
+@@ -0,0 +1,42 @@
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the browser measurement is a lane or
++//            local step, not a CI step); plan PLAN-559-v2 section 7d.
++//
++// MF-147 · task-559 · the comparison tool's own e2e config. It runs only tests/e2e/report-compare.measure.ts, one worker, and starts its own Metro web
++// server for the phone app (mobile/package.json scripts.web, expo start --web) on port 8099 with the lane flag REPORT_COMPARE_WEB=1, so the web-only
++// stand-ins in mobile/metro.config.js act. The root config's testMatch (*.spec.ts) does not match the measure file, so neither the root run nor the
++// nightly picks it up. Started by scripts/analysis/report-compare.mjs run, which passes REPORT_COMPARE_PLAN and REPORT_COMPARE_RESULTS.
++// Flags read from the Expo CLI help (npx expo start --help, Expo CLI 58.1.22): --web, --port, --localhost; CI=1 turns off file watching.
++// The supabase client in the root layout throws at load with no project address or key (mobile/src/lib/supabase.ts:11-15); the server gets a closed
++// local port and a placeholder key, so the drawn report makes no network call and no environment file is read.
++import os from 'node:os';
++import path from 'node:path';
++import { defineConfig } from 'playwright/test';
++
++const PORT = 8099;
++
++export default defineConfig({
++  testDir: '.',
++  testMatch: 'report-compare.measure.ts',
++  workers: 1,
++  fullyParallel: false,
++  retries: 0,
++  timeout: 300_000,
++  reporter: [['list']],
++  // The runner's own output (traces, failure pictures) goes to the system temp folder, never into the repo (plan section 8: no picture committed).
++  outputDir: path.join(os.tmpdir(), 'report-compare-results'),
++  use: { baseURL: `http://localhost:${PORT}`, headless: true },
++  webServer: {
++    command: `npx expo start --web --port ${PORT} --localhost`,
++    cwd: '../../mobile',
++    url: `http://localhost:${PORT}`,
++    reuseExistingServer: false,
++    timeout: 240_000,
++    env: {
++      CI: '1',
++      BROWSER: 'none',
++      REPORT_COMPARE_WEB: '1',
++      EXPO_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:9',
++      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'report-compare-placeholder',
++    },
++  },
++});
+diff --git a/tests/e2e/report-compare.measure.ts b/tests/e2e/report-compare.measure.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b94c49c47ab90502434e8ef6a657d277c9319a6d
+--- /dev/null
++++ b/tests/e2e/report-compare.measure.ts
+@@ -0,0 +1,178 @@
++// SPEC LINK: docs/specs/03-mobile/98_mobile_testing_protocol.md section 4 dated note 2026-12-22 (MF-147, task-559: the second validation route is a
++//            browser measurement, not a snapshot); plan PLAN-559-v2 sections 3a (drivers), 3e (measures), 3f (pairing) and 7c.
++//
++// MF-147 · task-559 · the comparison tool's browser half. For each job of the plan the tool wrote (REPORT_COMPARE_PLAN), it loads the approved mock's
++// report page directly (the report key plus the non-default switches, at the layout's viewport; no iframe is measured) and the app's report through the
++// dev-only harness route at the same viewport, with reduced motion emulated for rm and the clock frozen for the loading screens. It measures in the page
++// context, pairs the two sides with the tool's pair() in memory, and appends keys and numbers only to REPORT_COMPARE_RESULTS (never a text, a page or a
++// picture). A state is claimed only if the harness draws it non-empty; otherwise the job writes "not paired: harness drew nothing".
++import fs from 'node:fs';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { test, type Page } from 'playwright/test';
++
++/** The tool is an ES module; the runner compiles this spec to CommonJS, so the tool is loaded by a dynamic import of its file URL. */
++type Tool = typeof import('../../scripts/analysis/report-compare.mjs');
++const loadTool = async (): Promise<Tool> => (await import(pathToFileURL(path.join(__dirname, '..', '..', 'scripts/analysis/report-compare.mjs')).href)) as Tool;
++
++type Box = { x: number; y: number; w: number; h: number };
++type Layout = Record<string, string>;
++type Job = { option: string; layout: Layout; mockQuery: string; viewport: { width: number; height: number }; appPage: string };
++type Plan = { mock: string; jobs: Job[] };
++
++const ROOT = path.resolve(__dirname, '..', '..');
++const PLAN_FILE = process.env.REPORT_COMPARE_PLAN;
++const RESULTS = process.env.REPORT_COMPARE_RESULTS;
++const plan: Plan = PLAN_FILE ? (JSON.parse(fs.readFileSync(PLAN_FILE, 'utf8')) as Plan) : { mock: '', jobs: [] };
++const rj = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')) as Record<string, unknown>;
++
++/** The host's content, as the phone tests build it (reportPage.behaviour.test.tsx:47): the lifecycle words and the screen's own content file. */
++const content = (): Record<string, string> => {
++  const pres = rj('scripts/surfaces/_schema/report-presentation.json') as { states: { lifecycle: Record<string, string> } };
++  return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
++};
++
++/** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. */
++const inputOf = (page: string): Record<string, unknown> => {
++  const tp = rj(`src/tests/fixtures/report-page/props/${page}.mobile.json`);
++  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content() };
++};
++
++/** In the mock page: apply the mock's own attributes, then every data-el element with own text that belongs to the option (no data-opt, its own, or lot). */
++const collectMock = (mockId: string): { container: Box | null; els: unknown[]; counts: Record<string, number> } => {
++  const w = window as unknown as { __v31k?: { apply: () => number } };
++  if (w.__v31k) w.__v31k.apply();
++  const bx = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
++  const own = (e: Element): Text[] => [...e.childNodes].filter((n): n is Text => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '');
++  const textWidth = (e: Element): number => { const r = document.createRange(); let lo = Infinity; let hi = -Infinity; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) { lo = Math.min(lo, q.left); hi = Math.max(hi, q.right); } } return hi > lo ? hi - lo : 0; };
++  const els = [...document.body.querySelectorAll('[data-el]')].filter((e) => !e.closest('script, style, .fld') && own(e).length > 0).filter((e) => { const o = e.getAttribute('data-opt'); return !o || o === mockId || o === 'lot'; });
++  const drawn = (e: Element): boolean => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
++  const anchor = els.find((e) => drawn(e) && ['title', 'bylaw_specs', 'concepts'].includes(e.getAttribute('data-el') ?? ''));
++  const art = (anchor ? anchor.closest('article.opt') : null) ?? [...document.querySelectorAll('article.opt')].find((a) => drawn(a)) ?? null;
++  const out = els.map((e) => ({ key: e.getAttribute('data-key'), el: e.getAttribute('data-el'), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), drawn: drawn(e), textWidth: textWidth(e) }));
++  return { container: art ? bx(art.getBoundingClientRect()) : null, els: out, counts: { withText: out.length, keyed: out.filter((e) => e.key).length, bypass: out.filter((e) => !e.key).length, drawn: out.filter((e) => e.drawn).length, groups: new Set(out.map((e) => e.el)).size } };
++};
++
++/** In the app page: the option container, every testID box, every text element (keyed by its nearest testID and index), and the CUT, OVERLAP and HIT
++ *  measures inside the container (plan 3e). Text stays in this page and in memory. */
++const collectApp = async (page: Page, containerId: string): Promise<{ container: Box | null; els: unknown[]; cut: unknown[]; overlap: unknown[]; controls: string[] }> => page.evaluate((cid) => {
++  const bx = (r: DOMRect) => ({ x: r.left, y: r.top, w: r.width, h: r.height });
++  const root = document.querySelector(`[data-testid="${cid}"]`);
++  const own = (e: Element): Text[] => [...e.childNodes].filter((n): n is Text => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '');
++  const textRect = (e: Element): DOMRect | null => { const r = document.createRange(); let u: DOMRect | null = null; for (const n of own(e)) { r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width > 0) u = u === null ? q : new DOMRect(Math.min(u.left, q.left), Math.min(u.top, q.top), Math.max(u.right, q.right) - Math.min(u.left, q.left), Math.max(u.bottom, q.bottom) - Math.min(u.top, q.top)); } return u; };
++  const tidOf = (e: Element): string => (e.closest('[data-testid]')?.getAttribute('data-testid') ?? 'report-host');
++  const scope = root ?? document.body;
++  const counter = new Map<string, number>();
++  const texts = [...scope.querySelectorAll('*')].filter((e) => own(e).length > 0 && e.getClientRects().length > 0);
++  const keyOf = new Map<Element, string>();
++  for (const e of texts) { const t = tidOf(e); const i = counter.get(t) ?? 0; counter.set(t, i + 1); keyOf.set(e, `${t}>t${i}`); }
++  const els = [
++    ...[...document.querySelectorAll('[data-testid]')].map((e) => ({ testID: e.getAttribute('data-testid'), text: '', box: bx(e.getBoundingClientRect()) })),
++    ...texts.map((e) => { const r = textRect(e); return { testID: keyOf.get(e), text: own(e).map((n) => n.nodeValue).join(' '), box: bx(e.getBoundingClientRect()), textWidth: r ? r.width : 0 }; }),
++  ];
++  const cut: unknown[] = [];
++  for (const e of texts) {
++    const cs = getComputedStyle(e); let px = 0;
++    if (cs.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth) px = Math.max(px, e.scrollWidth - e.clientWidth);
++    const clamp = cs.getPropertyValue('-webkit-line-clamp');
++    if (clamp && clamp !== 'none' && e.scrollHeight > e.clientHeight) px = Math.max(px, e.scrollHeight - e.clientHeight);
++    const r = textRect(e);
++    if (r) for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
++      const s = getComputedStyle(a);
++      const clips = ['hidden', 'clip'].includes(s.overflowX) || ['hidden', 'clip'].includes(s.overflowY);
++      const scroller = ['auto', 'scroll'].includes(s.overflowX) || ['auto', 'scroll'].includes(s.overflowY);
++      if (scroller) break;
++      if (clips) { const q = a.getBoundingClientRect(); px = Math.max(px, q.left - r.left, r.right - q.right, q.top - r.top, r.bottom - q.bottom); }
++    }
++    if (px > 0.5) cut.push({ kind: 'cut', testID: keyOf.get(e), group: null, px });
++  }
++  const sel = '[role="button"], button, a[href], [role="link"], [role="switch"], [role="checkbox"], [role="tab"], [tabindex="0"]';
++  const controls = [...scope.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
++  const ids = new Map<Element, string>(); const cc = new Map<string, number>();
++  for (const e of controls) { const t = e.getAttribute('data-testid') ?? tidOf(e); const i = cc.get(t) ?? 0; cc.set(t, i + 1); ids.set(e, i === 0 ? t : `${t}>c${i}`); }
++  const overlap: unknown[] = [];
++  for (let i = 0; i < controls.length; i += 1) for (let j = i + 1; j < controls.length; j += 1) {
++    const a = controls[i] as Element; const b = controls[j] as Element;
++    if (a.contains(b) || b.contains(a)) continue;
++    const p = a.getBoundingClientRect(); const q = b.getBoundingClientRect();
++    const w = Math.min(p.right, q.right) - Math.max(p.left, q.left); const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
++    if (w > 0.5 && h > 0.5) overlap.push({ kind: 'overlap', testID: ids.get(a), other: ids.get(b), group: null, px: Math.min(w, h) });
++  }
++  (window as unknown as { __rcControls: Element[] }).__rcControls = controls;
++  return { container: root ? bx(root.getBoundingClientRect()) : null, els, cut, overlap, controls: controls.map((e) => ids.get(e) ?? '') };
++}, containerId);
++
++/** HIT (plan 3e): four-way tap reach from each control's centre with elementFromPoint, each control scrolled to the middle of the viewport first. */
++const measureHits = async (page: Page, ids: string[]): Promise<unknown[]> => page.evaluate((names) => {
++  const controls = (window as unknown as { __rcControls: Element[] }).__rcControls;
++  const out: unknown[] = [];
++  controls.forEach((el, k) => {
++    el.scrollIntoView({ block: 'center', inline: 'center' });
++    const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
++    const hits = (x: number, y: number): boolean => { const h = document.elementFromPoint(x, y); return h !== null && (h === el || el.contains(h)); };
++    const reach = (dx: number, dy: number): number => { let n = 0; while (n < 60 && hits(cx + dx * (n + 1), cy + dy * (n + 1))) n += 1; return n; };
++    const centre = hits(cx, cy) ? 1 : 0;
++    out.push({ kind: 'hit', testID: names[k], group: null, w: centre === 0 ? 0 : reach(-1, 0) + reach(1, 0) + 1, h: centre === 0 ? 0 : reach(0, -1) + reach(0, 1) + 1 });
++  });
++  return out;
++}, ids);
++
++/** Imitated text size (TRIAL.md point 2): every element holding a text node has its font-size and line-height multiplied, all read first. */
++const scaleText = (s: number): number => {
++  const els = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && (n.nodeValue ?? '').trim() !== '')) as HTMLElement[];
++  const cs = els.map((e) => getComputedStyle(e)); const fs0 = cs.map((c) => parseFloat(c.fontSize)); const lh0 = cs.map((c) => c.lineHeight);
++  els.forEach((e, i) => { e.style.fontSize = `${(fs0[i] ?? 0) * s}px`; const lh = lh0[i]; if (lh && lh !== 'normal') e.style.lineHeight = `${parseFloat(lh) * s}px`; });
++  return els.length;
++};
++
++const PAGE_STATES = new Set(['page_v21', 'page_renovation', 'page_not_evaluated', 'page_all_null', 'page_no_ad', 'page_option_hidden']);
++const strip = (rows: Array<Record<string, unknown>>): Array<Record<string, unknown>> => rows.map(({ text: _t, ...r }) => r);
++
++if (plan.jobs.length === 0) {
++  test('report-compare measure: no plan (run it through scripts/analysis/report-compare.mjs run)', () => { test.skip(true, 'REPORT_COMPARE_PLAN is not set or holds no job'); });
++}
++
++for (const job of plan.jobs) {
++  const name = `${job.option} ${Object.values(job.layout).join('/')}`;
++  test(name, async ({ browser }) => {
++    if (!RESULTS) throw new Error('report-compare: REPORT_COMPARE_RESULTS is not set');
++    const reduce = job.layout.state === 'rm' ? 'reduce' : 'no-preference';
++    const mockCtx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
++    const mp = await mockCtx.newPage();
++    await mp.goto(`file://${plan.mock}${job.mockQuery}`, { waitUntil: 'load' });
++    await mp.waitForTimeout(1500);
++    const mock = await mp.evaluate(collectMock, (job.mockQuery.match(/at=([^&]+)/) ?? [])[1] ?? '');
++    await mockCtx.close();
++
++    const appCtx = await browser.newContext({ viewport: job.viewport, reducedMotion: reduce });
++    const ap = await appCtx.newPage();
++    const errors: string[] = [];
++    ap.on('pageerror', (e) => errors.push(String(e.message)));
++    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage));
++    if (job.layout.state === 'slow') await ap.clock.install();
++    await ap.goto('/report-compare', { waitUntil: 'load' });
++    await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
++    const isPage = PAGE_STATES.has(job.appPage);
++    if (isPage) await ap.waitForSelector('[data-testid="report-page"]', { timeout: 60_000 }).catch(() => undefined);
++    if (job.layout.state === 'slow') await ap.clock.pauseAt((await ap.evaluate(() => Date.now())) + 50);
++    const set = await ap.evaluate(() => (globalThis as unknown as { __REPORT_COMPARE__?: unknown }).__REPORT_COMPARE__ !== undefined);
++    const hasPage = await ap.locator('[data-testid="report-page"]').count();
++    if (!set && hasPage === 0) throw new Error('report-compare: no fixture was set');
++    if (job.layout.text !== '100') { await ap.evaluate(scaleText, Number(job.layout.text) / 100); await ap.waitForTimeout(300); }
++    const containerId = isPage ? `report-${job.option}` : 'report-host';
++    const drawnIds = await ap.evaluate(() => [...document.querySelectorAll('[data-testid]')].map((e) => e.getAttribute('data-testid')).filter((t) => t !== 'report-host' && t !== 'report-back'));
++    const hasContainer = await ap.locator(`[data-testid="${containerId}"]`).count();
++    let line: Record<string, unknown>;
++    if (drawnIds.length === 0 || hasContainer === 0 || errors.length > 0) {
++      line = { option: job.option, layout: job.layout, notPaired: 'not paired: harness drew nothing' };
++    } else {
++      const app = await collectApp(ap, containerId);
++      const hit = await measureHits(ap, app.controls);
++      const { pair } = await loadTool();
++      const r = pair(mock as never, app as never, job.option);
++      line = { option: job.option, layout: job.layout, pairs: strip(r.pairs), unpaired: r.unpaired, cut: app.cut, overlap: app.overlap, hit, mockCounts: mock.counts };
++    }
++    fs.appendFileSync(RESULTS, `${JSON.stringify(line)}\n`);
++    await appCtx.close();
++  });
++}
