@@ -6,3 +6,4 @@ AssertionError: expected [ …(2) ] to deeply equal []
 AssertionError: expected [Function] to throw error including 'report-compare: ruled entry o1 null h…' but got 'report-compare: ruled entry o1 null n…'
 TypeError: .toMatch() expects to receive a string, but got undefined
       Tests  3 failed | 31 passed (34)
+# Recorded for the C8 fix at 0a09d6628; listed here together with scripts/analysis/report-compare.mjs and c8-ruled-green.txt in one commit so one fix check covers the three files.

@@ -339,6 +339,7 @@ export const applyRuled = (option, rows, entries) => {
  * ruledProblems (MF-148, task-560 plan 3.7): the --ruled file checked before any browser spawn. One entry: { option, group, count, key?, kind?, ruling, why };
  * option known and in the run's --options, group in the element map or UNMAPPED_GROUPS (or null with kind hit, cut or overlap; MF-148 C8), kind one of
  * pair, hit, cut or overlap when given, count a whole number of at least 1, ruling and why non-empty, no duplicate option, group, key and kind. Returns the problems, [] when the file is good.
+ * The red and green evidence of the kind rule (MF-148 C8) is kept in docs/reports/red-evidence/MF-148/c8-ruled-red.txt and c8-ruled-green.txt.
  * @param {unknown} entries @param {string[]} runOptions @returns {string[]}
  */
 export const ruledProblems = (entries, runOptions) => {

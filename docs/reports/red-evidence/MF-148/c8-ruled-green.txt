@@ -3,3 +3,4 @@
 ./src/tests/surfaces/report-compare.logic.test.ts
  ✓ src/tests/surfaces/report-compare.logic.test.ts (34 tests) 27ms
       Tests  36 passed (36)
+# Recorded for the C8 fix at 0a09d6628, committed in the records commit 836ae3d02; listed here together with scripts/analysis/report-compare.mjs and c8-ruled-red.txt in one commit so one fix check covers the three files.
