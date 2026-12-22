@@ -1,9 +1,9 @@
-task-563 close coverage (npm --prefix mobile run test:ci -- --silent, at 3c2ae5007): 88 suites, 1638 tests pass
-All files stmts/branch/funcs/lines: 85.01 / 78.94 / 84.84 / 85.25 (E1 at base: 85.55 / 81.19 / 85.07 / 85.84)
-  buildFrame.ts               |   97.53 |    91.23 |    98.9 |     100 | 162,175
-  buildScene.ts               |   79.46 |    63.38 |   75.45 |   85.48 | 58-60,6
-The drop is the port's tuner and corner branches no phone path calls (buildScene.ts), now the only engine; the old engine they replace was covered by its own tests.
-M5 numstat:
+task-563 close coverage, re-measured at the review fix (npm --prefix mobile run test:ci -- --silent): 88 suites, 1640 tests pass
+All files stmts/branch/funcs/lines: 85.02 / 81.61 / 84.84 / 85.26 against the 80 percent minimum (Spec 90 section 10): every figure at or above 80
+  (at C5, before the fix: 85.01 / 78.94 / 84.84 / 85.25, branches UNDER 80; E1 at base: 85.55 / 81.19 / 85.07 / 85.84)
+buildScene.ts branches 620/846 (73.28); buildFrame.ts 354/388 (91.23); total 3963/4856
+Cause of the C5 drop (review#3): the C4 root-typecheck fallbacks (x ?? 0, a?.b ?? [], defaults) added about 190 branches no path can take (the right-hand side of each ?? never runs: the ported data always has the value). The fix replaces them with non-null assertions on the same lines, which add no runtime branch and keep the mock's arithmetic exact; no test exercises code no path can call.
+M5 numstat (at 5a08d8956):
 M5 (src trees; src/lib 0):
 1	1	mobile/src/components/surfaces/BuildAnimation.tsx
 22	110	mobile/src/constants/buildAnimation.ts

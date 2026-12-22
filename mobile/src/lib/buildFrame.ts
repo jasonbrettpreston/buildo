@@ -39,6 +39,10 @@ const E = loaderEngine();
 const PHONE_VIEW = ENGINE_NUMBERS.PHONE_VIEW;
 const TM = BUILD_TIMING, OP = TM.options, FD = TM.fold, ST = BUILD_STAGE;
 const NOPT = BUILD_OPTION_KEYS.length;
+/** task-563 review#1: the two shadow blurs the engine's model reads by url(#soft) and url(#softer), in the model's own svg as the mock's defs give
+ *  them (v34: soft 0.45, softer 2.2, box -30 % and 160 %; BUILD_STAGE.blur, task-499 P4); the cover pictures draw no blur. */
+const BL = ST.blur, FBOX = `x="${BL.box[0] * 100}%" y="${BL.box[0] * 100}%" width="${BL.box[1] * 100}%" height="${BL.box[1] * 100}%"`;
+const SHADOW_DEFS = `<defs><filter id="soft" ${FBOX}><feGaussianBlur stdDeviation="${BL.soft}"/></filter><filter id="softer" ${FBOX}><feGaussianBlur stdDeviation="${BL.softer}"/></filter></defs>`;
 const { optionAt, turnStart, landAt, thetaAt, piecesAt } = E;
 /** The camera at drawing time t in the phone view (358 by 440): the plate held at pinY of the 424-point stage, fy = 0.672 x 424 / 440. */
 const camAt = (t: number): { s: number; fy: number; ts: number[] } => E.camAt(t, { W: PHONE_VIEW.W, H: PHONE_VIEW.H, K: 1, Hn: PHONE_VIEW.H });
@@ -420,7 +424,7 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
     lot: eOut(prog(s, TM.lotTint.in, TM.lotTint.fade)), ctx: r2(1 - cl((fdq - 0.7) / 0.3)), fill: r2(lotFillAt(s)), glow: blockGlowOf(s) };
   const ppu = (c.s * size.w) / PHONE_VIEW.W; // task-499 lines: the points one model unit is drawn at this frame (the view box is PHONE_VIEW.W / c.s wide)
   // task-563: the block outline (glowOf) under the engine's model, then every line to its screen width at this frame's ppu
-  const xml = modelOp > 0.003 ? wrap(atScreenWidth((st.glow > 0.001 ? glowOf(th, st.glow, ST.lines.glow) : '') + E.modelSVG(th, st, piecesAt(s), false), ppu)) : wrap('');
+  const xml = modelOp > 0.003 ? wrap(SHADOW_DEFS + atScreenWidth((st.glow > 0.001 ? glowOf(th, st.glow, ST.lines.glow) : '') + E.modelSVG(th, st, piecesAt(s), false), ppu)) : wrap('');
   // the by-law card: in, roll the fourteen, settle the four with ticks, out (DEMO:841-853)
   const bin = eOut(prog(s, B.in, B.inDur)), bout = prog(s, B.out, B.outDur);
   const rp = prog(s, B.roll, B.rollDur), re = 1 - Math.pow(1 - rp, ST.bylaw.rollPow);

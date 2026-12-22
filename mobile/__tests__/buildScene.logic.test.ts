@@ -193,19 +193,27 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   });
 
   // S12 (grounder ruling build#2): two blocks inside each other were the glitches the mock review fixed in Options 3 to 7 (RR-0714 (4b), RR-0728,
-  // RR-0732 O4, RR-0739 (3); rows G1-G6, D2-D5). Options 1, 2 and 8 are the approved Mock 10's own rows (RR-0757) and are pinned to their
-  // measured overlap, so a changed approved row shows.
+  // RR-0732 O4, RR-0739 (3); rows G1-G6, D2-D5). task-563 (review#5): every option now runs the one engine's rows (mock v34), which measure no
+  // overlap in any option, Options 1, 2 and 8 included (prior: those three were pinned to the Mock 10 rows' measured overlap); a planted block
+  // inside another, read by the same overlapOf the run uses, shows the check bites.
   type Run = { max: number; from: number; to: number };
+  /** The largest volume two visible pieces of one frame share (m3; pairs under 0.5 m3 or under 0.05 m on an axis count 0). */
+  const overlapOf = (pieces: Piece[]): number => {
+    const ps = pieces.filter((p) => p.op > 0.05);
+    let max = 0;
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i]?.b, b = ps[j]?.b; if (!a || !b) continue;
+      const d = [0, 2, 4].map((n) => Math.min(a[n + 1] ?? 0, b[n + 1] ?? 0) - Math.max(a[n] ?? 0, b[n] ?? 0));
+      const v = d.every((x) => x > 0.05) ? (d[0] ?? 0) * (d[1] ?? 0) * (d[2] ?? 0) : 0;
+      if (v > 0.5) max = Math.max(max, v);
+    }
+    return max;
+  };
   const overlapRun = (k: number, end: number, step = STEP): Run => {
     const r: Run = { max: 0, from: Infinity, to: -Infinity };
     for (const t of range(turnStart(k), turnStart(k) + end + 1, step)) {
-      const ps = piecesAt(t).filter((p) => p.op > 0.05);
-      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
-        const a = ps[i]?.b, b = ps[j]?.b; if (!a || !b) continue;
-        const d = [0, 2, 4].map((n) => Math.min(a[n + 1] ?? 0, b[n + 1] ?? 0) - Math.max(a[n] ?? 0, b[n] ?? 0));
-        const v = d.every((x) => x > 0.05) ? (d[0] ?? 0) * (d[1] ?? 0) * (d[2] ?? 0) : 0;
-        if (v > 0.5) { const tl = t - turnStart(k); r.max = Math.max(r.max, v); r.from = Math.min(r.from, tl); r.to = Math.max(r.to, tl); }
-      }
+      const v = overlapOf(piecesAt(t));
+      if (v > 0) { const tl = t - turnStart(k); r.max = Math.max(r.max, v); r.from = Math.min(r.from, tl); r.to = Math.max(r.to, tl); }
     }
     return r;
   };
@@ -217,10 +225,24 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
   // Options 1, 2 and 8 (prior pins on the old rows: 109.5, 12, 156.8 m3 at 260-400, 1370-1430, 250-470 ms); a planted shifted block must show
   it('S12 Options 1, 2 and 8 on the 10 ms grid over the whole turn: 0 m3 (the engine rows); a block planted inside another reports more than 0.5 m3', () => {
     for (const k of [1, 2, 8]) expect({ k, max: overlapRun(k, EACH, 10).max }).toEqual({ k, max: 0 });
-    const t = turnStart(1) + landAt(1), ps = piecesAt(t).filter((p) => p.op > 0.05), a = ps[0]?.b ?? [];
-    const planted = [...ps, { ...ps[0], b: a.map((x, i) => x + (i % 2 === 0 ? 0.5 : -0.5) * (i < 4 ? 1 : 0)) }];
-    const inside = (u: number[], v: number[]): number => [0, 2, 4].map((n) => Math.min(u[n + 1] ?? 0, v[n + 1] ?? 0) - Math.max(u[n] ?? 0, v[n] ?? 0)).reduce((m, d) => m * Math.max(0, d), 1);
-    expect(inside(planted[0]?.b ?? [], planted[planted.length - 1]?.b ?? [])).toBeGreaterThan(0.5);
+    // review#2: the planted frame goes through overlapOf, the function overlapRun reads every frame with: the landed Option 1 frame reads 0, the same
+    // frame with a copy of its first block shifted 0.5 m in plan reads that copy's shared volume
+    const t = turnStart(1) + landAt(1), ps = piecesAt(t), first = ps.find((p) => p.op > 0.05);
+    if (!first) throw new Error('no visible piece');
+    expect(overlapOf(ps)).toBe(0);
+    const b = first.b, shifted = b.map((x, i) => (i < 4 ? x + (i % 2 === 0 ? 0.5 : -0.5) : x));
+    const want = ((b[1] ?? 0) - (b[0] ?? 0) - 1) * ((b[3] ?? 0) - (b[2] ?? 0) - 1) * ((b[5] ?? 0) - (b[4] ?? 0));
+    expect(overlapOf([...ps, { ...first, b: shifted }])).toBeCloseTo(want, 9);
+  });
+
+  it('task-563 review#4: importing buildScene.ts builds no engine; the first loaderEngine() builds it (the landing\'s server render reads MODEL_ROWS only)', () => {
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- a fresh module instance, read before and after the first build
+      const fresh = require('@/lib/buildScene') as typeof import('@/lib/buildScene');
+      expect([fresh.MODEL_ROWS, fresh.engineBuilt()]).toEqual([9, false]);
+      fresh.loaderEngine();
+      expect(fresh.engineBuilt()).toBe(true);
+    });
   });
 
   it('S13 the depth sort meets no cycle on any frame from the lift to past the fold (Z1)', () => {

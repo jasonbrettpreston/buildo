@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { ISO_VB, loaderEngine } from '@/lib/buildScene';
+import { loaderEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
   alertOf, atScreenWidth, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
@@ -37,6 +37,7 @@ import {
 // in the phone view, 358 by 440), the thin functions from buildFrame.ts.
 const E = loaderEngine();
 const { landAt, optionAt, turnStart } = E;
+const ISO_VB = E.ISO_VB as readonly number[]; // task-563 review#4: from the engine instance (buildScene.ts exports no ISO_VB, so its import builds no engine)
 const camAt = (t: number) => E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
 
 const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
@@ -400,6 +401,16 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
       near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
       near(width(xml, TRUNK) * ppu, LN.trunk);
     }
+  });
+  it('F27b task-563 review#1: every url(#X) in the model xml names one element with id X in the same svg (the blurred shadows keep their filters)', () => {
+    for (const t of [5200, 8000, turnStart(3) + 1500, turnStart(6) + 3000, marks().T_FOLD - 50]) {
+      const xml = frameOf(t, CARD).model.xml;
+      const ids = [...new Set([...xml.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1] ?? ''))];
+      expect([t, ids.length > 0]).toEqual([t, true]);
+      for (const id of ids) expect([t, id, xml.split(`id="${id}"`).length - 1]).toEqual([t, id, 1]);
+    }
+    // the blur is the mock's (v34 defs: soft 0.45, softer 2.2, box -30 % and 160 %)
+    expect(frameOf(8000, CARD).model.xml).toContain('<filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>');
   });
   it('F28 task-563: the cover pictures are the engine\'s picture through the width pass, at two scales; ellipse and circle widths untouched', () => {
     for (const sc of [0.8, 1.7]) {

@@ -8,7 +8,7 @@
 
 // ENGINE CORE PORT BEGIN (task-562)
 // task-562 C1 (MF-150; PLAN-562-v4 section 3.1; RR-1278, RR-1281, RR-1289): the engine core of the approved phone report mock, ported typed and added
-// beside the old engine above (task-563 deletes the old code). One module-level closure: the mock declares the same helper names as the old code,
+// beside the old engine (deleted by task-563; the port is now the one engine). One module-level closure: the mock declares the same helper names as the old code,
 // so only makeEngine, setEngineTilt, engineTiltNow, ease, liftH, rowFix, growU and restsOn leave it. The mock's function text, its inline literals
 // and its order of arithmetic are kept as written, so the repo engine equals the pinned mock files (mobile/__tests__/fixtures/engine/scene.parity.json);
 // its tables are ENGINE_NUMBERS in mobile/src/constants/buildAnimation.ts, deep-copied per instance by a JSON round-trip (Hermes-safe).
@@ -58,7 +58,7 @@ const ENGINE_PORT = (() => {
       const q = p / k;
       return h * (1 - q * q);
   } const q = (p - k) / (1 - k); return h * 0.035 * Math.sin(Math.PI * q) * (1 - q); };
-  const mixC = (a: readonly number[], b: readonly number[], t: number): number[] => [lerp((a[0] ?? 0), (b[0] ?? 0), t), lerp((a[1] ?? 0), (b[1] ?? 0), t), lerp((a[2] ?? 0), (b[2] ?? 0), t)];
+  const mixC = (a: readonly number[], b: readonly number[], t: number): number[] => [lerp(a[0]!, b[0]!, t), lerp(a[1]!, b[1]!, t), lerp(a[2]!, b[2]!, t)];
   const lerpB = (a: readonly number[], b: readonly number[], t: number): Num6 => [0, 1, 2, 3, 4, 5].map((i) => lerp(ix(a, i, 0), ix(b, i, 0), t));
   const smooth = (x: number): number => { x = cl(x); return x * x * x * (x * (6 * x - 15) + 10); };
   /* v14 (RR-1167): THE CAMERA TILT, one value for the page (v29-engine.js :27-38). At TILT0 the engine draws exactly what it drew. */
@@ -70,14 +70,14 @@ const ENGINE_PORT = (() => {
     TILT.f = Math.max(0, Math.min(1, (e - TILT0) / (90 - TILT0))); TILT.deg = e; TILT.ky = Math.sin(r) * Math.sqrt(3); TILT.kz = e >= 90 ? 0 : Math.cos(r) * Math.sqrt(1.5); TILT.def = false; return e;
   }
   const tiltNow = (): number => TILT.deg;
-  const TILT_LTOP = (() => { const v = [-0.7, -0.2, 0.6], l = Math.hypot((v[0] ?? 0), (v[1] ?? 0), (v[2] ?? 0)); return [(v[0] ?? 0) / l, (v[1] ?? 0) / l, (v[2] ?? 0) / l]; })();
+  const TILT_LTOP = (() => { const v = [-0.7, -0.2, 0.6], l = Math.hypot(v[0]!, v[1]!, v[2]!); return [v[0]! / l, v[1]! / l, v[2]! / l]; })();
   /* motion (v29-motion.js): ease (:18), PV (:19), xy, restsOn, growU, rowFix (:103-135), liftH (:137); R.grow and PV read from ENGINE_MOTION */
   const R_MOTION = ENGINE_MOTION;
   const ease = (x: number): number => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * x * (x * (6 * x - 15) + 10); };   /* rule 3: the one easing */
   const PV = ENGINE_MOTION.PV;
   type PrevIds = Map<string, EnginePiece> | Set<string>;
-  const xy = (a: readonly number[], c: readonly number[]): number => Math.max(0, Math.min((a[1] ?? 0), (c[1] ?? 0)) - Math.max((a[0] ?? 0), (c[0] ?? 0))) * Math.max(0, Math.min((a[3] ?? 0), (c[3] ?? 0)) - Math.max((a[2] ?? 0), (c[2] ?? 0)));
-  const restsOn = (p: EnginePiece, q: EnginePiece): boolean => q !== p && Math.abs((q.b[5] ?? 0) - (p.b[4] ?? 0)) < 0.06 && xy(p.b, q.b) > 0.05;
+  const xy = (a: readonly number[], c: readonly number[]): number => Math.max(0, Math.min(a[1]!, c[1]!) - Math.max(a[0]!, c[0]!)) * Math.max(0, Math.min(a[3]!, c[3]!) - Math.max(a[2]!, c[2]!));
+  const restsOn = (p: EnginePiece, q: EnginePiece): boolean => q !== p && Math.abs(q.b[5]! - p.b[4]!) < 0.06 && xy(p.b, q.b) > 0.05;
   function growU(b0: Dyn, b: Dyn, u: Dyn) { let m = 0; for (let i = 0; i < 6; i++) m = Math.max(m, Math.abs(b[i] - b0[i])); for (let d = 0; d < 3; d++) m = Math.max(m, Math.abs((b[2 * d + 1] - b[2 * d]) - (b0[2 * d + 1] - b0[2 * d])));   /* a side that moves, or a size that changes (both sides at once) */ return Math.max(u, Math.ceil(1000 * PV * m / (R_MOTION.grow * 0.93))); }   /* 7 % under the ceiling: the frames sample the peak, and a row may be pressed a little */
   function rowFix(pieces: Dyn, prevIds: Dyn, outMap: Dyn) {
     const out = pieces.map((p: Dyn) => ({ ...p, b: p.b.slice(), in: p.in ? { ...p.in } : p.in }));
@@ -197,7 +197,7 @@ const ENGINE_PORT = (() => {
       m += ln(P, (u0 + u1) / 2, a0, (u0 + u1) / 2, a1) + ln(P, u0, a0 + (a1 - a0) / 3, u1, a0 + (a1 - a0) / 3) + ln(P, u0, a0 + 2 * (a1 - a0) / 3, u1, a0 + 2 * (a1 - a0) / 3);
       d += rect(P, u0, u1, a0, a1); g += rect(P, u0, u1, z0 + 0.1 * H, z0 + 0.36 * H); }
     else if (dt.k === 'gdoor') { const a0 = z0 + 0.78 * H, a1 = z0 + 0.9 * H, G = [[0.06, 0.47], [0.53, 0.94]];
-      for (const [g0, g1] of G) { const u0 = (g0 ?? 0) * L, u1 = (g1 ?? 0) * L, w = (u1 - u0) / 4; fills += '<path d="' + rect(P, u0, u1, a0, a1) + '" fill="' + __DT.glass + '"/>'; d += rect(P, u0, u1, a0, a1); for (let i = 1; i < 4; i++) m += ln(P, u0 + i * w, a0, u0 + i * w, a1);
+      for (const [g0, g1] of G) { const u0 = g0! * L, u1 = g1! * L, w = (u1 - u0) / 4; fills += '<path d="' + rect(P, u0, u1, a0, a1) + '" fill="' + __DT.glass + '"/>'; d += rect(P, u0, u1, a0, a1); for (let i = 1; i < 4; i++) m += ln(P, u0 + i * w, a0, u0 + i * w, a1);
         const pw = (u1 - u0) / 3; for (let i = 0; i < 3; i++) g += rect(P, u0 + i * pw + 0.04, u0 + (i + 1) * pw - 0.04, z0 + 0.06 * H, z0 + 0.72 * H); } }
     else if (dt.k === 'sdoor') { const a0 = z0 + 0.7 * H, a1 = z0 + 0.9 * H, u0 = 0.28 * L, u1 = 0.72 * L;   /* v29: the insulated steel door: a small lite high up, two panels below it, the handle */
       fills += '<path d="' + rect(P, u0, u1, a0, a1) + '" fill="' + __DT.glass + '"/>'; d += rect(P, u0, u1, a0, a1); g += rect(P, 0.16 * L, 0.84 * L, z0 + 0.38 * H, z0 + 0.62 * H) + rect(P, 0.16 * L, 0.84 * L, z0 + 0.08 * H, z0 + 0.32 * H);
@@ -212,7 +212,7 @@ const ENGINE_PORT = (() => {
   const BUILD_TREES = CFG.trees ? CFG.trees.map((t) => t.slice()) : engineCopy('BUILD_TREES');   /* plan test E3 */
   const BUILD_SEQUENCES = engineCopy('BUILD_SEQUENCES');
   /* the garden suite's y (RR-1165): the table holds the back rows; a front instance takes __GY0 and __GY1 on g1, g2 and groof of option 5 */
-  if (__GY0 !== ENGINE_NUMBERS.GARDEN_Y.back[0]) for (const p of BUILD_SEQUENCES[5]?.pieces ?? []) if (p.id === 'g1' || p.id === 'g2' || p.id === 'groof') { p.b[2] = __GY0; p.b[3] = __GY1; if (p.in && p.in.grow) { p.in.grow[2] = __GY0; p.in.grow[3] = __GY1; } }
+  if (__GY0 !== ENGINE_NUMBERS.GARDEN_Y.back[0]) for (const p of BUILD_SEQUENCES[5]!.pieces) if (p.id === 'g1' || p.id === 'g2' || p.id === 'groof') { p.b[2] = __GY0; p.b[3] = __GY1; if (p.in && p.in.grow) { p.in.grow[2] = __GY0; p.in.grow[3] = __GY1; } }
   const BUILD_BPR_MARK = engineCopy('BUILD_BPR_MARK');
   const BUILD_STAGE = engineCopy('BUILD_STAGE');
   const BUILD_PACE = engineCopy('BUILD_PACE');
@@ -265,11 +265,11 @@ const ENGINE_PORT = (() => {
   const PIV = CFG.piv ? [CFG.piv[0], CFG.piv[1]] : [BUILD_CAMERA.lot.T[0], BUILD_CAMERA.lot.T[1]];   /* v26 (RR-1230 "a full rotation"): Build it's instance turns about its own footprint's middle */
   const nrm = (v: Dyn) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
   const LIGHT = nrm([-0.62, 0.5, 0.6]);
-  const SV = [-(LIGHT[0] ?? 0) / (LIGHT[2] ?? 0), -(LIGHT[1] ?? 0) / (LIGHT[2] ?? 0)];
-  const __litT = (nx: Dyn, ny: Dyn, nz: Dyn) => { const f = TILT.f ?? 0, a = (LIGHT[0] ?? 0) + ((TILT_LTOP[0] ?? 0) - (LIGHT[0] ?? 0)) * f, b = (LIGHT[1] ?? 0) + ((TILT_LTOP[1] ?? 0) - (LIGHT[1] ?? 0)) * f, c = (LIGHT[2] ?? 0) + ((TILT_LTOP[2] ?? 0) - (LIGHT[2] ?? 0)) * f, l = Math.hypot(a, b, c); return (nx * a + ny * b + nz * c) / l; };   // v14: the light away from today's tilt (TILT_LTOP)
+  const SV = [-LIGHT[0]! / LIGHT[2]!, -LIGHT[1]! / LIGHT[2]!];
+  const __litT = (nx: Dyn, ny: Dyn, nz: Dyn) => { const f = TILT.f ?? 0, a = LIGHT[0]! + (TILT_LTOP[0]! - LIGHT[0]!) * f, b = LIGHT[1]! + (TILT_LTOP[1]! - LIGHT[1]!) * f, c = LIGHT[2]! + (TILT_LTOP[2]! - LIGHT[2]!) * f, l = Math.hypot(a, b, c); return (nx * a + ny * b + nz * c) / l; };   // v14: the light away from today's tilt (TILT_LTOP)
   let cs = 1, sn = 0;
   const setTheta = (d: Dyn) => { cs = Math.cos(d * D2R); sn = Math.sin(d * D2R); };
-  const R = (x: Dyn, y: Dyn, z: Dyn) => { const dx = x - (PIV[0] ?? 0), dy = y - (PIV[1] ?? 0); return [dx * cs - dy * sn, dx * sn + dy * cs, z]; };
+  const R = (x: Dyn, y: Dyn, z: Dyn) => { const dx = x - PIV[0]!, dy = y - PIV[1]!; return [dx * cs - dy * sn, dx * sn + dy * cs, z]; };
   const S = (a: Dyn, b: Dyn, z: Dyn) => (TILT.def ? [(a - b) * C30, (a + b) * 0.5 - z] : [(a - b) * C30, (a + b) * 0.5 * TILT.ky - z * TILT.kz]);   // v14: the tilt (TILT); the default branch is v13's line
   const f1 = (n: Dyn) => Math.round(n * 100) / 100;
   const pt = (q: Dyn) => { const s = S(q[0], q[1], q[2]); return f1(s[0]) + ' ' + f1(s[1]); };
@@ -330,9 +330,9 @@ const ENGINE_PORT = (() => {
           let nx = 0, ny = 0, nz = 0;
           for (let i = 0; i < P.length; i++) {
               const a = ix(P, i, [0, 0, 0]), b = ix(P, (i + 1) % P.length, [0, 0, 0]);
-              nx += ((a[1] ?? 0) - (b[1] ?? 0)) * ((a[2] ?? 0) + (b[2] ?? 0));
-              ny += ((a[2] ?? 0) - (b[2] ?? 0)) * ((a[0] ?? 0) + (b[0] ?? 0));
-              nz += ((a[0] ?? 0) - (b[0] ?? 0)) * ((a[1] ?? 0) + (b[1] ?? 0));
+              nx += (a[1]! - b[1]!) * (a[2]! + b[2]!);
+              ny += (a[2]! - b[2]!) * (a[0]! + b[0]!);
+              nz += (a[0]! - b[0]!) * (a[1]! + b[1]!);
           }
           let fx = 0, fy = 0, fz = 0;
           for (const q of P) {
@@ -354,7 +354,7 @@ const ENGINE_PORT = (() => {
           nz /= l;
           if ((TILT.def ? nx + ny + nz : ((nx + ny) * TILT.kz + nz * TILT.ky) * Math.sqrt(3 / (2 * TILT.kz * TILT.kz + TILT.ky * TILT.ky))) <= 1e-4)   // v14: the face test against the tilted view direction; the default branch is v13's
               return;
-          out.push({ d: 'M' + P.map(pt).join('L') + 'Z', col: shadeOf(mat, TILT.def ? nx * (LIGHT[0] ?? 0) + ny * (LIGHT[1] ?? 0) + nz * (LIGHT[2] ?? 0) : __litT(nx, ny, nz)),   /* v14: the default branch is v13's */ vert: Math.abs(nz) < 0.05, w: __SKINS ? P : undefined });   /* v25: the face's own corners (turned, as the face path draws them), only when skins are on */
+          out.push({ d: 'M' + P.map(pt).join('L') + 'Z', col: shadeOf(mat, TILT.def ? nx * LIGHT[0]! + ny * LIGHT[1]! + nz * LIGHT[2]! : __litT(nx, ny, nz)),   /* v14: the default branch is v13's */ vert: Math.abs(nz) < 0.05, w: __SKINS ? P : undefined });   /* v25: the face's own corners (turned, as the face path draws them), only when skins are on */
       });
       return { out, key: cx + cy, z: Math.min(...rp.map((q: Dyn) => q[2])) };
   }
@@ -379,7 +379,7 @@ const ENGINE_PORT = (() => {
       return lo.concat(up);
   }
   function shadowD(points: Dyn, g: Dyn) {
-      const ps = points.map((q: Dyn) => { const r = R(q[0], q[1], q[2]); const h = Math.max(0, r[2] - g); return [r[0] + h * (SV[0] ?? 0), r[1] + h * (SV[1] ?? 0)]; });
+      const ps = points.map((q: Dyn) => { const r = R(q[0], q[1], q[2]); const h = Math.max(0, r[2] - g); return [r[0] + h * SV[0]!, r[1] + h * SV[1]!]; });
       const H = hull(ps);
       if (H.length < 3)
           return '';
@@ -414,9 +414,9 @@ const ENGINE_PORT = (() => {
       const [lx0, lx1, ly0, ly1] = BUILD_CITY.lake, [wx0, wx1, wy0, wy1] = BUILD_CITY.waterfront, [ex0, ex1, ey0, ey1] = BUILD_CITY.edge;
       parts.push(`<path d="${flatD(lx0, lx1, ly0, ly1, 0)}" fill="#f4f3ef"/><path d="${flatD(wx0, wx1, wy0, wy1, 0)}" fill="#f0f2ee"/><path d="${flatD(ex0, ex1, ey0, ey1, 0.01)}" fill="#d5dad4"/>`);
       const blocks: Dyn[] = [];
-      for (let j = (BUILD_CITY.blocksJ[1] ?? 0); j >= (BUILD_CITY.blocksJ[0] ?? 0); j--)
-          for (let i = (BUILD_CITY.blocksI[0] ?? 0); i <= (BUILD_CITY.blocksI[1] ?? 0); i++)
-              blocks.push({ i, j, x: BX0 + i * (BW + ST), y: j * (BD + ST) });
+      for (let j = BUILD_CITY.blocksJ[1]; j! >= BUILD_CITY.blocksJ[0]!; j!--)
+          for (let i = BUILD_CITY.blocksI[0]; i! <= BUILD_CITY.blocksI[1]!; i!++)
+              blocks.push({ i, j, x: BX0 + i! * (BW + ST), y: j! * (BD + ST) });
       const slabFaces: Record<string, Dyn> = {};
       for (const b of blocks) {
           const park = b.i === -2 && b.j === -1;
@@ -432,17 +432,17 @@ const ENGINE_PORT = (() => {
           const detail = Math.abs(b.i) <= 1 && Math.abs(b.j) <= 1;
           const park = b.i === -2 && b.j === -1;
           const towers = b.j === 2 && b.i <= -1;
-          const gs: { southTrees: Dyn[]; south: Dyn[]; southG: Dyn[]; northG: Dyn[]; north: Dyn[]; northTrees: Dyn[] } = { southTrees: [], south: [], southG: [], northG: [], north: [], northTrees: [] };
+          const gs: Record<string, Dyn[]> = { southTrees: [], south: [], southG: [], northG: [], north: [], northTrees: [] };
           if (park) {
               for (let k = 0; k < 34; k++)
-                  gs.north.push({ tree: [b.x + 6 + rnd() * (BW - 12), b.y + 6 + rnd() * (BD - 12), 1.6 + rnd() * 1.6] });
+                  gs.north!.push({ tree: [b.x + 6 + rnd() * (BW - 12), b.y + 6 + rnd() * (BD - 12), 1.6 + rnd() * 1.6] });
           }
           else if (towers) {
               const n = 2 + Math.floor(rnd() * 2);
               for (let k = 0; k < n; k++) {
                   const w = 18 + rnd() * 10, x = b.x + 8 + k * (BW - 16) / n, y = b.y + 14 + rnd() * 20, h = 45 + rnd() * 70;
-                  gs.south.push({ s: boxS([x, x + w, b.y + 8, b.y + BD - 8, g, g + 9]), m: MAT.tower });
-                  gs.north.push({ s: boxS([x + 2, x + w - 2, y, y + w - 2, g + 9, g + 9 + h]), m: MAT.tower });
+                  gs.south!.push({ s: boxS([x, x + w, b.y + 8, b.y + BD - 8, g, g + 9]), m: MAT.tower });
+                  gs.north!.push({ s: boxS([x + 2, x + w - 2, y, y + w - 2, g + 9, g + 9 + h]), m: MAT.tower });
               }
           }
           else {
@@ -454,15 +454,15 @@ const ENGINE_PORT = (() => {
                           const lx = b.x + l * LW, sb = 5.5 + rnd() * 1.6, dp = 11 + rnd() * 4, h = 5.6 + rnd() * 1.8, flat = rnd() < 0.16;
                           const y0 = row === 0 ? b.y + sb : b.y + BD - sb - dp, y1 = y0 + dp;
                           const list = row === 0 ? gs.north : gs.south;
-                          list.push({ s: boxS([lx + 0.9, lx + LW - 0.9, y0, y1, g, g + h]), m: MAT.city, top: !flat });
+                          list!.push({ s: boxS([lx + 0.9, lx + LW - 0.9, y0, y1, g, g + h]), m: MAT.city, top: !flat });
                           if (!flat)
-                              list.push({ s: gableS([lx + 0.9, lx + LW - 0.9, y0, y1, g + h, g + h + 2 + rnd() * 0.6], 'y'), m: MAT.city });
+                              list!.push({ s: gableS([lx + 0.9, lx + LW - 0.9, y0, y1, g + h, g + h + 2 + rnd() * 0.6], 'y'), m: MAT.city });
                           if (rnd() < 0.32) {
                               const gy0 = row === 0 ? b.y + LD - 6.2 : b.y + LD + LANE + 0.6;
-                              (row === 0 ? gs.northG : gs.southG).push({ s: boxS([lx + 1.2, lx + 5, gy0, gy0 + 5.6, g, g + 2.6]), m: MAT.city });
+                              (row === 0 ? gs.northG : gs.southG)!.push({ s: boxS([lx + 1.2, lx + 5, gy0, gy0 + 5.6, g, g + 2.6]), m: MAT.city });
                           }
                           if (l % 2 === 0)
-                              (row === 0 ? gs.northTrees : gs.southTrees).push({ tree: [lx + 3.8, row === 0 ? b.y - 3.4 : b.y + BD + 3.4, 2.3 + rnd() * 0.7] });
+                              (row === 0 ? gs.northTrees : gs.southTrees)!.push({ tree: [lx + 3.8, row === 0 ? b.y - 3.4 : b.y + BD + 3.4, 2.3 + rnd() * 0.7] });
                       }
                   }
                   else {
@@ -471,9 +471,9 @@ const ENGINE_PORT = (() => {
                           const y0 = row === 0 ? b.y + sb : b.y + BD - sb - dp;
                           const list = row === 0 ? gs.north : gs.south;
                           const pitched = rnd() < 0.6;
-                          list.push({ s: boxS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g, g + h]), m: MAT.city, top: pitched });
+                          list!.push({ s: boxS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g, g + h]), m: MAT.city, top: pitched });
                           if (pitched)
-                              list.push({ s: gableS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g + h, g + h + 2.4], 'x'), m: MAT.city });
+                              list!.push({ s: gableS([lx + 0.9, lx + 4 * LW - 0.9, y0, y0 + dp, g + h, g + h + 2.4], 'x'), m: MAT.city });
                       }
                   }
               }
@@ -488,8 +488,8 @@ const ENGINE_PORT = (() => {
               const [x, y, r] = it.tree;
               const c = R(x, y, g + r + 0.8);
               const s = S(c[0], c[1], c[2]);
-              base += `M${f1((s[0] ?? 0) - r)} ${f1(s[1])}a${r} ${r} 0 1 0 ${f1(2 * r)} 0a${r} ${r} 0 1 0 ${f1(-2 * r)} 0Z`;
-              const hr = r * 0.55, hx = (s[0] ?? 0) - r * 0.28, hy = (s[1] ?? 0) - r * 0.3;
+              base += `M${f1(s[0]! - r)} ${f1(s[1])}a${r} ${r} 0 1 0 ${f1(2 * r)} 0a${r} ${r} 0 1 0 ${f1(-2 * r)} 0Z`;
+              const hr = r * 0.55, hx = s[0]! - r * 0.28, hy = s[1]! - r * 0.3;
               hi += `M${f1(hx - hr)} ${f1(hy)}a${f1(hr)} ${f1(hr)} 0 1 0 ${f1(2 * hr)} 0a${f1(hr)} ${f1(hr)} 0 1 0 ${f1(-2 * hr)} 0Z`;
               shadows.push(sphereShadow(x, y, g + r + 0.8, r, g));
           }
@@ -542,15 +542,15 @@ const ENGINE_PORT = (() => {
       /* v18 (rules 7 and 9, RR-1179): every arriving piece grows from the face it stands on, at a bounded speed, after the pieces under it have landed;
          a row that would then run past its slot is pressed back into it (every arrival's times in proportion) */
       for (let k = 1; k < out.length; k++) { const prevIds = new Map(ix(out, k - 1, EMPTY).pieces.map((p: Dyn) => [p.id, p])), lim = RENO ? RENO.slot(k) - 150 : BUILD_TIMING.options.each - (CFG.rows ? 50 : 450);   /* a loader row by its slot's end; a tuner row by the camera move's end (the tuner pictures each option there) */   /* by the end of the camera move (the tuner pictures each option there) */
-          let pcs = MOTION.rowFix(out[k]?.pieces ?? [], prevIds, out[k]?.out); const end = Math.max(0, ...pcs.map((p: Dyn) => (p.in ? (p.in.d || 0) + (p.in.u || 0) : 0)));
+          let pcs = MOTION.rowFix(out[k]!.pieces, prevIds, out[k]!.out); const end = Math.max(0, ...pcs.map((p: Dyn) => (p.in ? (p.in.d || 0) + (p.in.u || 0) : 0)));
           if (end > lim && lim > 0) { const f = lim / end; pcs = pcs.map((p: Dyn) => (p.in ? { ...p, in: { ...p.in, d: (p.in.d || 0) * f, u: (p.in.u || 0) * f, pressed: f } } : p)); }
-          out[k] = specOf({ pieces: pcs, ...(out[k]?.out ? { out: out[k]?.out } : {}) }); }
+          out[k] = specOf({ pieces: pcs, ...(out[k]!.out ? { out: out[k]!.out } : {}) }); }
       return out;
   })();
   const specAt = (k: number) => ix(SPECS, k, EMPTY);
   const vol = (b: Dyn) => (ix(b, 1, 0) - ix(b, 0, 0)) * (ix(b, 3, 0) - ix(b, 2, 0)) * (ix(b, 5, 0) - ix(b, 4, 0));
   /* PRIM (page scope): lerpB */
-  const matMix = (a: Dyn, b: Dyn, t: number) => [mixC(MAT[a]?.[0] ?? [], MAT[b]?.[0] ?? [], t), mixC(MAT[a]?.[1] ?? [], MAT[b]?.[1] ?? [], t)];
+  const matMix = (a: Dyn, b: Dyn, t: number) => [mixC(MAT[a]![0]!, MAT[b]![0]!, t), mixC(MAT[a]![1]!, MAT[b]![1]!, t)];
   const withAx = RENO ? (p: Dyn, b: Dyn, mat: Dyn, op: Dyn) => { const o: Dyn = p.ax ? { id: p.id, k: p.k, b, ax: p.ax, mat, op: op * (p.op ?? 1) } : { id: p.id, k: p.k, b, mat, op: op * (p.op ?? 1) }; if (p.grp) o.grp = 1; return o; }   // RENO (first mock SEMI 4)
     : (p: Dyn, b: Dyn, mat: Dyn, op: Dyn) => (p.ax ? { id: p.id, k: p.k, b, ax: p.ax, mat, op } : { id: p.id, k: p.k, b, mat, op });
   /** When option k's last piece lands, in ms from its turn start (the counter lands then; B-1 item 4). */
@@ -674,9 +674,9 @@ const ENGINE_PORT = (() => {
                       for (const z of [0, p.b[5]])
                           ps.push([x, y, z + GL]);
       const q = ps.map((v) => { const r = R(v[0], v[1], v[2]); return S(r[0], r[1], r[2]); });
-      const xs = q.map((v) => v[0] ?? 0), ys = q.map((v) => v[1] ?? 0);
+      const xs = q.map((v) => v[0]), ys = q.map((v) => v[1]);
       const C = BUILD_CAMERA;
-      return { cx: (Math.max(...xs) + Math.min(...xs)) / 2, cy: (Math.max(...ys) + Math.min(...ys)) / 2, bw: Math.max(...xs) - Math.min(...xs), bh: Math.max(...ys) - Math.min(...ys),
+      return { cx: (Math.max(...(xs as number[])) + Math.min(...(xs as number[]))) / 2, cy: (Math.max(...(ys as number[])) + Math.min(...(ys as number[]))) / 2, bw: Math.max(...(xs as number[])) - Math.min(...(xs as number[])), bh: Math.max(...(ys as number[])) - Math.min(...(ys as number[])),
           cap: acc ? C.accessoryCap : C.houseCap, fy: acc ? C.accessoryFy : 0 };
   }
   /** The scale that fits a frame into the view (DEMO:716). */
@@ -694,7 +694,7 @@ const ENGINE_PORT = (() => {
       const s0 = C.city.s, s2 = C.lot.s;
       let s = Math.exp(lerp(Math.log(s0), Math.log(s2), u));
       const w = (1 / s0 - 1 / s) / (1 / s0 - 1 / s2);
-      const T = [lerp(CFG.corner ? (C.city.T[0] ?? 0) - __CITYX : (C.city.T[0] ?? 0), (C.lot.T[0] ?? 0), w), lerp((C.city.T[1] ?? 0), (C.lot.T[1] ?? 0), w), lerp((C.city.T[2] ?? 0), (C.lot.T[2] ?? 0), w) + 0.15 * BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur))];
+      const T = [lerp((CFG.corner ? C.city.T[0]! - __CITYX : C.city.T[0])!, C.lot.T[0]!, w), lerp(C.city.T[1]!, C.lot.T[1]!, w), lerp(C.city.T[2]!, C.lot.T[2]!, w) + 0.15 * BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur))];
       const r = eInOut(prog(t, BUILD_TIMING.reframe.start, BUILD_TIMING.reframe.dur));
       let fy = lerp(C.fy.start, C.fy.card, r);
       const o = eInOut(prog(t, O.start - O.reframeLead, O.reframeDur));
@@ -711,7 +711,7 @@ const ENGINE_PORT = (() => {
           const sFit = sA + (sB - sA) * m; // one eased scale per turn: from the last option's fitted scale to this one's
           fy += lerp(a.fy, b.fy, m) * o;
           s = lerp(s, sFit, o);
-          ts = [lerp((ts[0] ?? 0), lerp(a.cx, b.cx, m), o), lerp((ts[1] ?? 0), lerp(a.cy, b.cy, m), o)];
+          ts = [lerp(ts[0]!, lerp(a.cx, b.cx, m), o), lerp(ts[1]!, lerp(a.cy, b.cy, m), o)];
       }
       return { s, fy, ts };
   }
@@ -746,9 +746,9 @@ const ENGINE_PORT = (() => {
      two trees); the card reaches 0.1 m past that house (x -14.4), as the mock's card does past its houses. */
   const __SIDE = ENGINE_NUMBERS.CORNER.SIDE, __WEST_SHIFT = ENGINE_NUMBERS.CORNER.WEST_SHIFT;
   const __PLINTH_CORNER = [-14.4, LW + __SIDE, BUILD_PLINTH[2], BUILD_PLINTH[3]];
-  const __TREES_CORNER = BUILD_TREES.map((t) => ((t[0] ?? 0) > LW ? [r4c((t[0] ?? 0) + __WEST_SHIFT), t[1], t[2]] : t));
+  const __TREES_CORNER = BUILD_TREES.map((t) => (t[0]! > LW ? [r4c(t[0]! + __WEST_SHIFT), t[1], t[2]] : t));
   function r4c(x: Dyn) { return Math.round(x * 10000) / 10000; }
-  const __DISCX = () => (CFG.corner && __CORNER ? ((__PLINTH_CORNER[0] ?? 0) + (__PLINTH_CORNER[1] ?? 0)) / 2 : (PIV[0] ?? 0));   /* corner (VC v12, RR-1054 (2)): the plate under the card centre on a corner lot */
+  const __DISCX = () => (CFG.corner && __CORNER ? (__PLINTH_CORNER[0]! + __PLINTH_CORNER[1]!) / 2 : PIV[0]);   /* corner (VC v12, RR-1054 (2)): the plate under the card centre on a corner lot */
   const __discC = () => { const r = R(__DISCX(), PIV[1], 0); return [r[0], r[1]]; };
   /* TUNER ADDITION, RR-0796 (1): the rear lane strip is drawn only when __LANE is on (the glue turns it on for Option 6 only); off, the card's own
      top shows through, which reads as no lane. RR-0796 (2): __NBS, when set by the glue, is the neighbour list to draw (sized houses). */
@@ -767,11 +767,11 @@ const ENGINE_PORT = (() => {
       setTheta(theta);
       const g = st.g, out: Dyn[] = [], M = iso ? ISO_MAT : MAT;
       if (st.disc > 0.001) {
-          const Rr = BUILD_CAMERA.turntableRadius, __dc = (CFG.corner ? __discC() : null) as number[], c0 = CFG.corner ? S(__dc[0], __dc[1], Math.max(0, st.dz - 0.9)) : S(0, 0, Math.max(0, st.dz - 0.9)), c1 = CFG.corner ? S(__dc[0], __dc[1], st.dz) : S(0, 0, st.dz), cs0 = CFG.corner ? S((__dc[0] ?? 0) + st.dz * (SV[0] ?? 0), (__dc[1] ?? 0) + st.dz * (SV[1] ?? 0), 0) : S(st.dz * (SV[0] ?? 0), st.dz * (SV[1] ?? 0), 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5 * TILT.ky;   // corner: VC; v14: the plate opens with the tilt (TILT.ky is exactly 1 at today's tilt)
-          out.push(`<g opacity="${f1(st.disc)}"><ellipse cx="${f1((cs0[0] ?? 0) + 3)}" cy="${f1((cs0[1] ?? 0) + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}" filter="url(#softer)"/>`
-              + `<path d="M${f1((c0[0] ?? 0) - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1((c0[0] ?? 0) + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
+          const Rr = BUILD_CAMERA.turntableRadius, __dc = (CFG.corner ? __discC() : null) as number[], c0 = CFG.corner ? S(__dc[0], __dc[1], Math.max(0, st.dz - 0.9)) : S(0, 0, Math.max(0, st.dz - 0.9)), c1 = CFG.corner ? S(__dc[0], __dc[1], st.dz) : S(0, 0, st.dz), cs0 = CFG.corner ? S(__dc[0]! + st.dz * SV[0]!, __dc[1]! + st.dz * SV[1]!, 0) : S(st.dz * SV[0]!, st.dz * SV[1]!, 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5 * TILT.ky;   // corner: VC; v14: the plate opens with the tilt (TILT.ky is exactly 1 at today's tilt)
+          out.push(`<g opacity="${f1(st.disc)}"><ellipse cx="${f1(cs0[0]! + 3)}" cy="${f1(cs0[1]! + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}" filter="url(#softer)"/>`
+              + `<path d="M${f1(c0[0]! - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(c0[0]! + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
               + `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#efede8" stroke="rgba(110,92,64,.18)" stroke-width=".6"/>`
-   + `<path d="M${[-30, -24, -18].map((a) => R((CFG.corner ? __DISCX() : (PIV[0] ?? 0)) + 18.5 * Math.cos(a * D2R), (PIV[1] ?? 0) + 18.5 * Math.sin(a * D2R), st.dz)).map(pt).join('L')}" fill="none" stroke="#b9ae9b" stroke-width="1.6" stroke-linecap="round"/></g>`);
+   + `<path d="M${[-30, -24, -18].map((a) => R((CFG.corner ? __DISCX() : PIV[0])! + 18.5 * Math.cos(a * D2R), PIV[1]! + 18.5 * Math.sin(a * D2R), st.dz)).map(pt).join('L')}" fill="none" stroke="#b9ae9b" stroke-width="1.6" stroke-linecap="round"/></g>`);
       }
       if (st.plinth > 0.001) {
           const [p0, p1, p2, p3] = __CORNER ? __PLINTH_CORNER : BUILD_PLINTH;   // TUNER ADDITION, RR-0796 (3), RR-0798: the corner card reaches west over the second neighbour's lot and east to the side street's edge
@@ -805,13 +805,13 @@ const ENGINE_PORT = (() => {
       }
       if (__GRP) {   // TUNER ADDITION, RR-0838 (3) (off unless set): the marked pieces become one entry, sorted by the house's envelope box
           const mem = drawn.filter((d) => d.grp), e = __GRP.env, eb = [e[0], e[1], e[2], e[3], e[4] + g, e[5] + g], es = boxS(eb), EF = faces(es, M.ctx), sb = __sbox(es.p);
-          for (const d of mem) { sb[0] = Math.min((sb[0] ?? 0), d.sb[0]); sb[1] = Math.max((sb[1] ?? 0), d.sb[1]); sb[2] = Math.min((sb[2] ?? 0), d.sb[2]); sb[3] = Math.max((sb[3] ?? 0), d.sb[3]); drawn.splice(drawn.indexOf(d), 1); }
+          for (const d of mem) { sb[0] = Math.min(sb[0]!, d.sb[0]); sb[1] = Math.max(sb[1]!, d.sb[1]); sb[2] = Math.min(sb[2]!, d.sb[2]); sb[3] = Math.max(sb[3]!, d.sb[3]); drawn.splice(drawn.indexOf(d), 1); }
           drawn.push({ key: EF.key, z: EF.z, fp: eb, sb, zt: eb[5], svg: mem.map((d) => d.svg).join('') + __GRP.svg(g), pc: 1, id: 'house' });
       }
-      for (const [x = 0, y = 0, r = 0] of (__CORNER ? __TREES_CORNER : BUILD_TREES)) {   // TUNER ADDITION: corner leaves out the trees on the side street
+      for (const [x, y, r] of (__CORNER ? __TREES_CORNER : BUILD_TREES)) {   // TUNER ADDITION: corner leaves out the trees on the side street
           const cz = g + 1.1 + r, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
           sh += sphereShadow(x, y, cz, r, g);
-          drawn.push({ key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], sb: [(s[0] ?? 0) - r, (s[0] ?? 0) + r, (s[1] ?? 0) - r, Math.max((b0[1] ?? 0), (s[1] ?? 0) + r)]   /* v14: from above the trunk foot is under the crown centre, so the crown's own bottom bounds it (at today's tilt b0[1] is always the larger) */, zt: cz + r, svg: `<g><path d="M${f1(b0[0])} ${f1(b0[1])}V${f1((s[1] ?? 0) + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="${iso ? '#dfe3d2' : '#e6e3d6'}" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` });
+          drawn.push({ key: c[0] + c[1], z: g, fp: [x! - r!, x! + r!, y! - r!, y! + r!], sb: [s[0]! - r!, s[0]! + r!, s[1]! - r!, Math.max(b0[1]!, s[1]! + r!)]   /* v14: from above the trunk foot is under the crown centre, so the crown's own bottom bounds it (at today's tilt b0[1] is always the larger) */, zt: cz + r, svg: `<g><path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1]! + r! * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="${iso ? '#dfe3d2' : '#e6e3d6'}" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` });
       }
       const fp = (d: Dyn, i: Dyn) => ix(d.fp, i, 0);
       const over = (a: Dyn, b: Dyn) => fp(a, 0) < fp(b, 1) - 0.05 && fp(b, 0) < fp(a, 1) - 0.05 && fp(a, 2) < fp(b, 3) - 0.05 && fp(b, 2) < fp(a, 3) - 0.05;
@@ -833,7 +833,7 @@ const ENGINE_PORT = (() => {
 
   let __CYC = 0;
   function __sbox(pts: Dyn) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of pts) { const r = R(q[0], q[1], q[2]), s = S(r[0], r[1], r[2]);
-    if ((s[0] ?? 0) < x0) x0 = s[0] ?? 0; if ((s[0] ?? 0) > x1) x1 = s[0] ?? 0; if ((s[1] ?? 0) < y0) y0 = s[1] ?? 0; if ((s[1] ?? 0) > y1) y1 = s[1] ?? 0; } return [x0, x1, y0, y1]; }
+    if (s[0]! < x0) x0 = s[0]!; if (s[0]! > x1) x1 = s[0]!; if (s[1]! < y0) y0 = s[1]!; if (s[1]! > y1) y1 = s[1]!; } return [x0, x1, y0, y1]; }
   function __before(a: Dyn, b: Dyn) {
     const E = 0.05, A = a.fp, B = b.fp;
     const ox = A[0] < B[1] - E && B[0] < A[1] - E, oy = A[2] < B[3] - E && B[2] < A[3] - E;
@@ -880,7 +880,7 @@ const ENGINE_PORT = (() => {
   const scalesNow = () => (__SC || BUILD_CAMERA_V4.scales);
   const stopsNow = () => BUILD_CAMERA_V4.stops.map((v, i) => (i === 7 ? __O8 : v));
   /* PRIM (page scope): smooth */
-  const thOf = (k: number) => (k <= 0 ? BUILD_THETA_CITY : (stopsNow()[k - 1] ?? 0));
+  const thOf = (k: number) => (k <= 0 ? BUILD_THETA_CITY : stopsNow()[k - 1]);
   /* the move of option k: from its turn start, for its build (to the last block's landing) or for its whole slot */
   const slotLen = RENO ? (k: number) => RENO.slot(k) : (k: number) => (k < NOPT ? O.each : marks().T_FOLD - turnStart(k));   // RENO
   const moveLen = RENO ? (k: number) => RENO.move(k) : (k: number) => slotLen(k) - __HOLD;   // RENO: the camera move of each slot
@@ -891,7 +891,7 @@ const ENGINE_PORT = (() => {
   function thetaAt(t: number) {
     if (t < O.start) return BUILD_THETA_CITY;
     const { k, p } = moveAt(t);
-    return RENO ? thOf(k - 1) + (thOf(k) - thOf(k - 1)) * smooth(p) + (CFG.reno as EngineReno).spin(k, t - turnStart(k)) : thOf(k - 1) + (thOf(k) - thOf(k - 1)) * smooth(p);   // RENO v6
+    return RENO ? thOf(k - 1)! + (thOf(k)! - thOf(k - 1)!) * smooth(p) + (CFG.reno as EngineReno).spin(k, t - turnStart(k)) : thOf(k - 1)! + (thOf(k)! - thOf(k - 1)!) * smooth(p);   // RENO v6
   }
   /* the disc's top: the plate rises with the lift (render: st.dz = max(0, lift - 0.6)) */
   const dzAt = (t: number) => Math.max(0, BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur)) - 0.6);
@@ -902,7 +902,7 @@ const ENGINE_PORT = (() => {
     const A = BUILD_TIMING.approach, C = BUILD_CAMERA;
     const x = 0.06 + 0.94 * cl(t / A.end), e = (eSine(x) - eSine(0.06)) / (1 - eSine(0.06)), u = e + (A.slowAtStreet / (2 * Math.PI)) * Math.sin(2 * Math.PI * e);
     const s0 = C.city.s, s2 = C.lot.s, s = Math.exp(lerp(Math.log(s0), Math.log(s2), u)), w = (1 / s0 - 1 / s) / (1 / s0 - 1 / s2);
-    const T = [lerp(CFG.corner ? (C.city.T[0] ?? 0) - __CITYX : (C.city.T[0] ?? 0), (C.lot.T[0] ?? 0), w), lerp((C.city.T[1] ?? 0), (C.lot.T[1] ?? 0), w), lerp((C.city.T[2] ?? 0), (C.lot.T[2] ?? 0), w) + 0.15 * BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur))];
+    const T = [lerp((CFG.corner ? C.city.T[0]! - __CITYX : C.city.T[0])!, C.lot.T[0]!, w), lerp(C.city.T[1]!, C.lot.T[1]!, w), lerp(C.city.T[2]!, C.lot.T[2]!, w) + 0.15 * BUILD_TIMING.lift.height * eOut(prog(t, BUILD_TIMING.lift.start, BUILD_TIMING.lift.dur))];
     const fy = lerp(C.fy.start, C.fy.card, eInOut(prog(t, BUILD_TIMING.reframe.start, BUILD_TIMING.reframe.dur)));
     setTheta(thetaAt(t)); const tp = R(T[0], T[1], T[2]);
     return { s, fy, ts: S(tp[0], tp[1], tp[2]) };
@@ -917,23 +917,23 @@ const ENGINE_PORT = (() => {
   /* view: W, K and Hn (the stage's live height; it grows at the fold, the top edge stays, so the pin is held in points from the top) */
   function camAt4(t: number, view: { W: number; H: number; K: number; Hn?: number } = { W: PHONE_VIEW.W, H: 424, K: 1 }) {
     const Hn = view.Hn || view.H, py = BUILD_CAMERA_V4.pinY * 424;
-    let s = scaleAt(t), pc = plateC(t); if (RENO) { const m = (CFG.reno as EngineReno).cammod(t, optionAt, turnStart, thetaAt); if (m) { s *= m.z; const A = [(m.Q[0] ?? 0) + ((m.P[0] ?? 0) - (m.Q[0] ?? 0)) * m.w, (m.Q[1] ?? 0) + ((m.P[1] ?? 0) - (m.Q[1] ?? 0)) * m.w]; pc = [(m.Q[0] ?? 0) - ((A[0] ?? 0) - (pc[0] ?? 0)) / m.z, (m.Q[1] ?? 0) - ((A[1] ?? 0) - (pc[1] ?? 0)) / m.z]; } }   // RENO v5; v6
+    let s = scaleAt(t), pc = plateC(t); if (RENO) { const m = (CFG.reno as EngineReno).cammod(t, optionAt, turnStart, thetaAt); if (m) { s *= m.z; const A = [m.Q[0]! + (m.P[0]! - m.Q[0]!) * m.w, m.Q[1]! + (m.P[1]! - m.Q[1]!) * m.w]; pc = [m.Q[0]! - (A[0]! - pc[0]!) / m.z, m.Q[1]! - (A[1]! - pc[1]!) / m.z]; } }   // RENO v5; v6
     let w;
-    if (__PIN === 'whole') w = eInOut(prog(t, (BUILD_CAMERA_V4.pinBlend[0] ?? 0), (BUILD_CAMERA_V4.pinBlend[1] ?? 0)));
+    if (__PIN === 'whole') w = eInOut(prog(t, BUILD_CAMERA_V4.pinBlend[0]!, BUILD_CAMERA_V4.pinBlend[1]!));
     else w = eInOut(prog(t, O.start - O.reframeLead, O.reframeDur));   // alternative: the landed lift and by-law-card framing kept before the options
     if (w >= 1) return { s, fy: py / Hn, ts: pc, py };
     const pre = camPre(t), preY = pre.fy * Hn;
     const y = lerp(preY, py, w);
-    return { s, fy: y / Hn, ts: [lerp((pre.ts[0] ?? 0), (pc[0] ?? 0), w), lerp((pre.ts[1] ?? 0), (pc[1] ?? 0), w)], py: y };
+    return { s, fy: y / Hn, ts: [lerp(pre.ts[0]!, pc[0]!, w), lerp(pre.ts[1]!, pc[1]!, w)], py: y };
   }
   /* the lot (x 0..LW, y 0..LD, z 0..11 above the plinth) relative to the plate centre, projected, at angle th: for the scale choice and the check */
   const LOTBOX: Dyn[] = []; for (const x of [0, LW]) for (const y of [0, LD]) for (const z of [0, 11]) LOTBOX.push([x, y, z + GL]);
   function lotRel(th: number, dz: number) { setTheta(th); const q = LOTBOX.map((v) => { const r = R(v[0], v[1], v[2]); return S(r[0], r[1], r[2]); });
-    const xs = q.map((v) => v[0] ?? 0), ys = q.map((v) => (v[1] ?? 0) + dz); return { left: -Math.min(...xs), right: Math.max(...xs), up: -Math.min(...ys), down: Math.max(...ys) }; }
+    const xs = q.map((v) => v[0]), ys = q.map((v) => v[1]! + dz); return { left: -Math.min(...(xs as number[])), right: Math.max(...(xs as number[])), up: -Math.min(...ys), down: Math.max(...ys) }; }
   /* the pieces of option k that arrive or move in it (every piece with an in motion), projected relative to the plate centre */
   function newRel(k: number, th: number, dz: number) { setTheta(th); const ps: Dyn[] = []; for (const p of specAt(k).pieces) if (p.in) { for (const x of [p.b[0], p.b[1]]) for (const y of [p.b[2], p.b[3]]) for (const z of [p.b[4], p.b[5]]) ps.push([x, y, z + GL]); }
     if (!ps.length) return null; const q = ps.map((v) => { const r = R(v[0], v[1], v[2]); return S(r[0], r[1], r[2]); });
-    const xs = q.map((v) => v[0] ?? 0), ys = q.map((v) => (v[1] ?? 0) + dz); return { left: -Math.min(...xs), right: Math.max(...xs), up: -Math.min(...ys), down: Math.max(...ys) }; }
+    const xs = q.map((v) => v[0]), ys = q.map((v) => v[1]! + dz); return { left: -Math.min(...(xs as number[])), right: Math.max(...(xs as number[])), up: -Math.min(...ys), down: Math.max(...ys) }; }
 
   // TUNER ADDITION: setCorner switches the corner-lot sketch
   return { optionAt, turnStart, marks, reno: RENO, ostart: O.start, setCityX: (x: Dyn) => { __CITYX = +x || 0; }, discX: () => __DISCX(), plinth: () => (__CORNER ? __PLINTH_CORNER : BUILD_PLINTH), PIV, cityLayer,
@@ -961,10 +961,13 @@ export const restsOn = ENGINE_PORT.restsOn;
 // task-563 C2 (MF-151; PLAN-563-v4 sections 1.2 and 4.3; RR-1248 "The policy is one engine as we have done with Mock"): the one engine instance the
 // phone loader (buildFrame.ts) and the web landing (sampleScene.ts) run, built at its first read and kept (task-537 turns it into a keyed getter);
 // glowOf, the block's amber outline the mock draws in page code over the engine's own flatD (v34 :6088-6090), one copy for the phone and the web;
-// MODEL_ROWS, the engine's row count (the existing house and the eight options), read without building an engine.
+// MODEL_ROWS, the engine's row count (the existing house and the eight options), read without building an engine. task-563 review#4: nothing
+// below builds the engine at import (the cover frame is read from the instance, E.ISO_VB; prior: a top-level ISO_VB export built it).
 let LOADER: Engine | null = null;
 /** The one shared engine instance (no options: the default loader). */
 export const loaderEngine = (): Engine => (LOADER ??= makeEngine());
+/** Whether the one engine has been built (task-563 review#4: an import alone builds none). */
+export const engineBuilt = (): boolean => LOADER !== null;
 /** The block's amber outline at turntable angle th, opacity op (rounded to 2 places) and stroke width widthPt (the caller's units). */
 export function glowOf(th: number, op: number, widthPt: number): string {
   const E = loaderEngine();
@@ -976,8 +979,6 @@ export function glowOf(th: number, op: number, widthPt: number): string {
 export const MODEL_ROWS = ENGINE_NUMBERS.BUILD_SEQUENCES.length;
 /** The phone stage's drawing view (358 by 440 points, K 1). */
 export const PHONE_VIEW = ENGINE_NUMBERS.PHONE_VIEW;
-/** The cover picture's frame (the engine's iso view box). */
-export const ISO_VB = loaderEngine().ISO_VB;
 /** Option n's cover picture from the one engine, in model units (the loader passes it through atScreenWidth). */
 export const thumbSVG = (n: number): string => loaderEngine().thumbSVG(n);
 /** One option's turn in ms (ENGINE_NUMBERS.BUILD_TIMING.options.each): the web landing's pace, read without building an engine (task-563 C4, RR-1306). */
