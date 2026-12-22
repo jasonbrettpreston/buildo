@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstored'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T17:48:00Z'
+updated_date: '2026-12-22T18:02:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -899,4 +899,6 @@ regression#4 MED folded T5 pins what keeps t
 2026-12-22 C3: the test-stack rehearsal of MF157-349 passed (REHEARSAL.pass names 349 d155f002c0ee and 350 df155497b15e; db tests user-tracked-lots 7/7, admin-placements 9/9); schema.ts and relations.ts hand-followed from its generator diff; the 127 pages regenerated. Owed: the dev apply by the operator's typed GO.
 
 2026-12-22 plan miss: the plan's 'Not moved' reading of src/tests/surfaces/ad-slot.golden.test.ts was a plan miss, found by the station suite on C3 (6befed473): two arms read the ad contract's slot list (:192) and the report declaration's ad field count (:83) directly. The lane grounder ruled a re-pin of those two assertions, source unchanged: the four ad positions are ruled data (RR-1286 item 5, RR-1287). The path is declared on the Files line under check-lane-close.mjs:832 (the orchestrator's ruling of 2026-12-22).
+
+2026-12-22 output review round 1 inputs: STATION PASS on 15377cbdd (2026-12-22T18:01:32Z); the review diff at 15377cbdd, 228,723 bytes, saved once as docs/reports/lanes/2026-12-22/mcadoptstored/in-out-single.txt beside the TASK file; the single form applies.
 <!-- SECTION:NOTES:END -->
