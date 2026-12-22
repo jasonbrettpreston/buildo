@@ -1,0 +1,58 @@
+Seat: reality-check
+Head: 410d10e3373657205a79376e488cb2c8433f48e3
+Plan: task-561 at 410d10e3373657205a79376e488cb2c8433f48e3 (PLAN-561-v1)
+
+Method: I read the plan whole, the CONFLICTS part of the handback, and section 3 of mcadopt-standard.md. Section 3's question is the schema-and-data question. This card draws no field, so my job is to test the plan's numbers against the schema generator's inputs. I ran `shasum -a 256` on the signed table, which gives cf2a3c8c...befe3f and matches the plan. I ran `node scripts/analysis/report-schema.mjs --check`, which printed "RS-0 ... PASS ... RS-13 WARN (12) · RS-15 PASS". I counted with read-only `node -e` scripts over report-page.json, page-text.json, report-v2.decl.json and FIELD-TABLE-v34.md. I also read labels/ft34.json beside the signed table, because it is the table's own source; it is not signed, so figures from it are labelled. The plan was read at board head 8c0654b79. The current head is the plan-records commit alone, and the diff shows no change under scripts/ or to Spec 135, so the plan's cites still hold. Nothing was written.
+
+### reality-check#1 NIT: the 255 / 162 / 139 / 93 / 60 binding counts reproduce exactly
+I counted (element, key) pairs under the 12 elements in report-page.json:634 onward. Role elements were matched over the option sections only, using the same roleMatches rule as standardCells (report-schema.mjs:222-245). Page-section elements lot_size and lot (lot_details) used their sections, and the ad element used the ad sections' `field`. Result: 255 pairs, 162 content pairs over 139 distinct keys, 93 field pairs over 60 distinct fields. All 139 content keys are in page-text.json. All 60 fields resolve in report-v2.decl.json, by name or by path. No (element, key) pair has both a content and a field reading. One wrinkle: if the builder matches role elements over every section, the page title section's `title` role adds 7 pairs (262 total, 169 content over 144 keys). Section 5.2 does not say "option sections only".
+Change asked: in 5.2 `elementBindings`, say that role elements are matched over option sections only, as standardCells does. Otherwise none, the plan's figure holds.
+
+### reality-check#2 LOW: "about 39 content / 23 field pairs name a table key" holds only if the table key may sit under any element
+Keys shown in the table's visible "Keys shown (first 6)" and fields columns (first-6 lists, so not the hidden "(+N)" ones) match 39 content and 23 field pairs when the key counts under any element row. That matches the plan. If the table row has to be the same element, as the A4 group map implies, the figures are 27 content and 15 field pairs. So 42 table pairs, not 62, and 213 legacy pairs, not 193. The plan also contradicts itself: section 1 says 23 table field pairs and section 10 says "the manifest's 21 table field pairs". No page binding uses any of the 81 mock-only keys: I parsed the table's mock-only lists and matched them against the 255 pairs, 0 hits. None of the 81 is in page-text.json either. That claim holds.
+Change asked: pick one matching rule for "table" (same element, or any element via table_groups) and record it in 5.1 with its count. Make 1, 5.1 and 10 agree on 23 or 21.
+
+### reality-check#3 NIT: the table's own header counts hold, and the 154 option rows check out
+The header counts at FIELD-TABLE-v34.md:422-427 match the plan. They give 14 options all measured (0 rows not measured), "ad rows ruled: 13", and "Mock-only keys shown: 81 in 11 groups". The per-group counts 1+1+15+24+5+21+1+1+4+2+6 sum to 81. Option rows: 14 options x 11 element names (one row covers above and side) = 154. The closure set is therefore right.
+Change asked: none, the plan's figures hold.
+
+### reality-check#4 MED: the manifest is about 360 rows, not 390, and mostly legacy
+My own count of unique rows:
+- All 255 binding pairs get a row.
+- Table keys not bound by the page add about 45 more rows (87 table rows by my same-element count, of which 42 are bound), plus ad_position_2 to ad_position_4, which is about 48 in all. The plan says about 75.
+- Mock_only rows are about 57 to 67. I counted 57 from the 71 mock-only lines that carry a group tag, excluding group other and v33.ad.*. The group counts give 81-8-6 = 67. The plan says about 55.
+- Total: about 255 + 48 + 60 = about 360. The plan says about 390.
+Bytes: I built the 255 binding rows in the closed shape, one per line. They come to 31,578 B, an average of 124 B. The sources are short, such as "page-text:size.label". Adding about 105 longer rows (table and mock_only sources are 60 to 90 characters) gives about 46,000 to 50,000 B. The plan's 60,000 expected and 85,000 high are therefore generous, not under-priced.
+Legacy share: 193 to 213 of the 255 binding rows are legacy (76% to 84%). Of the whole manifest that is about 54% to 59%. Of the 93 field pairs, 70 (my any-element count; 78 on the same-element count) are legacy. So the manifest mostly records what the table does not yet govern. Against RR-1276 ("the fields by the signed field table", MORNING-DECISIONS.md:6962-6965), this serves the card's purpose only as a shrink-only ledger. The table rows, mock_only rows and the pinned sha are the table-governed part. Fields are table-governed for only 15 to 23 of 93 pairs. The plan should say so, because AC #4 and AC #9 read as if the manifest were mostly table-derived.
+Change asked: restate section 1 and the section 7 manifest row as about 360 rows, about 124 B per binding row, 46,000 to 50,000 B expected. Keep high at 85,000. Add one sentence to section 5.1 and section 9 AC #4 that the manifest is about 55% legacy by row (76% to 84% of binding pairs) and works as a shrink-only ratchet, not a table-derived list.
+
+### reality-check#5 LOW: the size table is mostly fair; one line is under-priced and one cite is off by one
+- Spec 135 FE-34 is at line 56 and measures 3,279 B including its newline (`awk` length 3,278 + 1). The plan's figure is exact. The row costs 3,279 x 2 + 1,300 = 7,858, which the plan prices at 7,900.
+- The Spec 136 fe.34 line is at line 133, not 134, and is 693 B, not a short line. Rewritten whole it counts twice, about 1,390 B. The plan prices it at 200 expected and 300 high. That is under by about 1,100 to 1,200 B.
+- The schema page: the RS-13 row is 264 B and the RS-15 row 153 B, so the plan's 400/700 for a new RS-14 row is fine.
+- RS-14 code: the RS-13 gate block is 2,536 B, readEvidence 2,508 B, and loadInputs 2,450 B. The plan's 9,000 / 13,000 is plausible. The header lines :27-32 are 100 to 148 B each, so rewriting them is small.
+- Tests: the existing RS-13 describe is 3,003 B and RS-15 is 4,878 B. A 9-case RS-14 describe is about 6,000 to 9,000 B. The new manifest test (12 checks, each with a planted RED copy) is about 10,000 to 14,000 B. The plan's 19,000 x 1.4 = 26,600 covers it, with room.
+- Evidence: MF-148's 10 red/green files run 459 to 3,127 B, 21,533 B in total. The plan's 4 files at 2,000 / 2,500 each is right.
+- Net: the manifest row is over-priced by about 10,000 to 14,000 B and the 136 line is under-priced by about 1,100 B. The totals still sit far under the 230,000 stop.
+Change asked: price the Spec 136 fe.34 line at about 1,390 expected and 1,500 high, and correct "line 134" to line 133 in 5.4.
+
+### reality-check#6 LOW: RS-14 can be green on the real tree at the first commit, but only because legacy is defined as "any binding with no table row"
+Every one of the 255 pairs lands in table or legacy: each field resolves in the declaration, and no bound key is mock-only. No option-section part has an unmatched role, so nothing falls outside the 12 elements. Two points the plan does not state:
+(a) `ad_o8` and `ad_reno` bind `field: renovation_section` (report-page.json:8651), which is not one of ad_position_1 to ad_position_4. It is not in the table (0 hits) and not in the mock-only list. It must be a legacy ad row, with source decl:ui.ad_slots.renovation_section (report-v2.decl.json:2489) and owner task-566. The plan's ad paragraph lists only positions 1 to 4, sponsored_label and ad.opens_advertiser_s_site.
+(b) Because legacy catches everything unmatched, RS-14 can only bite on bindings added after the first commit. That is the intent of the shrink-only count, and the plan should say so.
+The plan's "87 other bindings" outside the 12 elements (sections 1 and 12 item ii) does not reproduce. I count 73 parts, or 61 distinct (section, key) pairs, in the sections address, summary, title page, lot_size_entered, house_details, legal, footer and sheet. The plan's list leaves out the title page and lot_size_entered. This is UNVERIFIED, since I may be counting a different thing.
+Change asked: add the renovation_section legacy ad row to 5.1. Say in 5.2 that legacy means "bound, no table row, owner task-564 to task-568". Correct or restate "87" (measured 73 parts / 61 distinct) and name all eight outside section kinds.
+
+### reality-check#7 MED: section 12 (v), the "(+N)" shortfall, is larger than the plan says
+The plan says keys behind "(+N)" are legacy even where the mock shows them. In the table's own source file ft34.json, the full lists show more bound keys. 59 of the 162 content pairs have their key in the table's parts, against 39 from the visible columns: 20 more. 28 of the 93 field pairs have their field in the table, against 23: 5 more. Totals: 87 pairs the table shows against 62 visible, or 25 pairs labelled legacy that the table does name. ft34.json is not the signed file, so treat this as indicative. The table also shows fields only for 3 elements (size, above/side, cost): 21 distinct fields in the full lists, 18 in the visible columns. The shortfall is in the table's print format, not in the mock.
+Change asked: in 12(v), give the size: about 25 bound pairs (20 content, 5 field) are named in the table's full parts but sit behind "(+N)", so they are legacy rows under RR-1276. State that the builder reads only the printed table, as the plan says it does.
+
+### reality-check#8 LOW: section 12 (i) is accurate; the field shortfall is 70 to 78 of 93
+(i) Legacy field rows number 93-23 = 70 (any-element) or 93-15 = 78 (same-element). The plan's "about 70" is the lower bound. The table shows no lot facts: the Lot details row has "4 app keys" and no fields, while lot_details carries 15 of the 93 field pairs. The size element carries 43. The claim "the table shows a field only in its first few listed fields" is accurate: 18 distinct fields visible, 21 in the full lists. The shortfall is real and about three-quarters of field pairs. AC #4 (M4) is therefore met for field rows only by `decl:<path>`, not by a table row.
+Change asked: in 12(i), say "70 to 78 of 93 (75% to 84%)" with the matching rule, and name lot_details (15 field pairs) as fully outside the table.
+
+### reality-check#9 NIT: section 12 (ii) to (iv) hold as described
+(ii) Bindings outside the 12 elements are unchecked: yes, measured 73 parts, not 87 (see reality-check#6). (iii) `accepted` is `[]` (report-page.json:720) and `ready` has 10 options, so RS-13 strict holds vacuously. Today's --check shows RS-13 as WARN (12), not PASS. M3's "--check is green" therefore means no FAIL, with RS-13 still warning. The plan should say that. (iv) The proof COPY list (mcfront-proof.infra.test.ts:49-58) carries scripts/surfaces and report-schema.mjs but no docs/reports/lanes, so the sha check cannot bite in the proof copy. That is accurate.
+Change asked: in 9 AC #3 and 12(iii), write "--check has no FAIL; RS-13 stays WARN (12)".
+
+STATUS: complete
