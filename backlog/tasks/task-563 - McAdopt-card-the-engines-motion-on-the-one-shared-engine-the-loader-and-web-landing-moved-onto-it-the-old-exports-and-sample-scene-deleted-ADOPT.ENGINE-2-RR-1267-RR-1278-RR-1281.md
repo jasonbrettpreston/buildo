@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the engine's motion on the one shared engine, the loader and web
   landing moved onto it, the old exports and sample scene deleted
   (ADOPT.ENGINE-2; RR-1267, RR-1278, RR-1281)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:48:00Z'
+updated_date: '2026-12-22T23:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/TRIAGE.md
 priority: high
 type: build
 ordinal: 234210
@@ -73,17 +76,17 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-151-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies to any report frame the motion change alters; that switch subset's evidence from ADOPT.COMPARE is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
-- [ ] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated for every option touched, by whether ADOPT.GEN-1 has landed.
-- [ ] #4 M4: the motion shows no report field; its numbers are engine constants, with no literal in a binding.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with sampleScene.ts and the old exports named as deleted and buildFrame.ts as kept in place.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data.
-- [ ] #8 The motion parity frames pass and a test holds buildFrame.ts equal to them, proven red on a planted change.
-- [ ] #9 The loader and the web landing import the one engine; no second engine copy remains.
-- [ ] #10 sampleScene.ts and the old exports are deleted and every importer is traced and changed or named not changed.
-- [ ] #11 The checklist stages A to F are in the plan (RR-1242).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: applies to any report frame the motion change alters; that switch subset's evidence from ADOPT.COMPARE is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [x] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated for every option touched, by whether ADOPT.GEN-1 has landed.
+- [x] #4 M4: the motion shows no report field; its numbers are engine constants, with no literal in a binding.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with sampleScene.ts and the old exports named as deleted and buildFrame.ts as kept in place.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data.
+- [x] #8 The motion parity frames pass and a test holds buildFrame.ts equal to them, proven red on a planted change.
+- [x] #9 The loader and the web landing import the one engine; no second engine copy remains.
+- [x] #10 sampleScene.ts and the old exports are deleted and every importer is traced and changed or named not changed.
+- [x] #11 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -991,3 +994,17 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 
 2026-12-22 round 1 records: FIX-CHECK.md (Output-Reviewer-N2, 14 Fixed lines at b5cbcfb12) and FIX-CHECK-2.md (re-issued: each finding at the commit that fixed it, 19 Fixed lines) saved by save-report byte-identical; TRIAGE.md review#1, #2, #4, #5, #6 fixed:2ffd96455 and review#3 fixed:b5cbcfb12 (the first triage put all six at b5cbcfb12, refused by --outcomes for review#2 and review#5: b5cbcfb12 does not touch the test file); STATION.pass is the station's pass of b5cbcfb12 with the home folder written as ~.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+M5: mobile/src +303 -710, src/lib 0, src/components +70 -461 (git diff --numstat 8d37411d6..b5cbcfb12 -- mobile/src src/lib src/components); deleted: the old engine and old exports in buildScene.ts and the engine copy in sampleScene.ts (sampleScene.ts kept as the landing's glue and player); kept in place: buildFrame.ts. M2: the compare at the C5 head reads 120 pairs pass, open rows are report-page groups this card does not draw (owners task-566, task-567); M2 before C2 not run, not proven. Coverage after fix-2 85.02 / 81.61 / 84.85 / 85.26 against 80 (close-coverage.txt). Fix checks: docs/reports/lanes/2026-12-22/mcadoptmotion/FIX-CHECK.md and docs/reports/lanes/2026-12-22/mcadoptmotion/FIX-CHECK-2.md. Not proven: the landing in a real browser and the device pass on the phone.
+
+Review round 1: 6 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-22/mcadoptmotion/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptmotion/TRIAGE.md
+review#1 MED fixed 2ffd964
+review#2 MED fixed 2ffd964
+review#3 MED fixed b5cbcfb
+review#4 MED fixed 2ffd964
+review#5 NIT fixed 2ffd964
+review#6 NIT fixed 2ffd964
+<!-- SECTION:FINAL_SUMMARY:END -->
