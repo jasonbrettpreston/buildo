@@ -1,0 +1,8 @@
+c2-sections-red (task-562 T2): mobile/__tests__/engineParity.logic.test.ts run with mobile/src/lib/buildSections.ts absent (makeSections absent)
+FAIL __tests__/engineParity.logic.test.ts
+    Cannot find module '../src/lib/buildSections' from '__tests__/engineParity.logic.test.ts'
+Test Suites: 1 failed, 1 total
+Planted, asserted green in the committed test: one skin course changed in a copied part return changes its sha; a missing number gives sections: no number NOPE; an unknown part gives sections: no part nope.
+Green at C2 (the phone wide run with engineParity):
+Test Suites: 7 passed, 7 total
+Tests:       177 passed, 177 total

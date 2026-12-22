@@ -10,12 +10,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ENGINE_NUMBERS } from '../src/constants/buildAnimation';
 import { makeEngine, type Engine, type EngineConfig } from '../src/lib/buildScene';
+import { makeSections, type ConceptData, type Sections } from '../src/lib/buildSections';
 
 type Mock = { role: string; sha256: string };
 type RecordFile = { role: string; name: string; version: string; bytes: number; sha256: string; portedTo: string[]; scope: string };
 type PortRecord = { schema: string; files: RecordFile[] };
 type SceneFrame = { c: string; k: number; t: number; n?: number[]; o?: number; p?: [number, string]; g?: [string, number]; h?: string };
 type SceneFile = { schema: string; mocks: Mock[]; inputs: { configs: { c: string; cfg: EngineConfig; setup?: { corner?: boolean; lane?: boolean } }[] }; consts: Record<string, { city: string; land: number[]; marks: unknown }>; frames: SceneFrame[] };
+
+type SectionsFile = { schema: string; mocks: Mock[]; inputs: { origin: number[]; materials: string[]; concept: ConceptData; joinMaterials: Record<string, string[]>; free: [string, Record<string, unknown>][]; withMat: [string, Record<string, unknown>][] }; frames: Record<string, unknown>[] };
 
 const FIX = path.resolve(__dirname, 'fixtures/engine');
 const readJson = <T>(file: string): T => {
@@ -53,6 +56,14 @@ export const firstDiff = (a: { id?: string }[], b: { id?: string }[]): string =>
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (canon(a[i]) !== canon(b[i])) return `piece ${i} (${a[i]?.id ?? b[i]?.id ?? '?'})`;
   return 'none';
 };
+
+/** The join (plan 3.6, F-1): the EngineConfig the Build it glue makes from compile(); typed, so a compile shape that stops fitting fails the typecheck. */
+export function joinConfig(P: Sections, body: Record<string, string[]>): EngineConfig {
+  const r = P.compile(), K = r.K, L0 = K.lot, mg = K.plinth;
+  const fpb = K.pieces.filter((p: { face?: string }) => !p.face) as { b: number[] }[];
+  const piv = [(Math.min(...fpb.map((p) => p.b[0])) + Math.max(...fpb.map((p) => p.b[1]))) / 2, (Math.min(...fpb.map((p) => p.b[2])) + Math.max(...fpb.map((p) => p.b[3]))) / 2];
+  return { piv, garden: 'back', lot: { w: L0.w, d: L0.d }, plinth: [-mg[0], L0.w + mg[1], -mg[2], L0.d + mg[3]], trees: [], materials: Object.assign({}, body, P.MAT), skins: r.skins, rows: (S) => { S[0] = { pieces: [] }; S[1] = { pieces: K.pieces }; } };
+}
 
 describe('engine parity frames (task-562, PLAN-562-v4 3.6)', () => {
   it('ENGINE_NUMBERS holds no undefined, NaN or Infinity', () => {
@@ -103,5 +114,53 @@ describe('engine parity frames (task-562, PLAN-562-v4 3.6)', () => {
     const svg = E.modelSVG(E.thetaAt(t), stOf(E, t), pcs);
     const svg2 = svg.slice(0, 100) + (svg[100] === 'x' ? 'y' : 'x') + svg.slice(101);
     expect(sha(svg2)).not.toBe(sha(svg));
+  });
+
+  describe('sections (T2, C2)', () => {
+    const file = readJson<SectionsFile>(path.join(FIX, 'sections.parity.json'));
+    const inp = file.inputs;
+    const c = { x: (u: number): number => inp.origin[0] + u, y: (v: number): number => inp.origin[1] + v };
+
+    it('the sections frames name the record roles sections, sections-ext, splice and settings', () => {
+      need(file, ['schema', 'mocks', 'inputs', 'frames'], 'sections.parity.json');
+      expect(file.mocks.map((m) => m.role)).toEqual(['sections', 'sections-ext', 'splice', 'settings']);
+      expect(mocksProblems(file.mocks, record())).toEqual([]);
+    });
+
+    it('every part, each with every material where it takes one, and compile for metal and brick equal the frames', () => {
+      const P = makeSections(inp.concept), got: Record<string, unknown>[] = [];
+      for (const [p, o] of inp.free) { const r = P.parts[p](o, c, undefined, 0); got.push({ p, m: null, n: r.pieces.length, h: shaOf(r) }); }
+      for (const [p, o] of inp.withMat) for (const m of inp.materials) { const r = P.parts[p](o, c, m, 0); got.push({ p, m, n: r.pieces.length, h: shaOf(r) }); }
+      for (const m of ['metal', 'brick']) {
+        const r = makeSections({ ...inp.concept, material: m }).compile(), K = r.K;
+        got.push({ compile: m, lot: K.lot, plinth: K.plinth, setbacks: K.setbacks, key: K.key, pieces: shaOf(K.pieces), rooms: shaOf(K.rooms), rooms2: shaOf(K.rooms2), skins: shaOf(r.skins), used: r.used });
+      }
+      const want = file.frames.filter((f) => !('refusal' in f));
+      expect(want).toHaveLength(92);
+      got.forEach((g, i) => expect(g).toEqual(want[i]));
+    });
+
+    it('the two named refusals: a missing number and an unknown part', () => {
+      const ref = file.frames.filter((f) => 'refusal' in f) as { refusal: string; message: string }[];
+      expect(ref.map((r) => r.refusal)).toEqual(['number', 'part']);
+      expect(() => makeSections({ ...inp.concept, parts: [['wall', { id: 'x', u: [0, 'NOPE'], v: [0, 1000], z: [0, 1000] }]] }).compile()).toThrow(ref[0].message);
+      expect(() => makeSections({ ...inp.concept, parts: [['nope', {}]] }).compile()).toThrow(ref[1].message);
+    });
+
+    it('a planted change is caught: one skin course changed in a copied part return changes its sha', () => {
+      const P = makeSections(inp.concept), r = P.parts.wall(inp.withMat[0][1], c, 'brick', 0);
+      const planted = JSON.parse(JSON.stringify(r)) as typeof r;
+      planted.skins[0][1].brick.course += 0.01;
+      expect(shaOf(planted)).not.toBe(shaOf(r));
+    });
+
+    it('the join: compile of the synthetic concept (metal) through the Build it glue equals the three join scene frames', () => {
+      const scene = readJson<SceneFile>(path.join(FIX, 'scene.parity.json'));
+      const E = makeEngine(joinConfig(makeSections(inp.concept), inp.joinMaterials));
+      const each = E.scope().BUILD_TIMING.options.each;
+      expect({ city: shaOf(E.cityLayer()), land: [E.landAt(1)], marks: E.marks() }).toEqual(scene.consts.join);
+      const got = [E.turnStart(1), E.turnStart(1) + each / 2, E.turnStart(1) + each - 16].map((t) => sceneFrame('join', E, 1, t, true));
+      expect(got).toEqual(scene.frames.filter((f) => f.c === 'join'));
+    });
   });
 });

@@ -426,3 +426,23 @@ export type EngineNumbers = typeof ENGINE_RAW;
 export const ENGINE_NUMBERS: DeepReadonly<EngineNumbers> = ENGINE_RAW;
 /** The motion numbers the ported rowFix and liftH read: grow (m/s, v29-settings.js :15) and PV, the easing's peak speed (v29-motion.js :19). */
 export const ENGINE_MOTION = { grow: 14, PV: 1.875 } as const;
+// ===== SECTION NUMBERS (task-562 C2; MF-150; PLAN-562-v4 section 3.2; RR-1289) =====
+/** The pre-built sections' materials, [light, dark] pairs: base (the sections file :20) and ext (the sections extension :7-8), merged in that order. */
+export const SECTION_MATERIALS = {
+  base: { metal: ['#dcdedb', '#8c928e'], brick: ['#c98c6e', '#8c5843'], fascia: ['#f3f1ec', '#b7b2a9'], band: ['#d8cfc1', '#9b8f7d'] },
+  ext: {
+    stucco: ['#efe9df', '#aba293'], lap: ['#e7e2d7', '#9c9585'], batten: ['#dfe2dd', '#8f9690'], stonev: ['#d3c9ba', '#877c6b'], panel: ['#dad7d0', '#8f8b83'],
+    coping: ['#cfd2cf', '#7f8481'], cornice: ['#f4f1ea', '#b9b3a8'], gutter: ['#e4e6e3', '#9aa09c'], deck: ['#c9a982', '#82674b'], step: ['#dedad1', '#9d978c'],
+  },
+} as const;
+/** The skins the sections draw by the engine's skin kinds, metres and screen px: the seam's line and width and the brick (the sections file :21), the
+ *  lap, batten and panel skins (the extension :12-14), the stone and shingle courses (v29-settings.js :107-108). */
+export const SECTION_SKINS = {
+  seam: { line: 'rgba(64,70,68,.34)', w: 0.32 },
+  brick: { course: 0.3, len: 0.9, line: 'rgba(252,244,234,.62)', w: 0.32 },
+  lap: { course: 0.18, len: 999, line: 'rgba(84,76,64,.34)', w: 0.3 },
+  batten: { gap: 0.4, line: 'rgba(66,72,68,.42)', w: 0.42 },
+  panel: { course: [1.2], len: [2.4], line: 'rgba(70,70,66,.36)', w: 0.34 },
+  stone: { course: [0.24, 0.18, 0.3], len: [0.55, 0.38, 0.7, 0.45, 0.62], line: 'rgba(116,100,80,.42)', w: 0.34 },
+  shingle: { course: 0.28, tab: 0.4, siding: 0.2, line: 'rgba(250,246,240,.2)', w: 0.3 },
+} as const;
