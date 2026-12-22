@@ -1,0 +1,3 @@
+task-563 C4 red b: the engineTimeOf cases added, the same attempt (test and card file staged); exit 1, the root typecheck refuses the missing exports:
+src/tests/surfaces/web-landing.ui.test.tsx(26,64): error TS2305: Module '"../../components/surfaces/web/sampleScene"' has no exported member 'engineTimeOf'.
+src/tests/surfaces/web-landing.ui.test.tsx(26,97): error TS2305: Module '"../../components/surfaces/web/sampleScene"' has no exported member 'webCameraOf'.

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:25:00Z'
+updated_date: '2026-12-22T22:36:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -972,4 +972,8 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 C2: phone loader on loaderEngine(); thin marks/sceneAt/titleAt/sampleOf/lotFillAt/rollerAt and atScreenWidth in buildFrame.ts; glowOf, MODEL_ROWS below END; port returns thumbSVG, ISO_VB. Plan differences: S12 the engine rows measure 0 m3 in Options 1, 2 and 8 (plan assumed overlap kept; re-pinned to 0 with a planted case); S14 samples unchanged (plan expected moves); titles move only for Options 1, 4 and 8; F17 re-scaled to 7240. Evidence c2-phone-red, c2-property-red, c2-before-after. M2 after C2 blocked as before.
 
 2026-12-22 C3: old engine (buildScene.ts 4-535) and old rows (buildAnimation.ts, 10,303 B as measured in the plan) deleted; PHONE_VIEW, ISO_VB, thumbSVG below END from the one engine; S9/S9b merged (outside the port: none of either timing table; inside: PORT_TYPED against ENGINE_NUMBERS.BUILD_TIMING, the S9b set kept so the port's two 0.22 stay out of the count). Red c3-s9-red.txt; phone wide set 236 pass, 10 s.
+
+2026-12-22 RR-1310 (operator delegation): one card on the re-priced path; the re-projected-high test dropped; per-commit caps and the 322,000 stop kept.
+
+2026-12-22 C4: sampleScene.ts plays loaderEngine() through engineTimeOf and webCameraOf at the engine's pace (RR-1306); its engine copy deleted; hasModel on MODEL_ROWS; thumbSVG wraps the engine picture; OPTION_EACH below END (the web reads only buildScene.ts). Differences from the plan: red a and b both stop at the root typecheck (missing exports); the engine's shadow filters mapped to lsa-soft/lsa-softer, so the defs svg and css rule stay; only the crown pin re-pinned; 42 port lines of fallbacks.
 <!-- SECTION:NOTES:END -->
