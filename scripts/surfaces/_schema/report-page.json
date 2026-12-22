@@ -631,6 +631,93 @@
       "line.rate_limited"
     ]
   },
+  "standard": {
+    "$comment": "MF-148 · task-560 (ADOPT.GEN-1; RR-1260 \"standard for everyone.\", RR-1262, RR-1270 item 4, RR-1286, RR-1287, RR-1301; docs/specs/02-web-admin/mcadopt-standard.md): the standard element set, declared once. elements maps the 12 RR-1260 names to part-role prefixes (a role cell is filled when a part whose role is the prefix or starts with it and a dot has no why; a waiting value is listed apart by report-schema --dry-report) or to a page section (filled when the section exists). The field table maps: 3D concepts to concepts, Title to title, By-law specifications to bylaw_specs, Cost to build to cost, Max build size to size, From above / from the side to above plus side, By-law variances to variances, Build bigger with projects to bigger, Ad slot to ad, Known lot size to lot_size, Lot details to lot_details. The comparison tool groups them coarser in its ELEMENT_MAP (above plus side is above_side, variances plus bigger is variances); there is no second map. The confidence word is the size element (part size.badge), so there is no 13th key. ad: positions equal the ad contract caller_resolved_slots (one home); position 1 is the section ad_oN bound to ad_position_1 with option oN, position K from 2 to 4 is a section ad_oN_pK bound to ad_position_K with the same option key (task-566 draws them); RS-13 counts the ad cell filled when an ad section on the option binds position 1, and an off position is not a gap. evidence is the glob RS-15 reads (the ADOPT.COMPARE subset tables, newest by startedAt). ready is the display switch (an option not in ready is hidden by the projection); accepted is the gate list of RS-13 (strict) and RS-15, and only a switch-on card (task-278 to task-284) adds to it. standard, ready and accepted are the comparison tool's DEFAULT_SHA_EXCLUDES, so the drawn sha ignores them.",
+    "elements": {
+      "concepts": {
+        "roles": [
+          "gal",
+          "bp",
+          "view"
+        ]
+      },
+      "title": {
+        "roles": [
+          "label",
+          "number",
+          "title",
+          "tag"
+        ]
+      },
+      "bylaw_specs": {
+        "roles": [
+          "spec_label",
+          "bylaws"
+        ]
+      },
+      "size": {
+        "roles": [
+          "size",
+          "unit"
+        ]
+      },
+      "cost": {
+        "roles": [
+          "cost"
+        ]
+      },
+      "above": {
+        "roles": [
+          "above",
+          "lotview"
+        ]
+      },
+      "side": {
+        "roles": [
+          "side"
+        ]
+      },
+      "variances": {
+        "roles": [
+          "var_label",
+          "nbr"
+        ]
+      },
+      "bigger": {
+        "roles": [
+          "bigger"
+        ]
+      },
+      "ad": {
+        "positions": [
+          "ad_position_1",
+          "ad_position_2",
+          "ad_position_3",
+          "ad_position_4"
+        ]
+      },
+      "lot_size": {
+        "section": "lot_size"
+      },
+      "lot_details": {
+        "section": "lot"
+      }
+    },
+    "evidence": "docs/reports/lanes/*/*/compare-<option>-subset-*.json"
+  },
+  "ready": [
+    "o1",
+    "o2",
+    "o3",
+    "o4",
+    "o7",
+    "o9",
+    "o10",
+    "o11",
+    "o12",
+    "o13"
+  ],
+  "accepted": [],
   "sections": [
     {
       "kind": "title",

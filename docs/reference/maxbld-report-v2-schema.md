@@ -37,6 +37,8 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | RS-8 | PASS | every sponsored placement declares a FAIL, blocking "Sponsored" disclosure; offers stay top-level | — | 0 |
 | RS-9 | PASS | every catalogue row is declared in the report or listed not_in_report with a reason | — | 0 |
 | RS-11 | PASS | every decided ruling that pins registry values (Q-1/Q-2/Q-3 semi_half rules) still holds them | — | 0 |
+| RS-13 | WARN | every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape | — | 22 |
+| RS-15 | PASS | every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0) | — | 0 |
 
 ## Report gaps by section
 

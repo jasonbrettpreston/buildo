@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:49:00Z'
+updated_date: '2026-12-22T19:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -759,4 +759,6 @@ Dated note 2026-12-22 (task-569, ADOPT.STORED): item 3's 'Today's slot is positi
 2026-12-22 commit 0 (lane mcadoptgen): prereg-MF-148-1.json (round 289; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-15, FE-18, FE-22, FE-23, FE-34, FE-54 each read RULED by cite-parse isRuled at the parent), docs/reports/panels/MF-148.json and the launch review context context-r2.md. The section 8 note on task-561 and the owed note on task-278 already landed on the board at 366b359cf (by the card tool), so C0 does not write them again. RR-1301 (operator, verbatim: Garden Suite + House is hidden until turned on) answers the plan's pending o5 wording: o5 stays outside ready as built.
 
 C1 (report-compare --ruled, plan 3.7): red by a commit attempt with the test and card only, then the code.
+
+C2 (standard, ready, accepted, RS-13, RS-15, --dry-report; plan 3.1 to 3.3): red by a commit attempt with the test and card only, then the code.
 <!-- SECTION:NOTES:END -->

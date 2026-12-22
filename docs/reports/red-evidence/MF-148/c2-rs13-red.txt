@@ -1,0 +1,18 @@
+# c2 rs13 red: commit attempt with only the test and card staged, refused by the pre-commit related run at parent a266761df
+   × RS-13 the standard element set (MF-148 C2) > the committed tree: accepted is empty, ready leaves out o5, o6 and o8, the 12 elements are declared, and RS-13 only warns 20ms
+   × RS-13 the standard element set (MF-148 C2) > FAILs on an accepted option with an empty standard element cell (o5 planted into ready and accepted) 15ms
+   × RS-13 the standard element set (MF-148 C2) > FAILs on an accepted id not in ready, a duplicate in ready, a ready id that is no option section, and a missing element name 21ms
+   × RS-13 the standard element set (MF-148 C2) > FAILs on an ad positions list that differs from the ad contract caller_resolved_slots (one home) 16ms
+   × RS-13 the standard element set (MF-148 C2) > a role cell is filled by a part with no why (a label counts), a waiting value is listed apart, and a page cell by its section 15ms
+ FAIL  src/tests/report-schema.logic.test.ts > RS-13 the standard element set (MF-148 C2) > the committed tree: accepted is empty, ready leaves out o5, o6 and o8, the 12 elements are declared, and RS-13 only warns
+AssertionError: expected undefined to deeply equal []
+ FAIL  src/tests/report-schema.logic.test.ts > RS-13 the standard element set (MF-148 C2) > FAILs on an accepted option with an empty standard element cell (o5 planted into ready and accepted)
+TypeError: Cannot read properties of undefined (reading 'push')
+    403|   it('FAILs on an accepted option with an empty standard element cell …
+ FAIL  src/tests/report-schema.logic.test.ts > RS-13 the standard element set (MF-148 C2) > FAILs on an accepted id not in ready, a duplicate in ready, a ready id that is no option section, and a missing element name
+Error: no gate RS-13
+ FAIL  src/tests/report-schema.logic.test.ts > RS-13 the standard element set (MF-148 C2) > FAILs on an ad positions list that differs from the ad contract caller_resolved_slots (one home)
+TypeError: Cannot read properties of undefined (reading 'elements')
+    426|   it('FAILs on an ad positions list that differs from the ad contract …
+ FAIL  src/tests/report-schema.logic.test.ts > RS-13 the standard element set (MF-148 C2) > a role cell is filled by a part with no why (a label counts), a waiting value is listed apart, and a page cell by its section
+TypeError: RS.standardCells is not a function
