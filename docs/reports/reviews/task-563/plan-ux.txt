@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-22T20:57:30.724Z file_sha256=e72bcedf3b30b581c59d984de66312fd2acf5dc1cee089c375043f1f689bc3d1 prompt_sha256=1b345d3a7d68e75a69c0235928bffb146b745f362d7e1f451c59ec402c0f9ce8
+🔍 Lens review of docs/reports/reviews/task-563/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §17 "react-native-svg honouring vector-effect (on device)" vs design "stroke-width:1.2; vector-effect:non-scaling-stroke" — the loader's line widths on the phone move from the working ppu scaling to an attribute whose SvgXml support is unverified, so the person can see lot and edge lines thicken and thin with the zoom, and the plan states the on-device pass "is not a close gate" — make the one on-device vector-effect check a close gate, or keep the numeric width path until it has been seen on Hermes.
+
+DEFER severity=MED — plan §4.5 "the landing animates with its own timing (each 2400) and the engine builds each option fully inside its window" — the person watching the web landing sees the approved motion "turn: 55, /* rule 1: the camera's turn (and tilt), degrees a second, at most */" played 3450/2400 faster, and each option settling at up to 2087 web ms against the engine's 2160 to 3000 ms — the plan's own undo is adopt the engine's 3450 (task-16); confirm the operator accepts the faster landing or hand the retune to task-16 now.
+
+DEFER severity=MED — plan §4.5 "for a built subset (T13: o6, o7, o8), the engine draws each option from its own previous row n-1, not from the previous built option" — on the landing's subset the person sees option 7 and 8 grow out of rows that were never shown, frames that do not belong to the option on screen — landing demo only, design silent on the interpolation, named as a known approximation; name it in the task-16 note so the owner of the landing sample sees it.
+
+DEFER severity=LOW — plan §4.5 "the engine emits url(#soft) and url(#softer), while the landing defines lsa-soft and lsa-softer" — the remap covers two ids and no web test asserts the mapped svg holds no remaining un-namespaced url(#id), so any extra engine id would reach the person as an unpainted path — have the C4 step assert the rendered landing svg contains no dangling url(#id) after the replace.
+
+DEFER severity=LOW — plan §17 "whether report-compare's "checking" page draws the loader (M2)" — if the report's checking state draws the loader, the person there sees the moved loader drawing and the changed counter sample numbers, and the plan leaves that state unverified behind a conditional compare run — keep the C2 compare run on this state and record its result before C2 closes.
+
+REJECT — plan §12 "The sample values move (S14 measured), and they are illustrative only, never a lot figure" — the person watching the phone loader sees different rolling sample numbers than today's pins — harmless because the approved mock's engine rows are the design source and the counter still never lands on a lot figure (RR-0519); the hold, list end and STORY_MS 39,790 are kept unchanged.
+
+VERDICT: FAIL on the person's experience
+States checked: phone loader (loading), phone loader Reduce Motion still, phone error (onFailed), phone report steady, phone report checking (M2 unverified), web landing first view and seeks, web landing rows with no model (o9 to o13), web landing Reduce Motion calm, web landing fold, Skip, Replay   Dead ends found: 0
+
+---
+⏱  43054ms (43.1s)
+📊 Tokens — total: 55583, input: 44357, output: 11226, reasoning: 10467

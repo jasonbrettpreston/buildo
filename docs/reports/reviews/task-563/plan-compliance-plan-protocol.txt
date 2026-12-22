@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T20:57:30.711Z file_sha256=5fb51af2140947db81ceb422bd1957cfd71de000fbeb7ff2e793fa9648a11e3e prompt_sha256=25e12ae902687165c2431b7d10f9cafa1c1693ba7903b6525f07cfd089c8a84e
+🔍 Lens review of docs/reports/reviews/task-563/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — plan-protocol dated note 2026-11-20 (M-246) item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder (Spec 08 section 7 rules 5 and 7" — PLAN-563-v1 section 10 C3 "Seats asked as in standard section 3. Result: owed." — the plan commits to the mcadopt-standard seat list, not the Spec 08 section 7 lens set that the close check enforces, so the lane can run the wrong seat list and only be refused at close — fix: name the rule-lists.mjs lensSet ids and the separate grounder in C3 and in section 12.
+
+DEFER severity=LOW — task-562 dated note "Motion frames add roles to the mocks list of scene.parity.json and append to the motion entry's scope and portedTo (an array of repo paths) in engine-port-record.json." — PLAN-563-v1 section 3 "Nothing is added there. The motion frames go into a new motion.parity.json (ruling 2e allowed both)." — the deviation from the pasted note rests on ruling 2e, which is not in the pasted context (cannot see), so the clause is met only by assertion — fix: paste ruling 2e's words into the plan, or add the motion roles to scene.parity.json's mocks list as the note says.
+
+DEFER severity=LOW — plan-protocol 5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-563-v1 section 8 "Estimates are mine unless marked measured." — the plan carries byte-size bands but neither a MEASURED/GUESS tag per line nor any time estimate for task-563 — fix: tag each size line MEASURED (with the measuring command) or GUESS, and add one time estimate line.
+
+DEFER severity=NIT — plan-protocol 5.6 "INFRASTRUCTURE that caused today's errors is fixed only where it blocks this plan (infra freeze rule) and is listed in the plan as tasks with sources" — PLAN-563-v1 section 13 "The Expo web target's react-native-web gap in the linked mobile/node_modules: environment, named in 4.8, no card. Raised to the orchestrator." — an infrastructure item is named but not recorded as a sourced task — fix: either record it as a task with its source line, or state that 5.6 does not apply because it blocks neither this card nor the plan.
+
+MET — AC #11 / RR-1242 "The checklist stages A to F are in the plan (RR-1242)." — PLAN-563-v1 section 10 "A1 Size at registration. ... F1 Counts are taken from files. Nothing is called done without its result line." — stages A to F are carried with a section and a result line each.
+
+MET — AC #8 "The motion parity frames pass and a test holds buildFrame.ts equal to them, proven red on a planted change." — PLAN-563-v1 section 4.7 "Planted cases, asserted in the committed motion block (each is red-detecting): (p1) a copy of M1's governed moves with moves[1].b + 1e-9" — 87 records plus planted cases p1 to p6, each tied to a refusal or a differing sha.
+
+MET — AC #3 M3 "strict RS-13 is stated for every option touched, by whether ADOPT.GEN-1 has landed." — PLAN-563-v1 section 11 "Strict RS-13 is not applicable: ADOPT.GEN-1 (task-560) is RUNNING, not landed, and the card touches no report option." — the landed state is named and the option scope is stated as none touched.
+
+MET — AC #7 M7 "The diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data." — PLAN-563-v1 section 4.7 "Synthetic tracks only (RR-1251, M7)." — tracks are synthetic and section 11 M7 bars mock labels, page files and trial data.
+
+MET — AC #10 "every importer is traced and changed or named not changed." — PLAN-563-v1 section 9 "mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it imports useParcelLookup whose exports and line count are unchanged by the one-line import swap" — readers are one path per line with a reason over 30 characters.
+
+MET — AC #5 M5 "lines added and removed in the three named source trees are reported" — PLAN-563-v1 section 11 "at close, git diff --numstat <C0 parent>..HEAD -- mobile/src src/lib src/components is reported." — the reporting command and the deleted/kept names are fixed in the plan.
+
+REJECT — scope grounder note (3) "AC10 and item 3 read: the engine copy in it is deleted; the file stays as the landing's glue and player" — accused of not deleting sampleScene.ts although AC #10 says "sampleScene.ts and the old exports are deleted" — the pasted scope grounder note (3) re-reads AC10 as the engine copy deleted, and the plan's M5 line names the engine copy deleted and the file kept.
+
+REJECT — card "Not on this card: ... any scene, page file, mock-only text or trial data" — accused of adding an unruled non-scaling-stroke string pass over the engine's SVG output — the pasted mock line report-phone-v34.html:554 "stroke-width:1.2; vector-effect:non-scaling-stroke" names that attribute, and the plan marks the pass MINE with an undo.
+
+VERDICT: PASS
+Clauses checked: 24   Unmet: 0
+Rules met: none
+
+---
+⏱  37234ms (37.2s)
+📊 Tokens — total: 38614, input: 28454, output: 10160, reasoning: 8834

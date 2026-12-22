@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T20:57:30.706Z file_sha256=8c38f8cec32514b29101fd10eb590085defe2c8f980a8e26a3e293479934d466 prompt_sha256=9043eeff6a8863be0b5f1f3feb78e27f75c43c238220ae12dddf323e279a9b02
+🔍 Lens review of docs/reports/reviews/task-563/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — RR-0769 "1. yes 2. yes 3. 1) we do not need the compliance reviews of the content itself - just the coding of it" — plan 1.2 "That breaks RR-0769 (6) \"no roll-back\" and R2 (roll to the sample), which the repo's rollerAt honours" — the reason the plan keeps rollerAt as a thin function cites operator words (RR-0769 (6) no roll-back, R2) that do not appear in the pasted RR-0769 ruling, so the widened thin-function list cannot be verified from the pasted clauses — fix: quote the passed ruling text or have the grounder record that sub-item before the fold.
+DEFER severity=LOW — task-562 note "Motion frames add roles to the mocks list of scene.parity.json and append to the motion entry's scope and portedTo" — plan 3 "scene.parity.json \"mocks\" already holds the roles engine, motion and settings (scene.parity.json:3). Nothing is added there. The motion frames go into a new motion.parity.json (ruling 2e allowed both)." — the plan departs from the pasted note's file placement on the strength of a ruling 2e that is not pasted — fix: either cite the pasted words for 2e or state in section 3 that the note's mocks-list requirement is already met at scene.parity.json:3 with no edit.
+DEFER severity=LOW — AC #4 M4 "the motion shows no report field; its numbers are engine constants, with no literal in a binding" — plan 4.1 "Order of arithmetic and inline literals are kept as written, so outputs equal the mock bit for bit." — the ported motion region keeps inline literals (the SIZE cls value pinned by F10b) and M4 reads "no literal in a binding" only as the component/prop layer, leaving the literal reading of M4 to the grounder — fix: state in M4 that inline literals occur only inside the buildFrame maths region and none in a component or prop binding.
+MET — scope ruling (3) "sampleScene.ts is edited in place; AC10 and item 3 read: the engine copy in it is deleted; the file stays as the landing's glue and player" — plan 1.4 and P8 — engine copy (108-465, 509-607) deleted in place, glue and player kept, M5 names the engine copy as deleted and the file as kept.
+MET — scope ruling (4) "The web imports buildScene.ts by relative path; buildFrame.ts's two @/ lines are not changed." — plan 4.2 — "The '@/' specifiers are unchanged (scope ruling 4); only the name lists change."
+MET — scope ruling (2) "The loader keeps its hold, list end and STORY_MS 39,790 as inputs over the engine's marks" — plan 1.2 — HOLD_MS 1020, list end 35,000 and STORY_MS 39,790 kept on top of E.marks().
+MET — scope ruling (1) "expected about 222,000, high about 312,000, stop 340,000; one card, no split" — plan 8 — re-measured 176,000 expected / 270,000 high against the 340,000 stop, one card, overshoot goes to the grounder and the lane does not split.
+MET — AC #11 "The checklist stages A to F are in the plan (RR-1242)" — plan 10 — sections A1 to F1 each carry a result line.
+MET — RR-0750 "(2) List ends at 35s" — plan 1.2 — "list end (35,000 ms, RR-0750 (2))" kept as the loader's input.
+MET — task-562 note "They are exported once from mobile/src/lib/buildScene.ts and mobile/src/constants/buildAnimation.ts, and this card imports them rather than copying them" — plan 1.1 — liftH, rowFix, restsOn, growU, ease and PV imported from '@/lib/buildScene', never copied; PA ported here.
+MET — AC #7 M7 "The diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data" — plan 4.7 and M7 — synthetic tracks only, generator stays in scratch and is never committed, no FE-48 barred marker string enters buildFrame.ts, the record or motion.parity.json.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 0
+Rules met: none
+
+---
+⏱  35640ms (35.6s)
+📊 Tokens — total: 62863, input: 52844, output: 10019, reasoning: 8992

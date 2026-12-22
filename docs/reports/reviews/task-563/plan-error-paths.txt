@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-22T20:57:30.730Z file_sha256=e72bcedf3b30b581c59d984de66312fd2acf5dc1cee089c375043f1f689bc3d1 prompt_sha256=0d791ba7f9f845864e81be7595742ed65dd7d3918ae02da16fd545c0d36b0654
+🔍 Lens review of docs/reports/reviews/task-563/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-563-v1 §4.5 "in web option i (0-based) it returns E.turnStart(ns[i]) + (t - (7000 + i x 2400)) x (3450 / 2400)." — ns holds only the built options while the web option windows still cover all eight rows, so in T13 (ns [6,7,8]) windows 4 to 8 index ns[i] undefined and return NaN into thetaAt, camAt, piecesAt and modelSVG, and an empty ns does the same from 7000 ms onward — clamp the index to the last available entry or return the prior mapped engine time when ns is short or empty, and test every option window for the T13 subset and the empty list.
+DEFER severity=MED — PLAN-563-v1 §14 "A throw in the engine at frame time is caught by the frame loop's try/catch and calls onFailed (BuildAnimation.tsx:168-178). loaderEngine() is lazy, so its first construction happens inside a frame or inside startSample." — the loop stop and the singleton cache only success, so a deterministic makeEngine or per-frame throw recurs at frame rate and calls onFailed on every frame with no stop or error memo stated — cache the failure in loaderEngine and stop the frame loop on the first catch, with a test that counts onFailed calls.
+DEFER severity=LOW — PLAN-563-v1 §4.7 "writes a temp file beside the frames file and renames it over motion.parity.json only after the whole run succeeds." — a failed generator run leaves the temp file inside mobile/__tests__/fixtures/engine/, and that folder is on the Files line, so a later folder stage can commit it — unlink the temp in a finally block or write it in the scratch folder and confirm git status is clean before staging.
+REJECT — PLAN-563-v1 §4.3 "loaderEngine is lazy: let L: Engine | null = null; export const loaderEngine = (): Engine => (L ??= makeEngine())." — looks like a double-init or half-built singleton if the first call throws — JS is single-threaded and the assignment happens only on success, so a throw leaves L null and the next attempt rebuilds cleanly, with no persisted state.
+REJECT — PLAN-563-v1 §16 "Database: adds no table, the card changes engine code, its numbers, test frames and the landing player only; no migration and no SQL" — looks like a write or count a double-submit could duplicate — there is no store, request or counted event, and motion.parity.json is replaced by rename, so there is no key to dedup and no duplicate side effect.
+DEFER severity=LOW — PLAN-563-v1 §14 "A page row absent leaves the cover cell Loading (coverCellsOf, buildFrame.ts:111-118, unchanged)." — the change lists row absent as an applicable empty path but names no bound or error transition for that cover cell — confirm that the loader's 60 s give-up (RR-0341) or stageFailed clears the cell and add a test, or record why Loading remains correct on that page.
+
+VERDICT: FAIL on error-path safety
+Paths walked: lazy engine init and retry, frame-loop throw and onFailed repeat, engineTimeOf empty and subset ns, motion fixture generation and failed-run residue, DB write and count idempotency, row-absent cover cell   Unguarded: 3
+
+---
+⏱  69665ms (69.7s)
+📊 Tokens — total: 62705, input: 44358, output: 18347, reasoning: 17598
