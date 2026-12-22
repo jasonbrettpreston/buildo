@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:15:00Z'
+updated_date: '2026-12-22T18:03:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -83,4 +83,6 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (task-569, from its plan grounder's ruling: reality-check#1, #3, #4, ux#3): the concept heart writes through useConceptHeart, the hook task-569 adds in mobile/src/hooks/useTrackedLots.ts. A 409 REPORT_NOT_CURRENT from the concept save is a normal state: this card shows heart.failed and reopens the lookup so the record is written. Four states: 1 no concept saved (list concept null, option heart on); 2 concept saved (PATCH 200 echoes it, the list carries the id); 3 saved but no longer offered (the list still sends the id, the page's concepts lack it, this card falls back to the first concept); 4 signed out (the gate answers before any read, the hook returns null). Pressing the option heart clears the saved concept; this card's plan says whether a notice shows then.
+
+Dated note 2026-12-22 (task-562 plan PLAN-562-v2): conceptFit returns { evaluated: false } while concept-fit-rules.json is unruled; this card binds that to the existing key build.not_evaluated. The sheets helpers of the v33 round (V33BX, the MKBP tone and texture edits at build-v33.mjs:73-78) and v29-parts.js inst and bp are this card's, not task-562's. This card's plan says where the fit runs under standard rule 5 (a fitted size computed on the phone is client maths).
 <!-- SECTION:NOTES:END -->

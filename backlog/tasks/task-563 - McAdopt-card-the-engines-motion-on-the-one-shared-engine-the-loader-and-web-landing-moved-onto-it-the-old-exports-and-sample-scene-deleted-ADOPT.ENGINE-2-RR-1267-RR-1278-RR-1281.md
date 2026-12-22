@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T18:03:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -66,3 +66,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #10 sampleScene.ts and the old exports are deleted and every importer is traced and changed or named not changed.
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (task-562 plan PLAN-562-v2; scope follow-up ruling 4a): growU, restsOn and PV enter with rowFix in task-562 (rowFix calls growU and restsOn, v29-motion.js:109, :118, :122; growU reads PV and R.grow). They are exported once from mobile/src/lib/buildScene.ts and mobile/src/constants/buildAnimation.ts, and this card imports them rather than copying them. PA stays with this card: it is read only by needT and allow (v29-motion.js:24-25), which this card ports. The old engine region in buildScene.ts is delimited by ENGINE CORE PORT markers. buildScene.logic.test.ts S9 reads the old region and S9b reads the port; the two merge when this card deletes the old code. The web line of AC14 is re-answered here.
+<!-- SECTION:NOTES:END -->

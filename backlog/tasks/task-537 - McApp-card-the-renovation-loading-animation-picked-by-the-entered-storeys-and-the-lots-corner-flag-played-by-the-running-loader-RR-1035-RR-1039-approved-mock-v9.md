@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-22T18:03:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -60,4 +60,6 @@ Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.2): task-555
 Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#6; PLAN-555-v4 section 9.2): the earlier note said which version plays for 0.5, 1.5, 2.5, 3.5 and 4 is this card's to decide. This card's body already rules it (RR-1039): entered storeys 0.5 and 1 pick the 1 storey version; 1.5 and 2 pick 2; 2.5 and 3 pick 3; 4 or more picks 3 for now. task-555 accepts exact half steps up to the setting house_details_storeys_max (seeded 4), so only 3.5 is open here.
 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" and "4. yes"; RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The design source moves from mock v9 to the approved phone report mock, drawn on the one shared engine: the renovation animation is played by the loader that task-564 (ADOPT.LOADER) builds on the engine that task-563 (ADOPT.ENGINE-2) lands, not by a second loader (the build rule of RR-1039 stands). Milestone m-8 (it had none). It now depends on task-563 and task-564 as well as task-138 and task-510. The selection rule of RR-1039 and the notes of 2026-12-09 to 2026-12-21 stay.
+
+Dated note 2026-12-22 (task-562 plan PLAN-562-v2): the engine factory carries reno as a typed hook interface only (ostart, plan, flat, N, extra, spin, cammod), off by default, with no renovation data and no reno frames; this card wires it and adds its frames.
 <!-- SECTION:NOTES:END -->
