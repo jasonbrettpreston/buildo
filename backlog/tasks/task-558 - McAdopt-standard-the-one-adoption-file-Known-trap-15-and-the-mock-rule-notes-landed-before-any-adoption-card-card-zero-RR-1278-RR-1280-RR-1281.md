@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:49:00Z'
+updated_date: '2026-12-22T02:52:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -542,4 +542,8 @@ regression#1 MED folded Mock 10, the loading
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 taken on the board at lane launch (lane mcadoptstd, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstd, branch wf2/mcadoptstd), RR-0240
+
+2026-12-22 C1 (lane mcadoptstd): the trap-count pin FP1 re-pinned 14 to 15 at rule-lists.logic.test.ts:1323 and :1326; red proven by the pre-commit related run before trap 15 lands (evidence docs/reports/lanes/2026-12-22/mcadoptstd/red-C1.out).
+
+2026-12-22 C1 form: the pre-commit related run refused the attempt (1 failed, 131 passed: FP1 expected 15, got 14), so, as the task-556 C1 precedent (4564c111d), C1 commits the red evidence and the card; the re-pinned test lands in C2 with trap 15.
 <!-- SECTION:NOTES:END -->
