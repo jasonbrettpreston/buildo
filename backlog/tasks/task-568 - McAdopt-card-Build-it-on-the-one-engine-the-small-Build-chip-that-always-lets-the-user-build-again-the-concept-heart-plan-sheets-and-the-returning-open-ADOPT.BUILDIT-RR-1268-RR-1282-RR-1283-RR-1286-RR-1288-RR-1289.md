@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:51:00Z'
+updated_date: '2026-12-22T19:52:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -91,4 +91,6 @@ Dated note 2026-12-22 (from task-562's plan): bind the result evaluated false of
 Dated note 2026-12-22 (grounder, RR-1294, RR-1298): this card takes G1 and G2 of the heart rule. G1: the concept PATCH, when the lot is not tracked, tracks the lot, stores its record, then writes the option and the concept in one request, and a refused press leaves no tracked lot; the 404 at route.ts:158 and its test at parcels-tracked.infra.test.ts:763 change; Files add src/app/api/parcels/tracked/route.ts, src/lib/parcels/tracked.ts and their tests. G2: useConceptHeart draws on an untracked lot and refreshes the tracked state after the 200. Size re-registered: expected about 227,000, stop 240,000 (G1 about 40,000, G2 about 5,000); the stop is accepted by the operator. Operator ruling RR-1302 (2026-12-22), verbatim, the part on this: "2. yes add" (in reply to the proposal to join this work to this card with the raised stop). Also RR-1302 item 1 with RR-1299: the first figure of the Build bubble middle line is the actual built area of the design (body plus the by-law-allowed extras), which can be less than max build; the fit aims at 100 percent of the option max build figure the report shows, read from the server; the by-law rule shape for the extras is sized before this card is planned (RR-1238).
 
 Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts title (swiped up) - 5 DESgin Concepts above (2) Bubble heart - 1 Beside the title (3) Bold figure - Figure as the main bubble figures.  Only possible improvements - the heart colour - on brand for the report (b) add more trial material and concepts for the engine - can we also add this later.  Let's sign off on the mock - if you can just include a note to change the heart colour than we are good.  No new mock"): the signed mock is phone report mock v34 (report-phone-v34.html sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) read with Concepts title 5, Bubble heart 1 and Bold figure 2. This card draws the Build bubble as v34 shows it: the heart beside the title in the main bubble's form, the figure in the main bubble figures' weight, After a build 2, blueprints H2 in the concepts window. Heart colour: every heart takes the report brand colour from the existing design tokens (his note; no new mock). More trial material and concepts for the engine may be added later (not this card).
+
+Dated note 2026-12-22 (RR-1304, operator, verbatim: "that the heart colur when it is pressed"): the heart colour note of RR-1303 is about the pressed (saved) heart only: its fill takes the report brand colour from the existing design tokens; the unpressed outline stays as mock v34 shows it.
 <!-- SECTION:NOTES:END -->
