@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:51:00Z'
+updated_date: '2026-12-22T20:52:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -637,7 +637,7 @@ Items task-562's fold carried: review#2 is done in C1 (port record dated line); 
 14. FAILURE-PATH BLOCK
 ==================================================================
 null: applies, sections 1.2 and 6. rollerAt with a null target rolls to sampleOf (thin layer, unchanged body). A null coverH keeps fit 1. A sample option with no size or no model is not built (sampleScene.ts:26-31).
-link expired, including a cached link that lapses later: not applicable, the engine, the loader frame and the landing player use no link, signed URL or cache entry
+link expired: not applicable, (including a cached link that lapses later) the engine, the loader frame and the landing player use no link, signed URL or cache entry
 request fails: not applicable, the engine makes no request; the loader's request failure path (useParcelLookup stageFailed, useParcelLookup.ts:287) is unchanged
 row absent: applies, sections 1.4 and 4.5. An option with no engine row (o9 to o13) draws nothing (hasModel), and its cover cell draws thumbSVG(0), the existing house. A page row absent leaves the cover cell Loading (coverCellsOf, buildFrame.ts:111-118, unchanged).
 user not entitled: not applicable, entitlement gates the report before the loader; nothing in the engine or landing reads entitlement
