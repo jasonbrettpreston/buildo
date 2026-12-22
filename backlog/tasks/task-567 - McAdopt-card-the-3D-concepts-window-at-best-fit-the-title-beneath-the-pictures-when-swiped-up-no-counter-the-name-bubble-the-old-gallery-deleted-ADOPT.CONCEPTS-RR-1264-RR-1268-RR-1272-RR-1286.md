@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:52:00Z'
+updated_date: '2026-12-22T22:11:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -83,4 +83,6 @@ Dated note 2026-12-22 (grounder, RR-1294, RR-1298): this card takes the Tracked 
 Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts title (swiped up) - 5 DESgin Concepts above (2) Bubble heart - 1 Beside the title (3) Bold figure - Figure as the main bubble figures.  Only possible improvements - the heart colour - on brand for the report (b) add more trial material and concepts for the engine - can we also add this later.  Let's sign off on the mock - if you can just include a note to change the heart colour than we are good.  No new mock"): the signed mock is phone report mock v34 (report-phone-v34.html sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) read with Concepts title 5, Bubble heart 1 and Bold figure 2. This card draws the concepts window as v34 shows it on every option (RR-1293, RR-1295, RR-1296): counter N of M swiped up on every concept image and never at rest; swiped up, DESIGN CONCEPTS above the pictures and the centre concept name beneath; an option shows the window only when its own concepts exist as data, never another option's pictures. Heart colour: every heart takes the report brand colour from the existing design tokens (his note; no new mock).
 
 Dated note 2026-12-22 (RR-1304, operator, verbatim: "that the heart colur when it is pressed"): the heart colour note of RR-1303 is about the pressed (saved) heart only: its fill takes the report brand colour from the existing design tokens; the unpressed outline stays as mock v34 shows it.
+
+Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): this card owns the 36 bubble rows the comparison ruled here (kind bubble, an unmapped group in scripts/analysis/report-compare.mjs), still on screen until this card draws the concepts window and its bubble.
 <!-- SECTION:NOTES:END -->

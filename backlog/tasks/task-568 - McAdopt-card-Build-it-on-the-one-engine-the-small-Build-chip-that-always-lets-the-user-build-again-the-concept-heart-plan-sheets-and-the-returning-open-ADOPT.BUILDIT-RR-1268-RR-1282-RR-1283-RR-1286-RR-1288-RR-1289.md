@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:30:00Z'
+updated_date: '2026-12-22T22:11:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -97,4 +97,6 @@ Dated note 2026-12-22 (RR-1304, operator, verbatim: "that the heart colur when i
 Dated note 2026-12-22 (from the scope grounder for task-563): ADOPT.ENGINE-2 keeps eight model rows and draws nothing for o9 to o13 (hasModel); the report's 13 options against the engine's 8 rows, and the stage-height gap (camAt4 takes the live Hn), are task-568's.
 
 Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 keeps eight model rows and draws nothing for o9 to o13 (hasModel reads MODEL_ROWS); the report's 13 options against the engine's 8 rows, and the stage-height gap (camAt4 takes Hn; the loader and the landing pass the constant 440), are task-568's.
+
+Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): review finding carried here: the ready gate on the concept heart, and the write route that today accepts an option that is not ready. The plan for this card rules both against the ready list of the standard block.
 <!-- SECTION:NOTES:END -->
