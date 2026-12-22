@@ -3,10 +3,11 @@ id: TASK-558
 title: >-
   McAdopt standard: the one adoption file, Known trap 15 and the mock rule
   notes, landed before any adoption card (card zero; RR-1278, RR-1280, RR-1281)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:45:00Z'
+updated_date: '2026-12-22T02:49:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -18,6 +19,13 @@ references:
   - docs/reports/reviews/task-558/seat-integration-1.md
   - docs/reports/reviews/task-558/seat-reality-check-1.md
   - docs/reports/reviews/task-558/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 229210
@@ -529,3 +537,9 @@ integration#5 MED folded once ADOPT.COMPARE h
 reality-check#1 MED folded the integration seat
 regression#1 MED folded Mock 10, the loading
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 taken on the board at lane launch (lane mcadoptstd, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstd, branch wf2/mcadoptstd), RR-0240
+<!-- SECTION:NOTES:END -->
