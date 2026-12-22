@@ -3326,6 +3326,7 @@ export const userTrackedLots = pgTable("user_tracked_lots", {
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	jurisdiction: text().default('Toronto, ON').notNull(),
 	favouriteScenarioKey: text("favourite_scenario_key"),
+	savedConceptAssetId: uuid("saved_concept_asset_id"),
 }, (table) => [
 	index("idx_user_tracked_lots_parcel").using("btree", table.parcelId.asc().nullsLast().op("text_ops")),
 	index("idx_user_tracked_lots_user_created").using("btree", table.userId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
@@ -3334,6 +3335,11 @@ export const userTrackedLots = pgTable("user_tracked_lots", {
 			foreignColumns: [parcels.parcelId],
 			name: "user_tracked_lots_parcel_id_fkey"
 		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.savedConceptAssetId],
+			foreignColumns: [mediaAssets.assetId],
+			name: "user_tracked_lots_saved_concept_asset_id_fkey"
+		}).onDelete("set null"),
 	foreignKey({
 			columns: [table.userId],
 			foreignColumns: [users.id],
