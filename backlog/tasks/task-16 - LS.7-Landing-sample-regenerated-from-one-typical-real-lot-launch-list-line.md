@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-22T23:57:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -90,4 +90,6 @@ Dated note 2026-12-22 (RR-1306, RR-1307, operator, verbatim: "the mock itself is
 Dated note 2026-12-22 (RR-1308, operator, verbatim: "essentially an exact replica of the mock.."; and from the plan grounder for task-563 under RR-1306, replacing the pace part of the note above): the landing sample is essentially an exact replica of the signed mock, measured by the comparison against it. ADOPT.ENGINE-2 moved the landing onto the one engine at the engine own pace (each 3450, RR-1306), so the sample looks like the mock; engineTimeOf now only maps a built subset onto the engine rows, and its web fold is 34,600 ms (prior 2400 each, 26,200 ms).
 
 Dated note 2026-12-22 (RR-1309, operator, verbatim: "as we change the app in the future - so shold the landing page sample within reason"): the sample follows the app. Orchestrator reading, reversible: the sample is drawn from the same report schema, standard element set and one engine as the app report, fed by one stored sample for one address, so app changes reach it through the same generator and checks; parts that need a signed-in user or the database may differ and each difference is named on this card.
+
+Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the landing animation now plays the one engine at the mock pace (each option 3,450 ms, fold 34,600 ms) through src/components/surfaces/web/sampleScene.ts, with the engine's shadow filters mapped to the landing's own filter ids. Not proven by any test: how it looks in a real browser at 360 and 1280 px (the operator's look). The working sample of RR-1307 to RR-1309 is still this card's.
 <!-- SECTION:NOTES:END -->

@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:01:00Z'
+updated_date: '2026-12-22T23:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -76,4 +76,6 @@ Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the op
 Dated note 2026-12-22 (from the scope grounder for task-563): ADOPT.ENGINE-2 keeps the old loader's hold (HOLD_MS 1020), list end 35,000 ms and STORY_MS 39,790 as buildFrame.ts inputs over the engine's marks (STORY_MS 38,770); this card adopts the mock loader's timings and re-pins them.
 
 Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): From task-561: report-mock-manifest.json (scripts/surfaces/_schema) holds legacy rows, which are page keys and fields of the 12 standard elements that the signed table does not show for that element, each naming an owner in task-564 to task-568 and a kind (content, field or position). RS-14 refuses growth (legacy_max, pinned shrink-only in src/tests/report-mock-manifest.logic.test.ts) and refuses a legacy row that no page part binds. When this card moves a binding to a table key it deletes or re-keys its legacy row and re-pins with a prior-pin comment. The lot_size and lot_details legacy rows are owned by task-566, not this card. Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies. The bindings outside the 12 elements (sections address, summary, title page, lot_size_entered, house_details, legal, footer and sheet; the builder prints the count, the plan read 73 parts) are not under RS-14 and are owed here, the shell ones to task-565. The signed table prints only the first six keys of each list and fields for three elements, so most legacy field rows stay legacy until he signs a re-printed table with every key and field; then one builder commit re-pins and shrinks them.
+
+Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the phone loader now runs loaderEngine in mobile/src/lib/buildScene.ts through mobile/src/lib/buildFrame.ts (marks, sceneAt, titleAt, the screen-width pass, the shadow defs); the old engine exports are deleted. This card draws the mock loader on that engine and adds no second timing table. The phone dependency folder the lanes link to lacks the web renderer the comparison needs; a lane runs the comparison through a folder that has it.
 <!-- SECTION:NOTES:END -->

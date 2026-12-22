@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:01:00Z'
+updated_date: '2026-12-22T23:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -77,4 +77,6 @@ Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: positi
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): this card owns (1) the 88 tap-size rows the comparison ruled here, still on screen until this card draws the option component; (2) the lot size and lot details sections of the standard set; (3) the per-option ad geometry for positions 1 to 4, where task-560 declared and bound the positions and drew none beyond position 1; (4) the Option 9 ad case the lane report names as a plan error. The plan for this card clears each ruled row or names it again.
 
 Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): bound by the ad section ad_reno", see CONFLICTS 3): "From task-561: the manifest holds ad rows for ad_position_1 to ad_position_4 and the keys sponsored_label (a table row) and ad.opens_advertiser_s_site (a mock_only row). It holds no kind words and no sponsor values; the six v33.ad.* keys have no rows (RR-1287). It also holds a legacy ad row for the field renovation_section (bound by the ad section ad_reno) and the legacy rows for lot_size and lot_details, each owned by this card. To adopt a mock_only key, add the page-text key exactly as the table's key and change its row from mock_only to table in the same commit; add no key the signed table does not list. RS-14 does not read the ad section naming ad_oN_pK, which stays fixed only by the standard.$comment comment; when this card draws those sections it adds the lock. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
+
+Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the comparison at the task-563 head leaves between 122 and 221 open rows per ready option, all in report page groups this card owns (above_side, bylaw_specs, size, title, variances, cost, lot_details, lot_size, ad). The plan for this card clears each or names it again.
 <!-- SECTION:NOTES:END -->

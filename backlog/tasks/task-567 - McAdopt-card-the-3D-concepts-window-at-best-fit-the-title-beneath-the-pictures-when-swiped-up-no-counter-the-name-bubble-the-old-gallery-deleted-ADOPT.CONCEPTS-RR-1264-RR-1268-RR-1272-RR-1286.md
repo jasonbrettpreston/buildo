@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:01:00Z'
+updated_date: '2026-12-22T23:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -87,4 +87,6 @@ Dated note 2026-12-22 (RR-1304, operator, verbatim: "that the heart colur when i
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): this card owns the 36 bubble rows the comparison ruled here (kind bubble, an unmapped group in scripts/analysis/report-compare.mjs), still on screen until this card draws the concepts window and its bubble.
 
 Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): From task-561: the manifest has no per-option concept, model or plan-sheet rows; the pitched roof's concepts shown on other options are the stand-in (RR-1295, RR-1296). The concept-window words (v32.build, v30.count, v30.design_concepts, v27.build_this, v23.test_one_plan) are mock_only rows under concepts. To adopt one, add the page-text key exactly as the table's key and change its row from mock_only to table (owner null, source naming the table row) in the same commit as the key and the binding; do not invent another key. RS-14 refuses a binding to a mock_only row and a binding with no row. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
+
+Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the open comparison rows in the concepts and bubble groups at the task-563 head belong to this card.
 <!-- SECTION:NOTES:END -->
