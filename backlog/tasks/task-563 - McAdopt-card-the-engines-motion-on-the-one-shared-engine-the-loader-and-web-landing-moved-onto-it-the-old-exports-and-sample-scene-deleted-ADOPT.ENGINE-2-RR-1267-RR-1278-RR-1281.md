@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the engine's motion on the one shared engine, the loader and web
   landing moved onto it, the old exports and sample scene deleted
   (ADOPT.ENGINE-2; RR-1267, RR-1278, RR-1281)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:55:00Z'
+updated_date: '2026-12-22T23:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptmotion/TRIAGE.md
 priority: high
 type: build
 ordinal: 234210
@@ -73,17 +76,17 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-151-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies to any report frame the motion change alters; that switch subset's evidence from ADOPT.COMPARE is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
-- [ ] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated for every option touched, by whether ADOPT.GEN-1 has landed.
-- [ ] #4 M4: the motion shows no report field; its numbers are engine constants, with no literal in a binding.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with sampleScene.ts and the old exports named as deleted and buildFrame.ts as kept in place.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data.
-- [ ] #8 The motion parity frames pass and a test holds buildFrame.ts equal to them, proven red on a planted change.
-- [ ] #9 The loader and the web landing import the one engine; no second engine copy remains.
-- [ ] #10 sampleScene.ts and the old exports are deleted and every importer is traced and changed or named not changed.
-- [ ] #11 The checklist stages A to F are in the plan (RR-1242).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: applies to any report frame the motion change alters; that switch subset's evidence from ADOPT.COMPARE is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [x] #3 M3: the schema check is green at the first step and at close; strict RS-13 is stated for every option touched, by whether ADOPT.GEN-1 has landed.
+- [x] #4 M4: the motion shows no report field; its numbers are engine constants, with no literal in a binding.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with sampleScene.ts and the old exports named as deleted and buildFrame.ts as kept in place.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds engine code and motion parity frames only; no mock page file, mock-only text or trial data.
+- [x] #8 The motion parity frames pass and a test holds buildFrame.ts equal to them, proven red on a planted change.
+- [x] #9 The loader and the web landing import the one engine; no second engine copy remains.
+- [x] #10 sampleScene.ts and the old exports are deleted and every importer is traced and changed or named not changed.
+- [x] #11 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -964,4 +967,44 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 taken on the board at lane launch (lane mcadoptmotion, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmotion, branch wf2/mcadoptmotion), RR-0240
 
 2026-12-22 commit 0 (lane mcadoptmotion): prereg-MF-151-1.json (round 292) and docs/reports/panels/MF-151.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json (round 298), the newest prereg on this tip. E1 web-import probe done before any edit: the relative import of buildScene.ts resolves and bundles in next build (webpack stage green); the root type stage shows 170 errors on 50 lines, all in the port region (old region 0, buildAnimation.ts 0), to be fixed in C4 as planned (under the 60-line bound). Deviation: the probe imported makeEngine, because loaderEngine does not exist before C2. Phone coverage at base 85.55/81.19/85.07/85.84, at or above 80.
+
+2026-12-22 C1 (lane mcadoptmotion): the motion rules and size table ported into buildFrame.ts between the MOTION PORT lines (makeMotion, MOTION, makeSize, SIZE), ENGINE_MOTION gains the ceilings and ENGINE_SIZES the size table, motion.parity.json 93 records (14,769 bytes) from the scratch generator gen-motion.mjs; red taken with the phone script (MOTION undefined, motion markers BEGIN x0, END x0), green 51 of 51; a planted KEEP 41 in windows() fails M5.govern. Deviation: makeSize(Z) is exported beside SIZE so the planted narrow 0.93 case (p5) can build a changed table; the buildScene import list in buildFrame.ts gains ease, growU, liftH, restsOn and rowFix in C1 (the plan lists the import edit under C2).
+
+2026-12-22 size ruling after C1 (Size-Grounder-M3, under RR-1292; adopt563/SIZE-RULING-C1.txt): continue on a re-priced path, after C2 about 119,900, C3 180,000, C4 251,200, C5 256,300, stop 340,000; new caps: previous reading plus 1.15 x the commit's re-priced delta (C2 50,200; C3 60,100; C4 71,200; C5 5,100), any reading over 322,000, or a re-projected high over 340,000, stops and reports. M2 compare before C2 not run to a result: the linked mobile/node_modules has no react-native-web, the first pair timed out at 2.0 min (m2-compare-before.txt).
+
+2026-12-22 C2: phone loader on loaderEngine(); thin marks/sceneAt/titleAt/sampleOf/lotFillAt/rollerAt and atScreenWidth in buildFrame.ts; glowOf, MODEL_ROWS below END; port returns thumbSVG, ISO_VB. Plan differences: S12 the engine rows measure 0 m3 in Options 1, 2 and 8 (plan assumed overlap kept; re-pinned to 0 with a planted case); S14 samples unchanged (plan expected moves); titles move only for Options 1, 4 and 8; F17 re-scaled to 7240. Evidence c2-phone-red, c2-property-red, c2-before-after. M2 after C2 blocked as before.
+
+2026-12-22 C3: old engine (buildScene.ts 4-535) and old rows (buildAnimation.ts, 10,303 B as measured in the plan) deleted; PHONE_VIEW, ISO_VB, thumbSVG below END from the one engine; S9/S9b merged (outside the port: none of either timing table; inside: PORT_TYPED against ENGINE_NUMBERS.BUILD_TIMING, the S9b set kept so the port's two 0.22 stay out of the count). Red c3-s9-red.txt; phone wide set 236 pass, 10 s.
+
+2026-12-22 RR-1310 (operator delegation): one card on the re-priced path; the re-projected-high test dropped; per-commit caps and the 322,000 stop kept.
+
+2026-12-22 C4: sampleScene.ts plays loaderEngine() through engineTimeOf and webCameraOf at the engine's pace (RR-1306); its engine copy deleted; hasModel on MODEL_ROWS; thumbSVG wraps the engine picture; OPTION_EACH below END (the web reads only buildScene.ts). Differences from the plan: red a and b both stop at the root typecheck (missing exports); the engine's shadow filters mapped to lsa-soft/lsa-softer, so the defs svg and css rule stay; only the crown pin re-pinned; 42 port lines of fallbacks.
+
+2026-12-22 RR-1310 ruling on the C4 size stop (orchestrator, operator delegation): continue to C5 and close-out; from here stop only if a reading passes 322,000. C5: dated note on mcadopt-standard.md section 1; system map not moved (generator run, no change).
+
+2026-12-22 close: M2 compare at C5 head ran (120 pairs pass; open rows are report-page groups this card does not draw; owners task-566, task-567; before-C2 not run, not proven); coverage 85.01/78.94/84.84/85.25 (E1 85.55/81.19/85.07/85.84); M5 numstat in close-coverage.txt; report-schema --check green.
+
+2026-12-22 STATION PASS 5a08d8956; review inputs: in-out-single.txt (295566 bytes, 33 files), TASK, REPORT.md (the eight differences from the plan) in docs/reports/lanes/2026-12-22/mcadoptmotion/; waiting for the output review.
+
+2026-12-22 output review (Output-Reviewer-N2): 6 findings, review#1-#4 MED, review#5-#6 NIT, all to be fixed in one commit; GROUNDER.md saved by save-report, byte-identical. Coverage floor 80 under RR-1311 (coordinator).
+
+2026-12-22 review fix (one commit, review#1-#6): frameOf draws the mock's soft/softer filter defs; S12 planted case through overlapOf; the C4 fallbacks replaced by non-null assertions (branches 81.61, at or above 80; reversible: the fallback form is kept in the lane folder, buildScene.withfallbacks.ts); ISO_VB top-level export dropped, engineBuilt added, an import builds no engine; two comments reworded.
+
+2026-12-22 review fix-2 (RR-1311 decision): the first fix (2ffd96455) replaced the C4 fallbacks with non-null assertions; the station refused on the Spec 00 section 2.3 non-null comment rule (buildScene.ts: not in the pin, 108); fix-2 documents each assertion with a why comment on its line (no code change) and lists every review fix path together, so one sha stands on every Fixed line.
+
+2026-12-22 round 1 records: FIX-CHECK.md (Output-Reviewer-N2, 14 Fixed lines at b5cbcfb12) and FIX-CHECK-2.md (re-issued: each finding at the commit that fixed it, 19 Fixed lines) saved by save-report byte-identical; TRIAGE.md review#1, #2, #4, #5, #6 fixed:2ffd96455 and review#3 fixed:b5cbcfb12 (the first triage put all six at b5cbcfb12, refused by --outcomes for review#2 and review#5: b5cbcfb12 does not touch the test file); STATION.pass is the station's pass of b5cbcfb12 with the home folder written as ~.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+M5: mobile/src +303 -710, src/lib 0, src/components +70 -461 (git diff --numstat 8d37411d6..b5cbcfb12 -- mobile/src src/lib src/components); deleted: the old engine and old exports in buildScene.ts and the engine copy in sampleScene.ts (sampleScene.ts kept as the landing's glue and player); kept in place: buildFrame.ts. M2: the compare at the C5 head reads 120 pairs pass, open rows are report-page groups this card does not draw (owners task-566, task-567); M2 before C2 not run, not proven. Coverage after fix-2 85.02 / 81.61 / 84.85 / 85.26 against 80 (close-coverage.txt). Fix checks: docs/reports/lanes/2026-12-22/mcadoptmotion/FIX-CHECK.md and docs/reports/lanes/2026-12-22/mcadoptmotion/FIX-CHECK-2.md. Not proven: the landing in a real browser and the device pass on the phone.
+
+Review round 1: 6 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-22/mcadoptmotion/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptmotion/TRIAGE.md
+review#1 MED fixed 2ffd964
+review#2 MED fixed 2ffd964
+review#3 MED fixed b5cbcfb
+review#4 MED fixed 2ffd964
+review#5 NIT fixed 2ffd964
+review#6 NIT fixed 2ffd964
+<!-- SECTION:FINAL_SUMMARY:END -->

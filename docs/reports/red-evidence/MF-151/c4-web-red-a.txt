@@ -1,0 +1,3 @@
+task-563 C4 red a: commit attempt with only web-landing.ui.test.tsx and the card file staged (pre-commit hook); exit 1 at the root typecheck:
+src/tests/surfaces/web-landing.ui.test.tsx(26,83): error TS2305: Module '"../../components/surfaces/web/sampleScene"' has no exported member 'webCameraOf'.
+plus 170 errors on 50 lines of mobile/src/lib/buildScene.ts (the port region, now reached through the test's relative import; E1 counted 170 on 50 lines)

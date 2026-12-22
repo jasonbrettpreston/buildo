@@ -23,7 +23,11 @@ import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantine
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
 import { readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
 import { act, cleanup, render as mount } from '@testing-library/react';
-import { LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, thumbSVG, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene'; // task-138 (dated 2026-12-20): + sceneCoverOf (T13)
+import { LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, engineTimeOf, thumbSVG, timesOf, webCameraOf, type SampleController } from '../../components/surfaces/web/sampleScene'; // task-138 (dated 2026-12-20): + sceneCoverOf (T13); task-563: + webCameraOf
+// task-563 C4 (MF-151; PLAN-563-v4 sections 4.5, 6 and 7; RR-1306 "the sample report should look like the mock"): the landing plays the one engine at its
+// pace (options.each 3450, prior 2400); the engine's rows and look, read here from the phone's data by relative path, as the scene reads buildScene.ts.
+import { ENGINE_NUMBERS } from '../../../mobile/src/constants/buildAnimation';
+import { loaderEngine, MODEL_ROWS } from '../../../mobile/src/lib/buildScene';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
 import { StaticIcon } from '../../components/surfaces/web/staticIcons';
@@ -580,7 +584,8 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       { n: 7, label: '', name: 'Addition Back', size: 540 }, { n: 8, label: 'Option 8', name: 'Houseplex (6 Units)', size: 5420 },
     ]);
     expect(words).toEqual({ max: 'Max build:', unit: 'sq ft' });
-    expect(timesOf(options.length)).toEqual({ T_FOLD: 26200, T_READY: 27450, T_DONE: 29250 });
+    expect(timesOf(options.length)).toEqual({ T_FOLD: 34600, T_READY: 35850, T_DONE: 37650 }); // task-563 (RR-1306): the engine's pace; prior 26200, 27450, 29250
+    expect(timesOf(options.length).T_FOLD).toBe(loaderEngine().marks().T_FOLD);
   });
 
   it('server markup: the option label and the by-law card over the stage; the frame bar status and the progress fill the engine drives', async () => {
@@ -599,12 +604,16 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
 
   // Session 9 (RR-0608 "are hope you are not building two different one", RR-0609): ONE web scene engine, a neutral module (no React, no client
   // marker) the landing uses now and task-481 imports later; LandingSampleAnimation.tsx is the thin wrapper (markup, useEffect) and holds no engine.
-  it('the split: the engine lives in sampleScene.ts (no React, no JSX); the wrapper imports it and declares none of it', () => {
+  // task-563 P8 (inverted; prior: sampleScene.ts declared cityLayer and specsAll, its own engine copy): the split: sampleScene.ts holds the glue and the
+  // player and declares no engine; it imports the one engine by relative path.
+  it('the split: sampleScene.ts holds the glue and the player and declares no engine; it imports the one engine by relative path; the wrapper declares none of it', () => {
     const eng = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/sampleScene.ts'), 'utf8');
     expect(eng).not.toMatch(/@ts-nocheck/);
     expect(eng).not.toMatch(/from 'react'/);
     expect(eng).not.toMatch(/^'use client';/);
-    for (const name of ['startSample', 'sceneOptionsOf', 'timesOf', 'cityLayer', 'specsAll']) expect(eng).toMatch(new RegExp(`(function|const) ${name}\\b`));
+    for (const name of ['startSample', 'sceneOptionsOf', 'timesOf']) expect(eng).toMatch(new RegExp(`(function|const) ${name}\\b`));
+    for (const name of ['cityLayer', 'specsAll', 'modelSVG', 'faces', 'boxS', 'gableS']) expect([name, new RegExp(`(function|const) ${name}\\b`).test(eng)]).toEqual([name, false]);
+    expect(eng).toMatch(/from '\.\.\/\.\.\/\.\.\/\.\.\/mobile\/src\/lib\/buildScene';/);
     const wrap = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
     expect(wrap).toMatch(/from '@\/components\/surfaces\/web\/sampleScene';/);
     for (const name of ['startSample', 'sceneOptionsOf', 'timesOf', 'cityLayer', 'specsAll', 'TIMING']) expect(wrap).not.toMatch(new RegExp(`(function|const) ${name}\\b`));
@@ -630,7 +639,9 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   });
 
   // Session 9 (RR-0609, dated 2026-11-30): eight options build from 7 s, 2.4 s each (Option 2 from 9.4 s, Option 3 from 11.8 s); prior pins 8 s and 11.7 s.
-  it('seek: at 5 s the five citywide lines are done with their full counts and the by-law card is in; at 10.4 s Option 2 builds; at 14.1 s Option 3 is built', async () => {
+  // task-563 (RR-1306): the engine's pace, 3.45 s each: Option 2 from 10.45 s, Option 3 from 13.9 s; the seeks keep their place in each window
+  // (prior 10.4 s and 14.1 s, the progress at 5 s 0.182 of 27,450 ms)
+  it('seek: at 5 s the five citywide lines are done with their full counts and the by-law card is in; at 11.45 s Option 2 builds; at 17.25 s Option 3 is built', async () => {
     const { demo, q, lis, l } = await live();
     act(() => demo.seek(5000));
     const lines = l.report.demo?.checked?.groups.flatMap((g) => g.lines) ?? [];
@@ -639,14 +650,14 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       expect(lis[i]?.querySelector('.num')?.textContent).toBe(l.values[`checked.citywide.${x.key}`]);
     });
     expect(Number(q('[data-part="bl"]').style.opacity)).toBeGreaterThan(0);
-    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.182)');
+    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.139)');
     expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
-    act(() => demo.seek(10400)); // 1 s into Option 2: its lid is still dropping (roofF2 d 860, u 440)
+    act(() => demo.seek(11450)); // 1 s into Option 2: its lid is still dropping (the engine row roofF2 d 900, u 440, paced)
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 2', 'Detached House (Flat Roof)']);
     const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(1650);
-    act(() => demo.seek(14100));
+    act(() => demo.seek(17250));
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent, q('[data-part="labN"]').textContent]).toEqual(['Option 3', 'Houseplex (4 Units)', '4,137']);
   });
 
@@ -654,14 +665,18 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   // (small-pages-v8/what-we-checked-demo.html:537-540, SPEC_ALL[2]): the pitched roof lifts, the three floors stay, a fourth storey grows and a
   // flat lid drops on; Option 3 then lifts that lid and the fourth storey (:542). Prior: the landing v11 drawing (taller floors, one flat lid).
   it('Option 2 is the Processing drawing: a fourth storey grows and a flat lid drops on; Option 3 lifts both; the play draws without NaN', async () => {
-    const eng = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/sampleScene.ts'), 'utf8').replace(/\s+/g, ' ');
-    for (const piece of [
-      "box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu'), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu'), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu'),",
-      "box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 320, u: 640 }), box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 860, u: 440 })],",
-      "{ roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 60, u: 340 } }",
-    ]) expect([piece, eng.includes(piece)]).toEqual([piece, true]);
+    // task-563 P9: the drawing is the one engine's rows (ENGINE_NUMBERS.BUILD_SEQUENCES), compared as numbers. Prior: a text search of sampleScene.ts's
+    // own rows, "box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [...8.5], d: 320, u: 640 }), box('roofF2', [...], { drop: 5, d: 860, u: 440 })"
+    // and the out map "{ roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 60, u: 340 } }"
+    const rows = ENGINE_NUMBERS.BUILD_SEQUENCES as unknown as { pieces: { id: string; b: number[]; in?: Record<string, unknown> }[]; out?: Record<string, unknown> }[];
+    expect(rows[2]?.pieces.map((x) => [x.id, x.b, x.in ?? null])).toEqual([
+      ['f1', [0.9, 6.7, 6, 23, 0, 2.8], null], ['f2', [0.9, 6.7, 6, 23, 2.8, 5.6], { drop: 6, d: 300, u: 520 }], ['f3', [0.9, 6.7, 6, 23, 5.6, 8.4], { drop: 6, d: 480, u: 520 }],
+      ['f4', [0.9, 6.7, 6, 23, 8.4, 10.2], { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 680, u: 600 }], ['roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], { drop: 5, d: 900, u: 440 }],
+    ]);
+    expect(rows[3]?.out).toEqual({ roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 40, u: 340 }, f3: { lift: 6, d: 80, u: 340 } });
     const { demo, q } = await live();
-    for (const t of [9500, 10400, 11800, 12000, 13000]) { act(() => demo.seek(t)); expect([t, /NaN/.test(q('[data-part="dyn"]').innerHTML)]).toEqual([t, false]); }
+    // task-563: the engine's windows (prior 9500, 10400, 11800, 12000, 13000)
+    for (const t of [9500, 11450, 13900, 14100, 15100]) { act(() => demo.seek(t)); expect([t, /NaN/.test(q('[data-part="dyn"]').innerHTML)]).toEqual([t, false]); }
     expect(thumbSVG(2)).not.toMatch(/NaN/);
   });
 
@@ -670,12 +685,12 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   // drawing and the count read NaN on 3201.
   it('Option 8 builds the six-unit houseplex: mid-build its count is a number below 5,420, at the end of its window 5,420, the model drawn', async () => {
     const { demo, q } = await live();
-    act(() => demo.seek(24800)); // 1 s into Option 8 (23.8 s to 26.2 s)
+    act(() => demo.seek(32150)); // 1 s into Option 8 (31.15 s to 34.6 s; task-563, prior 24800 in 23.8 s to 26.2 s)
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 8', 'Houseplex (6 Units)']);
     const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
     expect(Number.isFinite(mid)).toBe(true);
     expect(mid).toBeLessThan(5420);
-    act(() => demo.seek(26100));
+    act(() => demo.seek(34500)); // task-563, prior 26100
     expect(q('[data-part="labN"]').textContent).toBe('5,420');
     expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
     expect(q('[data-part="dyn"]').innerHTML).not.toMatch(/NaN/);
@@ -827,7 +842,8 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       expect(s).toContain('fill="#f59e0b" fill-opacity="0.2" stroke="#d98a00" stroke-opacity="1" stroke-width="1.3"');
       expect(s).not.toContain('#e08a00');
       expect(s).toContain('fill="#ece6da"');
-      expect(s).toContain('fill="url(#lsa-sage)" stroke="rgba(92,104,72,.18)"');
+      // task-563 re-pin (RR-1306, the engine's picture): the tree crowns are the engine's flat sage (prior: fill="url(#lsa-sage)" stroke="rgba(92,104,72,.18)")
+      expect(s).toContain('fill="#dfe3d2" stroke="rgba(110,92,64,.14)"');
       if (n === 4) continue; // option 4's suite is the one amber piece (iso-model.mjs:26)
       const warm = [...s.matchAll(/fill="#([0-9a-f]{6})"/g)].map((m) => m[1] ?? '').filter((h) => h !== 'f59e0b' && parseInt(h.slice(0, 2), 16) - parseInt(h.slice(4, 6), 16) > 40);
       expect([n, warm]).toEqual([n, []]);
@@ -839,6 +855,18 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(q('[data-part="sv"]').querySelector('defs')).toBeNull();
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
     expect(css).toContain('.lsa > .lsa-defs { position:absolute; width:0; height:0; overflow:hidden }');
+  });
+
+  // task-563 C4 (PLAN-563-v4 section 6): every url(#X) the landing draws names an element with id X in the same container (no dangling or doubled id)
+  it('no dangling reference: every url(#X) in the drawn landing has one element with id X in the same container, mid-play and at the end', async () => {
+    const { demo, q } = await live();
+    const check = (): void => {
+      const box = q('.lsa'), html = box.innerHTML;
+      const ids = [...new Set([...html.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1] ?? ''))];
+      for (const id of ids) expect([id, box.querySelectorAll(`[id="${id}"]`).length]).toEqual([id, 1]);
+    };
+    for (const t of [0, 5000, 11450, 32150]) { act(() => demo.seek(t)); check(); }
+    act(() => demo.toEnd()); check();
   });
 
   // Session 11 step 3 (C5): reduced motion is the calm view as the artifact does it (index.html:1376-1379 calm(), :1385-1387): the end drawn at once
@@ -910,5 +938,55 @@ describe('task-138 T13: the scene reads the summary by option id (MF-141)', () =
       { n: 6, label: 'Option 6', name: 'Laneway Suite + House', size: 1180 }, { n: 7, label: '', name: 'Addition Back', size: 540 }, { n: 8, label: 'Option 8', name: 'Houseplex · 6 Units', size: 5420 },
     ]);
     expect(sceneCoverOf(view).cells.map((c) => [c.id, c.n, c.label])).toEqual([['o6', 6, 'Option 6'], ['o7', 7, ''], ['o9', 9, ''], ['o8', 8, 'Option 8']]);
+  });
+});
+
+// task-563 C4 (MF-151; PLAN-563-v4 sections 4.5 and 7; RR-1306, RR-1248): the landing's camera is the engine's, in the phone view's frame (Hn 440), scaled
+// by K = min(W / 358, H / 360); the scene builds the engine only when it plays, and an option has a model when its number is below MODEL_ROWS.
+describe('task-563 the landing camera on the one engine (webCameraOf) and the model rows', () => {
+  const E = loaderEngine(), O = ENGINE_NUMBERS.BUILD_TIMING.options;
+  const settle = O.start - O.reframeLead + O.reframeDur;
+  const sizes: Array<[number, number]> = [[358, 440], [330, 300], [390, 340], [1100, 340]];
+  it('finite at every 100 ms to the fold; from the options on the plate held at 0.672 x 424 / 440 of the stage, y within 0.5 to 0.75 of H', () => {
+    for (const [W, H] of sizes) for (let t = 0; t <= E.marks().T_FOLD; t += 100) {
+      const c = webCameraOf(t, W, H);
+      expect([W, H, t, [c.s, c.fy, c.y, ...c.ts].every(Number.isFinite)]).toEqual([W, H, t, true]);
+      if (t >= settle) {
+        expect(c.fy).toBeCloseTo((0.672 * 424) / 440, 6);
+        expect([W, H, t, c.y >= 0.5 * H && c.y <= 0.75 * H]).toEqual([W, H, t, true]);
+      }
+    }
+  });
+  it('the scale is the engine camera times K; at the fold the angle is the last option\'s picture angle (100; prior ISO_TH[7] 100)', () => {
+    const t = 20000, c = webCameraOf(t, 1100, 340), e = E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
+    expect(c.s).toBeCloseTo(e.s * Math.min(1100 / 358, 340 / 360), 9);
+    expect(Math.abs(E.thetaAt(E.marks().T_FOLD) - (ENGINE_NUMBERS.BUILD_THUMB_ANGLES[7] ?? NaN))).toBeLessThanOrEqual(0.05);
+  });
+  it('T13: nine model rows (the existing house and eight options); o9 has none', () => {
+    expect(ENGINE_NUMBERS.BUILD_SEQUENCES.length).toBe(9);
+    expect(MODEL_ROWS).toBe(9);
+    const P = (role: string, option: string, kind: string, text: string) => ({ role, brief: 'A4', option, kind, text });
+    const view = { target: 'web', layout: {}, sections: [{ kind: 'summary', id: 'summary', parts: [P('item.title', 'o9', 'ref', 'Addition'), P('item.value', 'o9', 'ref', '920')] }] } as unknown as Parameters<typeof sceneOptionsOf>[0];
+    expect(sceneOptionsOf(view).options).toEqual([]);
+  });
+});
+
+// task-563 C4 (PLAN-563-v4 sections 4.5 and 7; RR-1306): the web plays the engine through engineTimeOf, which maps a built subset onto the engine's rows;
+// on the full set it is the identity (the web takes the engine's pace).
+describe('task-563 engineTimeOf: the web time onto the engine time', () => {
+  const E = loaderEngine(), all = [1, 2, 3, 4, 5, 6, 7, 8], sub = [6, 7, 8];
+  const each = ENGINE_NUMBERS.BUILD_TIMING.options.each;
+  it('the pace is the engine\'s (3450; prior 2400); the full set is the identity; the web fold is the engine fold', () => {
+    expect(each).toBe(3450);
+    expect(engineTimeOf(8200, all)).toBe(8200);
+    expect(engineTimeOf(5000, all)).toBe(5000);
+    expect(engineTimeOf(timesOf(8).T_FOLD, all)).toBe(E.marks().T_FOLD);
+    expect(engineTimeOf(timesOf(3).T_FOLD + 500, sub)).toBe(E.marks().T_FOLD + 500);
+  });
+  it('a built subset: web option 1 plays the engine\'s Option 6; finite at every window boundary and 1 ms either side; no options is finite', () => {
+    expect(engineTimeOf(7000 + 100, sub)).toBe(E.turnStart(6) + 100);
+    for (let i = 0; i <= 3; i++) for (const d of [-1, 0, 1]) expect(Number.isFinite(engineTimeOf(7000 + i * each + d, sub))).toBe(true);
+    expect([0, 7000, 50000].map((t) => Number.isFinite(engineTimeOf(t, [])))).toEqual([true, true, true]);
+    expect(engineTimeOf(50000, [])).toBe(E.turnStart(1));
   });
 });

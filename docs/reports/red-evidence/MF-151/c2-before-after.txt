@@ -1,0 +1,9 @@
+task-563 C2: rows that move when the loader reads the one engine (old engine at a24e6bdaf -> engine; measured by a temporary test, removed)
+firstInAt 1..8   : [240,600,400,500,560,520,0,240] -> [540,600,400,1454.04,560,520,0,435.75]  (BUILD_PACE 2)
+titles   1..8    : [7240,11050,14300,17850,21360,24770,27880,31390] -> [7540,11050,14300,18804.04,21360,24770,27880,31585.75]
+landAt   1..8    : engine [2460,2680,2960,3000,2160,2420,2734,3000]
+overlap 1, 2, 8  : 109.5 / 12 / 156.8 m3 -> 0 / 0 / 0 (10 ms grid, whole turn); options 3..7 0 -> 0
+sampleOf 1..8    : [3184,3184,2198,3184,2476,2847,2045,3484] unchanged
+F17 section one  : scaled to end at 7240 (one beat before 7540); prior 6940
+camera           : s, ts and theta equal at 8 sampled times (5000..34000); fy differs by 5.6e-17 at 7000 (float)
+marks            : {T_FOLD 34600, T_READY 35850, HOLD_AT 34280, HOLD_MS 1020, STORY_MS 39790} unchanged

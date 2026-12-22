@@ -1,0 +1,16 @@
+Grounder: Output-Reviewer-N2
+Lane: mcadoptmotion
+Fixed: review#1 b5cbcfb12 mobile/src/lib/buildFrame.ts:428 "wrap(SHADOW_DEFS + atScreenWidth"
+Fixed: review#1 b5cbcfb12 mobile/__tests__/buildFrame.logic.test.ts:405 "F27b task-563 review#1: every url(#X) in the model xml"
+Fixed: review#1 b5cbcfb12 docs/reports/red-evidence/MF-151/review-fix-red.txt:8 "Tests: 2 failed, 54 passed, 56 total"
+Fixed: review#1 b5cbcfb12 docs/reports/red-evidence/MF-151/review-fix-green.txt:5 "covered: review#1 F27b (every url(#X) in the model xml has one id X"
+Fixed: review#2 b5cbcfb12 mobile/__tests__/buildScene.logic.test.ts:235 "expect(overlapOf([...ps, { ...first, b: shifted }])"
+Fixed: review#3 b5cbcfb12 mobile/src/lib/buildScene.ts:61 "lerp(a[0]!, b[0]!, t), lerp(a[1]!, b[1]!, t)"
+Fixed: review#3 b5cbcfb12 docs/reports/red-evidence/MF-151/close-coverage.txt:2 "85.02 / 81.61 / 84.85 / 85.26"
+Fixed: review#3 b5cbcfb12 mobile/src/constants/engine-port-record.json:88 "task-563 review#1, #3, #4, #6): the C4 port-region fallbacks"
+Fixed: review#3 b5cbcfb12 docs/reports/red-evidence/MF-151/review-fix2-red.txt:6 "mobile/src/lib/buildScene.ts: not in the pin, 108"
+Fixed: review#3 b5cbcfb12 docs/reports/red-evidence/MF-151/review-fix2-green.txt:2 "undocumented 0 lines 0"
+Fixed: review#4 b5cbcfb12 mobile/src/lib/buildScene.ts:970 "export const engineBuilt = (): boolean => LOADER !== null;"
+Fixed: review#4 b5cbcfb12 mobile/__tests__/buildScene.logic.test.ts:242 "expect([fresh.MODEL_ROWS, fresh.engineBuilt()])"
+Fixed: review#5 b5cbcfb12 mobile/__tests__/buildScene.logic.test.ts:196 "task-563 (review#5): every option now runs the one engine's rows"
+Fixed: review#6 b5cbcfb12 mobile/src/lib/buildScene.ts:11 "beside the old engine (deleted by task-563; the port is now the one engine)"

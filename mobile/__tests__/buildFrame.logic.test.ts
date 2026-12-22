@@ -25,19 +25,39 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
-import { camAt, ISO_VB, landAt, marks, optionAt, sampleOf, sceneAt, titleAt, turnStart } from '@/lib/buildScene';
+import { loaderEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
-  alertOf, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
-  readyParts, roomOf, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, wordmarkParts, type AlertView, type CoverMeasure, type ListWords,
-  type StoryRow,
+  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
+  marks, readyParts, roomOf, sampleOf, sceneAt, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, titleAt, wordmarkParts, type AlertView,
+  type CoverMeasure, type ListWords, type StoryRow,
 } from '@/lib/buildFrame';
+
+// task-563 C2 (MF-151; PLAN-563-v4 P3): the frame draws the one shared engine; its option, turn, landing and camera come from loaderEngine() (the camera
+// in the phone view, 358 by 440), the thin functions from buildFrame.ts.
+const E = loaderEngine();
+const { landAt, optionAt, turnStart } = E;
+const ISO_VB = E.ISO_VB as readonly number[]; // task-563 review#4: from the engine instance (buildScene.ts exports no ISO_VB, so its import builds no engine)
+const camAt = (t: number) => E.camAt(t, { W: 358, H: 440, K: 1, Hn: 440 });
 
 const { STORY_MS, T_FOLD, HOLD_AT, HOLD_MS } = marks();
 const CARD = { roll: 14, settled: 4 };
 const NOPT = BUILD_OPTION_KEYS.length;
 const row = (value: string | null, pending = false): StoryRow => ({ value, unit: 'sq ft', pending });
 const landing = (k: number): number => turnStart(k) + landAt(k);
+/** task-563 C1 (MF-151; PLAN-563-v4 P1, F10b): the motion port region of buildFrame.ts and the text outside it; exactly one of each marker, else refused. */
+const MOTION_BEGIN = '// MOTION PORT BEGIN (task-563)', MOTION_END = '// MOTION PORT END';
+function motionCut(s: string): { region: string; outside: string } {
+  const nb = s.split(MOTION_BEGIN).length - 1, ne = s.split(MOTION_END).length - 1;
+  if (nb !== 1 || ne !== 1 || s.indexOf(MOTION_END) < s.indexOf(MOTION_BEGIN)) throw new Error(`motion markers: BEGIN x${nb}, END x${ne}`);
+  const a = s.indexOf(MOTION_BEGIN), b = s.indexOf(MOTION_END) + MOTION_END.length;
+  return { region: s.slice(a, b), outside: s.slice(0, a) + s.slice(b) };
+}
+/** The numbers typed in the motion port region, in order (measured at C1 from the ported text): equal to the literals of the pinned motion file's ported
+ *  lines (:19-98, :142-147) less PV's 1.875, which is read from ENGINE_MOTION.PV. */
+const MOTION_LITERALS: number[] = [10, 3, 360, 540, 360, 180, 390, 390, 100, 100, 0, 1, 3, 100, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1e-6, 1000, 100, 1, 1, 0, 1, 0, 1, 3, 1, 1, 0, 1, 3, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0.001, 1000, 1, 0, 1, 1, 1, 0, 1e-9, 1e-9, 0, 0,
+  1, 0.001, 1000, 1, 0, 0.5, 0, 0.5, 1, 0, 40, 0, 1, 1, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 1, 1, 1, 0.05, 0.05, 0.0005, 0.2, 1, 0, 0.02, 0, 1000, 1000, 60, 1000, 60, 1, 0, 0, 1e-6, 1, 0, 0, 1, 0, 1, 1, 1, 1e-6, 900, 770,
+  375, 1, 2, 2, 2, 2, 2, 2];
 const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
 const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
 const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
@@ -140,7 +160,8 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     walk(BUILD_TIMING);
     walk(BUILD_STAGE);
     const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
-    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
+    // task-563 C1 (MF-151; PLAN-563-v4 P1): the motion port region is cut out here (its mock text is pinned by F10b)
+    const src = motionCut(fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8')).outside;
     // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
     // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
     // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
@@ -149,6 +170,17 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     // task-550 re-pin: BUILD_STAGE.cover.markGap is 0.3, so the caption's two 0.3 shares now equal a table value by chance (prior pin [0.5, 0.7, 0.35, 0.7])
     expect(typedIn(src)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3]);
     expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3, 3450, 0.97]);
+  });
+
+  it('F10b the motion port region: one BEGIN and one END marker, a missing or doubled marker refused by name, its typed numbers the mock text as written', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
+    const { region } = motionCut(src);
+    expect(region.length).toBeGreaterThan(0);
+    // measured: the pinned motion file's inline literals, ported as written (PLAN-563-v4 4.1); every number is read from the code text, comments cut
+    const lits = [...region.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?:e-?\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+    expect(lits).toEqual(MOTION_LITERALS);
+    expect(() => motionCut('no markers')).toThrow('motion markers: BEGIN x0, END x0');
+    expect(() => motionCut(`${MOTION_BEGIN}\n${MOTION_BEGIN}\n${MOTION_END}`)).toThrow('motion markers: BEGIN x2, END x1');
   });
 
   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {
@@ -207,8 +239,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
   });
 
   it('F17 section one: the ten rows at their landed times scaled to end one beat before Option 1\'s name (RR-0756 (2))', () => {
-    const starts = [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63];
-    const ticks = [648.24, 1220.22, 1792.20, 2364.18, 2936.15, 4308.90, 4728.35, 5147.80, 6062.97, 6940.00];
+    // task-563 re-pin: Option 1's name now comes in at 7,540 (the engine rows, BUILD_PACE 2), so the facts scale by 7240 / 9100 (prior: 6940 / 9100,
+    // starts [0, 800.77, 1372.75, 1944.73, 2516.70, 3965.71, 4385.16, 4804.62, 5719.78, 6253.63], ticks [648.24, 1220.22, ..., 6062.97, 6940.00])
+    const starts = [0, 835.38, 1432.09, 2028.79, 2625.49, 4137.14, 4574.73, 5012.31, 5967.03, 6523.96];
+    const ticks = [676.26, 1272.97, 1869.67, 2466.37, 3063.08, 4495.16, 4932.75, 5370.33, 6325.05, 7240.00];
     BUILD_LIST.forEach((r, i) => {
       const a = starts[i] ?? NaN, tk = ticks[i] ?? NaN, key = `s1-${r.key}`;
       if (a > 0) expect([key, rowAt(a - 0.5, key)]).toEqual([key, undefined]);
@@ -216,7 +250,7 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
       expect([key, rowAt(tk - 0.5, key)?.on, rowAt(tk + 0.5, key)?.on]).toEqual([key, true, false]);
     });
     // each option's section starts with its name (titleAt); the mock's 0.06 s is its 320 ms fade crossing half opacity
-    expect(turnStart(1) + titleAt(1)).toBe(7240);
+    expect(turnStart(1) + titleAt(1)).toBe(7540); // task-563 re-pin (prior 7240)
   });
 
   it('F18 each option\'s section: the count row and one check row whose last tick is one beat before the next name; the last at 35,000 ms', () => {
@@ -345,6 +379,13 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
     }
     expect(cityXmlOf()).not.toMatch(/stroke-width="\.5" stroke-linejoin/); // the city's width is the root prop, not a fixed attribute
   });
+  it('F27 task-563: no outline before blockGlow.in; the city group carries no width attribute, and a planted copy that keeps the engine\'s fails', () => {
+    expect(frameOf(BUILD_TIMING.blockGlow.in - 1, CARD).model.xml).not.toMatch(GLOW);
+    expect(frameOf(glowT, CARD).model.xml).toMatch(GLOW);
+    const noGroupWidth = (xml: string): boolean => !/<g [^>]*stroke-width=/.test(xml);
+    expect(noGroupWidth(cityXmlOf())).toBe(true);
+    expect(noGroupWidth(`<svg viewBox="0 0 358 440">${E.cityLayer()}</svg>`)).toBe(false);
+  });
   it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
     for (const size of sizes) {
       const f = frameOf(marks().STORY_MS - 100, CARD, size);
@@ -360,6 +401,27 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
       near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
       near(width(xml, TRUNK) * ppu, LN.trunk);
     }
+  });
+  it('F27b task-563 review#1: every url(#X) in the model xml names one element with id X in the same svg (the blurred shadows keep their filters)', () => {
+    for (const t of [5200, 8000, turnStart(3) + 1500, turnStart(6) + 3000, marks().T_FOLD - 50]) {
+      const xml = frameOf(t, CARD).model.xml;
+      const ids = [...new Set([...xml.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1] ?? ''))];
+      expect([t, ids.length > 0]).toEqual([t, true]);
+      for (const id of ids) expect([t, id, xml.split(`id="${id}"`).length - 1]).toEqual([t, id, 1]);
+    }
+    // the blur is the mock's (v34 defs: soft 0.45, softer 2.2, box -30 % and 160 %)
+    expect(frameOf(8000, CARD).model.xml).toContain('<filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>');
+  });
+  it('F28 task-563: the cover pictures are the engine\'s picture through the width pass, at two scales; ellipse and circle widths untouched', () => {
+    for (const sc of [0.8, 1.7]) {
+      const xml = thumbXmls(sc)[2] ?? '';
+      expect(xml).toBe(atScreenWidth(E.thumbSVG(3), sc));
+      near(width(xml, EDGE) * sc, LN.edge);
+      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * sc, LN.lotIso);
+      near(width(xml, TRUNK) * sc, LN.trunk);
+      expect(width(xml, CROWN)).toBe(0.5);
+    }
+    expect(atScreenWidth('<path stroke-width="1.5"/><g stroke-width=".7"><ellipse stroke-width=".6"/>', 2)).toBe('<path stroke-width="0.75"/><g stroke-width="0.35"><ellipse stroke-width=".6"/>');
   });
 });
 

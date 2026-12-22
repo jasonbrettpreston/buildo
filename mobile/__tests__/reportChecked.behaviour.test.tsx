@@ -39,7 +39,7 @@ import { ApiError, ReportLimitError } from '@/lib/errors';
 import { reportClock } from '@/hooks/useParcelLookup';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { storyRowsOf } from '@/components/surfaces/ReportBinding';
-import { marks } from '@/lib/buildScene';
+import { marks } from '@/lib/buildFrame';
 import * as frameLib from '@/lib/buildFrame';
 import { BUILD_STAGE_LAYOUT } from '@/constants/reportPage';
 

@@ -1,0 +1,12 @@
+E1 phone coverage (PLAN-563-v4 E1; Spec 90 section 10 threshold 80 percent, 90_mobile_engineering_protocol.md:96), at base 8d37411d6 before any edit.
+Command: npm --prefix mobile run test:ci -- --silent (coverage on).
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+All files                     |   85.55 |    81.19 |   85.07 |   85.84 |
+  buildAnimation.ts           |     100 |      100 |     100 |     100 |
+  useParcelLookup.ts          |   92.85 |    94.67 |   85.24 |   95.83 | 148,264,308-309,348-349
+  buildFrame.ts               |   99.64 |    92.57 |     100 |     100 | 103,116-144,170-171,305,325
+  buildScene.ts               |   84.36 |    74.62 |   80.75 |   89.45 | 585-587,595-597,667-673,713,723-725,727-728,838,912,935,1014,1030,1096,1118-1123,1150-1157,1171-1183,1211-1212,1219-1262,1334-1336,1355-1357,1376-1378,1458-1463,1468
+Test Suites: 88 passed, 88 total
+Tests:       1631 passed, 1631 total
+Result: statements 85.55, branches 81.19, functions 85.07, lines 85.84: all at or above 80.

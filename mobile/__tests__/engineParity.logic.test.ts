@@ -5,10 +5,14 @@
 // task-562 (MF-150; PLAN-562-v4 sections 3.6 and 5, T1): the engine parity frames. Each frames file names the pinned mock files it was made from by
 // role and sha256; every role must match its entry in mobile/src/constants/engine-port-record.json. The repo engine is run on each frame's inputs:
 // scalars compare exactly, lists and strings by the sha256 of canonical JSON (NaN, Infinity and undefined kept as strings), SVG also by byte length.
+// task-563 (MF-151; PLAN-563-v4 section 4.7, T1): the motion block. motion.parity.json holds ten synthetic camera tracks (keyframes and the sampler
+// rule in words, no sampled arrays) and 93 records of the pinned motion file's rules and size table; the repo's MOTION and SIZE (buildFrame.ts) equal
+// them, and planted changes p1 to p6 are caught.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_NUMBERS } from '../src/constants/buildAnimation';
+import { ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES } from '../src/constants/buildAnimation';
+import { makeMotion, makeSize, MOTION, SIZE } from '../src/lib/buildFrame';
 import { makeEngine, type Engine, type EngineConfig } from '../src/lib/buildScene';
 import { makeSections, type ConceptData, type Sections } from '../src/lib/buildSections';
 import { conceptFit, ELEMENT_KEYS, type FitConcept, type FitRules, type MaxBuild } from '../src/lib/conceptFit';
@@ -212,6 +216,93 @@ describe('engine parity frames (task-562, PLAN-562-v4 3.6)', () => {
     it('the content key the bubble binds evaluated false to holds Not yet evaluated (task-568 binds it)', () => {
       const detail = readJson<{ content: Record<string, string> }>(path.resolve(__dirname, '../src/generated/surfaces/mobile_parcel_detail.json'));
       expect(detail.content['build.not_evaluated']).toBe('Not yet evaluated');
+    });
+  });
+  describe('motion frames: the ported motion rules and size table equal the pinned motion file (task-563, PLAN-563-v4 4.7; T1, C1)', () => {
+    type Key = { t: number; th?: number; tl?: number; lz?: number; X?: number; Y?: number };
+    type Track = { id: string; opt: Record<string, unknown> & { w: number }; finish?: Record<string, number>; keys: Key[] };
+    type MotionFile = { schema: string; mocks: Mock[]; inputs: { sampler: string; tracks: Track[]; rawT: string[]; finish: string[] }; frames: { id: string; v: unknown }[] };
+    const CH = ['th', 'tl', 'lz', 'X', 'Y'] as const;
+    /** The sampler rule the frames file states in words (inputs.sampler); the generator applies the same rule. */
+    const sample = (keys: Key[]) => {
+      const end = keys[keys.length - 1].t, S: { t: number; th: number; tl: number; lz: number; X: number; Y: number }[] = [];
+      const val = (c: (typeof CH)[number], t: number): number => {
+        const P = keys.filter((k) => k[c] !== undefined); if (!P.length) return 0;
+        if (t <= P[0].t) return P[0][c] as number; const last = P[P.length - 1]; if (t >= last.t) return last[c] as number;
+        let j = 1; while (P[j].t < t) j++; const a = P[j - 1], b = P[j]; return (a[c] as number) + ((b[c] as number) - (a[c] as number)) * (t - a.t) / (b.t - a.t);
+      };
+      for (let i = 0; i * 1000 / 60 <= end; i++) { const t = i * 1000 / 60; S.push({ t, th: val('th', t), tl: val('tl', t), lz: val('lz', t), X: val('X', t), Y: val('Y', t) }); }
+      return S;
+    };
+    /** Every record of the frames file, computed by the repo's motion instance M and size table Z, in the generator's order. */
+    const records = (file: MotionFile, M: ReturnType<typeof makeMotion>, Z: ReturnType<typeof makeSize>): { id: string; v: unknown }[] => {
+      const out: { id: string; v: unknown }[] = [], put = (id: string, v: unknown) => out.push({ id, v });
+      for (const tr of file.inputs.tracks) {
+        const S = sample(tr.keys), opt = JSON.parse(JSON.stringify(tr.opt)) as Record<string, unknown> & { w: number; knots?: string[]; tol?: Record<string, number> };
+        put(`${tr.id}.knots`, { h: shaOf(M.knots(S.map((s) => ({ ...s })), opt.knots, opt.tol)) });
+        const G = M.govern(S, opt), gEnd = G.moves.length ? G.moves[G.moves.length - 1].b : 0;
+        put(`${tr.id}.govern`, { h: shaOf(G.moves), f: G.f, small: G.small.length, end: G.end === undefined ? null : G.end });
+        if (file.inputs.rawT.includes(tr.id)) put(`${tr.id}.rawT`, { h: shaOf([0, 1, 2, 3, 4, 5].map((i) => M.rawT(G, (i * gEnd) / 5))) });
+        if (file.inputs.finish.includes(tr.id)) put(`${tr.id}.finish`, M.finish(G, tr.finish, opt.w));
+        const e2 = G.moves.length ? G.moves[G.moves.length - 1].b : 0, ts = Array.from({ length: 12 }, (_, i) => (i * e2) / 11);
+        put(`${tr.id}.at`, { h: shaOf(ts.map((t) => M.at(G, t))), mid: M.at(G, e2 / 2)?.th, end: M.at(G, e2)?.th });
+      }
+      for (const w of [undefined, 360, 390, 430]) put(`lims.${w}`, { h: shaOf(M.lims(w)) });
+      const L390 = M.lims(390), Ls = { th: L390.th, lz: L390.lz, P: L390.P };
+      for (const c of ['th', 'lz', 'P'] as const) for (const d of [0, 1, 10, 90, 400]) put(`needT.${c}.${d}`, M.needT(d, Ls[c]));
+      for (const c of ['th', 'lz', 'P'] as const) for (const T of [0.1, 0.5, 1, 3]) put(`allow.${c}.${T}`, M.allow(T, Ls[c]));
+      for (const d of [-540, -190, -180, 0, 179, 180, 190, 540]) put(`wrap.${d}`, M.wrap(d));
+      for (const x of [-0.5, 0, 0.25, 0.5, 1.2]) put(`ease.${x}`, M.ease(x));
+      for (const [h, w] of [[740, 360], [740, 390], [769, 375], [770, 374], [844, 390], [899, 430], [900, 360], [932, 390], [932, 430]]) put(`size.${h}.${w}`, { h: shaOf(Z.of(h, w)) });
+      for (const h of [769, 770, 900]) put(`cls.${h}`, Z.cls(h));
+      return out;
+    };
+    /** The first governed move whose canonical JSON differs (for a readable failure). */
+    const firstMoveDiff = (a: unknown[], b: unknown[]): string => {
+      for (let i = 0; i < Math.max(a.length, b.length); i++) if (canon(a[i]) !== canon(b[i])) return `move ${i}`;
+      return 'none';
+    };
+    const file = readJson<MotionFile>(path.join(FIX, 'motion.parity.json'));
+
+    it('the motion frames name the record roles motion and settings; a wrong sha is refused; a file without mocks is refused by name (p4, p6)', () => {
+      need(file, ['schema', 'mocks', 'inputs', 'frames'], 'the motion frames');
+      expect(file.schema).toBe('engine-parity-motion-v1');
+      expect(file.mocks.map((m) => m.role)).toEqual(['motion', 'settings']);
+      expect(mocksProblems(file.mocks, record())).toEqual([]);
+      expect(mocksProblems([{ role: 'motion', sha256: '0'.repeat(64) }], record())).toEqual(['role motion sha 000000000000 differs from the record e098715e9899']);
+      const { mocks: _m, ...noMocks } = file;
+      expect(() => need(noMocks, ['schema', 'mocks', 'inputs', 'frames'], 'the motion frames')).toThrow('parity: the motion frames lacks mocks');
+    });
+
+    it('the loader track M9 is keyed at the engine resting angles and scales (ENGINE_NUMBERS.BUILD_CAMERA_V4), one move an option from 7000 to the fold', () => {
+      const m9 = file.inputs.tracks.find((t) => t.id === 'M9')?.keys ?? [];
+      const C = ENGINE_NUMBERS.BUILD_CAMERA_V4, each = ENGINE_NUMBERS.BUILD_TIMING.options.each;
+      expect(m9.filter((_, i) => i >= 2 && i % 2 === 0).map((k) => k.th)).toEqual([...C.stops]);
+      expect(m9.filter((_, i) => i >= 2 && i % 2 === 0).map((k) => k.lz)).toEqual(C.scales.map((s) => Math.log(s)));
+      expect(m9.filter((_, i) => i >= 2 && i % 2 === 0).map((k) => k.t)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((k) => ENGINE_NUMBERS.BUILD_TIMING.options.start + (k - 1) * each + each - 400));
+      expect(m9[m9.length - 1].t).toBe(34600);
+    });
+
+    it('the repo motion rules and size table equal all 93 motion frames', () => {
+      expect(file.frames).toHaveLength(93);
+      const got = records(file, MOTION, SIZE);
+      expect(got.map((g) => g.id)).toEqual(file.frames.map((f) => f.id));
+      got.forEach((g, i) => expect(g).toEqual(file.frames[i]));
+    });
+
+    it('planted changes are caught: a move end shifted by 1e-9 names move 1 (p1), a turn ceiling of 56 (p2), a knot size of 2.5 (p3), a narrow factor of 0.93 (p5)', () => {
+      const m1 = file.inputs.tracks.find((t) => t.id === 'M1') as Track, m4 = file.inputs.tracks.find((t) => t.id === 'M4') as Track;
+      const G = MOTION.govern(sample(m1.keys), { ...m1.opt }), moved = JSON.parse(JSON.stringify(G.moves)) as typeof G.moves;
+      moved[1].b += 1e-9;
+      expect(shaOf(moved)).not.toBe(shaOf(G.moves));
+      expect(firstMoveDiff(G.moves, moved)).toBe('move 1');
+      const frame = (id: string): unknown => file.frames.find((f) => f.id === id)?.v;
+      const p2 = makeMotion({ ...ENGINE_MOTION, turn: 56 }).govern(sample(m1.keys), { ...m1.opt });
+      expect({ h: shaOf(p2.moves), f: p2.f, small: p2.small.length, end: p2.end }).not.toEqual(frame('M1.govern'));
+      const S4 = sample(m4.keys);
+      expect({ h: shaOf(makeMotion({ ...ENGINE_MOTION, knotTurn: 2.5 }).knots(S4.map((s) => ({ ...s })))) }).not.toEqual(frame('M4.knots'));
+      expect({ h: shaOf(MOTION.knots(S4.map((s) => ({ ...s })))) }).toEqual(frame('M4.knots'));
+      expect({ h: shaOf(makeSize({ ...ENGINE_SIZES, narrow: 0.93 }).of(740, 360)) }).not.toEqual(frame('size.740.360'));
     });
   });
 });

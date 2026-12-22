@@ -1,0 +1,12 @@
+C1 red (phone; PLAN-563-v4 section 5 C1): the motion block, motion.parity.json and the F10/F10b test change written, buildFrame.ts and buildAnimation.ts at HEAD (4e2231c40).
+Command: npm --prefix mobile run test:ci -- --coverage=false __tests__/engineParity.logic.test.ts __tests__/buildFrame.logic.test.ts (the form pre-push-checks.sh:13 calls; the hook never runs phone tests).
+● engine parity frames (task-562, PLAN-562-v4 3.6) › motion frames: the ported motion rules and size table equal the pinned motion file (task-563, PLAN-563-v4 4.7; T1, C1) › the repo motion rules and size table equal all 93 motion frames
+TypeError: Cannot read properties of undefined (reading 'knots')
+● engine parity frames (task-562, PLAN-562-v4 3.6) › motion frames: the ported motion rules and size table equal the pinned motion file (task-563, PLAN-563-v4 4.7; T1, C1) › planted changes are caught: a move end shifted by 1e-9 names move 1 (p1), a turn ceiling of 56 (p2), a knot size of 2.5 (p3), a narrow factor of 0.93 (p5)
+TypeError: Cannot read properties of undefined (reading 'govern')
+● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+motion markers: BEGIN x0, END x0
+● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10b the motion port region: one BEGIN and one END marker, a missing or doubled marker refused by name, its typed numbers the mock text as written
+motion markers: BEGIN x0, END x0
+Tests:       4 failed, 47 passed, 51 total
+Note: the plan expected 'makeMotion is not a function'; the first read is MOTION (undefined) in the 93-frame case, so the run fails 'Cannot read properties of undefined (reading knots)'. Same cause: the export is absent.

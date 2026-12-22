@@ -1,0 +1,10 @@
+task-563 review fix red (phone, source before the fix with only the engineBuilt reader added): npm --prefix mobile run test:ci -- --coverage=false __tests__/buildScene.logic.test.ts __tests__/buildFrame.logic.test.ts
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › task-563 review#4: importing buildScene.ts builds no engine; the first loaderEngine() builds it (the landi
+    -   false,
+    +   true,
+  ● task-499 lines: the stage paths keep the mock's screen width (F26-F28) › F27b task-563 review#1: every url(#X) in the model xml names one element with id X in the same svg (the blurred shadows kee
+    -   1,
+    +   0,
+Tests:       2 failed, 54 passed, 56 total
+review#2 is a test fix: the planted frame reads through overlapOf, the function overlapRun uses (unplanted 0; planted = the copy's shared volume).
+fix-2 (task-563): this file is listed with the review fix files in the consolidating commit; its content above is unchanged.

@@ -1,0 +1,13 @@
+task-563 C3 red: merged S9 (final form) run before the deletion (npm --prefix mobile run test:ci -- --coverage=false __tests__/buildScene.logic.test.ts -t S9)
+    - Expected  - 1
+    + Received  + 8
+    - Array []
+    + Array [
+    +   0.5,
+    +   0.5,
+    +   0.5,
+    +   0.55,
+    +   0.22,
+    +   0.5,
+    + ]
+Tests:       1 failed, 18 skipped, 19 total

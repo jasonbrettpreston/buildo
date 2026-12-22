@@ -1,0 +1,16 @@
+M2 compare at C5 head 3c2ae5007 (the standard's M2; run output kept in ~/Buildo-scratch/lanes-20261222/mcadoptmotion/compare/after, summary lines only here)
+Run: report-compare run --mock report-phone-v34.html --sha 156fcf35...d076 --set subset --states slow --card task-563, mobile/node_modules linked read-only at Buildo-wt-mcadoptgen (has react-native-web), link restored after.
+Result: 120 pairs passed (5.0 min); 13 tables; drawnSha 5319a9c8...; o5, o6, o8 stubs (no scenario in the page table; o6 hidden by RR-1270 item 4).
+o1 open 209 {"above_side":66,"bylaw_specs":18,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":17,"title":12,"variances":48}
+o10 open 181 {"above_side":54,"bylaw_specs":36,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":17,"title":12,"variances":12,"bubble":6}
+o11 open 175 {"above_side":48,"bylaw_specs":36,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":17,"title":12,"variances":12,"bubble":6}
+o12 open 176 {"above_side":48,"bylaw_specs":36,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":18,"title":12,"variances":12,"bubble":6}
+o13 open 176 {"above_side":48,"bylaw_specs":36,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":18,"title":12,"variances":12,"bubble":6}
+o2 open 221 {"above_side":72,"ad":6,"bylaw_specs":18,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":17,"title":12,"variances":48}
+o3 open 203 {"above_side":72,"bylaw_specs":12,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":17,"title":12,"variances":42}
+o4 open 179 {"above_side":72,"bylaw_specs":11,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":12,"title":12,"variances":30}
+o7 open 186 {"above_side":60,"bylaw_specs":36,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":18,"title":12,"variances":12,"bubble":6}
+o9 open 122 {"above_side":18,"bylaw_specs":24,"concepts":6,"cost":12,"lot_details":6,"lot_size":6,"size":6,"title":12,"variances":12,"bubble":6}
+Reading: every open row is a report-page group (above_side, bylaw_specs, size, title, variances, cost, lot_details, lot_size, ad, concepts, bubble). The card changes no file the report page draws (ReportBinding.tsx imports only the ListWords and StoryRow types from buildFrame.ts), so none is this card's to fix.
+Owners: the option groups (above_side, bylaw_specs, size, title, variances, cost, lot_details, lot_size, ad) task-566 ADOPT.OPTION; concepts and bubble task-567 ADOPT.CONCEPTS.
+Before C2: not run (no tree at the base without a checkout; the first attempt timed out on the missing react-native-web, m2-compare-before.txt). Not proven: that the counts equal the base's.

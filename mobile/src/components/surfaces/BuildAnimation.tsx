@@ -45,7 +45,7 @@ import {
   alertOf, CARD, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, listAt, listSizeOf, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver,
   thumbXmls, TICK_XML, wordmarkParts, type AlertView, type CoverMeasure, type ListRow, type ListWords, type StageFrame, type StoryRow,
 } from '@/lib/buildFrame';
-import { sceneAt } from '@/lib/buildScene';
+import { sceneAt } from '@/lib/buildFrame';
 
 // The thirteen REPORT parts (mapping.mobile.REPORT). The stage draws View, Text, SvgXml and ActivityIndicator; ScrollView, Button, Input, SafeAreaView,
 // Svg, SvgPolygon, SvgLine, Icon and Image are listed because the table's keys must equal the mapping (C-8m), not because the stage draws them.

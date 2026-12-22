@@ -1,0 +1,25 @@
+task-563 close coverage, re-measured at the review fix-2 (npm --prefix mobile run test:ci -- --silent, the why comments in place): 88 suites, 1640 tests pass
+All files stmts/branch/funcs/lines: 85.02 / 81.61 / 84.85 / 85.26 against the 80 percent minimum (Spec 90 section 10): every figure at or above 80
+  (at C5, before the fix: 85.01 / 78.94 / 84.84 / 85.25, branches UNDER 80; E1 at base: 85.55 / 81.19 / 85.07 / 85.84)
+buildScene.ts branches 620/846 (73.28); buildFrame.ts 354/388 (91.23); total 3963/4856
+Cause of the C5 drop (review#3): the C4 root-typecheck fallbacks (x ?? 0, a?.b ?? [], defaults) added about 190 branches no path can take (the right-hand side of each ?? never runs: the ported data always has the value). The fix replaces them with non-null assertions on the same lines, which add no runtime branch and keep the mock's arithmetic exact; no test exercises code no path can call.
+M5 numstat (at 5a08d8956):
+M5 (src trees; src/lib 0):
+1	1	mobile/src/components/surfaces/BuildAnimation.tsx
+22	110	mobile/src/constants/buildAnimation.ts
+13	8	mobile/src/constants/engine-port-record.json
+1	1	mobile/src/hooks/useParcelLookup.ts
+178	8	mobile/src/lib/buildFrame.ts
+71	573	mobile/src/lib/buildScene.ts
+70	461	src/components/surfaces/web/sampleScene.ts
+M5 tests:
+4	1	mobile/__tests__/buildAnimation.behaviour.test.tsx
+59	8	mobile/__tests__/buildFrame.logic.test.ts
+67	73	mobile/__tests__/buildScene.logic.test.ts
+92	1	mobile/__tests__/engineParity.logic.test.ts
+943	0	mobile/__tests__/fixtures/engine/motion.parity.json
+1	1	mobile/__tests__/reportChecked.behaviour.test.tsx
+7	1	mobile/__tests__/useParcelLookup.test.ts
+76	11	src/tests/property/buildFrame.property.test.ts
+96	18	src/tests/surfaces/web-landing.ui.test.tsx
+fix-2: the figures re-measured after the why comments are the same as at the first fix (comments add no branch); the review fix files are listed together in this commit.
