@@ -6,12 +6,18 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:41:00Z'
+updated_date: '2026-12-22T02:45:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-558/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-558/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-558/seat-integration-1.md
+  - docs/reports/reviews/task-558/seat-reality-check-1.md
+  - docs/reports/reviews/task-558/seat-regression-1.md
 priority: high
 type: build
 ordinal: 229210
@@ -508,4 +514,18 @@ Known traps: Spec 137 §7.6 sha256:fada09fc2c1c
 13: applies, section 3a rule 6. "Not yet evaluated" is copied from fe.39 (136:148) and RR-1198 and names both sources.
 14: applies, section 14. The GROUNDER-MOCK-RULE items (lock extension, module form, sampleScene path) are carried to cards 4 and 5 in the not-built list.
 Trap 15 (added by this card; the board holds 14 until the fold, so it takes no numbered line here): this card is its source and lands it. It is not a McAdopt card, so the file's acceptance lines do not bind it. It still meets RR-1242 and RR-1279 through sections 10 and 12.
+
+Plan review round 1: 29 folded, 0 task, 0 ruling, 7 wontfix, 0 pile; grounder docs/reports/reviews/task-558/GROUNDER-PLAN.md; triage docs/reports/reviews/task-558/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded read at rule-map.mjs
+plan-compliance-inc-1#2 MED folded A1 to A4, B4, B6, B9
+plan-compliance-ms-1#1 MED folded result ticked by the
+plan-compliance-ms-1#2 MED folded read at backlog-fold
+plan-compliance-plan-protocol#1 MED folded read at spec-split-c
+plan-compliance-surface-136#1 MED folded every other row is f
+plan-compliance-surface-136#3 MED folded traced by reading at
+plan-error-paths#2 MED folded the one-copy scan ex
+integration#4 MED folded A McAdopt card's Des
+integration#5 MED folded once ADOPT.COMPARE h
+reality-check#1 MED folded the integration seat
+regression#1 MED folded Mock 10, the loading
 <!-- SECTION:PLAN:END -->
