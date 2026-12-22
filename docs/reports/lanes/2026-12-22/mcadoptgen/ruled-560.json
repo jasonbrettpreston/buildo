@@ -628,5 +628,127 @@
   "count": 12,
   "ruling": "task-566",
   "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o1",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o2",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o3",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o4",
+  "group": null,
+  "kind": "hit",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o7",
+  "group": null,
+  "kind": "hit",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o7",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o9",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o9",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o10",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o10",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o11",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o11",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o12",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o12",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o13",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o13",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
  }
 ]

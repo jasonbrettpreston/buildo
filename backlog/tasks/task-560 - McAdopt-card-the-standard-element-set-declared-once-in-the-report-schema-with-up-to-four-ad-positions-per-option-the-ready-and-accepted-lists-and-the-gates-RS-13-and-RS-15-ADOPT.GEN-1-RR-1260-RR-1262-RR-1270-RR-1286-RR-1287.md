@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:08:00Z'
+updated_date: '2026-12-22T21:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -777,4 +777,6 @@ Station PASS on 544f57801 (1329 test files passed, 2 skipped; phone typecheck an
 Output review round 1 (Output-Reviewer-R7, single form): GROUNDER.md saved as issued through save-report (15448 bytes, byte-identical); 6 findings (review#1 MED, review#2 to review#6 LOW, all CONFIRMED), 6 dropped after verifying, 0 CONFLICT. Committed before any outcome.
 
 C8 (output review round 1 review#1, MED; the output grounder's fix ruling, Output-Reviewer-R7): --ruled takes an optional kind; group null is admitted only with kind hit, cut or overlap; UNMAPPED_GROUPS holds bubble; kind joins the duplicate id and the label. Red by a commit attempt with only the test and card staged, then the tool change; then the 124 open rows ruled (hit to task-566, bubble to task-567) in a third --ruled run.
+
+C8 records: ruled-560.json gains 10 hit entries (to task-566; o1 to o3 12, o4 6, o7 6, o9 to o13 8) and 6 bubble entries (to task-567; o7, o9 to o13, 6 each), counts read from the -r2 tables; the third --ruled run (-r3) reads green: open 0 for o1 to o4, o7 and o9 to o13, o5, o6, o8 stub, drawn sha f2ac13f3 unchanged; dry report RS-15 green for the ten; --check RS-13 WARN (12), RS-15 PASS; accepted []. No page-table edit before or between.
 <!-- SECTION:NOTES:END -->

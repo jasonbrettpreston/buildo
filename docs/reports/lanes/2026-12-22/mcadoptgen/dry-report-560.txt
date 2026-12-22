@@ -1,15 +1,14 @@
-# dry-report-560 (task-560 C7): node scripts/analysis/report-schema.mjs --dry-report on 1331ea03f after L12 run 2 (the -r2 subset tables, ruled by ruled-560.json, drawn sha f2ac13f3). RS-15 reads red for each ready option with rows: after 90 ruled entries, 124 failed rows stay open, 88 hit rows (group null, no ruled entry can match them) and 36 bubble rows (group not in the element map, refused by the --ruled check). o5, o6, o8 stub. report-schema --check: RS-13 WARN (12) · RS-15 PASS (no option is accepted), all others PASS.
-# open after ruling, by option: o1 12, o2 12, o3 12, o4 6, o7 12, o9 14, o10 14, o11 14, o12 14, o13 14
-o1 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 red
-o2 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 red
-o3 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 red
-o4 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 red
+# dry-report-560 (task-560 C8): node scripts/analysis/report-schema.mjs --dry-report after the third --ruled run (-r3 subset tables, ruled-560.json 106 entries: the 90 group entries, 10 hit entries to task-566, 6 bubble entries to task-567; drawn sha f2ac13f3 unchanged). open 0 for o1 to o4, o7 and o9 to o13; o5, o6, o8 stub. report-schema --check: RS-13 WARN (12) · RS-15 PASS, all others PASS; accepted [].
+o1 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 green
+o2 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 green
+o3 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 green
+o4 · ready yes · accepted no · RS-13 empty: none · waiting values: bigger.answer, cost.value, nbr.answer · RS-15 green
 o5 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
 o6 · ready no · accepted no · RS-13 empty: concepts, bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub
-o7 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
-o9 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
-o10 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
-o11 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
-o12 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
-o13 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 red
+o7 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
+o9 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
+o10 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
+o11 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
+o12 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
+o13 · ready yes · accepted no · RS-13 empty: bylaw_specs, bigger · waiting values: cost.value, nbr.answer · RS-15 green
 o8 · ready no · accepted no · RS-13 empty: bylaw_specs, above, side · waiting values: bigger.answer, cost.value, nbr.answer, size.value · RS-15 stub

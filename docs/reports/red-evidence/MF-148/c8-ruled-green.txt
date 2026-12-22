@@ -1,0 +1,5 @@
+# c8 ruled green: the pre-commit related run of commit 0a09d6628 (C8)
+      Tests  13 passed (13)
+./src/tests/surfaces/report-compare.logic.test.ts
+ ✓ src/tests/surfaces/report-compare.logic.test.ts (34 tests) 27ms
+      Tests  36 passed (36)
