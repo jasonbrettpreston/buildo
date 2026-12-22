@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T17:31:00Z'
+updated_date: '2026-12-22T17:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -779,4 +779,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 C6 (lane mcadoptcompare): the baseline tables for today's app, one per option (10 full, 3 stubs), docs/reports/lanes/2026-12-22/mcadoptcompare/compare-oN-baseline-task-559-c7bb8211.json; label grep 0 of 20 outside key values (1 inside the key name BUILD_CARD_PAIRS.Height).
 
 2026-12-22 output review round 1 inputs (lane mcadoptcompare): STATION PASS 52938a889 (12:15:43 to 12:28:05); in-out-single.txt 115,366 bytes over 18 files beside TASK; the one separate reviewer is owed by the orchestrator (backlog-brief.mjs --reviewer --task task-559 --lane mcadoptcompare).
+
+2026-12-22 output review round 1 grounder file (reviewer-559-out) saved as issued through save-report: 10 findings, review#1, review#6 and review#10 CONFIRMED (LOW), 7 REJECTED, 4 dropped, 0 CONFLICT.
 <!-- SECTION:NOTES:END -->
