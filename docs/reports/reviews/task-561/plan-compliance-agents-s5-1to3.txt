@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T22:26:12.414Z file_sha256=48f09d6444314bdff7e77029211fd00b90d9860d58dd7b457d69204934c3019f prompt_sha256=7a799fbba0f36eb5cf90997cd05db7be9636477ca235e8a15bf0b9df8570cfd0
+🔍 Lens review of docs/reports/reviews/task-561/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #4 M4 "the manifest is the trace itself: every manifest row names its field-table row or page-text key" — section 12 (i) "(i) AC #4 M4: legacy field rows (about 70 of the 93 field pairs) name a declaration field (decl:<path>), not a field-table row or a page-text key." — clause unmet: about 70 legacy field rows name decl:<path>, which is neither a field-table row nor a page-text key — either re-source those rows to a field-table row or page-text key, or have the operator re-rule AC #4 to permit decl:<path>.
+
+BUG severity=HIGH — Description RS-14 "RS-14: report-schema.mjs refuses a page-table binding whose field or page-text key has no row in the manifest" — section 12 (ii) "(ii) Card sentence on RS-14 (and AC #10's scope): RS-14 checks only bindings under the 12 standard elements (A4 2(b)). The 87 other bindings (address, summary, footer, legal, house_details, sheet) are not checked; they are owed to task-564 and task-565." — clause unmet: 87 page-table bindings outside the 12 elements are never refused by RS-14, and the A4 2(b) narrowing is not pasted — check all bindings, or paste the ruling that narrows "a page-table binding" to the 12 elements.
+
+DEFER severity=MED — AC #7 M7 "no mock label, sample value, page file or trial data is in the diff" — section 9 #7 "The lanes table copy is the one exception (CONFLICTS 3)." — the committed docs/reports/lanes copy FIELD-TABLE-v34.md carries mock-only text and sits in the branch diff, exempt only from the review diff — paste the operator/A4 ruling for CONFLICTS 3 or keep the table copy out of the reviewed diff.
+
+DEFER severity=LOW — AC #3 M3 "the schema check is green with RS-14 added, and RS-13 runs strict for every accepted option" — section 12 (iii) "(iii) AC #3 M3: 'RS-13 runs strict for every accepted option' holds vacuously, because accepted is empty." — the RS-13 strict clause is satisfied only vacuously with no accepted option to exercise — record the vacuity so the next accepted option is the first real proof of RS-13.
+
+DEFER severity=LOW — AC #1 M1 "answered by the plan's trap 15 line and a result line for every part of the standard" — trap 15 "15: applies, sections 8 to 11: the standard is applied whole." — cannot see: docs/specs/02-web-admin/mcadopt-standard.md is not pasted, so whether every part of the standard has a result line cannot be checked — paste the standard sections to confirm.
+
+MET — AC #10 "RS-14 refuses a planted binding with no manifest row and a planted mismatched sha, proven red then green" — section 5.3 — red cases for planted no-row binding and mismatched sha with red and green evidence in C1.
+MET — AC #11 "The ad rows ruled (ad) take manifest rows for ad positions 1 to 4" — section 5.1 — ad_position_1 to ad_position_4 table rows plus ad tests against caller_resolved_slots.
+MET — AC #9 "keyed by standard element and key, not per option, and pins the field table's sha256 and the mock version" — section 5.1 — rows keyed by element and key, no option field, field_table sha256 and mock version v34 pinned.
+MET — AC #12 "The checklist stages A to F are in the plan" — section 8 — checklist A to F present in the plan text.
+MET — AC #8 "The operator's sign-off RR id is quoted in a dated note on this card before the manifest is written" — Implementation Notes dated note quoting RR-1303 precedes the C1 manifest.
+MET — AC #5 M5 "lines added and removed in the three named source trees are reported (expected none), with the generator named as reused" — section 9 #5 — numstat reported at close, generator report-schema.mjs named reused.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: none
+
+---
+⏱  28563ms (28.6s)
+📊 Tokens — total: 27402, input: 19155, output: 8247, reasoning: 7282

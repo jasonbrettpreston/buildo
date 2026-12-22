@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-22T22:26:12.414Z file_sha256=0cd89e734e29dc2a15874d6c825129ab90fc69a47681a43da99e1ee39bada2af prompt_sha256=328d55e5e7757abcb51d1eb5038d5b732ddac925b2dbc9c9bd2441d6490256cc
+🔍 Lens review of docs/reports/reviews/task-561/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #4 M4 "every manifest row names its field-table row or page-text key" — PLAN-561-v1 §12(i) "legacy field rows (about 70 of the 93 field pairs) name a declaration field (decl:<path>), not a field-table row or a page-text key" — clause unmet: about 70 legacy field rows trace to a declaration path, not a field-table row or page-text key — fix: re-source those rows to a field-table row or page-text key, or get AC #4 amended before lock
+BUG severity=HIGH — card RS-14 "refuses a page-table binding whose field or page-text key has no row in the manifest" — PLAN-561-v1 §12(ii) "RS-14 checks only bindings under the 12 standard elements ... The 87 other bindings (address, summary, footer, legal, house_details, sheet) are not checked" — clause unmet: 87 page-table bindings outside the 12 standard elements are never refused by RS-14 — fix: extend RS-14 across all page-table bindings or amend the card clause to the standard-element scope
+BUG severity=HIGH — AC #7 M7 "no mock label, sample value, page file or trial data is in the diff" — PLAN-561-v1 §6 C0 "a byte copy whose sha is checked equal to cf2a3c8c before commit" and §9 #7 "The lanes table copy is the one exception (CONFLICTS 3)" — clause unmet: C0 commits a byte copy of FIELD-TABLE-v34.md, which carries the mock-only keys and sample values, into the diff — fix: verify the sha without committing the table bytes, or get M7 to exempt the lane copy
+DEFER severity=MED — card RS-14 "refuses a manifest whose pinned field-table sha256 differs from the signed field table" — PLAN-561-v1 §12(iv) "in a tree without the lanes folder (the mcfront-proof copy) the sha check cannot bite, and RS-14 passes with a note" — claim: the sha pin is not enforced where the table copy is absent, so a mismatched pin slips through that copy — rationale: the bite is on the real tree via pre-commit --check and the logic test, blast radius is the proof fixture
+DEFER severity=LOW — AC #3 M3 "RS-13 runs strict for every accepted option" — PLAN-561-v1 §12(iii) "holds vacuously, because accepted is empty" — claim: RS-13 strictness is only exercised against an empty accepted list — rationale: accepted is empty at head and the card touches no option, so it cannot bite here
+DEFER severity=LOW — AC #6 M6 "both seat answers are recorded as finding lines and ruled by the grounder" — PLAN-561-v1 §10 "Expected first answer: the card shows no field" — claim: the plan states only expected seat answers, the actual finding lines and ruling are deferred to C4 — rationale: the plan poses both seats and commits recording, the grounder rules at C4
+DEFER severity=NIT — card RS-14 "refuses a page-table binding whose field or page-text key has no row in the manifest, and refuses a manifest whose pinned field-table sha256 differs" — PLAN-561-v1 §5.2 "names a mock_only row" and "legacy row <element>/<key> is bound by no page part" — claim: RS-14 adds refusals (mock_only binding, stale legacy row) not named in the card clause — rationale: both serve M7 and manifest integrity and contradict no clause, so safe to keep
+MET — AC #8 "The operator's sign-off RR id is quoted in a dated note on this card before the manifest is written" — Implementation Notes "Dated note 2026-12-22 (RR-1303, operator, verbatim" — RR-1303 quoted verbatim in a dated note before C1 writes the manifest
+MET — AC #9 "keyed by standard element and key, not per option, and pins the field table's sha256 and the mock version" — PLAN-561-v1 §5.1 "No row has an option field" and "mock: { version v34" — manifest keyed by element and key, pins table sha256 and mock version v34
+MET — AC #11 "The ad rows ruled (ad) take manifest rows for ad positions 1 to 4" — PLAN-561-v1 §5.1 "ad_position_1 to ad_position_4, each a table row naming the table's Ad slot row" — four ad position rows created
+MET — AC #12 "The checklist stages A to F are in the plan (RR-1242)" — PLAN-561-v1 §8 "Checklist A to F" — A1 to A5, B1 to B10, C1 to C6, D1 to D5, E1 to E6, F1 present
+MET — AC #5 M5 "lines added and removed in the three named source trees are reported (expected none), with the generator named as reused" — PLAN-561-v1 §9 #5 "lines added and removed in mobile/src, src/lib and src/components are expected 0/0 ... The generator reused is report-schema.mjs" — source-tree counts reported and generator named
+MET — operator ruling RR-1303 "No new mock" — Implementation Notes "the signed mock is phone report mock v34" — v34 reused, no new mock created
+MET — AC #2 M2 "not applicable; the manifest and RS-14 change nothing the report draws" — PLAN-561-v1 §9 #2 "not applicable. The card draws nothing" — no draw path touched
+MET — AC #1 M1 "answered by the plan's trap 15 line and a result line for every part of the standard" — PLAN-561-v1 §2 trap "15: applies, sections 8 to 11" and §8 result lines — trap 15 and checklist results answer M1
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 3
+Rules met: none
+
+---
+⏱  51993ms (52.0s)
+📊 Tokens — total: 34528, input: 19045, output: 15483, reasoning: 14144

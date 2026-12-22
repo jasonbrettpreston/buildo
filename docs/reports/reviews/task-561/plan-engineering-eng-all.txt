@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-22T22:26:12.415Z file_sha256=673f48bb7e594db9d773ba19546755ff3ca2efadf550b0bcc836a399e9ff86be prompt_sha256=0ffc99222a8ead816b9c6b736b48b8bc888659ae6233fc44070d65a1f7f37a48
+🔍 Lens review of docs/reports/reviews/task-561/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — 5. Testing Standards §5.1 "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — plan 5.3 "RED: a binding to v32.build in concepts is refused as mock_only" and "RED: planted copies of the manifest for each check" — both new test files build manifest, row and page-part literals inline, with no named typed factory — add a typed manifest/row/part factory (src/tests/factories.ts or a typed helper imported by both test files) and build every planted copy through it.
+DEFER severity=MED — 11. Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests." — plan E1 "E1 named step, owner lane: copy this checklist into NEXT.md, a wide related test run at the first edit, and confirm the commit-msg hook order for green capture." — no plan or lane step commits to the 5-10 item self-skeptical checklist with PASS/FAIL before the C1 green run, or to the WF3 3-5 sibling-bug list for a C3 fix — add those two outputs as lane steps at C1 and at any C3 fix commit.
+MET — 5.3 Red-Green Test Cycle — plan section 6 C1 "Red: a commit attempt with only the two tests and the task file staged, made before the source edits exist on disk." — failing tests exist and run before any source edit, and a C3 fix carries red and green evidence in one commit.
+MET — 5.2 and 5.5 Parity battery (generated doc to generator, manifest to table) — plan trap 9 "the --check drift test at src/tests/report-schema.logic.test.ts:55-58 proves it" and 5.3 "Two-way closure against the committed table copy" — both the generated schema page and the manifest-to-field-table parity have named drift tests.
+MET — 2.3 Assumption Documentation — plan 5.2 "readManifest(root): null when the file is absent, a named error when unparsable." — absent and unparsable inputs are handled by explicit null and named-error returns, with a shape-breach gate, rather than blind nested access.
+REJECT — 9.4 Pipeline SDK Mandate — scripts/analysis/report-schema.mjs modified without pipeline.run or withTransaction — the clause binds "All pipeline scripts (`scripts/*.js`)" that write to the database; this is a scripts/analysis .mjs file that reads repo JSON only and adds no DB read or write.
+REJECT — 10.2 Boundary Rules During Frontend Phase — files under scripts/ modified by this card — plan header "Domain: Backend/Pipeline (scripts/analysis, scripts/surfaces/_schema) plus doc notes." so this is not a frontend WF and the scripts/ prohibition does not bind it.
+VERDICT: PASS on the pasted engineering rules
+Clauses checked: 10   Unmet: 2
+
+---
+⏱  37731ms (37.7s)
+📊 Tokens — total: 35830, input: 26632, output: 9198, reasoning: 8500

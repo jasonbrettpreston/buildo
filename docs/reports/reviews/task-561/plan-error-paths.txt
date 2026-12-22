@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-22T22:26:12.413Z file_sha256=428c35a2ec259b5e7ab60d3d77596ba22bc006ff1513647119f90217b63fe80c prompt_sha256=1b7c9e02b60a5db6e4ab6ecd8bf9e0bf3658c6e42201d5edba02789e245c65d7
+🔍 Lens review of docs/reports/reviews/task-561/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — PLAN §3 Failure paths "read error" "an unparsable manifest or table copy raises the named ReportSchemaError, the same form as readPage at report-schema.mjs:134-136" — a half-written or corrupt manifest makes readManifest throw through loadInputs, so the six untouched readers the plan traces as safe (report-binding, contract-binding, report-footer-date, report-neighbourhood-source, report-image-select, report-bylaw-results-source, all noted as "the new inputs are plain JSON and do not throw") crash instead of RS-14 emitting its one named FAIL line — fix: catch parse and unreadable errors inside readManifest and readFieldTable and return a sentinel that RS-14 reports as manifest unparsable or table copy unreadable, leaving only the CLI at exit 2
+
+DEFER severity=MED — PLAN §5.2 "An absent table copy PASSes." — readFieldTable returning [] turns the sha pin and every table-row provenance check into a no-op, so any tree that loses the exempt lanes copy (the proof copy, a sparse checkout, a later cleanup) goes green, and the "table not in this tree" note is never shown because render :885 prints only id, state, question, failing and the warnings count, leaving one logic test as the only guard — fix: FAIL with table copy missing by default and pass an explicit opt-out flag used only by the mcfront-proof copy
+
+DEFER severity=MED — PLAN §5.1 "legacy_max: the integer count of legacy rows at build." — a second run of build-manifest.mjs recomputes legacy_max from the current rows, so re-running the builder resets or raises the ceiling and the gate check "more legacy rows than legacy_max" goes silently vacuous, with only the test's prior-pin comment holding the shrink — fix: have the builder read the committed manifest and refuse to write a higher legacy_max without an explicit re-pin flag or note
+
+DEFER severity=LOW — PLAN §5.2 "readFieldTable(root, name): every docs/reports/lanes/*/*/<name> file as { file, sha256 }" — the glob is not keyed to one pinned path, so any other lane committing a copy of FIELD-TABLE-v34.md (identical passes, stale or truncated fails) trips this card's RS-14 and blocks report-schema --check for that lane with an error naming the wrong card's file — fix: pin the single expected table path in the manifest, or require exactly one match and name the offending copies
+
+DEFER severity=LOW — PLAN §5.1 "Each row has exactly the closed fields element, key, status, source and owner." against §5.2 "elementBindings(page, elements): every (element, kind, key, section)" — the row and its duplicate (element, key) check omit kind while the walker collects it, so one (element, key) row can satisfy a content binding and a field binding of the same string, and the stale check "legacy row <element>/<key> is bound by no page part" can count an unused row as used by the wrong kind — fix: key rows and the duplicate and stale comparisons on element, kind and key, or reject a key used as both kinds
+
+REJECT — PLAN §5.2 "elementBindings(page, elements): every (element, kind, key, section) from content and field of the parts." — a walker that matches no role, or a renamed standard block, would return an empty list and let RS-14 pass green having demanded nothing — handled: the C1 red cases plant an o1 content binding and a field binding that must be refused, and the real-tree case asserts PASS with no notes, so an empty walk fails the tests
+
+VERDICT: PASS on error-path safety
+Paths walked: manifest absent, manifest unparsable, table copy absent, table copy unreadable, table copy sha mismatch, duplicate table copies across lanes, binding with no row, binding to mock_only, unmatched role, legacy row stale, legacy over count, legacy ownerless, unknown status, extra row field, duplicate element/key row, builder re-run (idempotency), legacy_max reset on re-run, red and green commit-attempt retry, CLI exit 2   Unguarded: 3
+
+---
+⏱  48098ms (48.1s)
+📊 Tokens — total: 44123, input: 32695, output: 11428, reasoning: 10501
