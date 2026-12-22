@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T14:59:00Z'
+updated_date: '2026-12-22T15:26:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -18,6 +18,7 @@ dependencies:
   - TASK-563
   - TASK-569
 priority: high
+type: build
 ordinal: 239210
 ---
 

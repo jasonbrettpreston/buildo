@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
+updated_date: '2026-12-22T15:26:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -13,6 +14,7 @@ labels:
 milestone: m-3
 dependencies: []
 priority: high
+type: build
 ordinal: 240210
 ---
 
