@@ -43,7 +43,8 @@ const range = (a: number, b: number, step = STEP): number[] => { const out: numb
 
 // the typed decimals in buildScene.ts that equal a table value: geometry and easing, not timing (the light, the projection, the easing midpoint,
 // the highlight radius, the turntable ellipse; 0.22 is the drop's fade-in share in piecesAt, landed, not the tint's fadeTo), pinned by count
-const TYPED = [0.5, 0.5, 0.5, 0.55, 0.22, 0.5];
+// task-563 C3 (PLAN-563-v4 P7): the old engine is deleted, so nothing outside the port types a table number (prior TYPED pin, the old code's
+// [0.5, 0.5, 0.5, 0.55, 0.22, 0.5]); S9 and S9b are one case.
 // Dated 2026-12-22 (task-562 P1, MF-150; PLAN-562-v4 section 5): S9 now cuts the engine core port region (the ENGINE CORE PORT BEGIN and END
 // lines, each exactly once) before typedIn; TYPED stays as it was for the old code. S9b applies the same guard to the port region against
 // ENGINE_NUMBERS.BUILD_TIMING: PORT_TYPED is a measured pin of the mock function text ported as written (its inline literals, plan 3.1), not a derived
@@ -151,32 +152,26 @@ describe('task-481 A2 the phone animation engine (buildScene.ts) and its data (b
     expect(thumbSVG(8)).toBe(thumbSVG(8));
   });
 
-  it('S9 buildScene.ts types no number of the timing table (every length is read from BUILD_TIMING)', () => {
-    const nums = new Set<number>();
-    // integers of 100 or more and every non-integer (4.6, 0.45, 0.5, 0.55); small integers (0, 60, ...) are too common to guard
-    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-    walk(BUILD_TIMING);
-    const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
-    const src = splitPort(fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8')).old;
-    // geometry, not timing, that happens to equal a table decimal, the same as the web scene (sampleScene.ts:113 light, :119 projection,
-    // :127 easing midpoint, :278 highlight radius, :385 turntable ellipse); pinned by count, so one more 0.5 or 0.55 fails too
-    expect(typedIn(src)).toEqual(TYPED);
-    // the guard catches a typed table decimal: planted in a copy of the source, never in the file
-    expect(typedIn(`${src}\nconst h = 4.6, k = 0.22;`)).toEqual([...TYPED, 4.6, 0.22]);
-  });
-
-  it('S9b the engine core port region types no number of ENGINE_NUMBERS.BUILD_TIMING beyond the measured PORT_TYPED (task-562 P1)', () => {
-    const nums = new Set<number>();
-    const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-    walk(ENGINE_NUMBERS.BUILD_TIMING);
-    const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
+  it('S9 buildScene.ts types no number of the timing tables: none outside the port region, the measured PORT_TYPED inside it (task-562 P1, task-563 P7)', () => {
+    // integers of 100 or more and every non-integer; small integers (0, 60, ...) are too common to guard. Outside the port: both timing tables;
+    // inside it: ENGINE_NUMBERS.BUILD_TIMING, the table the port reads (as S9b was)
+    const numsOf = (...tables: unknown[]): Set<number> => {
+      const nums = new Set<number>();
+      const walk = (v: unknown): void => { if (typeof v === 'number') { if (v >= 100 || !Number.isInteger(v)) nums.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+      tables.forEach(walk);
+      return nums;
+    };
+    const both = numsOf(BUILD_TIMING, ENGINE_NUMBERS.BUILD_TIMING), eng = numsOf(ENGINE_NUMBERS.BUILD_TIMING);
+    const typedIn = (s: string, nums: Set<number> = eng): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
     const full = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildScene.ts'), 'utf8');
-    const { port } = splitPort(full);
+    const { old, port } = splitPort(full);
+    expect(typedIn(old, both)).toEqual([]);
     expect(typedIn(port)).toEqual(PORT_TYPED);
-    // planted in copies, never in the file: a typed table decimal inside the region is caught; a line after END is not the region's
+    // planted in copies, never in the file: a typed table decimal outside or inside the region is caught; a line after END is not the region's
+    expect(typedIn(`${old}\nconst h = 4.6, k = 0.22;`, both)).toEqual([4.6, 0.22]);
     expect(typedIn(port.replace(PORT_END, `const h = 4.6;\n${PORT_END}`))).toEqual([...PORT_TYPED, 4.6]);
     expect(splitPort(`${full}\nconst h = 4.6;`).port).toBe(port);
-    // a missing or doubled marker is refused by both cases
+    // a missing or doubled marker is refused
     expect(() => splitPort(full.replace(PORT_END, ''))).toThrow('port markers: BEGIN x1, END x0');
     expect(() => splitPort(`${full}\n${PORT_BEGIN}`)).toThrow('port markers: BEGIN x2, END x1');
   });

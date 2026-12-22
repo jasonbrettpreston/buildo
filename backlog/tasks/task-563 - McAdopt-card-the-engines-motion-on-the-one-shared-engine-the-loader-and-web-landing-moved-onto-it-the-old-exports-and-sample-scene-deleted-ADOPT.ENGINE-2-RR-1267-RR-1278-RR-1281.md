@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:20:00Z'
+updated_date: '2026-12-22T22:25:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -970,4 +970,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 size ruling after C1 (Size-Grounder-M3, under RR-1292; adopt563/SIZE-RULING-C1.txt): continue on a re-priced path, after C2 about 119,900, C3 180,000, C4 251,200, C5 256,300, stop 340,000; new caps: previous reading plus 1.15 x the commit's re-priced delta (C2 50,200; C3 60,100; C4 71,200; C5 5,100), any reading over 322,000, or a re-projected high over 340,000, stops and reports. M2 compare before C2 not run to a result: the linked mobile/node_modules has no react-native-web, the first pair timed out at 2.0 min (m2-compare-before.txt).
 
 2026-12-22 C2: phone loader on loaderEngine(); thin marks/sceneAt/titleAt/sampleOf/lotFillAt/rollerAt and atScreenWidth in buildFrame.ts; glowOf, MODEL_ROWS below END; port returns thumbSVG, ISO_VB. Plan differences: S12 the engine rows measure 0 m3 in Options 1, 2 and 8 (plan assumed overlap kept; re-pinned to 0 with a planted case); S14 samples unchanged (plan expected moves); titles move only for Options 1, 4 and 8; F17 re-scaled to 7240. Evidence c2-phone-red, c2-property-red, c2-before-after. M2 after C2 blocked as before.
+
+2026-12-22 C3: old engine (buildScene.ts 4-535) and old rows (buildAnimation.ts, 10,303 B as measured in the plan) deleted; PHONE_VIEW, ISO_VB, thumbSVG below END from the one engine; S9/S9b merged (outside the port: none of either timing table; inside: PORT_TYPED against ENGINE_NUMBERS.BUILD_TIMING, the S9b set kept so the port's two 0.22 stay out of the count). Red c3-s9-red.txt; phone wide set 236 pass, 10 s.
 <!-- SECTION:NOTES:END -->

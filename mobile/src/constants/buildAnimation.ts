@@ -15,6 +15,9 @@
 // 34,280 to 35,300 ms, RR-0750 (2)); the alert, roll, list window and stage growth rows; the fixed check list (BUILD_LIST, RR-0770); the by-law
 // card's header and pairs as data (the server story member left the card, SW-NAMES-ROUTE built arm); the Lot Intelligence house icon (I1, I2).
 // The roll-back is retired (RR-0769 (6)): the counter's free rise and peak share leave BUILD_ROLLER.
+// task-563 C3 (MF-151; PLAN-563-v4 section 4.4): the old engine's rows (piece motion, stops, angles, camera, iso materials, piece and sequence rows,
+// plinth, neighbours, trees and the nine sequences) are deleted with the old engine; the one engine reads ENGINE_NUMBERS below. The sequences named
+// above as sampleScene.ts specsAll were the web port's engine copy, which task-563 C4 deletes; BUILD_CITY and BUILD_MATERIALS stay (ENGINE_RAW).
 
 /** The story's timing, in ms from the start (DEMO:303; options.each 3,450). Lengths are ms; height is metres; the shares are 0-1. */
 export const BUILD_TIMING = {
@@ -40,14 +43,6 @@ export const BUILD_TIMING = {
   list: { end: 35000, beat: 300 },
 } as const;
 
-/** The piece motions the sequences leave unsaid (sampleScene.ts piecesAt): a leaving piece lifts; an arriving piece morphs; a morph whose source is
- *  not on the plinth is re-timed as a drop, one after another. Lengths are ms; lift and drop are metres. */
-export const BUILD_PIECE_MOTION = {
-  outDefault: { lift: 6, d: 0, u: 360 },
-  inDefault: { d: 0, u: 600 },
-  retimeDrop: { drop: 6, d: 240, step: 380, u: 520 },
-} as const;
-
 /** The counter under each option (task-499 R1, the approved Mock 10, RR-0757): it rises from BUILD_STAGE.roll.lead after the option's name to its
  *  target by a quartic ease-out, never above it, and lands with the last block (RR-0728 (4)(b) (c)); there is no roll-back (RR-0769 (6) "retirn the
  *  roll back", retiring RR-0580's). Illustrative motion only: the resting frame draws the server's text. */
@@ -70,28 +65,7 @@ export const BUILD_OPTION_KEYS = [
 ] as const;
 export type BuildOptionKey = (typeof BUILD_OPTION_KEYS)[number];
 
-/** The turntable stop of each option, in degrees (index = option n - 1): the operator's angles (RR-0726, MD:3741; Option 8 at 100, RR-0728 (3)).
- *  The turn goes both ways (RR-0714 (3)); the RR-0667 item 4 rule that the stops only fall is retired. */
-export const BUILD_STOPS = [116, 130, 90, 70, 40, 10, 0, 100] as const;
-/** The city's angle before the first option turns (DEMO:333). */
-export const BUILD_THETA_CITY = 128;
-/** Each option's cover picture angle (sampleScene.ts ISO_TH; shared/iso-model.mjs). */
-export const BUILD_THUMB_ANGLES = [116, 108, 100, 92, 80, 70, 96, 100] as const;
-
-/** The camera (DEMO:703): the city and lot framings (target point in metres, scale). task-499 C4-C7: from the options on, the camera target is
- *  the plate's centre, held at one point of the stage (x the centre line, y pinY of stageH points from the top); each option makes one move of
- *  (options.each - holdMs) ms, angle and scale together, from the last option's rest (stop, restScale) to its own, then holds for holdMs. */
-export const BUILD_CAMERA = {
-  city: { T: [-30, -150, 0] as const, s: 0.5 },
-  lot: { T: [3.8, 21, 2] as const, s: 4.6 },
-  turntableRadius: 20,
-  fy: { start: 0.5, card: 0.3 },
-  stops: BUILD_STOPS,
-  restScales: [6.5, 9, 6.7, 5.5, 4.7, 6.6, 8, 6.7] as const,
-  pinY: 0.672, stageH: 424, holdMs: 400,
-} as const;
-
-/** The city's fixed extents in metres (sampleScene.ts cityLayer): the lake, the waterfront and its edge; the blocks ran from i and j as below. */
+/** The city's fixed extents in metres (read by ENGINE_RAW; first taken from the web port's cityLayer, deleted in task-563): the lake, the waterfront and its edge; the blocks ran from i and j as below. */
 export const BUILD_CITY = {
   lake: [-700, 600, -1000, 300] as const,
   waterfront: [-560, 420, 300, 760] as const,
@@ -101,7 +75,7 @@ export const BUILD_CITY = {
   seed: 11,
 } as const;
 
-/** Materials, [sunlit, shade] hexes (DEMO:356-365; the cover pictures' palette: sampleScene.ts ISO_MAT). */
+/** Materials, [sunlit, shade] hexes (DEMO:356-365; read by ENGINE_RAW). */
 export const BUILD_MATERIALS = {
   ctx: ['#f4f2ee', '#cfcac1'],
   neu: ['#fff5e4', '#c99f62'],
@@ -112,83 +86,6 @@ export const BUILD_MATERIALS = {
   city: ['#fefefc', '#d9d5cc'],
   tower: ['#ffffff', '#d6d1c7'],
 } as const;
-export type BuildMaterial = keyof typeof BUILD_MATERIALS;
-export const BUILD_ISO_MATERIALS: Record<BuildMaterial, readonly [string, string]> = {
-  ...BUILD_MATERIALS,
-  ctx: ['#f7f4ee', '#c9c0b0'], neu: ['#ffffff', '#d5ccbd'], add: ['#ffffff', '#d5ccbd'], suite: ['#ffe6b3', '#e0a54e'], slab: ['#f8f6f1', '#d8d0c2'],
-};
-
-type B6 = readonly [number, number, number, number, number, number];
-type In = { drop?: number; slide?: readonly [number, number]; grow?: B6; from?: string; d?: number; u?: number };
-type Out = { lift?: number; slide?: readonly [number, number]; into?: B6; d: number; u: number };
-/** One piece row: id, kind (box or gable, with the gable's ridge axis), box [x0, x1, y0, y1, z0, z1] in metres above the plinth, material, arrival. */
-export type BuildPieceRow = { id: string; k: 'box' | 'gable'; b: B6; ax?: 'x' | 'y'; m: BuildMaterial; in?: In };
-/** One option's sequence: the pieces it ends with and how the pieces of the option before leave. */
-export type BuildSequenceRow = { pieces: readonly BuildPieceRow[]; out?: Readonly<Record<string, Out>> };
-
-const box = (id: string, b: B6, m: BuildMaterial = 'neu', inn?: In): BuildPieceRow => (inn ? { id, k: 'box', b, m, in: inn } : { id, k: 'box', b, m });
-const gab = (id: string, b: B6, ax: 'x' | 'y', m: BuildMaterial = 'neu', inn?: In): BuildPieceRow => (inn ? { id, k: 'gable', b, ax, m, in: inn } : { id, k: 'gable', b, ax, m });
-// D1: every front wall on one line, y 6.0 (the existing house and n2 moved from 7.0)
-const EXIST: readonly BuildPieceRow[] = [box('e1', [0.9, 6.7, 6, 17, 0, 3], 'ctx'), box('e2', [0.9, 6.7, 6, 17, 3, 6], 'ctx'), gab('eroof', [0.9, 6.7, 6, 17, 6, 8.4], 'y', 'ctx')];
-// D3: the house of Options 5 and 6, part of the build, slightly larger than the neighbours
-const HOUSE: readonly BuildPieceRow[] = [box('h1', [0.9, 6.7, 6, 20, 0, 3.5]), box('h2', [0.9, 6.7, 6, 20, 3.5, 7.0]), gab('hroof', [0.9, 6.7, 6, 20, 7.0, 9.4], 'y')];
-
-/** The model's fixed context: the plinth, the two neighbours and the trees (DEMO:516-523). */
-export const BUILD_PLINTH = [-6.8, 14.4, -6, 43] as const;
-export const BUILD_NEIGHBOURS: readonly BuildPieceRow[] = [
-  box('n1', [-6.7, -0.9, 6, 19, 0, 6.2], 'ctx'), gab('n1r', [-6.7, -0.9, 6, 19, 6.2, 8.6], 'y', 'ctx'),
-  box('n2', [8.5, 14.3, 6, 19, 0, 6.8], 'ctx'), gab('n2r', [8.5, 14.3, 6, 19, 6.8, 9.0], 'y', 'ctx'),
-  box('n3', [9.6, 13.4, 31.2, 36.6, 0, 2.6], 'ctx'),
-];
-export const BUILD_TREES = [[-3.8, -3.2, 2.5], [11.4, -3.2, 2.4], [-3.4, 31.5, 2.7], [11.9, 26.2, 2.1]] as const;
-
-/** The nine rows: index 0 is the existing house; index n is option n (sampleScene.ts:322-365). */
-export const BUILD_SEQUENCES: readonly BuildSequenceRow[] = [
-  { pieces: EXIST },
-  // 1 · Detached house (P1): the old house lifts away; floors slide in and stack, the roof drops on
-  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu', { slide: [0, -12], d: 240, u: 700 }), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 840, u: 520 }),
-    box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 1220, u: 520 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 1640, u: 480 })],
-    out: { eroof: { lift: 7, d: 0, u: 380 }, e2: { lift: 7, d: 80, u: 380 }, e1: { lift: 7, d: 160, u: 380 } } },
-  // 2 · Detached house (flat roof) (P2): the roof and the two upper floors lift away; the floors drop back, a top storey grows, a flat lid drops on
-  { pieces: [box('f1', [0.9, 6.7, 6, 23, 0, 2.8]), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 600, u: 520 }),
-    box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 960, u: 520 }), box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 1360, u: 600 }),
-    box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 1800, u: 440 })],
-    out: { roofP: { lift: 6, d: 0, u: 340 }, f3: { lift: 7, d: 60, u: 340 }, f2: { lift: 7, d: 120, u: 340 } } },
-  // 3 · Houseplex (4 units) (D2+G3): four storey blocks 6.7 m (RR-0739); the front pair shortens and rises in step, the rear pair grows in step, a lid drops on
-  { pieces: [box('f1', [0.9, 6.7, 6, 14.6, 0, 3.1], 'neu', { from: 'f1', d: 400, u: 640 }), box('f2', [0.9, 6.7, 6, 14.6, 3.1, 6.2], 'neu', { from: 'f2', d: 400, u: 640 }),
-    box('b1', [0.9, 6.7, 15, 24, 0, 3.1], 'neu', { grow: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 1280, u: 620 }),
-    box('b2', [0.9, 6.7, 15, 24, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2], d: 1280, u: 620 }),
-    box('roofF', [0.7, 6.9, 5.8, 24.2, 6.2, 6.7], 'neu', { drop: 5, d: 2160, u: 440 })],
-    out: { roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 40, u: 340 }, f3: { lift: 6, d: 80, u: 340 } } },
-  // 4 · House with a secondary suite (G1): the rear pair closes into the wall in step; the front pair rises to the upper floors; the amber suite slides in under them
-  { pieces: [box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { from: 'f1', d: 500, u: 600 }), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { from: 'f2', d: 500, u: 600 }),
-    box('su', [0.9, 6.7, 6, 23, 0, 2.8], 'suite', { slide: [0, -14], d: 1100, u: 640 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 2000, u: 460 })],
-    out: { roofF: { lift: 6, d: 0, u: 340 }, b1: { into: [0.9, 6.7, 14.6, 14.65, 0, 3.1], d: 0, u: 460 }, b2: { into: [0.9, 6.7, 14.6, 14.65, 3.1, 6.2], d: 0, u: 460 } } },
-  // 5 · Garden suite + house (D3+G2+G5): the house settles into the built house; the suite grows storey by storey from the ground
-  { pieces: [box('h1', [0.9, 6.7, 6, 20, 0, 3.5], 'neu', { from: 'su', d: 560, u: 620 }), box('h2', [0.9, 6.7, 6, 20, 3.5, 7.0], 'neu', { from: 'f2', d: 560, u: 620 }),
-    gab('hroof', [0.9, 6.7, 6, 20, 7.0, 9.4], 'y', 'neu', { from: 'roofP', d: 560, u: 620 }),
-    box('g1', [1.2, 6.4, 26, 32.5, 0, 2.7], 'neu', { grow: [1.2, 6.4, 26, 32.5, 0, 0.05], d: 800, u: 560 }),
-    box('g2', [1.2, 6.4, 26, 32.5, 2.7, 4.9], 'neu', { grow: [1.2, 6.4, 26, 32.5, 2.7, 2.75], d: 1360, u: 400 }),
-    gab('groof', [1.2, 6.4, 26, 32.5, 4.9, 6.1], 'x', 'neu', { grow: [1.2, 6.4, 26, 32.5, 4.9, 4.95], d: 1760, u: 400 })],
-    out: { f3: { into: [0.9, 6.7, 6, 20, 7.0, 7.0], d: 560, u: 620 } } },
-  // 6 · Laneway suite + house (D4+G6): the same house kept; the suite moves to the lane in step and lengthens; its flat roof grows on
-  { pieces: [...HOUSE, box('l1', [0.9, 6.7, 27.6, 36.4, 0, 3], 'neu', { from: 'g1', d: 520, u: 760 }), box('l2', [0.9, 6.7, 27.6, 36.4, 3, 5.9], 'neu', { from: 'g2', d: 520, u: 760 }),
-    box('lroof', [0.8, 6.8, 27.5, 36.5, 5.9, 6.3], 'neu', { grow: [0.8, 6.8, 27.5, 36.5, 5.9, 5.95], d: 2000, u: 420 })],
-    out: { groof: { lift: 5, d: 0, u: 340 } } },
-  // 7 · Renovation (D5): the house settles back to the existing house; an addition grows out of its back wall face (y 17)
-  { pieces: [box('e1', [0.9, 6.7, 6, 17, 0, 3], 'ctx', { from: 'h1', d: 0, u: 600 }), box('e2', [0.9, 6.7, 6, 17, 3, 6], 'ctx', { from: 'h2', d: 0, u: 600 }),
-    gab('eroof', [0.9, 6.7, 6, 17, 6, 8.4], 'y', 'ctx', { from: 'hroof', d: 0, u: 600 }),
-    box('a1', [1.2, 6.4, 17, 23, 0, 3], 'add', { grow: [1.2, 6.4, 17, 17.05, 0, 3], d: 600, u: 700 }), box('a2', [1.2, 6.4, 17, 23, 3, 5.7], 'add', { grow: [1.2, 6.4, 17, 17.05, 3, 5.7], d: 840, u: 700 }),
-    box('aroof', [1.1, 6.5, 17, 23.1, 5.7, 6.1], 'add', { drop: 4, d: 1800, u: 420 })],
-    out: { lroof: { lift: 5, d: 0, u: 320 }, l2: { lift: 6, d: 80, u: 360 }, l1: { lift: 6, d: 160, u: 360 } } },
-  // 8 · Houseplex (6 units) (P1): the addition and the existing house lift; a front block and a rear block of three floors assemble; a flat lid drops on
-  { pieces: [box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 320, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 440, u: 640 }),
-    box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 560, u: 640 }),
-    box('b1', [0.9, 6.7, 16.1, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 1280, u: 620 }), box('b2', [0.9, 6.7, 16.1, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 1420, u: 620 }),
-    box('b3', [0.9, 6.7, 16.1, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 1560, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 2160, u: 440 })],
-    out: { aroof: { lift: 5, d: 0, u: 320 }, a2: { lift: 6, d: 60, u: 340 }, a1: { lift: 6, d: 120, u: 340 }, eroof: { lift: 6, d: 0, u: 340 }, e2: { lift: 7, d: 80, u: 360 }, e1: { lift: 7, d: 160, u: 360 } } },
-];
-
 /** task-499 I1/I2: the cover's Lot Intelligence house icon (RR-0728 "the icon on the final screen needs to be updated to the lot intelligence icon";
  *  RR-0769 (4) keeps it on the cover), the shape of src/components/surfaces/web/staticIcons.tsx:18 (the house) in the landing lockup's amber stroke
  *  (~/Buildo-scratch/mcfrontend/landing-v11/src.html:417, a reference, never copied): a 28 by 28 view box, the rounded square and the house path. */
