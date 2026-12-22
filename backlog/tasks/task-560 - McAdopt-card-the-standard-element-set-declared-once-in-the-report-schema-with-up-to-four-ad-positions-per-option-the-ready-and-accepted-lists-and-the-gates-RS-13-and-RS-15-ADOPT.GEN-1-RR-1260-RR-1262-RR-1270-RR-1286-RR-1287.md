@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:44:00Z'
+updated_date: '2026-12-22T19:46:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -755,4 +755,6 @@ regression#4 MED folded keeps verbatim the p
 Dated note 2026-12-22 (task-569, ADOPT.STORED): item 3's 'Today's slot is position 1' is read as: ad_position_1 is a new per-user slot that takes today's slot's place (the ad_o2 rebound of AC 12); task-569 seeds all four positions with on false and kind; turning position 1 on, with its kind, is this card's edit in the same seed block; positions 2 to 4 stay off. 'Kinds are a closed list in data' is read as declared by task-569 (position_kinds) and used by this card; caller_resolved_slots, the four slots, the four placements entries and migration 350 are task-569's and are not re-declared here (RR-1286 item 5, RR-1287). Undo: three new keys instead of four, one tuple. The preview refusal for the four positions stays until a later card adds the four position fields to the ad_present fixture. From the plan grounder's ruling on task-569 (integration#1, integration#6).
 
 2026-12-22 taken on the board at lane launch (lane mcadoptgen, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptgen, branch wf2/mcadoptgen), RR-0240
+
+2026-12-22 commit 0 (lane mcadoptgen): prereg-MF-148-1.json (round 289; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-15, FE-18, FE-22, FE-23, FE-34, FE-54 each read RULED by cite-parse isRuled at the parent), docs/reports/panels/MF-148.json and the launch review context context-r2.md. The section 8 note on task-561 and the owed note on task-278 already landed on the board at 366b359cf (by the card tool), so C0 does not write them again. RR-1301 (operator, verbatim: Garden Suite + House is hidden until turned on) answers the plan's pending o5 wording: o5 stays outside ready as built.
 <!-- SECTION:NOTES:END -->

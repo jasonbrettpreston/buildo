@@ -1,0 +1,119 @@
+{
+ "$comment": "Pre-registration, task MF-148 (task-560, McAdopt card 2, ADOPT.GEN-1: the standard element set declared once in report-page.json (standard, ready, accepted), the gates RS-13 and RS-15 in report-schema.mjs with a read-only --dry-report mode, o5, o6 and o8 hidden by ready in project.ts and the tracked favourite fallback in tracked.ts, ad position 1 on with every option anchored to its own ad section on the one per-caller field ad_position_1, the --ruled flag of report-compare.mjs, the option-literal scan test, and dated notes quoting RR-1287 on the ad slot register row, Spec 126 section 11a.10 and the targeting text; regular path; lane mcadoptgen; plan PLAN-560-v2), prereg 1, round 289 (claimed in ~/Buildo-scratch/ids/round-289 by the orchestrator for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-560 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-148-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card declares schema data, gates and the display switch; it computes nothing. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-05, FE-15, FE-18, FE-22, FE-23, FE-34, FE-54), each read RULED at the commit 0 parent by cite-parse.mjs isRuled.",
+ "schema": "coa-round-prereg-v1",
+ "round": 289,
+ "task": "MF-148",
+ "rules": [
+  "FE-05",
+  "FE-15",
+  "FE-18",
+  "FE-22",
+  "FE-23",
+  "FE-34",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-1260 (\"standard for everyone.\"): the standard element set is declared once in report-page.json and checked per option by RS-13",
+  "RR-1262 (\"in the future we can tun on new options only when they are ready.\"): ready is the display switch and accepted the gate list of RS-13 and RS-15; only a switch-on card adds to accepted",
+  "RR-1270 (\"1-4 yes and you can check these\"): item 4, laneway (o6) and six-plex (o8) stay outside ready until each has a switch-on card",
+  "RR-1286 (\"I just want to ability to add these - switch on and off.\"): ad position 1 on, positions 2 to 4 off, each switch data in the presentation seed; the kind words are page-text keys",
+  "RR-1287 (\"when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option.\"): every option section binds the one per-caller field ad_position_1; serving a sponsor is owed to task-216",
+  "RR-1301 (\"Garden Suite + House is hidden until turned on\"): o5 stays outside ready with o6 and o8",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the open choices of the plan are grounded and logged with their undo",
+  "RR-1238: no split after the plan; the review-diff stop 310,000 bytes"
+ ],
+ "plan_ref": "backlog task-560 Implementation Plan PLAN-560-v2, plan review round 1 ruled by docs/reports/reviews/task-560/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 src/tests/surfaces/report-compare.logic.test.ts the --ruled flag (red: a matched failed row stays open; green in C1)",
+  "T2 src/tests/report-schema.logic.test.ts RS-13 shape and cells (red: a planted accepted o5 with empty cells is not refused)",
+  "T3 src/tests/report-schema.logic.test.ts RS-15 evidence states, the drawnSha parity and --dry-report (red: an accepted o1 with no evidence passes)",
+  "T4 src/tests/customer-report-read.logic.test.ts and the hidden-pin tests: o5, o6 and o8 hidden by ready (red: absent from hidden)",
+  "T5 src/tests/parcels-tracked.infra.test.ts a non-ready favourite falls back to Option 1 (red: o5 still sent)",
+  "T6 src/tests/surfaces/report-page.logic.test.ts ad anchoring, position on, option key validation (red: ad_o1 is not placed after o1)",
+  "T7 src/tests/surfaces/ad-targeting-keys.logic.test.ts every position kind has a page-text key (red: the lock passes a kind with no key)",
+  "T8 src/tests/surfaces/option-literal-scan.logic.test.ts (red: a planted option literal under src/lib passes)"
+ ],
+ "expected_repin": [
+  "P1 to P12, P19, P20, P20b, P22 report-page.logic, report-mobile.logic, reportScreens.golden and ad-targeting-keys order, owed and ad pins (C4)",
+  "P13 to P16 customer-report-read, report-lot-size-rule, report-roof-pair and admin-report-preview-live hidden lists gain o5, o6, o8 (C3)",
+  "P17 report-schema.logic gaps sentence (expected unchanged)",
+  "P18 report-compare.logic :213-220 holds",
+  "P21 parcels-tracked.infra the Option 5 favourite case becomes the Option 1 fallback (C3)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves; ready hides o5, o6 and o8 at read; the report, page and props goldens and the landing sample rename the ad fixture key to ad_position_1 and restamp their fingerprints; report-v2.decl.json, report-presentation.json and the reference docs move only as their writers rewrite them; the handbook gains one dated-note count on the ad slot row"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
