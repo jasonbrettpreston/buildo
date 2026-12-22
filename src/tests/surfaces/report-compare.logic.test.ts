@@ -292,6 +292,7 @@ describe('the tool: run refusals, nothing spawned and nothing written (MF-147 C3
       const [w0, w1] = r.written as [string, string];
       const o1 = JSON.parse(fs.readFileSync(w0, 'utf8'));
       expect(o1.header.mockSha).toBe(PINNED);
+      expect(o1.header.lines).toEqual(['records the gap, no pass claim']);
       expect(o1.header.notPaired).toEqual(['100/2/i/0/0/390/s: not paired: harness drew nothing']);
       const o5 = JSON.parse(fs.readFileSync(w1, 'utf8'));
       expect(o5.header.stub).toBe(true);

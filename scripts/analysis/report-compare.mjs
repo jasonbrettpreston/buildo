@@ -403,7 +403,9 @@ export const run = (argv, deps = {}) => {
     if (after === null || sha256(after) !== a.sha) return refuse('report-compare: the mock changed during the run; nothing written');
     for (const f of pages) { const b = readOrNull(f); if (b === null || sha256(b) !== pageSha[f]) return refuse(`report-compare: the test page ${path.relative(root, f)} changed during the run; nothing written`); }
     const measured = (readOrNull(resultsFile) ?? Buffer.from('')).toString('utf8').split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l));
-    const header = { mockPath: a.mock, mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [] };
+    const header = { mockPath: a.mock, mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
+      // plan section 8 (R5): the baseline is a record, not a pass or a fail.
+      ...(a.set === 'baseline' ? { lines: ['records the gap, no pass claim'] } : {}) };
     const tables = a.options.map((option) => {
       if (OPTIONS[option].page === null) return { name: tableName(option, a.set, a.card, header.mockSha), table: stubTable(option, a.set, header) };
       const results = jobs.filter((j) => j.option === option).map((j) => {

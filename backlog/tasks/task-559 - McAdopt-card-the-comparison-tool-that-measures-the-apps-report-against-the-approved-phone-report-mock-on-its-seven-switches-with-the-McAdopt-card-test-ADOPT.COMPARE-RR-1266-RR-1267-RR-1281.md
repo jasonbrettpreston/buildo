@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T17:08:00Z'
+updated_date: '2026-12-22T17:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -771,4 +771,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 C4 (lane mcadoptcompare): the McAdopt card test src/tests/surfaces/mcadopt-cards.logic.test.ts, green on the board, red with cardProblems stubbed on the five planted faults (docs/reports/red-evidence/MF-147/c4-cards-red.txt).
 
 2026-12-22 C5 (lane mcadoptcompare): the measure spec tests/e2e/report-compare.measure.ts, its config tests/e2e/report-compare.config.ts (own Metro web server on 8099 with the lane flag; runner output to the system temp folder) and the Spec 98 section 4 note; refusals recorded in docs/reports/red-evidence/MF-147/c5-measure-refusal.txt; a subset trial run (o1, o7; states slow and part; 36 layouts) passed to a scratch folder, not committed.
+
+2026-12-22 C5b (lane mcadoptcompare): the baseline header carries the plan section 8 line records the gap, no pass claim (found when the first baseline run was read; those tables were removed unread into the repo and the run is made again after this commit).
 <!-- SECTION:NOTES:END -->
