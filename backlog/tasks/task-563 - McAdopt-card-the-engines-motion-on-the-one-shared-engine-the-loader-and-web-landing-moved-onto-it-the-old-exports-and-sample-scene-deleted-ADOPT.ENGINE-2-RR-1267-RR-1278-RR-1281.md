@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:39:00Z'
+updated_date: '2026-12-22T21:45:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -15,6 +15,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-562
+references:
+  - docs/reports/reviews/task-563/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-563/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-563/seat-integration-1.md
+  - docs/reports/reviews/task-563/seat-reality-check-1.md
+  - docs/reports/reviews/task-563/seat-regression-1.md
 priority: high
 type: build
 ordinal: 234210
@@ -908,6 +914,29 @@ UNVERIFIED (each measured at the step named):
 - the position of Spec 126 11b.3's landing row and the 11b.7 words (read as headings only);
 - the meaning of the 440 against 424 gap (task-568);
 - the phone wide-set wall time after C2 (C2 message).
+
+Plan review round 1: 63 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-563/GROUNDER-PLAN.md; triage docs/reports/reviews/task-563/TRIAGE-PLAN.md
+plan-compliance-mobile-98#1 MED folded folded plan-complian
+plan-compliance-mobile-98#2 MED folded folded plan-complian
+plan-compliance-surface-136#1 MED folded folded plan-complian
+plan-engineering-eng-all#1 HIGH folded folded plan-engineer
+plan-engineering-eng-all#3 MED folded folded plan-engineer
+plan-ux#1 HIGH folded folded plan-ux#1 und
+plan-ux#2 MED folded folded plan-ux#2 und
+integration#1 HIGH folded folded integration#1
+integration#2 HIGH folded folded integration#2
+integration#3 HIGH folded folded integration#3
+integration#4 MED folded folded integration#4
+integration#5 MED folded folded integration#5
+reality-check#1 MED folded folded reality-check
+reality-check#3 MED folded folded reality-check
+reality-check#6 MED folded folded reality-check
+regression#1 HIGH folded folded regression#1
+regression#2 HIGH folded folded regression#2
+regression#3 MED folded folded regression#3
+regression#4 MED folded folded regression#4
+regression#5 MED folded folded regression#5
+regression#6 MED folded folded regression#6
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
