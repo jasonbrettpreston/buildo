@@ -566,7 +566,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
     const { response, lineage } = run(null);
     // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pins not_evaluated = every pageOptions() id, hidden [].
     expect(response.not_evaluated).toEqual(NEW_BUILD);
-    expect(response.hidden).toEqual(RENO_IDS);
+    expect(response.hidden).toEqual([...RENO_IDS, 'o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO_IDS
     // named re-pin (MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 R-2): was ['lot.size', 'sheet.record']; each option now also sends its reason sentence (See details), "Not yet evaluated"
     // task-132 (MF-119 C2, dated 2026-12-19; regression#8, re-pinned by name): Option 4 now carries its size sheet notes, so it sends its reason sentence too; prior: o1 to o3.
     expect(Object.keys(response.values).sort()).toEqual(['lot.size', 'o1.panel.reason', 'o2.panel.reason', 'o3.panel.reason', 'o4.panel.reason', 'sheet.record']);
@@ -625,7 +625,7 @@ describe('L4 and ST: the payload contract and the option states', () => {
   it('a hidden status hides the card and sends none of its numbers', () => {
     for (const status of ['not_permitted', 'not_applicable', 'not_buildable']) {
       const { response } = run(withPermitted('detached_houseplex', status));
-      expect(response.hidden).toEqual(['o3', ...RENO_IDS]); // task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pin ['o3']
+      expect(response.hidden).toEqual(['o3', ...RENO_IDS, 'o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin ['o3', ...RENO_IDS].  task-138 (MF-141 C2, dated 2026-12-20; plan 3.3 RULING 1, RR-1228, the same cause as plan section 5 row 49; route ruling Sonnet-Route-138-C2): prior pin ['o3']
       expect(optionKeys('o3', response.values)).toEqual([]);
       expect(() => buildPage(response, reportCtx)).not.toThrow();
     }

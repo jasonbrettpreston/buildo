@@ -55,7 +55,7 @@ import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
 import { lotAddress } from '@/lib/parcels/what-we-checked';
 import { formatPageRule } from '@/lib/report-projection/format';
 import { servedConceptIds } from '@/lib/report-projection/pictures';
-import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
+import { pageBindings, pageOptionIds, pageOptions, pageReadyIds, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
 import { readStoredRecord } from '@/lib/report-projection/read-stored';
 import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
 import { MAXBLD_REPORT_DATA_LIVE } from '@/lib/surfaces/maxbld-web'; // task-556 (RR-1259 item 3): the report data switch (prior: the web live switch)
@@ -71,6 +71,9 @@ const SHOWN = 'shown';
 export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
 /** MF-106: the closed list a favourite may name: every option section id of the page table, in page order. */
 export const FAVOURITE_OPTIONS: readonly string[] = Object.freeze(pageOptionIds());
+/** task-560 (MF-148, plan 3.4a; RR-1270 item 4, RR-1301): the options the report draws (the page table's ready list). A favourite outside it is kept as
+ *  stored (FAVOURITE_OPTIONS is unchanged) but not drawn: the row falls back to Option 1, and shows the favourite again once it joins ready. */
+const READY: ReadonlySet<string> = new Set(pageReadyIds());
 const HIDDEN = 'hidden';
 
 export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
@@ -162,7 +165,7 @@ const computedValue = (lineage: Lineage, buildingType: string, fieldId: string):
 
 /** MF-106 fold 8: the favourite's own pick, or null when there is none or it is hidden (the caller then picks Option 1, task-531). */
 function favouritePick(lineage: Lineage, parcelId: string, favourite: string | null): Pick | null {
-  if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite)) return null;
+  if (favourite === null || !FAVOURITE_OPTIONS.includes(favourite) || !READY.has(favourite)) return null; // task-560: not ready, not drawn
   const state = lineage.options[favourite]?.shown_as;
   if (state === HIDDEN) return null;
   const o = OPTION_SIZES.find((x) => x.id === favourite);
@@ -194,9 +197,10 @@ export function pickRowOption(lineage: Lineage, parcelId: string, favourite: str
   return text ? { optionId: OPTION_ONE.id, optionUnits: null, maxBuild: text } : noSize;
 }
 
-/** task-531 (RR-0967): the row with no lineage: the favourite when it is a page option without a unit count, else Option 1; both with no size. */
+/** task-531 (RR-0967): the row with no lineage: the favourite when it is a ready page option without a unit count (task-560, MF-148: ready added),
+ *  else Option 1; both with no size. */
 export function noLineagePick(favourite: string | null): Pick {
-  const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;
+  const fav = favourite !== null && FAVOURITE_OPTIONS.includes(favourite) && READY.has(favourite) && !OPTION_SIZES.find((o) => o.id === favourite)?.unitsField;
   return { optionId: fav ? favourite : OPTION_ONE.id, optionUnits: null, maxBuild: null };
 }
 

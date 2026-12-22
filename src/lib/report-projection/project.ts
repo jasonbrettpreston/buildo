@@ -335,8 +335,16 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
 
 const BINDINGS = pageBindings();
 const OPTIONS = pageOptions();
-/** task-484: every option section of the table (those with no scenario too: they carry no stored rows and are never tagged). */
+/** task-560 (MF-148, dated 2026-12-22; RR-1270 item 4, RR-1301): every option section of the table, in table order; an option not in the page table's
+ *  ready list is hidden at every read and compute (projectStoredPage), o5, o6 and o8 among them. Prior: task-484: every option section of the table
+ *  (those with no scenario too: they carry no stored rows and are never tagged). */
 const ALL_OPTION_IDS: string[] = (reportPage as unknown as { sections: Json[] }).sections.filter((s) => s.kind === 'option').map((s) => String(s.id));
+/** task-560 (MF-148, plan 3.4): the page table's ready list (the display switch, RR-1262), read once at load; report-schema RS-13 refuses a malformed list. */
+const READY_IDS: ReadonlySet<string> = new Set((reportPage as unknown as { ready: string[] }).ready);
+/** task-560 (MF-148): the ready option ids in table order (tracked.ts reads it so a favourite not ready is not drawn). */
+export function pageReadyIds(): string[] {
+  return ALL_OPTION_IDS.filter((id) => READY_IDS.has(id));
+}
 /** MF-106 (task-484 commit 4): every option section id of the page table, in page order (o1 to o8): the closed list a favourite may name. */
 export function pageOptionIds(): string[] {
   return [...ALL_OPTION_IDS];
@@ -679,6 +687,18 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     if (shownAs === 'shown') shownPermitted.add(o.id);
     const reason = shownAs !== 'not_evaluated' ? null : implausible ? LOT_SIZE_IMPLAUSIBLE : noEngineRows ? NOT_IN_ENGINE_POPULATION : noBack; // RR-0612 2b: lot size wins
     options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason };
+  }
+  // task-560 (MF-148, plan 3.4; RR-1262, RR-1270 item 4, RR-1301): every option not in ready is hidden, after the record's own hidden ids, in table order;
+  // it leaves not_evaluated and the shown set, so no id sits in two lists. o5, o6 and o8 have no lineage entry and get none; a scenario option
+  // outside ready would keep its lineage entry, marked hidden. Stored records are not rewritten: the rule applies at every read and compute.
+  for (const id of ALL_OPTION_IDS) {
+    if (READY_IDS.has(id) || hidden.includes(id)) continue;
+    hidden.push(id);
+    const at = notEvaluated.indexOf(id);
+    if (at >= 0) notEvaluated.splice(at, 1);
+    shownPermitted.delete(id);
+    const entry = options[id];
+    if (entry) options[id] = { ...entry, shown_as: 'hidden', reason: null };
   }
 
   // task-132 (MF-119): the roof arm of each roof option, read once from the stored headline word (none and plain when the option is not shown).

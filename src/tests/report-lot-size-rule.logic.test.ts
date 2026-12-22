@@ -90,10 +90,10 @@ describe('L2: an out-of-window lot shows every option as Not yet evaluated with 
     expect(response.not_evaluated).toEqual([]);
     expect(Object.keys(response.values).some((k) => OPTION_IDS.some((o) => k.startsWith(`${o}.`)) && !REASON_KEYS.includes(k))).toBe(true);
   });
-  it.each(OUT)('%s m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent', (m) => {
+  it.each(OUT)('%s m2: not_evaluated is every option, hidden is only the options outside ready (task-560), only the reason sentences are sent', (m) => {
     const { response, lineage } = run(m);
     expect(response.not_evaluated).toEqual(OPTION_IDS);
-    expect(response.hidden).toEqual([]);
+    expect(response.hidden).toEqual(['o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin []
     expect(Object.keys(response.values).sort()).toEqual([...REASON_KEYS].sort());
     for (const k of REASON_KEYS) expect(response.values[k]).toBe(SENTENCE);
     for (const o of OPTION_IDS) expect(lineage.options[o]).toMatchObject({ shown_as: 'not_evaluated', reason: REASON });
@@ -126,7 +126,7 @@ describe('L4: the window is inclusive and nothing else moves (guard; default v)'
   it.each(EDGE_IN)('%s m2: options shown, numbers and the lot size sent, as today', (m) => {
     const { response, lineage } = run(m);
     expect(response.not_evaluated).toEqual([]);
-    expect(response.hidden).toEqual([]);
+    expect(response.hidden).toEqual(['o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin []
     expect(withoutSize(response.values)).toEqual(withoutSize(ref.values));
     for (const k of SIZE_KEYS) expect(response.values[k]).toBeDefined();
     for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBeNull();
@@ -165,7 +165,7 @@ describe('L5: the lot-size reason always wins (RR-0612 2b)', () => {
     for (const m of OUT) {
       const { response, lineage } = run(m, rows, stamp);
       expect(response.not_evaluated).toEqual(ne);
-      expect(response.hidden).toEqual(noRows ? RENO_IDS : []);
+      expect(response.hidden).toEqual(noRows ? [...RENO_IDS, 'o5', 'o6', 'o8'] : ['o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin noRows ? RENO_IDS : []
       for (const o of ne) expect(lineage.options[o]?.reason).toBe(REASON);
       for (const o of noRows ? RENO_IDS : []) expect(lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
       for (const k of keys) expect(response.values[k]).toBe(SENTENCE);
@@ -190,16 +190,16 @@ describe('L6: options hidden today stay hidden (default i)', () => {
     const rows = fullRows().map((r) => (r.field_id === 'permitted' && r.building_type === bt ? row(bt, 'permitted', status, null) : r));
     const hiddenIds = pageOptions().filter((o) => o.building_type === bt).map((o) => o.id);
     const { response, lineage } = run(22820, rows);
-    expect(response.hidden).toEqual(hiddenIds);
+    expect(response.hidden).toEqual([...hiddenIds, 'o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin hiddenIds
     expect(response.not_evaluated).toEqual(OPTION_IDS.filter((o) => !hiddenIds.includes(o)));
     for (const o of hiddenIds) expect(lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
     for (const o of hiddenIds) expect(response.values[`${o}.panel.reason`]).toBeUndefined();
     for (const o of response.not_evaluated) expect(lineage.options[o]?.reason).toBe(REASON);
   });
-  it('a gated lot shows no option hidden (gated first, then hidden, then the lot-size reason)', () => {
+  it('a gated lot hides no option by its rows, only the options outside ready (task-560; gated first, then hidden, then the lot-size reason)', () => {
     const rows = fullRows().map((r) => (r.field_id === 'permitted' && r.building_type === RECORD_TYPES[0] ? row(r.building_type, 'permitted', 'not_permitted', null) : r));
     const { response, lineage } = run(22820, rows, GATED);
-    expect(response.hidden).toEqual([]);
+    expect(response.hidden).toEqual(['o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin []
     for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBe(REASON);
   });
 });
