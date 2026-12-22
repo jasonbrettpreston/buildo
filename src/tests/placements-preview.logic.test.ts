@@ -8,13 +8,13 @@
 // and the footer ad stays (operator "4. D-7 yes"). (d) The landed REPORT goldens the preview reads are unchanged by MF-40. RED plants, on
 // copies: a renderer context without the Sponsored label must not render the ad unlabelled; an unknown scenario pair throws.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ReportView } from '@/components/report/ReportView';
-import { buildTree, viewOf } from '@/lib/surfaces/report/core';
+import { buildTree, ReportRenderError, viewOf } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { previewResponse, previewView, slotFieldOf, type PreviewOffer } from '@/lib/placements/preview';
 
@@ -60,5 +60,35 @@ describe('MF-40 saved-offer preview through the real renderer', () => {
     const tree = buildTree(previewResponse(footer, 'permitted'), ctx);
     expect(() => viewOf(tree, { scenario: null, target: 'web' }, ctx), 'the renderer must refuse a slot without its Sponsored label').toThrow();
     expect(() => previewView({ ...card, design_option: 'mansard' }, 'permitted')).toThrow(/not a report scenario/);
+  });
+});
+
+// MF-157 (task-569, PLAN-569-v3 sections 3.8 and 5 T6; FE-54 a visible state for every failure), dated 2026-12-22: an offer on a caller-resolved position
+// (ad-contract.json caller_resolved_slots) is refused with the plain sentence, as a ReportRenderError (the page prints it after "The renderer refused this
+// preview"), until a later card adds the four position fields to the ad_slot_present fixture; every other missing field keeps the plain Error, so fixture
+// drift is never hidden.
+describe('MF-157 T6 the preview of a position not drawn on the report yet', () => {
+  const position: PreviewOffer = { placement_key: 'ad_position_1', building_type: null, design_option: null, creative_text: 'Example sponsor offer (position 1)' };
+  it('an ad_position_1 offer throws ReportRenderError with exactly the plain sentence (no RR-SLOT prefix, no raw key)', () => {
+    let caught: unknown = null;
+    try { previewView(position, 'permitted'); } catch (e) { caught = e; }
+    expect(caught).toBeInstanceOf(ReportRenderError);
+    expect((caught as Error).message).toBe('This position is not drawn on the report yet');
+  });
+  it('RED plant: a non-position field missing from the base response still throws the plain Error', async () => {
+    vi.resetModules();
+    vi.doMock('@/tests/fixtures/surfaces/report/ad_slot_present.web.json', async (orig) => {
+      const real = (await orig()) as { default: { response_fixture: Record<string, unknown> } };
+      const response_fixture = { ...real.default.response_fixture };
+      delete response_fixture.renovation_section;
+      return { default: { ...real.default, response_fixture } };
+    });
+    const fresh = await import('@/lib/placements/preview');
+    let caught: unknown = null;
+    try { fresh.previewResponse({ placement_key: 'renovation_section', building_type: null, design_option: null, creative_text: 'x' }, 'permitted'); } catch (e) { caught = e; }
+    expect((caught as Error).name).toBe('Error');
+    expect((caught as Error).message).toBe('preview: the base response has no field renovation_section');
+    vi.doUnmock('@/tests/fixtures/surfaces/report/ad_slot_present.web.json');
+    vi.resetModules();
   });
 });

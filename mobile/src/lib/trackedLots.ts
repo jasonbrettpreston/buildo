@@ -38,6 +38,9 @@ export type TrackedLot = {
   /** MF-106 (task-484 commit 4): the caller's favourite option id (the heart), or null; optional so a list without it still reads. When it equals
    *  optionId the row's option is the favourite, which may have no size (maxBuild null: Not yet evaluated). */
   favourite?: string | null;
+  /** MF-157 (task-569; RR-1268): the saved concept, an identity property: the media asset id (user_tracked_lots.saved_concept_asset_id) of the concept
+   *  picture the caller saved with the favourite, or null; null whenever favourite is null; optional so a list without it still reads. */
+  concept?: string | null;
 };
 
 export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };
@@ -63,10 +66,14 @@ export function withoutLot(list: TrackedList, parcelId: string): TrackedList {
   return { ...list, lots, count: lots.length };
 }
 
-/** MF-106 (task-484 commit 5): the list with one lot's favourite set (a PATCH that answered 200): the cache is written, then the list refetches. */
-export function withFavourite(list: TrackedList, parcelId: string, favourite: string | null): TrackedList {
-  if (!list.lots.some((l) => l.parcelId === parcelId)) return list;
-  return { ...list, lots: list.lots.map((l) => (l.parcelId === parcelId ? { ...l, favourite } : l)) };
+/** MF-106 (task-484 commit 5): the list with one lot's favourite set (a PATCH that answered 200): the cache is written, then the list refetches.
+ *  MF-157 (task-569, dated 2026-12-22): the favourite and the concept are set together (the write's pair); the same list is returned when the lot already
+ *  holds that pair (Spec 99 6.3, the same value is not written back). */
+export function withFavourite(list: TrackedList, parcelId: string, favourite: string | null, concept: string | null = null): TrackedList {
+  const lot = list.lots.find((l) => l.parcelId === parcelId);
+  if (lot === undefined) return list;
+  if ((lot.favourite ?? null) === favourite && (lot.concept ?? null) === concept) return list;
+  return { ...list, lots: list.lots.map((l) => (l.parcelId === parcelId ? { ...l, favourite, concept } : l)) };
 }
 
 /**

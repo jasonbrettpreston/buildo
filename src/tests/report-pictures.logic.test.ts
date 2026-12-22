@@ -643,3 +643,62 @@ describe('TC8 task-556 the renovation pictures read the entered storeys', () => 
     expect([f.o9?.storeys, f.o10?.storeys]).toEqual([3, 4]);
   });
 });
+
+// MF-157 (task-569, PLAN-569-v3 sections 3.4 and 5 T2), dated 2026-12-22: servedConceptIds, the selection the report makes before signing, for the
+// tracked PATCH's served-concept check. Same asset ids per option as readOptionPictureSet's concepts for the same rows and facts; never calls the signer;
+// a selected but unsigned concept is accepted; a hidden or locked option is accepted (the option need not be shown); a failed edges read throws (while
+// chooseConcepts in the report read still logs report_concepts_read and gives no concepts); an option with no key gives none. Read through a cast so the
+// type check passes before the export exists (the task-138 T12 form above).
+type ServedFn = (db: unknown, facts: Record<string, PictureFacts>) => Promise<Record<string, string[]>>;
+const served = (): ServedFn => (P as unknown as { servedConceptIds: ServedFn }).servedConceptIds;
+describe('MF-157 T2 servedConceptIds: the concept selection without signing', () => {
+  it('the same asset ids per option as readOptionPictureSet, and the signer is never called', async () => {
+    const c1 = concept(O1, { corner: false, storeys: 3 }, 1);
+    const c2 = concept(O1, { corner: false, storeys: 3 }, 2);
+    const d1 = concept(O2, { corner: false, storeys: 3 }, 1);
+    const rows = [c1, c2, d1];
+    const facts = { o1: F(), o2: F() };
+    const set = await readOptionPictureSet(conceptDb(rows), facts, signer(), OPTS);
+    const s = signer();
+    const got = await served()(conceptDb(rows), facts);
+    expect(got).toEqual({ o1: set.concepts.o1?.map((c) => c.asset_id), o2: set.concepts.o2?.map((c) => c.asset_id) });
+    expect(got.o1).toEqual([c1.asset_id, c2.asset_id]);
+    expect(s.calls).toHaveLength(0);
+  });
+  it('one read of the concept role only, under the options keys', async () => {
+    const db = conceptDb([concept(O1, { corner: false, storeys: 3 })]);
+    await served()(db, { o1: F() });
+    const media = db.seen.filter((x) => x.sql === PICTURES_SQL);
+    expect(media).toHaveLength(1);
+    expect(media[0]!.params).toEqual([[O1], ['concept']]);
+    expect(db.seen.some((x) => x.sql === BLUEPRINTS_SQL)).toBe(false);
+  });
+  it('a selected but unsigned concept is accepted by servedConceptIds and absent from readOptionPictureSet', async () => {
+    quiet();
+    const c1 = concept(O1, { corner: false, storeys: 3 }, 1);
+    const c2 = concept(O1, { corner: false, storeys: 3 }, 2);
+    const unsign: Signer = (async (paths: string[]) => paths.map((p) => (p === c2.path ? null : `https://s/${p}`))) as Signer;
+    const set = await readOptionPictureSet(conceptDb([c1, c2]), { o1: F() }, unsign, OPTS);
+    expect(set.concepts.o1?.map((c) => c.asset_id)).toEqual([c1.asset_id]);
+    expect((await served()(conceptDb([c1, c2]), { o1: F() })).o1).toEqual([c1.asset_id, c2.asset_id]);
+  });
+  it('a concept of a hidden or locked option is accepted: the facts alone choose, the option need not be shown', async () => {
+    const rows = allRows({ storeys_fit_pitched: '3', storeys_fit: '3' }, { detached_house: 'not_permitted' });
+    const facts = factsOf(rows);
+    const c = concept(O1, { corner: false });
+    expect((await served()(conceptDb([c]), { o1: facts.o1 as PictureFacts })).o1).toEqual([c.asset_id]);
+  });
+  it('a failed edges read throws in servedConceptIds; the report read still logs report_concepts_read and gives no concepts', async () => {
+    const logged = quiet();
+    const c = concept(O1, { corner: false, storeys: 3 });
+    await expect(served()(conceptDb([c], [], { edges: 'throw' }), { o1: F() })).rejects.toThrow('edges down');
+    const set = await readOptionPictureSet(conceptDb([c], [], { edges: 'throw' }), { o1: F() }, signer(), OPTS);
+    expect(set.concepts).toEqual({});
+    expect(logged.join('\n')).toMatch(/report_concepts_read/);
+  });
+  it('an option with no key (o5, or o3 with no roof word) gives none and reads nothing', async () => {
+    const db = conceptDb([concept('o3/detached_houseplex/pitched', { corner: false, storeys: 3 })]);
+    expect(await served()(db, { o5: F(), o3: F({ roof: null }) })).toEqual({});
+    expect(db.seen.filter((x) => x.sql === PICTURES_SQL)).toHaveLength(0);
+  });
+});

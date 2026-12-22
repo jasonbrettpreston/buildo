@@ -146,7 +146,7 @@
     },
     {
       "path": "mobile/src/lib/trackedLots.ts",
-      "sha256": "df3d634cb7b8b1ef"
+      "sha256": "d24576ebc48d7bf0"
     },
     {
       "path": "scripts/lib/build-norms.js",
@@ -194,7 +194,7 @@
     },
     {
       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
-      "sha256": "ba962dc552afd5be"
+      "sha256": "2357a2c68225f0ad"
     }
   ],
   "logic_variables": [],

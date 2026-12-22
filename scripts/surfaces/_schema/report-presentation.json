@@ -253,6 +253,66 @@
           "severity": "FAIL",
           "blocking": true
         }
+      },
+      {
+        "key": "ad_position_1",
+        "position": "beneath the option, position 1",
+        "declared_on": null,
+        "max_slots": 1,
+        "targeting": [],
+        "disclosure": {
+          "label": "Sponsored",
+          "check_id": "report_ad_position_1_offers_disclosure",
+          "severity": "FAIL",
+          "blocking": true
+        },
+        "on": false,
+        "kind": "land_surveyor"
+      },
+      {
+        "key": "ad_position_2",
+        "position": "beneath the option, position 2",
+        "declared_on": null,
+        "max_slots": 1,
+        "targeting": [],
+        "disclosure": {
+          "label": "Sponsored",
+          "check_id": "report_ad_position_2_offers_disclosure",
+          "severity": "FAIL",
+          "blocking": true
+        },
+        "on": false,
+        "kind": "architect_designer"
+      },
+      {
+        "key": "ad_position_3",
+        "position": "beneath the option, position 3",
+        "declared_on": null,
+        "max_slots": 1,
+        "targeting": [],
+        "disclosure": {
+          "label": "Sponsored",
+          "check_id": "report_ad_position_3_offers_disclosure",
+          "severity": "FAIL",
+          "blocking": true
+        },
+        "on": false,
+        "kind": "developer_contractor"
+      },
+      {
+        "key": "ad_position_4",
+        "position": "beneath the option, position 4",
+        "declared_on": null,
+        "max_slots": 1,
+        "targeting": [],
+        "disclosure": {
+          "label": "Sponsored",
+          "check_id": "report_ad_position_4_offers_disclosure",
+          "severity": "FAIL",
+          "blocking": true
+        },
+        "on": false,
+        "kind": "real_estate_agent"
       }
     ]
   },

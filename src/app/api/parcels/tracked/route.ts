@@ -14,6 +14,12 @@
 //   { parcel_id, favourite } (TrackedFavouriteBodySchema), the option checked against the server's closed list FAVOURITE_OPTIONS (every option section
 //   of the page table; 400 otherwise), then setFavourite: one UPDATE ... RETURNING scoped by the session uid; 404 when the caller does not track the
 //   lot; 200 { parcel_id, favourite }. It never meters and computes nothing.
+//   Dated 2026-12-22 (task-569, MF-157, PLAN-569-v3 section 3.3 (c); RR-1268, RR-1286 item 4): the body gains concept (a media asset id or null; omitted
+//   reads as null) and the 200 body is { parcel_id, favourite, concept }. The order of checks: gate (401, 403, 429 before any read); the strict body (400);
+//   the option (INVALID_OPTION) and a concept with no option (INVALID_CONCEPT 400); only when a concept is set, ownership (isTracked: 404 'Lot not tracked'
+//   before any record read) and the served check (conceptServed: no current stored record is 409 REPORT_NOT_CURRENT, a concept the report does not select
+//   for that option is INVALID_CONCEPT 400; nothing written); then setFavourite ('not_found' 404 on a race, 'bad_concept' 400). The log line carries
+//   { concept: boolean } only, never an id. Still no meter and no compute: the served check reads the stored record with compute false.
 // Each handler sits in one try-catch that answers 500 without the raw error text (internalError logs it); one logInfo per call with uid, verb,
 // outcome and duration_ms (never a lot list).
 import type { NextRequest, NextResponse } from 'next/server';
@@ -26,7 +32,7 @@ import { badRequestZod, forbiddenSubscription, internalError, notFound, rateLimi
 import { readSearchSettings } from '@/lib/admin/parcel-lookup';
 import { logInfo } from '@/lib/logger';
 import { parcelToolAccess, type ParcelToolAccess } from '@/lib/parcels/tool-gate';
-import { addTrackedLot, FAVOURITE_OPTIONS, listTrackedLots, removeTrackedLot, setFavourite, storeTrackedRecord } from '@/lib/parcels/tracked';
+import { addTrackedLot, conceptServed, FAVOURITE_OPTIONS, isTracked, listTrackedLots, removeTrackedLot, setFavourite, storeTrackedRecord } from '@/lib/parcels/tracked';
 import { TrackedFavouriteBodySchema, TrackedFavouriteResponseSchema, TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
 
 const TAG = '[api/parcels-tracked]';
@@ -124,15 +130,17 @@ export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest
   }
 });
 
-/** MF-106: the strict body { parcel_id, favourite }, the favourite an option of the closed list or null. */
-async function favouriteOf(request: NextRequest): Promise<{ ok: true; parcelId: string; favourite: string | null } | { ok: false; res: NextResponse }> {
+/** MF-106: the strict body { parcel_id, favourite }, the favourite an option of the closed list or null. MF-157: + concept (omitted reads as null), refused with no option. */
+async function favouriteOf(request: NextRequest): Promise<{ ok: true; parcelId: string; favourite: string | null; concept: string | null } | { ok: false; res: NextResponse }> {
   const body = await jsonOf(request);
   if (!body.ok) return body;
   const parsed = TrackedFavouriteBodySchema.safeParse(body.raw);
   if (!parsed.success) return { ok: false, res: badRequestZod(parsed.error) };
   const { parcel_id, favourite } = parsed.data;
+  const concept = parsed.data.concept ?? null;
   if (favourite !== null && !FAVOURITE_OPTIONS.includes(favourite)) return { ok: false, res: err('INVALID_OPTION', 'favourite is not an option of the report', 400) };
-  return { ok: true, parcelId: parcel_id, favourite };
+  if (concept !== null && favourite === null) return { ok: false, res: err('INVALID_CONCEPT', 'concept needs its option', 400) };
+  return { ok: true, parcelId: parcel_id, favourite, concept };
 }
 
 export const PATCH = withApiEnvelope(async function PATCH(request: NextRequest) {
@@ -144,13 +152,34 @@ export const PATCH = withApiEnvelope(async function PATCH(request: NextRequest) 
       g.done('bad_request');
       return body.res;
     }
-    const outcome = await setFavourite(pool, g.uid, body.parcelId, body.favourite);
+    const withConcept = { concept: body.concept !== null };
+    // MF-157: a concept is checked before the write: ownership first (no record read for an untracked lot), then the lot's current stored record
+    if (body.concept !== null && body.favourite !== null) {
+      if (!(await isTracked(pool, g.uid, body.parcelId))) {
+        g.done('not_found', withConcept);
+        return notFound('Lot not tracked');
+      }
+      const served = await conceptServed(pool, body.parcelId, body.favourite, body.concept);
+      if (served === 'no_record') {
+        g.done('no_record', withConcept);
+        return err('REPORT_NOT_CURRENT', 'The lot report is not stored or is out of date; open the lot again', 409);
+      }
+      if (served === 'not_served') {
+        g.done('bad_request', withConcept);
+        return err('INVALID_CONCEPT', 'concept is not a concept picture of this option', 400);
+      }
+    }
+    const outcome = await setFavourite(pool, g.uid, body.parcelId, body.favourite, body.concept);
     if (outcome === 'not_found') {
-      g.done(outcome);
+      g.done(outcome, withConcept);
       return notFound('Lot not tracked');
     }
-    g.done(outcome.favourite === null ? 'cleared' : 'set');
-    return ok(TrackedFavouriteResponseSchema.parse({ parcel_id: outcome.parcelId, favourite: outcome.favourite }));
+    if (outcome === 'bad_concept') {
+      g.done(outcome, withConcept);
+      return err('INVALID_CONCEPT', 'concept is not a concept picture of this option', 400);
+    }
+    g.done(outcome.favourite === null ? 'cleared' : 'set', withConcept);
+    return ok(TrackedFavouriteResponseSchema.parse({ parcel_id: outcome.parcelId, favourite: outcome.favourite, concept: outcome.concept }));
   } catch (cause) {
     return internalError(cause, { route: 'PATCH /api/parcels/tracked' });
   }

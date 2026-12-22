@@ -1,0 +1,76 @@
+task-569 (MF-157) C1 red proof. Lane mcadoptstored, session 1, 2026-12-22.
+Web: a refused commit attempt at parent 6a761e06e with only the new and re-pinned tests plus the task file staged (migrations 349 and 350 held out of the tree; the DB test T9/P7 held out, it runs only in the suite's DB stage). Source unchanged.
+
+## Pre-commit related run (refused, exit 1): failing tests
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/tests/admin-placements-seed.logic.test.ts > MF-40 migration 302: placements seed, disclosure CHECK, RLS shape (file side) > MF-157 T4: migration 350 seeds exactly the four caller-resolved positions, restating no 302 key, with disclosure true and max_slots 1
+AssertionError: migrations/350_placements_ad_positions.sql is missing: expected '' not to be '' // Object.is equality
+ FAIL  src/tests/admin-placements-seed.logic.test.ts > MF-40 migration 302: placements seed, disclosure CHECK, RLS shape (file side) > MF-157 T4 RED plants over 350: max_slots 2, disclosure false, a key outside the contract, a key repeated from 302, a dropped tuple
+AssertionError: expected [] to deeply equal ArrayContaining{…}
+ FAIL  src/tests/migration-349-350-adopt-stored.infra.test.ts > MF-157 migration 349: one nullable column on the lot heart row > the file holds exactly the ADD COLUMN with the SET NULL FK, in one transaction, and nothing else
+AssertionError: expected [ '349 is missing' ] to deeply equal []
+ FAIL  src/tests/migration-349-350-adopt-stored.infra.test.ts > MF-157 migration 349: one nullable column on the lot heart row > RED plants: a second statement, an index, a RESTRICT FK, an uncommented DOWN line, a lost header line
+AssertionError: expected '349 is missing' to match /statements|data write/
++ Received:
+ FAIL  src/tests/migration-349-350-adopt-stored.infra.test.ts > MF-157 migration 350: the four ad positions as placement rows > one placements INSERT of the caller-resolved slots, ON CONFLICT DO NOTHING, and no other statement
+AssertionError: expected undefined to deeply equal [ 'ad_position_1', …(3) ]
+ FAIL  src/tests/migration-349-350-adopt-stored.infra.test.ts > MF-157 migration 350: the four ad positions as placement rows > RED plants: a dropped key, a key outside the slots, a max_slots 2 tuple, no ON CONFLICT, a second statement
+AssertionError: expected '350 is missing' to match /differ from caller_resolved_slots/
+ FAIL  src/tests/parcel-routes.security.test.ts > task-269 T3: the Tracked Lots route as an attacker reaches it > MF-106: the PATCH UPDATE carries the session uid, never a ?uid parameter, and is scoped by user and lot
+AssertionError: expected [ …(3) ] to deeply equal [ …(4) ]
+ FAIL  src/tests/parcels-tracked.infra.test.ts > C the CoA slot, legacy keys and the nearby approval > maxCoaBuild is null and no legacy key is sent
+AssertionError: expected [ 'address', 'favourite', …(6) ] to deeply equal [ 'address', 'concept', …(7) ]
+ FAIL  src/tests/parcels-tracked.infra.test.ts > H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-484 commit 4, fold 9) > 200 set: one UPDATE ... RETURNING scoped by the session uid; the body is { parcel_id, favourite } in the ok() envelope
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+ FAIL  src/tests/parcels-tracked.infra.test.ts > H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-484 commit 4, fold 9) > 200 clear: favourite null writes null
+AssertionError: expected { parcel_id: 'P-1', favourite: null } to deeply equal { parcel_id: 'P-1', …(2) }
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a concept saved with its option: 200 { parcel_id, favourite, concept }; params [UID, P-1, o2, ASSET]; the record read never computes
+AssertionError: expected 400 to be 200 // Object.is equality
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a concept with a null favourite: 400 INVALID_CONCEPT, no read and no UPDATE
+AssertionError: expected 'VALIDATION_FAILED' to be 'INVALID_CONCEPT' // Object.is equality
+Received: "VALIDATION_FAILED"
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > an untracked lot with a concept: 404 Lot not tracked before any record read (no PICTURES_SQL, no readOrComputeLot)
+AssertionError: expected 400 to be 404 // Object.is equality
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a concept not in the served set of that option: 400 INVALID_CONCEPT, no UPDATE
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > an option with no facts in the current record: 400 INVALID_CONCEPT, no UPDATE
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > no stored record (missing): 409 REPORT_NOT_CURRENT, nothing written, nothing computed
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a record out of date after a settings change: 409 REPORT_NOT_CURRENT, nothing written, nothing computed
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a lookup whose record write was skipped (long-form rows only): 409 REPORT_NOT_CURRENT, nothing written, nothing computed
+AssertionError: expected 400 to be 409 // Object.is equality
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > the stored-record read or the concept read throws: the sanitised 500, no UPDATE, no raw text
+AssertionError: expected 400 to be 500 // Object.is equality
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > an omitted concept writes null (the option heart clears a saved concept): params [UID, P-1, o2, null], body concept null
+AssertionError: expected { parcel_id: 'P-1', favourite: 'o2' } to deeply equal { parcel_id: 'P-1', …(2) }
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > each list lot carries concept: the stored id under a favourite, null with no favourite
+AssertionError: expected [ [ 'P-2', 'o2', undefined ], …(1) ] to deeply equal [ [ 'P-2', 'o2', …(1) ], …(1) ]
+ FAIL  src/tests/parcels-tracked.infra.test.ts > MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4) > a stored concept under a favourite that is no longer a page option is sent as null
+AssertionError: expected [ null, undefined ] to deeply equal [ null, null ]
+ FAIL  src/tests/placements-preview.logic.test.ts > MF-157 T6 the preview of a position not drawn on the report yet > an ad_position_1 offer throws ReportRenderError with exactly the plain sentence (no RR-SLOT prefix, no raw key)
+AssertionError: expected Error: preview: ad_position_1 is not an a… to be an instance of ReportRenderError
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > the same asset ids per option as readOptionPictureSet, and the signer is never called
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > one read of the concept role only, under the options keys
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > a selected but unsigned concept is accepted by servedConceptIds and absent from readOptionPictureSet
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > a concept of a hidden or locked option is accepted: the facts alone choose, the option need not be shown
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > a failed edges read throws in servedConceptIds; the report read still logs report_concepts_read and gives no concepts
+ FAIL  src/tests/report-pictures.logic.test.ts > MF-157 T2 servedConceptIds: the concept selection without signing > an option with no key (o5, or o3 with no roof word) gives none and reads nothing
+ FAIL  src/tests/surfaces/ad-targeting-keys.logic.test.ts > MF-157 the four ad positions: caller-resolved slots, the closed kinds list, on and kind as data > GREEN on the committed files: the four positions, each on false with its kind, in the operator's order
+AssertionError: expected [ …(2) ] to deeply equal []
+ FAIL  src/tests/surfaces/ad-targeting-keys.logic.test.ts > MF-157 the four ad positions: caller-resolved slots, the closed kinds list, on and kind as data > RED: an unknown kind, an older slot listed as caller-resolved, a non-empty targeting, a missing on
+ Test Files  7 failed (7)
+      Tests  31 failed | 203 passed (234)
+
+## Phone: npm --prefix mobile run test:ci -- --coverage=false __tests__/useTrackedLots.test.ts __tests__/useConceptHeart.hook.test.tsx (unchanged source, exit 1)
+● MF-157 T8 useConceptHeart › a concept press while the option heart is in flight for that lot is ignored (the shared guard)
+● MF-157 T8 useConceptHeart › a failure sets failed (the option of the press) and fires the error haptic
+● MF-157 T8 useConceptHeart › a press on the saved concept clears it and keeps its option
+● MF-157 T8 useConceptHeart › a press saves the concept and its option, with the success haptic
+● MF-157 T8 useConceptHeart › null when the lot is not tracked, or there is no lot
+● MF-157 T8 useConceptHeart › the stored concept is passed through unfiltered, even when the page no longer offers it
+● T7 the tracked-lots boundary schema › MF-157 T7: an echo with another concept rejects; an echo with no concept key equals null; a 409 throws
+● T7 the tracked-lots boundary schema › MF-157 T7: the list schema takes an optional concept and refuses a concept with a null favourite
+● T7 the tracked-lots boundary schema › MF-157 T7: withFavourite sets the concept with the favourite, and returns the same list when the pair already holds
+● T7 the tracked-lots boundary schema › MF-157 T7: writeFavourite with a concept sends the three keys; without one, the old two-key body
+Test Suites: 2 failed, 2 total
+Tests:       10 failed, 11 passed, 21 total

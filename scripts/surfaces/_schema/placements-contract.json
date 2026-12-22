@@ -22,7 +22,11 @@
         "enum": [
           "detail_footer",
           "renovation_section",
-          "scenario_card"
+          "scenario_card",
+          "ad_position_1",
+          "ad_position_2",
+          "ad_position_3",
+          "ad_position_4"
         ]
       },
       "advertiser_id": {

@@ -80,7 +80,8 @@ describe('FE-23 ad_slot_present: slots beside their card, outside it, disclosed 
     for (const f of ads) expect(AD.slots).toContain(String(f.source).split(':')[1]);
     expect(Object.keys(AD.scenario_fields).sort()).toEqual([...SCENARIOS].sort());
     for (const name of Object.values(AD.scenario_fields) as string[]) expect(ads.find((f) => f.name === name)?.source).toBe('ad_slot:scenario_card');
-    expect(ads).toHaveLength(2 + SCENARIOS.length);
+    // MF-157 (task-569, dated 2026-12-22; grounder ruling, prior pin: 2 + SCENARIOS.length): + the four caller-resolved ad positions, read from the contract
+    expect(ads).toHaveLength(2 + SCENARIOS.length + (AD.caller_resolved_slots as string[]).length);
   });
 });
 
@@ -189,7 +190,8 @@ describe('FE-23 binding: the ad_slot source resolves in the contract file, and o
   it('binding-sources.json names the ad contract as the ad_slot file, and the file exists with the declared slot ids', () => {
     const bs = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/binding-sources.json'), 'utf8'));
     expect(bs.sources.ad_slot.file).toBe('scripts/surfaces/_schema/ad-contract.json');
-    expect(AD.slots).toEqual(['detail_footer', 'renovation_section', 'scenario_card']);
+    // MF-157 (task-569, dated 2026-12-22; grounder ruling, prior pin: the first three ids): + ad_position_1 to ad_position_4 (RR-1286 item 5, RR-1287)
+    expect(AD.slots).toEqual(['detail_footer', 'renovation_section', 'scenario_card', 'ad_position_1', 'ad_position_2', 'ad_position_3', 'ad_position_4']);
   });
   it('ad_placements agrees with the contract: same slot ids, max_slots 1, the visible label and a FAIL blocking disclosure', () => {
     const pl: Json[] = reportCtx.content.ad_placements.placements;

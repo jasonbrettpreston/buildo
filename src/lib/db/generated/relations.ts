@@ -28,6 +28,7 @@ export const mediaAssetsRelations = relations(mediaAssets, ({one, many}) => ({
 		fields: [mediaAssets.uploadedBy],
 		references: [usersInAuth.id]
 	}),
+	userTrackedLots: many(userTrackedLots),
 }));
 
 export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
@@ -426,6 +427,10 @@ export const userTrackedLotsRelations = relations(userTrackedLots, ({one}) => ({
 	parcel: one(parcels, {
 		fields: [userTrackedLots.parcelId],
 		references: [parcels.parcelId]
+	}),
+	mediaAsset: one(mediaAssets, {
+		fields: [userTrackedLots.savedConceptAssetId],
+		references: [mediaAssets.assetId]
 	}),
 	usersInAuth: one(usersInAuth, {
 		fields: [userTrackedLots.userId],

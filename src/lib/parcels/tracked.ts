@@ -37,15 +37,24 @@
 // is the favourite when it is a page option without a unit count, else o1, both with no size (noLineagePick). The largest pick is gone. A hearted option
 // that cannot be drawn (hidden on its record, Option 3 with no usable unit count, or no page option) reads Option 1: the plan's reading of RR-0967,
 // derived and not ruled.
+// Dated 2026-12-22 (task-569, MF-157, PLAN-569-v3 sections 3.3 (b) and 3.4; RR-1268, operator, verbatim: "So when they come back to look again from the
+// tracked lot - the favorite option and favorite 3D concept displays."; RR-1286 item 4): the saved concept (user_tracked_lots.saved_concept_asset_id,
+// migration 349). setFavourite writes the option and the concept in the one UPDATE; a write that omits the concept clears it (one concept belongs to one
+// option, so the option heart clears a saved concept; undo: one SQL CASE that keeps the concept while the option is unchanged); a concept with no option
+// throws; a concept the FK refuses (23503, the asset was deleted) is 'bad_concept'. The list sends each lot's concept, null whenever its favourite is null.
+// isTracked is the ownership read the PATCH makes before any record read. conceptServed checks a concept against the lot's CURRENT stored record only
+// (readOrComputeLot with compute false: never computes, never meters): 'no_record' with no current record, 'not_served' when the record holds no picture
+// facts for the option or the report's own selection (servedConceptIds, before signing) does not hold the asset, else 'served'. A thrown read propagates.
 import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
 import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
 import { logError, logWarn } from '@/lib/logger';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import { pageForVerdict } from '@/lib/parcels/report-page';
-import { ensureLotRecord, type RecordOutcome } from '@/lib/parcels/report-record';
+import { ensureLotRecord, readOrComputeLot, type RecordOutcome } from '@/lib/parcels/report-record';
 import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
 import { lotAddress } from '@/lib/parcels/what-we-checked';
 import { formatPageRule } from '@/lib/report-projection/format';
+import { servedConceptIds } from '@/lib/report-projection/pictures';
 import { pageBindings, pageOptionIds, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
 import { readStoredRecord } from '@/lib/report-projection/read-stored';
 import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
@@ -75,11 +84,13 @@ export interface TrackedLot {
   nearbyCoa: NearbyCoa;
   /** MF-106: the caller's favourite option id, or null. */
   favourite: string | null;
+  /** MF-157: the saved concept's media asset id (user_tracked_lots.saved_concept_asset_id), or null; null whenever favourite is null. */
+  concept: string | null;
 }
 export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
 
 /** The caller's rows, newest first, with the lot's address parts, neighbourhood and its newest nearby approval. $1 = uid, $2 = APPROVED_DECISIONS. */
-export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite_scenario_key, p.address_number, p.linear_name_full, p.neighbourhood_id,
+export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite_scenario_key, t.saved_concept_asset_id, p.address_number, p.linear_name_full, p.neighbourhood_id,
        c.address AS coa_address, c.decision_date::text AS coa_date
   FROM user_tracked_lots t
   JOIN parcels p ON p.parcel_id = t.parcel_id
@@ -107,13 +118,16 @@ export async function countTrackedLots(db: Queryable, uid: string): Promise<numb
   return Number(res.rows[0]?.n ?? '0');
 }
 
-/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. */
-export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key';
+/** MF-106: the favourite write. $1 = uid, $2 = parcel id, $3 = the option id or null. MF-157: $4 = the concept asset id or null, written together. */
+export const FAVOURITE_SQL = 'UPDATE user_tracked_lots SET favourite_scenario_key = $3, saved_concept_asset_id = $4 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key, saved_concept_asset_id';
+/** MF-157: the ownership read of a concept write. $1 = uid, $2 = parcel id. */
+const IS_TRACKED_SQL = 'SELECT 1 FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
 
 interface ListRow {
   parcel_id: string;
   jurisdiction: string;
   favourite_scenario_key: string | null;
+  saved_concept_asset_id: string | null;
   address_number: string | null;
   linear_name_full: string | null;
   neighbourhood_id: string | number | null;
@@ -231,7 +245,7 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
         logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
       }
     }
-    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r), favourite });
+    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r), favourite, concept: favourite === null ? null : r.saved_concept_asset_id });
   }
   return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
 }
@@ -276,9 +290,35 @@ export async function removeTrackedLot(db: Queryable, uid: string, parcelId: str
  * so only the caller's own row can change; no row returned = 'not_found' (the lot is not tracked by the caller). A same-value write returns the row.
  * The option must be in FAVOURITE_OPTIONS (the route checks it first; checked again here so no other caller can store a key outside the list).
  */
-export async function setFavourite(db: Queryable, uid: string, parcelId: string, option: string | null): Promise<{ parcelId: string; favourite: string | null } | 'not_found'> {
+export async function setFavourite(db: Queryable, uid: string, parcelId: string, option: string | null, concept: string | null = null): Promise<{ parcelId: string; favourite: string | null; concept: string | null } | 'not_found' | 'bad_concept'> {
   if (option !== null && !FAVOURITE_OPTIONS.includes(option)) throw new Error(`MF-106: ${option} is not a page option`);
-  const r = await db.query<{ parcel_id: string; favourite_scenario_key: string | null }>(FAVOURITE_SQL, [uid, parcelId, option]);
-  const row = r.rows[0];
-  return row ? { parcelId: row.parcel_id, favourite: row.favourite_scenario_key } : 'not_found';
+  if (concept !== null && option === null) throw new Error('MF-157: a concept needs its option');
+  try {
+    const r = await db.query<{ parcel_id: string; favourite_scenario_key: string | null; saved_concept_asset_id: string | null }>(FAVOURITE_SQL, [uid, parcelId, option, concept]);
+    const row = r.rows[0];
+    return row ? { parcelId: row.parcel_id, favourite: row.favourite_scenario_key, concept: row.saved_concept_asset_id ?? null } : 'not_found';
+  } catch (cause) {
+    if ((cause as { code?: string }).code === '23503') return 'bad_concept'; // MF-157: the concept's media asset was deleted before the write
+    throw cause;
+  }
+}
+
+/** MF-157: whether the caller tracks the lot (the PATCH's ownership read before any record read). */
+export async function isTracked(db: Queryable, uid: string, parcelId: string): Promise<boolean> {
+  return (await db.query(IS_TRACKED_SQL, [uid, parcelId])).rows.length > 0;
+}
+
+/**
+ * MF-157 (PLAN-569-v3 section 3.4): is assetId a concept the report selects for this option of the lot? Reads the lot's CURRENT stored record only
+ * (readOrComputeLot with compute false: never computes, never meters), then the report's own concept selection for that option's picture facts
+ * (servedConceptIds, no signing). 'no_record': no current stored record (missing, out of date, or a lookup whose record write was skipped);
+ * 'not_served': the record holds no picture facts for the option, or the selection lacks the asset; 'served' otherwise. A thrown read propagates.
+ */
+export async function conceptServed(db: Queryable, parcelId: string, option: string, assetId: string): Promise<'served' | 'not_served' | 'no_record'> {
+  const stored = await readOrComputeLot(parcelId, { compute: false });
+  if (stored.source !== 'stored' || stored.response === null) return 'no_record';
+  const facts = stored.picture_facts?.[option];
+  if (!facts) return 'not_served';
+  const ids = (await servedConceptIds(db, { [option]: facts }))[option] ?? [];
+  return ids.includes(assetId) ? 'served' : 'not_served';
 }

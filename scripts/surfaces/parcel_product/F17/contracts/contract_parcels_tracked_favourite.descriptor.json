@@ -3,8 +3,8 @@
   "status": "exists",
   "docs": {
     "purpose": "Sets or clears the signed-in MaxBLD user's favourite option on a lot they track: the heart on an option of the report (top right of the option card, RR-0652), which the Tracked Lots row then shows as Your favourite.",
-    "data_story": "It updates the caller's own `user_tracked_lots` row for the lot, setting `favourite_scenario_key` (migration 335) to the page option id (o1 to o8) or to null, with one UPDATE ... RETURNING keyed by the session uid and the parcel id; no row returned means the caller does not track the lot and the answer is 404 (the heart is drawn on a saved lot only). A same-value write returns the row and answers 200. The option must be one of the server's closed list (every option section of the page table, src/lib/parcels/tracked.ts:56 FAVOURITE_OPTIONS); any other value is 400. Nothing else is read or written: no report, no record, never usage_events. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9).",
-    "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite } (src/app/api/parcels/tracked/types.ts); the response is the .strict() TrackedFavouriteResponseSchema { parcel_id, favourite } in the ok() envelope. The favourite is the caller's own Class B data and never enters the shared page response or the stored record. The report meter is never touched. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9)."
+    "data_story": "It updates the caller's own `user_tracked_lots` row for the lot, setting `favourite_scenario_key` (migration 335) to the page option id (o1 to o8) or to null, with one UPDATE ... RETURNING keyed by the session uid and the parcel id; no row returned means the caller does not track the lot and the answer is 404 (the heart is drawn on a saved lot only). A same-value write returns the row and answers 200. The option must be one of the server's closed list (every option section of the page table, src/lib/parcels/tracked.ts:56 FAVOURITE_OPTIONS); any other value is 400. Nothing else is read or written: no report, no record, never usage_events. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9). MF-157 (task-569, 2026-12-22; RR-1268, RR-1286 item 4): the same UPDATE also writes saved_concept_asset_id (migration 349), the concept picture saved with the favourite or null (an omitted concept clears it); a concept is accepted only when the report selects it for that option from the lot's current stored record.",
+    "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite, concept? } (src/app/api/parcels/tracked/types.ts; concept added by MF-157, a media asset id or null); the response is the .strict() TrackedFavouriteResponseSchema { parcel_id, favourite, concept } in the ok() envelope. The favourite is the caller's own Class B data and never enters the shared page response or the stored record. The report meter is never touched. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9)."
   },
   "evidence": {
     "files": [
@@ -65,7 +65,7 @@
   },
   "inputs": {
     "answer": "app_outputs",
-    "why": "It writes the caller's own user_tracked_lots row; it reads nothing else (the closed option list is the page table in code).",
+    "why": "It writes the caller's own user_tracked_lots row; it reads nothing else (the closed option list is the page table in code). MF-157 (task-569, 2026-12-22): a write with a concept first reads the caller's row (the ownership check, 404 before any other read), then the lot's current stored record with compute false (409 REPORT_NOT_CURRENT when none) and the media_assets concept rows of that option's key (400 INVALID_CONCEPT when the report would not select the asset); none of these reads meters.",
     "evidence": [
       "src/lib/parcels/tracked.ts:94",
       "src/lib/parcels/tracked.ts:261-266"
@@ -80,7 +80,7 @@
   },
   "outputs": {
     "answer": "direct_db",
-    "why": "One UPDATE ... RETURNING of the caller's (user_id, parcel_id) row, column favourite_scenario_key only; never a report, never a record, never usage_events.",
+    "why": "One UPDATE ... RETURNING of the caller's (user_id, parcel_id) row, columns favourite_scenario_key and (MF-157, migration 349) saved_concept_asset_id; never a report, never a record, never usage_events.",
     "evidence": [
       "src/lib/parcels/tracked.ts:94",
       "src/lib/parcels/tracked.ts:261-266"
@@ -90,7 +90,8 @@
       {
         "table": "user_tracked_lots",
         "columns": [
-          "favourite_scenario_key"
+          "favourite_scenario_key",
+          "saved_concept_asset_id"
         ],
         "producing_steps": "none",
         "chain_position": "n/a",

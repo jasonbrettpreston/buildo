@@ -8,6 +8,10 @@
 // One read of the stored rows, the choice through select.ts, one batch of short-lived signed links (RR-0923 (a)), all under one deadline
 // (media_storage_timeout_ms). Pictures never fail the page (fe.54): an ImageSelectError empties that option, any other failure gives {}; each is logged
 // by stage, counts and ids, never a URL.
+// Dated 2026-12-22 (task-569, MF-157, PLAN-569-v3 section 3.4; RR-1268, RR-1286 item 4): the concept selection of chooseConcepts is extracted into
+// pickConcepts (it throws on a read failure; chooseConcepts keeps its try/catch, logs report_concepts_read and gives no concepts, as before), and
+// servedConceptIds gives the asset ids the report would select per option from one read of the concept role, before any signing: the tracked PATCH's
+// served-concept check. Signing and whether the option is shown are not checked there (a selected but unsigned concept is accepted).
 import cfg from '../../../scripts/surfaces/_schema/report-images.json';
 import labelsCfg from '../../../scripts/surfaces/_schema/report-side-labels.json';
 import { readMediaLimits } from '@/lib/media/contract';
@@ -173,32 +177,43 @@ interface ChosenConcepts { byOption: Map<string, ImageRef[]>; blueprints: Bluepr
 const NO_CONCEPTS = (): ChosenConcepts => ({ byOption: new Map(), blueprints: [] });
 
 /**
+ * MF-157 (task-569): the selection part of the concept stage, extracted from chooseConcepts: the five edges read by key name, then each option's concepts
+ * under its key (an ImageSelectError gives none for that option, logged as report_concepts_read). A failure of the edges statement THROWS here; the
+ * report read's chooseConcepts catches it.
+ */
+async function pickConcepts(db: Queryable, rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Promise<Map<string, ImageRef[]>> {
+  const concepts = rows.filter((r) => r.role === 'concept');
+  const byOption = new Map<string, ImageRef[]>();
+  if (concepts.length === 0) return byOption;
+  const edgeNames = cfg.bands.lot_size.edges as Record<string, string>;
+  const edgeRows = (await db.query(CONCEPT_EDGES_SQL, [Object.values(edgeNames)])).rows as Array<{ variable_key: string; variable_value: unknown }>;
+  const valueOf = new Map(edgeRows.map((r) => [r.variable_key, numOrNull(r.variable_value)]));
+  const edges = Object.fromEntries(Object.entries(edgeNames).map(([k, name]) => [k, valueOf.get(name) ?? undefined])) as unknown as LotEdges;
+  for (const [option, key] of Object.entries(keyOf)) {
+    const f = facts[option] as PictureFacts;
+    const sets = setsOf(concepts.filter((r) => r.scenario_key === key));
+    if (sets.length === 0) continue;
+    try {
+      const chosen = selectConcepts(sets, { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 }, edges, cfg);
+      if (chosen.length > 0) byOption.set(option, chosen);
+    } catch (err) {
+      if (!(err instanceof ImageSelectError)) throw err;
+      logError(TAG, new Error(`report_concepts_read ${option}: ${err.message}`), { stage: 'report_concepts_read', option, sets: sets.length });
+    }
+  }
+  return byOption;
+}
+
+/**
  * task-525 (MF-135; plan C2 (a)): the concept stage, inside the one deadline. Each option's concept key is its main key; the facts are the main
  * picture's (corner as read, the nearest declared set, the lot size), the five edges read by key name. A failure of the edges statement or the blueprint
  * read gives no concepts for any option; an ImageSelectError (a missing or non-rising edge set, twin sets) gives none for that option. Each is logged as
  * report_concepts_read with the option keys; the main pictures are untouched.
  */
 async function chooseConcepts(db: Queryable, rows: MediaRow[], facts: Record<string, PictureFacts>, keyOf: Record<string, string>): Promise<ChosenConcepts> {
-  const concepts = rows.filter((r) => r.role === 'concept');
-  if (concepts.length === 0) return NO_CONCEPTS();
+  if (!rows.some((r) => r.role === 'concept')) return NO_CONCEPTS();
   try {
-    const edgeNames = cfg.bands.lot_size.edges as Record<string, string>;
-    const edgeRows = (await db.query(CONCEPT_EDGES_SQL, [Object.values(edgeNames)])).rows as Array<{ variable_key: string; variable_value: unknown }>;
-    const valueOf = new Map(edgeRows.map((r) => [r.variable_key, numOrNull(r.variable_value)]));
-    const edges = Object.fromEntries(Object.entries(edgeNames).map(([k, name]) => [k, valueOf.get(name) ?? undefined])) as unknown as LotEdges;
-    const byOption = new Map<string, ImageRef[]>();
-    for (const [option, key] of Object.entries(keyOf)) {
-      const f = facts[option] as PictureFacts;
-      const sets = setsOf(concepts.filter((r) => r.scenario_key === key));
-      if (sets.length === 0) continue;
-      try {
-        const chosen = selectConcepts(sets, { storeys: clampStoreys(f.storeys), corner: f.corner, frontage_m: f.frontage_m, lot_size_m2: f.lot_size_m2 }, edges, cfg);
-        if (chosen.length > 0) byOption.set(option, chosen);
-      } catch (err) {
-        if (!(err instanceof ImageSelectError)) throw err;
-        logError(TAG, new Error(`report_concepts_read ${option}: ${err.message}`), { stage: 'report_concepts_read', option, sets: sets.length });
-      }
-    }
+    const byOption = await pickConcepts(db, rows, facts, keyOf);
     const ids = [...byOption.values()].flat().map((c) => c.asset_id);
     const blueprints = ids.length === 0 ? [] : ((await db.query(BLUEPRINTS_SQL, [ids])).rows as BlueprintRow[]);
     return { byOption, blueprints };
@@ -342,6 +357,25 @@ export async function readOptionPictureSet(db: Queryable, facts: Record<string, 
     if (timer !== undefined) clearTimeout(timer);
   }
 }
+
+/**
+ * MF-157 (task-569, PLAN-569-v3 section 3.4): the concept asset ids the report selects per option for these picture facts, before signing: one read of
+ * the concept role under each option's main key (mainKeyOf), then pickConcepts. An option with no key, no concept rows or no chosen set is absent. A
+ * failed read throws (the caller answers its own error); the signer is never called and no blueprint is read.
+ */
+export async function servedConceptIds(db: Queryable, facts: Record<string, PictureFacts>): Promise<Record<string, string[]>> {
+  const keyOf: Record<string, string> = {};
+  for (const [option, f] of Object.entries(facts)) {
+    const key = mainKeyOf(option, f);
+    if (key !== null) keyOf[option] = key;
+  }
+  if (Object.keys(keyOf).length === 0) return {};
+  const rows = (await db.query(PICTURES_SQL, [[...new Set(Object.values(keyOf))], CONCEPT_ROLE])).rows as MediaRow[];
+  const byOption = await pickConcepts(db, rows, facts, keyOf);
+  return Object.fromEntries([...byOption].map(([option, list]) => [option, list.map((c) => c.asset_id)]));
+}
+/** MF-157: the one role the served check reads. */
+const CONCEPT_ROLE: readonly string[] = Object.freeze(['concept']);
 
 /** The production signer, the report pictures' own (RR-0923 (a)); loaded on first use, so the pure facts above import no storage client. */
 export const REPORT_SIGNER: Signer = async (paths, ttlSeconds, timeoutMs) => (await import('@/lib/supabase/report-media-signer')).signReportPaths(paths, ttlSeconds, timeoutMs);

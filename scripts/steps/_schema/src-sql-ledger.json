@@ -2817,18 +2817,19 @@
     },
     "src/lib/parcels/tracked.ts": {
       "class": "static",
-      "statements": 6,
+      "statements": 7,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
-        "09d7bb27724b974f",
+        "1841095ee9b4781a",
         "24f75c8cd0febb51",
+        "25a8ba5e7e674908",
         "4454e84013214375",
         "51a87947710e6df4",
-        "d4c384af55436561",
-        "eb499c4f834e346c"
+        "eb499c4f834e346c",
+        "f16483f3e8faf8af"
       ],
       "reads": {
         "coa_applications": [
@@ -2849,6 +2850,7 @@
           "favourite_scenario_key",
           "jurisdiction",
           "parcel_id",
+          "saved_concept_asset_id",
           "user_id"
         ]
       },
@@ -2856,6 +2858,7 @@
         "user_tracked_lots": [
           "favourite_scenario_key",
           "parcel_id",
+          "saved_concept_asset_id",
           "user_id"
         ]
       }
@@ -3205,7 +3208,7 @@
     },
     "src/lib/report-projection/pictures.ts": {
       "class": "static",
-      "statements": 3,
+      "statements": 4,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,

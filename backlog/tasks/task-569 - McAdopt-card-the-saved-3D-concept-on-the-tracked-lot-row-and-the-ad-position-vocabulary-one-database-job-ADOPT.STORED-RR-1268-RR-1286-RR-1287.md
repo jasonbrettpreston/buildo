@@ -3,11 +3,11 @@ id: TASK-569
 title: >-
   McAdopt card: the saved 3D concept on the tracked lot row and the ad position
   vocabulary, one database job (ADOPT.STORED; RR-1268, RR-1286, RR-1287)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptstored'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:38:00Z'
+updated_date: '2026-12-22T18:09:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -31,6 +31,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptstored/TRIAGE.md
 priority: high
 type: build
 ordinal: 240210
@@ -75,26 +78,26 @@ Known failure points: a hand edit of report-presentation.json fails seed-report-
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
-Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placements_ad_positions.sql, src/lib/parcels/tracked.ts, src/lib/report-projection/pictures.ts, src/lib/placements/preview.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, scripts/surfaces/_schema/ad-contract.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/placements-contract.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json, scripts/surfaces/_schema/census/admin-new.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/steps/_schema/src-sql-ledger.json, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/admin_placements/, src/tests/fixtures/surfaces/admin_offers/, src/tests/fixtures/surfaces/admin_advertiser_entry/, src/tests/fixtures/report-page/, src/tests/parcels-tracked.infra.test.ts, src/tests/parcel-routes.security.test.ts, src/tests/db/user-tracked-lots.db.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-placements-seed.logic.test.ts, src/tests/placements-preview.logic.test.ts, src/tests/migration-349-350-adopt-stored.infra.test.ts, src/tests/surfaces/ad-targeting-keys.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/useConceptHeart.hook.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-157-1.json, docs/reports/panels/MF-157.json, docs/reports/red-evidence/MF-157/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placements_ad_positions.sql, src/lib/parcels/tracked.ts, src/lib/report-projection/pictures.ts, src/lib/placements/preview.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, scripts/surfaces/_schema/ad-contract.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/placements-contract.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json, scripts/surfaces/_schema/census/admin-new.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/steps/_schema/src-sql-ledger.json, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/admin_placements/, src/tests/fixtures/surfaces/admin_offers/, src/tests/fixtures/surfaces/admin_advertiser_entry/, src/tests/fixtures/report-page/, src/tests/parcels-tracked.infra.test.ts, src/tests/parcel-routes.security.test.ts, src/tests/db/user-tracked-lots.db.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-placements-seed.logic.test.ts, src/tests/placements-preview.logic.test.ts, src/tests/migration-349-350-adopt-stored.infra.test.ts, src/tests/surfaces/ad-slot.golden.test.ts, src/tests/surfaces/ad-targeting-keys.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/useConceptHeart.hook.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-157-1.json, docs/reports/panels/MF-157.json, docs/reports/red-evidence/MF-157/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: not applicable; this card draws nothing. It stores a value and declares slot vocabulary.
-- [ ] #3 M3: the schema check is green at the first step and at close, with seed-report-v2 --check green; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
-- [ ] #4 M4: not applicable; the card shows no field. The new slot fields come from the ad contract.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the lot heart's row, setFavourite and the PATCH named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds migrations, contract data and code only; no mock page file, mock-only text or trial data.
-- [ ] #8 One nullable column on user_tracked_lots holds the saved concept; the migration only adds a column and keeps the row's REVOKE class.
-- [ ] #9 The PATCH body schema, the response schema and the phone's echo check change together; the server refuses an asset that is not a concept picture of that lot's served options.
-- [ ] #10 The list read returns the saved concept and the phone writes it through useTrackedLots.ts.
-- [ ] #11 The contract slots and the placements entries (authored in seed-report-v2.mjs) gain the positions with max_slots 1, the Sponsored disclosure, on false and kind; a migration seeds them.
-- [ ] #12 admin-placements-seed reads the new migration as well as 302; placements-contract and ad-targeting-keys pass.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: not applicable; this card draws nothing. It stores a value and declares slot vocabulary.
+- [x] #3 M3: the schema check is green at the first step and at close, with seed-report-v2 --check green; strict RS-13 is stated as applying or not, by whether ADOPT.GEN-1 has landed.
+- [x] #4 M4: not applicable; the card shows no field. The new slot fields come from the ad contract.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the lot heart's row, setFavourite and the PATCH named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds migrations, contract data and code only; no mock page file, mock-only text or trial data.
+- [x] #8 One nullable column on user_tracked_lots holds the saved concept; the migration only adds a column and keeps the row's REVOKE class.
+- [x] #9 The PATCH body schema, the response schema and the phone's echo check change together; the server refuses an asset that is not a concept picture of that lot's served options.
+- [x] #10 The list read returns the saved concept and the phone writes it through useTrackedLots.ts.
+- [x] #11 The contract slots and the placements entries (authored in seed-report-v2.mjs) gain the positions with max_slots 1, the Sponsored disclosure, on false and kind; a migration seeds them.
+- [x] #12 admin-placements-seed reads the new migration as well as 302; placements-contract and ad-targeting-keys pass.
 - [ ] #13 One job applies both migrations: test-stack rehearsal first, the dev apply by the operator's typed GO; npm run db:generate after; the step reports are refreshed.
-- [ ] #14 No serving and no sponsor data are added.
-- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+- [x] #14 No serving and no sponsor data are added.
+- [x] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -891,4 +894,26 @@ regression#4 MED folded T5 pins what keeps t
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 taken on the board at lane launch (lane mcadoptstored, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstored, branch wf2/mcadoptstored), RR-0240
+
+2026-12-22 session 1 (lane mcadoptstored): commit 0 lands prereg-MF-157-1 (round 298; CoA totals copied by script from prereg-MF-146-1; rules FE-22, FE-23, FE-54, FE-63, each RULED by isRuled at the parent), docs/reports/panels/MF-157.json and the review context context-r3.md, records only, before any frontend path moves. Checklist A to F copied into the lane NEXT.md (E1).
+
+2026-12-22 C1 red: the new and re-pinned tests (T1 to T8, P1 to P4, P7, P8) written before any source edit; the web red is a refused commit attempt with only the test and task files staged (docs/reports/red-evidence/MF-157/c1-red.txt); the phone red is the phone test run on the unchanged source.
+
+2026-12-22 C3: the test-stack rehearsal of MF157-349 passed (REHEARSAL.pass names 349 d155f002c0ee and 350 df155497b15e; db tests user-tracked-lots 7/7, admin-placements 9/9); schema.ts and relations.ts hand-followed from its generator diff; the 127 pages regenerated. Owed: the dev apply by the operator's typed GO.
+
+2026-12-22 plan miss: the plan's 'Not moved' reading of src/tests/surfaces/ad-slot.golden.test.ts was a plan miss, found by the station suite on C3 (6befed473): two arms read the ad contract's slot list (:192) and the report declaration's ad field count (:83) directly. The lane grounder ruled a re-pin of those two assertions, source unchanged: the four ad positions are ruled data (RR-1286 item 5, RR-1287). The path is declared on the Files line under check-lane-close.mjs:832 (the orchestrator's ruling of 2026-12-22).
+
+2026-12-22 output review round 1 inputs: STATION PASS on 15377cbdd (2026-12-22T18:01:32Z); the review diff at 15377cbdd, 228,723 bytes, saved once as docs/reports/lanes/2026-12-22/mcadoptstored/in-out-single.txt beside the TASK file; the single form applies.
+
+2026-12-22 output review round 1 grounder file (reviewer-569-out) saved as issued by save-report as docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md: 1 finding (review#1 CONFIRMED, LOW), 6 dropped after verifying.
+
+2026-12-22 output review round 1 records: TRIAGE.md, review#1 piled (the absolute home path in station1-red.txt:20; evidence-only fix piled to the next card that touches that folder). check-lane-close.mjs --outcomes: checked 1 ids (single form).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-22/mcadoptstored/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptstored/TRIAGE.md
+
+M5: mobile/src +61 -16, src/lib +125 -31 (11 lines are the hand-followed generated schema.ts and relations.ts), src/components 0 (git diff --numstat b09102b4a..15377cbdd); reused: the lot heart's row, setFavourite, the PATCH and its gate, readOrComputeLot, the concept selection of chooseConcepts, useTrackedLotWrites and the useHeart form; deleted: nothing. M6: the integration, reality-check and regression seat answers are on record as finding lines ruled by the grounder in docs/reports/reviews/task-569/GROUNDER-PLAN.md, GROUNDER-PLAN-2.md and GROUNDER-PLAN-3.md. AC#13: done, the one job MF157-349 applied both migrations in the test-stack rehearsal (REHEARSAL.pass names 349 sha256 d155f002c0ee and 350 sha256 df155497b15e, restore PASS), the generator ran on the test stack after it and schema.ts and relations.ts follow it (C3), and the step reports are refreshed (C2); not done, the dev apply, which is the operator's own typed GO after the fold, so AC#13 is left unticked. Plan miss: ad-slot.golden.test.ts was listed as not moved; station 1 found it; a re-pin of two assertions by grounder ruling (F1 15377cbdd). Piled LOW: review#1 (the absolute path in station1-red.txt:20, to be rewritten from ~ by the next card that touches that folder).
+<!-- SECTION:FINAL_SUMMARY:END -->

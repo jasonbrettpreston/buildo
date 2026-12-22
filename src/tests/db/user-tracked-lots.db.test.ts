@@ -13,6 +13,9 @@
 //       number reads null, the nearby approval found / none / not_evaluated; the remove SQL removes only the caller's row and an absent row is 'absent'.
 //   (f) MF-106 (task-484 commit 4, fold 9): setFavourite writes only the caller's row (another user's row for the same lot keeps its value); a
 //       same-value write returns the row (the route answers 200); clearing writes null; a lot the caller does not track is 'not_found', no write.
+//   (g) MF-157 (task-569, PLAN-569-v3 section 5 T9; migration 349), dated 2026-12-22: setFavourite with a concept stores it with its option; deleting
+//       the concept's media asset sets the column NULL and keeps the favourite (ON DELETE SET NULL); a write without a concept clears it. The file-side
+//       twin is src/tests/migration-349-350-adopt-stored.infra.test.ts. (a) gains the column and its FK; (f) gains concept null on every result.
 import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dbAvailable, getTestPool } from './setup-testcontainer';
@@ -64,7 +67,7 @@ const count = async (c: PoolClient, uid: string): Promise<number> =>
 describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(6); });
+  afterAll(() => { expect(arms).toBe(7); }); // P7 (MF-157, dated 2026-12-22; prior pin: 6 arms): + (g)
 
   it('(a) columns, types, nullability, defaults; the primary key, the foreign keys and the list index', async () => {
     const cols = (await pool.query<{ c: string }>(
@@ -75,12 +78,14 @@ describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', ()
       'created_at timestamp with time zone NO now()',
       "jurisdiction text NO 'Toronto, ON'::text",
       'favourite_scenario_key text YES -',
+      'saved_concept_asset_id uuid YES -', // MF-157 (migration 349), dated 2026-12-22
     ]);
     const pk = await pool.query<{ d: string }>("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'user_tracked_lots'::regclass AND contype = 'p'");
     expect(pk.rows.map((r) => r.d)).toEqual(['PRIMARY KEY (user_id, parcel_id)']);
     const fks = await pool.query<{ d: string }>("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'user_tracked_lots'::regclass AND contype = 'f' ORDER BY 1");
     expect(fks.rows.map((r) => r.d)).toEqual([
       'FOREIGN KEY (parcel_id) REFERENCES parcels(parcel_id) ON DELETE CASCADE',
+      'FOREIGN KEY (saved_concept_asset_id) REFERENCES media_assets(asset_id) ON DELETE SET NULL', // MF-157 (migration 349), dated 2026-12-22
       'FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE',
     ]);
     const idx = await pool.query<{ d: string }>("SELECT indexdef AS d FROM pg_indexes WHERE tablename = 'user_tracked_lots' AND indexname = 'idx_user_tracked_lots_user_created'");
@@ -173,14 +178,39 @@ describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', ()
       await addTrackedLot(c, USER, LOT_A);
       await addTrackedLot(c, OTHER, LOT_A);
       const fav = async (uid: string): Promise<unknown> => (await c.query('SELECT favourite_scenario_key AS f FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2', [uid, LOT_A])).rows[0]?.f;
-      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2' });
+      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2', concept: null });
       expect(await fav(USER)).toBe('o2');
       expect(await fav(OTHER)).toBeNull();
-      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2' });
-      expect(await setFavourite(c, USER, LOT_A, null)).toEqual({ parcelId: LOT_A, favourite: null });
+      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2', concept: null });
+      expect(await setFavourite(c, USER, LOT_A, null)).toEqual({ parcelId: LOT_A, favourite: null, concept: null });
       expect(await fav(USER)).toBeNull();
       expect(await setFavourite(c, USER, LOT_B, 'o1')).toBe('not_found');
       expect(await count(c, USER)).toBe(1);
+    });
+    arms++;
+  });
+
+  it('(g) MF-157: a concept saved with its option; deleting its media asset sets the column NULL and keeps the favourite; a write without one clears it', async () => {
+    const ASSET = '00000000-0000-4000-8000-00000000c569';
+    await inTxn(pool, async (c) => {
+      await c.query(
+        `INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, role, rule) VALUES ($1, 'report_image', $2, 'image/png', 10, 'MF-157 test concept', 'o2/detached_house/flat_or_shallow_roof', 1, 'concept', $3)`,
+        [ASSET, `report_image/${ASSET}.png`, JSON.stringify({ corner: false, storeys: 3 })],
+      );
+      await addTrackedLot(c, USER, LOT_A);
+      const row = async (): Promise<unknown> => (await c.query('SELECT favourite_scenario_key AS f, saved_concept_asset_id AS a FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2', [USER, LOT_A])).rows[0];
+      expect(await setFavourite(c, USER, LOT_A, 'o2', ASSET)).toEqual({ parcelId: LOT_A, favourite: 'o2', concept: ASSET });
+      expect(await row()).toEqual({ f: 'o2', a: ASSET });
+      await c.query('DELETE FROM media_assets WHERE asset_id = $1', [ASSET]);
+      expect(await row()).toEqual({ f: 'o2', a: null });
+      await c.query(
+        `INSERT INTO media_assets (asset_id, kind, path, mime, bytes, alt, scenario_key, position, role, rule) VALUES ($1, 'report_image', $2, 'image/png', 10, 'MF-157 test concept', 'o2/detached_house/flat_or_shallow_roof', 1, 'concept', $3)`,
+        [ASSET, `report_image/${ASSET}-2.png`, JSON.stringify({ corner: false, storeys: 3 })],
+      );
+      expect(await setFavourite(c, USER, LOT_A, 'o2', ASSET)).toEqual({ parcelId: LOT_A, favourite: 'o2', concept: ASSET });
+      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2', concept: null });
+      expect(await row()).toEqual({ f: 'o2', a: null });
+      expect(await setFavourite(c, USER, LOT_A, 'o2', '00000000-0000-4000-8000-00000000d569')).toBe('bad_concept');
     });
     arms++;
   });

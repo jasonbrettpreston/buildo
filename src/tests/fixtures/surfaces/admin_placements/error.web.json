@@ -89,6 +89,30 @@
               "label": {
                 "content": "admin_placements.field.placement_key.option.scenario_card"
               }
+            },
+            {
+              "value": "ad_position_1",
+              "label": {
+                "content": "admin_placements.field.placement_key.option.ad_position_1"
+              }
+            },
+            {
+              "value": "ad_position_2",
+              "label": {
+                "content": "admin_placements.field.placement_key.option.ad_position_2"
+              }
+            },
+            {
+              "value": "ad_position_3",
+              "label": {
+                "content": "admin_placements.field.placement_key.option.ad_position_3"
+              }
+            },
+            {
+              "value": "ad_position_4",
+              "label": {
+                "content": "admin_placements.field.placement_key.option.ad_position_4"
+              }
             }
           ]
         }
@@ -218,8 +242,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/_schema/placements-contract.json": "d1ce8b1484e5ce54",
-      "scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json": "34d51be48a17377d",
+      "scripts/surfaces/_schema/placements-contract.json": "f8ca34f8eb1d0822",
+      "scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json": "05e8f9512e15caaf",
       "scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.descriptor.json": "ffccfbab144c8ce9"
     }
   }

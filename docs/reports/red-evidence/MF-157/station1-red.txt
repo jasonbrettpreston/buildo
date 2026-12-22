@@ -1,0 +1,22 @@
+task-569 (MF-157) station 1 red: the station suite on C3 6befed4737a6e43d98f387567daffc7a6bd7ba73 (STATION FAIL; fail file ~/Buildo-scratch/push-station/fail/6befed4737a6e43d98f387567daffc7a6bd7ba73.fail). One file failed, two arms; every other file of the suite passed on the same tree, including the other readers of the ad contract and the ad fields (admin-placements-seed, admin-placements infra, placements-contract, placements-preview, report-schema, binding-standard, report-binding, report-honest, report-page, ad-targeting-keys, the migration 349-350 test).
+Plan miss: the plan listed ad-slot.golden.test.ts as not moved. Grounder ruling: re-pin :83 and :192 to the card's ruled contract data, source unchanged.
+
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=0
+== suite
+   rc=1
+FILE /Users/brettpreston_macmini/Buildo-wt-mcadoptstored/src/tests/surfaces/ad-slot.golden.test.ts failed=2
+  - FE-23 ad_slot_present: slots beside their card, outside it, disclosed (four targets) every declared ad field is bound ad_slot to a slot id of the contract; the scenario map names exactly the scenario keys (both directions): AssertionError: expected [ { …(8) }, { …(8) }, { …(8) }, …(5) ] to have a length of 4 but got 8
+  - FE-23 binding: the ad_slot source resolves in the contract file, and only there binding-sources.json names the ad contract as the ad_slot file, and the file exists with the declared slot ids: AssertionError: expected [ 'detail_footer', …(6) ] to deeply equal [ 'detail_footer', …(2) ]

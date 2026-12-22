@@ -70,7 +70,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/_schema/placements-contract.json": "d1ce8b1484e5ce54",
+      "scripts/surfaces/_schema/placements-contract.json": "f8ca34f8eb1d0822",
       "scripts/surfaces/parcel_admin/F04/surfaces/admin_advertiser_entry.content.json": "f1a0d8f9abbaf2a0",
       "scripts/surfaces/parcel_admin/F04/surfaces/admin_advertiser_entry.descriptor.json": "c34a1eb2f4b5d1f8"
     }

@@ -7,14 +7,20 @@
 // ONE field its placement owns (the scenario_fields name for scenario_card; the slot's own field otherwise), optionally swaps in the
 // `not_permitted` golden's status, then runs the landed buildTree and viewOf. The renderer, not this module, adds the Sponsored label and
 // decides beside-card or after-card and whether a scenario ad survives a not-permitted card. No new component and no maths.
-import { buildTree, viewOf, type ReportView } from '@/lib/surfaces/report/core';
+// Dated 2026-12-22 (task-569, MF-157, PLAN-569-v3 section 3.8; FE-54 a visible state for every failure): an offer on a caller-resolved position
+// (ad-contract.json caller_resolved_slots, RR-1287) is refused with ReportRenderError(['This position is not drawn on the report yet']) while the
+// synthetic base has no field for it, so the page shows the plain refusal; every other missing field keeps the plain Error (fixture drift is not hidden).
+import { buildTree, ReportRenderError, viewOf, type ReportView } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import adPresent from '../../tests/fixtures/surfaces/report/ad_slot_present.web.json';
 import notPermitted from '../../tests/fixtures/surfaces/report/not_permitted.web.json';
 
 type Json = Record<string, unknown>;
-type AdContract = { slots: string[]; scenario_fields: Record<string, string> };
+type AdContract = { slots: string[]; scenario_fields: Record<string, string>; caller_resolved_slots?: string[] };
 const AD = reportCtx.adContract as unknown as AdContract;
+
+/** MF-157: the plain refusal of a caller-resolved position the report does not draw yet (no RR-SLOT prefix, no raw key). */
+const POSITION_NOT_DRAWN = 'This position is not drawn on the report yet';
 
 export type PreviewBase = 'permitted' | 'not_permitted';
 export const PREVIEW_BASES: PreviewBase[] = ['permitted', 'not_permitted'];
@@ -39,7 +45,10 @@ const AD_FIELDS = new Set([...AD.slots.filter((s) => s !== 'scenario_card'), ...
 export function previewResponse(o: PreviewOffer, base: PreviewBase): Json {
   const src = (adPresent as unknown as { response_fixture: Json }).response_fixture;
   const { field } = slotFieldOf(o);
-  if (!(field in src)) throw new Error(`preview: the base response has no field ${field}`);
+  if (!(field in src)) {
+    if ((AD.caller_resolved_slots ?? []).includes(o.placement_key)) throw new ReportRenderError([POSITION_NOT_DRAWN]);
+    throw new Error(`preview: the base response has no field ${field}`);
+  }
   const out: Json = {};
   for (const [k, v] of Object.entries(src)) out[k] = AD_FIELDS.has(k) ? null : v;
   out[field] = o.creative_text;

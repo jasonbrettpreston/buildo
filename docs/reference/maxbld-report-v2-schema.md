@@ -8,11 +8,11 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-261 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+265 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
-| `ad_slot` | 4 |
+| `ad_slot` | 8 |
 | `bylaw_resolution_lots` | 2 |
 | `bylaw_results` | 2 |
 | `catalogue` | 171 |
@@ -592,6 +592,10 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Sponsored label | `offers[].disclosure_label` | text |  | proposed | rendered | `content:sponsored_label` | Q-7/Q-8 (decided): always labelled "Sponsored" (Spec 128 R-17 FAIL) |
 | Sponsored slot (detail footer) | `ui.ad_slots.detail_footer` | text |  | new | rendered | `ad_slot:detail_footer` | Q-8 (decided): first-party text offer, never inside a card, labelled Sponsored (R-17) |
 | Sponsored slot (renovation section) | `ui.ad_slots.renovation_section` | text |  | new | rendered | `ad_slot:renovation_section` | Q-8 (decided): first-party text offer, never inside a card, labelled Sponsored (R-17) |
+| Sponsored slot (ad position 1) | `ui.ad_slots.ad_position_1` | text |  | new | rendered | `ad_slot:ad_position_1` | RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet |
+| Sponsored slot (ad position 2) | `ui.ad_slots.ad_position_2` | text |  | new | rendered | `ad_slot:ad_position_2` | RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet |
+| Sponsored slot (ad position 3) | `ui.ad_slots.ad_position_3` | text |  | new | rendered | `ad_slot:ad_position_3` | RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet |
+| Sponsored slot (ad position 4) | `ui.ad_slots.ad_position_4` | text |  | new | rendered | `ad_slot:ad_position_4` | RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet |
 | Sponsored slot (beside the detached_house/flat_or_shallow_roof card) | `ui.ad_slots.ad_scenario_detached_house_flat_or_shallow_roof` | text |  | new | rendered | `ad_slot:scenario_card` | Operator 2026-11-09: one sponsored slot BESIDE the detached_house/flat_or_shallow_roof card, outside it (R-34), targeted by the scenario key |
 | Sponsored slot (beside the detached_house/pitched card) | `ui.ad_slots.ad_scenario_detached_house_pitched` | text |  | new | rendered | `ad_slot:scenario_card` | Operator 2026-11-09: one sponsored slot BESIDE the detached_house/pitched card, outside it (R-34), targeted by the scenario key |
 
