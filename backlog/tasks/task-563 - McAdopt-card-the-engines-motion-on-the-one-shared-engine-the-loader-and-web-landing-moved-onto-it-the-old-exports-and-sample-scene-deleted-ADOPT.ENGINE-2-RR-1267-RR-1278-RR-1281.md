@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:47:00Z'
+updated_date: '2026-12-22T23:00:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -980,4 +980,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 RR-1310 ruling on the C4 size stop (orchestrator, operator delegation): continue to C5 and close-out; from here stop only if a reading passes 322,000. C5: dated note on mcadopt-standard.md section 1; system map not moved (generator run, no change).
 
 2026-12-22 close: M2 compare at C5 head ran (120 pairs pass; open rows are report-page groups this card does not draw; owners task-566, task-567; before-C2 not run, not proven); coverage 85.01/78.94/84.84/85.25 (E1 85.55/81.19/85.07/85.84); M5 numstat in close-coverage.txt; report-schema --check green.
+
+2026-12-22 STATION PASS 5a08d8956; review inputs: in-out-single.txt (295566 bytes, 33 files), TASK, REPORT.md (the eight differences from the plan) in docs/reports/lanes/2026-12-22/mcadoptmotion/; waiting for the output review.
 <!-- SECTION:NOTES:END -->
