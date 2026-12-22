@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:13:00Z'
+updated_date: '2026-12-22T21:27:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -779,4 +779,6 @@ Output review round 1 (Output-Reviewer-R7, single form): GROUNDER.md saved as is
 C8 (output review round 1 review#1, MED; the output grounder's fix ruling, Output-Reviewer-R7): --ruled takes an optional kind; group null is admitted only with kind hit, cut or overlap; UNMAPPED_GROUPS holds bubble; kind joins the duplicate id and the label. Red by a commit attempt with only the test and card staged, then the tool change; then the 124 open rows ruled (hit to task-566, bubble to task-567) in a third --ruled run.
 
 C8 records: ruled-560.json gains 10 hit entries (to task-566; o1 to o3 12, o4 6, o7 6, o9 to o13 8) and 6 bubble entries (to task-567; o7, o9 to o13, 6 each), counts read from the -r2 tables; the third --ruled run (-r3) reads green: open 0 for o1 to o4, o7 and o9 to o13, o5, o6, o8 stub, drawn sha f2ac13f3 unchanged; dry report RS-15 green for the ten; --check RS-13 WARN (12), RS-15 PASS; accepted []. No page-table edit before or between.
+
+Round 1 records: review#1 fixed by 0a09d6628 (the output grounder's fix ruling; FIX-CHECK.md signed by Output-Reviewer-R7, saved by save-report byte-identical); STATION.pass is the push station's pass of 836ae3d02 (the last commit touching covered paths), copied with the home folder written as ~ (the brief's evidence rule); review#2 to review#6 piled to their owners. Two earlier outcome attempts for review#1 were refused by the outcomes check before the fix: pile (not allowed for a MED) and ruling:RR-1292 (no decision record).
 <!-- SECTION:NOTES:END -->

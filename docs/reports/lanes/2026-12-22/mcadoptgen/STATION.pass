@@ -1,0 +1,8 @@
+task: push-station suite
+RESULT: PASS
+tip: b80c871298e1e8c94c7c999909382bef2a9ff7f4
+sha: 836ae3d02fe2567e63663e754f746d82b4ed4f74
+branch: wf1/mb-rulings
+worktree: ~/Buildo-wt-mcadoptgen
+run: ~/Buildo-scratch/push-station/runs/836ae3d02-20261222-161355
+at: 2026-12-22T21:25:03Z
