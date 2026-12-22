@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T19:33:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -68,3 +68,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #11 The ad rows ruled (ad) take manifest rows for ad positions 1 to 4.
 - [ ] #12 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560 (MF-148): the standard's rule 7 reads 'An option shows only when its switch-on card adds it to the accepted list'. task-560 built ready as the display switch and accepted as the gate of RS-13 and RS-15 (accepted empty hides every option, which RR-1262 does not ask). Proposed wording for the standard's owner: '7. An option shows only when it is in the ready list; its switch-on card proves it and adds it to accepted (RS-13, RS-15); the laneway option (o6) has no switch-on card and stays outside ready (RR-1262, RR-1270 item 4).' Also: the table-to-key map is in standard.$comment; RS-15 states are missing, stale, red, green, stub; o5, o6, o8 are stub until they have an app test page.
+<!-- SECTION:NOTES:END -->

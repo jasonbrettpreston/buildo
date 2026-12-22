@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T19:33:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -67,3 +67,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #10 Item 3 of task-545 is met by this card.
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the option-literal scan baseline is a sorted literal list per file inside src/tests/surfaces/option-literal-scan.logic.test.ts; this card edits that list as it moves the option lists to data.
+<!-- SECTION:NOTES:END -->

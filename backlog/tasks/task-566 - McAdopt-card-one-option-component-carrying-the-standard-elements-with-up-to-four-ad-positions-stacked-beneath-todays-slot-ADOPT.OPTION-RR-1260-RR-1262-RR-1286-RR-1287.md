@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:15:00Z'
+updated_date: '2026-12-22T19:33:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -71,4 +71,6 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (task-569): stacked beneath today's slot reads as four positions in all, ad_position_1 taking today's slot's place and positions 2 to 4 added beneath it, not five boxes (v33 field table: today's slot 130, the added slots 78; unaccepted). The preview refusal for the four positions stays until a later card adds the four position fields to the ad_present fixture. From the plan grounder's ruling on task-569 (integration#1, integration#6).
+
+Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: positions 2 to 4 are table rows ad_oN_pK bound to ad_position_K with the same option key and brief D1; core.ts needs no change; RS-13 reads position 1 only; the confidence word is the size element (part size.badge), no 13th key; every ad pair of o1 to o4, o7, o9 to o13 is ruled to this card in ruled-560.json with row counts and must be fixed or re-ruled with new counts.
 <!-- SECTION:NOTES:END -->

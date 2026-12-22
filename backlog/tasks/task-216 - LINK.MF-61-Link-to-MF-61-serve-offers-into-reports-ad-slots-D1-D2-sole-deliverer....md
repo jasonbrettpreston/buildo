@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane-E'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T15:02:00Z'
+updated_date: '2026-12-22T19:33:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -76,4 +76,6 @@ who (plan text): McFrontend lane (E); the queue row stays the home of the work, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1286 item 5, operator, verbatim: "(5) Can we add up to 3  more Ad slots beneath the one with today on each option - ideally - we have a land survey, validate plans/design architect, developer/contractor and a real estate agent. I just want to ability to add these - switch on and off."; RR-1287, operator, verbatim: "The linked accounts is not report adoption - agreed - when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option."; RR-1018; RR-0544): task-560 (ADOPT.GEN-1) declares up to four ad positions on each option, each switched on or off and each with a kind, and task-569 (ADOPT.STORED) adds their slot vocabulary; neither serves an offer. This card stays the serving card. After task-560 folds, its dead label comes off and it is rescoped to: serve each declared ad position its sponsor per user, filled at request time after the record read, and rework the admin scenario_card targeting. It waits on a later product decision of what per-user data names a sponsor (RR-1287). It covers no linked accounts: no agent accounts, codes or billing. Status and labels are unchanged now, because the dead-example test in src/tests/surfaces/report-page.logic.test.ts reads this card until task-560 points it at a made-up card.
+
+Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the owed row ad_o2 D1 names this card in its why text only (TG3 and report-schema.logic :352 refuse a dead owner in the Task cell). On rescope move the name into the Task cell with the board edit, the :352 regex edit and PINNED_OWNERS 7. The per-user targeting key must be a declared database key (FE-22). Add an admin notice that scenario_card targeting does not serve until serving exists.
 <!-- SECTION:NOTES:END -->

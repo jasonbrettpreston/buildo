@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-22T19:33:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -92,4 +92,6 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1269, operator, verbatim: "1. yes", read as list B item 1 (merge the older check cards into the switch-on card of the same increment) and confirmed by RR-1270, operator, verbatim: "1-4 yes"; RR-1267, operator, verbatim: "3. yes" and "4. yes"; RR-1018; RR-0544; adoption plan revision 9, Part 2): this card is the switch-on card for Option 5 (o5): it proves the option and then flips it. It is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line and the acceptance lines M1 to M7, each answered for this card. Criteria (a) to (e) stay; (f) to (h) are added as acceptance lines, and (h) is the accepted entry. The line landingPush: none (evidence files; no repo change beyond the tool in PROOF.TOOL) now reads: one repo change, the accepted entry. Lane label LANE-REPORT added. task-212 (the measured check C-5) is merged into this card as criterion (f), and TASK-212 is removed from its dependencies, because a dependency merged into the card that depends on it is never DONE (scripts/analysis/backlog-next.mjs isDone). Not a light card: report-page.json is on the refused list (src/tests/backlog/rule-lists-table.logic.test.ts:563).
+
+Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: o5 and o8 have no app test page, so ADOPT.COMPARE writes stub tables and RS-15 reads stub; each card needs a test page before it can go green. o5 starts outside ready by the task-560 card text, not by an operator word.
 <!-- SECTION:NOTES:END -->
