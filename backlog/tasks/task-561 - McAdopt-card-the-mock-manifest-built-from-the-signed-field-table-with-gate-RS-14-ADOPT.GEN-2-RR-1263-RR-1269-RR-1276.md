@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:13:00Z'
+updated_date: '2026-12-22T23:30:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -493,4 +493,8 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 2026-12-22 taken on the board at lane launch (lane mcadoptmanifest, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmanifest, branch wf2/mcadoptmanifest), RR-0240
 
 2026-12-22 commit 0 (lane mcadoptmanifest): prereg-MF-149-1.json (round 290; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-34 each read RULED by cite-parse isRuled at the parent fde7fef9d, B9 result), docs/reports/panels/MF-149.json and the launch review context context-r2.md. The signed field table FIELD-TABLE-v34.md was re-hashed at launch: sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f, equal to the Reading. No table copy is committed.
+
+2026-12-22 C1 (lane mcadoptmanifest): builder docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs read the signed table (sha256 checked equal to cf2a3c8c) and wrote the key extract and the manifest; red evidence first (tests-only commit attempts refused), then RS-14 in report-schema.mjs, the schema page by report-schema.mjs --write, and green.
+
+2026-12-22 C1 green capture (E1 result line): the whole C1 set staged less the evidence files with a message lacking the Task trailer; the pre-commit hook passed (31 files, 1762 tests passed, RS-14 PASS) and then the commit-msg hook (check-backlog-task.mjs, .husky/commit-msg step 5) refused the message, so the hook order is confirmed and the D6 fallback is not needed. Builder counts: 381 rows (table 91, legacy 212, mock_only 78; content 279, field 98, position 4); table pairs by the same-element rule 27 content, 15 field, 1 position; legacy pairs 135 content, 77 field; legacy_max 212; 73 parts outside the 12 elements; hidden (+N) total 658 over 81 lists. mock_only rows 78 against the plan's 57 to 67 (above the plan's high; the builder counts govern).
 <!-- SECTION:NOTES:END -->

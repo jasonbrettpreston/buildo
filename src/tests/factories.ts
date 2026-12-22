@@ -1045,3 +1045,79 @@ export function makeRecordInputs(o: Partial<RecordInputs> = {}): RecordInputs {
 export function makeOwnerInput(o: Partial<OwnerInput> = {}): OwnerInput {
   return { footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false, ...o };
 }
+
+// ---- task-561 (MF-149, PLAN-561-v3 section 5.3; GROUNDER-PLAN-3 D9 item 16): the mock manifest, its key extract and one page part, typed so a
+// planted RS-14 input is built through one named factory call (scripts/surfaces/_schema/report-mock-manifest.json, field-table-v34.keys.json) ----
+
+/** One manifest row: exactly the six closed fields (GROUNDER-PLAN-3 D7 item 4). */
+export interface ManifestRow {
+  element: string;
+  key: string;
+  kind: 'content' | 'field' | 'position' | string;
+  status: 'table' | 'legacy' | 'mock_only' | string;
+  source: string;
+  owner: string | null;
+}
+/** The manifest's top level (PLAN-561-v3 section 5.1). */
+export interface Manifest {
+  $comment: string;
+  version: number;
+  mock: { version: string; file: string; sha256: string };
+  field_table: { name: string; sha256: string; extract: string; extract_sha256: string };
+  table_groups: Record<string, { elements: string[]; basis: string; split?: string }>;
+  legacy_max: number;
+  rows: ManifestRow[];
+}
+/** One printed (group, kind, key) of the signed table with the first option row that shows it. */
+export interface KeyExtractEntry { group: string; kind: 'content' | 'field' | string; key: string; row: string }
+/** The key extract: keys, row ids, group tags and sha pins only. */
+export interface KeyExtract {
+  $comment: string;
+  version: number;
+  table: { name: string; sha256: string; bytes: number };
+  mock: { version: string };
+  entries: KeyExtractEntry[];
+  hidden_totals: Record<string, number>;
+  hidden_total_sum: number;
+  ad_ruled_rows: string[];
+  mock_only: { key: string; list_group: string; tags: string[] }[];
+}
+/** One page-table part, as report-page.json sections[].parts[] holds it (the members RS-14 reads). */
+export interface PagePart { role: string; brief?: string; content?: string; field?: string; why?: string }
+
+/** A legacy size row for the planted key zz.planted, owned by the option card. */
+export function createMockManifestRow(o: Partial<ManifestRow> = {}): ManifestRow {
+  return { element: 'size', key: 'zz.planted', kind: 'content', status: 'legacy', source: 'page-text:zz.planted', owner: 'task-566', ...o };
+}
+/** A manifest with no rows and planted pins (64 zeros); a test fills rows and pins it needs. */
+export function createMockManifest(o: Partial<Manifest> = {}): Manifest {
+  return {
+    $comment: 'planted',
+    version: 1,
+    mock: { version: 'v0', file: 'planted.html', sha256: '0'.repeat(64) },
+    field_table: { name: 'planted.md', sha256: '0'.repeat(64), extract: 'scripts/surfaces/_schema/planted.keys.json', extract_sha256: '0'.repeat(64) },
+    table_groups: { size: { elements: ['size'], basis: 'standard_comment' } },
+    legacy_max: 0,
+    rows: [],
+    ...o,
+  };
+}
+/** A key extract with no entries, recording the planted table sha (64 zeros). */
+export function createMockKeyExtract(o: Partial<KeyExtract> = {}): KeyExtract {
+  return {
+    $comment: 'planted',
+    version: 1,
+    table: { name: 'planted.md', sha256: '0'.repeat(64), bytes: 0 },
+    mock: { version: 'v0' },
+    entries: [],
+    hidden_totals: {},
+    hidden_total_sum: 0,
+    ad_ruled_rows: [],
+    mock_only: [],
+    ...o,
+  };
+}
+/** A size label part with no binding; a test adds content or field. */
+export function createMockPagePart(o: Partial<PagePart> = {}): PagePart {
+  return { role: 'size.label', brief: 'ZZ', ...o };
+}

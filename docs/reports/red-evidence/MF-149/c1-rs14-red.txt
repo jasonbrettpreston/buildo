@@ -1,0 +1,36 @@
+# c1 rs14 red: commit attempt with only src/tests/report-schema.logic.test.ts, src/tests/factories.ts and the card staged (no gate RS-14 and no manifest on disk), refused by the pre-commit related run at parent b5964dc2c
+   × RS-14 the mock manifest (MF-149 C1) > T1 the committed tree: RS-14 PASS with nothing failing 65ms
+   × RS-14 the mock manifest (MF-149 C1) > T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path 59ms
+   × RS-14 the mock manifest (MF-149 C1) > T3 a planted o1 field binding with no manifest row FAILs 67ms
+   × RS-14 the mock manifest (MF-149 C1) > T4 a manifest table pin that differs from the extract recorded table sha256 FAILs 52ms
+   × RS-14 the mock manifest (MF-149 C1) > T5 an extract whose sha256 differs from the manifest pin FAILs 45ms
+   × RS-14 the mock manifest (MF-149 C1) > T6 a binding to a mock_only row FAILs 65ms
+   × RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 49ms
+   × RS-14 the mock manifest (MF-149 C1) > T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row 59ms
+   × RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs 51ms
+   × RS-14 the mock manifest (MF-149 C1) > T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw 78ms
+   × RS-14 the mock manifest (MF-149 C1) > the planted manifest factory alone fails closed: its pins do not match the real extract 66ms
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T1 the committed tree: RS-14 PASS with nothing failing
+Error: no gate RS-14
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path
+Error: no gate RS-14
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T3 a planted o1 field binding with no manifest row FAILs
+Error: no gate RS-14
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T4 a manifest table pin that differs from the extract recorded table sha256 FAILs
+TypeError: Cannot read properties of undefined (reading 'field_table')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T5 an extract whose sha256 differs from the manifest pin FAILs
+TypeError: Cannot read properties of undefined (reading 'field_table')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T6 a binding to a mock_only row FAILs
+TypeError: Cannot read properties of undefined (reading 'rows')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL
+TypeError: Cannot read properties of undefined (reading 'rows')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row
+TypeError: Cannot read properties of undefined (reading 'rows')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs
+TypeError: Cannot read properties of undefined (reading 'rows')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw
+Error: no gate RS-14
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > the planted manifest factory alone fails closed: its pins do not match the real extract
+Error: no gate RS-14
+ Test Files  2 failed | 28 passed | 4 skipped (34)
+      Tests  18 failed | 1706 passed | 36 skipped (1760)

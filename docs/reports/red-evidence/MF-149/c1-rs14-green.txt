@@ -1,0 +1,7 @@
+# c1 rs14 green: the pre-commit run of the green capture at parent b5964dc2c: the whole C1 set staged less the evidence files, message with no Task trailer; the pre-commit hook passed and then the commit-msg hook (.husky/commit-msg step 5, check-backlog-task.mjs) refused the message, as PLAN-561-v3 section 6 rules
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS
+ ✓ src/tests/report-schema.logic.test.ts (56 tests) 4129ms
+   ✓ RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 567ms
+ Test Files  31 passed | 4 skipped (35)
+      Tests  1762 passed | 36 skipped (1798)
+check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v

@@ -7,7 +7,8 @@
 //            binding set every field binds to; MF-10, operator D-6 a and D-6+ a name the changed gates and tests here);
 //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
 //            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
-//            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15).
+//            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15;
+//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json).
 //
 // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
 // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
@@ -18,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { createMockManifest, createMockManifestRow, createMockPagePart } from './factories'; // MF-149 (task-561): the planted RS-14 inputs
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped .mjs module surface
 const ROOT = process.cwd();
@@ -512,6 +514,141 @@ describe('RS-15 the comparison evidence of every accepted option (MF-148 C2)', (
     expect(lines.find((l) => l.startsWith('o5 '))).toMatch(/ready no · accepted no/);
     expect(lines.find((l) => l.startsWith('o1 '))).toMatch(/ready yes · accepted no/);
     expect(lines.find((l) => l.startsWith('o6 '))).toMatch(/RS-15 (missing|stub)/);
+  });
+});
+
+describe('RS-14 the mock manifest (MF-149 C1)', () => {
+  // task-561 (PLAN-561-v3 section 5.3; GROUNDER-PLAN-3 D3, D7, D9): every planted input is structuredClone(loadInputs(ROOT)) with one named patch.
+  const MAN = 'scripts/surfaces/_schema/report-mock-manifest.json';
+  const o1 = (inp: Json): Json => inp.page.sections.find((s: Json) => s.id === 'o1');
+  const rowOf = (inp: Json, element: string, key: string): Json => inp.manifest.rows.find((r: Json) => r.element === element && r.key === key);
+  const failing = (inp: Json): string[] => gate(inp, 'RS-14').failing;
+
+  it('T1 the committed tree: RS-14 PASS with nothing failing', () => {
+    const g = gate(fresh(), 'RS-14');
+    expect(g.failing).toEqual([]);
+    expect(g.state).toBe('PASS');
+  });
+  it('T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path', () => {
+    const inp = fresh();
+    o1(inp).parts.push(createMockPagePart({ role: 'size.label', content: 'zz.planted' }));
+    expect(failing(inp)).toContain(`o1: size content binding zz.planted has no manifest row (${MAN})`);
+  });
+  it('T3 a planted o1 field binding with no manifest row FAILs', () => {
+    const inp = fresh();
+    o1(inp).parts.push(createMockPagePart({ role: 'size.label', field: 'zz_field' }));
+    expect(failing(inp)).toContain(`o1: size field binding zz_field has no manifest row (${MAN})`);
+  });
+  it('T4 a manifest table pin that differs from the extract recorded table sha256 FAILs', () => {
+    const inp = fresh();
+    inp.manifest.field_table.sha256 = '0'.repeat(64);
+    expect(failing(inp).join('\n')).toContain("differs from the extract's recorded table sha256");
+  });
+  it('T5 an extract whose sha256 differs from the manifest pin FAILs', () => {
+    const inp = fresh();
+    inp.manifest.field_table.extract_sha256 = 'f'.repeat(64);
+    expect(failing(inp).join('\n')).toContain('differs from the manifest pin field_table.extract_sha256');
+  });
+  it('T6 a binding to a mock_only row FAILs', () => {
+    const inp = fresh();
+    expect(rowOf(inp, 'concepts', 'v32.build').status).toBe('mock_only');
+    o1(inp).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
+    expect(failing(inp)).toContain('o1: concepts binding v32.build names a mock_only row');
+  });
+  it('T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL', () => {
+    const stale = fresh();
+    stale.manifest.rows.push(createMockManifestRow({ key: 'zz.stale' }));
+    stale.manifest.legacy_max += 1;
+    expect(failing(stale)).toContain('legacy row size/zz.stale is bound by no page part');
+    const over = fresh();
+    over.manifest.legacy_max -= 1;
+    expect(failing(over).join('\n')).toMatch(/legacy rows \d+ exceed legacy_max \d+/);
+    const ownerless = fresh();
+    ownerless.manifest.rows.find((r: Json) => r.status === 'legacy').owner = null;
+    expect(failing(ownerless).join('\n')).toMatch(/legacy row \S+ owner null is not one of task-564 to task-568/);
+    const moNull = fresh();
+    rowOf(moNull, 'concepts', 'v32.build').owner = null;
+    expect(failing(moNull)).toContain('mock_only row concepts/v32.build owner null is not one of task-564 to task-568');
+    const moOut = fresh();
+    rowOf(moOut, 'concepts', 'v32.build').owner = 'task-999';
+    expect(failing(moOut)).toContain('mock_only row concepts/v32.build owner task-999 is not one of task-564 to task-568');
+    const tableOwned = fresh();
+    rowOf(tableOwned, 'ad', 'ad_position_1').owner = 'task-566';
+    expect(failing(tableOwned)).toContain("table row ad/ad_position_1 has owner task-566; a table row's owner is null");
+    const status = fresh();
+    rowOf(status, 'ad', 'ad_position_2').status = 'draft';
+    expect(failing(status)).toContain('manifest row ad/ad_position_2 status draft is not one of table, legacy, mock_only');
+    const kind = fresh();
+    rowOf(kind, 'ad', 'ad_position_2').kind = 'slot';
+    expect(failing(kind)).toContain('manifest row ad/ad_position_2 kind slot is not one of content, field, position');
+    const extra = fresh();
+    rowOf(extra, 'ad', 'ad_position_2').option = 'o1';
+    expect(failing(extra)).toContain('manifest row ad/ad_position_2 must have exactly the fields element, key, kind, status, source, owner');
+    const element = fresh();
+    element.manifest.rows.push(createMockManifestRow({ element: 'gallery', key: 'zz.el', status: 'table', source: 'x', owner: null }));
+    expect(failing(element)).toContain('manifest row gallery/zz.el element gallery is not a standard element');
+    const dup = fresh();
+    dup.manifest.rows.push({ ...rowOf(dup, 'ad', 'ad_position_2') });
+    expect(failing(dup)).toContain('manifest row ad/ad_position_2 is listed twice');
+    const top = fresh();
+    top.manifest.extra = 1;
+    expect(failing(top).join('\n')).toContain('manifest top keys must be exactly');
+  });
+  it('T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row', () => {
+    const inp = fresh();
+    o1(inp).parts.push(createMockPagePart({ content: 'zz.both' }), createMockPagePart({ field: 'zz.both' }));
+    inp.manifest.rows.push(createMockManifestRow({ key: 'zz.both', kind: 'field', source: 'decl:zz.both' }));
+    inp.manifest.legacy_max += 1;
+    const f = failing(inp);
+    expect(f).toContain('size: zz.both is bound as both content and field');
+    expect(f).toContain(`o1: size content binding zz.both has no manifest row (${MAN})`);
+  });
+  it('T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs', () => {
+    const flip = (inp: Json): void => {
+      o1(inp).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
+      Object.assign(rowOf(inp, 'concepts', 'v32.build'), { status: 'table', source: 'FIELD-TABLE-v34.md option-1 · concepts', owner: null });
+    };
+    const green = fresh(); flip(green);
+    expect(gate(green, 'RS-14').state).toBe('PASS');
+    const left = fresh();
+    o1(left).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
+    expect(failing(left)).toContain('o1: concepts binding v32.build names a mock_only row');
+    const unlisted = fresh();
+    o1(unlisted).parts.push(createMockPagePart({ role: 'gal.build', content: 'zz.unlisted' }));
+    expect(failing(unlisted)).toContain(`o1: concepts content binding zz.unlisted has no manifest row (${MAN})`);
+    const owned = fresh(); flip(owned);
+    rowOf(owned, 'concepts', 'v32.build').owner = 'task-567';
+    expect(failing(owned)).toContain("table row concepts/v32.build has owner task-567; a table row's owner is null");
+    const grown = fresh(); flip(grown);
+    grown.manifest.rows.push(createMockManifestRow({ key: 'zz.grown' }));
+    o1(grown).parts.push(createMockPagePart({ content: 'zz.grown' }));
+    expect(failing(grown).join('\n')).toMatch(/legacy rows \d+ exceed legacy_max \d+/);
+  });
+  it('T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw', () => {
+    const a = fresh(); a.manifest = { absent: true };
+    expect(failing(a).join('\n')).toContain('manifest missing');
+    const b = fresh(); b.manifest = { unparsable: true };
+    expect(failing(b).join('\n')).toContain('manifest unparsable');
+    const c = fresh(); c.keyExtract = { absent: true };
+    expect(failing(c).join('\n')).toContain('extract missing');
+    const d = fresh(); d.keyExtract = { unparsable: true };
+    expect(failing(d).join('\n')).toContain('extract unparsable');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs14-'));
+    try {
+      expect(RS.readManifest(dir)).toEqual({ absent: true });
+      expect(RS.readKeyExtract(dir)).toEqual({ absent: true });
+      fs.mkdirSync(path.join(dir, path.dirname(MAN)), { recursive: true });
+      fs.writeFileSync(path.join(dir, MAN), '{ "rows": ');
+      fs.writeFileSync(path.join(dir, RS.KEY_EXTRACT_PATH), '{');
+      expect(RS.readManifest(dir)).toEqual({ unparsable: true });
+      expect(RS.readKeyExtract(dir)).toEqual({ unparsable: true });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    expect(RS.MANIFEST_PATH).toBe(MAN);
+  });
+  it('the planted manifest factory alone fails closed: its pins do not match the real extract', () => {
+    const inp = fresh();
+    inp.manifest = createMockManifest();
+    expect(failing(inp).join('\n')).toContain('has no manifest row');
   });
 });
 

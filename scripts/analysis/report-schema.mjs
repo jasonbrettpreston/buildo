@@ -28,7 +28,9 @@
 // consumer whitelist · RS-3 parcels columns · RS-4 content both ways · RS-5 no pending source ·
 // RS-6 disclosure codes ⊆ P5.12 · RS-7 §6.6 + decided lot-form rules hold in the samples · RS-8 sponsored slots ·
 // RS-9 every catalogue row declared or listed not_in_report · RS-11 every decided ruling's pinned registry values hold ·
-// RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-15 the comparison evidence of
+// RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-14 the mock manifest (MF-149:
+// FAIL for a binding of the 12 standard elements with no manifest row of its kind or naming a mock_only row, a pin that differs from the key extract
+// of the signed field table, or a manifest shape breach) · RS-15 the comparison evidence of
 // every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs). Deterministic; no DB, no network, executes no repo code.
 //   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
 //                                                           values and the RS-15 state; writes nothing
@@ -171,6 +173,9 @@ export function loadInputs(root) {
     page: readPage(root),
     // MF-148 (task-560 plan 3.3): the headers of the ADOPT.COMPARE subset tables RS-15 reads (rows dropped); an absent lanes folder is no evidence.
     evidence: readEvidence(root),
+    // MF-149 (task-561 plan 5.2): the mock manifest and the key extract of the signed field table, both in _schema; a sentinel, never a throw.
+    manifest: readManifest(root),
+    keyExtract: readKeyExtract(root),
   };
 }
 
@@ -242,6 +247,106 @@ export function standardCells(page, positions) {
     const waiting = uniqSorted((s.parts ?? []).filter((p) => p.pending !== undefined && WAITING_ROLES.includes(p.role)).map((p) => p.role));
     return { id: s.id, empty, waiting };
   });
+}
+
+// ------------------------------------------------------------------ the mock manifest (MF-149, task-561)
+
+export const MANIFEST_PATH = 'scripts/surfaces/_schema/report-mock-manifest.json';
+export const KEY_EXTRACT_PATH = 'scripts/surfaces/_schema/field-table-v34.keys.json';
+const MANIFEST_TOP = Object.freeze(['$comment', 'version', 'mock', 'field_table', 'table_groups', 'legacy_max', 'rows']);
+const MANIFEST_ROW_FIELDS = Object.freeze(['element', 'key', 'kind', 'status', 'source', 'owner']);
+const MANIFEST_STATUSES = Object.freeze(['table', 'legacy', 'mock_only']);
+const MANIFEST_KINDS = Object.freeze(['content', 'field', 'position']);
+/** The cards that own legacy and mock_only rows (GROUNDER-PLAN-3 D7 items 1 and 3): the adoption cards task-564 to task-568. */
+const MANIFEST_OWNERS = Object.freeze(['task-564', 'task-565', 'task-566', 'task-567', 'task-568']);
+
+/** The manifest as parsed JSON, or the sentinel { absent: true } or { unparsable: true } (plan 5.2; D9 item 18). Never throws. */
+export function readManifest(root) {
+  const abs = path.join(root, MANIFEST_PATH);
+  if (!fs.existsSync(abs)) return { absent: true };
+  try { return JSON.parse(fs.readFileSync(abs, 'utf8')); } catch { return { unparsable: true }; }
+}
+
+/** The key extract as { data, sha256 } (the sha of its raw bytes), or the sentinel { absent: true } or { unparsable: true }. Never throws. */
+export function readKeyExtract(root) {
+  const abs = path.join(root, KEY_EXTRACT_PATH);
+  if (!fs.existsSync(abs)) return { absent: true };
+  try {
+    const raw = fs.readFileSync(abs);
+    return { data: JSON.parse(raw.toString('utf8')), sha256: crypto.createHash('sha256').update(raw).digest('hex') };
+  } catch { return { unparsable: true }; }
+}
+
+/**
+ * Every binding of the 12 standard elements (plan 5.2): { element, kind, key, section }. A role element is read over the option sections only,
+ * through roleMatches, as standardCells does; a page-section element from its section's parts; the ad element from the ad sections' field
+ * (kind position for one of its positions, else field). Content and field of a part are read; the part attribute key is not a page-text key.
+ */
+export function elementBindings(page, elements) {
+  const out = [];
+  const sections = page?.sections ?? [];
+  for (const name of STANDARD_ELEMENTS) {
+    const e = elements?.[name];
+    if (!e) continue;
+    const take = (s, p) => {
+      if (typeof p.content === 'string') out.push({ element: name, kind: 'content', key: p.content, section: s.id });
+      if (typeof p.field === 'string') out.push({ element: name, kind: 'field', key: p.field, section: s.id });
+    };
+    if (Array.isArray(e.roles)) { for (const s of sections) if (s.kind === 'option') for (const p of s.parts ?? []) if (e.roles.some((r) => roleMatches(p.role, r))) take(s, p); }
+    else if (typeof e.section === 'string') { for (const s of sections) if (s.id === e.section) for (const p of s.parts ?? []) take(s, p); }
+    else if (Array.isArray(e.positions)) { for (const s of sections) if (s.kind === 'ad' && typeof s.field === 'string') out.push({ element: name, kind: e.positions.includes(s.field) ? 'position' : 'field', key: s.field, section: s.id }); }
+  }
+  return out;
+}
+
+/** The RS-14 failing lines (plan 5.2; GROUNDER-PLAN-3 D1, D3, D7, D9 items 14 and 18): empty when the manifest holds. Pure. */
+export function manifestProblems(manifest, keyExtract, page) {
+  const bad = [];
+  if (!keyExtract || keyExtract.absent) bad.push(`extract missing (${KEY_EXTRACT_PATH})`);
+  else if (keyExtract.unparsable) bad.push(`extract unparsable (${KEY_EXTRACT_PATH})`);
+  if (!manifest || manifest.absent) { bad.push(`manifest missing (${MANIFEST_PATH})`); return bad; }
+  if (manifest.unparsable) { bad.push(`manifest unparsable (${MANIFEST_PATH})`); return bad; }
+  const top = Object.keys(manifest);
+  const missing = MANIFEST_TOP.filter((k) => !top.includes(k)); const extra = top.filter((k) => !MANIFEST_TOP.includes(k));
+  if (missing.length || extra.length) bad.push(`manifest top keys must be exactly ${MANIFEST_TOP.join(', ')} (${[missing.length ? `missing ${missing.join(', ')}` : '', extra.length ? `extra ${extra.join(', ')}` : ''].filter(Boolean).join('; ')})`);
+  if (!Array.isArray(manifest.rows)) { bad.push('manifest rows must be a list'); return bad; }
+  if (keyExtract?.data) {
+    const recorded = keyExtract.data.table?.sha256;
+    if (manifest.field_table?.sha256 !== recorded) bad.push(`manifest field_table.sha256 ${manifest.field_table?.sha256} differs from the extract's recorded table sha256 ${recorded}`);
+    if (keyExtract.sha256 !== manifest.field_table?.extract_sha256) bad.push(`extract sha256 ${keyExtract.sha256} differs from the manifest pin field_table.extract_sha256 ${manifest.field_table?.extract_sha256}`);
+  }
+  const rows = new Map();
+  let legacy = 0;
+  for (const r of manifest.rows) {
+    const id = `${r?.element}/${r?.key}`;
+    if (!r || typeof r !== 'object' || JSON.stringify(Object.keys(r).sort(cmp)) !== JSON.stringify([...MANIFEST_ROW_FIELDS].sort(cmp))) bad.push(`manifest row ${id} must have exactly the fields ${MANIFEST_ROW_FIELDS.join(', ')}`);
+    if (!r || typeof r !== 'object') continue;
+    if (!STANDARD_ELEMENTS.includes(r.element)) bad.push(`manifest row ${id} element ${r.element} is not a standard element`);
+    if (!MANIFEST_STATUSES.includes(r.status)) bad.push(`manifest row ${id} status ${r.status} is not one of ${MANIFEST_STATUSES.join(', ')}`);
+    if (!MANIFEST_KINDS.includes(r.kind)) bad.push(`manifest row ${id} kind ${r.kind} is not one of ${MANIFEST_KINDS.join(', ')}`);
+    if (rows.has(`${r.element}|${r.key}`)) bad.push(`manifest row ${id} is listed twice`);
+    rows.set(`${r.element}|${r.key}`, r);
+    if (r.status === 'table' && r.owner !== null) bad.push(`table row ${id} has owner ${r.owner}; a table row's owner is null`);
+    if ((r.status === 'legacy' || r.status === 'mock_only') && !MANIFEST_OWNERS.includes(r.owner)) bad.push(`${r.status} row ${id} owner ${r.owner} is not one of task-564 to task-568`);
+    if (r.status === 'legacy') legacy += 1;
+  }
+  if (!Number.isInteger(manifest.legacy_max)) bad.push('manifest legacy_max must be an integer');
+  else if (legacy > manifest.legacy_max) bad.push(`legacy rows ${legacy} exceed legacy_max ${manifest.legacy_max}`);
+  const bindings = elementBindings(page, page?.standard?.elements);
+  const kinds = new Map();
+  const used = new Set();
+  for (const b of bindings) {
+    const k = `${b.element}|${b.key}`;
+    if (!kinds.has(k)) kinds.set(k, new Set());
+    kinds.get(k).add(b.kind);
+    const r = rows.get(k);
+    if (!r || r.kind !== b.kind) { bad.push(`${b.section}: ${b.element} ${b.kind} binding ${b.key} has no manifest row (${MANIFEST_PATH})`); continue; }
+    used.add(k);
+    if (r.status === 'mock_only') bad.push(`${b.section}: ${b.element} binding ${b.key} names a mock_only row`);
+  }
+  for (const [k, set] of kinds) if (set.has('content') && set.has('field')) { const [el, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; bad.push(`${el}: ${key} is bound as both content and field`); }
+  for (const [k, r] of rows) if (r.status === 'legacy' && !used.has(k)) bad.push(`legacy row ${r.element}/${r.key} is bound by no page part`);
+  return bad;
 }
 
 /** The RS-15 state of one option (plan 3.3): missing, stub, stale, red, conflict or green, from the newest table (startedAt, then the higher -rN). */
@@ -596,6 +701,11 @@ export function evaluate(inputs) {
     else if (readyList.includes(c.id)) for (const e of c.empty) warn13.push(`${c.id}: empty cell ${e}`);
   }
   gate('RS-13', 'every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape', bad13, warn13);
+
+  // RS-14 the mock manifest (MF-149, task-561 plan 5.2; RR-1276, RR-1303 with the table sha as a Reading; GROUNDER-PLAN-3 D1 to D9): every binding
+  // of the 12 standard elements has a manifest row of the same kind that is not mock_only; the manifest pins the key extract of the signed field table
+  // and has its closed shape. It reads only scripts/surfaces/_schema, so its row is the same in every tree; failing only, no warnings.
+  gate('RS-14', 'every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json)', manifestProblems(inputs.manifest, inputs.keyExtract, page));
 
   // RS-15 the comparison evidence (MF-148, task-560 plan 3.3): every accepted option has a newest ADOPT.COMPARE subset table at the current drawn sha
   // with the verdict "green: open 0". Failing only, no warnings, so the rendered page does not depend on which evidence files exist.

@@ -1,0 +1,7 @@
+# c1 rs14 planted: node scripts/analysis/report-schema.mjs --check run over a copy of its inputs in a temp tree outside the repo, one planted defect per tree (D9 item 15; supplementary to the refused commit attempts)
+## a planted o1 part with no manifest row: exit 1; RS-14 FAIL
+RS-14 FAIL: o1: size content binding zz.planted has no manifest row (scripts/surfaces/_schema/report-mock-manifest.json)
+## a manifest table pin of 64 zeros: exit 1; RS-14 FAIL
+RS-14 FAIL: manifest field_table.sha256 0000000000000000000000000000000000000000000000000000000000000000 differs from the extract's recorded table sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f
+## a binding to a mock_only row: exit 1; RS-14 FAIL
+RS-14 FAIL: o1: concepts binding v32.build names a mock_only row

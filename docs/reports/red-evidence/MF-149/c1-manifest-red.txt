@@ -1,0 +1,24 @@
+# c1 manifest red: commit attempt with only src/tests/report-mock-manifest.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/factories.ts and the card staged (no manifest and no key extract on disk), refused by the pre-commit related run at parent b5964dc2c
+   × the mock manifest and its key extract (MF-149 C1) > M1 shape: six closed fields, keyed by element and key, sorted, no option field; red on an extra field, an unknown element, a duplicate 2ms
+   × the mock manifest and its key extract (MF-149 C1) > M2 pins: the mock sha, the table sha (the RR-1303 Reading) and the built extract sha; red on a planted pin 0ms
+   × the mock manifest and its key extract (MF-149 C1) > M3 closure against the extract: table rows name an entry under their element; every in-scope entry has a row; red on an unlisted table row 0ms
+   × the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source 0ms
+   × the mock manifest and its key extract (MF-149 C1) > M5 ad: position rows equal caller_resolved_slots on the ruled ad row; no v33.ad row; red on a missing position and a planted v33.ad row 0ms
+   × the mock manifest and its key extract (MF-149 C1) > M6 closed grammar (standard M7): keys and pins only; red on a planted space and a source outside the pattern 0ms
+   × the mock manifest and its key extract (MF-149 C1) > M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group 0ms
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M1 shape: six closed fields, keyed by element and key, sorted, no option field; red on an extra field, an unknown element, a duplicate
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M2 pins: the mock sha, the table sha (the RR-1303 Reading) and the built extract sha; red on a planted pin
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M3 closure against the extract: table rows name an entry under their element; every in-scope entry has a row; red on an unlisted table row
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M5 ad: position rows equal caller_resolved_slots on the ruled ad row; no v33.ad row; red on a missing position and a planted v33.ad row
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M6 closed grammar (standard M7): keys and pins only; red on a planted space and a source outside the pattern
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group
+Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
+ Test Files  2 failed | 28 passed | 4 skipped (34)
+      Tests  18 failed | 1706 passed | 36 skipped (1760)

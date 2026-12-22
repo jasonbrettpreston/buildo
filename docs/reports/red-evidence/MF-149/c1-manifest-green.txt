@@ -1,0 +1,5 @@
+# c1 manifest green: the pre-commit run of the green capture at parent b5964dc2c: the whole C1 set staged less the evidence files, message with no Task trailer; the pre-commit hook passed and then the commit-msg hook (.husky/commit-msg step 5, check-backlog-task.mjs) refused the message, as PLAN-561-v3 section 6 rules
+ ✓ src/tests/report-mock-manifest.logic.test.ts (7 tests) 14ms
+ Test Files  31 passed | 4 skipped (35)
+      Tests  1762 passed | 36 skipped (1798)
+check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v
