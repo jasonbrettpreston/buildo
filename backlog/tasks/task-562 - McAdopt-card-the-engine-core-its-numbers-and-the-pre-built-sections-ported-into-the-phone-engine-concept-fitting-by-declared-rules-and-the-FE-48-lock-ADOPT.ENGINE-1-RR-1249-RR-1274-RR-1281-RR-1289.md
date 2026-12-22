@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:05:00Z'
+updated_date: '2026-12-22T19:09:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -486,7 +486,7 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 14: applies, sections 3.7 and 9 (task-558's carried items: the lock built by the first engine card, and handbook-rule-map named and re-pinned)
 15: applies, sections 12, 13 and 14 (the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, M1 to M7)
 
-Plan Review round 1: 59 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-562/GROUNDER-PLAN.md; triage docs/reports/reviews/task-562/TRIAGE-PLAN.md
+Plan review round 1: 59 folded, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/reviews/task-562/GROUNDER-PLAN.md; triage docs/reports/reviews/task-562/TRIAGE-PLAN.md
 plan-compliance-inc-1#1 MED folded The showing half of
 plan-compliance-inc-1#2 MED folded holding a planted mo
 plan-compliance-mobile-90#4 MED folded because no bubble co
