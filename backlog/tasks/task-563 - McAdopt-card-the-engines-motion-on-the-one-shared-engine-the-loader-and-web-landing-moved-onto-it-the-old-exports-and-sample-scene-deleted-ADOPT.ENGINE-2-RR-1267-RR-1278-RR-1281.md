@@ -668,7 +668,7 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 16. DATABASE, IDS, RULINGS
 ==================================================================
 Database: adds no table, the card changes engine code, its numbers, test frames and the landing player only; no migration and no SQL
-Ids claimed: MF-151, round-292
+Ids claimed: MF-151
 Ruling: RR-1248 "The policy is one engine as we have done with Mock"
 Ruling: RR-1305 "I'll take your recommendation on split ruling for task-563"
 Ruling: RR-1281 "1 and 2 yes but i'm not sure about an entire tooling card"
