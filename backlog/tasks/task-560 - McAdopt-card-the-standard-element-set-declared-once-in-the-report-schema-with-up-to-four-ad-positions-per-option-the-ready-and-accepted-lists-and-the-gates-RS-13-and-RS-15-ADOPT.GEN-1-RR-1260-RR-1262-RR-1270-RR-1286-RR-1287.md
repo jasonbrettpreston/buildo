@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:41:00Z'
+updated_date: '2026-12-22T20:53:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -771,4 +771,6 @@ C5 (the option-literal scan, plan 3.8): baseline of four files and five lines (p
 C6 (plan 3.9): the FE-23 note in-cell at the end of its Status cell and the Spec 126 section 11a.10 note after the MF-20 note, each quoting RR-1287 verbatim, with no backtick, no OWED marker and no path; the handbook regenerated (FE-23 +2 dated notes); the system map does not move (L11).
 
 C7 (L12, M2, M5): run 1 subset tables at drawn sha f2ac13f3 (the first attempt timed out in the harness: the board checkout's phone packages lack react-native-web; per task-559 TRIAL.md the lane replaced its own mobile/node_modules link with its own npm ci install). The grounder ruled every failed group (GROUNDER-C7.md): option parts, ad and the lot sections to task-566, concepts and bubble to task-567. ruled-560.json 90 entries; run 2 (-r2) open 124 = 88 hit rows (group null, no entry can match) + 36 bubble rows (not in the element map, refused by the --ruled check per plan 3.7). M2 current, not green (plan E2). The plan was wrong on the ad reason (the box is drawn, it fails on edges) and on o9 (no failed ad row). M5: mobile/src +0 -0; src/lib +46 -13 (core.ts +17 -8, project.ts +21 -1, tracked.ts +8 -4); src/components +0 -0; the option-literal scan new, the per-scenario path kept for the tree.
+
+Station PASS on 544f57801 (1329 test files passed, 2 skipped; phone typecheck and phone tests rc=0). Output review round 1 inputs: the single-form review diff (check-lane-close --review-diff task-560 at 544f57801, 217,453 bytes over 42 files, under the 310,000 stop, nothing cut) as in-out-single.txt beside the TASK file.
 <!-- SECTION:NOTES:END -->
