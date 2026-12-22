@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:52:00Z'
+updated_date: '2026-12-22T20:56:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -130,8 +130,8 @@ Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function
 Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "const cls = (h) => (h >= 900 ? 'Large' : h < 770 ? 'Shorter' : 'Standard');"
 Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "turn: 55,          /* rule 1: the camera's turn (and tilt), degrees a second, at most */"
 Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "knots closer than this are one knot (no move shorter than this)"
-Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "<path vector-effect=\"non-scaling-stroke\" d=\"M"
-(The last quote is the form the operator's copy of the tool printed at :2870. If the plan check refuses the backslashes, the quote is dropped and the fact stands on the cite ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html:2870.)
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "stroke-width:1.2; vector-effect:non-scaling-stroke"
+(The last quote is the mock's lot-line rule at report-phone-v34.html:554: a 1.2 width kept at screen size by non-scaling-stroke. The same attribute is on the drawn paths, for example :2870.)
 
 ==================================================================
 3. SCOPE RULING RE-VERIFIED AGAINST THE FOLDED TREE
