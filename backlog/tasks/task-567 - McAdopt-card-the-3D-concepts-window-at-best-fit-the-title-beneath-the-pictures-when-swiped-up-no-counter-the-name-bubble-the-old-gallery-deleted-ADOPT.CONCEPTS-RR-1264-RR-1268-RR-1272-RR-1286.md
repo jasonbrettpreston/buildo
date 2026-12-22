@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:26:00Z'
+updated_date: '2026-12-22T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -74,3 +74,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #13 The name bubble shows its three lines.
 - [ ] #14 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (grounder, RR-1294, RR-1298): this card takes the Tracked Lots row showing the saved option and a small picture of the saved concept, signed through src/lib/media/storage.ts; it needs the next Small Pages round to draw frame 14 with that picture before this card's plan. Files add TrackedBinding.tsx, mobile_tracked_lots descriptor and content, tracked.ts, types.ts, trackedLots.ts, the fixtures. Size re-registered: expected about 326,000, stop 336,000. Operator ruling RR-1302 (2026-12-22), verbatim, the part on this: "2. yes add" (in reply to the proposal to join this work to this card with the raised stop). RR-1298: the row shows the saved option and a small picture of the saved concept.
+<!-- SECTION:NOTES:END -->

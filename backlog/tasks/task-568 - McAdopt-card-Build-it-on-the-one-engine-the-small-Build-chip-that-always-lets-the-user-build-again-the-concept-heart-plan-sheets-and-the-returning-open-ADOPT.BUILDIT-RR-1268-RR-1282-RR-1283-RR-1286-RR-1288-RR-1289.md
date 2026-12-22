@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T18:45:00Z'
+updated_date: '2026-12-22T19:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -87,4 +87,6 @@ Dated note 2026-12-22 (task-569, from its plan grounder's ruling: reality-check#
 Dated note 2026-12-22 (task-562 plan PLAN-562-v2): conceptFit returns { evaluated: false } while concept-fit-rules.json is unruled; this card binds that to the existing key build.not_evaluated. The sheets helpers of the v33 round (V33BX, the MKBP tone and texture edits at build-v33.mjs:73-78) and v29-parts.js inst and bp are this card's, not task-562's. This card's plan says where the fit runs under standard rule 5 (a fitted size computed on the phone is client maths).
 
 Dated note 2026-12-22 (from task-562's plan): bind the result evaluated false of conceptFit to the existing key build.not_evaluated (copy Not yet evaluated; task-562 asserts the key); that is AC10's showing half of task-562. Write the two adapters (ConceptData to FitConcept using concept-fit-rules.json partElement; FitResult to a fitted ConceptData). MaxBuild uses the report schema's field names and units. Your plan answers where the shown fitted size is computed under standard rule 5: from the server, or a deviations row with adjudicator and date. task-562's join fixture types compile output into EngineConfig with a trivial rows callback; extend it with rows, neighbours and overlays, and if compile's shape must change, change the sections' typed return and the fixture together.
+
+Dated note 2026-12-22 (grounder, RR-1294, RR-1298): this card takes G1 and G2 of the heart rule. G1: the concept PATCH, when the lot is not tracked, tracks the lot, stores its record, then writes the option and the concept in one request, and a refused press leaves no tracked lot; the 404 at route.ts:158 and its test at parcels-tracked.infra.test.ts:763 change; Files add src/app/api/parcels/tracked/route.ts, src/lib/parcels/tracked.ts and their tests. G2: useConceptHeart draws on an untracked lot and refreshes the tracked state after the 200. Size re-registered: expected about 227,000, stop 240,000 (G1 about 40,000, G2 about 5,000); the stop is accepted by the operator. Operator ruling RR-1302 (2026-12-22), verbatim, the part on this: "2. yes add" (in reply to the proposal to join this work to this card with the raised stop). Also RR-1302 item 1 with RR-1299: the first figure of the Build bubble middle line is the actual built area of the design (body plus the by-law-allowed extras), which can be less than max build; the fit aims at 100 percent of the option max build figure the report shows, read from the server; the by-law rule shape for the extras is sized before this card is planned (RR-1238).
 <!-- SECTION:NOTES:END -->
