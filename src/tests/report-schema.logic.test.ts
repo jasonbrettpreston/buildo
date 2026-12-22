@@ -6,7 +6,8 @@
 //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.1 and scripts/surfaces/_schema/binding-sources.json (the closed
 //            binding set every field binds to; MF-10, operator D-6 a and D-6+ a name the changed gates and tests here);
 //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
-//            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table).
+//            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
+//            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15).
 //
 // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
 // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
@@ -379,6 +380,138 @@ describe('E-GAP the Report gaps by section table', () => {
       expect(err).toBeInstanceOf(RS.ReportSchemaError);
       expect(String((err as Error).message)).toMatch(/scripts\/surfaces\/_schema\/report-page\.json/);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+});
+
+// MF-148 · task-560 C2 (plan PLAN-560-v2 sections 3.1 to 3.3; RR-1260 "standard for everyone.", RR-1262, RR-1270 item 4, RR-1301): the standard block,
+// ready and accepted in the page table, and the gates RS-13 (the strict standard check: FAIL for an accepted option, WARN for a ready one) and RS-15
+// (the comparison evidence of every accepted option: missing, stub, stale, red or green). Each lock is red on a planted copy.
+const STANDARD = ['concepts', 'title', 'bylaw_specs', 'size', 'cost', 'above', 'side', 'variances', 'bigger', 'ad', 'lot_size', 'lot_details'];
+const READY = ['o1', 'o2', 'o3', 'o4', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+describe('RS-13 the standard element set (MF-148 C2)', () => {
+  it('the committed tree: accepted is empty, ready leaves out o5, o6 and o8, the 12 elements are declared, and RS-13 only warns', () => {
+    const inp = fresh();
+    expect(inp.page.accepted).toEqual([]);
+    expect(inp.page.ready).toEqual(READY);
+    expect(Object.keys(inp.page.standard.elements)).toEqual(STANDARD);
+    expect(inp.page.standard.elements.ad.positions).toEqual(inp.adContract.caller_resolved_slots);
+    const g = gate(inp, 'RS-13');
+    expect(g.failing).toEqual([]);
+    expect(g.state).toBe('WARN');
+    expect(g.warnings.join('\n')).not.toMatch(/\bo[568]\b/);
+  });
+  it('FAILs on an accepted option with an empty standard element cell (o5 planted into ready and accepted)', () => {
+    const inp = fresh();
+    inp.page.ready.push('o5');
+    inp.page.accepted = ['o5'];
+    const g = gate(inp, 'RS-13');
+    expect(g.state).toBe('FAIL');
+    expect(g.failing).toContain('o5: empty cell bylaw_specs');
+    expect(g.failing).toContain('o5: empty cell side');
+  });
+  it('FAILs on an accepted id not in ready, a duplicate in ready, a ready id that is no option section, and a missing element name', () => {
+    const inp = fresh();
+    inp.page.accepted = ['o6'];
+    expect(gate(inp, 'RS-13').failing).toContain('accepted o6 is not in ready');
+    const inp2 = fresh();
+    inp2.page.ready.push('o1');
+    expect(gate(inp2, 'RS-13').failing).toContain('ready holds o1 twice');
+    const inp3 = fresh();
+    inp3.page.ready.push('lot');
+    expect(gate(inp3, 'RS-13').failing).toContain('ready lot is not an option section');
+    const inp4 = fresh();
+    delete inp4.page.standard.elements.bigger;
+    expect(gate(inp4, 'RS-13').failing).toContain('standard.elements must name exactly the 12 elements (missing bigger)');
+  });
+  it('FAILs on an ad positions list that differs from the ad contract caller_resolved_slots (one home)', () => {
+    const inp = fresh();
+    inp.page.standard.elements.ad.positions.pop();
+    expect(gate(inp, 'RS-13').failing.join('\n')).toContain('standard.elements.ad.positions must equal the ad contract caller_resolved_slots');
+  });
+  it('a role cell is filled by a part with no why (a label counts), a waiting value is listed apart, and a page cell by its section', () => {
+    const inp = fresh();
+    const cells = RS.standardCells(inp.page, inp.adContract.caller_resolved_slots);
+    const o7 = cells.find((c: Json) => c.id === 'o7');
+    expect(o7.empty).toEqual(expect.arrayContaining(['bylaw_specs', 'bigger']));
+    expect(o7.waiting).toContain('cost.value');
+    const o6 = cells.find((c: Json) => c.id === 'o6');
+    expect(o6.empty).toEqual(expect.arrayContaining(['concepts', 'bylaw_specs', 'above', 'side']));
+    const inp2 = fresh();
+    inp2.page.sections = inp2.page.sections.filter((s: Json) => s.id !== 'lot');
+    expect(RS.standardCells(inp2.page, inp2.adContract.caller_resolved_slots).find((c: Json) => c.id === 'o1').empty).toContain('lot_details');
+  });
+});
+
+describe('RS-15 the comparison evidence of every accepted option (MF-148 C2)', () => {
+  const ev = (inp: Json, option: string, over: Json = {}, suffix = 1): Json => ({
+    file: `docs/reports/lanes/2026-12-22/x/compare-${option}-subset-task-560-aaaaaaaa${suffix > 1 ? `-r${suffix}` : ''}.json`, option, suffix,
+    header: { startedAt: 5, drawnSha: RS.drawnSha(JSON.stringify(inp.page)), shaExcludes: ['ready', 'accepted', 'standard'], verdict: 'green: open 0', ...over },
+  });
+  const accept = (option: string): Json => { const inp = fresh(); inp.evidence = []; if (!inp.page.ready.includes(option)) inp.page.ready.push(option); inp.page.accepted = [option]; return inp; };
+  it('the committed tree passes (accepted is empty)', () => {
+    expect(gate(fresh(), 'RS-15').state).toBe('PASS');
+  });
+  it('FAILs an accepted option with no evidence, a stale drawnSha, a different exclude list, a red verdict, or a stub table; PASSes a green one', () => {
+    const cases: [Json, string][] = [
+      [{}, 'o1: evidence missing'],
+      [{ drawnSha: '0'.repeat(64) }, 'o1: evidence stale'],
+      [{ shaExcludes: ['ready'] }, 'o1: evidence stale'],
+      [{ verdict: 'open 3' }, 'o1: evidence red'],
+    ];
+    for (const [over, msg] of cases) {
+      const inp = accept('o1');
+      if (msg !== 'o1: evidence missing') inp.evidence = [ev(inp, 'o1', over)];
+      const g = gate(inp, 'RS-15');
+      expect(g.state).toBe('FAIL');
+      expect(g.failing.join('\n')).toContain(msg);
+    }
+    const stub = accept('o5');
+    stub.evidence = [ev(stub, 'o5', { stub: true, verdict: undefined })];
+    expect(gate(stub, 'RS-15').failing.join('\n')).toContain('o5: evidence stub');
+    const green = accept('o1');
+    green.evidence = [ev(green, 'o1')];
+    expect(gate(green, 'RS-15').state).toBe('PASS');
+  });
+  it('the newest table wins by startedAt, ties by the higher -rN; equal startedAt with different verdicts is refused', () => {
+    const inp = accept('o1');
+    inp.evidence = [ev(inp, 'o1', { startedAt: 4, verdict: 'open 2' }), ev(inp, 'o1', { startedAt: 9 }, 2)];
+    expect(gate(inp, 'RS-15').state).toBe('PASS');
+    inp.evidence = [ev(inp, 'o1', { startedAt: 9, verdict: 'open 2' }), ev(inp, 'o1', { startedAt: 9 }, 2)];
+    expect(gate(inp, 'RS-15').failing.join('\n')).toContain('o1: evidence conflict');
+    inp.evidence = [ev(inp, 'o1', { startedAt: 9 }), ev(inp, 'o1', { startedAt: 9, drawnSha: 'f'.repeat(64) }, 2)];
+    expect(gate(inp, 'RS-15').failing.join('\n')).toContain('o1: evidence stale');
+  });
+  it('the inlined drawnSha and its exclude list equal the comparison tool on the committed page text and on a planted text', async () => {
+    const RC: Json = await import(pathToFileURL(path.join(ROOT, 'scripts/analysis/report-compare.mjs')).href);
+    const text = fs.readFileSync(path.join(ROOT, RS.PAGE_PATH), 'utf8');
+    expect(RS.drawnSha(text)).toBe(RC.drawnSha(text));
+    const planted = JSON.stringify({ ...JSON.parse(text), ready: ['o9'], layout: { planted: true } });
+    expect(RS.drawnSha(planted)).toBe(RC.drawnSha(planted));
+    expect([...RS.DEFAULT_SHA_EXCLUDES]).toEqual([...RC.DEFAULT_SHA_EXCLUDES]);
+  });
+  it('readEvidence: an absent lanes folder reads as no evidence; a table is read by option and suffix; an unparsable table is the named error', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-evidence-'));
+    try {
+      expect(RS.readEvidence(dir)).toEqual([]);
+      const lane = path.join(dir, 'docs/reports/lanes/2026-12-22/x');
+      fs.mkdirSync(lane, { recursive: true });
+      fs.writeFileSync(path.join(lane, 'compare-o10-subset-task-560-aaaaaaaa-r2.json'), JSON.stringify({ header: { startedAt: 1, verdict: 'green: open 0' }, rows: [{ a: 1 }] }));
+      fs.writeFileSync(path.join(lane, 'compare-o1-baseline-task-559-aaaaaaaa.json'), '{}');
+      const got = RS.readEvidence(dir);
+      expect(got.map((e: Json) => [e.option, e.suffix])).toEqual([['o10', 2]]);
+      expect(got[0].rows).toBeUndefined();
+      fs.writeFileSync(path.join(lane, 'compare-o2-subset-task-560-aaaaaaaa.json'), '{ "header": ');
+      expect(() => RS.readEvidence(dir)).toThrow(RS.ReportSchemaError);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+  it('--dry-report prints one line per option (13) with the ready and accepted flags, the empty cells, the waiting values and the RS-15 state', () => {
+    const r = spawnSync('node', [GEN, '--dry-report'], { cwd: ROOT, encoding: 'utf8' });
+    expect(r.status).toBe(0);
+    const lines = r.stdout.split('\n').filter((l) => /^o\d+ /.test(l));
+    expect(lines).toHaveLength(13);
+    expect(lines.find((l) => l.startsWith('o5 '))).toMatch(/ready no · accepted no/);
+    expect(lines.find((l) => l.startsWith('o1 '))).toMatch(/ready yes · accepted no/);
+    expect(lines.find((l) => l.startsWith('o6 '))).toMatch(/RS-15 (missing|stub)/);
   });
 });
 

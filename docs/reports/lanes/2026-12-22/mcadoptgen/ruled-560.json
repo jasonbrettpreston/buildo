@@ -1,0 +1,754 @@
+[
+ {
+  "option": "o1",
+  "group": "above_side",
+  "count": 66,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o1",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o1",
+  "group": "bylaw_specs",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o1",
+  "group": "concepts",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the picture box of the 3D concepts window; task-567 redraws the window and deletes the old gallery"
+ },
+ {
+  "option": "o1",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o1",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o1",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o1",
+  "group": "size",
+  "count": 17,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o1",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o1",
+  "group": "variances",
+  "count": 48,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o2",
+  "group": "above_side",
+  "count": 72,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o2",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o2",
+  "group": "bylaw_specs",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o2",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o2",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o2",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o2",
+  "group": "size",
+  "count": 17,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o2",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o2",
+  "group": "variances",
+  "count": 48,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o3",
+  "group": "above_side",
+  "count": 72,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o3",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o3",
+  "group": "bylaw_specs",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o3",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o3",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o3",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o3",
+  "group": "size",
+  "count": 17,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o3",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o3",
+  "group": "variances",
+  "count": 42,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o4",
+  "group": "above_side",
+  "count": 72,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o4",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o4",
+  "group": "bylaw_specs",
+  "count": 11,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o4",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o4",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o4",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o4",
+  "group": "size",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o4",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o4",
+  "group": "variances",
+  "count": 30,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o7",
+  "group": "above_side",
+  "count": 60,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o7",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o7",
+  "group": "bylaw_specs",
+  "count": 36,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o7",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o7",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o7",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o7",
+  "group": "size",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o7",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o7",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o9",
+  "group": "above_side",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o9",
+  "group": "bylaw_specs",
+  "count": 24,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o9",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o9",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o9",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o9",
+  "group": "size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o9",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o9",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o10",
+  "group": "above_side",
+  "count": 54,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o10",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o10",
+  "group": "bylaw_specs",
+  "count": 36,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o10",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o10",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o10",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o10",
+  "group": "size",
+  "count": 17,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o10",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o10",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o11",
+  "group": "above_side",
+  "count": 48,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o11",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o11",
+  "group": "bylaw_specs",
+  "count": 36,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o11",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o11",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o11",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o11",
+  "group": "size",
+  "count": 17,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o11",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o11",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o12",
+  "group": "above_side",
+  "count": 48,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o12",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o12",
+  "group": "bylaw_specs",
+  "count": 36,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o12",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o12",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o12",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o12",
+  "group": "size",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o12",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o12",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o13",
+  "group": "above_side",
+  "count": 48,
+  "ruling": "task-566",
+  "why": "From above and From the side are standard elements of the option; task-566 draws the standard elements this card declares"
+ },
+ {
+  "option": "o13",
+  "group": "ad",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "the ad box is drawn (position 1 on) and fails on box geometry only (o1: app 358x78 against mock 330x58); task-566 item 3 owns the ad case and positions 1 to 4"
+ },
+ {
+  "option": "o13",
+  "group": "bylaw_specs",
+  "count": 36,
+  "ruling": "task-566",
+  "why": "the by-law chips and groups are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o13",
+  "group": "cost",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the cost tile and panel are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o13",
+  "group": "lot_details",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section, the mock shows it collapsed); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o13",
+  "group": "lot_size",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a standard element declared by this card (page section); owner by task-566's standard-element sentence, a weaker reading the grounder asks task-566 to note"
+ },
+ {
+  "option": "o13",
+  "group": "size",
+  "count": 18,
+  "ruling": "task-566",
+  "why": "the size tile and its badge are the size element; task-566 draws the standard elements"
+ },
+ {
+  "option": "o13",
+  "group": "title",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "the option title row is part of the one option component (not the swiped-up concepts title of task-567)"
+ },
+ {
+  "option": "o13",
+  "group": "variances",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "bigger, how and the neighbours answer are option parts; task-566 draws the standard elements"
+ },
+ {
+  "option": "o1",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o2",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o3",
+  "group": null,
+  "kind": "hit",
+  "count": 12,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o4",
+  "group": null,
+  "kind": "hit",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o7",
+  "group": null,
+  "kind": "hit",
+  "count": 6,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o7",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o9",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o9",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o10",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o10",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o11",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o11",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o12",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o12",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ },
+ {
+  "option": "o13",
+  "group": null,
+  "kind": "hit",
+  "count": 8,
+  "ruling": "task-566",
+  "why": "a control under 48 px; task-566 draws the standard elements at the minimum reach"
+ },
+ {
+  "option": "o13",
+  "group": "bubble",
+  "count": 6,
+  "ruling": "task-567",
+  "why": "the bubble figures are drawn by the concepts window; task-567 draws them"
+ }
+]

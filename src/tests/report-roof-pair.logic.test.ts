@@ -132,13 +132,13 @@ describe('R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a))', 
   });
   it('a below-floor houseplex (gfa_max_m2 not_buildable, no word; planted in the shape of lot 12389) hides Option 3 whole; Option 4 stays shown', () => {
     const { response, lineage } = project([permitted(HP), permitted(SS), headline(HP, null, 'not_buildable'), headline(SS, ['headline:gfa_flat_m2'])]);
-    expect(response.hidden).toEqual(['o3', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']); // task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin ['o3']
+    expect(response.hidden).toEqual(['o3', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin without them.  task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin ['o3']
     expect(lineage.options.o3?.shown_as).toBe('hidden');
     expect(arms(response.flags, 'o3')).toEqual(['roof_none', 'title_plain']);
     expect(lineage.options.o4?.shown_as).toBe('shown');
     // Option 4 is unchanged: a not_buildable headline on the suite house does not hide it
     const { response: r4 } = project([permitted(HP), permitted(SS), headline(HP, ['headline:gfa_flat_m2']), headline(SS, null, 'not_buildable')]);
-    expect(r4.hidden).toEqual(['o7', 'o9', 'o10', 'o11', 'o12', 'o13']); // task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin []
+    expect(r4.hidden).toEqual(['o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o5', 'o6', 'o8']); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin without them.  task-138 (MF-141 C2, dated 2026-12-20; RULING 1, RR-1228; route ruling Sonnet-Route-138-C2): the six renovation options are hidden with no stored row; prior pin []
   });
 });
 

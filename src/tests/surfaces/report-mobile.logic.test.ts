@@ -79,6 +79,7 @@ describe('MF-48 the mobile props goldens: the root half', () => {
     // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): the legal line moves before About this lot; prior pin: ..., 'lot', 'legal', 'footer', 'sheet'.
     // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 20): the patch replaces the v21 hidden list, so the six renovation options draw (no renovation creative in v21, so no ad_reno); prior
     // list ... 'o6', 'o7', 'o8', ...
-    expect(ids).toEqual(['title', 'address', 'summary', 'o5', 'lot_size', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet']);
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): each drawn option is followed by its own ad section on the shared field; prior pin ['title', 'address', 'summary', 'o5', 'lot_size', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet'].
+    expect(ids).toEqual(['title', 'address', 'summary', 'o5', 'lot_size', 'ad_o5', 'o6', 'ad_o6', 'o7', 'ad_o7', 'o9', 'ad_o9', 'o10', 'ad_o10', 'o11', 'ad_o11', 'o12', 'ad_o12', 'o13', 'ad_o13', 'o8', 'ad_o8', 'legal', 'lot', 'footer', 'sheet']);
   });
 });

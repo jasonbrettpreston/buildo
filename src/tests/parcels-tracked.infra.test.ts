@@ -43,6 +43,8 @@
 //   and a concept with no option (400 INVALID_CONCEPT), ownership (404 before any record read), the served check (409 REPORT_NOT_CURRENT with no current
 //   stored record, 400 INVALID_CONCEPT for a concept the report does not select for that option), then the write; the 200 body and each list lot carry
 //   concept (null under a null favourite). readOrComputeLot is a partial module mock that keeps the real function unless an arm scripts it.
+// MF-148 (task-560 C3, PLAN-560-v2 section 3.4a; RR-1270 item 4, RR-1301), dated 2026-12-22: a favourite not in the page table's ready list is not
+//   drawn: the row falls back to Option 1 (with lineage and without); the stored favourite is untouched.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 import fs from 'node:fs';
@@ -88,6 +90,7 @@ import { withRateLimit } from '@/lib/auth/rate-limit';
 import { openReport } from '@/lib/entitlements';
 import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
 import { readOrComputeLot } from '@/lib/parcels/report-record';
+import { noLineagePick } from '@/lib/parcels/tracked';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
@@ -677,9 +680,15 @@ describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () 
     world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plex: '100' }) })];
     expect(pick(await one())).toEqual(['o3', 'o3', 4, '1,076 sq ft · 100 m²']);
   });
-  it('a favourite with no stored size (Option 5) sends its id and no size (the row reads Not yet evaluated)', async () => {
+  // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read: a favourite not in ready (Option 5) is not drawn, so the row falls back to Option 1 by the code rule; the stored favourite is kept and
+  // shows again when o5 joins ready. Prior pin: 'a favourite with no stored size (Option 5) sends its id and no size', ['o5', 'o5', null, null].
+  it('a favourite not in ready (Option 5) keeps its stored id and the row falls back to Option 1', async () => {
     world.lots = [lot(1, { favourite: 'o5' })];
-    expect(pick(await one())).toEqual(['o5', 'o5', null, null]);
+    expect(pick(await one())).toEqual(['o5', 'o1', null, '2,670 sq ft · 248 m²']);
+  });
+  it('with no lineage, a favourite not in ready falls back to Option 1 and a ready favourite is kept (task-560, MF-148 C3)', () => {
+    expect(noLineagePick('o5')).toEqual({ optionId: 'o1', optionUnits: null, maxBuild: null });
+    expect(noLineagePick('o2')).toEqual({ optionId: 'o2', optionUnits: null, maxBuild: null });
   });
   // task-484 round 1 fix (out-code-review-p4#1, grounder Cedar-Rule-H9; dated 2026-12-01; prior case "sends its id and no size" replaced): the Option 3
   // name carries its unit count ("Houseplex ({n} Units)"), so a houseplex favourite with no usable count, no stored size, or not shown is never drawn by

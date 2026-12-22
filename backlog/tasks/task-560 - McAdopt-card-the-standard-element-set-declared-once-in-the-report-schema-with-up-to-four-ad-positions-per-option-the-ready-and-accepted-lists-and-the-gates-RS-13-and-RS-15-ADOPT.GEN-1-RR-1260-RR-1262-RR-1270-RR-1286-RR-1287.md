@@ -5,11 +5,11 @@ title: >-
   with up to four ad positions per option, the ready and accepted lists and the
   gates RS-13 and RS-15 (ADOPT.GEN-1; RR-1260, RR-1262, RR-1270, RR-1286,
   RR-1287)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:44:00Z'
+updated_date: '2026-12-22T21:54:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -36,6 +36,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptgen/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptgen/TRIAGE.md
 priority: high
 type: build
 ordinal: 231210
@@ -78,21 +81,21 @@ Files: scripts/analysis/report-schema.mjs, scripts/analysis/report-compare.mjs, 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies, because hiding o5, o6 and o8 and adding position-1 sections change the drawn report; the evidence from ADOPT.COMPARE for each touched option is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: applies, because hiding o5, o6 and o8 and adding position-1 sections change the drawn report; the evidence from ADOPT.COMPARE for each touched option is regenerated at the current page-table sha and green, each failed pair fixed or ruled.
 - [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option this card touches once it lands here.
-- [ ] #4 M4: the kinds' words are page-text keys and the position fields come from the ad contract; no binding holds a literal.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the option-literal scan and the per-scenario path named as reused or kept.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the diff holds schema data and page-text keys only; no mock page file, mock-only text or trial data.
-- [ ] #8 RS-13 refuses a planted accepted option with an empty standard element cell, and RS-15 refuses a planted accepted option with missing, stale or red evidence; each proven red then green.
-- [ ] #9 ready and accepted exist in report-page.json; o5, o6 and o8 start outside ready and project.ts hides them.
-- [ ] #10 The option-literal scan fails on a planted option literal in code.
-- [ ] #11 Positions 1 to 4 are declared in the standard block, positions 2 to 4 default to off, and an off or empty position draws no section.
-- [ ] #12 ad_o2 is rebound to its per-user field and the other options gain position-1 sections; the per-scenario fields and scenario_card targeting remain, with an owed row naming task-216.
-- [ ] #13 The per-user ad fields pass the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 unchanged, or the plan names and makes the lock change.
-- [ ] #14 The dated notes on FE-23, on Spec 126 section 11a.10 and on the :208 text each quote RR-1287 verbatim; seed-report-v2 --check passes; the handbook and the system map are regenerated and their locks pass.
-- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+- [x] #4 M4: the kinds' words are page-text keys and the position fields come from the ad contract; no binding holds a literal.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the option-literal scan and the per-scenario path named as reused or kept.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the diff holds schema data and page-text keys only; no mock page file, mock-only text or trial data.
+- [x] #8 RS-13 refuses a planted accepted option with an empty standard element cell, and RS-15 refuses a planted accepted option with missing, stale or red evidence; each proven red then green.
+- [x] #9 ready and accepted exist in report-page.json; o5, o6 and o8 start outside ready and project.ts hides them.
+- [x] #10 The option-literal scan fails on a planted option literal in code.
+- [x] #11 Positions 1 to 4 are declared in the standard block, positions 2 to 4 default to off, and an off or empty position draws no section.
+- [x] #12 ad_o2 is rebound to its per-user field and the other options gain position-1 sections; the per-scenario fields and scenario_card targeting remain, with an owed row naming task-216.
+- [x] #13 The per-user ad fields pass the FE-22 lock at ad-targeting-keys.logic.test.ts:53-57 unchanged, or the plan names and makes the lock change.
+- [x] #14 The dated notes on FE-23, on Spec 126 section 11a.10 and on the :208 text each quote RR-1287 verbatim; seed-report-v2 --check passes; the handbook and the system map are regenerated and their locks pass.
+- [x] #15 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -755,4 +758,43 @@ regression#4 MED folded keeps verbatim the p
 Dated note 2026-12-22 (task-569, ADOPT.STORED): item 3's 'Today's slot is position 1' is read as: ad_position_1 is a new per-user slot that takes today's slot's place (the ad_o2 rebound of AC 12); task-569 seeds all four positions with on false and kind; turning position 1 on, with its kind, is this card's edit in the same seed block; positions 2 to 4 stay off. 'Kinds are a closed list in data' is read as declared by task-569 (position_kinds) and used by this card; caller_resolved_slots, the four slots, the four placements entries and migration 350 are task-569's and are not re-declared here (RR-1286 item 5, RR-1287). Undo: three new keys instead of four, one tuple. The preview refusal for the four positions stays until a later card adds the four position fields to the ad_present fixture. From the plan grounder's ruling on task-569 (integration#1, integration#6).
 
 2026-12-22 taken on the board at lane launch (lane mcadoptgen, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptgen, branch wf2/mcadoptgen), RR-0240
+
+2026-12-22 commit 0 (lane mcadoptgen): prereg-MF-148-1.json (round 289; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-15, FE-18, FE-22, FE-23, FE-34, FE-54 each read RULED by cite-parse isRuled at the parent), docs/reports/panels/MF-148.json and the launch review context context-r2.md. The section 8 note on task-561 and the owed note on task-278 already landed on the board at 366b359cf (by the card tool), so C0 does not write them again. RR-1301 (operator, verbatim: Garden Suite + House is hidden until turned on) answers the plan's pending o5 wording: o5 stays outside ready as built.
+
+C1 (report-compare --ruled, plan 3.7): red by a commit attempt with the test and card only, then the code.
+
+C2 (standard, ready, accepted, RS-13, RS-15, --dry-report; plan 3.1 to 3.3): red by a commit attempt with the test and card only, then the code.
+
+C3 (o5, o6, o8 hidden by ready in project.ts; the tracked favourite fallback; plan 3.4, 3.4a): red by a commit attempt with the re-pinned tests and card only, then the code.
+
+C4 (ad positions and the option anchor; plan 3.5, 3.6): re-grep done before the first edit (report-page.logic, report-mobile.logic, report-compare.logic, ad-targeting-keys, web-landing.logic and .ui, the four hidden-pin tests, parcels-tracked.infra): no hit beyond the plan's pin table (P1 to P12, P19, P20, P20b, P22); web-landing.logic and web-landing.ui hold no ad id, Sponsored text or ad count. Red by a commit attempt with the re-pinned tests and card only, then the code.
+
+C5 (the option-literal scan, plan 3.8): baseline of four files and five lines (pictures.ts two lines, tracked/types.ts, ReportBinding.tsx, trackedLots.ts). Red by a commit attempt with the scan holding a baseline short of the trackedLots.ts entry (the lock fires on the real tree), then the full baseline.
+
+C6 (plan 3.9): the FE-23 note in-cell at the end of its Status cell and the Spec 126 section 11a.10 note after the MF-20 note, each quoting RR-1287 verbatim, with no backtick, no OWED marker and no path; the handbook regenerated (FE-23 +2 dated notes); the system map does not move (L11).
+
+C7 (L12, M2, M5): run 1 subset tables at drawn sha f2ac13f3 (the first attempt timed out in the harness: the board checkout's phone packages lack react-native-web; per task-559 TRIAL.md the lane replaced its own mobile/node_modules link with its own npm ci install). The grounder ruled every failed group (GROUNDER-C7.md): option parts, ad and the lot sections to task-566, concepts and bubble to task-567. ruled-560.json 90 entries; run 2 (-r2) open 124 = 88 hit rows (group null, no entry can match) + 36 bubble rows (not in the element map, refused by the --ruled check per plan 3.7). M2 current, not green (plan E2). The plan was wrong on the ad reason (the box is drawn, it fails on edges) and on o9 (no failed ad row). M5: mobile/src +0 -0; src/lib +46 -13 (core.ts +17 -8, project.ts +21 -1, tracked.ts +8 -4); src/components +0 -0; the option-literal scan new, the per-scenario path kept for the tree.
+
+Station PASS on 544f57801 (1329 test files passed, 2 skipped; phone typecheck and phone tests rc=0). Output review round 1 inputs: the single-form review diff (check-lane-close --review-diff task-560 at 544f57801, 217,453 bytes over 42 files, under the 310,000 stop, nothing cut) as in-out-single.txt beside the TASK file.
+
+Output review round 1 (Output-Reviewer-R7, single form): GROUNDER.md saved as issued through save-report (15448 bytes, byte-identical); 6 findings (review#1 MED, review#2 to review#6 LOW, all CONFIRMED), 6 dropped after verifying, 0 CONFLICT. Committed before any outcome.
+
+C8 (output review round 1 review#1, MED; the output grounder's fix ruling, Output-Reviewer-R7): --ruled takes an optional kind; group null is admitted only with kind hit, cut or overlap; UNMAPPED_GROUPS holds bubble; kind joins the duplicate id and the label. Red by a commit attempt with only the test and card staged, then the tool change; then the 124 open rows ruled (hit to task-566, bubble to task-567) in a third --ruled run.
+
+C8 records: ruled-560.json gains 10 hit entries (to task-566; o1 to o3 12, o4 6, o7 6, o9 to o13 8) and 6 bubble entries (to task-567; o7, o9 to o13, 6 each), counts read from the -r2 tables; the third --ruled run (-r3) reads green: open 0 for o1 to o4, o7 and o9 to o13, o5, o6, o8 stub, drawn sha f2ac13f3 unchanged; dry report RS-15 green for the ten; --check RS-13 WARN (12), RS-15 PASS; accepted []. No page-table edit before or between.
+
+Round 1 records: review#1 fixed by 0a09d6628 (the output grounder's fix ruling; FIX-CHECK.md signed by Output-Reviewer-R7, saved by save-report byte-identical); STATION.pass is the push station's pass of 836ae3d02 (the last commit touching covered paths), copied with the home folder written as ~ (the brief's evidence rule); review#2 to review#6 piled to their owners. Two earlier outcome attempts for review#1 were refused by the outcomes check before the fix: pile (not allowed for a MED) and ruling:RR-1292 (no decision record).
+
+2026-12-22 C8b: the C8 evidence files (c8-ruled-red.txt, c8-ruled-green.txt) are listed with scripts/analysis/report-compare.mjs in one commit (a doc-comment line and one final line in each evidence file), so one fix check covers the three files; the green evidence had been committed in the records commit 836ae3d02, apart from its fix 0a09d6628. No behaviour change.
+
+2026-12-22 round 1 records (2): FIX-CHECK-3.md (Output-Reviewer-R7, three Fixed lines at 825931f60) saved by save-report byte-identical; TRIAGE.md review#1 now fixed:825931f60; STATION.pass is the station's pass of 825931f60 with the home folder written as ~.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+M5: mobile/src +0 -0, src/lib +46 -13 (core.ts, project.ts, tracked.ts), src/components 0 (git diff --numstat ba68dee72..825931f60; 825931f60 adds one comment line to scripts/analysis/report-compare.mjs, outside the three trees); reused: the per-scenario ad path kept for the tree path (owed row on ad_o2 naming task-216); new: the option-literal scan. M2: the third --ruled run (-r3, drawn sha f2ac13f3) reads green, open 0, for o1 to o4, o7 and o9 to o13 with every failed row ruled to task-566 or task-567 (ruled-560.json, 106 entries); o5, o6 and o8 stub. review#1 fix check: docs/reports/lanes/2026-12-22/mcadoptgen/FIX-CHECK-3.md. AC#3 left unticked: RS-13 is strict for an accepted option and WARN for a ready one (review#6 piled under the plan grounder's reading); accepted is empty.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/lanes/2026-12-22/mcadoptgen/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptgen/TRIAGE.md
+review#1 MED fixed 825931f
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,0 +1,9 @@
+# c1 red: commit attempt with only the test and card staged, refused by the pre-commit hook (typecheck: the --ruled export and the tableFor entries parameter are absent) at parent 728a9c209
+report-fields current (0 rendered fields); gates FAIL (report-only): RF-4, RF-7, RF-9
+      Tests  13 passed (13)
+src/tests/surfaces/report-compare.logic.test.ts(22,128): error TS2305: Module '"../../../scripts/analysis/report-compare.mjs"' has no exported member 'ruledProblems'.
+src/tests/surfaces/report-compare.logic.test.ts(316,65): error TS2554: Expected 0-5 arguments, but got 6.
+src/tests/surfaces/report-compare.logic.test.ts(323,65): error TS2554: Expected 0-5 arguments, but got 6.
+src/tests/surfaces/report-compare.logic.test.ts(329,62): error TS2554: Expected 0-5 arguments, but got 6.
+src/tests/surfaces/report-compare.logic.test.ts(332,68): error TS2554: Expected 0-5 arguments, but got 6.
+src/tests/surfaces/report-compare.logic.test.ts(333,68): error TS2554: Expected 0-5 arguments, but got 6.

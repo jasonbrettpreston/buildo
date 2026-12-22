@@ -11,12 +11,15 @@
 // re-hash refusal; the switch map refusing an unknown value; argument refusals with nothing spawned and nothing written; the three pair tiers with
 // ambiguous text left unpaired; judge at 2 and 2.5 px, 4% and 4.5%, cut at 1.5 px, overlap, hit at 47.5 and 48; drawnSha; writeRun one suffix per run,
 // never over a file; no planted mock text in any table. Pairs and boxes are built by the two typed builders below (no factories entry).
+// MF-148 · task-560 C1 (plan PLAN-560-v2 section 3.7): --ruled records a failed group ruled to a card with its row count; a matched row leaves open,
+// a key narrows the match, a count drift or an entry matching no row is refused with nothing written, a bad file refuses before any spawn, and with
+// no entries the table is byte-identical to the MF-147 form.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, run, sha256, shaRefusal, subset,
+  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   tableFor, tableName, viewportOf, writeRun,
 } from '../../../scripts/analysis/report-compare.mjs';
 
@@ -300,6 +303,94 @@ describe('the tool: run refusals, nothing spawned and nothing written (MF-147 C3
       expect(o5.header.stub).toBe(true);
       expect(o5.rows).toEqual([]);
       expect(fs.readFileSync(w0, 'utf8')).not.toContain('planted mock words');
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+});
+
+describe('the tool: --ruled, a failed group ruled to a card with its row count (MF-148 C1, task-560 plan 3.7)', () => {
+  const page = JSON.stringify({ sections: [{ id: 'o1' }] });
+  const header = { mockPath: '/scratch/mock.html', mockSha: PINNED, drawnSha: drawnSha(page), card: 'task-560', startedAt: 1, ruled: [] };
+  const two = [{ layout: { ...DEFAULT_LAYOUT }, pairs: [{ ...pairRow(3), key: 'a' }, { ...pairRow(4), key: 'b' }, pairRow(1)], unpaired: [], cut: [{ kind: 'cut', testID: 'report-o1-title-row', px: 4 }], overlap: [], hit: [] }];
+  const entry = (over: Record<string, unknown> = {}): Record<string, unknown> => ({ option: 'o1', group: 'title', count: 2, ruling: 'task-566', why: 'drawn by the option card', ...over });
+  it('a ruled group takes its failed rows out of open, and header.ruled keeps the entry with its matched count', () => {
+    const t = tableFor('o1', 'subset', two, header, TOLERANCES, [entry()]);
+    expect(t.header.counts.failed).toBe(3);
+    expect(t.header.open).toBe(1);
+    expect(t.header.verdict).toBe('open 1');
+    expect(t.header.ruled).toEqual([{ ...entry(), matched: 2 }]);
+  });
+  it('a key narrows the match to one pair; entries of another option are not applied to this table', () => {
+    const t = tableFor('o1', 'subset', two, header, TOLERANCES, [entry({ key: 'a', count: 1 }), entry({ option: 'o2', count: 9 })]);
+    expect(t.header.open).toBe(2);
+    expect(t.header.ruled).toEqual([{ ...entry({ key: 'a', count: 1 }), matched: 1 }]);
+  });
+  it('open 0 after rulings reads green', () => {
+    const one = [{ layout: { ...DEFAULT_LAYOUT }, pairs: [pairRow(3)], unpaired: [], cut: [], overlap: [], hit: [] }];
+    expect(tableFor('o1', 'subset', one, header, TOLERANCES, [entry({ count: 1 })]).header.verdict).toBe('green: open 0');
+  });
+  it('a count drift and an entry that matches no row are refused', () => {
+    expect(() => tableFor('o1', 'subset', two, header, TOLERANCES, [entry({ count: 3 })])).toThrow('report-compare: ruled entry o1 title now matches 2 rows, ruled 3; refused');
+    expect(() => tableFor('o1', 'subset', two, header, TOLERANCES, [entry({ group: 'ad', count: 1 })])).toThrow('report-compare: ruled entry o1 ad matches no failed row; refused');
+  });
+  it('with no entries the table is byte-identical to the old form (open is failed minus header.ruled length)', () => {
+    expect(JSON.stringify(tableFor('o1', 'subset', two, header, TOLERANCES))).toBe(JSON.stringify(tableFor('o1', 'subset', two, header)));
+    expect(tableFor('o1', 'subset', two, { ...header, ruled: [{ old: 1 }] }).header.open).toBe(2);
+  });
+  it('ruledProblems refuses a bad shape, an unknown option or group, a count under 1 or not whole, a missing ruling or why, and a duplicate', () => {
+    expect(ruledProblems({}, ['o1'])).toEqual(['report-compare: --ruled holds no array']);
+    expect(ruledProblems([entry()], ['o1'])).toEqual([]);
+    expect(ruledProblems([entry({ option: 'o14' })], ['o1'])[0]).toMatch(/option o14 is not an option/);
+    expect(ruledProblems([entry({ option: 'o2' })], ['o1'])[0]).toMatch(/option o2 is not in --options/);
+    expect(ruledProblems([entry({ group: 'gallery' })], ['o1'])[0]).toMatch(/group gallery is not in the element map/);
+    expect(ruledProblems([entry({ count: 0 })], ['o1'])[0]).toMatch(/count must be a whole number of at least 1/);
+    expect(ruledProblems([entry({ count: 1.5 })], ['o1'])[0]).toMatch(/count must be a whole number of at least 1/);
+    expect(ruledProblems([entry({ why: '' })], ['o1'])[0]).toMatch(/needs a ruling and a why/);
+    expect(ruledProblems([entry(), entry()], ['o1'])[0]).toMatch(/duplicate entry o1 title/);
+    expect(ruledProblems([entry({ key: 'a' }), entry({ key: 'b' })], ['o1'])).toEqual([]);
+  });
+  // task-560 C8 (MF-148; output review round 1 review#1, the output grounder's fix ruling): an optional kind on a ruled entry, so the control-reach rows
+  // (kind hit, group null) and the text-paired bubble group (a mock group outside the element map, UNMAPPED_GROUPS) can be ruled to their drawing cards.
+  const withHit = [{ layout: { ...DEFAULT_LAYOUT }, pairs: [pairRow(3), { ...pairRow(3, 0, [50, 50]), group: 'bubble', key: 'kb' }], unpaired: [], cut: [], overlap: [], hit: [{ kind: 'hit', testID: 'report-o1-cost-open', w: 40, h: 44 }, { kind: 'hit', testID: 'report-o1-how', w: 76, h: 44 }] }];
+  it('a hit entry (group null, kind hit) and a bubble entry take their rows out of open; an entry with no kind behaves as before', () => {
+    const hit = entry({ group: null, kind: 'hit', count: 2, why: 'a control under 48 px' });
+    const bub = entry({ group: 'bubble', count: 1, ruling: 'task-567', why: 'drawn by the concepts window' });
+    const t = tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ count: 1 }), hit, bub]);
+    expect(t.header.counts.failed).toBe(4);
+    expect(t.header.open).toBe(0);
+    expect(t.header.verdict).toBe('green: open 0');
+    expect(t.header.ruled).toEqual([{ ...entry({ count: 1 }), matched: 1 }, { ...hit, matched: 2 }, { ...bub, matched: 1 }]);
+    expect(tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ count: 1 })]).header.open).toBe(3);
+    expect(ruledProblems([hit, bub, entry({ count: 1 })], ['o1'])).toEqual([]);
+  });
+  it('a hit count drift is refused, with kind in the label; a kind narrows a group entry', () => {
+    expect(() => tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ group: null, kind: 'hit', count: 3 })])).toThrow('report-compare: ruled entry o1 null hit now matches 2 rows, ruled 3; refused');
+    expect(() => tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ kind: 'cut', count: 1 })])).toThrow('report-compare: ruled entry o1 title cut matches no failed row; refused');
+  });
+  it('a null group without a kind of hit, cut or overlap, an unknown kind and an unknown group are refused; kind is part of the duplicate id', () => {
+    expect(ruledProblems([entry({ group: null })], ['o1'])[0]).toMatch(/group null is not in the element map/);
+    expect(ruledProblems([entry({ group: null, kind: 'pair' })], ['o1'])[0]).toMatch(/group null is not in the element map/);
+    expect(ruledProblems([entry({ kind: 'bogus' })], ['o1'])[0]).toMatch(/kind bogus is not one of pair, hit, cut or overlap/);
+    expect(ruledProblems([entry({ group: 'gallery', kind: 'pair' })], ['o1'])[0]).toMatch(/group gallery is not in the element map/);
+    expect(ruledProblems([entry({ group: null, kind: 'hit' }), entry({ group: null, kind: 'hit' })], ['o1'])[0]).toMatch(/duplicate entry o1 null hit/);
+    expect(ruledProblems([entry({ group: null, kind: 'hit' }), entry({ group: null, kind: 'cut' })], ['o1'])).toEqual([]);
+  });
+  it('a bad or unreadable --ruled file refuses before any spawn; a ruled entry that matches nothing after the run refuses with nothing written', () => {
+    const d = tmp();
+    try {
+      const mock = path.join(d, 'mock.html'); fs.writeFileSync(mock, MOCK_BYTES); const out = path.join(d, 'out');
+      const bad = path.join(d, 'bad.json'); fs.writeFileSync(bad, JSON.stringify([entry({ group: 'gallery' })]));
+      const good = path.join(d, 'good.json'); fs.writeFileSync(good, JSON.stringify([entry({ count: 1 })]));
+      const base = ['run', '--mock', mock, '--sha', PINNED, '--out', out, '--set', 'baseline', '--options', 'o1'];
+      for (const [file, msg] of [[bad, /group gallery is not in the element map/], [path.join(d, 'none.json'), /--ruled file .* is unreadable or not JSON/]] as [string, RegExp][]) {
+        let spawned = 0;
+        const r = run([...base, '--ruled', file], { spawn: () => { spawned += 1; return { status: 0 }; }, now: () => 7, root: ROOT, log: () => undefined });
+        expect(r.refusal).toMatch(msg);
+        expect(spawned).toBe(0);
+      }
+      const r = run([...base, '--ruled', good], { spawn: () => ({ status: 0 }), now: () => 7, root: ROOT, log: () => undefined });
+      expect(r.refusal).toBe('report-compare: ruled entry o1 title matches no failed row; refused');
+      expect(r.code).toBe(1);
+      expect(fs.existsSync(out)).toBe(false);
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
   });
 });

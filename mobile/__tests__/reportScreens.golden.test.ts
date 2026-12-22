@@ -349,7 +349,7 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(() => reportProps(shownCount)).toThrow(/part o1\.\d+\.nbr\.carousel of a option section is not placed/);
     const ad = clone(viewOf('page_v21'));
     delete ad.sections.find((s) => s.kind === 'ad')!.ad;
-    expect(() => reportProps(ad)).toThrow('ReportBinding: ad section ad_o2 has no ad');
+    expect(() => reportProps(ad)).toThrow('ReportBinding: ad section ad_o1 has no ad'); // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the first ad section is ad_o1; prior pin ad_o2
   });
   it('UI state (details_view inline, the in-place path): a size panel opens alone in its option; the opener label flips to the hide text; the expanded layout row opens all with no toggles', () => {
     const v0 = viewOf('page_v21');

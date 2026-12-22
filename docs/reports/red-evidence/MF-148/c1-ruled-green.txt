@@ -1,0 +1,7 @@
+# c1 green: the pre-commit related run of commit a266761df (C1)
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ✓ src/tests/property/report-compare.property.test.ts (2 tests) 17ms
+ ✓ src/tests/surfaces/report-compare.logic.test.ts (31 tests) 28ms
+ Test Files  2 passed (2)
+      Tests  33 passed (33)

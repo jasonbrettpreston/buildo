@@ -150,10 +150,10 @@
   ],
   "owed": [
     {
-      "brief": "D2",
-      "section": "o3",
-      "task": "NO TASK (owed: slot key not declared, open item 17)",
-      "why": "ad after Option 3: slot key ad_scenario_detached_houseplex is not declared (open item 17; MF-61); no empty box (MF-20) task-132 (MF-119 C1b, dated 2026-12-18): re-tagged by the plan grounder (round 2, D2); prior tag task-132."
+      "brief": "D1",
+      "section": "ad_o2",
+      "task": "NO TASK (owed: per-user sponsor serving and scenario_card targeting rework)",
+      "why": "ad positions per caller: the per-scenario ad_scenario_* fields and scenario_card targeting stay until task-216 reworks serving per user (RR-1287); the o3 houseplex key ad_scenario_detached_houseplex stays undeclared (open item 17); the per-user targeting key must be a declared database key (FE-22). task-560 (MF-148, dated 2026-12-22): opened as the o3 D2 row closes (ad_o3 places D2); prior row: o3 D2, NO TASK (owed: slot key not declared, open item 17)."
     },
     {
       "brief": "R+15.C",
@@ -631,6 +631,93 @@
       "line.rate_limited"
     ]
   },
+  "standard": {
+    "$comment": "MF-148 · task-560 (ADOPT.GEN-1; RR-1260 \"standard for everyone.\", RR-1262, RR-1270 item 4, RR-1286, RR-1287, RR-1301; docs/specs/02-web-admin/mcadopt-standard.md): the standard element set, declared once. elements maps the 12 RR-1260 names to part-role prefixes (a role cell is filled when a part whose role is the prefix or starts with it and a dot has no why; a waiting value is listed apart by report-schema --dry-report) or to a page section (filled when the section exists). The field table maps: 3D concepts to concepts, Title to title, By-law specifications to bylaw_specs, Cost to build to cost, Max build size to size, From above / from the side to above plus side, By-law variances to variances, Build bigger with projects to bigger, Ad slot to ad, Known lot size to lot_size, Lot details to lot_details. The comparison tool groups them coarser in its ELEMENT_MAP (above plus side is above_side, variances plus bigger is variances); there is no second map. The confidence word is the size element (part size.badge), so there is no 13th key. ad: positions equal the ad contract caller_resolved_slots (one home); position 1 is the section ad_oN bound to ad_position_1 with option oN, position K from 2 to 4 is a section ad_oN_pK bound to ad_position_K with the same option key (task-566 draws them); RS-13 counts the ad cell filled when an ad section on the option binds position 1, and an off position is not a gap. evidence is the glob RS-15 reads (the ADOPT.COMPARE subset tables, newest by startedAt). ready is the display switch (an option not in ready is hidden by the projection); accepted is the gate list of RS-13 (strict) and RS-15, and only a switch-on card (task-278 to task-284) adds to it. standard, ready and accepted are the comparison tool's DEFAULT_SHA_EXCLUDES, so the drawn sha ignores them. ad_o3 carries the brief D2 (the brief's second ad id) only so that every brief id stays placed; every other ad_oN carries D1. ad_o2 keeps its id and brief and is rebound from the per-scenario field ad_scenario_detached_house_flat_or_shallow_roof to the shared per-caller field ad_position_1 (RR-1287 \"per user, not per option\"); the per-scenario fields and the scenario_card placement stay declared until task-216 reworks serving (the ad_o2 owed row).",
+    "elements": {
+      "concepts": {
+        "roles": [
+          "gal",
+          "bp",
+          "view"
+        ]
+      },
+      "title": {
+        "roles": [
+          "label",
+          "number",
+          "title",
+          "tag"
+        ]
+      },
+      "bylaw_specs": {
+        "roles": [
+          "spec_label",
+          "bylaws"
+        ]
+      },
+      "size": {
+        "roles": [
+          "size",
+          "unit"
+        ]
+      },
+      "cost": {
+        "roles": [
+          "cost"
+        ]
+      },
+      "above": {
+        "roles": [
+          "above",
+          "lotview"
+        ]
+      },
+      "side": {
+        "roles": [
+          "side"
+        ]
+      },
+      "variances": {
+        "roles": [
+          "var_label",
+          "nbr"
+        ]
+      },
+      "bigger": {
+        "roles": [
+          "bigger"
+        ]
+      },
+      "ad": {
+        "positions": [
+          "ad_position_1",
+          "ad_position_2",
+          "ad_position_3",
+          "ad_position_4"
+        ]
+      },
+      "lot_size": {
+        "section": "lot_size"
+      },
+      "lot_details": {
+        "section": "lot"
+      }
+    },
+    "evidence": "docs/reports/lanes/*/*/compare-<option>-subset-*.json"
+  },
+  "ready": [
+    "o1",
+    "o2",
+    "o3",
+    "o4",
+    "o7",
+    "o9",
+    "o10",
+    "o11",
+    "o12",
+    "o13"
+  ],
+  "accepted": [],
   "sections": [
     {
       "kind": "title",
@@ -2051,6 +2138,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o1",
+      "field": "ad_position_1",
+      "option": "o1",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o2",
       "scenario": "detached_house/flat_or_shallow_roof",
@@ -2911,7 +3006,8 @@
     {
       "kind": "ad",
       "id": "ad_o2",
-      "field": "ad_scenario_detached_house_flat_or_shallow_roof",
+      "field": "ad_position_1",
+      "option": "o2",
       "brief": "D1",
       "parts": []
     },
@@ -4004,6 +4100,14 @@
           "when": "nbr_cards_o3"
         }
       ]
+    },
+    {
+      "kind": "ad",
+      "id": "ad_o3",
+      "field": "ad_position_1",
+      "option": "o3",
+      "brief": "D2",
+      "parts": []
     },
     {
       "kind": "option",
@@ -5130,6 +5234,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o4",
+      "field": "ad_position_1",
+      "option": "o4",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o5",
       "parts": [
@@ -5270,6 +5382,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o5",
+      "field": "ad_position_1",
+      "option": "o5",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o6",
       "parts": [
@@ -5355,6 +5475,14 @@
           "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
+    },
+    {
+      "kind": "ad",
+      "id": "ad_o6",
+      "field": "ad_position_1",
+      "option": "o6",
+      "brief": "D1",
+      "parts": []
     },
     {
       "kind": "house_details",
@@ -6060,6 +6188,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o7",
+      "field": "ad_position_1",
+      "option": "o7",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o9",
       "scenario": "renovation_addition",
@@ -6540,6 +6676,14 @@
           "why": "The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198)"
         }
       ]
+    },
+    {
+      "kind": "ad",
+      "id": "ad_o9",
+      "field": "ad_position_1",
+      "option": "o9",
+      "brief": "D1",
+      "parts": []
     },
     {
       "kind": "option",
@@ -7024,6 +7168,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o10",
+      "field": "ad_position_1",
+      "option": "o10",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o11",
       "scenario": "renovation_interior",
@@ -7506,6 +7658,14 @@
       ]
     },
     {
+      "kind": "ad",
+      "id": "ad_o11",
+      "field": "ad_position_1",
+      "option": "o11",
+      "brief": "D1",
+      "parts": []
+    },
+    {
       "kind": "option",
       "id": "o12",
       "scenario": "renovation_basement_underpinned",
@@ -7986,6 +8146,14 @@
           "why": "The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198)"
         }
       ]
+    },
+    {
+      "kind": "ad",
+      "id": "ad_o12",
+      "field": "ad_position_1",
+      "option": "o12",
+      "brief": "D1",
+      "parts": []
     },
     {
       "kind": "option",
@@ -8471,6 +8639,14 @@
     },
     {
       "kind": "ad",
+      "id": "ad_o13",
+      "field": "ad_position_1",
+      "option": "o13",
+      "brief": "D1",
+      "parts": []
+    },
+    {
+      "kind": "ad",
       "id": "ad_reno",
       "field": "renovation_section",
       "brief": "D1",
@@ -8612,6 +8788,14 @@
           "why": "task-487: this option has no neighbours family (PLAN-487-v1 Q6, approved by RR-0667 DEFAULTS); Not yet available (RR-0661 A2)"
         }
       ]
+    },
+    {
+      "kind": "ad",
+      "id": "ad_o8",
+      "field": "ad_position_1",
+      "option": "o8",
+      "brief": "D1",
+      "parts": []
     },
     {
       "kind": "legal",

@@ -73,7 +73,7 @@
       "lot.ambiguous.value": "No",
       "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
+      "ad_position_1": "Get your lot surveyed",
       "o1.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "o2.nbr.answer": "At least 3 nearby applications to build bigger were approved within 1,312.3 ft (400.00 m), some with conditions. 1 were refused.",
       "o3.nbr.answer": "At least 3 nearby applications to build bigger were approved within 3,280.8 ft (1,000.00 m), some with conditions. 1 were refused.",
@@ -3137,13 +3137,12 @@
         "id": "ad_o2",
         "brief": "D1",
         "ad": {
-          "field": "ad_scenario_detached_house_flat_or_shallow_roof",
-          "slot": "scenario_card",
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
           "source": "ad_slot",
-          "label": "Sponsored slot (beside the detached_house/flat_or_shallow_roof card)",
+          "label": "Sponsored slot (ad position 1)",
           "value": "Get your lot surveyed",
-          "disclosure": "Sponsored",
-          "scenario": "detached_house/flat_or_shallow_roof"
+          "disclosure": "Sponsored"
         },
         "parts": []
       },
@@ -4247,6 +4246,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o3",
+        "brief": "D2",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o4",
         "scenario": "house_with_secondary_suite",
@@ -5323,6 +5336,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o4",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o5",
         "parts": [
@@ -5422,6 +5449,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o5",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o6",
         "parts": [
@@ -5519,6 +5560,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o6",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o8",
         "parts": [
@@ -5614,6 +5669,20 @@
             "text": "Not yet evaluated"
           }
         ]
+      },
+      {
+        "kind": "ad",
+        "id": "ad_o8",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
       },
       {
         "kind": "legal",
@@ -9860,6 +9929,43 @@
             {
               "component": "View",
               "props": {
+                "key": "ad_o3",
+                "testID": "report-ad_o3",
+                "className": "gap-[4px] rounded-[14px] border border-dashed border-report-line px-[24px] py-[16px]",
+                "accessibilityLabel": {
+                  "part": "ad_o3.ad.disclosure"
+                }
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o3-disclosure",
+                    "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o3.ad.disclosure"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o3-value",
+                    "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o3.ad.value"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
                 "key": "o4",
                 "testID": "report-o4",
                 "className": "rounded-[24px] bg-report-outer p-[8px] shadow-report-card"
@@ -11452,6 +11558,43 @@
             {
               "component": "View",
               "props": {
+                "key": "ad_o4",
+                "testID": "report-ad_o4",
+                "className": "gap-[4px] rounded-[14px] border border-dashed border-report-line px-[24px] py-[16px]",
+                "accessibilityLabel": {
+                  "part": "ad_o4.ad.disclosure"
+                }
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o4-disclosure",
+                    "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o4.ad.disclosure"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o4-value",
+                    "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o4.ad.value"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
                 "key": "o5",
                 "testID": "report-o5",
                 "className": "rounded-[24px] bg-report-outer p-[8px] shadow-report-card"
@@ -11738,6 +11881,43 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
+                "key": "ad_o5",
+                "testID": "report-ad_o5",
+                "className": "gap-[4px] rounded-[14px] border border-dashed border-report-line px-[24px] py-[16px]",
+                "accessibilityLabel": {
+                  "part": "ad_o5.ad.disclosure"
+                }
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o5-disclosure",
+                    "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o5.ad.disclosure"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o5-value",
+                    "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o5.ad.value"
                     }
                   ]
                 }
@@ -12040,6 +12220,43 @@
             {
               "component": "View",
               "props": {
+                "key": "ad_o6",
+                "testID": "report-ad_o6",
+                "className": "gap-[4px] rounded-[14px] border border-dashed border-report-line px-[24px] py-[16px]",
+                "accessibilityLabel": {
+                  "part": "ad_o6.ad.disclosure"
+                }
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o6-disclosure",
+                    "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o6.ad.disclosure"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o6-value",
+                    "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o6.ad.value"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
                 "key": "o8",
                 "testID": "report-o8",
                 "className": "rounded-[24px] bg-report-outer p-[8px] shadow-report-card"
@@ -12326,6 +12543,43 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "View",
+              "props": {
+                "key": "ad_o8",
+                "testID": "report-ad_o8",
+                "className": "gap-[4px] rounded-[14px] border border-dashed border-report-line px-[24px] py-[16px]",
+                "accessibilityLabel": {
+                  "part": "ad_o8.ad.disclosure"
+                }
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o8-disclosure",
+                    "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o8.ad.disclosure"
+                    }
+                  ]
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "key": "ad_o8-value",
+                    "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                  },
+                  "children": [
+                    {
+                      "part": "ad_o8.ad.value"
                     }
                   ]
                 }

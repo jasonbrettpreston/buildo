@@ -92,6 +92,12 @@ export const ELEMENT_MAP = Object.freeze({
   lot_size: ['report-lot_size'],
   lot_details: ['report-lot'],
 });
+/** Mock data-el groups with no element-map entry that a --ruled entry may still name (they pair by text inside the option; MF-148 C8, task-560
+ *  output review round 1 review#1): bubble, the option name bubble. */
+export const UNMAPPED_GROUPS = Object.freeze(['bubble']);
+/** The row kinds a --ruled entry may name (MF-148 C8); a null group is admitted only with an app-side measure kind (hit, cut, overlap). */
+const RULED_KINDS = Object.freeze(['pair', 'hit', 'cut', 'overlap']);
+const NULL_GROUP_KINDS = Object.freeze(['hit', 'cut', 'overlap']);
 /** Groups whose boxes are compared by size only (they sit outside the option card, so their offset is not comparable). */
 export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
 
@@ -252,8 +258,12 @@ const r2 = (n) => Math.round(n * 100) / 100;
 /**
  * tableFor (plan 7b, 8): the evidence table of one option for one switch set. results = [{ layout, notPaired?, pairs, unpaired, cut, overlap, hit,
  * mockCounts }]; header = { mockPath, mockSha, drawnSha, shaExcludes, card, set, route, switchRoute, startedAt, ruled }. Keys and numbers only.
+ * ruledEntries (MF-148, plan 3.7; C8 adds the optional kind): the --ruled entries; when given, header.ruled holds this option's matched entries and open the unmatched failed rows;
+ * when absent the table is byte-identical to the MF-147 form (open is failed minus header.ruled length).
+ * @param {string} option @param {string} set @param {Record<string, any>[]} results @param {Record<string, any>} header @param {Tolerances} [tol]
+ * @param {Record<string, any>[]} [ruledEntries]
  */
-export const tableFor = (option, set, results, header, tol = TOLERANCES) => {
+export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEntries) => {
   const rows = []; const notPaired = [];
   const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
   const failedBy = { group: {}, tier: {}, measure: {} };
@@ -282,8 +292,9 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES) => {
     }
     for (const u of r.unpaired) rows.push({ layout: lay, kind: 'unpaired', tier: u.tier, key: u.key, group: u.group, testID: null, reason: u.reason });
   }
-  const ruled = header.ruled ?? [];
-  const open = counts.failed - ruled.length;
+  const applied = ruledEntries === undefined ? null : applyRuled(option, rows, ruledEntries);
+  const ruled = applied === null ? header.ruled ?? [] : applied.ruled;
+  const open = applied === null ? counts.failed - ruled.length : applied.open;
   const mockCounts = results.find((r) => r.mockCounts)?.mockCounts ?? null;
   return {
     header: {
@@ -297,6 +308,59 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES) => {
     },
     rows,
   };
+};
+
+/** The failed rows an entry matches: same group, the same key when the entry names one, and the same row kind when it names one (MF-148 C8). */
+const matches = (e, row) => row.failed !== undefined && row.failed.length > 0 && row.group === e.group && (e.key === undefined || row.key === e.key) && (e.kind === undefined || row.kind === e.kind);
+/** The id of an entry in labels and the duplicate check: option, group, then key and kind when given. */
+const entryId = (e) => `${e.option} ${e.group}${e.key === undefined ? '' : ` ${e.key}`}${e.kind === undefined ? '' : ` ${e.kind}`}`;
+
+/**
+ * applyRuled (MF-148, task-560 plan 3.7): the entries of this option applied to its rows. Each entry must match exactly its count of failed rows, else the
+ * table is refused (a later regression in a ruled group shows as a count drift, and that card re-rules it). open is the failed rows matched by no entry.
+ * Throws on a drift or an entry that matches no row; run() turns the throw into a refusal before anything is written.
+ * @param {string} option @param {Record<string, any>[]} rows @param {Record<string, any>[]} entries @returns {{ ruled: Record<string, any>[], open: number }}
+ */
+export const applyRuled = (option, rows, entries) => {
+  const mine = entries.filter((e) => e.option === option);
+  const ruled = [];
+  for (const e of mine) {
+    const n = rows.filter((r) => matches(e, r)).length;
+    const label = entryId(e);
+    if (n === 0) throw new Error(`report-compare: ruled entry ${label} matches no failed row; refused`);
+    if (n !== e.count) throw new Error(`report-compare: ruled entry ${label} now matches ${n} rows, ruled ${e.count}; refused`);
+    ruled.push({ ...e, matched: n });
+  }
+  const open = rows.filter((r) => r.failed !== undefined && r.failed.length > 0 && !mine.some((e) => matches(e, r))).length;
+  return { ruled, open };
+};
+
+/**
+ * ruledProblems (MF-148, task-560 plan 3.7): the --ruled file checked before any browser spawn. One entry: { option, group, count, key?, kind?, ruling, why };
+ * option known and in the run's --options, group in the element map or UNMAPPED_GROUPS (or null with kind hit, cut or overlap; MF-148 C8), kind one of
+ * pair, hit, cut or overlap when given, count a whole number of at least 1, ruling and why non-empty, no duplicate option, group, key and kind. Returns the problems, [] when the file is good.
+ * The red and green evidence of the kind rule (MF-148 C8) is kept in docs/reports/red-evidence/MF-148/c8-ruled-red.txt and c8-ruled-green.txt.
+ * @param {unknown} entries @param {string[]} runOptions @returns {string[]}
+ */
+export const ruledProblems = (entries, runOptions) => {
+  if (!Array.isArray(entries)) return ['report-compare: --ruled holds no array'];
+  const out = []; const seen = new Set();
+  entries.forEach((e, i) => {
+    const at = `report-compare: --ruled entry ${i}`;
+    if (e === null || typeof e !== 'object') { out.push(`${at} is not an object`); return; }
+    if (!OPTION_IDS.includes(e.option)) out.push(`${at}: option ${e.option} is not an option`);
+    else if (!runOptions.includes(e.option)) out.push(`${at}: option ${e.option} is not in --options`);
+    const groupOk = Object.hasOwn(ELEMENT_MAP, e.group) || UNMAPPED_GROUPS.includes(e.group) || (e.group === null && NULL_GROUP_KINDS.includes(e.kind));
+    if (!groupOk) out.push(`${at}: group ${e.group} is not in the element map`);
+    if (e.kind !== undefined && !RULED_KINDS.includes(e.kind)) out.push(`${at}: kind ${e.kind} is not one of pair, hit, cut or overlap`);
+    if (!Number.isInteger(e.count) || e.count < 1) out.push(`${at}: count must be a whole number of at least 1`);
+    if (e.key !== undefined && (typeof e.key !== 'string' || e.key === '')) out.push(`${at}: key must be a non-empty string when given`);
+    if (typeof e.ruling !== 'string' || e.ruling.trim() === '' || typeof e.why !== 'string' || e.why.trim() === '') out.push(`${at}: needs a ruling and a why`);
+    const id = entryId(e);
+    if (seen.has(id)) out.push(`${at}: duplicate entry ${id}`);
+    seen.add(id);
+  });
+  return out;
 };
 
 /** A stub table (plan 8): keys and a reason only, for an option the app does not draw from a test page. */
@@ -332,11 +396,11 @@ const STATE_VALUES = SWITCH.state.values;
 /** Parse and check the run arguments; { args } or { refusal } (plan 7a: refused before anything is launched). */
 export const parseArgs = (argv) => {
   const [cmd, ...rest] = argv;
-  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full [--states a,b] [--options o1,...] [--card task-N]' };
+  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full [--states a,b] [--options o1,...] [--card task-N] [--ruled <file>]' };
   const a = {};
   for (let i = 0; i < rest.length; i += 2) {
     const k = rest[i]; const v = rest[i + 1];
-    if (!/^--(mock|sha|out|set|states|options|card)$/.test(k ?? '')) return { refusal: `report-compare: unknown argument ${k}` };
+    if (!/^--(mock|sha|out|set|states|options|card|ruled)$/.test(k ?? '')) return { refusal: `report-compare: unknown argument ${k}` };
     if (v === undefined || v.startsWith('--')) return { refusal: `report-compare: ${k} needs a value` };
     a[k.slice(2)] = v;
   }
@@ -354,7 +418,7 @@ export const parseArgs = (argv) => {
   const st = list('states', STATE_VALUES); if (st.refusal) return st;
   const op = list('options', OPTION_IDS); if (op.refusal) return op;
   if (a.card !== undefined && !/^task-\d+$/.test(a.card)) return { refusal: `report-compare: --card ${a.card} is not a task id` };
-  return { args: { mock: a.mock, sha: a.sha, out: a.out, set: a.set, states: st.ok ?? [], options: op.ok ?? [...OPTION_IDS], card: a.card ?? null } };
+  return { args: { mock: a.mock, sha: a.sha, out: a.out, set: a.set, states: st.ok ?? [], options: op.ok ?? [...OPTION_IDS], card: a.card ?? null, ruled: a.ruled ?? null } };
 };
 
 /** The layouts of a set. */
@@ -390,6 +454,15 @@ export const run = (argv, deps = {}) => {
   const pages = testPagesOf(root);
   const pageSha = {};
   for (const f of pages) { const b = readOrNull(f); if (b === null) return refuse(`report-compare: the test page ${path.relative(root, f)} is unreadable; refused`); pageSha[f] = sha256(b); }
+  let ruledEntries;
+  if (a.ruled !== null) {
+    const raw = readOrNull(a.ruled);
+    const unreadable = `report-compare: the --ruled file ${a.ruled} is unreadable or not JSON; refused`;
+    if (raw === null) return refuse(unreadable);
+    try { ruledEntries = JSON.parse(raw.toString('utf8')); } catch (err) { return refuse(`${unreadable} (${err instanceof Error ? err.message : String(err)})`); }
+    const bad = ruledProblems(ruledEntries, a.options);
+    if (bad.length > 0) return refuse(bad.join('\n'));
+  }
   const tableText = readOrNull(path.join(root, PAGE_TABLE));
   if (tableText === null) return refuse(`report-compare: the page table ${PAGE_TABLE} is unreadable; refused`);
   const startedAt = now();
@@ -409,15 +482,22 @@ export const run = (argv, deps = {}) => {
     const header = { mockPath: homeRel(path.resolve(a.mock)), mockSha: sha256(after), drawnSha: drawnSha(tableText.toString('utf8')), shaExcludes: [...DEFAULT_SHA_EXCLUDES], card: a.card, route: 'browser', switchRoute: 'direct', startedAt, ruled: [],
       // plan section 8 (R5): the baseline is a record, not a pass or a fail.
       ...(a.set === 'baseline' ? { lines: ['records the gap, no pass claim'] } : {}) };
-    const tables = a.options.map((option) => {
+    let tables;
+    try {
+      tables = a.options.map((option) => {
       if (OPTIONS[option].page === null) return { name: tableName(option, a.set, a.card, header.mockSha), table: stubTable(option, a.set, header) };
       const results = jobs.filter((j) => j.option === option).map((j) => {
         if (j.notPaired) return { layout: j.layout, notPaired: j.notPaired };
         const m = measured.find((x) => x.option === option && JSON.stringify(x.layout) === JSON.stringify(j.layout));
         return m ?? { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
       });
-      return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header) };
-    });
+      return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header, TOLERANCES, ruledEntries) };
+      });
+      // plan 3.7: an option with a stub table (no rows) cannot satisfy an entry, so an entry on it is refused too.
+      for (const e of ruledEntries ?? []) if (OPTIONS[e.option].page === null) throw new Error(`report-compare: ruled entry ${e.option} ${e.group} matches no failed row; refused`);
+    } catch (err) {
+      return refuse(err instanceof Error ? err.message : String(err));
+    }
     const written = writeRun(path.resolve(root, a.out), tables);
     log(`report-compare: ${written.length} tables written (${a.set}, ${a.options.length} options, ${layouts.length} layouts)`);
     return { code: 0, written, refusal: null };

@@ -1,0 +1,26 @@
+# c3 hide red: commit attempt with only the re-pinned tests and card staged, refused by the pre-commit related run at parent 8b1e9e884
+   × R1 the roof and title arms (MF-119, task-132; RR-0627, RR-0741 (a)) > a below-floor houseplex (gfa_max_m2 not_buildable, no word; planted in the shape of lot 12389) hides Option 3 whole; Option 4 stays shown 4ms
+   × T4 current: the page the renderer takes, with hand-written values > returns exactly the expected response 11ms
+   × T5 gated: a gated lot is the deliberate all-not-evaluated page, not a miss > returns the page with every option not evaluated and no number 7ms
+   × T5b gated with stored rows that are stale or absent: still no option number (review r2 finding 2) > no record row on a gated lot serves the same page 1ms
+   × T7 the route: the real lookup route over the real read module > a current lot: 200, the page is the mobile view of the stored page, and the log says a page was sent 86ms
+   × T7 task-138: the six renovation options are shown, hidden or not evaluated by the stored row of their own size field > (a) no rows, and a lot with full rows for the three drawn types: the six are hidden, send no size key and win no Most space; the summary counts seven; planted: a permitted row on renovation_addition keeps o7 and o9 hidden 6ms
+   × L2: an out-of-window lot shows every option as Not yet evaluated with the one closed reason > 49.9 m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent 6ms
+   × L2: an out-of-window lot shows every option as Not yet evaluated with the one closed reason > 5000.1 m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent 4ms
+   × L2: an out-of-window lot shows every option as Not yet evaluated with the one closed reason > 0.4 m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent 1ms
+   × L2: an out-of-window lot shows every option as Not yet evaluated with the one closed reason > 22820 m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent 1ms
+   × L4: the window is inclusive and nothing else moves (guard; default v) > 50 m2: options shown, numbers and the lot size sent, as today 1ms
+   × L4: the window is inclusive and nothing else moves (guard; default v) > 5000 m2: options shown, numbers and the lot size sent, as today 1ms
+   × L4: the window is inclusive and nothing else moves (guard; default v) > 395.6 m2: options shown, numbers and the lot size sent, as today 1ms
+   × L5: the lot-size reason always wins (RR-0612 2b) > no rows, out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden 1ms
+   × L5: the lot-size reason always wins (RR-0612 2b) > table absent, out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden 0ms
+   × L5: the lot-size reason always wins (RR-0612 2b) > gated, with rows, out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden 0ms
+   × L5: the lot-size reason always wins (RR-0612 2b) > part-stored (no_existing_house), out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden 0ms
+   × L5: the lot-size reason always wins (RR-0612 2b) > part-stored (needs_user_input:semi_lot), out of window: every shown option carries lot_size_implausible and the sentence; with no row the six renovation options are hidden 0ms
+   × L6: options hidden today stay hidden (default i) > stored not_permitted on one type, out of window: its options are hidden, the rest carry the reason 0ms
+   × L6: options hidden today stay hidden (default i) > stored not_applicable on one type, out of window: its options are hidden, the rest carry the reason 0ms
+   × L6: options hidden today stay hidden (default i) > stored not_buildable on one type, out of window: its options are hidden, the rest carry the reason 0ms
+   × L6: options hidden today stay hidden (default i) > a gated lot shows no option hidden (gated first, then hidden, then the lot-size reason) 0ms
+   × L4 and ST: the payload contract and the option states > the table absent: every option not evaluated, only the lot size sent, verdict not stored 6ms
+   × L4 and ST: the payload contract and the option states > a hidden status hides the card and sends none of its numbers 63ms
+      Tests  26 failed | 337 passed | 1 todo (364)

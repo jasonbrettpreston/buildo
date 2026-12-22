@@ -27,8 +27,13 @@
 // Gates (REVIEW §6.2): RS-0 declaration shape · RS-1 closed binding set + members · RS-2 parcels paths on the
 // consumer whitelist · RS-3 parcels columns · RS-4 content both ways · RS-5 no pending source ·
 // RS-6 disclosure codes ⊆ P5.12 · RS-7 §6.6 + decided lot-form rules hold in the samples · RS-8 sponsored slots ·
-// RS-9 every catalogue row declared or listed not_in_report · RS-11 every decided ruling's pinned registry values hold. Deterministic; no DB, no network, executes no repo code.
+// RS-9 every catalogue row declared or listed not_in_report · RS-11 every decided ruling's pinned registry values hold ·
+// RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-15 the comparison evidence of
+// every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs). Deterministic; no DB, no network, executes no repo code.
+//   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
+//                                                           values and the RS-15 state; writes nothing
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -164,7 +169,103 @@ export function loadInputs(root) {
     table_columns: Object.fromEntries(Object.values(readJson(root, decl.inputs.binding_sources).sources ?? {}).filter((s) => s.resolver === 'migration_column' && s.table && s.table !== 'parcels').map((s) => [s.table, mig.get(s.table) ? [...mig.get(s.table).keys()].sort(cmp) : []])),
     formatter_exports: [...fmtSrc.matchAll(/^export function (\w+)/gm)].map((m) => m[1]),
     page: readPage(root),
+    // MF-148 (task-560 plan 3.3): the headers of the ADOPT.COMPARE subset tables RS-15 reads (rows dropped); an absent lanes folder is no evidence.
+    evidence: readEvidence(root),
   };
+}
+
+// ------------------------------------------------------------------ the standard element set (MF-148, task-560)
+
+/** The 12 RR-1260 element names, in the field-table order (plan 3.1). */
+export const STANDARD_ELEMENTS = Object.freeze(['concepts', 'title', 'bylaw_specs', 'size', 'cost', 'above', 'side', 'variances', 'bigger', 'ad', 'lot_size', 'lot_details']);
+/** The value parts a dry report lists apart, so a cell with no empty mark is not read as proof that real data fills it (plan 3.2). */
+const WAITING_ROLES = Object.freeze(['size.value', 'cost.value', 'bigger.answer', 'nbr.answer']);
+/**
+ * drawnSha, inlined from scripts/analysis/report-compare.mjs (plan 3.3: importing it would break the mcfront-proof gate copy, whose COPY list does not
+ * hold report-compare.mjs); a parity test in src/tests/report-schema.logic.test.ts holds both equal.
+ */
+export const DEFAULT_SHA_EXCLUDES = Object.freeze(['ready', 'accepted', 'standard']);
+export const drawnSha = (pageTableText, shaExcludes = DEFAULT_SHA_EXCLUDES) => {
+  const j = JSON.parse(pageTableText);
+  for (const k of shaExcludes) delete j[k];
+  return crypto.createHash('sha256').update(JSON.stringify(j)).digest('hex');
+};
+
+const EVIDENCE_RE = /^compare-(o\d+)-subset-.+?(?:-r(\d+))?\.json$/;
+/**
+ * The ADOPT.COMPARE subset tables under docs/reports/lanes/<date>/<lane>/ (the standard.evidence glob): { file, option, suffix, header } each, rows
+ * dropped. An absent folder is [] (the mcfront-proof gate copy has none). An unparsable table is the named ReportSchemaError.
+ */
+export function readEvidence(root) {
+  const base = path.join(root, 'docs/reports/lanes');
+  if (!fs.existsSync(base)) return [];
+  const out = [];
+  for (const date of fs.readdirSync(base).sort(cmp)) {
+    const d = path.join(base, date);
+    if (!fs.statSync(d).isDirectory()) continue;
+    for (const lane of fs.readdirSync(d).sort(cmp)) {
+      const l = path.join(d, lane);
+      if (!fs.statSync(l).isDirectory()) continue;
+      for (const name of fs.readdirSync(l).sort(cmp)) {
+        const m = EVIDENCE_RE.exec(name);
+        if (!m) continue;
+        const rel = path.posix.join('docs/reports/lanes', date, lane, name);
+        let table;
+        try { table = JSON.parse(fs.readFileSync(path.join(l, name), 'utf8')); } catch (err) { throw new ReportSchemaError(`${rel}: cannot read or parse the evidence table (${err.message})`); }
+        out.push({ file: rel, option: m[1], suffix: m[2] ? Number(m[2]) : 1, header: table?.header ?? {} });
+      }
+    }
+  }
+  return out;
+}
+
+const roleMatches = (role, prefix) => typeof role === 'string' && (role === prefix || role.startsWith(`${prefix}.`));
+/**
+ * The standard cells of every option section (plan 3.2), in table order: { id, empty: [element names], waiting: [value roles] }. A role cell is
+ * filled when a part with a matching role prefix has no why (a label counts); a page cell when its section exists; the ad cell when an ad section
+ * with option equal to the id binds position 1 (positions[0]).
+ */
+export function standardCells(page, positions) {
+  const elements = page?.standard?.elements ?? {};
+  const sections = page?.sections ?? [];
+  const ids = new Set(sections.map((s) => s.id));
+  return sections.filter((s) => s.kind === 'option').map((s) => {
+    const empty = [];
+    for (const name of STANDARD_ELEMENTS) {
+      const e = elements[name];
+      if (!e) { empty.push(name); continue; }
+      if (Array.isArray(e.roles)) { if (!(s.parts ?? []).some((p) => p.why === undefined && e.roles.some((r) => roleMatches(p.role, r)))) empty.push(name); }
+      else if (typeof e.section === 'string') { if (!ids.has(e.section)) empty.push(name); }
+      else if (Array.isArray(e.positions)) { if (!sections.some((a) => a.kind === 'ad' && a.option === s.id && a.field === positions?.[0])) empty.push(name); }
+      else empty.push(name);
+    }
+    const waiting = uniqSorted((s.parts ?? []).filter((p) => p.pending !== undefined && WAITING_ROLES.includes(p.role)).map((p) => p.role));
+    return { id: s.id, empty, waiting };
+  });
+}
+
+/** The RS-15 state of one option (plan 3.3): missing, stub, stale, red, conflict or green, from the newest table (startedAt, then the higher -rN). */
+export function evidenceState(option, evidence, page) {
+  const mine = (evidence ?? []).filter((e) => e.option === option);
+  if (mine.length === 0) return { state: 'missing', file: null };
+  const newest = Math.max(...mine.map((e) => Number(e.header.startedAt ?? -Infinity)));
+  const top = mine.filter((e) => Number(e.header.startedAt ?? -Infinity) === newest).sort((a, b) => b.suffix - a.suffix);
+  if (new Set(top.map((e) => String(e.header.verdict))).size > 1) return { state: 'conflict', file: top.map((e) => e.file).join(', ') };
+  const e = top[0];
+  if (e.header.stub === true || e.header.verdict === undefined) return { state: 'stub', file: e.file };
+  const sha = drawnSha(JSON.stringify(page));
+  if (e.header.drawnSha !== sha || JSON.stringify(e.header.shaExcludes ?? null) !== JSON.stringify([...DEFAULT_SHA_EXCLUDES])) return { state: 'stale', file: e.file };
+  if (e.header.verdict !== 'green: open 0') return { state: 'red', file: e.file };
+  return { state: 'green', file: e.file };
+}
+
+/** The dry report (plan 3.3): one line per option section, all of them, in table order. Pure. */
+export function dryReport(inputs) {
+  const page = inputs.page;
+  const positions = inputs.adContract?.caller_resolved_slots ?? [];
+  const ready = new Set(page.ready ?? []); const accepted = new Set(page.accepted ?? []);
+  const yn = (b) => (b ? 'yes' : 'no');
+  return standardCells(page, positions).map((c) => `${c.id} · ready ${yn(ready.has(c.id))} · accepted ${yn(accepted.has(c.id))} · RS-13 empty: ${c.empty.length ? c.empty.join(', ') : 'none'} · waiting values: ${c.waiting.length ? c.waiting.join(', ') : 'none'} · RS-15 ${evidenceState(c.id, inputs.evidence, page).state}`);
 }
 
 /** Spec 78 P5.12 → Map<code, {code, template, slots, importance, mandatory, source}>. */
@@ -466,6 +567,44 @@ export function evaluate(inputs) {
   }
   for (const ref of ['Q-1', 'Q-2', 'Q-3']) { const r = rulingById.get(ref); if (r && r.status === 'decided' && !r.pins) bad11.push(`${ref}: decided but pins nothing`); }
   gate('RS-11', 'every decided ruling that pins registry values (Q-1/Q-2/Q-3 semi_half rules) still holds them', bad11);
+
+  // RS-13 the standard element set (MF-148, task-560 plan 3.2; RR-1260, RR-1262): the shape of standard, ready and accepted, then every empty cell of
+  // an accepted option FAILs and every empty cell of a ready, not accepted option warns. Deterministic from the page table and the ad contract.
+  const page = inputs.page ?? {};
+  const bad13 = []; const warn13 = [];
+  const optionIds = (page.sections ?? []).filter((s) => s.kind === 'option').map((s) => s.id);
+  const listShape = (name) => {
+    const list = page[name];
+    if (!Array.isArray(list)) { bad13.push(`${name} must be a list of option section ids`); return []; }
+    const seen = new Set();
+    for (const id of list) { if (seen.has(id)) bad13.push(`${name} holds ${id} twice`); seen.add(id); }
+    return list;
+  };
+  const readyList = listShape('ready'); const acceptedList = listShape('accepted');
+  for (const id of readyList) if (!optionIds.includes(id)) bad13.push(`ready ${id} is not an option section`);
+  for (const id of acceptedList) if (!readyList.includes(id)) bad13.push(`accepted ${id} is not in ready`);
+  const elements = page.standard?.elements;
+  const names = elements && typeof elements === 'object' ? Object.keys(elements) : [];
+  const missing = STANDARD_ELEMENTS.filter((n) => !names.includes(n)); const extra = names.filter((n) => !STANDARD_ELEMENTS.includes(n));
+  if (missing.length || extra.length) bad13.push(`standard.elements must name exactly the 12 elements (${[missing.length ? `missing ${missing.join(', ')}` : '', extra.length ? `extra ${extra.join(', ')}` : ''].filter(Boolean).join('; ')})`);
+  const slots = inputs.adContract?.caller_resolved_slots ?? [];
+  const positions = elements?.ad?.positions;
+  if (!Array.isArray(positions) || JSON.stringify(positions) !== JSON.stringify(slots)) bad13.push(`standard.elements.ad.positions must equal the ad contract caller_resolved_slots (${JSON.stringify(slots)})`);
+  if (typeof page.standard?.evidence !== 'string' || !page.standard.evidence.includes('<option>')) bad13.push('standard.evidence must be a glob naming <option>');
+  for (const c of standardCells(page, slots)) {
+    if (acceptedList.includes(c.id)) for (const e of c.empty) bad13.push(`${c.id}: empty cell ${e}`);
+    else if (readyList.includes(c.id)) for (const e of c.empty) warn13.push(`${c.id}: empty cell ${e}`);
+  }
+  gate('RS-13', 'every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape', bad13, warn13);
+
+  // RS-15 the comparison evidence (MF-148, task-560 plan 3.3): every accepted option has a newest ADOPT.COMPARE subset table at the current drawn sha
+  // with the verdict "green: open 0". Failing only, no warnings, so the rendered page does not depend on which evidence files exist.
+  const bad15 = [];
+  for (const id of acceptedList) {
+    const s = evidenceState(id, inputs.evidence, page);
+    if (s.state !== 'green') bad15.push(`${id}: evidence ${s.state}${s.file ? ` (${s.file})` : ''}`);
+  }
+  gate('RS-15', 'every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0)', bad15);
 
   return { gates, templates };
 }
@@ -822,10 +961,18 @@ const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).h
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const flags = process.argv.slice(2);
-  const unknown = flags.filter((f) => f !== '--write' && f !== '--check');
+  const unknown = flags.filter((f) => f !== '--write' && f !== '--check' && f !== '--dry-report');
   if (unknown.length || flags.length !== 1) {
-    console.error(`usage: node ${GENERATOR} --write | --check${unknown.length ? ` (unknown: ${unknown.join(' ')})` : ''}`);
+    console.error(`usage: node ${GENERATOR} --write | --check | --dry-report${unknown.length ? ` (unknown: ${unknown.join(' ')})` : ''}`);
     process.exitCode = 2;
+  } else if (flags[0] === '--dry-report') {
+    // MF-148 (task-560 plan 3.3): read-only; prints one line per option and writes nothing.
+    try {
+      for (const line of dryReport(loadInputs(root))) console.log(line);
+    } catch (err) {
+      console.error(err instanceof ReportSchemaError ? `refused — ${err.message}` : (err && err.stack) || String(err));
+      process.exitCode = 2;
+    }
   } else {
     const mode = flags[0] === '--write' ? 'write' : 'check';
     run({ root, mode }).then((r) => {

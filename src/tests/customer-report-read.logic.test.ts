@@ -240,7 +240,7 @@ const EXPECTED_CURRENT = {
     'o1.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.', 'o2.panel.exception': 'This lot is in zoning exception area x1234; some of its rules may replace the base rules.',
     ...RENO_LOT, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228)
   },
-  hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
+  hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
   flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
 };
@@ -258,7 +258,7 @@ const EXPECTED_GATED = {
     'o1.row.corner': 'No', 'o2.row.corner': 'No', 'o1.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o2.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', 'o3.row.corner': 'No', 'o3.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', /* task-132 C1b (dated 2026-12-18): + the Option 3 lot rows; prior pin without them */ 'o4.row.corner': 'No', 'o4.size.ver': 'Calculated 11 Nov 2026 · by-law data version ab12cd34', /* task-132 C2 (dated 2026-12-19): + the Option 4 lot rows; prior pin without them */ 'footer.date': 'Data as of 11 Nov 2026',
     ...RENO_LOT, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228)
   },
-  hidden: RENO6, // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
+  hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
   flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
 };
@@ -870,9 +870,9 @@ describe('T7 task-138: the six renovation options are shown, hidden or not evalu
     ...sizeKeys(o).filter((k) => r.response.values[k] !== undefined).map((k) => `${k} sent`),
     ...(r.response.flags[`most_space_${o}`] === true ? [`most_space_${o} true`] : []),
   ]);
-  it('(a) no rows, and a lot with full rows for the three drawn types: the six are hidden, send no size key and win no Most space; the summary counts seven; planted: a permitted row on renovation_addition keeps o7 and o9 hidden', () => {
+  it('(a) no rows, and a lot with full rows for the three drawn types: the six are hidden, send no size key and win no Most space; the summary counts four (task-560: o5, o6 and o8 outside ready; prior: seven); planted: a permitted row on renovation_addition keeps o7 and o9 hidden', () => {
     expect(hiddenProblems(proj([]))).toEqual([]);
-    expect(headingOf(proj([]).response)).toBe('7 options');
+    expect(headingOf(proj([]).response)).toBe('4 options'); // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read (13 minus the six renovations minus the three not ready); prior pin '7 options'
     const full = proj(drawnRows());
     expect(hiddenProblems(full)).toEqual([]);
     expect(SIX.some((o) => full.response.not_evaluated.includes(o))).toBe(false);

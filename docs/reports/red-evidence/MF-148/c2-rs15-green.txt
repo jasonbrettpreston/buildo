@@ -1,0 +1,14 @@
+# c2 rs15 green: the pre-commit related run of commit 8b1e9e884 (C2)
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 290ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 91ms
+ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 404ms
+ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 318ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 22735ms
+ Test Files  4 passed (4)
+      Tests  81 passed (81)
+ ✓ src/tests/surfaces/report-image-select.logic.test.ts (38 tests) 57ms
+ ✓ src/tests/report-schema.logic.test.ts (45 tests) 3663ms
+ Test Files  2 passed (2)
+      Tests  83 passed (83)

@@ -1,0 +1,29 @@
+{
+  "task": "MF-148",
+  "item": "task-560: McAdopt card 2, ADOPT.GEN-1: report-page.json gains the standard block (the 12 RR-1260 elements, the ad positions, the evidence glob), ready (o5, o6 and o8 left out) and accepted (empty); report-schema.mjs gains RS-13 (the strict standard check, WARN for ready options) and RS-15 (the ADOPT.COMPARE evidence check) with a read-only --dry-report mode; project.ts hides every option not in ready and tracked.ts falls a non-ready favourite back to Option 1; ad position 1 is on and every option gains its own ad section on the one per-caller field ad_position_1, anchored by option in core.ts; report-compare.mjs gains --ruled; the option-literal scan test; dated notes quoting RR-1287 on the ad slot register row, Spec 126 section 11a.10 and the targeting text. Nothing serves a sponsor.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "C0 prereg-MF-148-1 (round 289), this record and the card (records only); C1 --ruled; C2 standard, ready, accepted, RS-13, RS-15; C3 hiding by ready; C4 ad positions and anchors; C5 the option-literal scan; C6 dated notes and handbook; C7 lane-folder evidence",
+  "cards": [
+    "Operator, verbatim (RR-1260): \"standard for everyone.\"",
+    "Operator, verbatim (RR-1262): \"in the future we can tun on new options only when they are ready.\"",
+    "Operator, verbatim (RR-1270): \"1-4 yes and you can check these\"",
+    "Operator, verbatim (RR-1286): \"I just want to ability to add these - switch on and off.\"",
+    "Operator, verbatim (RR-1287): \"when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option.\"",
+    "Operator, verbatim (RR-1301): \"Garden Suite + House is hidden until turned on\""
+  ],
+  "plan": "The task-560 Implementation Plan (PLAN-560-v2), reviewed by the repo review tool on docs/reports/reviews/task-560/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-560/GROUNDER-PLAN.md and TRIAGE-PLAN.md (69 folded).",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptgen/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptgen/",
+  "notes": []
+}

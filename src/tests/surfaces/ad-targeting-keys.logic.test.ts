@@ -169,14 +169,15 @@ const positionFindings = (f: Files): string[] => {
 };
 
 describe('MF-157 the four ad positions: caller-resolved slots, the closed kinds list, on and kind as data', () => {
-  it('GREEN on the committed files: the four positions, each on false with its kind, in the operator\'s order', () => {
+  // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): position 1 is on (task-560 turns it on in the seed), positions 2 to 4 stay off; prior title 'each on false' and pin KINDS.map((k) => [false, k, 1, 'Sponsored']).
+  it('GREEN on the committed files: the four positions, position 1 on and 2 to 4 off, each with its kind, in the operator\'s order', () => {
     const f = real();
     expect(positionFindings(f)).toEqual([]);
     expect(f.ad.caller_resolved_slots).toEqual(['ad_position_1', 'ad_position_2', 'ad_position_3', 'ad_position_4']);
     expect(f.ad.position_kinds).toEqual(KINDS);
     const places: Json[] = f.pres.ad_placements.placements;
     expect(f.ad.caller_resolved_slots.map((s: string) => { const p = places.find((x) => x.key === s) as Json; return [p.on, p.kind, p.max_slots, p.disclosure.label]; })).toEqual(
-      KINDS.map((k) => [false, k, 1, 'Sponsored']));
+      KINDS.map((k, i) => [i === 0, k, 1, 'Sponsored']));
   });
   it('RED: an unknown kind, an older slot listed as caller-resolved, a non-empty targeting, a missing on', () => {
     const a = real();
@@ -194,5 +195,19 @@ describe('MF-157 the four ad positions: caller-resolved slots, the closed kinds 
     const e = real();
     e.ad.position_kinds = [...KINDS, 'mortgage_broker'];
     expect(positionFindings(e).join('\n')).toContain('is not the four kinds');
+  });
+});
+
+// task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4), plan 3.5 (RR-1286 item 5): every position kind has a page-text key ad.kind.<kind> (the words are data, never a literal; drawing them is task-566).
+const PAGE_TEXT = 'scripts/surfaces/_schema/report-v2-seed/page-text.json';
+const kindKeyFindings = (kinds: string[], text: Json): string[] => kinds.filter((k) => typeof text[`ad.kind.${k}`] !== 'string' || text[`ad.kind.${k}`] === '').map((k) => `ad.kind.${k}: no page-text key`);
+describe('task-560 the position kinds have page-text words', () => {
+  const text = (): Json => (JSON.parse(fs.readFileSync(path.join(process.cwd(), PAGE_TEXT), 'utf8')) as Json).texts as Json;
+  it('GREEN: each of the four kinds has its words', () => {
+    expect(kindKeyFindings(real().ad.position_kinds, text())).toEqual([]);
+    expect(KINDS.map((k) => text()[`ad.kind.${k}`])).toEqual(['Land surveyor', 'Architect or designer', 'Developer or contractor', 'Real estate agent']);
+  });
+  it('RED: a kind with no page-text key is named', () => {
+    expect(kindKeyFindings([...KINDS, 'mortgage_broker'], text())).toEqual(['ad.kind.mortgage_broker: no page-text key']);
   });
 });

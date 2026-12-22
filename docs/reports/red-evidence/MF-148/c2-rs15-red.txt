@@ -1,0 +1,19 @@
+# c2 rs15 red: commit attempt with only the test and card staged, refused by the pre-commit related run at parent a266761df
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > the committed tree passes (accepted is empty) 20ms
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > FAILs an accepted option with no evidence, a stale drawnSha, a different exclude list, a red verdict, or a stub table; PASSes a green one 15ms
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > the newest table wins by startedAt, ties by the higher -rN; equal startedAt with different verdicts is refused 15ms
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > the inlined drawnSha and its exclude list equal the comparison tool on the committed page text and on a planted text 3ms
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > readEvidence: an absent lanes folder reads as no evidence; a table is read by option and suffix; an unparsable table is the named error 0ms
+   × RS-15 the comparison evidence of every accepted option (MF-148 C2) > --dry-report prints one line per option (13) with the ready and accepted flags, the empty cells, the waiting values and the RS-15 state 47ms
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > the committed tree passes (accepted is empty)
+Error: no gate RS-15
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > FAILs an accepted option with no evidence, a stale drawnSha, a different exclude list, a red verdict, or a stub table; PASSes a green one
+TypeError: Cannot read properties of undefined (reading 'includes')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > the newest table wins by startedAt, ties by the higher -rN; equal startedAt with different verdicts is refused
+TypeError: Cannot read properties of undefined (reading 'includes')
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > the inlined drawnSha and its exclude list equal the comparison tool on the committed page text and on a planted text
+TypeError: RS.drawnSha is not a function
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > readEvidence: an absent lanes folder reads as no evidence; a table is read by option and suffix; an unparsable table is the named error
+TypeError: RS.readEvidence is not a function
+ FAIL  src/tests/report-schema.logic.test.ts > RS-15 the comparison evidence of every accepted option (MF-148 C2) > --dry-report prints one line per option (13) with the ready and accepted flags, the empty cells, the waiting values and the RS-15 state
+AssertionError: expected 2 to be +0 // Object.is equality

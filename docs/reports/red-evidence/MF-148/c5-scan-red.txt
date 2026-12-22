@@ -1,0 +1,14 @@
+# c5 scan red: commit attempt at parent 31e2fc99f with the scan and card only, the baseline short of the mobile/src/lib/trackedLots.ts entry; the real tree's literal is named
+   × the option-literal scan (MF-148, task-560 C5) > GREEN: the source trees hold exactly the baseline literals 34ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): an option literal in a fresh file under src/lib fails 27ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a swapped literal in a listed file, and an ad section id, fail 26ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a stale baseline entry fails; a comment line is skipped 26ms
++   "mobile/src/lib/trackedLots.ts: option literal in a file not in the baseline (o1)",
+     64|   it('RED (planted): an option literal in a fresh file under src/lib f…
+ FAIL  src/tests/surfaces/option-literal-scan.logic.test.ts > the option-literal scan (MF-148, task-560 C5) > RED (planted): an option literal in a fresh file under src/lib fails
++   "mobile/src/lib/trackedLots.ts: option literal in a file not in the baseline (o1)",
+    "src/lib/planted/option.ts: option literal in a file not in the baseline (o3)",
+     64|   it('RED (planted): an option literal in a fresh file under src/lib f…
+"mobile/src/lib/trackedLots.ts: option literal in a file not in the baseline (ad_o2 | o1)"
++   "mobile/src/lib/trackedLots.ts: option literal in a file not in the baseline (o1)",
+      Tests  4 failed (4)

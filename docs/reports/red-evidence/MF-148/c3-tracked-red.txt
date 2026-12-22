@@ -1,0 +1,10 @@
+# c3 tracked red: the same commit attempt (parent 8b1e9e884)
+   × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a favourite not in ready (Option 5) keeps its stored id and the row falls back to Option 1 4ms
+   × L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with no lineage, a favourite not in ready falls back to Option 1 and a ready favourite is kept (task-560, MF-148 C3) 1ms
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > a favourite not in ready (Option 5) keeps its stored id and the row falls back to Option 1
+- Expected
++ Received
+--
+ FAIL  src/tests/parcels-tracked.infra.test.ts > L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542) > with no lineage, a favourite not in ready falls back to Option 1 and a ready favourite is kept (task-560, MF-148 C3)
+- Expected
++ Received
