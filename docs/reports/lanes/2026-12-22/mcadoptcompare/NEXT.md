@@ -1,6 +1,6 @@
 # NEXT.md, lane mcadoptcompare, task-559 (ADOPT.COMPARE, MF-147), plan PLAN-559-v2
 
-Lane started 2026-12-22 11:25 EST; worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptcompare, branch wf2/mcadoptcompare, launch commit 482fe9e6a.
+Lane started 2026-12-22 11:25 EST; worktree ~/Buildo-wt-mcadoptcompare, branch wf2/mcadoptcompare, launch commit 482fe9e6a.
 Mock pinned: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2.
 
 ## Checklist A to F (copied from plan section 19, RR-1242; ticked in order)
@@ -42,3 +42,19 @@ Mock pinned: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html sh
 - C0 6517e60e6 11:27:43 (records). C1 613c1828c 11:29:31 (the A1 note; message scope changed from docs(mcadopt-standard) to docs(137_mcqueue): the commit-msg hook refused the planned scope, which has no spec number; the task-558 precedent scope used).
 - Trial: PASS (TRIAL.md). Fixes 1 (maps stand-in); bytes 4,990.
 - B2 generators: npm in mobile only; lockfile +161 lines; npm ci completes. Off-list paths: none appeared.
+- C2 63222b6b7 11:51:43 (trial; the card file joins every work commit: check-backlog-task refused C2 without it, remedy taken). C3 bae4660b9 11:59:47 (tool). C4 324d35fb1 12:02:52 (card test). C5 765d64e29 12:08:49 (measure spec, config, Spec 98 note).
+- C5b 35c3d8878 12:10:24 and C5c 61364fb8b 12:12:04: two tool corrections found by reading the baseline runs before any table was committed (the record line of plan 8; the mock path written from ~). Those runs' tables were removed uncommitted.
+- Measure flags (plan 7d, read from npx expo start --help, Expo CLI 58.1.22): --web --port 8099 --localhost, env CI=1, BROWSER=none, REPORT_COMPARE_WEB=1, two placeholder public supabase values. The spec loads the tool by a dynamic import of its file URL (the runner compiles the spec to CommonJS; a static import of the .mjs failed with exports is not defined).
+- A subset trial run (o1, o7; states slow and part; 36 layouts, 1.5 min) passed into a scratch folder, not committed.
+- C6 baseline run: 10 measured options passed in 24.8 s; 13 tables (10 full, 3 stubs o5, o6, o8). Header counts (map / text / unpaired / failed): o1 9/23/153/34; o2 9/24/148/35; o3 8/22/134/32; o4 8/19/139/28; o7 8/20/100/29; o9 8/9/96/19; o10 8/19/101/29; o11 8/18/106/28; o12 8/18/106/28; o13 8/18/106/28.
+- Label grep (plan 8): 20 label strings taken from the live mock in memory (208 candidates, option-1 at rest); 1 of 20 matched, only inside a mock data-key value (the key BUILD_CARD_PAIRS.Height holds the word); with every key value blanked, 0 of 20. No mock text in any table. Recorded for the grounder (M7: keys are allowed in rows, plan 7b).
+- The C2 red evidence had absolute paths under the machine user folder from the runner's error text; written from ~ in C6 (text otherwise unchanged).
+
+## Checklist results so far
+- B1 readers traced: no reader of plan section 14 was edited; the station is the check (pending).
+- B2 generators: npm in mobile only (lockfile +161, npm ci completes); no other generator run; no off-list write appeared (git status clean of off-list paths at every commit).
+- B3 Files line: every changed path is on the Files line, plus the launch review context (docs/reports/reviews/task-559/context-r3.md, named by the brief) and the lane folder.
+- B5 size: review diff 114,892 bytes after C5 (stop 185,000); tables, lockfile and lane folder exempt.
+- B7 traps: trap 11 met (one pass, suffixless first run); trap 2 met.
+- B8: no queue or card-file cite in any work file.
+- E1 done. E2: no stop met (trial within bound; size under stop).
