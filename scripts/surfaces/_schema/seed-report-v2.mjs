@@ -721,17 +721,20 @@ const pres = {
     first_party: true,
     never_inside_card: true,
     targeting_from: Object.keys(AD.targeting_keys),
-    targeting_excludes: 'user identity (targeting runs server-side on the lot / scenario context only)',
+    // task-560 (MF-148, dated 2026-12-22; RR-1287): the targeting text rewritten for the four per-caller positions, the prior text kept in the note.
+    targeting_excludes: 'user identity and user-entered facts and income (targeting runs server-side on the lot / scenario context only; FE-22); the four ad positions are declared per signed-in caller, and serving a sponsor to a caller is owed to task-216 (nothing is served yet). Dated note 2026-12-22 (task-560, MF-148; RR-1287, operator, verbatim: "when the ad slots are declared in the standard element set, each slot\'s sponsor should come from data per user, not per option."): the sponsor is per user, and targeting still never uses user-entered facts (FE-22, Spec 135 line 44). Prior text: user identity (targeting runs server-side on the lot / scenario context only)',
     note: 'Q-7 (decided; operator: "This will be targeted ads from us"): first-party targeted ads, a separate top-level offers[] list, never inside parcel.* (Spec 100 §2.1). Q-8 (decided): two slots — after the scenario cards (detail_footer) and in the renovation section; never inside a card; always labelled Sponsored. Placement home is the placements table (Spec 128 R-34 (i)); this list is what projects into it. Disclosure: Spec 128 R-17 (FAIL) + R-34 (ii) blocking. MF-20 (operator 2026-11-09, "all approved as recommended"): the response channel is the declared ui.ad_slots.* fields bound to the ad contract (scripts/surfaces/_schema/ad-contract.json); offers[] stays the deferred serving list. A third slot, scenario_card, sits BESIDE each scenario card. Targeting keys are database keys only (zone_class, building_type, design_option); the retired keys scenario, building_class, has_suite and renovation have no database source yet and return when their rows land; income is never a key (pending a human-rights review).',
     placements: [
       { key: 'detail_footer', position: 'after the scenario cards', declared_on: 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json offers', max_slots: 1, targeting: ['building_type', 'design_option', 'zone_class'], disclosure: { label: 'Sponsored', check_id: 'parceldetail_offers_disclosure', severity: 'FAIL', blocking: true } },
       { key: 'renovation_section', position: 'in the renovation section', declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: 'report_renovation_offers_disclosure', severity: 'FAIL', blocking: true } },
       { key: 'scenario_card', position: 'beside each scenario card', declared_on: null, max_slots: 1, targeting: ['building_type', 'design_option'], disclosure: { label: 'Sponsored', check_id: 'report_scenario_card_offers_disclosure', severity: 'FAIL', blocking: true } },
-      // MF-157 (task-569, PLAN-569-v3 section 3.6, dated 2026-12-22; RR-1286 item 5 "beneath today's one on each option", each switchable, four kinds named;
-      // RR-1287 each slot's sponsor from data per user): the four positions, each on false (turning one on, with its kind, is task-560's edit in this block).
-      // position_kinds and the position text are ruled data (RR-1286 item 5, A4), not read from the signed mock; targeting_excludes above is knowingly
-      // stale for these four until task-560 rewrites it. The kinds are read from AD.position_kinds (one home: the ad contract), position N taking kind N.
-      ...(AD.position_kinds ?? []).map((kind, i) => ({ key: `ad_position_${i + 1}`, position: `beneath the option, position ${i + 1}`, declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: `report_ad_position_${i + 1}_offers_disclosure`, severity: 'FAIL', blocking: true }, on: false, kind })),
+      // task-560 (MF-148, plan 3.5, dated 2026-12-22; RR-1286 "switch on and off", RR-1292): position 1 (land_surveyor) is on, positions 2 to 4 stay off;
+      // targeting_excludes above is rewritten for the four positions. Prior (MF-157, task-569, PLAN-569-v3 section 3.6, dated 2026-12-22; RR-1286 item 5
+      // "beneath today's one on each option", each switchable, four kinds named; RR-1287 each slot's sponsor from data per user): the four positions, each on
+      // false (turning one on, with its kind, is task-560's edit in this block); targeting_excludes knowingly stale for these four until task-560 rewrote it.
+      // position_kinds and the position text are ruled data (RR-1286 item 5, A4), not read from the signed mock. The kinds are read from AD.position_kinds
+      // (one home: the ad contract), position N taking kind N.
+      ...(AD.position_kinds ?? []).map((kind, i) => ({ key: `ad_position_${i + 1}`, position: `beneath the option, position ${i + 1}`, declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: `report_ad_position_${i + 1}_offers_disclosure`, severity: 'FAIL', blocking: true }, on: i === 0, kind })),
     ],
   },
   street_view: {

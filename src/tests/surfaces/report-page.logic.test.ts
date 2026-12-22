@@ -75,7 +75,9 @@ const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', '
 // task-138 (MF-141 C2, dated 2026-12-20; PLAN-138-v2 section 2): o7 and the five renovation sections o9 to o13 then the renovation ad section before o8; prior order: ... 'option' x6 after the ad, then 'legal'.
 // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.1; RR-1228): the house_details section (shown when house_details_open) sits before o7, the
 // first renovation option; prior order: ... 'option' x4 after the ad, then 'option' x6 (o7, o9 to o13).
-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'house_details', 'option', 'option', 'option', 'option', 'option', 'option', 'ad', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
+// task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): every option section is followed by its own ad section (ad_oN, option oN, bound to ad_position_1), 25 kinds become 37; prior pin: ['title',
+// 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'house_details', 'option' x6, 'ad', 'option', 'legal', 'lot_facts', 'footer', 'sheet'].
+const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'house_details', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'ad', 'option', 'ad', 'legal', 'lot_facts', 'footer', 'sheet'];
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
@@ -262,13 +264,14 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
   });
   it('a dead-labelled card, an absent card file and an unreadable status each fail by name', () => {
     const t = clone(table());
-    (t.owed as Json[])[0]!.task = 'task-216';
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the dead example is a made-up id through the fake card (task-216 loses its dead label when it is rescoped after this card); prior: task-216 read from its card file.
+    (t.owed as Json[])[0]!.task = 'task-77776';
     (t.owed as Json[])[1]!.task = 'task-99999';
     (t.owed as Json[])[2]!.task = 'task-77777';
-    const fake = (id: string): Card => (id === 'task-77777' ? { status: null, dead: false } : card(id));
+    const fake = (id: string): Card => (id === 'task-77777' ? { status: null, dead: false } : id === 'task-77776' ? { status: 'LATER', dead: true } : card(id));
     const ps = openCardProblems(t, fake);
     expect(ps).toHaveLength(3);
-    expect(ps[0]).toMatch(/^task-216 \(labelled dead\)/);
+    expect(ps[0]).toMatch(/^task-77776 \(labelled dead\)/);
     expect(ps[1]).toMatch(/^task-99999 \(no card file\)/);
     expect(ps[2]).toMatch(/^task-77777 \(no readable status\)/);
   });
@@ -285,7 +288,8 @@ const PINNED_NO_TASK_GAPS = [
   'o6 B17 owed', 'o6 B6 size.badge', 'o6 B6 size.value', 'o6 B14 nbr.answer',
   'o8 R+31 owed', 'o8 B8 owed', 'o8 B17 owed', 'o8 ROOF owed', 'o8 B5 owed', 'o8 B6 size.badge', 'o8 B6 size.value', 'o8 B14 nbr.answer',
   'o8 B7 cost.value',
-  'o3 B9.8 owed', 'o3 B9.9 owed', 'o3 B9.10 owed', 'o3 D2 owed',
+  // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the o3 D2 row closes (ad_o3 places D2) and the ad_o2 D1 owed row opens (per-caller serving and the scenario_card rework, NO TASK); prior pin 'o3 D2 owed'.
+  'o3 B9.8 owed', 'o3 B9.9 owed', 'o3 B9.10 owed', 'ad_o2 D1 owed',
   'lot F8 row.value',
 ].sort();
 // task-132 (MF-119 C1a, dated 2026-12-18; RR-0997, RR-1016): the o1 and o2 cost badge, cost rate and B10.5 cost row value are removed, so 12 -> 6;
@@ -350,7 +354,8 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () 
   // task-554 (MF-142 C2, dated 2026-12-20): + one VIEW-S entry on each of o7 and o9 to o13; prior pin { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 }, 33 entries.
   // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): R+24 closes, so o7 4 -> 3 and 39 -> 38; prior pin { ..., o7: 4, ... }, 39 entries,
   // prior title 'the owed list holds 39 entries, pinned by section'.
-  const PINNED = { o1: 2, o2: 1, o3: 8, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
+  // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): o3 8 -> 7 (the D2 row closes) and ad_o2 1 (the per-caller serving row); the total holds at 38; prior pin { ..., o3: 8, ... } with no ad_o2.
+  const PINNED = { o1: 2, o2: 1, o3: 7, ad_o2: 1, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
   it('the owed list holds 38 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
     expect((table().owed as Json[]).length).toBe(38); // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
@@ -429,7 +434,7 @@ describe('P2b MF-19 page flags fail closed (OUTPUT folds CR-1, RG-2)', () => {
   it('an ad section carrying when throws (an ad section is shown by its creative only, never by a flag)', () => {
     const a = T();
     (a.sections as Json[]).find((s) => s.kind === 'ad')!.when = 'lot_size_entered';
-    expect(() => buildPage(response(), withPage(a))).toThrow(/RR-PAGE ad_o2: an ad section takes no when/);
+    expect(() => buildPage(response(), withPage(a))).toThrow(/RR-PAGE ad_o1: an ad section takes no when/); // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the first ad section is ad_o1; prior pin ad_o2
   });
   it('control: the committed table and fixture build', () => {
     expect(() => buildPage(response(), reportCtx)).not.toThrow();
@@ -517,22 +522,58 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 6): the patch replaces the v21 hidden list, so the six renovation options draw (no renovation creative in v21, so no ad_reno);
     // prior list ['o4', 'o5', 'o6', 'o7', 'o8'].
-    const rest = ['o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): each shown option is followed by its ad section on the one shared field; o5, o6 and o8 are hidden by the server's ready list (project.ts),
+    // which this patched response does not pass through; prior: o5 to o8 carry no scenario, so the server never hides them; prior pin ['o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8'].
+    const rest = ['o4', 'ad_o4', 'o5', 'ad_o5', 'o6', 'ad_o6', 'o7', 'ad_o7', 'o9', 'ad_o9', 'o10', 'ad_o10', 'o11', 'ad_o11', 'o12', 'ad_o12', 'o13', 'ad_o13', 'o8', 'ad_o8'];
     const tail = [...rest, 'legal', 'lot', 'footer', 'sheet']; // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot; prior: lot, legal
-    expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', ...tail]);
-    expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'ad_o2', ...tail]);
+    expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', 'ad_o3', ...tail]);
+    expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'ad_o1', 'o2', 'ad_o2', ...tail]);
     expect(order({ hidden: ['o1', 'o3'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', ...tail]);
-    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-138 (MF-141 C2, dated 2026-12-20): + o9 to o13 (hidden patched); prior ... 'o7', 'o8', ... // task-132 C3: legal before lot
+    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', ...rest.slice(1), 'legal', 'lot', 'footer', 'sheet']); // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): + the ad sections; prior pin ['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8', 'legal', 'lot', 'footer', 'sheet']. // task-138 (MF-141 C2, dated 2026-12-20): + o9 to o13 (hidden patched); prior ... 'o7', 'o8', ... // task-132 C3: legal before lot
     const r = clone(response());
-    r.values.ad_scenario_detached_house_flat_or_shallow_roof = null;
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the one shared field ad_position_1 null draws no ad section at all; prior plant: ad_scenario_detached_house_flat_or_shallow_roof null.
+    r.values.ad_position_1 = null;
     r.hidden = ['o1'];
-    expect((buildPage(r, reportCtx).sections as Json[]).map((s) => s.id)).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'o3', ...tail]);
+    expect((buildPage(r, reportCtx).sections as Json[]).map((s) => s.id)).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'o3', ...tail.filter((id) => !id.startsWith('ad_'))]);
   });
   it('MF-20 D-7 in the page path: no scenario ad beside a hidden or not_evaluated option', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     expect(order({ hidden: ['o2'] })).not.toContain('ad_o2');
-    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8', 'legal', 'lot', 'footer', 'sheet']); // task-138 (MF-141 C2, dated 2026-12-20): the v21 response hides o7 and o9 to o13 (no stored renovation row); prior ... 'o6', 'o7', 'o8', ... // task-132 C3: legal before lot
+    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'ad_o1', 'o2', 'o3', 'ad_o3', 'o4', 'ad_o4', 'o5', 'ad_o5', 'o6', 'ad_o6', 'o8', 'ad_o8', 'legal', 'lot', 'footer', 'sheet']); // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the shown options keep their ad sections; prior pin without them. // task-138 (MF-141 C2, dated 2026-12-20): the v21 response hides o7 and o9 to o13 (no stored renovation row); prior ... 'o6', 'o7', 'o8', ... // task-132 C3: legal before lot
     expect(order({ not_evaluated: ['o1'] })).toContain('ad_o2');
+    expect(order({ not_evaluated: ['o1'] })).not.toContain('ad_o1');
+    expect(order({ not_evaluated: ['o4'] })).not.toContain('ad_o4');
+  });
+  // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4), plan 3.5 and 3.6: the ad anchor and the position switch. Each case is a planted copy.
+  it('task-560: each ad section follows its own option and its after_option sections; two on one option keep table order; one field may bind 13 sections', () => {
+    const ids = (buildPage(clone(response()), reportCtx).sections as Json[]).map((s) => s.id);
+    expect(ids.slice(ids.indexOf('o1'), ids.indexOf('o1') + 4)).toEqual(['o1', 'lot_size', 'ad_o1', 'o2']);
+    expect((table().sections as Json[]).filter((s) => s.kind === 'ad' && s.field === 'ad_position_1').map((s) => s.option)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13', 'o8']);
+    const t = clone(table());
+    const at = (t.sections as Json[]).findIndex((s) => s.id === 'ad_o2');
+    (t.sections as Json[]).splice(at + 1, 0, { kind: 'ad', id: 'ad_o2_p2', field: 'ad_position_2', option: 'o2', brief: 'D1', parts: [] });
+    const r = clone(response());
+    r.values.ad_position_2 = 'Second sponsor';
+    const on2 = clone(reportCtx.content);
+    ((on2.ad_placements.placements as Json[]).find((p) => p.key === 'ad_position_2') as Json).on = true;
+    const two = (buildPage(r, { ...reportCtx, page: t, content: on2 }).sections as Json[]).map((s) => s.id);
+    expect(two.slice(two.indexOf('o2'), two.indexOf('o2') + 4)).toEqual(['o2', 'ad_o2', 'ad_o2_p2', 'o3']);
+    // position 2 off (the seeded default) draws no section for it, never an empty box
+    const off = (buildPage(r, { ...reportCtx, page: t }).sections as Json[]).map((s) => s.id);
+    expect(off).not.toContain('ad_o2_p2');
+  });
+  it('task-560: position 1 switched off, or its placement entry missing, draws no ad section and throws nothing', () => {
+    const offCtx = clone(reportCtx.content);
+    ((offCtx.ad_placements.placements as Json[]).find((p) => p.key === 'ad_position_1') as Json).on = false;
+    expect((buildPage(clone(response()), { ...reportCtx, content: offCtx }).sections as Json[]).some((s) => s.kind === 'ad')).toBe(false);
+    const gone = clone(reportCtx.content);
+    gone.ad_placements.placements = (gone.ad_placements.placements as Json[]).filter((p) => p.key !== 'ad_position_1');
+    expect((buildPage(clone(response()), { ...reportCtx, content: gone }).sections as Json[]).some((s) => s.kind === 'ad')).toBe(false);
+  });
+  it('task-560: an ad section whose option is not an option section is refused by name', () => {
+    const t = clone(table());
+    ((t.sections as Json[]).find((s) => s.id === 'ad_o1') as Json).option = 'o99';
+    expect(has(problemsOf(() => buildPage(clone(response()), { ...reportCtx, page: t })), 'RR-PAGE ad_o1: option o99 is not an option section')).toBe(true);
   });
   it('the shown-option lists are option ids in a list', () => {
     for (const k of ['hidden', 'not_evaluated']) {
@@ -563,9 +604,10 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
     const ad = (t: Json): Json => (t.sections as Json[]).find((s) => s.kind === 'ad') as Json;
     const opt = (t: Json): Json => (t.sections as Json[]).find((s) => s.kind === 'option') as Json;
     const plant = (fn: (t: Json) => void, prefix: string): void => { const t = base(); fn(t); expect(has(problemsOf(() => assertPage(t, reportCtx)), prefix), prefix).toBe(true); };
-    plant((t) => { ad(t).ad.disclosure = 'Ad'; }, 'RR-SLOT ad_scenario_detached_house_flat_or_shallow_roof: disclosure is not content.sponsored_label');
-    plant((t) => { ad(t).ad.slot = 'bogus'; }, 'RR-SLOT ad_scenario_detached_house_flat_or_shallow_roof: slot bogus is not in the ad contract');
-    plant((t) => { ad(t).parts = [clone(opt(t).parts[0])]; }, 'RR-SLOT ad_o2: an ad section has no parts');
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): the first ad section is ad_o1 on the shared field ad_position_1; prior plants named ad_scenario_detached_house_flat_or_shallow_roof and ad_o2.
+    plant((t) => { ad(t).ad.disclosure = 'Ad'; }, 'RR-SLOT ad_position_1: disclosure is not content.sponsored_label');
+    plant((t) => { ad(t).ad.slot = 'bogus'; }, 'RR-SLOT ad_position_1: slot bogus is not in the ad contract');
+    plant((t) => { ad(t).parts = [clone(opt(t).parts[0])]; }, 'RR-SLOT ad_o1: an ad section has no parts');
     plant((t) => { opt(t).ad = clone(ad(t).ad); }, 'RR-SLOT o1: an ad is never inside a option section');
     plant((t) => { ((opt(t).parts as Json[]).find((p) => p.kind === 'pending') as Json).text = 'Medium confidence'; }, 'RR-CONTENT o1.');
     plant((t) => { ((opt(t).parts as Json[]).find((p) => p.kind === 'value') as Json).field = 'nope'; }, 'RR-FIELD nope');
@@ -629,9 +671,10 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     expect(((two.sections as Json[]).find((x) => x.id === 'o4')!.parts as Json[]).filter((p) => p.role === 'title')).toHaveLength(2);
     expect(() => buildPage({ ...response(), flags: { ...response().flags, title_flat_o4: false, title_pitched_o4: false, title_plain_o4: false } }, reportCtx)).toThrow(/option o4 has no built part title/);
   });
-  it('task-132: Option 4 has no ad section and no nbr.pointer part; its Can you build bigger? answer stays the pending available text (RR-0762 D2)', () => {
+  // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): Option 4 gains its ad section ad_o4 on the shared per-caller field (prior: no ad section); the nbr.pointer half holds.
+  it('task-132: Option 4 has its ad section on the shared field and no nbr.pointer part; its Can you build bigger? answer stays the pending available text (RR-0762 D2)', () => {
     const t = table();
-    expect((t.sections as Json[]).some((x) => x.id === 'ad_o4')).toBe(false);
+    expect((t.sections as Json[]).find((x) => x.id === 'ad_o4')).toEqual({ kind: 'ad', id: 'ad_o4', field: 'ad_position_1', option: 'o4', brief: 'D1', parts: [] });
     const o4 = (t.sections as Json[]).find((x) => x.id === 'o4') as Json;
     expect((o4.parts as Json[]).some((p) => p.role === 'nbr.pointer')).toBe(false);
     expect((o4.parts as Json[]).filter((p) => p.role === 'bigger.answer').map((p) => p.pending)).toEqual(['available']);
@@ -672,7 +715,8 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     const planted = clone(reportCtx) as Json; // task-484: o5 to o8 are always drawn, so the empty case is proven on a table without them
     // task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 8): + o9 to o13 in the planted drop list; prior list o5 to o8.
     const DROP = ['o5', 'o6', 'o7', 'o8', 'o9', 'o10', 'o11', 'o12', 'o13'];
-    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !DROP.includes(s.id));
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287): an ad section names its option, so the dropped options take their ad sections with them; prior filter: the id only.
+    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !DROP.includes(s.id) && !DROP.includes(s.option));
     const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;
     sm.parts = (sm.parts as Json[]).filter((p) => !DROP.includes(p.option));
     // task-506 (MF-110 stage 2), dated 2026-12-04: the v21 response now sends o5.nbr.answer and o7.nbr.answer, keys of the dropped sections, so the planted
@@ -841,7 +885,8 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
     // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).
     // task-132 (MF-119 C3, dated 2026-12-19; plan section 9 point A; RR-1018): legal before lot_facts; prior: lot_facts, legal.
     // task-138 (MF-141 C2, dated 2026-12-20; RR-1228): the v21 golden hides the six renovation options, so Options 1 to 6 and 8 draw; prior list held six options after the ad.
-    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'legal', 'lot_facts', 'footer', 'sheet'];
+    // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): an ad follows each shown option (the v21 response carries the one shared field); prior pin ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option' x5, 'legal', 'lot_facts', 'footer', 'sheet'].
+    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'option', 'ad', 'legal', 'lot_facts', 'footer', 'sheet'];
     for (const t of TARGETS as string[]) {
       const v = pageViewOf(golden(t).rendered_tree, { target: t }, reportCtx) as Json;
       const expanded = (reportCtx.layout as Json).targets[t].details === 'expanded';
@@ -2256,7 +2301,7 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
   // T11: one Sponsored slot after o13, the declared renovation_section, inside no option
   it('T11: ad_reno follows o13 and binds renovation_section; planted: an undeclared field (RR-FIELD) and a declared non-slot field (RR-SLOT); page_no_ad holds no renovation_section value', () => {
     const ids = (table().sections as Json[]).map((x) => x.id);
-    expect(ids.slice(ids.indexOf('o13'), ids.indexOf('o13') + 3)).toEqual(['o13', 'ad_reno', 'o8']);
+    expect(ids.slice(ids.indexOf('o13'), ids.indexOf('o13') + 3)).toEqual(['o13', 'ad_o13', 'ad_reno']); // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): o13's own ad section comes first; prior pin ['o13', 'ad_reno', 'o8']
     expect(sec(table(), 'ad_reno')).toEqual({ kind: 'ad', id: 'ad_reno', field: 'renovation_section', brief: 'D1', parts: [] });
     const plant = (field: string): string[] => {
       const t = clone(table());

@@ -73,7 +73,7 @@
       "lot.ambiguous.value": "No",
       "lot.major_street.value": "Yes",
       "sheet.record": "3,057 sq ft · 284 m²",
-      "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed",
+      "ad_position_1": "Get your lot surveyed",
       "o1.row.heritage": "No",
       "o1.row.ravine": "No",
       "o1.row.corner": "No",
@@ -2759,6 +2759,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o1",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o2",
         "scenario": "detached_house/flat_or_shallow_roof",
@@ -4380,13 +4394,12 @@
         "id": "ad_o2",
         "brief": "D1",
         "ad": {
-          "field": "ad_scenario_detached_house_flat_or_shallow_roof",
-          "slot": "scenario_card",
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
           "source": "ad_slot",
-          "label": "Sponsored slot (beside the detached_house/flat_or_shallow_roof card)",
+          "label": "Sponsored slot (ad position 1)",
           "value": "Get your lot surveyed",
-          "disclosure": "Sponsored",
-          "scenario": "detached_house/flat_or_shallow_roof"
+          "disclosure": "Sponsored"
         },
         "parts": []
       },
@@ -5169,6 +5182,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o3",
+        "brief": "D2",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o4",
         "scenario": "house_with_secondary_suite",
@@ -5924,6 +5951,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o4",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o5",
         "parts": [
@@ -6019,6 +6060,20 @@
             "text": "Not yet evaluated"
           }
         ]
+      },
+      {
+        "kind": "ad",
+        "id": "ad_o5",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
       },
       {
         "kind": "option",
@@ -6118,6 +6173,20 @@
         ]
       },
       {
+        "kind": "ad",
+        "id": "ad_o6",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
+      },
+      {
         "kind": "option",
         "id": "o8",
         "parts": [
@@ -6213,6 +6282,20 @@
             "text": "Not yet evaluated"
           }
         ]
+      },
+      {
+        "kind": "ad",
+        "id": "ad_o8",
+        "brief": "D1",
+        "ad": {
+          "field": "ad_position_1",
+          "slot": "ad_position_1",
+          "source": "ad_slot",
+          "label": "Sponsored slot (ad position 1)",
+          "value": "Get your lot surveyed",
+          "disclosure": "Sponsored"
+        },
+        "parts": []
       },
       {
         "kind": "legal",
@@ -6660,14 +6743,14 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "ea20ed35cc73b3b5",
+    "response_fixture": "a16d906a1d50ef4d",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "f5bb05e73323a64c",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "93f2392d5907f4f1",
+      "scripts/surfaces/_schema/report-presentation.json": "58a6d92f3a6d993c",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "1e62b738fdaef627",
-      "scripts/surfaces/_schema/report-page.json": "be8efe5022e2ad40",
+      "scripts/surfaces/_schema/report-v2.decl.json": "df0fee59e421d943",
+      "scripts/surfaces/_schema/report-page.json": "bc8046891dfc16ee",
       "scripts/surfaces/_schema/report-page.schema.json": "1df83e4214f8369a"
     }
   }

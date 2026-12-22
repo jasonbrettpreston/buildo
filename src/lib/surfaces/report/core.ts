@@ -86,6 +86,12 @@ const slotOf = (f: Json, v: unknown, ctx: ReportCtx): Json | null => {
   if (!ad) throw new ReportRenderError(['RR-SLOT ad contract missing']);
   if (v === null || v === '') return null;
   const member = String(f.source).split(':')[1] as string;
+  // task-560 (MF-148, plan 3.5; RR-1286 "switch on and off"): the slot's placement entry in report-presentation.json ad_placements is read with an
+  // optional chain; a missing entry draws nothing, and a caller-resolved position (ad_position_1 to 4) draws only when its on is true. An absent on
+  // reads as on only for the three older placements, which carry none (positions 2 to 4 are seeded off). Off is the same as an empty creative: no box.
+  const entry = ((ctx.content?.ad_placements?.placements ?? []) as Json[]).find((x) => x?.key === member);
+  if (!entry) return null;
+  if (((ad.caller_resolved_slots ?? []) as string[]).includes(member) && entry.on !== true) return null;
   const scenario = Object.entries(ad.scenario_fields ?? {}).find(([, name]) => name === f.name)?.[0];
   return { field: String(f.name), slot: member, source: AD_KIND, label: String(f.label), value: String(v), disclosure: String(ctx.content.sponsored_label), ...(scenario !== undefined ? { scenario } : {}) };
 };
@@ -724,6 +730,8 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     if (!Array.isArray(vocab)) out.push(`RR-PAGE ${String(s.id)}: unknown section kind ${String(s.kind)}`);
     if (s.kind === AD_KIND_SECTION) { // MF-20 path: a declared ad_slot field; a null or empty creative yields no section (no empty box)
       if (s.when !== undefined) out.push(`RR-PAGE ${String(s.id)}: an ad section takes no when (it shows by its creative only; MF-19 OUTPUT fold RG-2)`);
+      // task-560 (MF-148, plan 3.6): an ad section's option key, when present, names the option section it follows.
+      if (s.option !== undefined && !(T.sections as Json[]).some((x) => x.kind === 'option' && x.id === s.option)) out.push(`RR-PAGE ${String(s.id)}: option ${String(s.option)} is not an option section`);
       const f = oneField(fields, s.field, String(s.id), out);
       if (f && kindOf(f) !== AD_KIND) out.push(`RR-SLOT ${String(s.field)}: field is not declared with kind ${AD_KIND}`);
       keys.add(String(s.field));
@@ -849,9 +857,11 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`
   // (option ids shown with a not_evaluated result). A hidden option is left out. A section anchored `after_option: N` follows the N-th SHOWN option,
-  // or the last shown option when fewer show: positions follow the visible cards (brief v4 review). A scenario ad (its slot names a scenario,
-  // ad-contract.json scenario_fields) follows ITS OWN option card and is left out when that option is hidden or not_evaluated (MF-20 D-7, operator
-  // "4. D-7 yes": no scenario ad beside a card that is not permitted or not evaluated). Nothing anchored is ever dropped silently.
+  // or the last shown option when fewer show: positions follow the visible cards (brief v4 review). An ad section with an option key (task-560, MF-148,
+  // dated 2026-12-22; RR-1287) follows ITS OWN option card, after the card's after_option sections and in table order with the other ad sections of
+  // that option, and is left out when that option is hidden or not_evaluated (MF-20 D-7, operator "4. D-7 yes": no ad beside a card that is not
+  // permitted or not evaluated); prior: a scenario ad (its slot names a scenario, ad-contract.json scenario_fields) followed its own option by scenario.
+  // An ad section with no option key (ad_reno) keeps its table place. Nothing anchored is ever dropped silently.
   const optionIds = (T.sections as Json[]).filter((x) => x.kind === 'option').map((x) => x.id);
   const listOf = (k: string): unknown[] => {
     const v = response?.[k];
@@ -940,7 +950,6 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
     b[1] = count === 0 ? null : { ...x, parts }; // no drawn option, no summary (never an empty "0 options" box)
   }
   if (out.length) throw new ReportRenderError(out);
-  const scenarioOf = (b: [Json, Json | null]): unknown => b[1]?.ad?.scenario;
   let lastOption = -1;
   built.forEach(([t], i) => { if (t.kind === 'option') lastOption = i; });
   const anchored = built.filter(([t]) => t.after_option !== undefined);
@@ -950,15 +959,15 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   const place = (b: [Json, Json | null]): void => { placed.add(b); if (b[1]) ordered.push(b[1]); };
   built.forEach((b, i) => {
     const [t, x] = b;
-    if (t.after_option !== undefined || scenarioOf(b) !== undefined) return;
+    if (t.after_option !== undefined || (t.kind === AD_KIND_SECTION && t.option !== undefined)) return;
     if (t.kind === 'option') {
       if (hidden.includes(t.id)) return;
       if (x) ordered.push(x);
       shown.push(t.id);
       for (const a of anchored) if (a[0].after_option === shown.length) place(a);
-      // task-484 (MF-106): an option section with no scenario (Options 5 to 8 today) has no scenario ad; without this guard every unplaced section
-      // (scenarioOf undefined) would match it and be placed again.
-      if (!notEvaluated.includes(t.id) && t.scenario !== undefined) for (const a of built) if (scenarioOf(a) === t.scenario) place(a);
+      // task-560 (MF-148, plan 3.6): the ad sections whose option key names this option, in table order; prior (task-484): the scenario ad whose slot
+      // named this option's scenario, guarded so an option with no scenario placed none.
+      if (!notEvaluated.includes(t.id)) for (const a of built) if (a[0].kind === AD_KIND_SECTION && a[0].option === t.id) place(a);
       return;
     }
     if (i > lastOption) for (const a of anchored) if (!placed.has(a)) place(a);
