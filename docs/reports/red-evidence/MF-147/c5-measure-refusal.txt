@@ -1,0 +1,17 @@
+# MF-147 C5 measure refusal evidence, 2026-12-22: the CLI run three times with a bad input; each refuses before the e2e runner is spawned (no runner output follows the refusal line) and writes nothing (the out folder does not exist after the run).
+
+## case: --sha 0000000000000000000000000000000000000000000000000000000000000000 --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html
+report-compare: the mock sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 does not match the pinned 0000000000000000000000000000000000000000000000000000000000000000; refused
+exit=1
+out folder exists after the run: no
+
+## case: --sha c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 --mock /nonexistent/report-phone-v32.html
+report-compare: the mock /nonexistent/report-phone-v32.html is unreadable; refused
+exit=1
+out folder exists after the run: no
+
+## case: --sha c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2 --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html --states slow,dusk
+report-compare: --states value dusk is not in the switch map
+exit=1
+out folder exists after the run: no
+
