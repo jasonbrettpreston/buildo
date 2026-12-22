@@ -302,7 +302,8 @@ describe('MF-95 C — the thirteen RR-0384 rows', () => {
       // the ! is safe: fresh holds only rows with exactly one lock (its filter above)
       const lock = r.locks[0]!.replace(/[.]/g, '\\.');
       if (r.status === 'RULED') expect(text, r.id).toMatch(new RegExp(`^- \\*\\*fe\\.${r.id.slice(3)}\\*\\* [^\\n]*\\n {2}Status: RULED [^\\n]* · Enforced by: ${lock}(?: · [^\\n]*)?$`, 'm'));
-      else expect(text, r.id).toMatch(new RegExp(`^- \\*\\*fe\\.${r.id.slice(3)}\\*\\* [^\\n]*\\n {2}Status: OWED · lock owed: ${lock}$`, 'm'));
+      // 2026-12-22 task-558: an OWED row may carry dated notes, so the generator note-count suffix is allowed; no "Enforced by" on an OWED line is still refused.
+      else expect(text, r.id).toMatch(new RegExp(`^- \\*\\*fe\\.${r.id.slice(3)}\\*\\* [^\\n]*\\n {2}Status: OWED · lock owed: ${lock}(?: · \\+\\d+ dated notes?)?$`, 'm'));
     }
   });
 
