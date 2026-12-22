@@ -6,8 +6,10 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 labels:
   - LANE-REPORT
+  - McAdopt
 milestone: m-3
 dependencies:
   - TASK-126
@@ -47,6 +49,7 @@ Files: none in the repo except the task file and its records (docs/reports/lanes
 Dependency (planner): - task-126 (BUILT and folded). - The settings card, only for files over 2,000,000 bytes. - The operator's exports. - Labels: LANE-REPORT. Priority: high.
 
 Text: planner Opus-Plan-126 (read-only), from its PLAN-126-v3 hand-back (~/Buildo-scratch/lanes-20261211/plan126/PLAN-126-v3-handback.txt); its text, not a ruling. The lane label is the orchestrator's reading. The plan is made and reviewed before any lane.
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -56,6 +59,13 @@ Text: planner Opus-Plan-126 (read-only), from its PLAN-126-v3 hand-back (~/Build
 - [ ] #3 The --write run on the test stack completes; its record lists every file written or skipped; a re-run skips all of them.
 - [ ] #4 Dev runs only on the operator's typed GO; its record is kept; a re-run on dev skips all.
 - [ ] #5 The operator opens Options 1 and 2 on his phone for a lot with a stored report and sees the main picture, the concept carousel with See blueprint and the From the side picture (task-126 AC #18).
+- [ ] #6 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [ ] #7 M2: not applicable: a load run with no repo code; the operator's phone walk of Options 1 and 2 (AC #5) is the look.
+- [ ] #8 M3: report-schema.mjs --check green at the board head the run is recorded on.
+- [ ] #9 M4: not applicable: no binding changes; the loaded rows follow the names task-126 parses.
+- [ ] #10 M5: no lines in mobile/src, src/lib or src/components; the run reuses task-126's batch import.
+- [ ] #11 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [ ] #12 M7: only run records enter the repo; no mock page file, mock-only text or trial data is loaded or committed.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,3 +81,9 @@ Text: planner Opus-Plan-126 (read-only), from its PLAN-126-v3 hand-back (~/Build
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Nothing else changes. It loads the concept pictures that task-567 (ADOPT.CONCEPTS) shows.
+<!-- SECTION:NOTES:END -->

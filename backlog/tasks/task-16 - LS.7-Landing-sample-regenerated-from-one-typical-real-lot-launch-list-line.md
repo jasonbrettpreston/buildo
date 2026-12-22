@@ -5,7 +5,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -19,7 +19,8 @@ labels:
   - comp:DN
   - comp:REN
 milestone: m-13
-dependencies: []
+dependencies:
+  - TASK-563
 references:
   - docs/reports/plan-import/raw/2026-11-19/sequence.json#1-2/LS.7
   - .cursor/MCFRONTEND-QUEUE.md#L498 sha256=2fccb3e82d5d
@@ -77,4 +78,6 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): moved to the last increment (launch gate) by the operator's ruling on the Increment 1-C plan.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1264, operator, verbatim: "Isn't the mock then also valuable if we do proceed with the web version or the sample for the landing page because this is the web copy we can use."; adoption plan revision 9, Part 2): moving the web landing onto the one shared engine is the job of task-563 (ADOPT.ENGINE-2), not this card. This card depends on task-563 and keeps its own job: the landing sample regenerated from one typical real lot. It stays at m-13.
 <!-- SECTION:NOTES:END -->

@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-21T15:05:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -16,6 +16,7 @@ labels:
   - evidence:planned
   - unverified
   - LANE-REPORT
+  - McAdopt
 milestone: m-3
 dependencies:
   - TASK-485
@@ -90,6 +91,7 @@ slicePart: (3) page section and binding (the files)
 planNote: gaps-r1: status READY after the dated note lifting R-IMG1..3 (operator 'yes' 2026-11-18); concept photos: 3 per scenario per lot-size band small / medium / large, with lot shape (Q-GAP-0 yes, Q-GAP-3 small/medium/large)
 who (plan text): operator (lifts the image hold) + image production; upload via MF-37
 element ids delivered: PIC, GAL, VIEW-S
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -112,6 +114,13 @@ element ids delivered: PIC, GAL, VIEW-S
 - [ ] #16 Side picture files can be produced from the tuner as role main with the /side key, or the card states the by-hand route; the manifest names the key.
 - [ ] #17 The import loads on the test stack first; the dev load runs only on the operator's typed GO.
 - [ ] #18 Own open item, not closable by tests: the operator opens Options 1 and 2 on his phone for a lot with a stored report and sees the main picture, the concept carousel with See blueprint, and the From the side picture with his labels.
+- [ ] #19 M1: this card's next plan review round carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [ ] #20 M2: applies to the first-open picture fix and the concept pictures: once task-559 has folded, the evidence for Options 1 and 2 on their switch subset is generated, current and green; before that the plan says so.
+- [ ] #21 M3: report-schema.mjs --check green; RS-13 strict for Options 1 and 2 once task-560 has landed RS-13.
+- [ ] #22 M4: picture places come from report-images.json keys and the concept words from the saved file names; no literal text or number in a binding.
+- [ ] #23 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the import reuses the admin upload validator and buildRule).
+- [ ] #24 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [ ] #25 M7: the diff holds no mock page file, mock-only text or trial data; picture files are loaded to storage, never committed.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -535,4 +544,6 @@ Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-55
 Dated note 2026-12-20 (orchestrator; RR-1018; task-554 plan 3.7 and its Final Summary): still owed, the media-row read: whether any media row of key o7, renovation_addition, back carries a storeys rule (if none does, the o7 picture choice does not change; if one does, the choice follows the Back storeys). No lane may connect to a database; the read rides the orchestrator's next DB job with a dev read (the job MF143-347 of task-555 is a candidate) and its answer is written here.
 
 Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#5; PLAN-555-v4 section 9.6): the earlier note said the media-row read "rides the orchestrator's next DB job with a dev read (the job MF143-347 of task-555 is a candidate)". That job is a settings insert rehearsed on the test stack and holds no media read, and no lane or orchestrator runs a dev step: the dev read needs the operator's typed GO in his terminal (RR-0709) and a read block of its own in a DB job. The read itself is unchanged: whether any media row of key o7, renovation_addition, back carries a storeys rule.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1264, operator, verbatim: "they just need to be opened with the right best fit size"; RR-1269, operator, verbatim: "2. this will be the nomenclature for the saved iamge file names", read as list B item 2 and confirmed by RR-1270, operator, verbatim: "1-4 yes"; RR-1272, operator, verbatim: "the lot size doesnt make sense - but the current max build size for the option does"; RR-1274, operator, verbatim: "We are design the house from the image of the front - we just make the plans fit the max build or close to it.. with rules for decks etc. should be straightforward we drive the process"; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The 3D concepts ship to the customer report and open at best fit (RR-1264). The concept naming form of this card's plan stays as written (concept__o<n>__<house_type>[-<form>]__<corner|interior>__<N>storey__<band>__p<position>-<style>), with no house-size part added: the engine fits a concept to the option's max build, so a concept has no size of its own (RR-1274). The style stays the last part of the name: the saved file names are the nomenclature (RR-1269), and the name bubble shows the option's max build, not the lot size (RR-1272). The adoption card task-567 (ADOPT.CONCEPTS) waits on this card. Its plan carries the older trap hash (Known traps: Spec 137 §7.6 sha256:dd765dcdab10) and trap 15 now exists (docs/specs/00-architecture/137_mcqueue.md:241), so its plan review needs a new round with a line for known trap 15 when it is next taken.
 <!-- SECTION:NOTES:END -->

@@ -8,12 +8,14 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-21T18:12:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
   - 6c
   - R09
-milestone: m-8
+  - McAdopt
+milestone: m-3
 dependencies:
   - TASK-556
 priority: high
@@ -36,6 +38,7 @@ Size, ruled at registration (RR-1238; route grounder Sonnet-Route-CardB, 2026-12
 Order: planned only after task-556 folds; the Files line, the flag names and every pin are taken at plan time from the folded tree, so none is written here. Ids claimed in ~/Buildo-scratch/ids: MF-145, FE-75, round-286. No migration.
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -52,6 +55,13 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #10 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #11 The operator sees nothing new on the page; the records say so.
 - [ ] #12 Owed rows go on existing cards (RR-1018).
+- [ ] #13 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [ ] #14 M2: not applicable: this card adds the chip data and draws nothing; the chips, counts and lock are drawn by later cards (Description, Not on this card).
+- [ ] #15 M3: report-schema.mjs --check green with one category on every option section and the counts field declared; RS-13 strict for each option it touches once task-560 has landed RS-13.
+- [ ] #16 M4: the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding.
+- [ ] #17 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the existing page table, schemas and landing sample generator).
+- [ ] #18 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [ ] #19 M7: the diff holds no mock page file, mock-only text or trial data; the chip words come from page text, not from the mock file.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,3 +77,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" (placement: shared report parts in 1·D) and "4. yes" (the label McAdopt); RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Milestone m-8 to m-3 (increment 1·D, with the shared report parts). The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan; the v28 file named in the Description is no longer the pointer. The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option. Size, scope and order in the Description are unchanged.
+<!-- SECTION:NOTES:END -->

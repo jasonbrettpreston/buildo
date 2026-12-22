@@ -7,13 +7,17 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-21T15:05:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 labels:
   - McApp
   - LANE-PHONE
+  - McAdopt
+milestone: m-8
 dependencies:
   - TASK-138
   - TASK-510
+  - TASK-563
+  - TASK-564
 priority: medium
 ordinal: 208210
 ---
@@ -30,7 +34,19 @@ Selection (RR-1039): entered storeys 0.5 and 1 pick the 1 storey version; 1.5 an
 Build rule (RR-1039, operator, verbatim: "We should have standardized approach to the loading do not re-create - we have the report loading already written and running - reference this for the build"): reuse the running loader (mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/lib/buildFrame.ts, tasks 492, 499, 510); no second loader, no new component without a named reason and a ruling.
 
 Rulings: RR-0948 (renovation loader for users who enter house details), RR-1030, RR-1032, RR-1035, RR-1039 in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Depends on the entry sheet (task-138) for the storeys input. Not planned yet; not before the push (RR-1033).
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [ ] #2 M2: applies: once task-559 has folded, the renovation loader's evidence on its switch subset is generated, current to the page-table sha and green.
+- [ ] #3 M3: report-schema.mjs --check green; RS-13 strict for the renovation options it touches once task-560 has landed RS-13.
+- [ ] #4 M4: the storeys and the corner choice come from stored fields; the loader words are page-text keys; no literal in a binding.
+- [ ] #5 M5: lines added and removed in mobile/src, src/lib and src/components are reported; the running loader of task-564 is reused and no second loader is added.
+- [ ] #6 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [ ] #7 M7: the diff holds no mock page file, mock-only text or trial data; only the engine of task-563 draws the animation.
+<!-- AC:END -->
 
 ## Implementation Notes
 
@@ -42,4 +58,6 @@ Dated note 2026-12-09 (orchestrator; RR-1048, operator, verbatim: "When the Opti
 Dated note 2026-12-20 (orchestrator; RR-1018; PLAN-555-v3 section 9.2): task-555 stores the storeys a user enters in half steps from 0.5 to the setting house_details_storeys_max (seeded 4, the mock's maximum), as parcel_owner_inputs key storeys. This card's loader has 1, 2 and 3 storey versions; which version plays for 0.5, 1.5, 2.5, 3.5 and 4 is this card's to decide. The point task-138 left here (what the loader's Option 7 cell is called, shows and does for a user with no house details) is not answered by task-555: with no entry no renovation row is stored, as before.
 
 Dated note 2026-12-21 (orchestrator; RR-1018; corrects the note of 2026-12-20 on this card; plan review round 1 of task-555, ruling Sonnet-Grounder-555, regression#6; PLAN-555-v4 section 9.2): the earlier note said which version plays for 0.5, 1.5, 2.5, 3.5 and 4 is this card's to decide. This card's body already rules it (RR-1039): entered storeys 0.5 and 1 pick the 1 storey version; 1.5 and 2 pick 2; 2.5 and 3 pick 3; 4 or more picks 3 for now. task-555 accepts exact half steps up to the setting house_details_storeys_max (seeded 4), so only 3.5 is open here.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" and "4. yes"; RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The design source moves from mock v9 to the approved phone report mock, drawn on the one shared engine: the renovation animation is played by the loader that task-564 (ADOPT.LOADER) builds on the engine that task-563 (ADOPT.ENGINE-2) lands, not by a second loader (the build rule of RR-1039 stands). Milestone m-8 (it had none). It now depends on task-563 and task-564 as well as task-138 and task-510. The selection rule of RR-1039 and the notes of 2026-12-09 to 2026-12-21 stay.
 <!-- SECTION:NOTES:END -->

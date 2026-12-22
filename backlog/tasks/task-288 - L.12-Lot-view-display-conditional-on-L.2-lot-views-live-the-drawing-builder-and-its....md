@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-20T22:52:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 labels:
   - L
   - plan:L.12
@@ -49,7 +49,7 @@ ordinal: 14017
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Full title: L.12 Lot-view display (conditional on L.2 lot views live): the drawing builder and its wiring for lotview.above (B17), reading the stored parcel_lot_view rows through the MF-14 renderer; designed, NOT-BUILT
 
-when: L.2, L.3 DONE
+when: L.3 DONE
 snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
 Estimate: UNMEASURED (no source figure; size at the build pass)
 
@@ -89,4 +89,8 @@ who (plan text): lane
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-20 (orchestrator; RR-1018; RR-1225; plan ruling Sonnet-Pre-554): the drawing builder for lotview.above also serves the six renovation option sections (o7, o9 to o13), reading the existing footprint and the new part from the stored rows; task-554 places the lotview parts on them and they draw nothing until the builder is wired.
+
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1176 (2026-12-16), operator, verbatim: "Lot views in report - yes"; adoption plan revision 9, Part 2): the condition this card names, only if lot views are live, is met: lot views are live (RR-1176). The card is no longer conditional on that point. task-255 (L.2, the ruling on lot views) is DROPPED as answered by RR-1176.
+
+Dated note 2026-12-22 (M-246; board record by the orchestrator): the when line no longer names L.2. L.2 is task-255, which is DROPPED in the adoption batch of this date (RR-1176, lot views are in the report), so a when line that waited on it would never be met.
 <!-- SECTION:NOTES:END -->

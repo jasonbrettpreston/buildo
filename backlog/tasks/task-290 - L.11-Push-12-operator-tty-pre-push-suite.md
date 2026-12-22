@@ -5,6 +5,7 @@ status: WAITS
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-12-22T15:00:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -23,7 +24,6 @@ milestone: m-13
 dependencies:
   - TASK-253
   - TASK-254
-  - TASK-255
   - TASK-256
   - TASK-257
   - TASK-258
@@ -89,3 +89,9 @@ plan source tags: PUSH:12
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1176 (2026-12-16), operator, verbatim: "Lot views in report - yes"; adoption plan revision 9, Part 2): TASK-255 is removed from this card's dependencies. task-255 (L.2) is DROPPED as answered by RR-1176: lot views are live, so L.8, L.9 and L.12 stay in this push. A dropped card never becomes DONE and would hold this card off the ready list for good.
+<!-- SECTION:NOTES:END -->
