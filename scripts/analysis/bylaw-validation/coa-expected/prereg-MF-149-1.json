@@ -1,0 +1,104 @@
+{
+ "$comment": "Pre-registration, task MF-149 (task-561, McAdopt card 3, ADOPT.GEN-2: the mock manifest scripts/surfaces/_schema/report-mock-manifest.json and its key extract scripts/surfaces/_schema/field-table-v34.keys.json, built by the lane-folder builder from the signed field table FIELD-TABLE-v34.md after a sha256 check, keyed by standard element and key with no option field; gate RS-14 in report-schema.mjs refusing a binding of the 12 standard elements with no manifest row, a binding to a mock_only row, a pin mismatch and a shape breach; the RS-14 row of the schema page; dated notes on the adoption standard and the decisions register row, the handbook regenerated; regular path; lane mcadoptmanifest; plan PLAN-561-v3), prereg 1, round 290 (claimed in ~/Buildo-scratch/ids/round-290 for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-561 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-149-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds schema data and a gate; it computes nothing. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-05, FE-18, FE-34), each read RULED at the commit 0 parent fde7fef9d by cite-parse.mjs isRuled.",
+ "schema": "coa-round-prereg-v1",
+ "round": 290,
+ "task": "MF-149",
+ "rules": [
+  "FE-05",
+  "FE-18",
+  "FE-34"
+ ],
+ "rulings": [
+  "RR-1303 (\"Let's sign off on the mock\"): the signed mock is phone report mock v34; the field table sha256 cf2a3c8c is the orchestrator's Reading of that sign-off, pinned in the manifest; an operator confirm is owed and does not block",
+  "RR-1276 (\"I agree with this no matter what the outcome of the review of similar cards\"): on an adoption card the fields come from the signed field table, so the manifest rows rest on the signed table through the key extract",
+  "RR-1287 (\"each slot's sponsor should come from data per user, not per option.\"): the manifest holds ad position rows only, no sponsor values and no rows for the v33.ad keys",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the open choices of the plan are grounded in GROUNDER-PLAN.md and logged with their undo",
+  "RR-1238: no split after the plan; the review-diff stop 230,000 bytes"
+ ],
+ "plan_ref": "backlog task-561 Implementation Plan PLAN-561-v3, plan review round 1 ruled by docs/reports/reviews/task-561/GROUNDER-PLAN-3.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 src/tests/report-schema.logic.test.ts RS-14 the mock manifest (red: a planted o1 binding with no manifest row and a planted mismatched table pin pass, no gate RS-14 exists)",
+  "T2 src/tests/report-mock-manifest.logic.test.ts the manifest shape, pins, closure, legacy ratchet, ad rows and closed grammar (red: no manifest file)",
+  "T3 src/tests/report-schema.logic.test.ts RS-14 a fix after the output review, if any (C3)",
+  "T4 src/tests/report-mock-manifest.logic.test.ts a fix after the output review, if any (C3)"
+ ],
+ "expected_repin": [
+  "none: the report-schema.logic gap-row pin holds because report-page.json does not move"
+ ],
+ "expected_other_moves": [
+  "no engine value and no page-table key moves; report-page.json, the response fixtures, the page goldens and the landing sample are untouched; the schema page gains one RS-14 row from its writer; the handbook gains one dated-note count on the fe.34 Status line"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

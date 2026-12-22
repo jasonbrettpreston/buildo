@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:10:00Z'
+updated_date: '2026-12-22T23:13:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -491,4 +491,6 @@ Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts ti
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): review finding 4 carried here: the evidence file pattern is not read by gate RS-15, and the ad position naming (ad_oN_pK) is fixed only by a comment. The plan for this card says whether RS-14 or the manifest reads either.
 
 2026-12-22 taken on the board at lane launch (lane mcadoptmanifest, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmanifest, branch wf2/mcadoptmanifest), RR-0240
+
+2026-12-22 commit 0 (lane mcadoptmanifest): prereg-MF-149-1.json (round 290; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-34 each read RULED by cite-parse isRuled at the parent fde7fef9d, B9 result), docs/reports/panels/MF-149.json and the launch review context context-r2.md. The signed field table FIELD-TABLE-v34.md was re-hashed at launch: sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f, equal to the Reading. No table copy is committed.
 <!-- SECTION:NOTES:END -->
