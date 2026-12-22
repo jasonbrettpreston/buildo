@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:30:00Z'
+updated_date: '2026-12-22T23:48:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -988,4 +988,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 review fix (one commit, review#1-#6): frameOf draws the mock's soft/softer filter defs; S12 planted case through overlapOf; the C4 fallbacks replaced by non-null assertions (branches 81.61, at or above 80; reversible: the fallback form is kept in the lane folder, buildScene.withfallbacks.ts); ISO_VB top-level export dropped, engineBuilt added, an import builds no engine; two comments reworded.
 
 2026-12-22 review fix-2 (RR-1311 decision): the first fix (2ffd96455) replaced the C4 fallbacks with non-null assertions; the station refused on the Spec 00 section 2.3 non-null comment rule (buildScene.ts: not in the pin, 108); fix-2 documents each assertion with a why comment on its line (no code change) and lists every review fix path together, so one sha stands on every Fixed line.
+
+2026-12-22 round 1 records: FIX-CHECK.md (Output-Reviewer-N2, 14 Fixed lines at b5cbcfb12) and FIX-CHECK-2.md (re-issued: each finding at the commit that fixed it, 19 Fixed lines) saved by save-report byte-identical; TRIAGE.md review#1, #2, #4, #5, #6 fixed:2ffd96455 and review#3 fixed:b5cbcfb12 (the first triage put all six at b5cbcfb12, refused by --outcomes for review#2 and review#5: b5cbcfb12 does not touch the test file); STATION.pass is the station's pass of b5cbcfb12 with the home folder written as ~.
 <!-- SECTION:NOTES:END -->
