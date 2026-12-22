@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T20:18:00Z'
+updated_date: '2026-12-22T20:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -767,4 +767,6 @@ C3 (o5, o6, o8 hidden by ready in project.ts; the tracked favourite fallback; pl
 C4 (ad positions and the option anchor; plan 3.5, 3.6): re-grep done before the first edit (report-page.logic, report-mobile.logic, report-compare.logic, ad-targeting-keys, web-landing.logic and .ui, the four hidden-pin tests, parcels-tracked.infra): no hit beyond the plan's pin table (P1 to P12, P19, P20, P20b, P22); web-landing.logic and web-landing.ui hold no ad id, Sponsored text or ad count. Red by a commit attempt with the re-pinned tests and card only, then the code.
 
 C5 (the option-literal scan, plan 3.8): baseline of four files and five lines (pictures.ts two lines, tracked/types.ts, ReportBinding.tsx, trackedLots.ts). Red by a commit attempt with the scan holding a baseline short of the trackedLots.ts entry (the lock fires on the real tree), then the full baseline.
+
+C6 (plan 3.9): the FE-23 note in-cell at the end of its Status cell and the Spec 126 section 11a.10 note after the MF-20 note, each quoting RR-1287 verbatim, with no backtick, no OWED marker and no path; the handbook regenerated (FE-23 +2 dated notes); the system map does not move (L11).
 <!-- SECTION:NOTES:END -->
