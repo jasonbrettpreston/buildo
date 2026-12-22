@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:08:00Z'
+updated_date: '2026-12-22T02:12:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -321,44 +321,50 @@ C2:
 
 8. DATABASE: none.
 
-9. READERS (B1, traced by reading; A2-READERS.txt reconciled)
-On the Files line:
-- src/tests/backlog/rule-lists.logic.test.ts:1323-1326: pins 14; re-pinned.
-- 136_mcfrontend_handbook.md:175-176 (fe.48): generated; gains "+1 dated note".
-- 00_system_map.md: generated; gains one row.
+9. READERS (B1, traced by reading at 748160d1c; the tool list READERS-558-tool.out reconciled)
+On the Files line: src/tests/backlog/rule-lists.logic.test.ts (the trap-count pin, re-pinned to 15); docs/specs/02-web-admin/136_mcfrontend_handbook.md and docs/specs/00-architecture/00_system_map.md (generated; fe.48 gains +1 dated note and the map gains one row).
 
-Not changed, each with its reason:
-- src/tests/backlog/backlog-brief.logic.test.ts:127-145: not changed, the KT1 cap allows 1..15 lines of at most 320 characters with a path:line source, and trap 15 is 306 characters with such a source.
-- backlog-brief.logic.test.ts:169-180, :338-350, :419-430, :449-456: not changed, they build their expectations from the live 7.6 text or check fragments trap 15 does not repeat.
-- src/tests/backlog/backlog-lane.logic.test.ts:767-769, :1397: not changed, ktBlock is built from knownTraps(root).items at run time, so 15 items pass.
-- scripts/analysis/rule-lists.mjs:74-88, :232-251, :1026-1030: not changed, knownTraps reads N and the hash from the section at run time.
-- scripts/analysis/backlog-brief.mjs:20, :47-66: not changed, the planner brief prints the live 7.6 lines and hash.
-- Other toHaveLength(14) pins in the A2 list (customer-report-read.logic.test.ts:391, decision-log.logic.test.ts:406, mcbylaws-loop-door-eval.logic.test.ts:205, quality.logic.test.ts:1311, run-chain-selection.logic.test.ts:209, steps/classify_lifecycle_phase/violations.test.ts:165, steps/compute_maxbld_scenarios/increment5-fitted-suite.logic.test.ts:165): not changed, each counts its own fixture or list and none reads Spec 137.
-- Line cites into Spec 137 at :241 or later: not changed, the only cites outside backlog/ are historical records (docs/reports/lanes/2026-12-08/mctools528/GROUNDER.md:47; docs/reports/reviews/task-556/GROUNDER-PLAN.md:49,:58,:68 and GROUNDER-PLAN-2.md:49,:58,:68). They belong to closed cards whose close checks already ran; no tool re-reads them (UNVERIFIED for every possible tool).
-- Line cites into 00_system_map.md after :112: not changed, they exist only in records (the records of two closed cards) and closed reviews. contracts.json cites :39 and :94, which do not move.
-- src/tests/surfaces/spec-paths.infra.test.ts:17-27: not changed, it judges only 135_ and 136_ named files.
-- src/tests/system-map.infra.test.ts:49, :303, :328: not changed, the new file has no Target Files section, no variant heading and no number.
-- scripts/analysis/spec-split-check.mjs:491-552 and src/tests/spec-split.infra.test.ts, src/tests/spec132-handbook-roles.logic.test.ts:138: not changed, the new file carries the one "standard" role banner arm (vii) requires.
-- scripts/audit_all_specs.mjs:49,:167 and scripts/harvest-tests.mjs:68: not changed, both are reporting scripts that no test runs over the folder, and the new file holds no test cite to harvest (UNVERIFIED that no test calls them).
-- scripts/analysis/generate-target-files.mjs:47,:269: not changed, the new file carries no target-files or chain block, so the generator plans nothing for it.
-- scripts/analysis/gates/rule-map.mjs:25: not changed, it names only the 136 path; handbook regeneration goes through generate-surface-handbook.mjs.
-- scripts/analysis/mcbylaws/paths.mjs:4 and cite-parse.mjs:3: not changed, those are comment cites of Spec 128. The statusOf and locksOf effect on FE-48 is shown in 3d.
-- scripts/analysis/policy-checks/chk3-nothing-new.mjs:1,:23: not changed, docs/specs matches none of the chk3_component_globs in docs/reports/policy/policy-config.json.
-- scripts/hooks/pin-tests.mjs:54,:59: not changed, it maps contract-binding and render-smoke as readers of Spec 135, and both parse the rows with parseRegisterRows, where FE-48 stays OWED with the same lock.
-- src/tests/surfaces/contract-binding.logic.test.ts:151 and render-smoke.logic.test.ts:161: not changed, their parsed status and lock for FE-48 are unchanged.
-- scripts/surfaces/generate-surface-handbook.mjs: not changed, it is the generator run in 4.1.
-- scripts/surfaces/_schema/surface-rule-map.json:220,:846-856: not changed, the register-row entries carry no note count, so the output is byte-identical (checked in 4.1).
-- src/tests/surfaces/handbook-rule-map.logic.test.ts:189,:259: not changed, it pins only fe.02's note count and names the scratch-mocks lock as a new path.
-- src/tests/surfaces/build-animation-content.logic.test.ts:3; mobile/src/lib/buildScene.ts:11; mobile/src/lib/buildFrame.ts:11; mobile/src/constants/buildAnimation.ts:10: not changed, these are comment cites of fe.48, whose headline text is unchanged.
-- scripts/analysis/gates/mobile-literals.mjs:9,:11: not changed, it cites 136:163 and :46, which do not move.
-- scripts/violations/generate-spec-mirror.mjs:75-81: not changed, it writes only 126:208-354, never line 79.
-- scripts/analysis/proof-slice.mjs; report-fields.mjs and report-fields/display.mjs, js-lineage.mjs, sql-lineage.mjs; report-schema.mjs; scripts/mctest/lib.cjs, nightly.mjs, report.mjs: not changed, they name Spec 126, 127, 128 or 135 by path in comments or read lines that this card neither moves nor removes.
-- scripts/analysis/mcbylaws/cite-arms.mjs, gate.mjs, panel.mjs, prereg-name.mjs, mcbylaws-queue-check.mjs: not changed, they cite Spec 128 section 4.11 in comments and judge only staged surface paths, of which this card has none.
-- scripts/analysis/backfill-admin-watchlist.js, scripts/deepseek-review.js, scripts/gemini-review.js, scripts/generate-logic-vars-docs.mjs, scripts/generate-stream-catalog-json.js, scripts/mctest/seed-personas.mjs, scripts/quality/assert-staleness.js: not changed, each names one other spec in the folder (36, 76, 33, 86 or 34) by its own path.
-- scripts/surfaces/_schema/census/*.json, report-fields.decl.json, report-v2.decl.json, seed-report-v2.mjs, scripts/steps/_schema/programme-items.json: not changed, they cite other folder files by line or path and none cites 126:79, 135:70 or the new file.
-- scripts/analysis/backlog-fold.mjs:115 and scripts/analysis/cutover-generators.json:26: not changed, they run the system-map generator that this card runs in step 4.2.
-- scripts/lib/exec-policy.json:40 and scripts/hooks/check-spec-diff.mjs:16,:48: not changed, they name the system map as a generated path; check-spec-diff is not triggered without a step path.
-- scripts/analysis/rule-lists.json and docs/reports/generated/rule-lists-by-kind.md: not changed, no row or list moves and the 136 list stays one part (page --check).
+src/tests/fixtures/surfaces/: not changed, these are captured render goldens of surfaces; screen-fixture.ts links them only because a golden holds the Spec 126 path as its spec field value (sections 11a.7 and 11b.2, neither edited here); none holds the text of Spec 126 line 79, the FE-48 row, the handbook line, Spec 137 or the system map, and neither generator this card runs writes any of them
+src/tests/fixtures/report-page/: not changed, these are page-capture goldens and props goldens written by report-page-capture and the phone golden test, not by this card; backlog-fold.logic.test.ts and rule-lists.logic.test.ts name this folder only as a path string in a temporary board or a light-path check, and no file here holds any text this card edits
+scripts/analysis/gates/rule-map.mjs: not changed, it holds the Spec 136 path as the constant SURFACE_HANDBOOK_REL and the generator registry; the path does not move, and Spec 136 has no generated size cap in the split manifest
+scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it parses Spec 135 rows only for FE ids a DONE queue row owns; FE-48 stays OWED with the same lock, so the MF-146 row owns no FE row (section 12 D1)
+scripts/analysis/rule-lists.mjs: not changed, knownTraps reads the 7.6 section at run time, so the count of 15 and the new hash come out with no code change
+scripts/violations/generate-surface-registry.mjs: not changed, it uses the Spec 126 path only as text inside the SPEC LINK lines it writes (lines 939 and 1308) and never reads the file
+src/tests/fixtures/mcbylaws-gate/gate-driver.mjs: not changed, it is a CLI driver for the gate tests, which build their own temporary repos with a synthetic Spec 135; the real register is not read
+src/tests/backlog/backlog-brief.logic.test.ts: not changed, line 112 pins the cite 137_mcqueue.md:84, which does not move because the insert is at line 241; KT1 allows 15 traps, and KT2, KB1, PB1 and SP5 read the live section
+src/tests/backlog/backlog-fold.logic.test.ts: not changed, line 594 reads the 7.4 line that begins A lane is folded, which this card leaves alone; the goldens it names are written into a temporary board only
+src/tests/backlog/backlog-lane.logic.test.ts: not changed, line 441 counts the task-515 and task-483 dated notes, which this card leaves alone; ktBlock builds its expected block from the live trap list
+src/tests/backlog/check-backlog-task.logic.test.ts: not changed, line 60 writes a stand-in Spec 137 into a temporary repo to test the task hook; the real file is not read
+src/tests/deepseek-exec-policy-parity.infra.test.ts: not changed, line 74 checks that the system map path is on the reserved list of exec-policy.json; the path does not move
+src/tests/gate-spec-diff.infra.test.ts: not changed, line 99 feeds the system map path to specDiffDecision as a staged name; no file content is read
+src/tests/mcbylaws-frontend.logic.test.ts: not changed, line 279 writes its own synthetic REG135 register into a temporary repo; the real Spec 135 row text is not read
+src/tests/mcbylaws-gate.logic.test.ts: not changed, line 566 writes its own feRegister text into a temporary repo, so the real FE-48 row does not reach this test
+src/tests/spec-notes-1b.logic.test.ts: not changed, it reads the one Spec 126 line carrying the FIX.SPECS task-376 note marker, and the new note on line 79 does not hold that marker
+src/tests/spec134-resolve-bylaws.logic.test.ts: not changed, line 39 matches the Spec 134 row of the system map by its own text, and adding the new 02-web-admin row does not change that row
+src/tests/surfaces/contract-binding.logic.test.ts: not changed, it parses Spec 135 with parseRegisterRows, and FE-48 keeps status OWED and its one lock because the note has no backtick and no OWED marker
+src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, line 491 pins the Spec 136 path constant; the drift lock passes once the handbook is regenerated in step 4.1, and only fe.02 has a note-count pin
+src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Status block at the top of Spec 126 and the 11b.3 headings, not section 0b line 79
+src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it checks each lock path in the register; the FE-48 lock path and its OWED status are unchanged and the note adds no backticked path
+src/tests/surfaces/render-smoke.logic.test.ts: not changed, it parses Spec 135 rows for status and locks, both unchanged for FE-48 because the note starts after the existing OWED text
+src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, its note windows start at the RULES.ACC anchors at Spec 126 lines 814 and 1021 and at the FE-39 row; a note added at line 79 or on the FE-48 row lies outside those windows
+src/tests/surfaces/screen-fixture.ts: not changed, it is a fixture writer that puts the Spec 126 path string into temporary goldens as a spec field; the path does not move
+src/tests/surfaces/spec-paths.infra.test.ts: not changed, it judges only files named 135_ or 136_, so the unnumbered new file and the edited 135 and 136 at their ruled paths pass
+src/tests/system-map.infra.test.ts: not changed, its drift lock passes after npm run system-map, and the new file has no Target Files section and no number for the heading or step checks
+src/tests/spec-split.infra.test.ts: not changed, its real-tree check passes because the new file carries exactly one Role standard banner, as arm vii requires
+src/tests/spec132-handbook-roles.logic.test.ts: not changed, it pins the role banners of Specs 122 to 132 by name and the role vocabulary, and neither moves
+scripts/analysis/backlog-brief.mjs: not changed, the planner brief prints the live 7.6 lines and the hash computed by knownTraps
+scripts/surfaces/generate-surface-handbook.mjs: not changed, it is the generator run in step 4.1; a dated note in a Status cell changes only the printed note count
+scripts/surfaces/_schema/surface-rule-map.json: not changed, its FE-48 entry holds id, kind, status and source with no note count, so the regenerated file is byte-identical (checked in step 4.1)
+scripts/analysis/spec-split-check.mjs: not changed, arm vii accepts the new file because it has the one standard banner, and none of the edited specs has a budget or a size cap
+scripts/analysis/generate-target-files.mjs: not changed, the new file carries no target-files or chain block, so nothing is planned or drifted for it
+scripts/generate-system-map.mjs: not changed, it is the generator run in step 4.2 and gives the unnumbered file prefix 99 and the status ACTIVE
+scripts/violations/generate-spec-mirror.mjs: not changed, it writes only the generated blocks at Spec 126 lines 208 to 354, never line 79
+scripts/analysis/mcbylaws/cite-parse.mjs: not changed, statusOf reads the leading OWED of the FE-48 cell first, and locksOf finds no new backticked test path in the note
+scripts/analysis/policy-checks/chk3-nothing-new.mjs: not changed, docs/specs matches none of the chk3 component globs in policy-config.json
+scripts/hooks/pin-tests.mjs: not changed, it maps contract-binding and render-smoke as readers of Spec 135, and both are traced above as unaffected
+scripts/analysis/gates/mobile-literals.mjs: not changed, it cites Spec 136 lines 46 and 163, which keep their place since only line 176 changes in content
+scripts/analysis/rule-lists.json: not changed, no row or list moves, and the rule-lists page stays current with Spec 136 still one part
+docs/reports/generated/rule-lists-by-kind.md: not changed, page --check reports it current and the 136 list stays one part after the added note count
 - Open plans carrying a trap hash: see section 13.
 
 10. SEAT QUESTIONS FOR THIS CARD'S REVIEW (operator's request; paste unchanged)
@@ -409,7 +415,7 @@ Forward fit as I read it:
 | C4 grounder rules every finding first | GROUNDER-PLAN.md | |
 | C5 one fold, length stated | planner | |
 | C6 post step re-run after any edit | orchestrator | |
-| D1 queue row MF-146 (and the next-free line) before the final re-issue | orchestrator | |
+| D1 queue row for this card, owning no FE row (the FE-48 row stays OWED and mcbylaws-queue-check.mjs refuses a DONE row that owns an OWED FE id), and the next-free line, committed before the final re-issue | orchestrator | |
 | D2 card notes before the fold check (including the AC#1 note, section 15) | orchestrator | |
 | D3 fold check, save, plan-prep commit | orchestrator | |
 | D4 name scan of the brief | orchestrator | |
