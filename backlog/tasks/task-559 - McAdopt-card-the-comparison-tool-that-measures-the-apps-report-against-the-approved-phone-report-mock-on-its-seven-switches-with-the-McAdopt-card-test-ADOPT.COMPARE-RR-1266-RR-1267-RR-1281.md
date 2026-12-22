@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:58:00Z'
+updated_date: '2026-12-22T17:02:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -767,4 +767,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 C2 (lane mcadoptcompare): trial PASS (docs/reports/lanes/2026-12-22/mcadoptcompare/TRIAL.md): page_v21 drawn at 390 by 844 through the dev-only route, one fix (react-native-maps web stand-in), 4,990 bytes of the about 21,000 bound; the production export holds no harness input. C1 message scope docs(137_mcqueue): the commit-msg hook refused docs(mcadopt-standard).
 
 2026-12-22 C3 (lane mcadoptcompare): the tool scripts/analysis/report-compare.mjs (switch map, subset, pairwise full set, three-tier pair, judge, drawnSha, tableFor, writeRun, run with injected spawn), its logic test blocks and the property test; red by the refused attempt with the module absent (docs/reports/red-evidence/MF-147/c3-tool-red.txt).
+
+2026-12-22 C4 (lane mcadoptcompare): the McAdopt card test src/tests/surfaces/mcadopt-cards.logic.test.ts, green on the board, red with cardProblems stubbed on the five planted faults (docs/reports/red-evidence/MF-147/c4-cards-red.txt).
 <!-- SECTION:NOTES:END -->

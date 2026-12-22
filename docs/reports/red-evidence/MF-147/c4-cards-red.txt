@@ -1,0 +1,30 @@
+# MF-147 C4 red evidence: src/tests/surfaces/mcadopt-cards.logic.test.ts staged alone on 2026-12-22 with cardProblems stubbed to return no problem (one inserted early return); the pre-commit related run refused the commit (exit 1): the planted board with five faults fails, the two board cases pass. Excerpt of the hook output: the related-run section.
+
+ ❯ src/tests/surfaces/mcadopt-cards.logic.test.ts (3 tests | 1 failed) 99ms
+   × the McAdopt card test (MF-147 C4; RR-1281; plan section 9) > a planted board with five faults gives each its named line 8ms
+     → expected [] to deeply equal [ …(5) ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/tests/surfaces/mcadopt-cards.logic.test.ts > the McAdopt card test (MF-147 C4; RR-1281; plan section 9) > a planted board with five faults gives each its named line
+AssertionError: expected [] to deeply equal [ …(5) ]
+- Expected
++ Received
+- Array [
+-   "docs/specs/03-mobile/copy.md: a second copy of the McAdopt standard",
+-   "task-559: forward-name sentence missing: This card is ADOPT.COMPARE",
+-   "task-560: no Standard line",
+-   "task-561: the Standard line is not alone on a line",
+-   "task-562: no M4 acceptance line",
+- ]
++ Array []
+ ❯ src/tests/surfaces/mcadopt-cards.logic.test.ts:104:38
+    102|       }
+    103|       fs.writeFileSync(path.join(d, 'docs/specs/03-mobile/copy.md'), s…
+    104|       expect(cardProblems(d).sort()).toEqual([
+       |                                      ^
+    105|         'docs/specs/03-mobile/copy.md: a second copy of the McAdopt st…
+    106|         'task-559: forward-name sentence missing: This card is ADOPT.C…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  12:02:26
+   Duration  3.29s (transform 2ms, setup 5ms, collect 1ms, tests 99ms, environment 0ms, prepare 20ms)
