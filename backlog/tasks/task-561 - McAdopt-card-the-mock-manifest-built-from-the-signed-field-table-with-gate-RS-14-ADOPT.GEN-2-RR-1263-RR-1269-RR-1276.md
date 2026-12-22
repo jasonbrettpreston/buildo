@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:59:00Z'
+updated_date: '2026-12-22T23:00:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -265,7 +265,7 @@ Read results named (regression seat item 6): --dry-report (report-schema.mjs:971
 - M3 closure against the extract: every table row's (element, kind, key) is an extract entry under a group mapped to that element, and its source names that entry's row; every extract entry in the 11 groups, less group other and v33.ad.* by name, has a table or mock_only row; every mock_only key is in the extract's mock-only list.
 - M4 legacy: the count is pinned shrink-only with a prior-pin comment on each change; each source resolves in page-text.json or the declaration.
 - M5 ad: the position rows equal ad-contract.json caller_resolved_slots; no v33.ad.* row.
-- M6 grammar (M7): every string in the manifest and the extract, $comment aside, matches its field's key pattern or the fixed source pattern, and no string holds a space except in $comment and source (see CONFLICTS 1 for three printed cost fields). No mock text is quoted in any test.
+- M6 grammar (M7): every string in the manifest and the extract, $comment aside, matches its field's key pattern or the fixed source pattern, and no string holds a space except in $comment, in source, and in the three printed cost fields, which must equal one fixed pattern, parcel_cost_menu['scenario:<building_type>/<size field>'] followed by .total, .per_sqm or .area, exactly as the signed table prints them (ruled, CONFLICT 1). No mock text is quoted in any test.
 - M7 table_groups: each pair appears in standard.$comment.
 - RED: a factory-built planted copy for each of M1 to M7.
 5.4 Spec notes (C2)
@@ -273,7 +273,7 @@ Read results named (regression seat item 6): --dry-report (report-schema.mjs:971
 - mcadopt-standard.md, a second dated line under M3 (the A1 dated note under A1 is the precedent): "M3: report-schema.mjs --check is green; once ADOPT.GEN-2 has landed, RS-14 holds for the 12 standard elements' bindings."
 - Both inserts are anchored on the rule 7 and M3 text, not on line numbers.
 - 135 FE-34 (line 56, 3,279 B): an in-cell dated note at the end of the Status cell. It names the manifest, the extract, RS-14, the closed statuses and RR-1303 (sha as a Reading). It has no bar, no Lock token and status unchanged.
-- 136 is regenerated: the fe.34 entry starts at line 133 (693 B, priced counted twice as ruled); its note count goes from +2 to +3 dated notes (on the Status line that follows it; CONFLICTS 2). surface-rule-map.json holds no note count and does not move.
+- 136 is regenerated: the fe.34 entry starts at line 133 (the 693-byte rule line, which does not change); its note count goes from +2 to +3 dated notes on the Status line that follows it, line 134 (105 B plus newline), which is the only line rewritten and counts twice (ruled, CONFLICT 2). surface-rule-map.json holds no note count and does not move.
 5.5 Task-560 review finding 4 (carried)
 - RS-14 does not read the evidence file pattern (EVIDENCE_RE at :194, RS-15's). The manifest does not read the ad_oN_pK section naming either: ad rows are keyed by the position field ad_position_K, and RS-14 reads the ad section's field binding, never its id.
 - So the ad_oN_pK naming stays fixed only by the standard.$comment comment until task-566 draws those sections and adds the lock (task-566 note). The evidence pattern stays RS-15's.
@@ -302,12 +302,12 @@ C2 (spec notes)
 - Red: none. These are dated notes with no id row; the handbook-rule-map lock and --check are green.
 - C2 lands after task-563 folds, rebased, after a re-read of the standard; its insert is anchored on the rule 7 text.
 - If C1 is green before task-563 folds, the lane stops at C1 and reports to the orchestrator, which relays; it does not ask the operator.
-- Reading: expected 140,890, high 195,800, saved as SIZE-C2.txt.
+- Reading: expected 139,720, high 194,600, saved as SIZE-C2.txt.
 Station, then the output review: one separate reviewer, with the reviewer file committed before any fix (E3).
 C3 (only if the output review finds a fix)
 - The fix, its test and its red and green evidence land in ONE commit: docs/reports/red-evidence/MF-149/c3-<name>-red.txt and -green.txt. The green method is used here with no alternative: a green saved in a later commit would be a covered path changed after the fix (check-lane-close.mjs:665, :773-785). No fix lands without both.
 - Before the fix, the lane writes the 3 to 5 item sibling-bug list for the finding fixed (E1b).
-- Reading: expected 148,890, high 209,800, saved as SIZE-C3.txt.
+- Reading: expected 147,720, high 208,600, saved as SIZE-C3.txt.
 Close
 - The panel output and verdict are written once, last (the file is new in the range, so it counts once at its final size).
 - Then the station, close, the fold dry run and the fold by the tool (E5).
@@ -326,13 +326,13 @@ Close
 | Evidence, five files | C1 | 10,000 | 12,500 | M |
 | 135 FE-34 line rewritten whole | C2 | 7,900 | 8,600 | M |
 | Standard notes, two dated lines | C2 | 2,000 | 3,000 | G |
-| 136 fe.34 line (693 B, counted twice) | C2 | 1,390 | 1,500 | M |
+| 136 fe.34 Status line (106 B, counted twice) | C2 | 220 | 300 | M |
 | Fix commit C3 | C3 | 8,000 | 14,000 | G |
 | Card file, if the close counts it (UNVERIFIED) | all | 0 | 3,000 | G |
-| **Total** | | **148,890** | **212,800** | |
-- Readings by commit (cumulative, expected / high): C0 9,700 / 11,000; C1 129,600 / 182,700; C2 140,890 / 195,800; C3 148,890 / 209,800; close 148,890 / 212,800.
+| **Total** | | **147,720** | **211,600** | |
+- Readings by commit (cumulative, expected / high): C0 9,700 / 11,000; C1 129,600 / 182,700; C2 139,720 / 194,600; C3 147,720 / 208,600; close 147,720 / 211,600.
 - Stop and report: any saved reading above 215,000, or the C1 reading above 190,000 (raised by the grounded route and logged, not asked; RR-1238 Reading).
-- The stop itself is 230,000. The high leaves 17,200 under it, so no split (RR-1238, RR-1221).
+- The stop itself is 230,000. The high leaves 18,400 under it, so no split (RR-1238, RR-1221).
 - Registered: expected about 206,000, kept as the reference.
 
 ## 8. Checklist A to F (standard section 4), and the standard part by part
@@ -342,7 +342,7 @@ Standard result lines (cited by heading now and by line at the C2 re-read):
 - Section 3, seat questions: asked unchanged, plus the Regression seat (section 10).
 - Section 4, checklist A to F: the lines below.
 - Section 5, M1 to M7: section 9.
-A1 done: A1-SIZE-AND-DRAFT-FILES.txt (/Users/brettpreston_macmini/Buildo-scratch/lanes-20261222/adopt561/A1-SIZE-AND-DRAFT-FILES.txt). Result: registered stop 230,000, no split. Re-priced in section 7: high 212,800.
+A1 done: A1-SIZE-AND-DRAFT-FILES.txt (/Users/brettpreston_macmini/Buildo-scratch/lanes-20261222/adopt561/A1-SIZE-AND-DRAFT-FILES.txt). Result: registered stop 230,000, no split. Re-priced in section 7: high 211,600.
 A2 done: A2-READERS-tool-2.out (/Users/brettpreston_macmini/Buildo-scratch/lanes-20261222/adopt561/A2-READERS-tool-2.out), plan-readers at the folded head, exit 0, 654 lines. Result: every reader named in section 4, with the integration seat's additions.
 A3 done (planner, read at the head): ~/Buildo-scratch/ids holds MF-149 and round-290. No prereg-MF-149-*, panels/MF-149.json or red-evidence/MF-149 exists at 8c0654b79, and no prereg holds round 290. Result: free.
 A4 done: A4-SCOPE-RULING.txt (/Users/brettpreston_macmini/Buildo-scratch/lanes-20261222/adopt561/A4-SCOPE-RULING.txt), as amended by GROUNDER-PLAN D1 to D9. Result: scope, Files line and notes ruled; operator items in section 13, none blocking.
@@ -351,7 +351,7 @@ B1 done, section 4. Result: every not-changed reader was traced by reading. Fold
 B2 done, section 6 C1 and C2. Result: run order build-manifest, then report-schema --write, then --check; generate-surface-handbook --write; every file written named.
 B3 done, Description. Result: plain paths and every generated output. No new spec path, so no system map change. No queue file.
 B4 done, section 6. Result: the RS-14 and manifest tests, the code and the red and green evidence are in C1. The id appears only in the trailer.
-B5 done, section 7. Result: expected 148,890, high 212,800, stop 230,000, stop and report at 215,000 (C1 at 190,000).
+B5 done, section 7. Result: expected 147,720, high 211,600, stop 230,000, stop and report at 215,000 (C1 at 190,000).
 B6 not applicable: no migration and no DB step.
 B7 done, sections 2 and 3. Result: 15 trap lines and 7 failure lines in the tool's form.
 B8 done. Result: no queue-file or card-file cite in this plan.

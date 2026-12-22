@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:11:00Z'
+updated_date: '2026-12-22T23:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -99,4 +99,6 @@ Dated note 2026-12-22 (from the scope grounder for task-563): ADOPT.ENGINE-2 kee
 Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 keeps eight model rows and draws nothing for o9 to o13 (hasModel reads MODEL_ROWS); the report's 13 options against the engine's 8 rows, and the stage-height gap (camAt4 takes Hn; the loader and the landing pass the constant 440), are task-568's.
 
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): review finding carried here: the ready gate on the concept heart, and the write route that today accepts an option that is not ready. The plan for this card rules both against the ready list of the standard block.
+
+Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): From task-561: the manifest has no per-option concept, model or plan-sheet rows; the pitched roof's concepts shown on other options are the stand-in (RR-1295, RR-1296). The concept-window words (v32.build, v30.count, v30.design_concepts, v27.build_this, v23.test_one_plan) are mock_only rows under concepts. To adopt one, add the page-text key exactly as the table's key and change its row from mock_only to table (owner null, source naming the table row) in the same commit as the key and the binding; do not invent another key. RS-14 refuses a binding to a mock_only row and a binding with no row. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
 <!-- SECTION:NOTES:END -->

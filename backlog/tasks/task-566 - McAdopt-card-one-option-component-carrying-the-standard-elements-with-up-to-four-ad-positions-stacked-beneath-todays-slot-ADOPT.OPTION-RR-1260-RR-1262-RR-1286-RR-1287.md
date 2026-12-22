@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:11:00Z'
+updated_date: '2026-12-22T23:01:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -75,4 +75,6 @@ Dated note 2026-12-22 (task-569): stacked beneath today's slot reads as four pos
 Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: positions 2 to 4 are table rows ad_oN_pK bound to ad_position_K with the same option key and brief D1; core.ts needs no change; RS-13 reads position 1 only; the confidence word is the size element (part size.badge), no 13th key; every ad pair of o1 to o4, o7, o9 to o13 is ruled to this card in ruled-560.json with row counts and must be fixed or re-ruled with new counts.
 
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): this card owns (1) the 88 tap-size rows the comparison ruled here, still on screen until this card draws the option component; (2) the lot size and lot details sections of the standard set; (3) the per-option ad geometry for positions 1 to 4, where task-560 declared and bound the positions and drew none beyond position 1; (4) the Option 9 ad case the lane report names as a plan error. The plan for this card clears each ruled row or names it again.
+
+Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): bound by the ad section ad_reno", see CONFLICTS 3): "From task-561: the manifest holds ad rows for ad_position_1 to ad_position_4 and the keys sponsored_label (a table row) and ad.opens_advertiser_s_site (a mock_only row). It holds no kind words and no sponsor values; the six v33.ad.* keys have no rows (RR-1287). It also holds a legacy ad row for the field renovation_section (bound by the ad section ad_reno) and the legacy rows for lot_size and lot_details, each owned by this card. To adopt a mock_only key, add the page-text key exactly as the table's key and change its row from mock_only to table in the same commit; add no key the signed table does not list. RS-14 does not read the ad section naming ad_oN_pK, which stays fixed only by the standard.$comment comment; when this card draws those sections it adds the lock. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
 <!-- SECTION:NOTES:END -->
