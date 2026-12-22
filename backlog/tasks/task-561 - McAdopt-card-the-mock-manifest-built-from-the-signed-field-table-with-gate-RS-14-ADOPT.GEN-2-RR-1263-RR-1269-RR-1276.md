@@ -3,10 +3,11 @@ id: TASK-561
 title: >-
   McAdopt card: the mock manifest built from the signed field table, with gate
   RS-14 (ADOPT.GEN-2; RR-1263, RR-1269, RR-1276)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:06:00Z'
+updated_date: '2026-12-22T23:10:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -20,6 +21,15 @@ references:
   - docs/reports/reviews/task-561/seat-integration-1.md
   - docs/reports/reviews/task-561/seat-reality-check-1.md
   - docs/reports/reviews/task-561/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 232210
@@ -479,4 +489,6 @@ Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560 (MF-148
 Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts title (swiped up) - 5 DESgin Concepts above (2) Bubble heart - 1 Beside the title (3) Bold figure - Figure as the main bubble figures.  Only possible improvements - the heart colour - on brand for the report (b) add more trial material and concepts for the engine - can we also add this later.  Let's sign off on the mock - if you can just include a note to change the heart colour than we are good.  No new mock"): the signed mock is phone report mock v34 (report-phone-v34.html sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) read with Concepts title 5, Bubble heart 1 and Bold figure 2. Orchestrator reading, reversible: this is his sign-off of that mock's field table, FIELD-TABLE-v34.md sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f (lane folder lanes-20261222/mock-phone-report-v34), the precondition of this card.
 
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): review finding 4 carried here: the evidence file pattern is not read by gate RS-15, and the ad position naming (ad_oN_pK) is fixed only by a comment. The plan for this card says whether RS-14 or the manifest reads either.
+
+2026-12-22 taken on the board at lane launch (lane mcadoptmanifest, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmanifest, branch wf2/mcadoptmanifest), RR-0240
 <!-- SECTION:NOTES:END -->
