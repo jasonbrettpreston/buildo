@@ -1,0 +1,118 @@
+{
+ "$comment": "Pre-registration, task MF-151 (task-563, ADOPT.ENGINE-2, McAdopt card 5: the mock engine's motion rules and size table ported typed into mobile/src/lib/buildFrame.ts with their numbers and the motion parity frames, the phone loader and the web landing sample moved onto the one shared engine (loaderEngine in mobile/src/lib/buildScene.ts), the old phone engine region of buildScene.ts and its rows in buildAnimation.ts deleted, the engine copy inside src/components/surfaces/web/sampleScene.ts deleted (the file keeps the landing glue and player), and the dated note on section 1 of the standard; lane mcadoptmotion; plan PLAN-563-v4), prereg 1, round 292 (claimed in ~/Buildo-scratch/ids by the orchestrator for this card), committed alone with the card file and the panel record (commit 0) before any frontend path of task-563 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-151-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows FE-05, FE-06, FE-15 and FE-54, each read RULED at the commit 0 parent; the scratch-mock rule and the tunables rule are OWED and are named in words only, not in rules[].",
+ "schema": "coa-round-prereg-v1",
+ "round": 292,
+ "task": "MF-151",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-15",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-1248 (\"The policy is one engine as we have done with Mock\"): one engine for the phone and the web",
+  "RR-1278 (\"I agree if the grounder agrees\"): the engine files enter the repo once, as the one shared engine",
+  "RR-1281 (\"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"): the engine core only (engine, motion and its numbers), no scene, page file, text or trial data",
+  "RR-1305 (\"I gotta go - I'll take your recommendation on split ruling for task-563\"): the scope ruling on task-563 stands, one card",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): each open choice grounded, logged with its undo",
+  "RR-1238 (\"seperating a card after the plan\"): no split after the plan",
+  "RR-1221 (\"we need to work all this work\"): nothing cut to fit",
+  "RR-0750 (\"(2) List ends at 35s\"): the loader list end kept as an input of the thin layer",
+  "RR-1303 (\"Let's sign off on the mock\"): the signed phone report mock v34 is the design source",
+  "RR-1306 (\"are you talking about how the sample report looks on the new engine on the web  - it should look like the mock\"): the landing sample takes the engine's look and pace, its earlier pins re-pinned with the change named"
+ ],
+ "plan_ref": "backlog task-563 Implementation Plan PLAN-563-v4, plan review round 1 ruled by docs/reports/reviews/task-563/GROUNDER-PLAN.md with TRIAGE-PLAN.md, re-issued as GROUNDER-PLAN-3.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 (mobile/__tests__/engineParity.logic.test.ts, motion block): red while makeMotion is absent from buildFrame.ts, green in C1 with the 93 motion frames and the planted cases p1 to p6",
+  "T2 (buildScene.logic, buildFrame.logic, buildAnimation.behaviour, reportChecked.behaviour, useParcelLookup.test, src/tests/property/buildFrame.property.test.ts): red while loaderEngine and the thin layer are absent, green in C2",
+  "T3 (mobile/__tests__/buildScene.logic.test.ts S9 merged): red while the old region stands, green in C3",
+  "T4 (src/tests/surfaces/web-landing.ui.test.tsx): the inverted split, the Option 2 rows, the dangling-url case, webCameraOf and engineTimeOf cases red before the player moves, green in C4"
+ ],
+ "expected_repin": [
+  "P1 mobile/__tests__/buildFrame.logic.test.ts F10 cuts the motion region, F10b added (C1); re-measured after the thin functions move (C2)",
+  "P2 mobile/__tests__/buildScene.logic.test.ts imports, S1, S4b, S5 to S8, S10 to S14 re-pointed or measured (C2)",
+  "P3 mobile/__tests__/buildFrame.logic.test.ts import, F3, F27 and F28 cases (C2)",
+  "P4 mobile/__tests__/buildAnimation.behaviour.test.tsx import split (C2)",
+  "P5 mobile/__tests__/reportChecked.behaviour.test.tsx and mobile/__tests__/useParcelLookup.test.ts marks from buildFrame, the hook case (C2)",
+  "P6 src/tests/property/buildFrame.property.test.ts casts re-pointed and the motion property block (C2)",
+  "P7 mobile/__tests__/buildScene.logic.test.ts S9 and S9b merged (C3)",
+  "P8 src/tests/surfaces/web-landing.ui.test.tsx the split inverted (C4)",
+  "P9 src/tests/surfaces/web-landing.ui.test.tsx the Option 2 rows read numerically (C4); the RR-1306 pace and look pins re-pinned with prior pins in comments (C4)"
+ ],
+ "expected_other_moves": [
+  "no engine value moves; the system map only if its writer moves it"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
