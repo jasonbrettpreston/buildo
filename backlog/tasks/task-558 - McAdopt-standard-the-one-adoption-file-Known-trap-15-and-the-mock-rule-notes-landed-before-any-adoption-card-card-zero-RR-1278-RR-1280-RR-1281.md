@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:53:00Z'
+updated_date: '2026-12-22T03:11:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -46,7 +46,7 @@ Not a tool change: no hook, gate or brief tool is edited (RR-1281: no tooling ca
 
 Sized at registration (RR-1238): expected about 59,000 bytes, stop 80,000. Ids claimed in the ledger: MF-146, round 287. No migration, no register row.
 
-Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-trap-15-and-the-mock-rule-notes-landed-before-any-adoption-card-card-zero-RR-1278-RR-1280-RR-1281.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, src/tests/backlog/rule-lists.logic.test.ts
+Files: backlog/tasks/task-558 - McAdopt-standard-the-one-adoption-file-Known-trap-15-and-the-mock-rule-notes-landed-before-any-adoption-card-card-zero-RR-1278-RR-1280-RR-1281.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/00-architecture/00_system_map.md, src/tests/backlog/rule-lists.logic.test.ts, src/tests/surfaces/handbook-rule-map.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-146-1.json, docs/reports/panels/MF-146.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -548,4 +548,6 @@ regression#1 MED folded Mock 10, the loading
 2026-12-22 C1 form: the pre-commit related run refused the attempt (1 failed, 131 passed: FP1 expected 15, got 14), so, as the task-556 C1 precedent (4564c111d), C1 commits the red evidence and the card; the re-pinned test lands in C2 with trap 15.
 
 2026-12-22 C2 (lane mcadoptstd): new docs/specs/02-web-admin/mcadopt-standard.md (8,272 characters, the plan 3a text); trap 15 inserted at Spec 137 line 241 (306 characters); dated notes appended to Spec 126 line 79 and the FE-48 row (Spec 135 line 70), no line moved; generate-surface-handbook --write then --check exit 0 (74 rules), surface-rule-map.json byte-identical, fe.48 prints +1 dated note; npm run system-map: one row at 00_system_map.md:113 (122 specs); spec-split-check --check clean; rule-lists page --check current; planner brief prints 15 traps, hash a3e9643dc17f; FP1 re-pin lands here.
+
+2026-12-22 reader missed by the plan: src/tests/surfaces/handbook-rule-map.logic.test.ts :303-306, the OWED branch of C-T3 (its pattern ends at the lock path, so the FE-48 line with +1 dated note fails); found by the station on da7dfcf4d (1 failed of 31,215); ruled by the route grounder (lane folder GROUNDER-ROUTE-STATION-FAIL.txt), route (a): keep both notes, widen the one pattern. The test, prereg-MF-146-1.json (round 287) and docs/reports/panels/MF-146.json join the Files line; commit 0b lands the prereg and the panel record alone with the card, then C3 the one test line with McFrontend-Task: MF-146.
 <!-- SECTION:NOTES:END -->
