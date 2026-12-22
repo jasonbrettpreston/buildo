@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T03:27:00Z'
+updated_date: '2026-12-22T03:32:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -554,4 +554,6 @@ regression#1 MED folded Mock 10, the loading
 2026-12-22 C3 (lane mcadoptstd): handbook-rule-map.logic.test.ts:306, the OWED branch of C-T3 ends with the lock and the optional suffix (?: · \+\d+ dated notes?)?$ (the generator prints +1 dated note and +N dated notes); a dated comment above it; red was the station on da7dfcf4d (FE-48), green by this commit's hooks and the station.
 
 2026-12-22 output review round 1 inputs (single form): check-lane-close.mjs --review-diff task-558 at 3bf3cdbbc, 53,336 bytes over 10 files, saved once as docs/reports/lanes/2026-12-22/mcadoptstd/in-out-single.txt beside the TASK file; STATION PASS on 3bf3cdbbc came first; the lane rules on no finding.
+
+2026-12-22 output review round 1: the separate reviewer (reviewer-558-out, single form, Reviewed 178eb9ef0) saved by save-report as docs/reports/lanes/2026-12-22/mcadoptstd/GROUNDER.md: 5 findings CONFIRMED (review#1, #2, #4, #5 LOW; review#3 NIT), 5 dropped after verifying, 0 CONFLICT; committed before any outcome.
 <!-- SECTION:NOTES:END -->
