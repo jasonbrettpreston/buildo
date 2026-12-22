@@ -38,6 +38,11 @@
 //   L  favourite (fold 8, RR-0539 Q-A, RR-0542): a set favourite that is still drawn is the row's option (its size when stored, else the name with no
 //      size); a later-hidden favourite falls back to the largest; a key that is no page option is sent as null; GET sends `favourite` per lot.
 //   P  a pre-widening record (stamped with an earlier record shape) is never served: no size.
+// MF-157 (task-569, McAdopt card 11, ADOPT.STORED; PLAN-569-v3 sections 3.3, 3.4 and 5 T1, P1, P2, P8; RR-1268, RR-1286 item 4), dated 2026-12-22: the
+//   saved concept. The PATCH body gains concept (a media asset id, or null; omitted reads as null); the order of checks is gate, strict body, the option
+//   and a concept with no option (400 INVALID_CONCEPT), ownership (404 before any record read), the served check (409 REPORT_NOT_CURRENT with no current
+//   stored record, 400 INVALID_CONCEPT for a concept the report does not select for that option), then the write; the 200 body and each list lot carry
+//   concept (null under a null favourite). readOrComputeLot is a partial module mock that keeps the real function unless an arm scripts it.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 import fs from 'node:fs';
@@ -68,6 +73,11 @@ vi.mock('@/lib/report-projection/settings-sha', async (orig) => ({
   ...(await orig<typeof import('@/lib/report-projection/settings-sha')>()),
   readCurrentSettingsSha: vi.fn(async () => 'S-CUR'),
 }));
+// MF-157 T1: readOrComputeLot is the real function unless an arm scripts it (a partial module mock; every other export is real).
+vi.mock('@/lib/parcels/report-record', async (orig) => {
+  const real = await orig<typeof import('@/lib/parcels/report-record')>();
+  return { ...real, readOrComputeLot: vi.fn(real.readOrComputeLot) };
+});
 vi.mock('@/lib/entitlements', async (orig) => {
   const real = await orig<typeof import('@/lib/entitlements')>();
   return { ...real, openReport: vi.fn(real.openReport) };
@@ -77,6 +87,7 @@ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { withRateLimit } from '@/lib/auth/rate-limit';
 import { openReport } from '@/lib/entitlements';
 import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
+import { readOrComputeLot } from '@/lib/parcels/report-record';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
@@ -107,6 +118,8 @@ interface Lot {
   favourite?: string | null;
   /** MF-106 fold 8: the record shape the lot's record rows were stamped with (default the current one). */
   shape?: string;
+  /** MF-157: the caller's stored saved_concept_asset_id. */
+  concept?: string | null;
 }
 const row = (building_type: string, field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
   makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
@@ -143,6 +156,9 @@ interface World { lots: Lot[]; access: 'parcel_tool' | 'lead_gen' | 'none' | 'ca
 let world: World;
 const tracked = new Set<string>(); // the caller's rows, for the add and remove SQL
 const favourites = new Map<string, string | null>(); // MF-106: the favourite the PATCH wrote, per tracked lot
+const concepts = new Map<string, string | null>(); // MF-157: the concept the PATCH wrote, per tracked lot
+/** MF-157 T1: the media_assets rows the served check reads (PICTURES_SQL), per arm. */
+let media: Array<{ asset_id: string; scenario_key: string; role: string; rule: Record<string, unknown> | null; position: number; alt: string; path: string }> = [];
 
 const parcelRow = (l: Lot): StoredParcelRow => makeStoredParcelRow({ id: l.pk, parcel_id: l.ref, address: l.number && l.street ? `${l.number} ${l.street}` : null });
 const byRef = (ref: unknown): Lot | undefined => world.lots.find((l) => l.ref === ref);
@@ -172,7 +188,7 @@ function script(): void {
     if (/FROM user_tracked_lots t/.test(text)) {
       return {
         rows: world.lots.map((l) => ({
-          parcel_id: l.ref, jurisdiction: 'Toronto, ON', favourite_scenario_key: l.favourite ?? null, address_number: l.number, linear_name_full: l.street,
+          parcel_id: l.ref, jurisdiction: 'Toronto, ON', favourite_scenario_key: l.favourite ?? null, saved_concept_asset_id: l.concept ?? null, address_number: l.number, linear_name_full: l.street,
           neighbourhood_id: l.nbhd, coa_address: l.coa?.address ?? null, coa_date: l.coa?.date ?? null,
         })),
       };
@@ -196,11 +212,20 @@ function script(): void {
       tracked.add(key);
       return { rows: [{ parcel_id: key }], rowCount: 1 };
     }
+    // MF-157 T1: the ownership check of a concept write, and the served check's one media read (the concept role, the option keys)
+    if (/SELECT 1 FROM user_tracked_lots WHERE user_id = \$1 AND parcel_id = \$2/.test(text)) return tracked.has(String(params[1])) ? { rows: [{ '?column?': 1 }], rowCount: 1 } : { rows: [], rowCount: 0 };
+    if (/FROM media_assets WHERE kind = 'report_image'/.test(text)) {
+      const keys = (params[0] as string[]) ?? [];
+      const roles = (params[1] as string[]) ?? [];
+      return { rows: media.filter((m) => keys.includes(m.scenario_key) && roles.includes(m.role)) };
+    }
+    // P8 (MF-157, dated 2026-12-22; prior fake: three params, the row without saved_concept_asset_id): the UPDATE stores and returns the concept
     if (/UPDATE user_tracked_lots SET favourite_scenario_key/.test(text)) {
       const key = String(params[1]);
       if (!tracked.has(key)) return { rows: [], rowCount: 0 };
       favourites.set(key, (params[2] as string | null) ?? null);
-      return { rows: [{ parcel_id: key, favourite_scenario_key: params[2] ?? null }], rowCount: 1 };
+      concepts.set(key, (params[3] as string | null) ?? null);
+      return { rows: [{ parcel_id: key, favourite_scenario_key: params[2] ?? null, saved_concept_asset_id: params[3] ?? null }], rowCount: 1 };
     }
     if (/DELETE FROM user_tracked_lots/.test(text)) {
       const had = tracked.delete(String(params[1]));
@@ -228,6 +253,8 @@ beforeEach(() => {
   poolQuery.mockReset();
   tracked.clear();
   favourites.clear();
+  concepts.clear();
+  media = [];
   live.on = true;
   world = { lots: [lot(1)], access: 'parcel_tool', counted: 'all' };
   vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);
@@ -421,7 +448,8 @@ describe('C the CoA slot, legacy keys and the nearby approval', () => {
   it('maxCoaBuild is null and no legacy key is sent', async () => {
     const l = await one();
     expect(l.maxCoaBuild).toBeNull();
-    expect(Object.keys(l).sort()).toEqual(['address', 'favourite', 'maxBuild', 'maxCoaBuild', 'nearbyCoa', 'optionId', 'optionUnits', 'parcelId']); // MF-106: + favourite
+    // P1 (MF-157, dated 2026-12-22; prior pin: the eight keys without concept): + concept
+    expect(Object.keys(l).sort()).toEqual(['address', 'concept', 'favourite', 'maxBuild', 'maxCoaBuild', 'nearbyCoa', 'optionId', 'optionUnits', 'parcelId']); // MF-106: + favourite
     const body = JSON.stringify(l);
     for (const k of ['maxBuildGfaSqm', 'maxCoaBuildGfaSqm', 'freshness', 'fields', 'stored_status', 'lineage']) expect(body).not.toContain(k);
   });
@@ -551,18 +579,20 @@ describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-48
   it('200 set: one UPDATE ... RETURNING scoped by the session uid; the body is { parcel_id, favourite } in the ok() envelope', async () => {
     const res = await patch({ parcel_id: 'P-1', favourite: 'o2' });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ data: { parcel_id: 'P-1', favourite: 'o2' }, error: null, meta: null });
+    // P2 (MF-157, dated 2026-12-22; prior pins: the body { parcel_id, favourite } and params [UID, 'P-1', 'o2']): + concept null, a fourth param
+    expect(await res.json()).toEqual({ data: { parcel_id: 'P-1', favourite: 'o2', concept: null }, error: null, meta: null });
     expect(updates()).toHaveLength(1);
     const [sql, params] = updates()[0]!;
     expect(String(sql)).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2\s+RETURNING/);
-    expect(params).toEqual([UID, 'P-1', 'o2']);
+    expect(params).toEqual([UID, 'P-1', 'o2', null]);
     expect(favourites.get('P-1')).toBe('o2');
   });
   it('200 clear: favourite null writes null', async () => {
     const res = await patch({ parcel_id: 'P-1', favourite: null });
     expect(res.status).toBe(200);
-    expect((await res.json()).data).toEqual({ parcel_id: 'P-1', favourite: null });
-    expect(updates()[0]![1]).toEqual([UID, 'P-1', null]);
+    // P2 (MF-157, dated 2026-12-22; prior pins: { parcel_id, favourite: null } and [UID, 'P-1', null])
+    expect((await res.json()).data).toEqual({ parcel_id: 'P-1', favourite: null, concept: null });
+    expect(updates()[0]![1]).toEqual([UID, 'P-1', null, null]);
   });
   it('a same-value write returns the row and answers 200', async () => {
     const a = await patch({ parcel_id: 'P-1', favourite: 'o5' });
@@ -690,5 +720,115 @@ describe('P a pre-widening record is never served (fold 8)', () => {
   it('a record stamped with an earlier record shape: no size, Option 1 (task-531 C1; prior: no option)', async () => {
     world.lots = [lot(1, { shape: 'f'.repeat(64) })];
     expect([(await one()).optionId, (await one()).maxBuild]).toEqual(['o1', null]);
+  });
+});
+
+describe('MF-157 T1 the saved concept: PATCH { parcel_id, favourite, concept } and the list (task-569, PLAN-569-v3 sections 3.3 and 3.4)', () => {
+  const ASSET = '00000000-0000-4000-8000-000000000569';
+  const OTHER_ASSET = '00000000-0000-4000-8000-000000000570';
+  const O2_KEY = 'o2/detached_house/flat_or_shallow_roof';
+  const FACTS = { corner: false, storeys: 3, frontage_m: 10, lot_size_m2: 300, roof: null };
+  const conceptRow = (asset_id: string, position = 1) => ({ asset_id, scenario_key: O2_KEY, role: 'concept', rule: { corner: false, storeys: 3 }, position, alt: `Concept ${position}`, path: `report_image/${asset_id}.png` });
+  /** A current stored record whose picture facts name the given options (readOrComputeLot with compute false, scripted once). */
+  const storedWith = (facts: Record<string, typeof FACTS>) => vi.mocked(readOrComputeLot).mockResolvedValueOnce({ response: {}, source: 'stored', computeMs: null, pending: null, phases: null, picture_facts: facts } as never);
+  const patch = (body: unknown) => PATCH(req('PATCH', body));
+  const updates = (): unknown[][] => poolQuery.mock.calls.filter((c) => /UPDATE user_tracked_lots/.test(String(c[0])));
+  const mediaReads = (): unknown[][] => poolQuery.mock.calls.filter((c) => /FROM media_assets/.test(String(c[0])));
+  beforeEach(() => { tracked.add('P-1'); media = [conceptRow(ASSET, 1)]; });
+
+  it('a concept saved with its option: 200 { parcel_id, favourite, concept }; params [UID, P-1, o2, ASSET]; the record read never computes', async () => {
+    storedWith({ o2: FACTS });
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: ASSET });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: { parcel_id: 'P-1', favourite: 'o2', concept: ASSET }, error: null, meta: null });
+    expect(updates()[0]![1]).toEqual([UID, 'P-1', 'o2', ASSET]);
+    expect(concepts.get('P-1')).toBe(ASSET);
+    expect(vi.mocked(readOrComputeLot)).toHaveBeenCalledWith('P-1', { compute: false });
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(logInfo.mock.calls.map((c) => [(c[2] as Json).outcome, (c[2] as Json).concept])).toEqual([['set', true]]);
+    expect(JSON.stringify(logInfo.mock.calls)).not.toContain(ASSET);
+  });
+  it('a concept with a null favourite: 400 INVALID_CONCEPT, no read and no UPDATE', async () => {
+    const res = await patch({ parcel_id: 'P-1', favourite: null, concept: ASSET });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('INVALID_CONCEPT');
+    expect(updates()).toHaveLength(0);
+    expect(vi.mocked(readOrComputeLot)).not.toHaveBeenCalled();
+  });
+  it('a concept that is not a uuid is a 400 bad body, and no UPDATE', async () => {
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: 'not-a-uuid' });
+    expect(res.status).toBe(400);
+    expect(updates()).toHaveLength(0);
+  });
+  it('an untracked lot with a concept: 404 Lot not tracked before any record read (no PICTURES_SQL, no readOrComputeLot)', async () => {
+    const res = await patch({ parcel_id: 'P-2', favourite: 'o2', concept: ASSET });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: { message: string } }).error.message).toBe('Lot not tracked');
+    expect(mediaReads()).toHaveLength(0);
+    expect(vi.mocked(readOrComputeLot)).not.toHaveBeenCalled();
+    expect(updates()).toHaveLength(0);
+    expect(logInfo.mock.calls.map((c) => (c[2] as Json).outcome)).toEqual(['not_found']);
+  });
+  it('a concept not in the served set of that option: 400 INVALID_CONCEPT, no UPDATE', async () => {
+    storedWith({ o2: FACTS });
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: OTHER_ASSET });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('INVALID_CONCEPT');
+    expect(updates()).toHaveLength(0);
+  });
+  it('an option with no facts in the current record: 400 INVALID_CONCEPT, no UPDATE', async () => {
+    storedWith({ o1: FACTS });
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: ASSET });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('INVALID_CONCEPT');
+    expect(updates()).toHaveLength(0);
+  });
+  it.each([
+    ['no stored record (missing)', { rows: [] as StoredRow[] }],
+    ['a record out of date after a settings change', { rows: ROWS({ extra: { settings_sha: 'S-OLD' } }) }],
+    ['a lookup whose record write was skipped (long-form rows only)', { longFormOnly: true }],
+  ])('%s: 409 REPORT_NOT_CURRENT, nothing written, nothing computed', async (_n, over) => {
+    world.lots = [lot(1, over as Partial<Lot>)];
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: ASSET });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('REPORT_NOT_CURRENT');
+    expect(updates()).toHaveLength(0);
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(logInfo.mock.calls.map((c) => (c[2] as Json).outcome)).toEqual(['no_record']);
+  });
+  it('the stored-record read or the concept read throws: the sanitised 500, no UPDATE, no raw text', async () => {
+    vi.mocked(readOrComputeLot).mockRejectedValueOnce(new Error('record read secret detail'));
+    const a = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: ASSET });
+    expect(a.status).toBe(500);
+    expect(JSON.stringify(await a.json())).not.toContain('secret detail');
+    storedWith({ o2: FACTS });
+    const base = poolQuery.getMockImplementation()!;
+    poolQuery.mockImplementation(async (text: string, params?: unknown[]) => {
+      if (/FROM media_assets/.test(text)) throw new Error('media read secret detail');
+      return base(text, params);
+    });
+    const b = await patch({ parcel_id: 'P-1', favourite: 'o2', concept: ASSET });
+    expect(b.status).toBe(500);
+    expect(JSON.stringify(await b.json())).not.toContain('secret detail');
+    expect(updates()).toHaveLength(0);
+  });
+  it('an omitted concept writes null (the option heart clears a saved concept): params [UID, P-1, o2, null], body concept null', async () => {
+    concepts.set('P-1', ASSET);
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2' });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { data: Json }).data).toEqual({ parcel_id: 'P-1', favourite: 'o2', concept: null });
+    expect(updates()[0]![1]).toEqual([UID, 'P-1', 'o2', null]);
+    expect(concepts.get('P-1')).toBeNull();
+    expect(vi.mocked(readOrComputeLot)).not.toHaveBeenCalled();
+  });
+  it('each list lot carries concept: the stored id under a favourite, null with no favourite', async () => {
+    world.lots = [lot(2, { favourite: 'o2', concept: ASSET }), lot(1, { favourite: null, concept: null })];
+    const r = await getList();
+    expect(r.data.lots.map((l) => [l.parcelId, l.favourite, l.concept])).toEqual([['P-2', 'o2', ASSET], ['P-1', null, null]]);
+  });
+  it('a stored concept under a favourite that is no longer a page option is sent as null', async () => {
+    world.lots = [lot(1, { favourite: 'detached_house', concept: ASSET })];
+    const l = await one();
+    expect([l.favourite, l.concept]).toEqual([null, null]);
   });
 });

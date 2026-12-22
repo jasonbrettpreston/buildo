@@ -6405,11 +6405,11 @@
   "fingerprint": {
     "response_fixture": "7c93e68eaaa6750d",
     "files": {
-      "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+      "scripts/surfaces/_schema/ad-contract.json": "f5bb05e73323a64c",
       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
-      "scripts/surfaces/_schema/report-presentation.json": "8f70298ab909d5d3",
+      "scripts/surfaces/_schema/report-presentation.json": "93f2392d5907f4f1",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "b2982b80b4f58e30",
+      "scripts/surfaces/_schema/report-v2.decl.json": "1e62b738fdaef627",
       "scripts/surfaces/_schema/report-page.json": "6386587683dd6e1d",
       "scripts/surfaces/_schema/report-page.schema.json": "1df83e4214f8369a"
     }

@@ -533,7 +533,11 @@ for (const [name, label, type, note] of [
 // the per-scenario slot is one field per scenario key (AD.scenario_fields), all bound ad_slot:scenario_card. Generated from the contract, never hand-edited.
 const adSec = out.find((x) => x.id === 'ads');
 const adField = (name, label, slot, note) => adSec.fields.push({ path: `ui.ad_slots.${name}`, name, label, type: 'text', status: 'new', source: `ad_slot:${slot}`, render: 'rendered', note });
-for (const slot of AD.slots) if (slot !== 'scenario_card') adField(slot, `Sponsored slot (${slot.replace(/_/g, ' ')})`, slot, 'Q-8 (decided): first-party text offer, never inside a card, labelled Sponsored (R-17)');
+// MF-157 (task-569, dated 2026-12-22; RR-1286 item 5, RR-1287): a caller-resolved position (AD.caller_resolved_slots) gets its own note; the field, its
+// ad_slot:<id> source and its label form are the loop's own (task-560 overwrites the source and note in this loop).
+const CALLER_RESOLVED = AD.caller_resolved_slots ?? [];
+const POSITION_NOTE = 'RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet';
+for (const slot of AD.slots) if (slot !== 'scenario_card') adField(slot, `Sponsored slot (${slot.replace(/_/g, ' ')})`, slot, CALLER_RESOLVED.includes(slot) ? POSITION_NOTE : 'Q-8 (decided): first-party text offer, never inside a card, labelled Sponsored (R-17)');
 for (const [scenario, name] of Object.entries(AD.scenario_fields)) adField(name, `Sponsored slot (beside the ${scenario} card)`, 'scenario_card', `Operator 2026-11-09: one sponsored slot BESIDE the ${scenario} card, outside it (R-34), targeted by the scenario key`);
 log.push(`catalogue: ${catalogueFields.length} effective-ON rows are fields, ${owed.length} detail rows owe a label`);
 // MF-38 (Spec 126 11a.1 and 11a.7 dated notes 2026-11-11; plan D-6 with fold CR-9; O-1 b, single image per option): the four per-asset rows of the
@@ -723,6 +727,11 @@ const pres = {
       { key: 'detail_footer', position: 'after the scenario cards', declared_on: 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json offers', max_slots: 1, targeting: ['building_type', 'design_option', 'zone_class'], disclosure: { label: 'Sponsored', check_id: 'parceldetail_offers_disclosure', severity: 'FAIL', blocking: true } },
       { key: 'renovation_section', position: 'in the renovation section', declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: 'report_renovation_offers_disclosure', severity: 'FAIL', blocking: true } },
       { key: 'scenario_card', position: 'beside each scenario card', declared_on: null, max_slots: 1, targeting: ['building_type', 'design_option'], disclosure: { label: 'Sponsored', check_id: 'report_scenario_card_offers_disclosure', severity: 'FAIL', blocking: true } },
+      // MF-157 (task-569, PLAN-569-v3 section 3.6, dated 2026-12-22; RR-1286 item 5 "beneath today's one on each option", each switchable, four kinds named;
+      // RR-1287 each slot's sponsor from data per user): the four positions, each on false (turning one on, with its kind, is task-560's edit in this block).
+      // position_kinds and the position text are ruled data (RR-1286 item 5, A4), not read from the signed mock; targeting_excludes above is knowingly
+      // stale for these four until task-560 rewrites it. The kinds are read from AD.position_kinds (one home: the ad contract), position N taking kind N.
+      ...(AD.position_kinds ?? []).map((kind, i) => ({ key: `ad_position_${i + 1}`, position: `beneath the option, position ${i + 1}`, declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: `report_ad_position_${i + 1}_offers_disclosure`, severity: 'FAIL', blocking: true }, on: false, kind })),
     ],
   },
   street_view: {

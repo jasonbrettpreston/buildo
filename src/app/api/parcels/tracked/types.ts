@@ -10,6 +10,10 @@
 // Dated 2026-12-09 (task-531 C1; RR-0967, operator, verbatim: "A lot with no favorite is option 1"; the sentence above is kept as history): an option
 // id with no size is the favourite or Option 1 (o1, the first option in report order), never any other option. The phone copy
 // (mobile/src/hooks/useTrackedLots.ts) widens in the same commit.
+// Dated 2026-12-22 (task-569, MF-157, PLAN-569-v3 section 3.3 (a); RR-1268, RR-1286 item 4): the saved concept. The PATCH body gains concept (the media asset
+// id of a concept picture, or null; omitted reads as null); its 200 body always sends concept; each listed lot gains concept (optional in the type, null
+// whenever favourite is null). The phone copy (mobile/src/hooks/useTrackedLots.ts) changes in the same commit. favouriteBodyFromForm is unchanged: the
+// web form never sends concept.
 import { z } from 'zod';
 
 /** parcels.parcel_id is VARCHAR(20) (migration 011). */
@@ -21,10 +25,10 @@ export type TrackedLotBody = z.infer<typeof TrackedLotBodySchema>;
 /** The longest page option id the body accepts (the ids are o1 to o8; the closed list is checked in the route). */
 const OPTION_ID_MAX = 16;
 export const TrackedFavouriteBodySchema = z
-  .object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX), favourite: z.string().min(1).max(OPTION_ID_MAX).nullable() })
+  .object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX), favourite: z.string().min(1).max(OPTION_ID_MAX).nullable(), concept: z.string().uuid().nullable().optional() })
   .strict();
 export type TrackedFavouriteBody = z.infer<typeof TrackedFavouriteBodySchema>;
-export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable() }).strict();
+export const TrackedFavouriteResponseSchema = z.object({ parcel_id: z.string().min(1), favourite: z.string().min(1).nullable(), concept: z.string().uuid().nullable() }).strict();
 export type TrackedFavouriteResponse = z.infer<typeof TrackedFavouriteResponseSchema>;
 
 /** task-531 (RR-0967): Option 1's page option id (pageOptionIds()[0]; the phone's TRACKED_OPTION_ONE; pinned equal in parcels-tracked.infra.test.ts T1-O6). */
@@ -43,11 +47,13 @@ export const TrackedLotSchema = z
     maxCoaBuild: z.null(),
     nearbyCoa: NearbyCoaSchema,
     favourite: z.string().min(1).nullable().optional(),
+    concept: z.string().uuid().nullable().optional(),
   })
   .strict()
   .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
   .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite || l.optionId === OPTION_ONE_ID, { message: 'an option with no size is the favourite or Option 1 only' })
-  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' })
+  .refine((l) => (l.concept ?? null) === null || (l.favourite ?? null) !== null, { message: 'concept is null when favourite is null' });
 export const TrackedListResponseSchema = z
   .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
   .strict();

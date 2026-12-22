@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "1fd26d47523d0459"
+    "inputs_sha256_16": "8bba82bb93db7fdb"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -2494,6 +2494,46 @@
           "source": "ad_slot:renovation_section",
           "render": "rendered",
           "note": "Q-8 (decided): first-party text offer, never inside a card, labelled Sponsored (R-17)"
+        },
+        {
+          "path": "ui.ad_slots.ad_position_1",
+          "name": "ad_position_1",
+          "label": "Sponsored slot (ad position 1)",
+          "type": "text",
+          "status": "new",
+          "source": "ad_slot:ad_position_1",
+          "render": "rendered",
+          "note": "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet"
+        },
+        {
+          "path": "ui.ad_slots.ad_position_2",
+          "name": "ad_position_2",
+          "label": "Sponsored slot (ad position 2)",
+          "type": "text",
+          "status": "new",
+          "source": "ad_slot:ad_position_2",
+          "render": "rendered",
+          "note": "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet"
+        },
+        {
+          "path": "ui.ad_slots.ad_position_3",
+          "name": "ad_position_3",
+          "label": "Sponsored slot (ad position 3)",
+          "type": "text",
+          "status": "new",
+          "source": "ad_slot:ad_position_3",
+          "render": "rendered",
+          "note": "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet"
+        },
+        {
+          "path": "ui.ad_slots.ad_position_4",
+          "name": "ad_position_4",
+          "label": "Sponsored slot (ad position 4)",
+          "type": "text",
+          "status": "new",
+          "source": "ad_slot:ad_position_4",
+          "render": "rendered",
+          "note": "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet"
         },
         {
           "path": "ui.ad_slots.ad_scenario_detached_house_flat_or_shallow_roof",

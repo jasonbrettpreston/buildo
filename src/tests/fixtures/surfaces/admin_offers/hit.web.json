@@ -38,6 +38,30 @@
                   "label": {
                     "content": "admin_offers.col.placement_key.option.scenario_card"
                   }
+                },
+                {
+                  "value": "ad_position_1",
+                  "label": {
+                    "content": "admin_offers.col.placement_key.option.ad_position_1"
+                  }
+                },
+                {
+                  "value": "ad_position_2",
+                  "label": {
+                    "content": "admin_offers.col.placement_key.option.ad_position_2"
+                  }
+                },
+                {
+                  "value": "ad_position_3",
+                  "label": {
+                    "content": "admin_offers.col.placement_key.option.ad_position_3"
+                  }
+                },
+                {
+                  "value": "ad_position_4",
+                  "label": {
+                    "content": "admin_offers.col.placement_key.option.ad_position_4"
+                  }
                 }
               ]
             },
@@ -244,8 +268,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json": "67909e7f45d40626",
-      "scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json": "94de1e5b67556ff3"
+      "scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json": "1bb58abd90a536ac",
+      "scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json": "1b9963072eb5cd71"
     }
   }
 }

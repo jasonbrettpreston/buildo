@@ -137,3 +137,62 @@ describe('FE-22 RED: each defect is caught on a mutated copy', () => {
     expect(findings(f).join('\n')).toContain('differ from the contract slot ids');
   });
 });
+
+// MF-157 (task-569, McAdopt card 11, ADOPT.STORED; PLAN-569-v3 sections 3.6 and 5 T5; RR-1286 item 5, RR-1287, operator, verbatim: "each slot's sponsor
+// should come from data per user, not per option."), dated 2026-12-22: the four ad positions. caller_resolved_slots lists only contract slots and none of
+// the three older slots; position_kinds is the closed list of the four kinds; every placement carrying kind names a kind of that list; every
+// caller-resolved placement carries on (a boolean) and kind, targets nothing (targeting []), and its declared field keeps the ad_slot:<id> source with no
+// user provenance, which is what keeps the positions inside the lock above (it reads neither new top-level key). Each RED plant is a mutated copy.
+const OLD_SLOTS = ['detail_footer', 'renovation_section', 'scenario_card'];
+const KINDS = ['land_surveyor', 'architect_designer', 'developer_contractor', 'real_estate_agent'];
+const positionFindings = (f: Files): string[] => {
+  const out: string[] = [];
+  const resolved: string[] = f.ad.caller_resolved_slots ?? [];
+  const kinds: string[] = f.ad.position_kinds ?? [];
+  if (resolved.length === 0) out.push('caller_resolved_slots is missing or empty');
+  for (const s of resolved) if (!f.ad.slots.includes(s)) out.push(`caller_resolved_slots: ${s} is not a contract slot`);
+  for (const s of resolved) if (OLD_SLOTS.includes(s)) out.push(`caller_resolved_slots: ${s} is an older per-scenario or Q-8 slot`);
+  if (JSON.stringify(kinds) !== JSON.stringify(KINDS)) out.push(`position_kinds ${kinds.join(',')} is not the four kinds`);
+  const places: Json[] = f.pres.ad_placements?.placements ?? [];
+  for (const p of places) if ('kind' in p && !kinds.includes(p.kind)) out.push(`${p.key}: kind ${p.kind} is not in position_kinds`);
+  const decls: Json[] = f.decl.sections.flatMap((s: Json) => s.fields);
+  for (const s of resolved) {
+    const p = places.find((x) => x.key === s);
+    if (!p) { out.push(`${s}: no ad_placements entry`); continue; }
+    if (typeof p.on !== 'boolean') out.push(`${s}: on is not a boolean`);
+    if (!('kind' in p)) out.push(`${s}: no kind`);
+    if (JSON.stringify(p.targeting) !== '[]') out.push(`${s}: targeting is not empty`);
+    const d = decls.find((x) => x.name === s);
+    if (!d || d.source !== `ad_slot:${s}` || d.provenance === 'user') out.push(`${s}: the declared field is not ad_slot:${s} without user provenance`);
+  }
+  return out;
+};
+
+describe('MF-157 the four ad positions: caller-resolved slots, the closed kinds list, on and kind as data', () => {
+  it('GREEN on the committed files: the four positions, each on false with its kind, in the operator\'s order', () => {
+    const f = real();
+    expect(positionFindings(f)).toEqual([]);
+    expect(f.ad.caller_resolved_slots).toEqual(['ad_position_1', 'ad_position_2', 'ad_position_3', 'ad_position_4']);
+    expect(f.ad.position_kinds).toEqual(KINDS);
+    const places: Json[] = f.pres.ad_placements.placements;
+    expect(f.ad.caller_resolved_slots.map((s: string) => { const p = places.find((x) => x.key === s) as Json; return [p.on, p.kind, p.max_slots, p.disclosure.label]; })).toEqual(
+      KINDS.map((k) => [false, k, 1, 'Sponsored']));
+  });
+  it('RED: an unknown kind, an older slot listed as caller-resolved, a non-empty targeting, a missing on', () => {
+    const a = real();
+    (a.pres.ad_placements.placements as Json[]).find((p) => p.key === 'ad_position_2')!.kind = 'mortgage_broker'; // eslint-disable-line @typescript-eslint/no-non-null-assertion -- the planted copy holds the key (GREEN case above)
+    expect(positionFindings(a).join('\n')).toContain('kind mortgage_broker is not in position_kinds');
+    const b = real();
+    b.ad.caller_resolved_slots.push('scenario_card');
+    expect(positionFindings(b).join('\n')).toContain('scenario_card is an older per-scenario or Q-8 slot');
+    const c = real();
+    (c.pres.ad_placements.placements as Json[]).find((p) => p.key === 'ad_position_3')!.targeting = ['zone_class']; // eslint-disable-line @typescript-eslint/no-non-null-assertion -- the planted copy holds the key (GREEN case above)
+    expect(positionFindings(c).join('\n')).toContain('ad_position_3: targeting is not empty');
+    const d = real();
+    delete (d.pres.ad_placements.placements as Json[]).find((p) => p.key === 'ad_position_4')!.on; // eslint-disable-line @typescript-eslint/no-non-null-assertion -- the planted copy holds the key (GREEN case above)
+    expect(positionFindings(d).join('\n')).toContain('ad_position_4: on is not a boolean');
+    const e = real();
+    e.ad.position_kinds = [...KINDS, 'mortgage_broker'];
+    expect(positionFindings(e).join('\n')).toContain('is not the four kinds');
+  });
+});

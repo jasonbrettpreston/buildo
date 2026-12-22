@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstored'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:42:00Z'
+updated_date: '2026-12-22T16:52:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -893,4 +893,6 @@ regression#4 MED folded T5 pins what keeps t
 2026-12-22 taken on the board at lane launch (lane mcadoptstored, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptstored, branch wf2/mcadoptstored), RR-0240
 
 2026-12-22 session 1 (lane mcadoptstored): commit 0 lands prereg-MF-157-1 (round 298; CoA totals copied by script from prereg-MF-146-1; rules FE-22, FE-23, FE-54, FE-63, each RULED by isRuled at the parent), docs/reports/panels/MF-157.json and the review context context-r3.md, records only, before any frontend path moves. Checklist A to F copied into the lane NEXT.md (E1).
+
+2026-12-22 C1 red: the new and re-pinned tests (T1 to T8, P1 to P4, P7, P8) written before any source edit; the web red is a refused commit attempt with only the test and task files staged (docs/reports/red-evidence/MF-157/c1-red.txt); the phone red is the phone test run on the unchanged source.
 <!-- SECTION:NOTES:END -->

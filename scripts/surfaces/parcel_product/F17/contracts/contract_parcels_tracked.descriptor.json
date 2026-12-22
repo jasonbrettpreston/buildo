@@ -89,6 +89,7 @@
       "maxCoaBuild",
       "nearbyCoa",
       "favourite",
+      "concept",
       "status",
       "date",
       "count",
@@ -102,7 +103,8 @@
           "parcel_id",
           "created_at",
           "jurisdiction",
-          "favourite_scenario_key"
+          "favourite_scenario_key",
+          "saved_concept_asset_id"
         ],
         "producing_steps": "none",
         "chain_position": "n/a",

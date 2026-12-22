@@ -118,7 +118,8 @@ function db(): void {
     if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
     if (/INSERT INTO user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1] }], rowCount: 1 };
     if (/DELETE FROM user_tracked_lots/.test(text)) return { rows: [], rowCount: 0 };
-    if (/UPDATE user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1], favourite_scenario_key: (params as unknown[])[2] }], rowCount: 1 };
+    // P3 (MF-157, task-569, dated 2026-12-22; prior fake: the row without saved_concept_asset_id): the UPDATE returns the concept it was sent
+    if (/UPDATE user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1], favourite_scenario_key: (params as unknown[])[2], saved_concept_asset_id: (params as unknown[])[3] ?? null }], rowCount: 1 };
     // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
     if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
     if (/FROM entitlements/.test(text)) {
@@ -255,7 +256,7 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     expect(res.status).toBe(200);
     const upd = poolQuery.mock.calls.find((c) => /UPDATE user_tracked_lots/.test(String(c[0])))!;
     expect(String(upd[0])).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2/);
-    expect(upd[1]).toEqual([UID, 'P-1', 'o1']);
+    expect(upd[1]).toEqual([UID, 'P-1', 'o1', null]); // P3 (MF-157, dated 2026-12-22; prior pin: three params [UID, 'P-1', 'o1'])
   });
   it('MF-106: a bad PATCH body is 400 (strict parse: an extra key, a user id, a missing favourite, an option off the closed list)', async () => {
     for (const body of [{ parcel_id: 'P-1', favourite: 'o1', user_id: OTHER }, { parcel_id: 'P-1' }, { parcel_id: 'P-1', favourite: 'o99' }, {}, null]) {
