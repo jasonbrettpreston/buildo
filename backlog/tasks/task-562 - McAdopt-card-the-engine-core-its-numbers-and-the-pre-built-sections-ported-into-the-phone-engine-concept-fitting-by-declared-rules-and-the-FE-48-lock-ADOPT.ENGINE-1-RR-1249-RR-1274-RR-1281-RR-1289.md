@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the engine core, its numbers and the pre-built sections ported
   into the phone engine, concept fitting by declared rules, and the FE-48 lock
   (ADOPT.ENGINE-1; RR-1249, RR-1274, RR-1281, RR-1289)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcadoptengine'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:09:00Z'
+updated_date: '2026-12-22T19:12:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -20,6 +21,16 @@ references:
   - docs/reports/reviews/task-562/seat-integration-1.md
   - docs/reports/reviews/task-562/seat-reality-check-1.md
   - docs/reports/reviews/task-562/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 233210
@@ -529,4 +540,6 @@ Dated note 2026-12-22 (scope grounder for task-562, before the plan; RR-1238, RR
 Dated note 2026-12-22 (scope follow-up ruling 4e): the mock has no fit function (F5), so the fit parity frames name no mock file; they carry the concept-fit-rules.json sha256 and the fit function's own spec id, their claim is internal consistency (said in the test title), and AC11's words 'the name and sha256 of the mock engine file' do not apply to the fit.
 
 Dated note 2026-12-22 (MF-150 grounder): AC10's showing half (the bubble's middle line) lands with task-568; this card returns evaluated false while unruled and asserts that build.not_evaluated holds Not yet evaluated. AC11's name and sha256 of the mock engine file do not apply to the fit frames (the mock has no fit function); they carry inline rule sets and the spec id. AC13's planted mock page file is planted in a temporary git repo. Items 1 and AC5: replaced becomes added beside; ENGINE-2 deletes the old code. Size line: expected 268,000, high 355,900 against the stop 350,000, pending the operator's answer. Dated note 2026-12-22 (RR-1297, operator, in reply to the question whether to accept one card with a worst case of 355,900 against the 350,000 stop or split in two: "yes"): one card, no split; the stop for this card is 356,000; the lane measures after every commit and stops and reports if a measured review diff passes 356,000.
+
+2026-12-22 taken on the board at lane launch (lane mcadoptengine, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptengine, branch wf2/mcadoptengine), RR-0240
 <!-- SECTION:NOTES:END -->
