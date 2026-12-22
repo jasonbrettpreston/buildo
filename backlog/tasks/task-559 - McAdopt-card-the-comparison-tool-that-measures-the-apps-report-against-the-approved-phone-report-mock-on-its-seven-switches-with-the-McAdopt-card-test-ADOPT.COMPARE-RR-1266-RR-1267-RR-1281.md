@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T17:35:00Z'
+updated_date: '2026-12-22T17:36:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -781,4 +781,6 @@ regression#4 MED folded Stand-ins are .js fi
 2026-12-22 output review round 1 inputs (lane mcadoptcompare): STATION PASS 52938a889 (12:15:43 to 12:28:05); in-out-single.txt 115,366 bytes over 18 files beside TASK; the one separate reviewer is owed by the orchestrator (backlog-brief.mjs --reviewer --task task-559 --lane mcadoptcompare).
 
 2026-12-22 output review round 1 grounder file (reviewer-559-out) saved as issued through save-report: 10 findings, review#1, review#6 and review#10 CONFIRMED (LOW), 7 REJECTED, 4 dropped, 0 CONFLICT.
+
+2026-12-22 output review round 1 records: TRIAGE.md piles review#1, review#6 and review#10 (all LOW); no fix; outcomes check: checked 3 ids (single form).
 <!-- SECTION:NOTES:END -->
