@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptgen'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:38:00Z'
+updated_date: '2026-12-22T21:53:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -783,4 +783,6 @@ C8 records: ruled-560.json gains 10 hit entries (to task-566; o1 to o3 12, o4 6,
 Round 1 records: review#1 fixed by 0a09d6628 (the output grounder's fix ruling; FIX-CHECK.md signed by Output-Reviewer-R7, saved by save-report byte-identical); STATION.pass is the push station's pass of 836ae3d02 (the last commit touching covered paths), copied with the home folder written as ~ (the brief's evidence rule); review#2 to review#6 piled to their owners. Two earlier outcome attempts for review#1 were refused by the outcomes check before the fix: pile (not allowed for a MED) and ruling:RR-1292 (no decision record).
 
 2026-12-22 C8b: the C8 evidence files (c8-ruled-red.txt, c8-ruled-green.txt) are listed with scripts/analysis/report-compare.mjs in one commit (a doc-comment line and one final line in each evidence file), so one fix check covers the three files; the green evidence had been committed in the records commit 836ae3d02, apart from its fix 0a09d6628. No behaviour change.
+
+2026-12-22 round 1 records (2): FIX-CHECK-3.md (Output-Reviewer-R7, three Fixed lines at 825931f60) saved by save-report byte-identical; TRIAGE.md review#1 now fixed:825931f60; STATION.pass is the station's pass of 825931f60 with the home folder written as ~.
 <!-- SECTION:NOTES:END -->
