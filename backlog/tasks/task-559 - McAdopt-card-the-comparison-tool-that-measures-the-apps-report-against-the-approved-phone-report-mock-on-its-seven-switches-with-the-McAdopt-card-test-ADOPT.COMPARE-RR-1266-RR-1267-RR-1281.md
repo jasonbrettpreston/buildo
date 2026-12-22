@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptcompare'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T16:24:00Z'
+updated_date: '2026-12-22T16:27:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -761,4 +761,6 @@ regression#4 MED folded Stand-ins are .js fi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 taken on the board at lane launch (lane mcadoptcompare, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptcompare, branch wf2/mcadoptcompare), RR-0240
+
+2026-12-22 session 1 (lane mcadoptcompare): commit 0 lands prereg-MF-147-1 (round 288) and the panel record docs/reports/panels/MF-147.json, records only, with the launch review context docs/reports/reviews/task-559/context-r3.md, before any frontend path moves; first checks in docs/reports/lanes/2026-12-22/mcadoptcompare/NEXT.md (schema check green, node v24.22.0 against Spec 98 Node 22, mobile/node_modules a link to the board checkout).
 <!-- SECTION:NOTES:END -->

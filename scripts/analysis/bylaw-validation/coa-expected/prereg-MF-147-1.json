@@ -1,0 +1,105 @@
+{
+ "$comment": "Pre-registration, task MF-147 (task-559, McAdopt card 1, ADOPT.COMPARE: the comparison tool that measures the app report against the approved phone report mock v32 on its seven switches; the dev-only harness route mobile/app/(auth)/report-compare.tsx; web-only stand-ins in mobile/metro.config.js under a lane flag; two dev packages at the Expo table versions; the tool scripts/analysis/report-compare.mjs with its measure spec and config under tests/e2e; the baseline evidence tables; the McAdopt card test; dated notes on the standard A1 and Spec 98 section 4; regular path; lane mcadoptcompare; plan PLAN-559-v2), prereg 1, round 288 (claimed in ~/Buildo-scratch/ids/round-288 by the orchestrator for this lane), committed alone with the card file and the panel record (commit 0) before any surface path of task-559 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-147-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds a dev-only route, a local measuring tool, tests and two spec notes; nothing the report draws changes. Every CoA total is copied by script from prereg-MF-146-1.json (round 287, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the card rests on (FE-05, FE-15, FE-34, FE-36, FE-54), each read RULED at the commit 0 parent by cite-parse.mjs isRuled; the rule that scratch mocks are design inputs only, the rule that locks are proven red and the accessibility category rule are OWED and named in words only.",
+ "schema": "coa-round-prereg-v1",
+ "round": 288,
+ "task": "MF-147",
+ "rules": [
+  "FE-05",
+  "FE-15",
+  "FE-34",
+  "FE-36",
+  "FE-54"
+ ],
+ "rulings": [
+  "RR-1266 (\"The mock itself is great because it has all the key tests and things we need - text size, storeys, lot, lane, phone width and phone height as well as sstate. These are the key items that we can validate against\"): the app is validated by comparison against the mock on its seven switches",
+  "RR-1267 (\"1. yes 2. yes 3. yes 4. yes\"): item 1, comparison first, the comparison tool built first",
+  "RR-1281 (\"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"): no tooling card; card 1 carries the McAdopt card test as an acceptance test",
+  "RR-1238 (\"seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense\"): no split; the review-diff stop 185,000 bytes",
+  "RR-1270 (\"1-4 yes\"; list A item 1: \"1 card size up to about 350,000 for about 9 new cards rather than 250,000 for 13\"): the dated note on the standard A1",
+  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the two dev packages ruled by the plan grounder; undone by a revert of the C2 install"
+ ],
+ "plan_ref": "backlog task-559 Implementation Plan PLAN-559-v2, plan review round 1 ruled by docs/reports/reviews/task-559/GROUNDER-PLAN.md with TRIAGE-PLAN.md; design ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html (sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2)",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "C2 (src/tests/surfaces/report-compare.logic.test.ts, route block): the harness guard, red before the file exists and on a planted file, saved run docs/reports/red-evidence/MF-147/c2-route-guard-red.txt",
+  "C3 (src/tests/surfaces/report-compare.logic.test.ts tool blocks, src/tests/property/report-compare.property.test.ts): the sha refusals, switch map, argument refusals, pair tiers, judge bounds, drawnSha, writeRun; red while the module is missing, saved run c3-tool-red.txt",
+  "C4 (src/tests/surfaces/mcadopt-cards.logic.test.ts): the McAdopt card test, red with a cardProblems that returns nothing on five planted faults, saved run c4-cards-red.txt",
+  "C5 (tests/e2e/report-compare.measure.ts with tests/e2e/report-compare.config.ts): the measure refusals with nothing spawned, saved run c5-measure-refusal.txt"
+ ],
+ "expected_repin": [],
+ "expected_other_moves": [
+  "no engine value moves; no golden, page table or generated file moves; mobile/package-lock.json moves by npm with the two dev packages; the baseline evidence tables land in the exempt lane folder"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

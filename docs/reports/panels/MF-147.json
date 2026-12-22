@@ -1,0 +1,32 @@
+{
+  "task": "MF-147",
+  "item": "task-559: McAdopt card 1, ADOPT.COMPARE: the comparison tool scripts/analysis/report-compare.mjs with its measure spec tests/e2e/report-compare.measure.ts and its own config tests/e2e/report-compare.config.ts, which draw the app report in a browser through a dev-only harness route mobile/app/(auth)/report-compare.tsx (react-native-web and react-dom as dev packages at the Expo table versions, web-only stand-ins in mobile/metro.config.js under a lane flag) and measure it against the approved phone report mock v32 on its seven switches, writing evidence tables of keys and measures only; the trial first; the baseline tables for today app, one per option; the McAdopt card test src/tests/surfaces/mcadopt-cards.logic.test.ts; the tool tests; the dated notes on the standard A1 and Spec 98 section 4.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "commit 0, prereg-MF-147-1 (round 288) and this record (records only); C1 the dated note on the standard A1; C2 the trial (route, stand-ins, packages, route guard test); C3 the tool and its tests; C4 the card test; C5 the measure spec, config and the Spec 98 note; C6 the baseline tables",
+  "cards": [
+    "Operator, verbatim (RR-1266): \"The mock itself is great because it has all the key tests and things we need - text size, storeys, lot, lane, phone width and phone height as well as sstate. These are the key items that we can validate against\"",
+    "Operator, verbatim (RR-1267): \"1. yes 2. yes 3. yes 4. yes 5. how do we ensure the generator and schema fields are the key thin we need to get right.  We also want quality and ensure you are building with a standardized approach - this is our whole approach - reduce the code - reduce the errors\"",
+    "Operator, verbatim (RR-1281): \"1 and 2 yes but i'm not sure about an entire tooling card and whether this would be worth it\"",
+    "Operator, verbatim (RR-1270): \"1-4 yes\"",
+    "Operator, verbatim (RR-1238): \"In terms of sizing this should not come to be as mentioned yesterday the focus is efficiency getting the most work done, ie tasks at a high quality in the least amount of time - so seperating a card after the plan - which meanss the plan we need to be redone on the card again for the portion makes no sense.. this should inform the sizing decision\"",
+    "Operator, verbatim (RR-1242): \"are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen\"",
+    "Operator, verbatim (RR-1292): \"move forward on a grounded recommendation - that we can reverse later if I disagree\""
+  ],
+  "plan": "The task-559 Implementation Plan (PLAN-559-v2), reviewed by the repo review tool on docs/reports/reviews/task-559/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-559/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 10 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptcompare/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "the trial stop of plan section 6g: if the report is not drawn in a browser within the bound, a grounder rules the simulator route"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptcompare/",
+  "notes": []
+}
