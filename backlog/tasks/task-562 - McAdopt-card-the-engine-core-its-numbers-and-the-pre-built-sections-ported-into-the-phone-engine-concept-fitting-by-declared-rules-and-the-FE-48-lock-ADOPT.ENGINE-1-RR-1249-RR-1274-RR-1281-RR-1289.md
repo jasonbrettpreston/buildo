@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T18:03:00Z'
+updated_date: '2026-12-22T18:08:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -78,15 +78,15 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-150-1.json, docs
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-562-v2 · task-562 · ADOPT.ENGINE-1, McAdopt card 4 · McFrontend id MF-150 · lane mcadoptengine · board wf2/board: cites read at b09102b4ae70f18115dc68eb25bed4eb108cc3c1; the board is now b930c41c630a5945ec3e2b2286447499f6dceb20 (git diff --name-only shows only this card's file changed) · Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (section 13) · scope rulings S1 to S11 of A4-SCOPE-RULING.txt are written into the sections they concern, each with its undo; v2 folds the follow-up ruling A4-FOLLOWUP-RULING.txt (D-1 and 4a to 4g confirmed, PA out, the fit frames' internal claim)
+PLAN-562-v3 · task-562 · ADOPT.ENGINE-1, McAdopt card 4 · McFrontend id MF-150 · lane mcadoptengine · board wf2/board: cites read at b09102b4ae70f18115dc68eb25bed4eb108cc3c1; the board is now 88775af505fe1454f1f033a1a08080431c8d859e with task-559 folded (git diff --name-only b930c41c6 88775af50 lists 46 paths: the task-559 fold plus card files; of this card's Files paths only docs/specs/02-web-admin/mcadopt-standard.md moved, by 559's dated note after A1, re-read at 88775af50) · Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (section 13) · scope rulings S1 to S11 of A4-SCOPE-RULING.txt are written into the sections they concern, each with its undo; v2 folds the follow-up ruling A4-FOLLOWUP-RULING.txt (D-1 and 4a to 4g confirmed, PA out, the fit frames' internal claim); v3 adds the mcadopt-cards reader and the task-559 fold
 
 0. HEAD, IDS, PATH, ORDER
 - Type build, milestone m-3, labels LANE-PHONE, McApp, McAdopt. Full plan stage (src/tests/surfaces/** and docs/specs/** are not on the light allow list).
 - Ids (A3): MF-150 and round-291 are held in ~/Buildo-scratch/ids (owner: adoption card 4, ADOPT.ENGINE-1). FE ids: none. No migration. Round 291 goes only into the prereg file.
 - The orchestrator writes the queue row MF-150 before the fold check (D1). This plan cites no queue line.
 - Lane chain (RR-1291 reading): phone lane, after task-559. task-563 waits on this card's fold.
-- task-559 (ADOPT.COMPARE) is building on wf2/mcadoptcompare (tip 52938a889). It has NOT folded at b930c41c6 (merge-base check). Both cards edit the standard file. task-559 adds one line after A1 (its section 4). This card appends its note to the end of the section 1 paragraph, so no line moves and the two edits are separate hunks. The plan holds either way.
-- The one re-read step if task-559 folds first: at the lane's first step the lane re-reads mcadopt-standard.md at its base. It confirms that section 1 still holds the words "Only the engine core (engine, motion, the engine's numbers) enters the repo", appends the note at the end of that paragraph, and records in NEXT.md the line it used. If section 1's text changed, a grounder rules the note's place (E2). M2 and the S9 web line are re-answered then (sections 3.9 and 12).
+- task-559 (ADOPT.COMPARE) folded into the board at d27d3b365 (head 88775af50). Its one standard edit is the dated note added directly after A1 (section 4), now line 34; lines 1 to 33 did not move and section 1 at line 11 is unchanged. This card appends its note to the end of the section 1 paragraph, a separate hunk. The fold also brought mobile/app/(auth)/report-compare.tsx, mobile/metro.config.js (REPORT_COMPARE_WEB stand-ins), react-native-web ~0.21.4 in mobile/package.json and src/tests/surfaces/mcadopt-cards.logic.test.ts (reader line in section 11).
+- The one re-read step, task-559 having folded: at the lane's first step the lane re-reads mcadopt-standard.md at its base (88775af50 or later). It confirms that section 1 still holds the words "Only the engine core (engine, motion, the engine's numbers) enters the repo", appends the note at the end of that paragraph, and records in NEXT.md the line it used. Read for v3 at 88775af50: those words stand at line 11. If section 1's text has changed by launch, a grounder rules the note's place (E2). M2 and the S9 web line are answered in sections 3.9 and 12.
 
 1. RULINGS AND MOCK QUOTED (each sits under its ## RR-NNNN ( heading in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
 Ruling: RR-1289 "yes"
@@ -304,8 +304,8 @@ Dated note 2026-12-22 (M-246, prior text kept; MF-150 · McFrontend queue · lan
 - Hermes: in mobile/, npx expo export --platform android --output-dir <lane scratch folder outside the repo>, recorded in NEXT.md. buildScene.ts is reachable from the app, so the port is in the Hermes bundle.
 - buildSections.ts and conceptFit.ts have no app importer yet. Their record is the phone typecheck plus a grep showing no DOM or react-native import.
 - A real on-device run is UNVERIFIED until the operator's device pass. The basis for expecting it to work: plain JS with spread, Math.hypot and Object.assign, and no DOM in the engine or motion.
-- Web: task-559 has not folded, so the line reads "not run: no web target yet; purity and the node parity run stand as evidence". task-563's web landing move re-answers it.
-- If task-559 folds first, the lane runs 559's web export with the lane flag and records whether buildScene.ts bundles.
+- Web: task-559 has folded, so a web target exists. /report-compare reaches buildScene.ts through mobile/app/(auth)/report-compare.tsx :21, ReportPageHost.tsx :42 and BuildAnimation.tsx :48. The lane starts 559's web target with the lane flag (in mobile: CI=1 BROWSER=none REPORT_COMPARE_WEB=1 npx expo start --web --port 8099 --localhost, plus the two placeholder public supabase values, as in docs/reports/lanes/2026-12-22/mcadoptcompare/NEXT.md:47), loads /report-compare, and records "bundles" or the bundler's first error line. task-563's web landing move still answers the landing.
+- A bundling error that names buildScene.ts is a stop and a grounder ruling (E2), not a widening of scope. Purity and the node parity run remain the engine's evidence either way.
 - No hard dependency.
 - Undo: change the definition in a card note.
 
@@ -422,6 +422,7 @@ mobile/__tests__/fixtures/surfaces/: not changed, these mobile goldens are read 
 src/tests/fixtures/mcbylaws-gate/gate-driver.mjs: not changed, mcbylaws-frontend :327 and mcbylaws-gate :22 run it against temporary repos holding their own register text; the real Spec 135 is not read by it
 src/tests/fixtures/report-page/: not changed, its page and props fixtures are read as paths by rule-lists-table and check-lane-close (:2641, :2652) and as page views by reportChecked and useParcelLookup; no page capture runs, so nothing moves
 src/tests/fixtures/surfaces/: not changed, these goldens hold the Spec 126 path only as an /identity/spec string (screen-fixture :48) and are read as paths or golden refs (rule-lists-table, mcbylaws-frontend :462, contract-binding :64); no descriptor, content or generator they depend on moves
+src/tests/surfaces/mcadopt-cards.logic.test.ts: not changed, it pins the standard only as a path (:18) that must exist and the card text (Standard line alone on its line, the #n M1 to M7 lines, stems of task-559 to 561 only); this card's section 1 note adds no copy marker, and Files lines and plan text are not pinned
 Further readers named by reading, beyond the tool's one-hop list:
 docs/specs/00-architecture/137_mcqueue.md: not changed, trap 15 at :241 names the standard's path, which does not move; no 7.6 text changes (A5)
 docs/reports/panels/MF-146.json: not changed, task-558's closed record names the standard's path in its item text; records are never edited
@@ -464,7 +465,7 @@ Reality-check seat: as the standard writes it. The card shows no field. Its inst
 
 12. FIXED ACCEPTANCE LINES M1 TO M7
 M1: met; trap 15 is answered in the Known traps block, and every part of the standard has a result line (section 13), with section 1 read together with this card's own dated note (3.8).
-M2: not applicable; no Build it frame and nothing the report draws changes (the port has no caller). ADOPT.COMPARE has not folded at b930c41c6, so the engine parity frames stand as the proof. If it folds first, M2 is still not applicable for the same reason.
+M2: not applicable; no Build it frame and nothing the report draws changes (the port has no caller, and the old exports are kept). ADOPT.COMPARE folded at 88775af50. Its baseline tables (docs/reports/lanes/2026-12-22/mcadoptcompare/compare-o1 to o13-baseline-task-559-c7bb8211.json) measure a report this card does not change, so the tool is not re-run as proof, and the engine parity frames stand as the proof.
 M3: report-schema.mjs --check is green at the first step and at close. Strict RS-13 does not apply: ADOPT.GEN-1 (task-560) has not landed.
 M4: the engine shows no report field. Its numbers are typed constants (3.2). The fit rules are data in concept-fit-rules.json. No literal is in a binding.
 M5: the lane reports lines added and removed in mobile/src, src/lib (none) and src/components (none) from git numstat. The added port is separated from the kept old code by the markers. Reused: buildAnimation.ts, BUILD_CITY, BUILD_MATERIALS and the build.not_evaluated key. Deleted: nothing (task-563 deletes the old code).
@@ -514,7 +515,7 @@ F1: counts from files (sizes by the tool, PORT_TYPED measured); unverified items
 - That the TS port gives bit-equal numbers in node. Settled by the C1 parity run (lane).
 - The frame file sizes and the buildAnimation high. Measured at C1 and C2 by the section 4 step 6 tool (lane).
 - The Hermes bundle compile (expo export at C1, lane) and a real device run (the operator's device pass).
-- The web build: not run while task-559 is unfolded. Re-checked at launch (orchestrator).
+- The web build: task-559 has folded. I did not run the web target at planning (read-only). The lane runs the check in section 3.9 and records "bundles" or the first error line.
 - That the handbook moves only the FE-48 count and the system map does not move. Settled by section 4 steps 3 and 4 (lane).
 - The readers of the two paths D-1 adds. The orchestrator re-runs plan-readers on the corrected line (C2).
 - Whether the fit's rule shape matches the operator's rules (operator), and where the fit may run under standard rule 5 (task-568's planner).
@@ -537,7 +538,7 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 1: not applicable, no count pin moves in two commits; S9 moves once in C1, and FLIP_PENDING and the C-T2 list once each in C4
 2: applies, sections 2 and 4 (Spec 136 by generate-surface-handbook.mjs --write then --check; the system map run and staged only if it moves, after E2; the frames written once by the named scratch generator)
 3: applies, section 6 (messages name the rows in words, no M-n, LC-n, R-XX, INV-n, BOOT-1, FE-n or RS-n token)
-4: applies, the heading and section 0 (cites read at b09102b4a, board b930c41c6 with card files only; the standard, which task-559 is changing, is cited by section, with the re-read step)
+4: applies, the heading and section 0 (cites read at b09102b4a, board 88775af50 with task-559 folded; the standard, which task-559 changed by one dated note after A1, is cited by section and was re-read at 88775af50, with the re-read step)
 5: not applicable, no page-table key is added or removed; report-page.json and its fixtures are not touched
 6: not applicable, no new file matches a chk3 component glob (policy-config.json: src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*)
 7: applies, sections 2 and 5 (S9, FLIP_PENDING and C-T2 found by reading; the two test paths join the Files line by D-1) and section 9
