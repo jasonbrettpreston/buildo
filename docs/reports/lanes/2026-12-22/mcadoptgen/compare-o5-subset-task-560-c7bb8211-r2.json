@@ -1,0 +1,21 @@
+{
+ "header": {
+  "tool": "report-compare 1 (MF-147)",
+  "option": "o5",
+  "mockOption": "option-5",
+  "set": "subset",
+  "card": "task-560",
+  "mockPath": "~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html",
+  "mockSha": "c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2",
+  "drawnSha": "f2ac13f3e2fe804f0b0b70f0ad84ec244f823f9057d128847bf2ecaf52457ece",
+  "shaExcludes": [
+   "ready",
+   "accepted",
+   "standard"
+  ],
+  "startedAt": 1797971886138,
+  "stub": true,
+  "reason": "stub, no scenario in the page table; part-count gap 22 against 13 in the test pages"
+ },
+ "rows": []
+}
