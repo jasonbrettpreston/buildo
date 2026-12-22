@@ -25,9 +25,10 @@
 // by at most fitPasses re-measures (coverMeasureOf); coverPlaceOf moves the card so its title line meets the bubble title's line, never above minTop
 // from the stage top, and returns the title's size, line and inline mark (the signature and the fields fit, y and target are kept); option 8 is the
 // middle item of the left-aligned grid; roomOf takes the list window's gap; listSizeOf picks the list rows' 14 pt keys or their 13 pt twins.
-import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+import { BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING, ENGINE_MOTION, ENGINE_SIZES } from '@/constants/buildAnimation';
 import {
-  camAt, cityLayer, ISO_VB, landAt, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, rollerAt, sceneAt, thetaAt, thumbSVG, titleAt, turnStart,
+  camAt, cityLayer, ease, growU, ISO_VB, landAt, liftH, lotFillAt, marks, modelSVG, optionAt, PHONE_VIEW, piecesAt, restsOn, rollerAt, rowFix, sceneAt, thetaAt, thumbSVG,
+  titleAt, turnStart,
 } from '@/lib/buildScene';
 
 const { T_FOLD, HOLD_AT, HOLD_MS, STORY_MS } = marks();
@@ -401,3 +402,113 @@ export const STAGE_ASPECT = PHONE_VIEW.W / PHONE_VIEW.H;
 export const TICK_XML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a7340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** A share 0..1 as a width the stage can place ("42%"). */
 export const pctOf = (share: number): string => `${r2(cl(share) * 100)}%`;
+
+// MOTION PORT BEGIN (task-563)
+// task-563 C1 (MF-151; PLAN-563-v4 sections 1.1 and 4.1; RR-1248, RR-1278, RR-1281): the motion rules (MOTION) and the size table (SIZE) of the approved
+// phone report mock, ported typed from the pinned motion file (mobile/src/constants/engine-port-record.json, role motion): wrap, lims, needT and allow,
+// knots, govern, windows, isRest, finish, rawT, at, PA and SIZE. liftH, rowFix, restsOn, growU and ease are the engine core's (buildScene.ts), never a
+// second copy; PV and every ceiling are read from ENGINE_MOTION and the size table from ENGINE_SIZES (buildAnimation.ts). The function text, its
+// inline literals and its order of arithmetic are kept as written, so the outputs equal the pinned file (mobile/__tests__/fixtures/engine/motion.parity.json).
+// No DOM, no React. First callers: task-564 (the loader's camera track) and task-568 (the report's moves).
+/** The motion numbers a motion instance reads (ENGINE_MOTION's keys; a test may pass changed ceilings). */
+export type MotionNumbers = { [K in keyof typeof ENGINE_MOTION]: number };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the mock's dynamic track, move and pose shapes inside the port (the port's Dyn convention)
+type Dyn = any;
+/** One sampled frame of a camera track: time (ms), turn and tilt (degrees), log scale, place (px). */
+export type MotionTrack = { t: number; th: number; tl?: number; lz: number; X: number; Y: number }[];
+/** A governed track: its moves on the governed clock, the slow-down factor f, the start time, the moves made smaller, and (unlocked) the clock map. */
+export type Governed = { moves: Dyn[]; f: number; t0: number; small: Dyn[]; map?: Dyn[]; end?: number };
+export function makeMotion(R: MotionNumbers = ENGINE_MOTION) {
+  const PV = R.PV, PA = 10 / Math.sqrt(3);   /* the easing's peak speed and peak change of speed, per unit of travel and time */
+  const wrap = (d: number) => ((d % 360) + 540) % 360 - 180;
+  /* each channel's ceilings (speed v, change of speed a) at a phone w px wide: turn and tilt in degrees, scale as log (lz), place (P) in px */
+  function lims(w?: number) { const k = (w || 390) / 390; return { th: { v: R.turn, a: R.turnAcc }, tl: { v: R.turn, a: R.turnAcc }, lz: { v: R.scale / 100, a: R.scaleAcc / 100 }, P: { v: R.place * k, a: R.placeAcc * k } }; }
+  /* rule 6: the time a travel d needs under its ceilings (s); the travel allowed in a time T (s) */
+  const needT = (d: number, L: { v: number; a: number }) => Math.max(PV * Math.abs(d) / L.v, Math.sqrt(PA * Math.abs(d) / L.a));
+  const allow = (T: number, L: { v: number; a: number }) => Math.min(L.v * T / PV, L.a * T * T / PA);
+  /* the knots of a sampled track S = [{ t, th, tl, lz, X, Y }]: its ends, the ends of every rest, and every point where a channel swings back by
+     more than its knot size (rule 4) */
+  function knots(S: Dyn[], only?: string[], tolIn?: Dyn): number[] {
+    const n = S.length, K = new Set([0, n - 1]); if (n < 3) return [...K].sort((a, b) => a - b);
+    const tol = Object.assign({ th: R.knotTurn, tl: R.knotTurn, lz: R.knotScale / 100, X: R.knotPlace, Y: R.knotPlace }, tolIn || {});
+    for (const c of only || ['th', 'tl', 'lz', 'X', 'Y']) { let hi = 0, lo = 0, dir = 0;
+      for (let i = 1; i < n; i++) { const v = S[i][c];
+        if (v > S[hi][c]) hi = i; if (v < S[lo][c]) lo = i;
+        if (dir >= 0 && S[hi][c] - v > tol[c]) { if (dir > 0 || hi > 0) K.add(hi); dir = -1; lo = i; }
+        else if (dir <= 0 && v - S[lo][c] > tol[c]) { if (dir < 0 || lo > 0) K.add(lo); dir = 1; hi = i; } } }
+    /* rests: runs of frames where every channel is below its rest speed */
+    const still = (i: number) => { const a = S[i - 1], b = S[i], dt = Math.max(1e-6, (b.t - a.t) / 1000); return Math.abs(b.th - a.th) / dt < R.restTurn && Math.abs(b.tl - a.tl) / dt < R.restTurn && Math.abs(b.lz - a.lz) * 100 / dt < R.restScale && Math.hypot(b.X - a.X, b.Y - a.Y) / dt < R.restPlace; };
+    let r0 = -1; for (let i = 1; i < n; i++) { if (still(i)) { if (r0 < 0) r0 = i - 1; } else { if (r0 >= 0 && i - 1 - r0 >= 3) { K.add(r0); K.add(i - 1); } r0 = -1; } }
+    if (r0 >= 0 && n - 1 - r0 >= 3) K.add(r0);
+    const ks = [...K].sort((a, b) => a - b), out = [ks[0]];
+    for (let j = 1; j < ks.length; j++) { if (S[ks[j]].t - S[out[out.length - 1]].t < R.minMove && j < ks.length - 1) continue; if (j === ks.length - 1 && S[ks[j]].t - S[out[out.length - 1]].t < R.minMove && out.length > 1) out.pop(); out.push(ks[j]); }
+    return out;
+  }
+  /* GOVERN a sampled camera track (rules 1 to 6). opt.locked: the loaders' approved timing (a move that is too fast is made smaller, the nearest
+     view, angles taken the short way); otherwise the whole move is made longer by one factor f (every piece slows with it). opt.anchor 'end': the
+     first move keeps its end and starts nearer it (a loader's first frame). Returns { moves: [{ a, b, from, to }], f } on the track's own clock x f. */
+  function govern(S: MotionTrack, opt?: Dyn): Governed {
+    opt = opt || {}; const L: Dyn = lims(opt.w); if (opt.accShare) L.lz.a *= opt.accShare;   /* v20: a part of a track may keep a margin under the scale-change ceiling (the parts are joined after, which can add a little) */
+    const T: Dyn[] = S.map((s) => ({ t: s.t, th: s.th, tl: s.tl || 0, lz: s.lz, X: s.X, Y: s.Y }));
+    for (let i = 1; i < T.length; i++) T[i].th = T[i - 1].th + wrap(T[i].th - T[i - 1].th);
+    const ks = knots(T, opt.knots, opt.tol), moves: Dyn[] = []; let f = 1;   /* opt.knots: the channels whose swing back starts a new move (all, unless given) */
+    const pose = (s: Dyn) => ({ th: s.th, tl: s.tl, lz: s.lz, X: s.X, Y: s.Y });
+    if (!opt.locked) {   /* each part made as much longer as its own ceilings need (a part that is slow enough keeps its pace); the plan's clock is mapped part by part */
+      let ga = T[0].t; const map: Dyn[] = [];
+      for (let j = 1; j < ks.length; j++) { const a = T[ks[j - 1]], b = T[ks[j]], len = Math.max(1e-3, (b.t - a.t) / 1000);
+        const fj = Math.max(1, needT(b.th - a.th, L.th) / len, needT(b.tl - a.tl, L.tl) / len, needT(b.lz - a.lz, L.lz) / len, needT(Math.hypot(b.X - a.X, b.Y - a.Y), L.P) / len); f = Math.max(f, fj);
+        const gb = ga + (b.t - a.t) * fj; moves.push({ a: ga, b: gb, from: pose(a), to: pose(b) }); map.push({ ga, gb, ra: a.t, rb: b.t }); ga = gb; }
+      return { moves, f, t0: T[0].t, small: [], map, end: ga };
+    }
+    /* the raw moves between knots; rule 6 in the approved timing: a move may start earlier inside the rest before it and end later inside the rest after it
+       (half of a rest between two moves, all of a rest at either end, keeping 40 ms of stillness), so it is longer, not faster */
+    const RM: Dyn[] = []; for (let j = 1; j < ks.length; j++) RM.push({ a: T[ks[j - 1]].t, b: T[ks[j]].t, from: pose(T[ks[j - 1]]), to: pose(T[ks[j]]) });
+    const W = opt.roll === false ? RM.map((m) => [m.a, m.b]) : windows(RM);
+    const small: Dyn[] = []; let g = pose(T[ks[0]]);
+    const lim = (from: Dyn, to: Dyn, len: number) => { const o: Dyn = {}, cut: Dyn = {};
+      for (const c of ['th', 'tl', 'lz']) { let d = c === 'th' ? wrap(to[c] - from[c]) : to[c] - from[c]; const m = allow(len, L[c]); if (Math.abs(d) > m + 1e-9) { cut[c] = [d, Math.sign(d) * m]; d = Math.sign(d) * m; } o[c] = d; }
+      let dx = to.X - from.X, dy = to.Y - from.Y; const dp = Math.hypot(dx, dy), mp = allow(len, L.P); if (dp > mp + 1e-9) { cut.P = [dp, mp]; dx *= mp / dp; dy *= mp / dp; } o.X = dx; o.Y = dy; return { d: o, cut }; };
+    for (let j = 0; j < RM.length; j++) { const m = RM[j], a = W[j][0], b = W[j][1], len = Math.max(1e-3, (b - a) / 1000);
+      if (b <= a + 1) continue;
+      if (isRest(m)) { moves.push({ a, b, from: g, to: g }); continue; }
+      if (j === 0 && opt.anchor === 'end') { const to = m.to, r = lim(to, m.from, len); const from = { th: to.th + r.d.th, tl: to.tl + r.d.tl, lz: to.lz + r.d.lz, X: to.X + r.d.X, Y: to.Y + r.d.Y };
+        if (Object.keys(r.cut).length) small.push({ a, b, cut: r.cut, first: true }); moves.push({ a, b, from, to }); g = to; continue; }
+      /* the turn never catches up where the loader itself does not turn, nor against its own way: a turn made smaller stays smaller (the nearest view) */
+      const want = { ...m.to }, dRaw = wrap(m.to.th - m.from.th), lag = wrap(m.from.th - g.th); if (Math.abs(dRaw) < 0.5) want.th = g.th; else { let d = dRaw + lag; if (Math.sign(d) !== Math.sign(dRaw)) d = 0; want.th = g.th + d; }
+      if (Math.abs(m.to.tl - m.from.tl) < 0.5) want.tl = g.tl;
+      const r = lim(g, want, len), to = { th: g.th + r.d.th, tl: g.tl + r.d.tl, lz: g.lz + r.d.lz, X: g.X + r.d.X, Y: g.Y + r.d.Y };
+      if (Object.keys(r.cut).length) small.push({ a, b, raw: [m.a, m.b], cut: r.cut });
+      moves.push({ a, b, from: g, to }); g = to; }
+    return { moves, f: 1, t0: T[0].t, small };
+  }
+  function windows(M: Dyn[]): number[][] { const n = M.length, A = M.map((m) => m.a), B = M.map((m) => m.b), KEEP = 40;
+    for (let j = 0; j < n; j++) { if (isRest(M[j])) continue; const p = M[j - 1], q = M[j + 1];
+      if (p && isRest(p)) { const len = p.b - p.a; A[j] = M[j].a - Math.max(0, (j - 1 === 0 ? len : len / 2) - KEEP); }
+      if (q && isRest(q)) { const len = q.b - q.a; B[j] = M[j].b + Math.max(0, (j + 1 === n - 1 ? len : len / 2) - KEEP); } }
+    for (let j = 0; j < n; j++) if (isRest(M[j])) { if (j > 0) A[j] = B[j - 1]; if (j < n - 1) B[j] = A[j + 1]; }
+    return A.map((a, j) => [a, B[j]]); }
+  function isRest(m: Dyn) { return Math.abs(m.to.th - m.from.th) < 0.05 && Math.abs(m.to.tl - m.from.tl) < 0.05 && Math.abs(m.to.lz - m.from.lz) < 0.0005 && Math.hypot(m.to.X - m.from.X, m.to.Y - m.from.Y) < 0.2; }
+  /* a locked track that must still end exactly on its end state (a report move that replays a renovation's slot): one more eased move from where the governed
+     track ends to that end, as long as the ceilings need (rule 6: longer, not faster). Returns the added time (ms). */
+  function finish(G: Governed, end: Dyn, w?: number) { const L = lims(w), M = G.moves, last = M.length ? M[M.length - 1] : null; if (!last) return 0; const g = last.to, to = { ...end, th: g.th + wrap(end.th - g.th) };
+    const T = Math.max(needT(to.th - g.th, L.th), needT(to.tl - g.tl, L.tl), needT(to.lz - g.lz, L.lz), needT(Math.hypot(to.X - g.X, to.Y - g.Y), L.P)); if (T < 0.02) return 0; const ms = Math.ceil(T * 1000 / (1000 / 60)) * (1000 / 60);
+    M.push({ a: last.b, b: last.b + ms, from: g, to, finish: true }); return ms; }
+  /* the plan's own time at governed time t (part by part) */
+  function rawT(G: Governed, t: number) { const M = G.map; if (!M || !M.length) return t / (G.f || 1); if (t <= M[0].ga) return M[0].ra; for (const m of M) if (t <= m.gb) return m.ra + (t - m.ga) / Math.max(1e-6, m.gb - m.ga) * (m.rb - m.ra); return M[M.length - 1].rb; }
+  /* the governed pose at time t (on the governed clock) */
+  function at(G: Governed, t: number) { const M = G.moves; if (!M.length) return null; if (t <= M[0].a) return M[0].from; const last = M[M.length - 1]; if (t >= last.b) return last.to;
+    let lo = 0, hi = M.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (M[m].b < t) lo = m + 1; else hi = m; }
+    const mv = M[lo], x = ease((t - mv.a) / Math.max(1e-6, mv.b - mv.a)), o: Dyn = {}; for (const c of ['th', 'tl', 'lz', 'X', 'Y']) o[c] = mv.from[c] + (mv.to[c] - mv.from[c]) * x; o.__x = x; o.__mv = lo; return o; }
+  return { liftH, rawT, finish, R, ease, lims, needT, allow, knots, govern, at, rowFix, restsOn, growU, wrap, PV, PA };
+}
+/** The one motion instance on the shipped numbers. */
+export const MOTION = makeMotion();
+/** The size table's one function (v29-motion.js :142-147): the phone height class and its row of the table, text sizes scaled for a narrow phone. */
+export function makeSize(Z: Dyn = ENGINE_SIZES) {
+  const cls = (h: number) => (h >= 900 ? 'Large' : h < 770 ? 'Shorter' : 'Standard');
+  function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = w < 375 ? S.narrow : 1;
+    return { cls: cls(h), bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
+  return { cls, of };
+}
+export const SIZE = makeSize();
+// MOTION PORT END

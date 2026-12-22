@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T21:55:00Z'
+updated_date: '2026-12-22T22:03:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -964,4 +964,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 taken on the board at lane launch (lane mcadoptmotion, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmotion, branch wf2/mcadoptmotion), RR-0240
 
 2026-12-22 commit 0 (lane mcadoptmotion): prereg-MF-151-1.json (round 292) and docs/reports/panels/MF-151.json land alone with this card file; the CoA totals are copied by script from prereg-MF-157-1.json (round 298), the newest prereg on this tip. E1 web-import probe done before any edit: the relative import of buildScene.ts resolves and bundles in next build (webpack stage green); the root type stage shows 170 errors on 50 lines, all in the port region (old region 0, buildAnimation.ts 0), to be fixed in C4 as planned (under the 60-line bound). Deviation: the probe imported makeEngine, because loaderEngine does not exist before C2. Phone coverage at base 85.55/81.19/85.07/85.84, at or above 80.
+
+2026-12-22 C1 (lane mcadoptmotion): the motion rules and size table ported into buildFrame.ts between the MOTION PORT lines (makeMotion, MOTION, makeSize, SIZE), ENGINE_MOTION gains the ceilings and ENGINE_SIZES the size table, motion.parity.json 93 records (14,769 bytes) from the scratch generator gen-motion.mjs; red taken with the phone script (MOTION undefined, motion markers BEGIN x0, END x0), green 51 of 51; a planted KEEP 41 in windows() fails M5.govern. Deviation: makeSize(Z) is exported beside SIZE so the planted narrow 0.93 case (p5) can build a changed table; the buildScene import list in buildFrame.ts gains ease, growU, liftH, restsOn and rowFix in C1 (the plan lists the import edit under C2).
 <!-- SECTION:NOTES:END -->

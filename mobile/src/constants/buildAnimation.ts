@@ -424,8 +424,23 @@ const ENGINE_RAW = {
 export type EngineNumbers = typeof ENGINE_RAW;
 /** The engine's tables, deeply readonly; an instance works on its own JSON copy. */
 export const ENGINE_NUMBERS: DeepReadonly<EngineNumbers> = ENGINE_RAW;
-/** The motion numbers the ported rowFix and liftH read: grow (m/s, v29-settings.js :15) and PV, the easing's peak speed (v29-motion.js :19). */
-export const ENGINE_MOTION = { grow: 14, PV: 1.875 } as const;
+/** The motion numbers the ported rowFix and liftH read: grow (m/s, v29-settings.js :15) and PV, the easing's peak speed (v29-motion.js :19).
+ *  task-563 C1 (MF-151; PLAN-563-v4 section 1.1): the ceilings, rest speeds, knot sizes and the shortest move the motion rules read (v29-settings.js
+ *  :9-18): turn and turnAcc (degrees a second, and a second per second), place and placeAcc (px at a 390 px phone), scale and scaleAcc (percent),
+ *  restTurn, restScale and restPlace (per second), knotTurn, knotScale and knotPlace, minMove (ms). noSpin and guardWindow are page code's, not ported. */
+export const ENGINE_MOTION = {
+  grow: 14, PV: 1.875,
+  turn: 55, turnAcc: 110, place: 220, placeAcc: 520, scale: 40, scaleAcc: 100,
+  restTurn: 0.5, restScale: 0.3, restPlace: 2, knotTurn: 2, knotScale: 3, knotPlace: 8, minMove: 300,
+} as const;
+/** task-563 C1: the size table by phone height class (v29-settings.js :27-30): Loader bubble 2's size, the tour's two opening lines, its captions, the
+ *  closing headline and large numbers (px), the concepts box's largest height share and the one gap; narrow multiplies every text size below 375 px wide. */
+export const ENGINE_SIZES = {
+  Shorter: { bubble: 1, open: [22, 16], cap: 12.5, head: 19.5, closeNum: 31, concept: 0.94, gap: 8 },
+  Standard: { bubble: 2, open: [24, 17], cap: 13, head: 21, closeNum: 34, concept: 1.00, gap: 8 },
+  Large: { bubble: 3, open: [26, 18.5], cap: 14, head: 23, closeNum: 38, concept: 1.10, gap: 8 },
+  narrow: 0.92,
+} as const;
 // ===== SECTION NUMBERS (task-562 C2; MF-150; PLAN-562-v4 section 3.2; RR-1289) =====
 /** The pre-built sections' materials, [light, dark] pairs: base (the sections file :20) and ext (the sections extension :7-8), merged in that order. */
 export const SECTION_MATERIALS = {

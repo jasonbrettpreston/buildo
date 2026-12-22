@@ -1,0 +1,9 @@
+C1 planted (phone): with the port in place, KEEP = 40 in windows() (the 40 ms of stillness kept at a rest) changed to 41 in buildFrame.ts, the 93-frame case run alone, then the file restored (sha checked equal to the ported copy).
+Command: npm --prefix mobile run test:ci -- --coverage=false __tests__/engineParity.logic.test.ts -t "equal all 93"
+● engine parity frames (task-562, PLAN-562-v4 3.6) › motion frames: the ported motion rules and size table equal the pinned motion file (task-563, PLAN-563-v4 4.7; T1, C1) › the repo motion rules and size table equal all 93 motion frames
+- Expected  - 1
++ Received  + 1
+"id": "M5.govern",
+Tests:       1 failed, 17 skipped, 18 total
+The in-test planted cases p1 to p6 (move 1 shifted by 1e-9, turn 56, knotTurn 2.5, a wrong motion sha, narrow 0.93, a file without mocks) each assert the change is caught; they pass in the green run:
+Tests:       51 passed, 51 total

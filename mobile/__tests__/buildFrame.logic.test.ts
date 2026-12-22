@@ -38,6 +38,19 @@ const CARD = { roll: 14, settled: 4 };
 const NOPT = BUILD_OPTION_KEYS.length;
 const row = (value: string | null, pending = false): StoryRow => ({ value, unit: 'sq ft', pending });
 const landing = (k: number): number => turnStart(k) + landAt(k);
+/** task-563 C1 (MF-151; PLAN-563-v4 P1, F10b): the motion port region of buildFrame.ts and the text outside it; exactly one of each marker, else refused. */
+const MOTION_BEGIN = '// MOTION PORT BEGIN (task-563)', MOTION_END = '// MOTION PORT END';
+function motionCut(s: string): { region: string; outside: string } {
+  const nb = s.split(MOTION_BEGIN).length - 1, ne = s.split(MOTION_END).length - 1;
+  if (nb !== 1 || ne !== 1 || s.indexOf(MOTION_END) < s.indexOf(MOTION_BEGIN)) throw new Error(`motion markers: BEGIN x${nb}, END x${ne}`);
+  const a = s.indexOf(MOTION_BEGIN), b = s.indexOf(MOTION_END) + MOTION_END.length;
+  return { region: s.slice(a, b), outside: s.slice(0, a) + s.slice(b) };
+}
+/** The numbers typed in the motion port region, in order (measured at C1 from the ported text): equal to the literals of the pinned motion file's ported
+ *  lines (:19-98, :142-147) less PV's 1.875, which is read from ENGINE_MOTION.PV. */
+const MOTION_LITERALS: number[] = [10, 3, 360, 540, 360, 180, 390, 390, 100, 100, 0, 1, 3, 100, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1e-6, 1000, 100, 1, 1, 0, 1, 0, 1, 3, 1, 1, 0, 1, 3, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0.001, 1000, 1, 0, 1, 1, 1, 0, 1e-9, 1e-9, 0, 0,
+  1, 0.001, 1000, 1, 0, 0.5, 0, 0.5, 1, 0, 40, 0, 1, 1, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 1, 1, 1, 0.05, 0.05, 0.0005, 0.2, 1, 0, 0.02, 0, 1000, 1000, 60, 1000, 60, 1, 0, 0, 1e-6, 1, 0, 0, 1, 0, 1, 1, 1, 1e-6, 900, 770,
+  375, 1, 2, 2, 2, 2, 2, 2];
 const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
 const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
 const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
@@ -140,7 +153,8 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     walk(BUILD_TIMING);
     walk(BUILD_STAGE);
     const typedIn = (s: string): number[] => [...s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0])).filter((n) => nums.has(n));
-    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
+    // task-563 C1 (MF-151; PLAN-563-v4 P1): the motion port region is cut out here (its mock text is pinned by F10b)
+    const src = motionCut(fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8')).outside;
     // equal to a table value by chance, not timing: the easing midpoint 0.5 (eInOut, buildScene.ts) and the flip's stage centre share 0.5 (both equal
     // BUILD_STAGE.bylaw.tickFrom); the plinth's 0.35 m (the model's g, landed; BUILD_STAGE.alert.low, task-499); the caption's 0.7 and 0.3 shares are
     // not table values. Pinned by count, so one more fails. task-499 lines re-pin: BUILD_STAGE.lines.edge is 0.7, so the caption's two 0.7 shares now
@@ -149,6 +163,17 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     // task-550 re-pin: BUILD_STAGE.cover.markGap is 0.3, so the caption's two 0.3 shares now equal a table value by chance (prior pin [0.5, 0.7, 0.35, 0.7])
     expect(typedIn(src)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3]);
     expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3, 3450, 0.97]);
+  });
+
+  it('F10b the motion port region: one BEGIN and one END marker, a missing or doubled marker refused by name, its typed numbers the mock text as written', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/lib/buildFrame.ts'), 'utf8');
+    const { region } = motionCut(src);
+    expect(region.length).toBeGreaterThan(0);
+    // measured: the pinned motion file's inline literals, ported as written (PLAN-563-v4 4.1); every number is read from the code text, comments cut
+    const lits = [...region.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w.])\d+(?:\.\d+)?(?:e-?\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+    expect(lits).toEqual(MOTION_LITERALS);
+    expect(() => motionCut('no markers')).toThrow('motion markers: BEGIN x0, END x0');
+    expect(() => motionCut(`${MOTION_BEGIN}\n${MOTION_BEGIN}\n${MOTION_END}`)).toThrow('motion markers: BEGIN x2, END x1');
   });
 
   it('F11 each engine string reaches SvgXml in one svg root, with the disc, plinth, lot and shadow layers; the cover mark is the house icon', () => {

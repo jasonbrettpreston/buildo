@@ -1,0 +1,30 @@
+E1 web-import probe (PLAN-563-v4 4.8; task-562 review#4). Not committed as code: the probe lines were removed after the run (git diff empty).
+Base: wf2/mcadoptmotion 8d37411d6. Probe: two lines added to src/components/surfaces/web/sampleScene.ts after its first import:
+  import { makeEngine as E1_PROBE } from '../../../../mobile/src/lib/buildScene';
+  export const e1Probe = (): number => E1_PROBE().turnStart(1);
+  (deviation: the plan's probe names loaderEngine, which does not exist until C2; makeEngine, the factory loaderEngine will memoise, was imported
+  and called instead, so the same module graph is resolved and type-checked.)
+
+1. npm run typecheck (root tsconfig: noUncheckedIndexedAccess, exactOptionalPropertyTypes): exit 2, 170 errors, all in mobile/src/lib/buildScene.ts.
+   By region:
+     port region 536-1486: 170 errors
+     old region 4-535: 0 errors (none listed)
+     mobile/src/constants/buildAnimation.ts: 0 errors
+   Distinct port-region lines with an error: 50 (under the plan's 60-line E2 bound).
+   By code:  28 TS18048; 4 TS2322; 38 TS2345; 100 TS2532;
+   First errors:
+     mobile/src/lib/buildScene.ts(588,91): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+     mobile/src/lib/buildScene.ts(588,112): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+     mobile/src/lib/buildScene.ts(588,133): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+     mobile/src/lib/buildScene.ts(600,74): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+
+2. npm run build (next build 15.5.15): webpack stage "Compiled successfully in 16.2s" with the import in the graph, so the relative import of
+   mobile/src/lib/buildScene.ts (and its one import, ../constants/buildAnimation) RESOLVES and bundles in the Next build. The next stage
+   ("Linting and checking validity of types") failed on the same root type errors:
+     ./mobile/src/lib/buildScene.ts:588:91 Type error: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+   build exit 1, 32.8 s wall.
+   react-native-web: not in this graph (the Next build does not pass through expo-router); no resolution error named it.
+
+What is proven: the import resolves and bundles in the Next build (webpack stage green).
+What is not yet proven: a green type stage of next build and the root typecheck with the import; both need the port-region typed fallbacks
+planned for C4 (4.8). Runtime construction on the web is proven by the first green C4 web-landing run.
