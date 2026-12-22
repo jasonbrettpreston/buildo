@@ -1,0 +1,22 @@
+Grounder: Plan-Grounder-V8
+Lane: mcadoptmanifest
+Checked by: Plan-Grounder-V8
+Read: PLAN-561-v3.txt (339 lines, whole) against my ruling GROUNDER-PLAN.md, the four conflict rulings, NOTES-v2.txt, and the board at a695ff1a0 (the card's plan section equals PLAN-561-v3.txt line for line, apart from the final newline; the Files line on the card, 13 paths, read at the card line 55; the notes read on tasks 564 to 568; task-278 and task-563 hold none).
+Findings, one line per id with its v3 line (REJECTED ids are not folded and are not in the plan: reality-check#3, plan-compliance-agents-s7-s11#7, plan-compliance-inc-1#7, plan-ux#6):
+integration#1 v3:136. integration#2 v3:130. integration#3 v3:96. integration#4 v3:227. integration#5 v3:134. integration#6 v3:122. integration#7 v3:318. integration#8 v3:2.
+reality-check#1 v3:159. reality-check#2 v3:23. reality-check#4 v3:26. reality-check#5 v3:253. reality-check#6 v3:131. reality-check#7 v3:330. reality-check#8 v3:326. reality-check#9 v3:303.
+regression#1 v3:50. regression#2 v3:5. regression#3 v3:209. regression#4 v3:196. regression#5 v3:166. regression#6 v3:171.
+plan-compliance-agents-s5-1to3#1 v3:304. #2 v3:327. #3 v3:307. #4 v3:328. #5 v3:264.
+plan-compliance-agents-s7-s11#1 v3:317. #2 v3:327. #3 v3:129. #4 v3:213. #5 v3:173. #6 v3:308.
+plan-compliance-inc-1#1 v3:326. #2 v3:327. #3 v3:192. #4 v3:329. #5 v3:303. #6 v3:306.
+plan-compliance-ms-1#1 v3:304. #2 v3:307. #3 v3:37. #4 v3:9. #5 v3:303. #6 v3:2. #7 v3:117.
+plan-compliance-plan-protocol#1 v3:304. #2 v3:31. #3 v3:333. #4 v3:327. #5 v3:170. #6 v3:239. #7 v3:265. #8 v3:328.
+plan-compliance-surface-136#1 v3:331. #2 v3:192. #3 v3:304. #4 v3:220. #5 v3:327. #6 v3:9. #7 v3:44. #8 v3:203.
+plan-engineering-eng-all#1 v3:174. #2 v3:292.
+plan-error-paths#1 v3:157. #2 v3:171. #3 v3:151. #4 v3:156. #5 v3:120.
+plan-ux#1 v3:327. #2 v3:84. #3 v3:334. #4 v3:147. #5 v3:113. #7 v3:303.
+Decisions: D1 carried (v3:5, 37, 106-111, 116, 149, 213, 331; no table copy anywhere, the extract in scripts/surfaces/_schema read by RS-14 at 156-158 and 162-165; the cost-field grammar exception at 192). D2 carried (145; the task-565 note holds the eight keys). D3 carried (136, 184; T9 holds the green flip and the four red cases). D4 carried (23, 147, 304, 309, 326, 330, 334-335; AC 4 is NOT MET IN PART with the one same-element rule). D5 carried (50, 171, 185; no absent branch). D6 carried (208-209, 232, 293). D7 carried (1 at 130; 2 at 227-228; 3 at 134 and 163; 4 at 120-122 and 163; 5 at 166 and the notes; 6 at 26 and 244; 7 at 196-197; 8 at 171; 9 at 9). D8 carried (section 7 at 239-260: rows sum to 147,720 and 211,600; cumulative C0 9,700 / 11,000, C1 129,600 / 182,700, C2 139,720 / 194,600, C3 147,720 / 208,600, close 147,720 / 211,600, which I re-added; the stop 230,000 leaves 18,400; stop-and-report 215,000 and C1 190,000 at 258, 278, 293). D9 items 1 to 19 carried (item 1 at 63, 72-74, 90, 96; 2 at 318; 3 at 159; 4 at 200; 5 at 123, 131; 6 at 303, 328; 7 at 102; 8 at 327; 9 at 264-268; 10 at 314-317; 11 at 173-185; 12 at 2; 13 at 9 and 308; 14 at 170; 15 at 220; 16 at 174; 17 at 233, 292; 18 at 47, 53, 157-158; 19 at 151). Conflicts: 1 at 192; 2 at 200, 253, 256-259; 3 at 131 (ad_reno only; the task-566 note says ad_reno only and holds no ad_o8); 4 at 220, no edit.
+Other checks: commits C0 to C3 are buildable in order (C0 records only and no table copy; C1 holds the manifest, extract, RS-14, both tests, factories, the schema page and five evidence files, with the red attempt staged with the factories so it fails on the missing gate; C2 after task-563 folds; C3 in one commit); the form lines are intact (the Known traps line at 29, 15 trap lines at 30-44, the failure-path labels null, link expired, request fails, row absent, user not entitled, Reduce Motion, read error and Database at 47-54, and the last line Ids claimed: MF-149; B7 says 7 failure lines while eight labels stand, the same as v1, unchanged by this fold); the Files line holds the 13 paths including scripts/surfaces/_schema/field-table-v34.keys.json and src/tests/factories.ts; the notes owed are on tasks 564 to 568, task-278 none.
+Not blocking, noted: the plan's first line still reads PLAN-561-v2 (the fold's own label); I could not reproduce the plan hash 599c256cdba9 by a plain sha256 of the file (the file gives dfe196123fdf and the card's plan section bf812156892d), so I rely on the tool's value you gave.
+Verdict: PASS
+Plan: task-561 sha256:599c256cdba9
