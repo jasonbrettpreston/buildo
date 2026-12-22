@@ -1,0 +1,5 @@
+review#1 pile:"the names ADOPT.COMPARE, ADOPT.GEN-1, RS-13, o6 and card 1 are defined when the ten adoption cards are registered on the board right after this card; the registration batch carries the item"
+review#2 wontfix:"the sentence is the plan's text (section 3d), folded there by the plan grounder's ruling on the regression seat's finding 2; it states who builds the owed lock and adds no rule"
+review#3 wontfix:"the note count is checked by the handbook drift lock, not by this owed-row pattern; the guard against a false lock claim is kept"
+review#4 wontfix:"the plan text is bound by its hash and is not edited after review; the card's dated note of 2026-12-22 records the missed reader and the route ruling, and the Files line holds the file"
+review#5 wontfix:"the pre-registration and panel record are records the commit gate requires for a surface test path; the card's dated note of 2026-12-22 says so"
