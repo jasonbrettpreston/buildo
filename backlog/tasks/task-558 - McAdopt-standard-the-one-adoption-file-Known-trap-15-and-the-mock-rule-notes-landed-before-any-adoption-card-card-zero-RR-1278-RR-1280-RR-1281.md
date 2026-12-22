@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptstd'
 created_date: '2026-12-22T01:52:00Z'
-updated_date: '2026-12-22T02:52:00Z'
+updated_date: '2026-12-22T02:53:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -546,4 +546,6 @@ regression#1 MED folded Mock 10, the loading
 2026-12-22 C1 (lane mcadoptstd): the trap-count pin FP1 re-pinned 14 to 15 at rule-lists.logic.test.ts:1323 and :1326; red proven by the pre-commit related run before trap 15 lands (evidence docs/reports/lanes/2026-12-22/mcadoptstd/red-C1.out).
 
 2026-12-22 C1 form: the pre-commit related run refused the attempt (1 failed, 131 passed: FP1 expected 15, got 14), so, as the task-556 C1 precedent (4564c111d), C1 commits the red evidence and the card; the re-pinned test lands in C2 with trap 15.
+
+2026-12-22 C2 (lane mcadoptstd): new docs/specs/02-web-admin/mcadopt-standard.md (8,272 characters, the plan 3a text); trap 15 inserted at Spec 137 line 241 (306 characters); dated notes appended to Spec 126 line 79 and the FE-48 row (Spec 135 line 70), no line moved; generate-surface-handbook --write then --check exit 0 (74 rules), surface-rule-map.json byte-identical, fe.48 prints +1 dated note; npm run system-map: one row at 00_system_map.md:113 (122 specs); spec-split-check --check clean; rule-lists page --check current; planner brief prints 15 traps, hash a3e9643dc17f; FP1 re-pin lands here.
 <!-- SECTION:NOTES:END -->

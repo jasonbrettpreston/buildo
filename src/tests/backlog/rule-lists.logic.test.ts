@@ -1320,10 +1320,10 @@ const fixtureHome = () => {
 };
 
 describe('task-541 P2: the failure-path block', () => {
-  it('FP1: knownTraps on the real Spec 137 gives the 7 failure cases and still 14 traps', async () => {
+  it('FP1: knownTraps on the real Spec 137 gives the 7 failure cases and 15 traps (the failure-case lines are not traps)', async () => {
     const kt = (await rl541()).knownTraps(ROOT);
     expect(kt?.cases).toEqual(CASES7);
-    expect(kt?.items).toHaveLength(14);
+    expect(kt?.items).toHaveLength(15);
   });
   it('FP2: no block, a missing case, a duplicate and a 29-character reason are each refused; the full block passes; a board with no case refuses', async () => {
     const m = await rl541();
