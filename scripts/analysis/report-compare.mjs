@@ -92,6 +92,12 @@ export const ELEMENT_MAP = Object.freeze({
   lot_size: ['report-lot_size'],
   lot_details: ['report-lot'],
 });
+/** Mock data-el groups with no element-map entry that a --ruled entry may still name (they pair by text inside the option; MF-148 C8, task-560
+ *  output review round 1 review#1): bubble, the option name bubble. */
+export const UNMAPPED_GROUPS = Object.freeze(['bubble']);
+/** The row kinds a --ruled entry may name (MF-148 C8); a null group is admitted only with an app-side measure kind (hit, cut, overlap). */
+const RULED_KINDS = Object.freeze(['pair', 'hit', 'cut', 'overlap']);
+const NULL_GROUP_KINDS = Object.freeze(['hit', 'cut', 'overlap']);
 /** Groups whose boxes are compared by size only (they sit outside the option card, so their offset is not comparable). */
 export const PAGE_LEVEL_GROUPS = Object.freeze(['lot_size', 'lot_details']);
 
@@ -252,7 +258,7 @@ const r2 = (n) => Math.round(n * 100) / 100;
 /**
  * tableFor (plan 7b, 8): the evidence table of one option for one switch set. results = [{ layout, notPaired?, pairs, unpaired, cut, overlap, hit,
  * mockCounts }]; header = { mockPath, mockSha, drawnSha, shaExcludes, card, set, route, switchRoute, startedAt, ruled }. Keys and numbers only.
- * ruledEntries (MF-148, plan 3.7): the --ruled entries; when given, header.ruled holds this option's matched entries and open the unmatched failed rows;
+ * ruledEntries (MF-148, plan 3.7; C8 adds the optional kind): the --ruled entries; when given, header.ruled holds this option's matched entries and open the unmatched failed rows;
  * when absent the table is byte-identical to the MF-147 form (open is failed minus header.ruled length).
  * @param {string} option @param {string} set @param {Record<string, any>[]} results @param {Record<string, any>} header @param {Tolerances} [tol]
  * @param {Record<string, any>[]} [ruledEntries]
@@ -304,8 +310,10 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
   };
 };
 
-/** The failed rows an entry matches: same group, and the same key when the entry names one. */
-const matches = (e, row) => row.failed !== undefined && row.failed.length > 0 && row.group === e.group && (e.key === undefined || row.key === e.key);
+/** The failed rows an entry matches: same group, the same key when the entry names one, and the same row kind when it names one (MF-148 C8). */
+const matches = (e, row) => row.failed !== undefined && row.failed.length > 0 && row.group === e.group && (e.key === undefined || row.key === e.key) && (e.kind === undefined || row.kind === e.kind);
+/** The id of an entry in labels and the duplicate check: option, group, then key and kind when given. */
+const entryId = (e) => `${e.option} ${e.group}${e.key === undefined ? '' : ` ${e.key}`}${e.kind === undefined ? '' : ` ${e.kind}`}`;
 
 /**
  * applyRuled (MF-148, task-560 plan 3.7): the entries of this option applied to its rows. Each entry must match exactly its count of failed rows, else the
@@ -318,7 +326,7 @@ export const applyRuled = (option, rows, entries) => {
   const ruled = [];
   for (const e of mine) {
     const n = rows.filter((r) => matches(e, r)).length;
-    const label = `${e.option} ${e.group}${e.key === undefined ? '' : ` ${e.key}`}`;
+    const label = entryId(e);
     if (n === 0) throw new Error(`report-compare: ruled entry ${label} matches no failed row; refused`);
     if (n !== e.count) throw new Error(`report-compare: ruled entry ${label} now matches ${n} rows, ruled ${e.count}; refused`);
     ruled.push({ ...e, matched: n });
@@ -328,9 +336,9 @@ export const applyRuled = (option, rows, entries) => {
 };
 
 /**
- * ruledProblems (MF-148, task-560 plan 3.7): the --ruled file checked before any browser spawn. One entry: { option, group, count, key?, ruling, why };
- * option known and in the run's --options, group in the element map, count a whole number of at least 1, ruling and why non-empty, no duplicate
- * option, group and key. Returns the problems, [] when the file is good.
+ * ruledProblems (MF-148, task-560 plan 3.7): the --ruled file checked before any browser spawn. One entry: { option, group, count, key?, kind?, ruling, why };
+ * option known and in the run's --options, group in the element map or UNMAPPED_GROUPS (or null with kind hit, cut or overlap; MF-148 C8), kind one of
+ * pair, hit, cut or overlap when given, count a whole number of at least 1, ruling and why non-empty, no duplicate option, group, key and kind. Returns the problems, [] when the file is good.
  * @param {unknown} entries @param {string[]} runOptions @returns {string[]}
  */
 export const ruledProblems = (entries, runOptions) => {
@@ -341,11 +349,13 @@ export const ruledProblems = (entries, runOptions) => {
     if (e === null || typeof e !== 'object') { out.push(`${at} is not an object`); return; }
     if (!OPTION_IDS.includes(e.option)) out.push(`${at}: option ${e.option} is not an option`);
     else if (!runOptions.includes(e.option)) out.push(`${at}: option ${e.option} is not in --options`);
-    if (!Object.hasOwn(ELEMENT_MAP, e.group)) out.push(`${at}: group ${e.group} is not in the element map`);
+    const groupOk = Object.hasOwn(ELEMENT_MAP, e.group) || UNMAPPED_GROUPS.includes(e.group) || (e.group === null && NULL_GROUP_KINDS.includes(e.kind));
+    if (!groupOk) out.push(`${at}: group ${e.group} is not in the element map`);
+    if (e.kind !== undefined && !RULED_KINDS.includes(e.kind)) out.push(`${at}: kind ${e.kind} is not one of pair, hit, cut or overlap`);
     if (!Number.isInteger(e.count) || e.count < 1) out.push(`${at}: count must be a whole number of at least 1`);
     if (e.key !== undefined && (typeof e.key !== 'string' || e.key === '')) out.push(`${at}: key must be a non-empty string when given`);
     if (typeof e.ruling !== 'string' || e.ruling.trim() === '' || typeof e.why !== 'string' || e.why.trim() === '') out.push(`${at}: needs a ruling and a why`);
-    const id = `${e.option} ${e.group}${e.key === undefined ? '' : ` ${e.key}`}`;
+    const id = entryId(e);
     if (seen.has(id)) out.push(`${at}: duplicate entry ${id}`);
     seen.add(id);
   });

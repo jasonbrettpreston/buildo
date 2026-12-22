@@ -1,0 +1,8 @@
+# c8 ruled red: commit attempt at parent 1704285ba with only the --ruled tests and the card staged, refused by the pre-commit related run (output review round 1 review#1 fix)
+   × the tool: --ruled, a failed group ruled to a card with its row count (MF-148 C1, task-560 plan 3.7) > a hit entry (group null, kind hit) and a bubble entry take their rows out of open; an entry with no kind behaves as before 3ms
+   × the tool: --ruled, a failed group ruled to a card with its row count (MF-148 C1, task-560 plan 3.7) > a hit count drift is refused, with kind in the label; a kind narrows a group entry 1ms
+   × the tool: --ruled, a failed group ruled to a card with its row count (MF-148 C1, task-560 plan 3.7) > a null group without a kind of hit, cut or overlap, an unknown kind and an unknown group are refused; kind is part of the duplicate id 0ms
+AssertionError: expected [ …(2) ] to deeply equal []
+AssertionError: expected [Function] to throw error including 'report-compare: ruled entry o1 null h…' but got 'report-compare: ruled entry o1 null n…'
+TypeError: .toMatch() expects to receive a string, but got undefined
+      Tests  3 failed | 31 passed (34)

@@ -348,6 +348,32 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
     expect(ruledProblems([entry(), entry()], ['o1'])[0]).toMatch(/duplicate entry o1 title/);
     expect(ruledProblems([entry({ key: 'a' }), entry({ key: 'b' })], ['o1'])).toEqual([]);
   });
+  // task-560 C8 (MF-148; output review round 1 review#1, the output grounder's fix ruling): an optional kind on a ruled entry, so the control-reach rows
+  // (kind hit, group null) and the text-paired bubble group (a mock group outside the element map, UNMAPPED_GROUPS) can be ruled to their drawing cards.
+  const withHit = [{ layout: { ...DEFAULT_LAYOUT }, pairs: [pairRow(3), { ...pairRow(3, 0, [50, 50]), group: 'bubble', key: 'kb' }], unpaired: [], cut: [], overlap: [], hit: [{ kind: 'hit', testID: 'report-o1-cost-open', w: 40, h: 44 }, { kind: 'hit', testID: 'report-o1-how', w: 76, h: 44 }] }];
+  it('a hit entry (group null, kind hit) and a bubble entry take their rows out of open; an entry with no kind behaves as before', () => {
+    const hit = entry({ group: null, kind: 'hit', count: 2, why: 'a control under 48 px' });
+    const bub = entry({ group: 'bubble', count: 1, ruling: 'task-567', why: 'drawn by the concepts window' });
+    const t = tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ count: 1 }), hit, bub]);
+    expect(t.header.counts.failed).toBe(4);
+    expect(t.header.open).toBe(0);
+    expect(t.header.verdict).toBe('green: open 0');
+    expect(t.header.ruled).toEqual([{ ...entry({ count: 1 }), matched: 1 }, { ...hit, matched: 2 }, { ...bub, matched: 1 }]);
+    expect(tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ count: 1 })]).header.open).toBe(3);
+    expect(ruledProblems([hit, bub, entry({ count: 1 })], ['o1'])).toEqual([]);
+  });
+  it('a hit count drift is refused, with kind in the label; a kind narrows a group entry', () => {
+    expect(() => tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ group: null, kind: 'hit', count: 3 })])).toThrow('report-compare: ruled entry o1 null hit now matches 2 rows, ruled 3; refused');
+    expect(() => tableFor('o1', 'subset', withHit, header, TOLERANCES, [entry({ kind: 'cut', count: 1 })])).toThrow('report-compare: ruled entry o1 title cut matches no failed row; refused');
+  });
+  it('a null group without a kind of hit, cut or overlap, an unknown kind and an unknown group are refused; kind is part of the duplicate id', () => {
+    expect(ruledProblems([entry({ group: null })], ['o1'])[0]).toMatch(/group null is not in the element map/);
+    expect(ruledProblems([entry({ group: null, kind: 'pair' })], ['o1'])[0]).toMatch(/group null is not in the element map/);
+    expect(ruledProblems([entry({ kind: 'bogus' })], ['o1'])[0]).toMatch(/kind bogus is not one of pair, hit, cut or overlap/);
+    expect(ruledProblems([entry({ group: 'gallery', kind: 'pair' })], ['o1'])[0]).toMatch(/group gallery is not in the element map/);
+    expect(ruledProblems([entry({ group: null, kind: 'hit' }), entry({ group: null, kind: 'hit' })], ['o1'])[0]).toMatch(/duplicate entry o1 null hit/);
+    expect(ruledProblems([entry({ group: null, kind: 'hit' }), entry({ group: null, kind: 'cut' })], ['o1'])).toEqual([]);
+  });
   it('a bad or unreadable --ruled file refuses before any spawn; a ruled entry that matches nothing after the run refuses with nothing written', () => {
     const d = tmp();
     try {
