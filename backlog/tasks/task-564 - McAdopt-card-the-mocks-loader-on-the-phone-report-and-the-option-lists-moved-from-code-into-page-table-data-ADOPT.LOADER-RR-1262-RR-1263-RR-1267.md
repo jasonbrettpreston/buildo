@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T19:33:00Z'
+updated_date: '2026-12-22T19:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -72,4 +72,6 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the option-literal scan baseline is a sorted literal list per file inside src/tests/surfaces/option-literal-scan.logic.test.ts; this card edits that list as it moves the option lists to data.
+
+Dated note 2026-12-22 (from the scope grounder for task-563): ADOPT.ENGINE-2 keeps the old loader's hold (HOLD_MS 1020), list end 35,000 ms and STORY_MS 39,790 as buildFrame.ts inputs over the engine's marks (STORY_MS 38,770); this card adopts the mock loader's timings and re-pins them.
 <!-- SECTION:NOTES:END -->
