@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T15:55:00Z'
+updated_date: '2026-12-22T16:28:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -57,7 +57,7 @@ Known failure points: a hand edit of report-presentation.json fails seed-report-
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
-Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placements_ad_positions.sql, src/lib/parcels/tracked.ts, src/lib/report-projection/pictures.ts, src/lib/placements/preview.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, scripts/surfaces/_schema/ad-contract.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/placements-contract.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json, scripts/surfaces/_schema/census/admin-new.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/steps/_schema/src-sql-ledger.json, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reference/maxbld-report-v2-schema.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/admin_placements/, src/tests/fixtures/surfaces/admin_offers/, src/tests/fixtures/surfaces/admin_advertiser_entry/, src/tests/fixtures/report-page/, src/tests/parcels-tracked.infra.test.ts, src/tests/parcel-routes.security.test.ts, src/tests/db/user-tracked-lots.db.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-placements-seed.logic.test.ts, src/tests/placements-preview.logic.test.ts, src/tests/migration-349-350-adopt-stored.infra.test.ts, src/tests/surfaces/ad-targeting-keys.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/useConceptHeart.hook.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-157-1.json, docs/reports/panels/MF-157.json, docs/reports/red-evidence/MF-157/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placements_ad_positions.sql, src/lib/parcels/tracked.ts, src/lib/report-projection/pictures.ts, src/lib/placements/preview.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, scripts/surfaces/_schema/ad-contract.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/placements-contract.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_placements.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.content.json, scripts/surfaces/parcel_admin/F04/surfaces/admin_offers.descriptor.json, scripts/surfaces/_schema/census/admin-new.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/steps/_schema/src-sql-ledger.json, src/lib/db/generated/schema.ts, src/lib/db/generated/relations.ts, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-field-inventory.json, docs/reference/maxbld-report-field-inventory.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, src/tests/fixtures/surfaces/report/, src/tests/fixtures/surfaces/admin_placements/, src/tests/fixtures/surfaces/admin_offers/, src/tests/fixtures/surfaces/admin_advertiser_entry/, src/tests/fixtures/report-page/, src/tests/parcels-tracked.infra.test.ts, src/tests/parcel-routes.security.test.ts, src/tests/db/user-tracked-lots.db.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-placements-seed.logic.test.ts, src/tests/placements-preview.logic.test.ts, src/tests/migration-349-350-adopt-stored.infra.test.ts, src/tests/surfaces/ad-targeting-keys.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/useConceptHeart.hook.test.tsx, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-157-1.json, docs/reports/panels/MF-157.json, docs/reports/red-evidence/MF-157/, docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, docs/reports/2026-08-25-pilot2-load-ravines-assessment.md, docs/reports/2026-08-27-pilot3-link-massing-assessment.md, docs/reports/2026-08-28-pilot4-link-wsib-assessment.md, docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md, docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md, docs/reports/2026-08-30-pilot7-link-parcels-assessment.md, docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md, docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md, docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md, docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md, docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md, docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md, docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md, docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md, docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md, docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md, docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md, docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md, docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md, docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md, docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md, docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md, docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md, docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md, docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md, docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md, docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md, docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -82,15 +82,15 @@ Files: migrations/349_user_tracked_lots_saved_concept.sql, migrations/350_placem
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-569-v2 · task-569 · ADOPT.STORED, McAdopt card 11 · lane mcadoptstored · board wf2/board at 8642414b3 (every cite below re-read at this head) · Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (section 13)
+PLAN-569-v3 · task-569 · ADOPT.STORED, McAdopt card 11 · lane mcadoptstored · board wf2/board: cites read at 8642414b3, reviewed at ff5341f84, board now 69647e005 (card files only since 8642414b3) · Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (section 13) · one fold of the plan grounder's rulings (docs/reports/reviews/task-569/GROUNDER-PLAN.md)
 
 0. HEAD, IDS, PATH, ORDER
-- Board head 8642414b3. Type build, milestone m-3, labels LANE-REPORT, McFrontend, McAdopt. Full plan stage (migrations and scripts/surfaces paths are not on the light allow list).
-- Ids (A3): MF-157 and round-298 are in ~/Buildo-scratch/ids; mig-349 and mig-350 are claimed there; highest migration file at head is 348 (ls migrations: 328 files). FE ids: none (no register row is added). Round 298 goes only into the prereg file (the Ids line reads MF, FE, MB and migration only).
+- Type build, milestone m-3, labels LANE-REPORT, McFrontend, McAdopt. Full plan stage (migrations and scripts/surfaces are not on the light allow list).
+- Ids (A3): MF-157 and round-298 are in ~/Buildo-scratch/ids; mig-349 and mig-350 are claimed there; the highest migration file at head is 348 (328 files). FE ids: none. Round 298 goes only into the prereg file (the Ids line reads MF, FE, MB and migration ids only).
 - The orchestrator writes the queue row MF-157 naming migrations 349 and 350 before the fold check (D1); this plan cites no queue line.
-- Lane chain (RR-1291 reading, orchestrator decision): this card runs first in the report lane; task-560 then task-561 follow it. task-560 and task-568 wait on this card's FOLD, not on the dev apply.
+- Lane chain (RR-1291 reading): this card goes first in the report lane; task-560 and then task-561 follow. task-560 and task-568 wait on this card's FOLD, not on the dev apply. Fold order against the step-report writers: see C2.
 
-1. RULINGS AND MOCK QUOTED (copied by rule-lists.mjs quote; each sits under its ## RR-NNNN ( heading)
+1. RULINGS AND MOCK QUOTED (each sits under its ## RR-NNNN ( heading)
 Ruling: RR-1268 "So when they come back to look again from the tracked lot - the favorite option and favorite 3D concept displays."
 Ruling: RR-1286 "Saving the 3D concepts is on"
 Ruling: RR-1286 "I just want to ability to add these - switch on and off."
@@ -102,98 +102,408 @@ Ruling: RR-1238 "seperating a card after the plan"
 Ruling: RR-1242 "are A thru F in the plan - if not - you will forget or move forward to quickly - needs to actually happen"
 Ruling: RR-1270 "1-4 yes and you can check these"
 Mock: ~/Buildo-scratch/lanes-20261221/mock-phone-report-v32/v31lane/src/v31-bm.js "saving a concept saves its option too"
-The four kind values (land_surveyor, architect_designer, developer_contractor, real_estate_agent) are data values set by the scope grounder from the kinds named in RR-1286; the mock in progress (v33) is not yet accepted and is not quoted.
-Readings used: one saved concept per lot, and a concept belongs to its option (mock line 53 of v31-bm.js: pressing another concept's heart moves it). RR-1259 "no users": the strict phone and server schemas change in lockstep. RR-1292: open choices are grounded, logged with their undo, never waited on. The mock's data-kind values are the four kind ids this card declares.
+The approved mock is v32: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v32.html, sha256 c7bb82118f733c422bef7a1921844aa7f0c7780427289090407175c07d8b51b2. RR-1286 is the review of v32, with its settings accepted. v32 carries none of the four kinds. The four kind ids (land_surveyor, architect_designer, developer_contractor, real_estate_agent) and the position labels are data values from RR-1286 item 5 and A4 point 6. They match the unaccepted v33 field table and are not read from v32.
+Readings used:
+- One saved concept per lot, and a concept belongs to its option (v31-bm.js line 53: pressing another concept's heart moves it).
+- RR-1259 "no users": the strict phone and server schemas change in lockstep.
+- RR-1292: open choices are grounded, logged with their undo, and never waited on.
 
 2. THE FILES LINE
-The Files line is written once, in the Description, by the card tool; this plan refers to it and does not repeat it (trap 10). It holds no queue file and no card file.
-Rule-list rows (scripts/analysis/rule-lists.json): migrations/** step-pipeline; src/lib/** and src/app/api/** api-lib (and storage); mobile/** mobile; scripts/surfaces/** surfaces (frontend); scripts/steps/** step-pipeline; docs/reference/** reference-docs; docs/reports/*-assessment.md step-scorecards; docs/reports/generated/127-* generated-127 (also exempt); docs/reports/panels/** and prereg-MF-* panel-records; docs/reports/red-evidence/** loop-and-red-evidence-records; src/tests/** tests; the fixture folders are under the exempt globs at rule-lists.json:264.
-Name scan: no Files path holds a guarded step's script name or the web test runner's name; the orchestrator's read-only name scan (D4) runs on the brief text as usual.
-Generated outputs on the line: report-v2.decl.json, report-presentation.json (seed-report-v2.mjs); maxbld-report-v2-schema.md (report-schema.mjs); the report goldens folder (report-capture.ts); the page goldens folder and web_landing.sample.json (report-page-capture.ts); the two F17 descriptors and admin_offers.descriptor.json (generate-surface-registry.mjs --emit-descriptors from the census); the two 127 pages (generate-surface-registry.mjs); the admin goldens folders (surface-goldens.ts buildGoldens); src-sql-ledger.json (src-sql-ledger.mjs); schema.ts and relations.ts (hand-followed from the rehearsal introspect); the 29 step reports (step-validate.mjs). Exact report list: the 29 paths of git show --stat 28a261736, which equal grep -l "migrations count=328" docs/reports/*-assessment.md at this head (comm: no difference).
+The card tool writes the Files line once, in the Description. This plan refers to it and does not repeat it (trap 10). It holds no queue file and no card file.
+Rule-list rows (rule-lists.json):
+- migrations/** step-pipeline.
+- src/lib/** and src/app/api/** api-lib (and storage).
+- mobile/** mobile.
+- docs/specs/03-mobile/** the mobile lists (:248).
+- scripts/surfaces/** surfaces (frontend).
+- scripts/steps/** step-pipeline.
+- docs/reference/** reference-docs.
+- docs/reports/*-assessment.md step-scorecards.
+- docs/reports/generated/127-* generated-127 (also exempt).
+- panels and prereg-MF-* panel-records.
+- red-evidence loop-and-red-evidence-records.
+- src/tests/** tests.
+- The fixture folders are under the exempt globs (rule-lists.json:264).
+Name scan: no Files path holds a guarded step's script name or the web test runner's name.
+Generated outputs on the line, each with its writer:
+- report-v2.decl.json and report-presentation.json: seed-report-v2.mjs.
+- maxbld-report-v2-schema.md: report-schema.mjs.
+- The two report-field inventory files: report-fields.mjs.
+- The report goldens: report-capture.ts.
+- The page goldens and web_landing.sample.json: report-page-capture.ts.
+- The two F17 descriptors and admin_offers.descriptor.json: generate-surface-registry.mjs --emit-descriptors.
+- The two 127 pages: generate-surface-registry.mjs.
+- The admin goldens (admin_placements, admin_offers, admin_advertiser_entry): buildGoldens.
+- src-sql-ledger.json: src-sql-ledger.mjs.
+- schema.ts and relations.ts: hand-followed in C3.
+- The 29 step reports: step-validate.mjs. They are the 29 paths of git show --stat 28a261736.
+Hand-written spec text on the line: one dated note in Spec 99 (C1).
 
 3. WHAT IS BUILT
-3.1 Migration 349 (DDL only), migrations/349_user_tracked_lots_saved_concept.sql. Header in the 335 form: MF-157, task-569, RR-1268 and RR-1286; one nullable column on the lot heart's row; ON DELETE SET NULL because a concept is admin data and a user's heart must never block an admin delete (the delete route src/app/api/admin/media/[asset_id]/route.ts has no RESTRICT handler); Class B unchanged (335:39 RLS on, 335:43 REVOKE ALL; adding a column grants nothing); no index (AC #8: the migration only adds a column; the table is small and the SET NULL lookup on an admin delete scans it; 335:30-33 indexed a cascade lookup by precedent, left out here and logged); "WRITTEN, NOT APPLIED here: the orchestrator's DB job MF157-349 rehearses it on the test stack; the operator's typed GO applies it on dev". UP: BEGIN; ALTER TABLE user_tracked_lots ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL; COMMIT. DOWN comment-only (validate-migrations.sh:3, :92-93; check-migration-down-comments.sh): the commented ALTER TABLE ... DROP COLUMN IF EXISTS, with the runbook line that dropping it loses every saved concept. Idempotent by IF NOT EXISTS (the whole clause, FK included, is skipped on a second run). No CREATE TABLE, no policy, no grant.
-3.2 Migration 350 (DML only), migrations/350_placements_ad_positions.sql. Header: RR-1286 item 5, RR-1287; slot vocabulary only, no sponsor, nothing serves (placements-serving-tripwire.logic.test.ts:4-6); Class E unchanged (302:12); WRITTEN, NOT APPLIED. UP: BEGIN; INSERT INTO placements (placement_key, surface_archetype, max_slots, disclosure_required) VALUES ('ad_position_1', 'REPORT', 1, true), ('ad_position_2', 'REPORT', 1, true), ('ad_position_3', 'REPORT', 1, true), ('ad_position_4', 'REPORT', 1, true) ON CONFLICT (placement_key) DO NOTHING; COMMIT. The column list and tuple form are exactly the regex of admin-placements-seed.logic.test.ts:37-39. DOWN comment-only: the commented DELETE of the four keys, with the runbook line that it refuses while an offer references a key (302:53 offers FK, no ON DELETE).
-3.3 Server write and read (src/app/api/parcels/tracked/types.ts, route.ts, src/lib/parcels/tracked.ts). Reused, not replaced: the row (335:25), setFavourite (tracked.ts:279-284), the PATCH (route.ts:138-157), gate() (route.ts:39-56).
-(a) types.ts: TrackedFavouriteBodySchema (:23-25) gains concept: z.string().uuid().nullable().optional(); omitted reads null. TrackedFavouriteResponseSchema (:27) gains concept: z.string().uuid().nullable(), always sent. TrackedLotSchema (:36-50) gains concept: z.string().uuid().nullable().optional() (the favourite form) and one refine: concept is null when favourite is null. A dated header line (2026-12-22, task-569, MF-157) records the change; favouriteBodyFromForm (:59) is unchanged (the web form never sends concept).
-(b) tracked.ts: TRACKED_LIST_SQL (:82) selects t.saved_concept_asset_id; ListRow (:113-122) gains it; TrackedLot (:76-77) gains concept: string | null; the push at :234 sends concept = favourite === null ? null : r.saved_concept_asset_id, so a stored concept under a favourite that is no longer a page option (favouriteOf, :198) is never sent and the refine holds. FAVOURITE_SQL (:111) becomes UPDATE user_tracked_lots SET favourite_scenario_key = $3, saved_concept_asset_id = $4 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key, saved_concept_asset_id. setFavourite(db, uid, parcelId, option, concept: string | null = null) throws when concept is set with a null option (the :280 form), returns { parcelId, favourite, concept }, and maps a 23503 on the concept FK (the asset deleted between the check and the write; the addTrackedLot :246 form) to 'bad_concept'. Any write that omits the concept clears it: the option heart and its clear both clear the concept, as one concept belongs to one option.
-(c) route.ts favouriteOf (:128-136) returns concept; a concept with a null favourite answers err('INVALID_CONCEPT', 'concept needs its option', 400). PATCH: after the body, when concept is set, conceptServed (3.4) runs; 'no_record' answers notFound('Lot report not stored') and writes nothing; 'not_served' answers err('INVALID_CONCEPT', 'concept is not a concept picture of this option', 400) and writes nothing; then setFavourite; 'not_found' answers 404 as today; 'bad_concept' answers the INVALID_CONCEPT 400. 200 body { parcel_id, favourite, concept }. g.done outcomes: set, cleared, not_found, bad_request, no_record, bad_concept; extra { concept: boolean } only, never an id. Header lines 13-16 gain a dated line. 401 and 403 stay in gate() before any read (route.ts:40-48).
-3.4 The served check, no compute, no signing.
-- Settled (the scope ruling left it unverified): the picture facts of a stored record come from readOrComputeLot(parcelRef, { compute: false }) (src/lib/parcels/report-record.ts:147-154). With compute false it never computes (:154); it returns picture_facts only for a current stored record (:152), built at read time by projectStoredPage (src/lib/report-projection/project.ts:896); the data switch MAXBLD_REPORT_DATA_LIVE is true (src/lib/surfaces/maxbld-web.ts:30); it never meters (the meter lives in the lookup route).
-- Departure from the scope ruling's words "re-run readOptionPictureSet", with cite: readOptionPictureSet signs every chosen path through storage under a deadline (pictures.ts:331-335, :248) and drops a concept whose link did not sign (pictures.ts:289-290); its failures return no pictures (:336-340). Re-running it in a PATCH would make a storage call on every save and refuse a real concept on a storage hiccup. The plan runs the same selection without signing: pictures.ts extracts the selection part of chooseConcepts (:181-209: the edges read and the per-option selectConcepts loop, ImageSelectError still caught per option) into pickConcepts, which throws on a read failure; chooseConcepts keeps its try/catch, calls pickConcepts and reads blueprints exactly as today (the report path is byte-for-byte the same behaviour). New export servedConceptIds(db, facts): Record<string, string[]>: keys by mainKeyOf (:100), one PICTURES_SQL read (:119) with roles ['concept'], pickConcepts, asset ids per option. The same selection the report uses, so a concept is accepted exactly when the report would offer it.
-- tracked.ts gains conceptServed(db, parcelId, option, assetId): 'served' | 'not_served' | 'no_record': readOrComputeLot(parcelId, { compute: false }); no stored source or no facts for the option is 'no_record'; else servedConceptIds(db, { [option]: facts }) holds the asset id or not. A thrown read propagates (the PATCH catch answers the sanitised 500, nothing written).
-3.5 Phone (mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts). TrackedLotSchema (:41-55) gains concept (optional nullable) and the same refine; TrackedFavouriteSchema (:63) gains concept: z.string().min(1).nullable().optional(). writeFavourite(parcelId, favourite, concept?) sends the concept key only when given; the echo check compares parcel_id, favourite and (concept ?? null) against (sent ?? null). useTrackedLotWrites.favourite(parcelId, option, concept?) passes it through and writes the cache with withFavourite(prev, parcelId, option, concept ?? null). trackedLots.ts: TrackedLot gains concept?: string | null; withFavourite(list, parcelId, favourite, concept = null) sets both. New hook useConceptHeart(parcelId, list, tracked) beside useHeart, for task-568 (task-568 item 5 "The heart writes through the hook ADOPT.STORED (task-569) adds"): null when not tracked or no lot (the useHeart :168-169 form); state { option, concept, busy, failed }; onConceptHeart(option, assetId): pressing the saved concept clears it and keeps its option (write(parcelId, option, null)); pressing another concept saves it and its option (write(parcelId, option, assetId)); the same busy guard and haptics as useHeart. useHeart is unchanged, so HeartState and ReportBinding.tsx (a frontend path) do not move; this departs from the ruling's "useHeart pass it through" for that reason, and the option heart still clears the concept through the server rule. Nothing is drawn; the phone binding is task-568's.
-3.6 Ad contract and placements entries.
-- scripts/surfaces/_schema/ad-contract.json: slots gains "ad_position_1", "ad_position_2", "ad_position_3", "ad_position_4" (appended; every join compares sorted, contract.ts:47-54); new top-level caller_resolved_slots: the four ids (RR-1287: these slots' sponsor is resolved per signed-in caller on the server; the old three are not listed); new top-level position_kinds: ["land_surveyor", "architect_designer", "developer_contractor", "real_estate_agent"] (the mock's data-kind values; the closed list, owned by this card). $comment gains one dated sentence naming both keys. No key holds target, identity, user, income or audience.
-- seed-report-v2.mjs: the placements array (:721-724) gains four entries after scenario_card: { key: 'ad_position_N', position: 'beneath the option, position N', declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: 'report_ad_position_N_offers_disclosure', severity: 'FAIL', blocking: true }, on: false, kind: <position N's kind> }. Kinds in the operator's order (RR-1286 item 5): 1 land_surveyor, 2 architect_designer, 3 developer_contractor, 4 real_estate_agent. on is false for all four (AC #11 "on false"; the scope ruling allowed this one-word choice; nothing is sent to any slot, so nothing draws either way; task-560 turns a position on when it binds it). The decl field note at :535 is chosen per slot: a caller-resolved slot gets "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet" instead of the Q-8 note. The existing three entries are untouched (no on, no kind).
-- scripts/surfaces/_schema/placements-contract.json: offer_request.properties.placement_key.enum (:20-27) gains the four ids (the join, contract.ts:52-54).
-3.7 Admin vocabulary (scope ruling point 6). admin_placements.content.json and admin_offers.content.json gain four option keys each, admin_placements.field.placement_key.option.ad_position_N and admin_offers.col.placement_key.option.ad_position_N, text "Beneath each option, position N" (no kind word: kind has no admin surface; source: the scope ruling point 6 and RR-1286 item 5 "beneath today's one on each option"). The admin_offers list column enum (census admin-new.json:3368-3373, emitted to admin_offers.descriptor.json:155-159) gains the four ids. admin_placements.descriptor.json takes its options from the contract enum and is not edited. The on switch is data in report-presentation.json, not an admin control (RR-1286 item 5 read with task-560 item 3); a later card may add an admin toggle.
-3.8 Preview refusal (a visible state, FE-54). src/lib/placements/list.ts:44-46 marks any non-scenario offer resolvable, and the preview page defaults to the newest offer (src/app/admin/placements-preview/page.tsx:23). An offer on ad_position_N would reach previewResponse (src/lib/placements/preview.ts:39-41), whose base response has no such field, and throw a plain Error that page.tsx:33-34 rethrows: the whole preview page would fail. preview.ts throws ReportRenderError(['RR-SLOT <key>: not drawn on the report yet']) there instead, so the page shows its existing refusal line (page.tsx:35). It heals by itself when task-566 adds the field to the synthetic golden.
-3.9 Census and descriptors. scripts/surfaces/_schema/census/contracts.json: the list contract (tables :23523-23529 gains saved_concept_asset_id; field_whitelist gains concept); the favourite contract (outputs tables :24411-24413 gains saved_concept_asset_id; the body and response prose in under_126 and data_story name concept; inputs answer and why name the stored record read and the media_assets concept read). Line cites inside evidence arrays are not renumbered: they are already stale at head (FAVOURITE_SQL is cited :94, it sits at :111) and no test checks them. The add and remove contracts are not edited (their table lines name the insert and delete columns only).
+3.1 Migration 349 (DDL only), migrations/349_user_tracked_lots_saved_concept.sql.
+- Header: in the 335 form. It names MF-157, task-569, RR-1268 and RR-1286, and says one nullable column is added on the lot heart's row.
+- ON DELETE SET NULL, a stated departure from migration 341. 341:7 says the concept link is ON DELETE RESTRICT, so that "nothing clears a link silently". This card's FK is ON DELETE SET NULL, because a user's heart must not block an admin delete (302:53 already lets an offer block one, with only a sanitised 500).
+- Consequence: clearing writes no audit row and no log. This is accepted and not built (undo: count cleared hearts in the delete route in a later card).
+- The list read and task-568's fallback accept a null or a stale id.
+- The database does not tie a concept to its favourite (no CHECK), so that rule lives in server code only (3.3).
+- Class B is unchanged (335:39 RLS on, 335:43 REVOKE ALL; adding a column grants nothing).
+- No index (AC #8; the table is small). Logged.
+- Header text: "WRITTEN, NOT APPLIED here: the orchestrator's DB job MF157-349 rehearses it on the test stack; the operator's typed GO applies it on dev"; also "Rollback: the commented DOWN and the job MF157-349 r-restore, which refuses a non-NULL column".
+- UP: BEGIN; ALTER TABLE user_tracked_lots ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL; COMMIT.
+- DOWN: comment-only (validate-migrations.sh:3, :92-93; check-migration-down-comments.sh), the commented DROP COLUMN IF EXISTS. A runbook line says dropping it loses every saved concept.
+- Idempotent: IF NOT EXISTS skips the whole clause, FK included.
+- No CREATE TABLE, no policy, no grant.
+3.2 Migration 350 (DML only), migrations/350_placements_ad_positions.sql.
+- Header: RR-1286 item 5, RR-1287; slot vocabulary only, no sponsor, nothing serves (placements-serving-tripwire.logic.test.ts:4-6); Class E unchanged (302:12); WRITTEN, NOT APPLIED; "Rollback: the commented DOWN and the job MF157-349 r-restore, which refuses a key an offer references".
+- UP: BEGIN; INSERT INTO placements (placement_key, surface_archetype, max_slots, disclosure_required) VALUES ('ad_position_1', 'REPORT', 1, true), ('ad_position_2', 'REPORT', 1, true), ('ad_position_3', 'REPORT', 1, true), ('ad_position_4', 'REPORT', 1, true) ON CONFLICT (placement_key) DO NOTHING; COMMIT.
+- The column list and tuple form are the regex of admin-placements-seed.logic.test.ts:37-39.
+- DOWN: comment-only, the commented DELETE of the four keys. It refuses while an offer references a key (302:53).
+3.3 Server write and read (types.ts, route.ts, tracked.ts). Reused, not replaced: the row (335:25), setFavourite (tracked.ts:279-284), the PATCH (route.ts:138-157), gate() (route.ts:39-56).
+(a) types.ts:
+- TrackedFavouriteBodySchema (:23-25) gains concept: z.string().uuid().nullable().optional(). An omitted concept reads as null.
+- TrackedFavouriteResponseSchema (:27) gains concept: z.string().uuid().nullable(), always sent.
+- TrackedLotSchema (:36-50) gains concept: z.string().uuid().nullable().optional() and one refine: concept is null when favourite is null.
+- A dated header line (2026-12-22, task-569, MF-157). favouriteBodyFromForm (:59) is unchanged; the web form never sends concept.
+(b) tracked.ts:
+- TRACKED_LIST_SQL (:82) selects t.saved_concept_asset_id; ListRow (:113-122) gains it; TrackedLot (:76-77) gains concept: string | null.
+- The push at :234 sends concept = favourite === null ? null : r.saved_concept_asset_id, so the refine holds.
+- FAVOURITE_SQL (:111) becomes UPDATE user_tracked_lots SET favourite_scenario_key = $3, saved_concept_asset_id = $4 WHERE user_id = $1 AND parcel_id = $2 RETURNING parcel_id, favourite_scenario_key, saved_concept_asset_id.
+- setFavourite(db, uid, parcelId, option, concept: string | null = null):
+- throws when concept is set with a null option (the :280 form);
+- returns { parcelId, favourite, concept };
+- maps a 23503 on the concept FK (the addTrackedLot :246 form) to 'bad_concept'.
+- New isTracked(db, uid, parcelId): SELECT 1 FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2.
+- Any write that omits the concept clears it. So the web heart and the phone's option heart both clear a saved concept silently. This is the grounder's ruled behaviour, because one concept belongs to one option (v31-bm.js line 53). Undo: one SQL CASE that keeps the concept while the option is unchanged.
+(c) route.ts. favouriteOf (:128-136) returns concept. The order of checks in the PATCH (firm ruling):
+1. gate(): 401 and 403 before any read (route.ts:40-48).
+2. The strict body: 400 on a bad body.
+3. favouriteOf: an option outside the closed list is INVALID_OPTION. A concept with a null favourite answers err('INVALID_CONCEPT', 'concept needs its option', 400).
+4. Ownership, only when a concept is set: isTracked runs first. An untracked lot answers notFound('Lot not tracked') with g.done not_found, before any record read: no readOrComputeLot call and no PICTURES_SQL query.
+5. conceptServed (3.4):
+ - 'no_record' answers err('REPORT_NOT_CURRENT', 'The lot report is not stored or is out of date; open the lot again', 409), writes nothing, and g.done logs no_record. It covers no current stored record: missing, out of date after a settings change, or a lookup whose record write was skipped.
+ - 'not_served' answers err('INVALID_CONCEPT', 'concept is not a concept picture of this option', 400) and writes nothing.
+6. setFavourite. Its uid-scoped UPDATE stays: 'not_found' answers 404 'Lot not tracked' on a race, and 'bad_concept' answers the INVALID_CONCEPT 400.
+- The 404 'Lot not tracked' is only for an untracked lot.
+- 200 body: { parcel_id, favourite, concept }.
+- g.done outcomes: set, cleared, not_found, bad_request, no_record, bad_concept. Extra { concept: boolean } only, never an id.
+- Header lines 13-16 gain a dated line.
+What the phone shows on the 409: writeFavourite throws on any non-200 (useTrackedLots.ts:101) and the cache is not written. useConceptHeart sets failed, and the user sees task-568's existing heart.failed line with the heart unchanged. A repeat press retries, and succeeds once a lookup has stored a current record.
+(d) How a saved concept goes (dated 2026-12-22), by two routes:
+- Route 1, an admin re-upload at the same place. The admin media routes only insert and delete, so a re-upload is a delete then an insert under a new asset_id. The FK SET NULL clears the column, and the user sees no concept saved with the option heart still on (mock state 1).
+- Route 2, a change of lot facts, edge settings, storeys or rule sets. Nothing clears the id. The list still sends it while the favourite is a page option, so the phone gets an id that is absent from the page's concepts for that option (mock state 3). It stays in the column until an option-heart write clears it.
+- The web option heart clears a phone-saved concept: ruled, as in (b), with the same undo.
+3.4 The served check: no compute, no signing.
+- Settled: the picture facts of a stored record come from readOrComputeLot(parcelRef, { compute: false }) (report-record.ts:147-154). With compute false it never computes (:154) and never meters, and it returns picture_facts only for a current stored record (:152, built by projectStoredPage, project.ts:896). MAXBLD_REPORT_DATA_LIVE is true (maxbld-web.ts:30).
+- Known wrong-refusal case: a viewed report that was computed and not stored (lookup route.ts:140 skips the record write when the meter does not count) answers the retryable 409 of 3.3(c).
+- Departure from the scope ruling's words "re-run readOptionPictureSet":
+- readOptionPictureSet signs every chosen path under a deadline (pictures.ts:331-335, :248), drops a concept whose link did not sign (:289-290), and returns no pictures on failure (:336-340). A storage call on every save would refuse a real concept on a storage hiccup.
+- pictures.ts therefore extracts the selection part of chooseConcepts (:181-209) into pickConcepts, which throws on a read failure. chooseConcepts keeps its try/catch, still logs report_concepts_read and returns NO_CONCEPTS on a read failure, and reads blueprints as today.
+- New export servedConceptIds(db, facts): Record<string, string[]>. It keys by mainKeyOf (:100), does one PICTURES_SQL read (:119) with roles ['concept'], runs pickConcepts, and returns asset ids per option.
+- pickConcepts and servedConceptIds are defined in pictures.ts, so the signer import stays there (supabase-report-media-signer.security.test.ts:34).
+- It is the same selection the report makes, before signing. Signing, and whether the option is shown or locked, are not checked: a selected but unsigned concept, or a concept of a hidden or locked option, is accepted (undo: add a shown check in a later card).
+- tracked.ts gains conceptServed(db, parcelId, option, assetId), with three outcomes:
+- 'no_record' only when readOrComputeLot gives no current stored record;
+- 'not_served' when the current record holds no facts for the option, or when servedConceptIds lacks the asset id;
+- 'served' otherwise.
+A thrown read propagates, and the PATCH answers the sanitised 500 with nothing written.
+- Options that can hold a concept: o1, o2, o7 and o9 to o13 by fixed keys; o3, o4 and o8 only when the stored roof word is known; o5 and o6 none.
+3.5 Phone (useTrackedLots.ts, trackedLots.ts).
+- TrackedLotSchema (:41-55) gains concept (optional, nullable) and the same refine. TrackedFavouriteSchema (:63) gains concept: z.string().min(1).nullable().optional().
+- writeFavourite(parcelId, favourite, concept?) sends the concept key only when given. Its echo check compares parcel_id, favourite, and (concept ?? null) against (sent ?? null).
+- useTrackedLotWrites.favourite(parcelId, option, concept?) passes the concept through and writes the cache with withFavourite(prev, parcelId, option, concept ?? null). That call stays on the pinned line prefix (report-favourite.logic.test.ts:85-86).
+- trackedLots.ts:
+- TrackedLot gains concept?: string | null. Its doc comment says concept is an identity property, with no parcels. token and no DERIVED word.
+- withFavourite(list, parcelId, favourite, concept = null) sets both. It returns the previous list unchanged when favourite and concept already equal the sent pair (Spec 99 6.3, "don't write the same value back").
+- New hook useConceptHeart(parcelId, list, tracked) beside useHeart, for task-568 (task-568 item 5: "The heart writes through the hook ADOPT.STORED (task-569) adds"):
+- null when not tracked or there is no lot (the useHeart :168-169 form);
+- state { option, concept, busy, failed };
+- onConceptHeart(option, assetId): pressing the saved concept clears it and keeps its option (write(parcelId, option, null)); pressing another concept saves it and its option (write(parcelId, option, assetId));
+- the same haptics as useHeart.
+- One shared in-flight guard per lot across useHeart and useConceptHeart:
+- a module-level set of parcel ids in flight, in useTrackedLots.ts, checked and set before the write and cleared in the finally;
+- a press while one is in flight for that lot is ignored;
+- the useHeart edit is that guard only. Its finally keeps the pinned form .finally(() => { pressing.current = false; ... (report-favourite.logic.test.ts:82), with the set cleared after it. HeartState and ReportBinding.tsx do not move.
+- This departs from the ruling's "useHeart pass it through", so that HeartState and the frontend binding stay unmoved. The option heart still clears the concept through the server rule.
+- The concept write takes the favourite heart's exception to Spec 90 sections 7 and 14 (FE-63, RR-0662), recorded in the C1 Spec 99 note: no offline queue, no instant flip, the press waits for the server with a busy state. This is the grounder's reading under RR-1292. If the operator says no, the concept write moves into the offline mutation cache and the busy guard is dropped for it.
+- Text constraints:
+- The new text keeps the words offline, mutationQueue and persistMutation out (report-favourite.logic.test.ts:89 scans to the end of the file).
+- No bare ! goes into useTrackedLots.ts, trackedLots.ts or the server files. Any needed one carries an inline why-comment (UNDOCUMENTED_BANG_PIN; the trackedLots.ts count stays 1, non-null-assertion-comment.logic.test.ts:44).
+- The always-sent concept key is safe only because no released phone build is in use (RR-1259: it should always be on - we have no users). The orchestrator confirms this in one line before the dev apply.
+- Nothing is drawn; the phone binding is task-568's.
+3.6 Ad contract and placements entries. Four positions in all (firm ruling):
+- ad_position_1 is a new per-user key that takes today's slot's place; positions 2 to 4 are added beneath it. Sources: RR-1286 item 5 (up to 3 more beneath today's one, each switchable, four kinds named) and RR-1287 (each slot's sponsor from data per user, which today's per-scenario slot scenario_card, the ad_o2 field, is not).
+- scenario_card, detail_footer and renovation_section stay until task-216.
+- All four are seeded on false (AC #11). Turning position 1 on, with its kind, is task-560's edit in the same seed block.
+- Open choice, pending the operator (four keys are assumed meanwhile). If he wants three new keys beside today's slot, the undo is one tuple: delete ad_position_1 from migration 350, from ad-contract.json (slots, caller_resolved_slots), from the placements entries and from placements-contract.json before the dev apply, or add a migration 351 after it.
+The edits:
+- ad-contract.json:
+- slots gains "ad_position_1" to "ad_position_4", appended (joins compare sorted, contract.ts:47-54);
+- new top-level caller_resolved_slots: the four ids (RR-1287; the old three are not listed);
+- new top-level position_kinds: ["land_surveyor", "architect_designer", "developer_contractor", "real_estate_agent"]. This is the closed list and its lock, owned by this card, from RR-1286 item 5 in the operator's order and A4 point 6, kept clear of the FE-22 words;
+- $comment gains one dated sentence naming both keys.
+- seed-report-v2.mjs:
+- The placements array (:721-724) gains four entries after scenario_card: { key: 'ad_position_N', position: 'beneath the option, position N', declared_on: null, max_slots: 1, targeting: [], disclosure: { label: 'Sponsored', check_id: 'report_ad_position_N_offers_disclosure', severity: 'FAIL', blocking: true }, on: false, kind: <kind N> }. Kinds by position: 1 land_surveyor, 2 architect_designer, 3 developer_contractor, 4 real_estate_agent. The existing three entries are untouched.
+- The generator already writes one ad_slot decl row per new slot (:535-537): ui.ad_slots.ad_position_N, source ad_slot:ad_position_N, status new. Note text: "RR-1286 item 5, RR-1287: a position beneath the option; its sponsor is resolved per signed-in caller on the server; nothing serves it yet". task-560 overwrites the source and note in the same loop.
+- FE-22: the lock does not read the new top-level keys. T5 pins what keeps the positions inside FE-22: targeting [] and the ad_slot:<id> decl source with no user provenance. Under RR-1287 ("each slot's sponsor should come from data per user, not per option"), the targeting_excludes text (seed-report-v2.mjs:720) is knowingly stale for these four until task-560 rewrites it. This card adds no targeting.
+- Dated 2026-12-22: position_kinds and the position text come from RR-1286 item 5 and A4, not from the signed mock. The per-option placement of a per-report field is task-560's open choice.
+- placements-contract.json: offer_request.properties.placement_key.enum (:20-27) gains the four ids (contract.ts:52-54).
+3.7 Admin vocabulary (A4 point 6).
+- Before the first edit, the lane reads the admin_placements and admin_offers rows of Spec 126 11b.3 (:987) and the rules of 11b.7 (:1070), and writes the result line in NEXT.md.
+- admin_placements.content.json gains four option keys, admin_placements.field.placement_key.option.ad_position_N. admin_offers.content.json gains four, admin_offers.col.placement_key.option.ad_position_N.
+- All eight read 'Beneath each option, position N (not shown yet)'.
+- No kind word: kind has no admin surface.
+- Re-read against RR-1286 item 5, "beneath today's one on each option".
+- These eight strings are the only content that moves. No other key is added, so the string pin is 742 when measured alone.
+- The help line stays.
+- The admin_offers list column enum (census admin-new.json:3368-3373, emitted to admin_offers.descriptor.json:155-159) gains the four ids. admin_placements.descriptor.json takes its options from the contract enum and is not edited.
+- The on switch is data in report-presentation.json, not an admin control.
+3.8 Preview refusal (FE-54).
+- list.ts:44-46 marks any non-scenario offer resolvable, and the preview page defaults to the newest offer (placements-preview/page.tsx:23). previewResponse throws a plain Error for a field the base response lacks (preview.ts:42), and page.tsx:33-34 rethrows it.
+- preview.ts throws ReportRenderError(['This position is not drawn on the report yet']) only when the placement key is in caller_resolved_slots: no RR-SLOT prefix, no raw key. page.tsx:35 prints it after "The renderer refused this preview".
+- Every other missing field keeps the plain Error, so fixture drift is not hidden.
+- The offer nav's raw key (page.tsx:46) is existing behaviour and is not touched.
+- The refusal stays until a later card adds the four position fields to the ad_present fixture. The dated notes on task-560 and task-566 say so.
+3.9 Census and descriptors. contracts.json:
+- The list contract: tables (:23523-23529) gains saved_concept_asset_id; field_whitelist gains concept.
+- The favourite contract: output tables (:24411-24413) gain saved_concept_asset_id. The body and response prose (under_126, data_story) name concept. Inputs answer and why name the ownership check, the stored record read and the media_assets concept read.
+- Evidence line cites are not renumbered: they are already stale at head (FAVOURITE_SQL is cited :94 and sits at :111).
+- The add and remove contracts are not edited.
 
-4. GENERATORS (B2), in C1, in this order; each check form after its write
-1. node scripts/surfaces/_schema/seed-report-v2.mjs --write (usage at :21-22): writes report-v2.decl.json, report-presentation.json, report-v2.rulings.json and report-v2-seed/catalogue-fields.json (:618-620, :753). The last two must not move: git diff --quiet on each; a move is restored with git checkout and named for a grounder (E2). Then --check.
-2. node scripts/analysis/report-schema.mjs --write (:24), then --check (:25). Writes the four docs/reference/maxbld-report-v2-* files; only maxbld-report-v2-schema.md is expected to move (four ui.ad_slots rows; precedent 7b152d7e1 moved that file only); the other three are checked with git diff --quiet and restored and named if they move.
-3. npx tsx scripts/surfaces/report-capture.ts, then --check (header :6-7): the 72 report goldens restamp their fingerprint (FP_FILES, report-checks.mjs:24-30); rendered_tree does not change (settled below).
-4. npx tsx scripts/surfaces/report-page-capture.ts, then --check (:10-11): the page goldens restamp (PAGE_FP_FILES :28) and web_landing.sample.json restamps (:268-276). Props goldens carry no fingerprint and are expected unchanged.
-5. node scripts/surfaces/emit-mobile-surfaces.mjs --check (:11-12): expected "surfaces ok"; it reads only the lifecycle states of report-presentation.json (:123) and no mobile golden copies a report or admin golden. A STALE line is a STOP for a grounder (E2), not a write.
-6. Census edits of 3.7 and 3.9, then node scripts/violations/generate-surface-registry.mjs --emit-descriptors (writes the descriptors from the census and src/lib/surfaces/generated/surface-descriptor.d.ts and validate-descriptor.mjs, :1596-1603; the two generated src files must not move: git diff --quiet, else restore and E2), then the same script with no flag (the two 127 pages, :1628-1632), then --check, then --self-test.
-7. The admin goldens: npx tsx of a one-line caller (kept in the lane folder, not the repo) of buildGoldens (src/tests/surfaces/surface-goldens.ts:106; header :8-9), writing only the files it returns; git status must show only src/tests/fixtures/surfaces/admin_placements/, admin_offers/ and admin_advertiser_entry/ moved (admin_advertiser_entry's form schema_ref is placements-contract.json, admin_advertiser_entry.descriptor.json:130, so its six goldens restamp the fingerprint only; their props do not move); check: src/tests/surfaces/admin-media.golden.test.ts T7.
-8. node scripts/analysis/src-sql-ledger.mjs --write, then --check: the tracked.ts entry (src-sql-ledger.json:2847-2860) gains saved_concept_asset_id in reads and writes.
-9. node scripts/analysis/gates/consumer-registry.mjs --check: expected clean (user_tracked_lots has no producer row in consumer-registry.json); a finding is a STOP for a grounder.
-10. node scripts/surfaces/surface-validate.mjs --check: the measured string count for the two re-pins of section 5 (expected 734 to 742: sbindArm counts content keys, screen-checks.mjs:390).
-In C3 (after REHEARSAL.pass): schema.ts and relations.ts hand-followed from the orchestrator's test-stack introspect output (only the userTrackedLots column and FK hunk and the media_assets relation pair; the MANUAL PATCH blocks at the top of schema.ts kept), then generate-surface-registry.mjs with no flag and --check (the 127 pages print introspected columns, :568-571).
-Not run: npm run db:generate (it introspects the live dev database, package.json:18; the lane never connects); npm run system-map (no spec file moves; generate-system-map.mjs reads docs/specs only); generate-surface-handbook.mjs (no register row or note); capture-witness (user_tracked_lots is uncatalogued, src-sql-ledger.logic.test.ts:377-383).
+4. GENERATORS AND CHECKS (B2), in C1, in this order, each check form after its write
+1. node scripts/surfaces/_schema/seed-report-v2.mjs --write (:21-22).
+ - It writes report-v2.decl.json (the four ui.ad_slots.ad_position_N rows of 3.6 move), report-presentation.json (the four ad_placements entries), report-v2.rulings.json and catalogue-fields.json (:618-620, :753).
+ - The last two must not move: git diff --quiet on each; a move is restored and named (E2).
+ - Then --check.
+2. node scripts/analysis/report-schema.mjs --write (:24), then --check (:25).
+ - Only maxbld-report-v2-schema.md is expected to move (7b152d7e1 precedent).
+ - The other three docs/reference/maxbld-report-v2-* files are checked with git diff --quiet and restored and named if they move.
+3. npx tsx scripts/surfaces/report-capture.ts, then --check (:6-7). The 72 report goldens restamp their fingerprint (report-checks.mjs:24-30); rendered_tree does not change.
+4. npx tsx scripts/surfaces/report-page-capture.ts, then --check (:10-11). The page goldens restamp (:28) and web_landing.sample.json restamps (:268-276). The props goldens are expected unchanged.
+5. node scripts/surfaces/emit-mobile-surfaces.mjs --check (:11-12): expected "surfaces ok". A STALE line is a STOP for a grounder (E2).
+6. The census edits of 3.7 and 3.9, then generate-surface-registry.mjs in four runs:
+ - --emit-descriptors (:1596-1603). The two generated src files must not move: git diff --quiet, else restore and E2.
+ - no flag (the two 127 pages, :1628-1632);
+ - --check;
+ - --self-test.
+7. The admin goldens: npx tsx of a one-line caller of buildGoldens (surface-goldens.ts:106; header :8-9), kept in the lane folder.
+ - git status must show only admin_placements/, admin_offers/ and admin_advertiser_entry/ moved under src/tests/fixtures/surfaces/.
+ - admin_advertiser_entry's form schema_ref is placements-contract.json (admin_advertiser_entry.descriptor.json:130), so its six goldens restamp their fingerprint only.
+ - Check: admin-media.golden.test.ts T7.
+8. node scripts/analysis/src-sql-ledger.mjs --write, then --check. The tracked.ts entry (src-sql-ledger.json:2847-2860) gains saved_concept_asset_id in reads and writes.
+9. node scripts/analysis/gates/consumer-registry.mjs --check: expected clean. A finding is a STOP.
+10. node scripts/surfaces/surface-validate.mjs --check gives the string count for P5 and P6. It is measured at C1 and at C2, and is expected to be 742 only if no sibling card has landed first.
+11. node scripts/analysis/report-fields.mjs --write, then --check.
+  - The inventory fingerprints mobile/src/lib/trackedLots.ts and contract_parcels_tracked.descriptor.json (maxbld-report-field-inventory.md:98, :110). Both change, so the two input hashes move in both inventory files (the d574dd410 precedent). RF-4 (:631-637) passes concept as an identity property.
+  - Only those hashes and any concept row RF-4 adds may move. Anything else is named for a grounder (E2).
+12. sqlfluff lint --dialect postgres on migrations/349 and migrations/350 if installed, and the result line printed. If it is not installed, the result line says so, and the gate stands on validate-migration.js, the pre-commit migration hooks and the orchestrator's rehearsal read.
+13. npm run system-map is run, and only what it moves is staged. Nothing is expected to move: the map reads Spec 99's Target Files, which the note does not touch (896a4b7b7 added a Spec 99 note and the map's Spec 99 row did not move).
+14. npm run typecheck after C1 (a read-only compile), result line recorded. It runs again as the closing step of C3.
+In C3, after REHEARSAL.pass:
+- The lane never runs npm run db:generate.
+- After REHEARSAL.pass the orchestrator runs npm run db:generate against the test stack (the J6 precedent, schema.ts:1106 'J6 (task-100) runs npm run db:generate on the test stack and diffs this block'). It diffs the output with the C3 hand-follow. A mismatch is a fix commit on the lane before the close.
+- schema.ts and relations.ts are hand-followed from that output: only the userTrackedLots column and FK hunk and the media_assets relation pair. The MANUAL PATCH blocks at the top of schema.ts (:5-10), which a generator run would lose, are kept and re-applied.
+- Then generate-surface-registry.mjs with no flag and --check (the 127 pages print introspected columns, :568-571), then npm run typecheck.
+Not run:
+- generate-surface-handbook.mjs: no register row or note.
+- capture-witness: user_tracked_lots is uncatalogued (src-sql-ledger.logic.test.ts:377-383).
 
 5. TESTS FIRST, AND THE PIN TABLE
-Red evidence: before any source file is staged, the new and re-pinned tests run against the unchanged source; the trimmed failing lines (test name and assertion, not the whole log, under 15,000 bytes) go to docs/reports/red-evidence/MF-157/c1-red.txt; the green run of the same files after the change to c1-green.txt.
-New tests (each red before the change, and why):
-T1 src/tests/parcels-tracked.infra.test.ts, new arms in describe H: concept saved with its option (200, body { parcel_id, favourite, concept }, params [UID, 'P-1', 'o2', ASSET]); concept with a null favourite (400 INVALID_CONCEPT, no UPDATE); a concept not in the served set (400, no UPDATE); a lot with no current stored record (404, no UPDATE, computeLot not called); an omitted concept writes null (params [UID, 'P-1', 'o2', null], body concept null); a stored concept under a favourite that is no longer a page option is sent as null; each list lot carries concept. readOrComputeLot is mocked by a partial vi-style module mock of @/lib/parcels/report-record that keeps every other export real; the pool fake answers PICTURES_SQL and CONCEPT_EDGES_SQL. Red: the strict body refuses the concept key (400 unrecognized key) and the params have three items.
-T2 src/tests/report-pictures.logic.test.ts (the existing fakeDb, :39): servedConceptIds gives the same asset ids per option as readOptionPictureSet's concepts for the same rows and facts; it never calls the signer; a failed edges read throws (readOptionPictureSet gives none); an option with no key gives none. Red: the export does not exist.
-T3 src/tests/migration-349-350-adopt-stored.infra.test.ts (new; the migration-347 infra test form, SPEC LINK header): 349 holds exactly one ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL, no CREATE TABLE, no CREATE INDEX, no GRANT, REVOKE or POLICY, UP and DOWN with every DOWN line commented, the WRITTEN, NOT APPLIED header; 350 holds one placements INSERT whose keys equal ad-contract caller_resolved_slots, ON CONFLICT (placement_key) DO NOTHING, no other statement. Red: neither file exists.
-T4 src/tests/admin-placements-seed.logic.test.ts: reads 302 and 350 (MIGRATION list at :22); seeded keys are the union; 350 restates no 302 key; 350's keys equal caller_resolved_slots; the CHECK (disclosure_required) text is still read from 302 only (:63); a RED plant drops a 350 tuple. Red: the expectations name four keys 302 does not seed.
-T5 src/tests/surfaces/ad-targeting-keys.logic.test.ts, new describe: caller_resolved_slots lists only contract slots and none of detail_footer, renovation_section, scenario_card; position_kinds is exactly the four ids; every placement carrying kind has a kind in position_kinds; every caller-resolved placement carries on (boolean) and kind; RED plants on copies (an unknown kind; an old slot listed as caller-resolved). Red: the keys are absent.
-T6 src/tests/placements-preview.logic.test.ts, new arm: previewView of an ad_position_1 offer throws ReportRenderError naming "not drawn on the report yet". Red: it throws a plain Error.
-T7 mobile/__tests__/useTrackedLots.test.ts, new cases: writeFavourite with a concept sends { parcel_id, favourite, concept }; without one sends the old two-key body; an echo with another concept rejects; an echo with no concept key equals null; withFavourite sets concept; the list schema refuses a concept with a null favourite. Red: the third argument is ignored.
-T8 mobile/__tests__/useConceptHeart.hook.test.tsx (new; renderHook as in mobile/__tests__/useAnswerParcelLookup.hook.test.tsx): null when untracked; a press saves option and concept; a press on the saved concept clears the concept and keeps the option; busy guard; failure sets failed. Red: the export does not exist.
-T9 src/tests/db/user-tracked-lots.db.test.ts (live DB, runs only in the orchestrator's rehearsal under npm run test:db with zero skipped): (a) the column list gains 'saved_concept_asset_id uuid YES -'; the FK list (ORDER BY 1) becomes parcel_id, saved_concept_asset_id ('FOREIGN KEY (saved_concept_asset_id) REFERENCES media_assets(asset_id) ON DELETE SET NULL'), user_id; (f) setFavourite results gain concept: null; new arm (g): a concept media_assets row inserted in the transaction, setFavourite with it stores it, deleting the asset sets the column NULL and keeps the favourite, a write without a concept clears it; arms 6 to 7 (:68). The lane cannot show this red; its file-side twin is T3.
-Re-pins (each moved once, all in C1; dated comment with the prior pin):
-P1 parcels-tracked.infra.test.ts:424 the eight lot keys gain 'concept' (nine, sorted).
-P2 parcels-tracked.infra.test.ts:549, :552, :556-558 the 200 body gains concept: null and the params gain a fourth null.
-P3 parcel-routes.security.test.ts:121 the UPDATE fake returns saved_concept_asset_id: params[3].
-P4 mobile/__tests__/useTrackedLots.test.ts:79 the keep-every-field compare also blanks concept.
-P5 src/tests/surfaces/surface-validate.logic.test.ts:115 'S-sbind ok (27 surfaces, 734 strings)' to the measured count (expected 742).
-P6 src/tests/surfaces/surface-conformance.logic.test.ts:348 the same string, same count.
-P7 user-tracked-lots.db.test.ts:68 arms 6 to 7 (T9).
-Not moved, by grep and by reading: placements-contract.logic.test.ts (joins read the files at run time); admin-placements.db.test.ts (reads CONTRACT.slots at run time, green once 350 is applied in the rehearsal); report-favourite.logic.test.ts (the parsed body without concept keeps its two keys); ad-slot.golden.test.ts and report-honest.logic.test.ts (settled below); admin-media.golden.test.ts T7 (golden count unchanged; contents rewritten by their writer).
-Settled points (the scope ruling and A2 left them open):
-- The ad preview and slot goldens only restamp: buildTree picks only response keys (src/lib/surfaces/report/core.ts:255-266) and no response fixture carries the new fields (the capture never changes a fixture, report-capture.ts:4-5), so rendered_tree and every slot count stay; previewResponse copies only base keys (preview.ts:41-43).
-- No RS check refuses a declared, unbound ad field: detail_footer is declared and bound nowhere in report-page.json (0 hits), and RS-8 (report-schema.mjs:418-438) checks only the disclosure, max_slots and duplicates.
-- Row 52 of the step reports prints the pre-commit budget with "hook sha matches" (e.g. docs/reports/2026-08-25-pilot1-assert-schema-assessment.md:510); 28a261736 records it "did not move". This card changes no hook, so only row 1 moves (328 to 330). If row 52 moves at the refresh, another card changed the hook in range: the generator output is kept and a grounder rules the size (E2).
+Red evidence: before any source file is staged, the new and re-pinned tests run against the unchanged source. The trimmed failing lines (test name and assertion, under 15,000 bytes) go to docs/reports/red-evidence/MF-157/c1-red.txt, and the green run of the same files to c1-green.txt.
+New tests, each red before the change:
+T1 src/tests/parcels-tracked.infra.test.ts, new arms in describe H.
+- Setup:
+- readOrComputeLot is mocked by a partial vi-style module mock of @/lib/parcels/report-record that keeps every other export real.
+- The pool fake answers isTracked's SELECT 1, PICTURES_SQL and CONCEPT_EDGES_SQL.
+- Arms:
+- A concept saved with its option: 200, body { parcel_id, favourite, concept }, params [UID, 'P-1', 'o2', ASSET].
+- A concept with a null favourite: 400 INVALID_CONCEPT, no UPDATE.
+- An untracked lot with a concept: 404 'Lot not tracked', no PICTURES_SQL query and no readOrComputeLot call.
+- A concept not in the served set: 400, no UPDATE.
+- An option with no facts in a current record: 400 INVALID_CONCEPT.
+- No current record, in three arms (out of date, missing, a skipped write): each 409 REPORT_NOT_CURRENT with no UPDATE and computeLot not called.
+- The stored-record or concept read throws: the sanitised 500, no UPDATE, and no raw message text in the body.
+- An omitted concept writes null: params [UID, 'P-1', 'o2', null], body concept null.
+- A stored concept under a favourite that is no longer a page option is sent as null.
+- Each list lot carries concept.
+- Red: the strict body refuses the concept key, and the params have three items.
+T2 src/tests/report-pictures.logic.test.ts (the existing fakeDb, :39).
+- servedConceptIds gives the same asset ids per option as readOptionPictureSet's concepts for the same rows and facts, and never calls the signer.
+- A selected but unsigned concept is accepted by servedConceptIds and absent from readOptionPictureSet.
+- A concept of a hidden or locked option is accepted (the option need not be shown).
+- A failed edges read throws in servedConceptIds, while chooseConcepts still logs report_concepts_read and returns NO_CONCEPTS.
+- An option with no key gives none.
+- Red: the export does not exist.
+T3 src/tests/migration-349-350-adopt-stored.infra.test.ts (new; the migration-347 form, SPEC LINK header).
+- 349 holds exactly one ADD COLUMN IF NOT EXISTS saved_concept_asset_id uuid NULL REFERENCES media_assets(asset_id) ON DELETE SET NULL; no CREATE TABLE, CREATE INDEX, GRANT, REVOKE or POLICY; every DOWN line commented; the WRITTEN, NOT APPLIED and Rollback header lines.
+- 350 holds one placements INSERT whose keys equal caller_resolved_slots, with ON CONFLICT (placement_key) DO NOTHING, and no other statement.
+- Red: neither file exists.
+T4 src/tests/admin-placements-seed.logic.test.ts.
+- Parses 302 and 350 each with its own upOf and seededPlacements.
+- The seeded keys are the union. 350 restates no 302 key. 350's keys equal caller_resolved_slots. The CHECK (disclosure_required) text is still read from 302 only (:63).
+- Plants over 350's tuples: max_slots 2, disclosure false, a key outside the contract, a key repeated from 302; plus a dropped 350 tuple.
+- Red: the expectations name four keys 302 does not seed.
+T5 src/tests/surfaces/ad-targeting-keys.logic.test.ts, new describe.
+- caller_resolved_slots lists only contract slots, and none of the old three.
+- position_kinds is exactly the four ids.
+- Every placement carrying kind has a kind in position_kinds.
+- Every caller-resolved placement carries on (boolean) and kind, has targeting equal to [], and its decl source stays ad_slot:<id> with no user provenance.
+- RED plants on copies: an unknown kind; an old slot listed as caller-resolved; a non-empty targeting.
+- Red: the keys are absent.
+T6 src/tests/placements-preview.logic.test.ts.
+- An ad_position_1 offer throws ReportRenderError with exactly 'This position is not drawn on the report yet'.
+- A planted non-position missing field still throws the plain Error.
+- Red: a plain Error is thrown for both.
+T7 mobile/__tests__/useTrackedLots.test.ts.
+- writeFavourite with a concept sends { parcel_id, favourite, concept }; without one it sends the old two-key body.
+- An echo with another concept rejects. An echo with no concept key equals null.
+- writeFavourite throws on a 409.
+- withFavourite sets concept, and returns the previous list (same reference) when the pair already holds.
+- The list schema refuses a concept with a null favourite.
+- Red: the third argument is ignored.
+T8 mobile/__tests__/useConceptHeart.hook.test.tsx (new; renderHook as in useAnswerParcelLookup.hook.test.tsx).
+- null when untracked.
+- A press saves option and concept.
+- A press on the saved concept clears it and keeps the option.
+- A concept press while the option heart is in flight is ignored (the shared guard).
+- A failure sets failed.
+- The hook passes the stored concept through unfiltered. The fallback when it is absent from the page's concepts is task-568's (AC 14).
+- Red: the export does not exist.
+T9 src/tests/db/user-tracked-lots.db.test.ts (live DB; only in the orchestrator's rehearsal, under npm run test:db with zero skipped).
+- (a) The column list gains 'saved_concept_asset_id uuid YES -'. The FK list (ORDER BY 1) becomes parcel_id, saved_concept_asset_id ('FOREIGN KEY (saved_concept_asset_id) REFERENCES media_assets(asset_id) ON DELETE SET NULL'), user_id.
+- (f) The setFavourite results gain concept: null.
+- New (g): it inserts its own concept media_assets row in the transaction. setFavourite with it stores it; deleting the asset sets the column NULL and keeps the favourite; a write without a concept clears it.
+- Its file-side twin is T3.
+Re-pins, each moved once, all in C1, each with a dated comment carrying the prior value:
+- P1 parcels-tracked.infra.test.ts:424: the eight lot keys gain 'concept'.
+- P2 parcels-tracked.infra.test.ts:553-558 and :564-565: the 200 bodies gain concept: null; the params become [UID, 'P-1', 'o2', null] and [UID, 'P-1', null, null].
+- P3 parcel-routes.security.test.ts:121: the UPDATE fake returns saved_concept_asset_id: params[3] ?? null. At :258: four params, [UID, 'P-1', 'o1', null].
+- P4 mobile/__tests__/useTrackedLots.test.ts:79: the keep-every-field compare also blanks concept.
+- P5 surface-validate.logic.test.ts:115: 'S-sbind ok (27 surfaces, 734 strings)' to the measured count.
+- P6 surface-conformance.logic.test.ts:348: the same string, the same count.
+- P7 user-tracked-lots.db.test.ts:68: arms 6 to 7.
+- P8 parcels-tracked.infra.test.ts:199-203: the pool fake's UPDATE (regex and returned row) returns saved_concept_asset_id: params[3] ?? null and stores it. The response schema requires concept, so every 200 arm of describe H would otherwise answer 500.
+Not moved, by grep and reading:
+- placements-contract.logic.test.ts.
+- admin-placements.db.test.ts.
+- report-favourite.logic.test.ts (its (d) pins at :79-89 hold under 3.5).
+- ad-slot.golden.test.ts.
+- report-honest.logic.test.ts.
+- admin-media.golden.test.ts T7.
+src/tests/factories.ts is not changed. It has no user_tracked_lots factory, and T1 and the pin table extend the files' existing inline fakes.
+Settled points:
+- The ad and slot goldens only restamp. buildTree picks only response keys (core.ts:255-266), and no response fixture carries the new fields.
+- No RS check refuses a declared, unbound ad field (RS-8, report-schema.mjs:418-438).
+- Counts are measured, never fixed: migrations count 330 and strings 742 are expected only if no sibling card has landed first (task-546 holds 345, task-543 holds 346).
+- Row 52 (pre-commit budget, "hook sha matches", e.g. pilot1-assert-schema-assessment.md:510) moves only if a hook changed in range. If it moves, it is 546's hook re-pin; the size ruling is in section 11.
 
 6. COMMITS AND TRAILERS
-C0, records alone, before any frontend path moves (the 8402d8adf, 826284bb2 and 069872285 form): the card file, prereg-MF-157-1.json (round 298; owner written by the orchestrator; CoA totals copied by script from prereg-MF-146-1.json, the newest prereg at head; rules[] FE-22, FE-23, FE-54, FE-63, each read RULED at the C0 parent by cite-parse.mjs isRuled), docs/reports/panels/MF-157.json (plan ruled, output owed; MF-146 form). First line of the lane's NEXT.md: the A1 to A5 results of section 14. Trailers: Operator-Ruling: RR-1268 (2026-12-21, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6919, the saved concept), RR-1286 (2026-12-22, :7023, items 4 and 5), RR-1287 (2026-12-22, :7030, per-user sponsor); Spec-diff: prereg, panel record and card file only; Task: task-569; McFrontend-Task: MF-157; Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>.
-C1, the work commit: migrations 349 and 350; tracked.ts, pictures.ts, preview.ts, route.ts, types.ts; the phone hook and lib; ad-contract.json, seed-report-v2.mjs, placements-contract.json, the two admin content files; the census edits; every output of section 4 steps 1 to 10; every test of section 5; c1-red.txt and c1-green.txt. Message names the rows in words (the ad targeting row, the ad slot row, the failure-state row, the favourite heart row), never an FE-n, M-n, LC-n, R-XX, INV-n or BOOT-1 token. Trailers: Operator-Ruling (the three of C0), Spec-diff: N-A migrations, contract data, code, tests and generated outputs; no spec rule text moves, Task: task-569, McFrontend-Task: MF-157, Co-Authored-By. Before it: the wide related run (CLAUDE.md Allowed Commands, related-tests form) on every changed source; a red outside the pin table is a STOP with a grounder route ruling, never a re-pin. After it the lane sends the orchestrator the sha256 of both migration files and the commit hash.
-C2, the step-report refresh (precedents 83aa24a3c, 28a261736): each of the 29 reports run alone, node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (header :165-168), slug as each report names its step, no --all, no database target; numstat 1/1 per file (row 1, migrations count 328 to 330); no hand edit; outputs kept in the lane folder. Trailers: Spec-diff: N-A generated step reports only, Task: task-569, McFrontend-Task: MF-157 (28a261736 form), Co-Authored-By.
-C3, after REHEARSAL.pass names both sha256 (b8ccecc2a form): schema.ts and relations.ts hand-followed from the rehearsal introspect; the two 127 pages regenerated. Trailers: Spec-diff: N-A generated schema follow, Task: task-569, Co-Authored-By. If the operator's later dev apply shows a different introspect, a one-file chore follows (bd4cfbad8 precedent), outside this card's fold.
-Then: the station on the tip that goes to review (a second station run if C3 lands after a station run, since schema.ts is under src/lib); check-lane-close.mjs --review-diff only when REHEARSAL.pass names both files (137_mcqueue.md:214); the output review; close and fold by the tools (E3 to E5). A refused hook is a stop and a report, never a bypass. Protected paths (docs/reports/panels/**, src/tests/fixtures/surfaces/**) take the operator's own y at push on /dev/tty (gate.mjs:609-641); no trailer stands in for it.
+C0, records alone, before any frontend path moves (the 8402d8adf form):
+- The card file.
+- prereg-MF-157-1.json: round 298; owner written by the orchestrator; CoA totals copied by script from prereg-MF-146-1.json; rules[] FE-22, FE-23, FE-54, FE-63, each read RULED at the C0 parent by isRuled.
+- docs/reports/panels/MF-157.json (MF-146 form).
+- The first line of NEXT.md holds the A1 to A5 results.
+- Trailers:
+- Operator-Ruling: RR-1268 (2026-12-21, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:6919, the saved concept), RR-1286 (2026-12-22, :7023, items 4 and 5), RR-1287 (2026-12-22, :7030, per-user sponsor);
+- Spec-diff: prereg, panel record and card file only;
+- Task: task-569;
+- McFrontend-Task: MF-157;
+- Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>.
+C1, the work commit.
+- Contents:
+- migrations 349 and 350;
+- tracked.ts, pictures.ts, preview.ts, route.ts, types.ts;
+- the phone hook and lib;
+- ad-contract.json, seed-report-v2.mjs, placements-contract.json and the two admin content files;
+- the census edits;
+- every output of section 4 steps 1 to 13;
+- the Spec 99 note;
+- every test of section 5;
+- c1-red.txt and c1-green.txt.
+- The Spec 99 note, on the ['parcel-tracked'] row of docs/specs/03-mobile/99_mobile_state_architecture.md (:247, the B1 query-key table), appended after the MF-106 note: "Dated note 2026-12-22 (M-246, prior text kept; task-569, MF-157; RR-1268, operator, verbatim: "So when they come back to look again from the tracked lot - the favorite option and favorite 3D concept displays."): each lot of the list gains an optional `concept` (the saved concept's media asset id, or null; null whenever the favourite is null); the heart's PATCH answering 200 writes favourite and concept together into this cache, then invalidates the key as above; the concept write takes the favourite heart's exception to Spec 90 sections 7 and 14 above (no offline queue, no instant flip, the press waits for the server with a busy state; the grounder's reading under RR-1292, pending the operator). No ownership, bridge or routing rule moves, so no section 10 amendment is owed." Undo: delete the note.
+- The message names the rows in words, never an FE-n, M-n, LC-n, R-XX, INV-n or BOOT-1 token.
+- Trailers:
+- Operator-Ruling: the three of C0;
+- Spec-diff: one dated note on the Spec 99 parcel-tracked row;
+- Task: task-569; McFrontend-Task: MF-157; Co-Authored-By.
+- Before it: the wide related run on every changed source. A red outside the pin table is a STOP with a grounder route ruling, never a re-pin.
+- After it: the lane sends the orchestrator both migration sha256 and the commit hash.
+C2, the step-report refresh (83aa24a3c, 28a261736 precedents).
+- Each of the 29 reports is run alone: node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (:165-168), no --all, no database target. Generator output only, numstat 1 and 1 per file, no hand edit.
+- Row 1, migrations count, is measured at C1 and C2. It is expected to read 330 only if no sibling card has landed first.
+- Fold order:
+- task-569 goes first (the report lane chain: 560 and 568 wait on it, RR-1291 reading). The orchestrator names the order of 546, 543 and 569 at launch.
+- C2 is re-run on the tip if 543 or 546 folds before this card.
+- Trailers: Spec-diff: N-A generated step reports only; Task: task-569; McFrontend-Task: MF-157; Co-Authored-By.
+C3, after REHEARSAL.pass names both sha256 (the b8ccecc2a form).
+- Contents: schema.ts and relations.ts hand-followed as in section 4; the two 127 pages regenerated; npm run typecheck last.
+- Trailers: Spec-diff: N-A generated schema follow; Task: task-569; Co-Authored-By.
+- The operator's c4, typed after his dev apply, repeats npm run db:generate against dev. Any difference is a one-file chore after the fold, named on the card as the owed tail of AC 13. It is not needed to fold.
+Then:
+1. The station on the tip that goes to review (again if C3 lands after a station run).
+2. At that tip the lane re-runs report-schema.mjs --check and seed-report-v2.mjs --check after C3, and records both exit codes.
+3. check-lane-close.mjs --review-diff, only when REHEARSAL.pass names both files (137_mcqueue.md:214).
+4. The output review; close and fold by the tools (E3 to E5).
+A refused hook is a stop and a report, never a bypass. Protected paths (docs/reports/panels/**, src/tests/fixtures/surfaces/**) take the operator's own y at push on /dev/tty (gate.mjs:609-641).
 
 7. DATABASE SCHEDULE AND JOB CONSTANTS (B6, B10; the lane never connects to a database and never runs the schema generator)
-1. Lane, after C1: sends both sha256 and the C1 hash.
-2. Orchestrator, no operator needed (RR-0709): builds job MF157-349 in ~/Buildo-scratch/dbjobs/MF157-349 in the TOOLS539-344 two-migration form (lane-written copies of c1, c2, c3 and common are the orchestrator's to make there); a separate idempotency-lens seat reads it; zsh -f rehearse.zsh on the test stack (127.0.0.1:55322, buildo-mctest), the real hooks in a hooks tree, r-restore to c1's fingerprint; REHEARSAL.pass names migration=349_user_tracked_lots_saved_concept.sql sha256=<64 hex> and migration=350_placements_ad_positions.sql sha256=<64 hex>; npm run test:db for src/tests/db/user-tracked-lots.db.test.ts and src/tests/db/admin-placements.db.test.ts with zero skipped; the introspect output for C3 saved in the job folder. The lane runs C2 and the station meanwhile.
-Job constants: go token export GO='OPERATOR-GO MF157-349'; JOB_TARGET dev (default) or teststack. Needs: migrations 300, 302, 335 and 341 applied; 349 and 350 not applied. c1: pinned tree and both blobs, host, target, locks (SUITE.lock and the dblock), copies of the ledger rows, the user_tracked_lots column list and constraint definitions, the placements rows. c2: migrate.js --only=349,350 --dry-run, run list checked to be exactly those two, then the real run; c2.done only after both ledger rows are recorded. c3 POST: the column is uuid, nullable, its FK definition equals FOREIGN KEY (saved_concept_asset_id) REFERENCES media_assets(asset_id) ON DELETE SET NULL; RLS on, zero policies and no anon or authenticated grant on user_tracked_lots; placements holds the four new rows ('REPORT', 1, true) and the three old ones unchanged; both checksums equal the pinned sha256. r-restore: deletes the four placements rows (refuses if any offer references one), drops the column (refuses if any value is not NULL), deletes both ledger rows; the fingerprint must equal c1's.
-3. Lane: --review-diff only after the pass.
-4. OPERATOR ONLY: the dev apply, cd ~/Buildo-scratch/dbjobs/MF157-349/blocks; export JOB_TARGET=dev GO='OPERATOR-GO MF157-349'; c1 to c4 typed in his terminal. RR-1292 does not cover it. It is not needed to build, review or fold; it is asked after the rehearsal passes, preferably when the fold lands. Until then, on dev, an admin save of an offer on an ad_position key meets the offers FK (23503) and the form shows the route's sanitised 500 (offers/route.ts:134-138); nobody uses ads yet.
+1. The lane, after C1, sends both sha256 and the C1 hash.
+2. The orchestrator, with no operator needed (RR-0709), builds job MF157-349 in ~/Buildo-scratch/dbjobs/MF157-349 in the TOOLS539-344 two-migration form.
+ - A separate idempotency-lens seat reads it.
+ - zsh -f rehearse.zsh on the test stack (127.0.0.1:55322, buildo-mctest), with the real hooks and r-restore to c1's fingerprint.
+ - REHEARSAL.pass names migration=349_user_tracked_lots_saved_concept.sql sha256=<64 hex> and migration=350_placements_ad_positions.sql sha256=<64 hex>.
+ - npm run test:db runs user-tracked-lots.db.test.ts and admin-placements.db.test.ts with zero skipped.
+ - Then npm run db:generate against the test stack, its output saved in the job folder for C3 and diffed with C3.
+ - The lane runs C2 and the station meanwhile.
+Job constants:
+- Go token export GO='OPERATOR-GO MF157-349'; JOB_TARGET dev (default) or teststack.
+- Needs: 300, 302, 335 and 341 applied; 349 and 350 not applied.
+- c1: the pinned tree and both blobs, host, target, locks (SUITE.lock, the dblock), the ledger rows, the user_tracked_lots columns and constraints, the placements rows.
+- c2: migrate.js --only=349,350 --dry-run, the run list checked to be exactly those two, then the real run. c2.done is written only after both ledger rows are recorded.
+- c3 POST:
+- the column is a nullable uuid, with FK FOREIGN KEY (saved_concept_asset_id) REFERENCES media_assets(asset_id) ON DELETE SET NULL;
+- RLS is on, with zero policies and no anon or authenticated grant;
+- placements has the four new rows ('REPORT', 1, true) and the old three unchanged;
+- both checksums equal the pinned sha256.
+- r-restore: deletes the four rows (refused if an offer references one), drops the column (refused if any value is non-NULL), deletes both ledger rows; the fingerprint must equal c1's.
+3. The lane: --review-diff only after the pass.
+4. OPERATOR ONLY: the dev apply. cd ~/Buildo-scratch/dbjobs/MF157-349/blocks; export JOB_TARGET=dev GO='OPERATOR-GO MF157-349'; c1 to c4 typed in his terminal, c4 being npm run db:generate against dev.
+ - RR-1292 does not cover it.
+ - It is not needed to build, review or fold. It is asked after the rehearsal passes, preferably when the fold lands, after the orchestrator's one-line confirmation that no released phone build is in use.
+ - Until then, on dev, an admin save of an offer on an ad_position key meets the offers FK (23503), and the form shows the route's sanitised 500 (offers/route.ts:134-138). The labels say not shown yet.
 
 8. LEFT TO OTHER CARDS, AND NOT BUILT
-Left to task-560 (ADOPT.GEN-1), so its plan does not claim these edits: reading on and kind in src/lib/surfaces/report/core.ts and the standard block; the kinds' words as page-text keys (its AC #4); declaring the position fields with a per-caller server source; rebinding ad_o2 and adding position sections and their goldens; turning a position on; the dated notes on the report-presentation.json :208 text (written in seed-report-v2.mjs), on the ad slot register row (Spec 135:45) with Spec 136 regenerated, and on Spec 126 11a.10. task-560 must not declare or re-add position_kinds, caller_resolved_slots, the four slots, the four placements entries or migration 350; it edits the same seed block after this card folds and restamps the goldens and reference docs again. Its item 3 "Today's slot is position 1" is read as: position 1 is ad_position_1, the per-user slot that takes today's slot's place on the report; scenario_card, detail_footer and renovation_section stay until task-216.
-Left to task-568 (ADOPT.BUILDIT): drawing the concept heart in the swiped-up view and the name bubble (RR-1286 item 2, RR-1288) with useConceptHeart; the returning open on the saved option with the saved concept first, and the fallback to the first concept when the saved one is no longer offered (its items 7 and AC #14); any page-text keys for the heart.
-Not built: serving and any sponsor data (RR-1287; tripwire unchanged); an admin on/off control; a Spec 135 row or any spec note (scope ruling points 6 and 13); the index on the new column (AC #8); a witness recapture.
+Left to task-560 (ADOPT.GEN-1):
+- reading on and kind in core.ts and the standard block;
+- the kinds' words as page-text keys (its AC #4);
+- changing the source and note of the four position decl fields this card's generator already writes (seed-report-v2.mjs:535-537) to the per-caller form;
+- rebinding ad_o2, and adding position sections and their goldens. task-560 places each ad_position_N outside the card list and variants[] (FE-23, R-34); this card adds decl rows only;
+- turning a position on, and rewriting targeting_excludes;
+- the dated notes on the report-presentation.json :208 text, on the ad slot register row (Spec 135:45, with Spec 136 regenerated), and on Spec 126 11a.10.
+task-560 must not re-declare position_kinds, caller_resolved_slots, the four slots, the four placements entries or migration 350. It edits the same seed block after this card folds, and restamps the goldens and reference docs again.
+Its item 3 'Today's slot is position 1' is read as: position 1 is ad_position_1, the per-user slot that takes today's slot's place on the report. Open choice with its undo: four keys, not three; the undo is the one tuple in 3.6. scenario_card, detail_footer and renovation_section stay until task-216.
+Left to task-568 (ADOPT.BUILDIT):
+- Drawing the concept heart with useConceptHeart in the swiped-up view and the name bubble (RR-1286 item 2, RR-1288).
+- The returning open on the saved option with the saved concept first, and the fallback to the first concept when it is no longer offered (its item 7, AC #14).
+- Any page-text keys for the heart.
+- Whether it shows a notice when the option heart clears a concept.
+- A 409 REPORT_NOT_CURRENT from the concept save is a normal state: 568 shows heart.failed and reopens the lookup, so the record is written.
+- The four states (dated 2026-12-22):
+1. no concept saved: the list concept is null, the option heart on;
+2. concept saved: the PATCH 200 echoes it, and the list carries the id;
+3. saved but no longer offered: the list still sends the id, the page's concepts lack it, and 568 falls back to the first concept;
+4. signed out: the gate answers 401 or 403 before any read, and the hook returns null.
+- How a concept goes (dated 2026-12-22): the two routes of 3.3(d). The web option heart clears a phone-saved concept (ruled; undo: the SQL CASE).
+Not built:
+- serving and any sponsor data (RR-1287; the tripwire is unchanged);
+- an admin on/off control;
+- a Spec 135 row, or a Spec 126 or 135 note (A4 points 6 and 13). The only spec text is the Spec 99 dated note of C1;
+- the index on the new column (AC #8);
+- a witness recapture.
 
-9. READERS (B1; every reader of A2-READERS.txt, traced by reading at 8642414b3; the ones the work changes are on the Files line)
+9. READERS (B1; every reader of A2-READERS.txt and of the tool's lists, traced by reading; the ones the work changes are on the Files line)
 migrations/335_user_tracked_lots.sql: not changed, it creates the table and its Class B REVOKE at :39 and :43; migration 349 alters the table in its own file and 335 stays frozen as applied
 migrations/300_media_assets_surface_media.sql: not changed, it defines media_assets.asset_id uuid PRIMARY KEY at :20-21, the column the new FK references; nothing in it moves
-migrations/341_media_assets_picture_role_blueprint.sql: not changed, it adds the concept role and the RESTRICT self-FK at :29; the new SET NULL FK lives on user_tracked_lots and leaves 341's rules alone
+migrations/341_media_assets_picture_role_blueprint.sql: not changed, its rule at :7 (concept link ON DELETE RESTRICT, nothing clears a link silently) and the self-FK at :29 stay; the new SET NULL FK on user_tracked_lots is a stated departure (3.1)
 migrations/302_admin_ads_placements.sql: not changed, its seed at :38-42 keeps the three slots; the four new rows are in migration 350, which the seed test now reads beside it
 mobile/src/components/surfaces/TrackedBinding.tsx: not changed, it reads lots[].favourite and the row fields only; the optional concept key is not read or drawn by the Tracked Lots row on this card
 mobile/src/components/surfaces/AccountBinding.tsx: not changed, it reads the tracked count and list length only; an added optional concept key changes neither value
@@ -209,7 +519,7 @@ src/lib/placements/over-cap.ts: not changed, the partition at :12-16 groups by p
 src/app/api/admin/placements/types.ts: not changed, its placement_key schema comes from placements-contract.json at :15, so the enum edit reaches it with no code edit
 src/app/api/admin/placements/offers/route.ts: not changed, it validates against the contract and inserts through the offers FK; new keys are accepted once 350 is applied (section 7 item 4)
 src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx: not changed, it renders the admin_placements form whose select options come from the contract enum and the content file
-src/app/admin/placements-preview/page.tsx: not changed, its ReportRenderError branch at :33-35 already shows the refusal line that preview.ts now raises for an undrawn slot
+src/app/admin/placements-preview/page.tsx: not changed, its ReportRenderError branch at :33-35 already prints the plain refusal sentence that preview.ts now raises for a caller-resolved slot
 src/app/admin/report-preview/goldens.ts: not changed, it lists report golden states at :15-16 by name; the restamped goldens keep their names and states
 scripts/analysis/report-schema.mjs: not changed, RS-1 at :258 accepts the new ad_slot members because they are contract slots, and RS-8 at :418-438 passes the new placements
 scripts/surfaces/report-checks.mjs: not changed, FP_FILES at :24-30 already lists ad-contract.json, report-presentation.json and report-v2.decl.json, so the goldens restamp with no edit
@@ -231,7 +541,7 @@ scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.js
 scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json: not changed, its offers and detail_footer declaration is the old slot; the new slots are declared_on null
 scripts/surfaces/parcel_product/F04/surfaces/overlay_sponsor_slot.descriptor.json: not changed, the overlay sponsor slot is a different surface with no placement enum from the ad contract
 scripts/surfaces/_schema/census/jobs.json: not changed, the offboarding job row at :1058 names user_tracked_lots by table only, with no column list to extend
-scripts/surfaces/_schema/census/mobile-product.json: not changed, the Tracked Lots surface row at :9512 names the list contract by id only, with no column or field list
+scripts/surfaces/_schema/census/mobile-product.json: not changed, the Tracked Lots surface row at :9512 names the list contract by id only, and its Spec 99 cites name sections, not rows
 scripts/surfaces/_schema/census/web-product.json: not changed, the web account rows at :7506 and :7636 read the tracked count only, which this card leaves alone
 scripts/surfaces/_schema/report-tree.schema.json: not changed, $defs.slot stays closed with no targeting or identity property; the new keys live in the ad contract, not the slot object
 scripts/surfaces/_schema/surface.schema.json: not changed, census rows keep the same shape; only values inside existing arrays change, which the schema already allows
@@ -247,15 +557,15 @@ src/lib/surfaces/generated/surface-descriptor.d.ts: not changed, emitted with th
 src/lib/surfaces/generated/validate-descriptor.mjs: not changed, emitted from the unchanged surface schema in step 6; a move is restored and named for a grounder
 mobile/src/generated/surfaces/: not changed, emit-mobile-surfaces writes these from lifecycle texts and converted mobile surfaces; none reads the ad placements or the admin content
 mobile/__tests__/fixtures/surfaces/: not changed, these eight mobile goldens copy mobile surfaces only (account, map, opening, search, semi question, wall, tracked lots, house details)
-src/lib/db/generated/0000_living_the_initiative.sql: not changed, written only by the introspect, which the lane never runs; C3 hand-follows schema.ts and relations.ts only
-src/lib/db/generated/meta/: not changed, the introspect journal and snapshot are written only by npm run db:generate on the live database, which no lane runs
+src/lib/db/generated/0000_living_the_initiative.sql: not changed, written only by the generator run, which the orchestrator runs on the test stack for a diff and the operator's c4 on dev; the lane stages only schema.ts and relations.ts
+src/lib/db/generated/meta/: not changed, the journal and snapshot are written only by npm run db:generate, run outside the lane (section 7); any difference after the dev run is the owed one-file chore
 scripts/steps/_schema/consumer-registry.json: not changed, user_tracked_lots has no producer row and its reads are not registry rows; step 9 runs the check form to prove it
 scripts/steps/_schema/schema-baseline.json: not changed, it records step descriptor schema fields from generate-schema-baseline.mjs, not database columns
 scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json: not changed, a closed history record of MF-51; records are never edited after their commit
 scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-2.json: not changed, a closed history record of MF-51; records are never edited after their commit
 scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json: not changed, a closed history record of the favourite heart card; records are never edited
 scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-2.json: not changed, a closed history record of the favourite heart card; records are never edited
-src/tests/surfaces/report-favourite.logic.test.ts: not changed, its body cases at :118-127 parse without concept and keep two keys, and :71 still finds no column name in ReportBinding.tsx
+src/tests/surfaces/report-favourite.logic.test.ts: not changed, its body cases at :118-127 parse without concept; the (d) arms at :79-89 hold because useHeart's finally keeps its pinned prefix, the withFavourite call keeps its prefix and no offline word is added
 src/tests/src-sql-ledger.logic.test.ts: not changed, the uncatalogued pin at :377-383 holds because the witness catalog is not recaptured and user_tracked_lots stays uncatalogued
 src/tests/surfaces/web-account.logic.test.ts: not changed, its :78 case reads the tracked count, and the count SQL and route do not move
 src/tests/db/parcel-report-records.db.test.ts: not changed, its line 1 mention of user_tracked_lots is a comment; it tests the record table only
@@ -267,7 +577,7 @@ mobile/__tests__/trackedPage.behaviour.test.tsx: not changed, its list fixtures 
 mobile/__tests__/trackedScreen.mount.behaviour.test.tsx: not changed, it mounts Tracked Lots on fixture lists that omit the optional concept key, which the strict schema allows
 mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx: not changed, it checks legacy keys stay hidden; concept is neither legacy nor drawn on the row
 mobile/__tests__/reportChecked.behaviour.test.tsx: not changed, its module mock at :35 lists useTrackedLots, useTrackedLotWrites and useHeart; the new useConceptHeart export is unused there
-mobile/__tests__/reportPage.behaviour.test.tsx: not changed, it drives useHeart and the option heart, whose signature and HeartState are unchanged
+mobile/__tests__/reportPage.behaviour.test.tsx: not changed, it drives useHeart and the option heart, whose signature and HeartState are unchanged; the shared guard ignores only an overlapping press
 mobile/__tests__/reportScreen.mount.behaviour.test.tsx: not changed, its hook mock keeps the three exports the report screen calls; nothing calls the new hook yet
 mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, its module mock at :29 lists the three used exports; the added export is not read
 mobile/__tests__/accountPage.behaviour.test.tsx: not changed, it spreads the real module at :28 and reads the list length only; the optional key changes no count
@@ -312,13 +622,13 @@ scripts/analysis/mcbylaws/cite-arms.mjs: not changed, arm C at :7-13 reads prere
 scripts/analysis/mcbylaws/panel.mjs: not changed, arm P at :12-16 reads docs/reports/panels/MF-157.json in each frontend commit's tree; C0 lands it
 scripts/analysis/mcbylaws/cite-parse.mjs: not changed, the McFrontend-Task trailer regex at :30 and isRuled are used as written for MF-157 and the four RULED rows
 scripts/analysis/mcbylaws/paths.mjs: not changed, isFrontend classifies scripts/surfaces/** and src/tests/surfaces/** as frontend, which section 6 follows
-mcbylaws/protected-paths.json: not changed, the frontend list at :20-31 and the protected list at :55 and :69 are read by the gates; the operator answers the push ask
+mcbylaws/protected-paths.json: not changed, the frontend list at :20-31 and the protected list at :55 and :69 are read by the gates; Spec 99 is not on the protected list
 scripts/surfaces/_schema/report-page.json: not changed, the page table is task-560's; no ad section is added or rebound on this card
 src/lib/report-projection/project.ts: not changed, projectStoredPage at :639 and :896 builds the picture facts the served check reads; option hiding is task-560's
 src/tests/surfaces/handbook-rule-map.logic.test.ts: not changed, no register row or note is added, so no handbook Status line moves
-docs/specs/00-architecture/00_system_map.md: not changed, generate-system-map.mjs reads docs/specs only and no spec file moves
+docs/specs/00-architecture/00_system_map.md: not changed, the generator reads each spec's Target Files; the Spec 99 note leaves them alone (896a4b7b7 added a Spec 99 note and the 99 row did not move); step 13 stages only a real move
 docs/specs/02-web-admin/135_mcfrontend_decisions_register.md: not changed, four RULED rows are cited by the prereg (:44, :45, :76, :85) and no row or note is added
-docs/specs/02-web-admin/126_maxbld_surface_standard.md: not changed, the 11a.10 note quoting RR-1287 is task-560's; this card edits no spec text
+docs/specs/02-web-admin/126_maxbld_surface_standard.md: not changed, 11b.3 (:987) and 11b.7 (:1070) are read before the admin label edit; the 11a.10 note quoting RR-1287 is task-560's
 docs/specs/02-web-admin/136_mcfrontend_handbook.md: not changed, the handbook regenerates only from register rows, and none moves on this card
 docs/reference/logic-variables-registry.md: not changed, no logic variable is added or read differently by this card
 docs/reports/witness/_catalog.json: not changed, it has no user_tracked_lots entry and is captured from a live database by capture-witness, not by a card step
@@ -369,7 +679,7 @@ src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, :68 reads res
 src/tests/surfaces/search-reports-left.logic.test.ts: not changed, :29, :107 and :145 read mobile_parcel_search goldens, the parcelSearch situations and the entitlement census row; this card edits none of them
 src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, :89 reads page entered.source, a page text the seed rewrite leaves byte-identical
 src/tests/surfaces/web-landing.logic.test.ts: not changed, :54 loads the presentation for the states.checked citywide lines (:198), which the ad placements do not touch
-src/tests/steps/: not changed, the step tests name their own step report as a path constant (assert_schema :53, link_wsib :72, massing :859 and the rest) and read sections, tables and markers plus their own fixtures; the row 1 migrations count restamp (328 to 330, the 28a261736 form) touches none of them
+src/tests/steps/: not changed, the step tests name their own step report as a path constant (assert_schema :53, link_wsib :72, massing :859 and the rest) and read sections, tables and markers plus their own fixtures; the row 1 migrations count restamp (the 28a261736 form) touches none of them
 docs/reports/golden/: not changed, step goldens captured by capture-step-golden.js from pipeline runs; the step tests read them beside the report path (assert_schema :54, link_wsib :73) and gate-consumer-registry T8 reads link_massing/post (:223); the lane runs no step, and neither the report count nor the ledger reaches them
 scripts/steps/_schema/fixtures/: not changed, the two compute stubs are read by step tests (assert_schema :57 and :911, load_ravines :89, link_massing :96, link_wsib :79, link_parcel_addresses :98); the report restamp reaches no stub
 src/tests/fixtures/cost/: not changed, the golden-25 area rows and cost key are read at parcel-cost-scenario :25-26 as engine inputs; they hold no decl field and no ad slot
@@ -401,121 +711,131 @@ src/tests/fixtures/surfaces/web_maxbld_error/: not changed, its fingerprint cove
 src/tests/fixtures/surfaces/web_plans/: not changed, its fingerprint covers only its own descriptor and content (screen-checks.mjs:232-236); neither file is edited
 src/tests/fixtures/surfaces/web_privacy/: not changed, its fingerprint covers only its own descriptor and content (screen-checks.mjs:232-236); neither file is edited
 src/tests/fixtures/surfaces/web_terms/: not changed, its fingerprint covers only its own descriptor and content (screen-checks.mjs:232-236); neither file is edited
+mobile/scripts/check-spec99-matrix.mjs: not changed, it parses only the Spec 99 section 3.1 profile table (:99) against userProfile.schema.ts; the note sits on the ['parcel-tracked'] row at Spec 99:247, outside 3.1
+mobile/__tests__/spec99.mandates.lint.test.ts: not changed, :519-522 require the section 7 and 8 headings of Spec 99, which a note on one B1 row leaves in place; its mandate cases read code, not row text
+mobile/__tests__/subscriptionGate.test.ts: not changed, :90-100 read the section 6.5 isFetching rule and its carve-out text in Spec 99; the note is appended to the row at :247 and leaves 6.5 alone
+scripts/analysis/rule-lists.json: not changed, row mobile-99 at :54 takes Spec 99 whole as lens text and :248 already routes a mobile spec edit to the lists this card is reviewed under
+scripts/hooks/check-spec-diff.mjs: not changed, C1 stages a docs/specs path and carries a Spec-diff line, so the spec_staged arm passes; the other commits carry N-A whys over ten characters
+src/tests/factories.ts: not changed, it has no user_tracked_lots factory; T1 and the pin table extend the test files' existing inline fakes (the describe H pool fake)
+scripts/analysis/report-fields.mjs: not changed, it is the writer run in section 4 step 11; RF-4 at :631-637 passes concept as an identity property and the input hashes move by its own run
 
-10. SEAT QUESTIONS (section 3 of the standard, pasted unchanged into the seat prompts; the orchestrator gives the approved mock's path and sha256, its signed field table, the whole McAdopt plan with every later card, and this card)
-Integration seat: as the standard writes it; asked for every file and test that reads user_tracked_lots, the PATCH and list schemas, the ad contract, the placements entries, placements-contract.json, the placements table and the admin content keys.
-Reality-check seat: as the standard writes it. Expected answer: the card shows no field; its instruments may read, read only, whether media_assets holds concept rows (role 'concept') for real lots, so that the saved-concept check has something to accept.
+10. SEAT QUESTIONS (section 3 of the standard, pasted unchanged into the seat prompts with the approved mock v32, path and sha256 of section 1, its signed field table, the whole McAdopt plan and this card)
+Integration seat: as the standard writes it. It is asked for every file and test that reads user_tracked_lots, the PATCH and list schemas, the ad contract, the placements entries, placements-contract.json, the placements table and the admin content keys.
+Reality-check seat: as the standard writes it. The card shows no field. Its instruments may read, read only, whether media_assets holds role 'concept' rows for real lots.
 
-11. SIZE BY GROUP (B5; bytes of review diff, A1-SIZE.txt groups; registered expected 220,000, stop 250,000, RR-1238 and RR-1270 item 1; no split)
-- Migrations 349, 350: 4,000 expected / 6,000 high.
-- Server and phone code (tracked.ts, route.ts, types.ts, pictures.ts extraction, preview.ts, hook, lib): 14,000 / 20,000.
-- Contract, seed, placements-contract, two admin content files: 7,000 / 12,000.
-- Tests (T1 to T9, P1 to P7): 32,000 / 48,000.
-- Step reports, 29 files, row 1 only: 24,000 / 24,000 (63,000 if row 52 moves).
+11. SIZE BY GROUP (B5; bytes of review diff; registered expected 220,000, stop 250,000, RR-1238 and RR-1270 item 1; no split). Each group: expected / high.
+- Migrations 349 and 350, with the rollback and departure header lines: 4,500 / 6,500.
+- Server and phone code (tracked.ts with isTracked and conceptServed, route.ts, types.ts, the pictures.ts extraction, preview.ts, the hook with the shared guard, the lib): 18,000 / 25,000.
+- Contract, seed, placements-contract, the two admin content files: 7,000 / 12,000.
+- Tests (T1 to T9, P1 to P8): 41,000 / 58,000.
+- Step reports, 29 files, row 1 only: 24,000 / 24,000.
 - F17 and F04 descriptors: 11,000 / 18,000.
-- Census shards (contracts.json, admin-new.json): 11,000 / 18,000.
+- Census shards: 11,000 / 18,000.
 - src-sql-ledger.json: 1,000 / 1,500.
 - schema.ts and relations.ts: 2,000 / 4,000.
-- Reference docs (schema.md only): 4,000 / 9,000.
+- Reference docs (schema.md and the two inventory files): 5,000 / 10,500.
 - Presentation and decl: 6,000 / 9,000.
-- mobile/src/generated: 0 / 1,500 (no move expected).
-- web_landing.sample.json restamp (added by this plan): 1,500 / 2,500.
+- Spec 99 dated note: 1,800 / 2,500.
+- mobile/src/generated: 0 / 1,500.
+- web_landing.sample.json restamp: 1,500 / 2,500.
 - Floor (prereg, panel, red evidence): 25,000 / 52,000.
 - Exempt and not counted: the report, page and admin goldens, the 127 pages, lane and review records, the card file.
-Expected total about 142,500, call it 145,000; high about 225,500; stop 250,000 (under). What would reach the stop: row 52 moving (another card's hook change in range, +39,000, about 264,500) or census and descriptor prose rewritten beyond 3.9. The lane edits only the named arrays and the favourite contract's inputs and prose and never renumbers stale evidence cites. Over the stop at --review-diff: a grounder rules (E2), the lane goes on, not asked of the operator.
+Roll-up, measured by the planner at --review-diff: expected about 145,000 to about 160,000; high about 224,000 to about 245,000; under the 250,000 stop.
+Size ruling for the row 52 case (standard line 60, E2):
+- If row 52 moves, the step-report group grows by about 39,000, and the card by about 264,500, over the stop through that generated row only.
+- The lane goes on, with no split (standard rule 11). The measured figure is written in the close record, and the operator is not asked.
+The lane edits only the named census arrays and the favourite contract's inputs and prose, and never renumbers stale evidence cites.
 
 12. FIXED ACCEPTANCE LINES M1 TO M7 FOR THIS CARD
-M1: met; trap 15 answered in the Known traps block and every part of the standard has a result line (section 13).
-M2: not applicable; the card draws nothing; the four declared fields are absent from every response, so buildTree emits no slot (core.ts:255-266), and the goldens only restamp.
-M3: report-schema.mjs --check and seed-report-v2.mjs --check green at the first edit and at close (section 4 steps 1 and 2); strict RS-13 does not apply, because ADOPT.GEN-1 (task-560) has not landed and waits on this card.
-M4: not applicable; the card shows no field; the new slot fields are generated from the ad contract (seed-report-v2.mjs:533-537), and the admin labels are content keys.
-M5: the lane reports lines added and removed in mobile/src (useTrackedLots.ts, trackedLots.ts), src/lib (tracked.ts, pictures.ts, preview.ts, schema.ts, relations.ts) and src/components (none) from git numstat at close; reused: the lot heart's row, setFavourite, the PATCH and gate(), readOrComputeLot, the concept selection of chooseConcepts, useTrackedLotWrites and the useHeart form; deleted: nothing.
-M6: both seat answers recorded as finding lines and ruled by the grounder before any fold (C3, C4).
-M7: the diff holds migrations, contract data, code, tests and generated outputs; no mock page file, mock-only text or trial data; the four kind ids are schema data that equal the mock's data-kind values, and no mock label (v33.ad.*) enters.
+M1: met; trap 15 answered in the Known traps block, and every part of the standard has a result line (section 13).
+M2: not applicable; the card draws nothing. The four declared fields are absent from every response, so buildTree emits no slot (core.ts:255-266), and the goldens only restamp.
+M3: report-schema.mjs --check and seed-report-v2.mjs --check are green at the first edit and at the review tip after C3 (sections 4 and 6). Strict RS-13 does not apply until task-560 lands.
+M4: not applicable; the card shows no field. The slot fields are generated from the ad contract (seed-report-v2.mjs:533-537), and the admin labels are content keys.
+M5: the lane reports lines added and removed in mobile/src, src/lib and src/components (none) from git numstat at close. Reused: the lot heart's row, setFavourite, the PATCH and gate(), readOrComputeLot, the concept selection of chooseConcepts, useTrackedLotWrites and the useHeart form. Deleted: nothing.
+M6: both seat answers recorded as finding lines and ruled by the grounder before the fold (done: GROUNDER-PLAN.md).
+M7: the diff holds migrations, contract data, code, tests, generated outputs and one Spec 99 dated note; no mock page file, mock-only text or trial data. The kind ids and labels are ruled data (RR-1286 item 5, A4), not mock text.
 
 13. THE STANDARD, PART BY PART (result lines)
-Banner and Standard line: the Description carries the line alone; result: present at head.
-Section 1, the mock is the standard: the saved-concept rule and the kinds are read from the mock (section 1 Mock lines); no mock file enters; result: applied.
-Section 2 rule 1 (switch proof once COMPARE folds): not applicable, nothing drawn (M2).
-Rule 2 (130% and 200% text): not applicable, no text drawn.
-Rule 3 (one element set in the existing schema and generator): applied; positions are added through the existing ad contract and seed generator, no second structure.
-Rule 4 (existing components and patterns; say deleted and reused): applied (M5; 3.3, 3.5).
-Rule 5 (server formats, closed sources): applied; the server checks the concept; the phone does no maths; slot fields bind ad_slot.
-Rule 6 (Not yet evaluated, disclosures): applied; each new placement carries the FAIL, blocking Sponsored disclosure; no value is shown.
-Rule 7 (accepted list, o6 hidden): not applicable, no option is shown or hidden here.
-Rule 8 (concepts at best fit, no City trial plan): not applicable, nothing drawn; no trial data enters.
-Rule 9 (engine fit and bubble lines): not applicable, no engine work.
-Rule 10 (route, data tunables, visible failures): applied; on and kind are data; every failure has a state (failure-path block, 3.8).
-Rule 11 (nothing cut, no split): applied (section 11).
-Rule 12 (ruling lands as a register row or dated note): applied in the scope ruling's form; the RR-1287 notes are task-560's (section 8); this card records its choices as a dated note on its own card.
-Section 3, seat questions: applied (section 10).
-Section 4, checklist A to F: applied (section 14).
-Section 5, M1 to M7: applied (section 12).
+- Banner and Standard line: present at head.
+- Section 1, the mock is the standard: applied. The saved-concept rule is read from the mock (section 1). The approved mock v32 is named with its sha256. The kinds and position labels are ruled data (RR-1286 item 5, A4) and are not read from a mock.
+- Section 2, rules 1, 2, 7, 8, 9: not applicable, nothing drawn and no engine work (M2).
+- Rule 3: applied; the positions go through the existing ad contract and seed generator.
+- Rule 4: applied (M5; 3.3, 3.5).
+- Rule 5: applied; the server checks the concept, and the phone does no maths.
+- Rule 6: applied; each new placement carries the FAIL, blocking Sponsored disclosure.
+- Rule 10: applied; on and kind are data, and every failure has a state (failure-path block, 3.3(c), 3.8).
+- Rule 11: applied (section 11).
+- Rule 12: applied. One dated note on the Spec 99 parcel-tracked row at C1. The card notes on task-560, task-566 and task-568 are on those cards. The RR-1287 spec notes are task-560's.
+- Sections 3, 4, 5: applied (sections 10, 14, 12).
 
 14. CHECKLIST A TO F (item: met by; result)
-A1: A1-SIZE.txt, section 11; result: PART 1 (registration): sized at registration before any plan, expected 220,000, stop 250,000 (R 70k, D 0, G 85k, F 44k); commit 21d7ff731; RR-1238, RR-1270 item 1. PART 2 DONE 2026-12-22 (done after A2, which it needs; before any planner): file by file from git precedents, saved as A1-SIZE.txt. Expected about 145,000; defensible high about 224,000; registered stop 250,000 stands (UNDER THE STOP). One case goes over: if the step reports' budget row also moves (not caused by this card), add about 39,000; the plan checks that at B10. The registered expected (220,000) was high: the step reports move one row (24,064 measured on 28a261736), not 72,000.
-A2: A2-READERS.txt, section 9; result: A2 DONE 2026-12-22: reader search back, saved as A2-READERS.txt in this folder (7 sections, path:line). Tests it found that a sixth column or new placement keys break: user-tracked-lots.db.test.ts:69-85, parcels-tracked.infra.test.ts:424 and :542-566, mobile useTrackedLots.test.ts:55-72, admin-placements-seed.logic.test.ts:22 (reads migration 302 only), admin-placements.db.test.ts:138-147 and :172. Files shared with task-560 named (section 7). Left unverified by the search: 10 items, listed at its end; each goes to the planner as a point to settle.
-A3: section 0; result: A3 DONE 2026-12-22: MF-157 and round-298 held for this card in the ledger (owner files); no queue row uses MF-157 at board head bddcb8257. Migration ids claimed now by mkdir: mig-349 (saved concept column) and mig-350 (placement rows); the highest migration file on the board is 348, and 345 and 346 are held by task-546 and task-543. FE ids: none known; any found by the planner is claimed before the plan is written to the card.
-A4: A4-SCOPE-RULING.txt, followed in sections 3, 6, 7, 8; result: A4 DONE 2026-12-22: a separate scope grounder ruled 9 points, saved as A4-SCOPE-RULING.txt; it found no choice that is truly the operator's. Rulings the planner follows, each with its undo in the file: saved concept stored as the picture's asset id with SET NULL; the existing PATCH extended by one optional key, one write saves option and concept; two migration files, one database job (MF157-349); four per-user ad position keys (ad_position_1 to 4), this card owns the closed kinds list and task-560 owns their words; the lane never touches a database, the rehearsal is the orchestrator's, the dev apply is the operator's typed GO and is not needed to fold; no spec note on this card. Owed by the orchestrator from it: a dated note on task-560 that the kinds list is declared by task-569 (before task-560's fold check). To tell the operator: the on/off switch is data, not an admin control (RR-1286 item 5); position 1 is a new per-user slot beside today's per-option slot (RR-1287). Planner departures, with cites: 3.4 (no signing in the check), 3.5 (useHeart unchanged, sibling hook), 3.6 (all four on false, the allowed one-word choice, by AC #11).
-A5: none pending; result: A5 DONE 2026-12-22: not engaged. No Spec 137 section 7.6 text is changed by this card, and none is waiting to land (card zero's trap 15 landed and was pushed at b80c87129 before this plan is written).
-B1: section 9; result ticked by the orchestrator at this step, recorded at close.
-B2: section 4; result ticked by the lane in NEXT.md at this step.
-B3: section 2 (plain paths, generated outputs, no system map needed: no new spec path; no queue file); result ticked by the orchestrator at this step.
-B4: not applicable, no register row or id row is added; result: not applicable.
-B5: section 11; result: expected about 145,000, high about 225,500, stop 250,000, no split.
-B6: section 7; result: scheduled; rehearsal is the orchestrator's; the dev apply is the operator's typed GO.
-B7: the tail (Known traps block and failure-path block); result ticked by the orchestrator at this step.
-B8: whole plan; no queue line and no card file is cited as a source; result ticked by the orchestrator at this step.
-B9: section 6 C0; result: the prereg rules are FE-22 (135:44, "RULED 2026-11-09, lock landed 7b152d7e1 (MF-20)"), FE-23 (135:45, "RULED 2026-11-09, lock landed 7b152d7e1 (MF-20)"), FE-54 (135:76, "RULED 2026-11-23 (RR-0413)"), FE-63 (135:85, "RULED 2026-12-01 (RR-0661 A1, RR-0662)"); no OWED row is cited (the "Not yet evaluated, never 0" row is OWED and is named here in words only, not in rules[]).
+A1: A1-SIZE.txt, section 11; result: sized at registration (expected 220,000, stop 250,000; commit 21d7ff731; RR-1238, RR-1270 item 1); part 2 done 2026-12-22, file by file: expected about 145,000, high about 224,000, under the stop. The row 52 case is ruled in section 11.
+A2: A2-READERS.txt, section 9; result: done 2026-12-22. The breaking tests found are in section 5; the 10 unverified items were settled by the planner.
+A3: section 0; result: done 2026-12-22. MF-157 and round-298 are held; mig-349 and mig-350 are claimed; 345 and 346 are held by task-546 and task-543.
+A4: A4-SCOPE-RULING.txt, followed in sections 3, 6, 7, 8; result: done 2026-12-22, 9 points, no choice that is truly the operator's.
+- Its "no spec note on this card" is superseded for Spec 99 by the plan grounder (mobile-99-p1#1).
+- Planner departures, with cites: 3.4 (no signing), 3.5 (sibling hook with a shared guard), 3.6 (all four on false).
+A5: none pending; result: not engaged. No Spec 137 section 7.6 text changes.
+B1: section 9; result ticked by the orchestrator, recorded at close.
+B2: section 4; result ticked by the lane in NEXT.md.
+B3: section 2 (plain paths, generated outputs, no new spec path; no queue file); result ticked by the orchestrator.
+B4: not applicable, no register row or id row is added.
+B5: section 11; result: expected about 145,000 to 160,000, high about 224,000 to 245,000, stop 250,000, no split.
+B6: section 7; result: scheduled. The rehearsal and the test-stack generator run are the orchestrator's; the dev apply and c4 are the operator's.
+B7: the tail (Known traps and failure-path blocks); result ticked by the orchestrator.
+B8: whole plan; no queue line and no card file cited as a source; result ticked by the orchestrator.
+B9: section 6 C0; result: the prereg rules are FE-22 (135:44, "RULED 2026-11-09, lock landed 7b152d7e1 (MF-20)"), FE-23 (135:45, same), FE-54 (135:76, "RULED 2026-11-23 (RR-0413)"), FE-63 (135:85, "RULED 2026-12-01 (RR-0661 A1, RR-0662)"). No OWED row is cited.
 B10: sections 2, 6 C2, 7, 11; result: 29 step reports on the Files line and in the size; job constants in section 7.
-C1 to C6: orchestrator (lens prompt measured, plan-readers then the dry run, seats as section 10, grounder rules every finding, one planner fold with length before and after, post step re-run after any edit); results ticked by the orchestrator at each step, recorded at close.
+C1 to C6: orchestrator; results ticked at each step, recorded at close.
 D1: queue row MF-157 naming migrations 349 and 350 before the final re-issue; result by the orchestrator.
-D2: the owed card note on task-560 (NOTES) before the fold check; result by the orchestrator.
-D3 to D5: orchestrator (fold check and re-issue, save, plan-prep commit; name scan; launch dry run, launch, one Agent call; one Task trailer per card); results by the orchestrator.
-E1: the lane copies this checklist into NEXT.md and ticks it in order; the wide related run before C1; result by the lane.
-E2: off-list write, size over the stop, a red outside the pin table, row 52 moving: a grounder rules, the lane goes on; result by the lane.
-E3: station on the review tip before the output review; reviewer file committed before any fix; result by the lane.
-E4: reviewer brief with the close rules in full and the fix commit's files from git; a re-issued record takes the next number; result by the orchestrator.
-E5: close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line; result by the orchestrator.
-E6: no board write after the push line until he has pushed; result by the orchestrator.
-F1: counts from the files (string count, golden count, step report count measured by tools); nothing called done without its result line; unverified marked in section 15; result checked at close.
+D2: the card notes on task-560, task-566 and task-568, and the Spec 99 path on the Files line; result: done by the orchestrator before the fold check.
+D3 to D5: orchestrator; results by the orchestrator.
+E1: the lane copies this checklist into NEXT.md and ticks it in order; the wide related run before C1.
+E2: off-list write, size over the stop, a red outside the pin table, row 52 moving: a grounder rules, and the lane goes on (row 52 already ruled, section 11).
+E3: station on the review tip before the output review; the reviewer file committed before any fix.
+E4: reviewer brief with the close rules in full; a re-issued record takes the next number.
+E5: close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.
+E6: no board write after the push line until he has pushed.
+F1: counts from the files (string count, golden count, migrations count measured by tools at C1 and C2); nothing called done without its result line; unverified items in section 15.
 
 15. UNVERIFIED (each with the first step that settles it)
-- Which mock version is the approved one (v33 is the newest in scratch); the orchestrator names it with its sha256 for the seats.
-- That the infra harness can serve readOrComputeLot through a partial module mock without moving the existing list arms; first step of T1: write the mock and run the H and C describes before any source edit.
-- The exact S-sbind count after the content edits (expected 742); measured by step 10 before P5 and P6 are written.
-- That src-sql-ledger.mjs records the new column in both arrays without other moves; step 8 git diff shows only the tracked.ts entry.
-- That no test compares census columns with schema.ts between C1 and C3; the wide related run before C1 and the station show it.
-- That the pre-commit hooks accept C1 with migrations and no schema.ts move; precedent task-269 (335 in the work commit, schema in bd4cfbad8 after the apply).
-- The test-stack introspect hunk for C3 (the FK name user_tracked_lots_saved_concept_asset_id_fkey and the relation pair); read from the rehearsal output.
+- That a viewed report always has a current stored record. First step: the orchestrator's read-only look at lookup route.ts:140 (the record write is skipped when the meter does not count). Until then, the 409 of 3.3(c) is the answer.
+- Whether dev holds role concept rows. First step: the orchestrator's read-only count per scenario_key at the rehearsal's c1 (the lane never connects). T9 inserts its own row.
+- That the infra harness can serve readOrComputeLot through a partial module mock without moving the existing list arms. First step of T1: write the mock and run the H and C describes before any source edit.
+- The exact S-sbind and migrations counts. Measured by steps 10 and C2 at C1 and C2 before P5, P6 and the reports are written.
+- That report-fields --write moves only the two input hashes (plus any concept row). Step 11 git diff.
+- That src-sql-ledger.mjs records the new column in both arrays without other moves. Step 8 git diff.
+- That no test compares census columns with schema.ts between C1 and C3. The wide related run before C1 and the station.
+- That the pre-commit hooks accept C1 with migrations and no schema.ts move. Precedent task-269 (335 in the work commit, schema in bd4cfbad8).
+- The test-stack hunk for C3 (the FK name user_tracked_lots_saved_concept_asset_id_fkey and the relation pair). Read from the orchestrator's db:generate output.
 
 Failure-path block:
 null: applies, section 3.3 (an omitted or null concept writes null; a concept with a null favourite is refused 400; the list sends concept null under a null favourite) and 3.5 (the echo treats a missing concept as null)
 link expired: not applicable, the card stores an asset id and never a signed link; the served check selects without signing, and the report re-signs on every open
 request fails: applies, section 3.5 (writeFavourite throws on a non-200 or a wrong echo; the cache is written only after a 200; useConceptHeart sets failed) and 3.3 (a database failure is the sanitised 500)
-row absent: applies, sections 3.3 and 3.4 (an untracked lot is 404; no current stored record is 404 with no write; a deleted concept is cleared by SET NULL; the 23503 race is a 400) and section 7 item 4 (offers on a new key before the GO)
+row absent: applies, sections 3.3 and 3.4 (an untracked lot is 404 before any read; no current stored record is the retryable 409 REPORT_NOT_CURRENT with no write; a deleted concept is cleared by SET NULL; the 23503 race is a 400) and section 7 item 4 (offers on a new key before the GO)
 user not entitled: applies, section 3.3 (gate() answers 401 and 403 before the body and every read, route.ts:40-48; the admin routes keep their admin check)
 Reduce Motion: not applicable, no motion, animation or drawn change is added; the hook and the schemas carry data only
-read error: applies, section 3.4 (a failed stored-record or concept read in the PATCH is the sanitised 500 with nothing written) and 3.8 (the preview of an undrawn slot shows the page's refusal line)
+read error: applies, section 3.4 (a failed stored-record or concept read in the PATCH is the sanitised 500 with nothing written and no raw message) and 3.8 (the preview of a caller-resolved slot shows the plain refusal sentence)
 
 Database: adds no table, migration 349 adds one nullable column to the existing user_tracked_lots table and migration 350 inserts four rows into the existing placements table; neither creates a table, index or policy
 
 Ids claimed: MF-157, migration 349, migration 350
 
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
-1: applies, section 5 (P1 to P7 each move once, all in C1; C2 and C3 move no pin)
+1: applies, section 5 (P1 to P8 each move once, all in C1; C2 and C3 move no pin)
 2: applies, sections 2 and 4 (every generated output with its generator, flags, order and check form)
 3: applies, section 6 (messages name the rows in words, no M-n, LC-n, R-XX, INV-n, BOOT-1 or FE-n token)
-4: applies, the plan heading and section 15 (cites re-read at 8642414b3; the orchestrator re-checks running lanes, task-559 included, at launch)
+4: applies, the plan heading and section 15 (cites read at 8642414b3, reviewed at ff5341f84; the orchestrator re-checks running lanes, task-559 included, at launch)
 5: not applicable, no page-table key is added or removed; report-page.json and its fixtures' response data are not touched
 6: not applicable, no new file falls under a chk3 component glob; the new files are migrations, two tests and records
 7: applies, section 5 (the pin table, found by grep, and the not-moved list) and section 9
 8: applies, section 3.6 (on is read from report-presentation.json ad_placements and holds false for all four from C1; no code reads it on this card) and 3.4 (the data switch MAXBLD_REPORT_DATA_LIVE, maxbld-web.ts:30, always true)
-9: applies, section 4 steps 3, 4 and 7 (report goldens by report-capture.ts, page goldens and the landing sample by report-page-capture.ts, admin goldens by buildGoldens; each response fixture carried unchanged by its named writer)
+9: applies, section 4 steps 3, 4, 7 and 11 (report goldens by report-capture.ts, page goldens and the landing sample by report-page-capture.ts, admin goldens by buildGoldens, the inventory by report-fields.mjs; each response fixture carried unchanged by its named writer)
 10: applies, section 2 (the Files list is written once, in the Description)
 11: applies, section 6 (the loop round record is written once, last, by the tool)
 12: applies, section 3.7 (the admin select is the existing desktop-first form, breakpoints desktop_first_md, with four more options; no phone or tablet surface changes)
-13: applies, section 3.7 (the admin labels name their source, the scope ruling point 6 and RR-1286 item 5) and 3.3 (refusal texts)
+13: applies, section 3.7 (the admin labels name their source, RR-1286 item 5 and A4 point 6, and say not shown yet), 3.3 (refusal texts) and 3.8 (the plain preview sentence)
 14: applies, section 8 (what task-560 and task-568 carry, and the not-built list)
 15: applies, sections 12, 13 and 14 (the standard applied whole: the mock as the standard, both seat questions with their instruments, checklist A to F with result lines, M1 to M7)
 <!-- SECTION:PLAN:END -->
