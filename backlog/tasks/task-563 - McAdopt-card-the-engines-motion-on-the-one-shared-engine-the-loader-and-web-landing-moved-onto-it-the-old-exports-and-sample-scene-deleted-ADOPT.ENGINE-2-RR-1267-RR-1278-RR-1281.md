@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmotion'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T22:39:00Z'
+updated_date: '2026-12-22T22:47:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -978,4 +978,6 @@ Dated note 2026-12-22 (scope grounder for task-563, RR-1238, RR-1292, RR-1305; n
 2026-12-22 C4: sampleScene.ts plays loaderEngine() through engineTimeOf and webCameraOf at the engine's pace (RR-1306); its engine copy deleted; hasModel on MODEL_ROWS; thumbSVG wraps the engine picture; OPTION_EACH below END (the web reads only buildScene.ts). Differences from the plan: red a and b both stop at the root typecheck (missing exports); the engine's shadow filters mapped to lsa-soft/lsa-softer, so the defs svg and css rule stay; only the crown pin re-pinned; 42 port lines of fallbacks.
 
 2026-12-22 RR-1310 ruling on the C4 size stop (orchestrator, operator delegation): continue to C5 and close-out; from here stop only if a reading passes 322,000. C5: dated note on mcadopt-standard.md section 1; system map not moved (generator run, no change).
+
+2026-12-22 close: M2 compare at C5 head ran (120 pairs pass; open rows are report-page groups this card does not draw; owners task-566, task-567; before-C2 not run, not proven); coverage 85.01/78.94/84.84/85.25 (E1 85.55/81.19/85.07/85.84); M5 numstat in close-coverage.txt; report-schema --check green.
 <!-- SECTION:NOTES:END -->

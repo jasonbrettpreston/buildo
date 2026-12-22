@@ -1,0 +1,24 @@
+task-563 close coverage (npm --prefix mobile run test:ci -- --silent, at 3c2ae5007): 88 suites, 1638 tests pass
+All files stmts/branch/funcs/lines: 85.01 / 78.94 / 84.84 / 85.25 (E1 at base: 85.55 / 81.19 / 85.07 / 85.84)
+  buildFrame.ts               |   97.53 |    91.23 |    98.9 |     100 | 162,175
+  buildScene.ts               |   79.46 |    63.38 |   75.45 |   85.48 | 58-60,6
+The drop is the port's tuner and corner branches no phone path calls (buildScene.ts), now the only engine; the old engine they replace was covered by its own tests.
+M5 numstat:
+M5 (src trees; src/lib 0):
+1	1	mobile/src/components/surfaces/BuildAnimation.tsx
+22	110	mobile/src/constants/buildAnimation.ts
+13	8	mobile/src/constants/engine-port-record.json
+1	1	mobile/src/hooks/useParcelLookup.ts
+178	8	mobile/src/lib/buildFrame.ts
+71	573	mobile/src/lib/buildScene.ts
+70	461	src/components/surfaces/web/sampleScene.ts
+M5 tests:
+4	1	mobile/__tests__/buildAnimation.behaviour.test.tsx
+59	8	mobile/__tests__/buildFrame.logic.test.ts
+67	73	mobile/__tests__/buildScene.logic.test.ts
+92	1	mobile/__tests__/engineParity.logic.test.ts
+943	0	mobile/__tests__/fixtures/engine/motion.parity.json
+1	1	mobile/__tests__/reportChecked.behaviour.test.tsx
+7	1	mobile/__tests__/useParcelLookup.test.ts
+76	11	src/tests/property/buildFrame.property.test.ts
+96	18	src/tests/surfaces/web-landing.ui.test.tsx
