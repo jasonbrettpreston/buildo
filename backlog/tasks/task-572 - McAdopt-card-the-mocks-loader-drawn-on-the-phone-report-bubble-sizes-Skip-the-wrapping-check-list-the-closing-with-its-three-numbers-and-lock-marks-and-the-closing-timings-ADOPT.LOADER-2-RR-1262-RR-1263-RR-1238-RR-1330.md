@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T11:48:00Z'
+updated_date: '2026-12-23T11:55:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -680,4 +680,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 commit 0 (lane mcloader572): prereg-MF-159-1.json (round 300) with rules FE-02, FE-05, FE-06, FE-15, FE-18, FE-31, FE-35, FE-54, FE-74, FE-75 each read RULED by cite-parse.mjs isRuled at the parent 76bfe948e (FE-44, FE-45, FE-47, FE-48 read OWED, named in words); CoA totals copied by script from prereg-MF-158-2.json (round 301); docs/reports/panels/MF-159.json; the launch review context docs/reports/reviews/task-572/context-r2.md. Records only.
 
 2026-12-23 C1 (lane mcloader572): the loader and closing tables in buildAnimation.ts (BUILD_TIMING word, close, intro, band; BUILD_STAGE listWin rows by height, word, intro, band, units; CLOSE_KINDS), the 25 mock words under the mock's keys in the F02 content file and the slice, the emit loader shape check (checkLoader), loaderOf's shape test, STORY_CONTENT_KEYS 57 to 81 and SHELL_CONTENT_KEYS 4 to 5. Red: docs/reports/red-evidence/MF-159/c1-red.txt and c1-red-mobile.txt.
+
+2026-12-23 C2 (lane mcloader572): the pure frame functions in buildFrame.ts after the motion port: CLOSE_AT (35,300), wordsOf and wordAt (the Trade schedule), sizeOf and bubbleClass, listRowsOf and listHOf, starterOf, introOf, bandOf, closeFrameOf with the kinds. Departure (standard E2, NEXT.md): on this engine's clock Option 4's late first block put one option word 2,102 ms after the last; each option word is held within word.min and word.max of the word before (the mock's own rule, :7708); T4's opening line reads the pool's words (no opening word falls within a fade of Option 1's start on the shipped clock).
 <!-- SECTION:NOTES:END -->

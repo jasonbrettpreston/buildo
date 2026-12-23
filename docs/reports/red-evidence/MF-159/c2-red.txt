@@ -1,0 +1,8 @@
+# c2 red: commit attempt at parent 3bc7c0613 with only the C2 test files staged (src/tests/property/buildFrame.property.test.ts, mobile/__tests__/buildFrame.logic.test.ts) and buildFrame.ts at the parent on disk, refused by the pre-commit related run (exit 1). PLAN-572-v2 T32; the jest half (T1-T5, T8, T35) is c2-red-mobile.txt.
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × task-572 the closing, the word plan and the list rows, property (T32) > closeFrameOf: every share in [0, 1], the layer between H0 and the top 3ms
+   × task-572 the closing, the word plan and the list rows, property (T32) > wordsOf: gaps within word.min and word.max except the held last, never the same word twice running, for any fourteen different words 2ms
+   × task-572 the closing, the word plan and the list rows, property (T32) > listRowsOf: 0, 2 or 3; 0 only below noListBelowH; never more rows as the height falls; listHOf = rows x rowH + pad 0ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 10 passed (13)

@@ -533,3 +533,98 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
     expect(BUILD_STAGE.listWin.narrowAt).toBe(380);
   });
 });
+
+// task-572 (MF-159; PLAN-572-v2 section 5 T1-T5, T8, T35): the closing frame, the working word, the list rows by phone height and the settle beat.
+// The Trade words as the content gives them (scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, the mock's texts).
+describe('task-572 the closing, the working word and the list rows (buildFrame.ts)', () => {
+  const F = jest.requireActual('@/lib/buildFrame') as typeof import('@/lib/buildFrame');
+  const TRADE = {
+    pre: ['Finding the lot', 'Reading the by-laws', 'Measuring the lot', 'Measuring the house', 'Checking permits'],
+    step: ['Checking zoning', 'Checking height', 'Checking setbacks', 'Checking coverage', 'Checking depth', 'Fitting the best build', 'Drawing the house', 'Drawing blueprints'],
+    last: 'Finishing the model',
+  };
+  const C = BUILD_TIMING.close, H = 760, W = 390, H0 = 300;
+  const govT = (px: number, base: number): number => Math.max(base, 1000 * F.MOTION.needT(px, F.MOTION.lims(W).P));
+  it('T1 the closing at 0 ms: the bubble and the list whole, the band complete, the reframe not started', () => {
+    const c = F.closeFrameOf(0, H, W, H0);
+    expect([c.bubble, c.list, c.reframe.x, c.grow.h, c.grow.share, c.band.done, c.band.segs, c.done]).toEqual([1, 1, 0, H0, 0, true, [1, 1, 1], false]);
+  });
+  it('T2 the closing at 900 ms: the bubble and the list gone, the reframe done (900 ungoverned, longer when the rules need it)', () => {
+    const c = F.closeFrameOf(C.closeReframe, H, W, H0);
+    expect([c.bubble, c.list]).toEqual([0, 0]);
+    expect(c.reframe.T).toBeCloseTo(govT(H0, C.closeReframe), 1);
+    expect(c.reframe.T).toBeGreaterThanOrEqual(C.closeReframe);
+    if (c.reframe.T === C.closeReframe) expect(c.reframe.x).toBe(1);
+    expect(F.closeFrameOf(C.closeReframe, H, W, 10).reframe).toEqual({ x: 1, T: C.closeReframe }); // a short travel: exactly closeReframe
+  });
+  it('T3 the closing at 1200 ms: the layer between H0 and the top at the governed share, the band fading, not done while the grow runs on', () => {
+    const tall = 1400, c = F.closeFrameOf(1200, tall, W, H0), T = govT(tall - H0, C.grow);
+    expect(c.grow.T).toBeCloseTo(T, 1);
+    expect(T).toBeGreaterThan(1200);
+    expect(c.grow.h).toBeGreaterThan(H0);
+    expect(c.grow.h).toBeLessThan(tall);
+    expect(c.band.opacity).toBeCloseTo(1 - c.grow.share, 2);
+    expect(c.done).toBe(false);
+    expect(F.closeFrameOf(Math.max(T, c.reframe.T), tall, W, H0).done).toBe(true);
+    expect(F.closeFrameOf(-50, H, W, H0).bubble).toBe(1); // a clock set back draws the first frame
+  });
+  // T4 as the mock's wordsOpen runs: the opening words are the pool's, or Checking zoning when one falls within a fade of Option 1's start (the plan's
+  // "then S.step[0]" holds only when an opening word falls there; on the shipped clock none does, so the option's own steps follow the pool).
+  it('T4 the word plan: gaps 1 to 2 s except the held last, never the previous word, the opening from the pool, the last word held past the last tick', () => {
+    const plan = F.wordsOf(WORDS, TRADE);
+    expect(plan.length).toBeGreaterThan(NOPT * 2);
+    expect(plan[0]?.w).toBe(TRADE.pre[0]);
+    const name1 = turnStart(1) + titleAt(1);
+    const opening = plan.filter((e) => e.t < name1);
+    expect(opening.length).toBeGreaterThan(1);
+    opening.forEach((e) => expect([...TRADE.pre, TRADE.step[0]]).toContain(e.w));
+    plan.slice(1).forEach((e, i) => {
+      expect([i, e.w === plan[i]?.w]).toEqual([i, false]);
+      const gap = e.t - (plan[i]?.t ?? 0);
+      if (!e.hold) { expect(gap).toBeGreaterThanOrEqual(BUILD_TIMING.word.min - 1); expect(gap).toBeLessThanOrEqual(BUILD_TIMING.word.max + 1); }
+    });
+    const last = plan[plan.length - 1];
+    expect([last?.w, last?.hold]).toEqual([TRADE.last, true]);
+    expect(F.wordAt(F.CLOSE_AT, plan).cur).toBe(TRADE.last);
+    // planted: an empty Trade word (an absent key) gives no schedule and no word
+    expect(F.wordsOf(WORDS, { ...TRADE, last: '' })).toEqual([]);
+    expect(F.wordsOf(WORDS, { ...TRADE, pre: TRADE.pre.slice(0, 2) })).toEqual([]);
+    expect(F.wordAt(5000, [])).toEqual({ cur: null, prev: null, q: 1 });
+  });
+  it('T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before', () => {
+    const plan = F.wordsOf(WORDS, TRADE), e = plan[3]!, before = plan[2]!.w;
+    expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0 });
+    expect(F.wordAt(e.t + BUILD_TIMING.word.fade / 2, plan).q).toBe(0.5);
+    expect(F.wordAt(e.t + BUILD_TIMING.word.fade, plan).q).toBe(1);
+    expect(BUILD_TIMING.word).toEqual({ fade: 150, each: 1500, min: 1000, max: 2000, minPx: 10 });
+  });
+  it('T8 the list rows by phone height and text scale (mock listRowsOf): 0 below 700, 2 with big text under 770, else 3; the window rows x 28 + 18', () => {
+    expect([F.listRowsOf(650, 1), F.listRowsOf(760, 1.5), F.listRowsOf(760, 1), F.listRowsOf(900, 1.5), F.listRowsOf(760, 1.45), F.listRowsOf(700, 1)]).toEqual([0, 2, 3, 3, 2, 3]);
+    expect([F.listHOf(3), F.listHOf(2), F.listHOf(0)]).toEqual([102, 74, 0]);
+    expect([BUILD_STAGE.listWin.noListBelowH, BUILD_STAGE.listWin.shortAt, BUILD_STAGE.listWin.bigText, BUILD_STAGE.listWin.pad]).toEqual([700, 770, 1.45, 18]);
+  });
+  it('T35 the last option lands settleBeat or more before the closing; CLOSE_AT is the hold end and under the give-up', () => {
+    expect(F.CLOSE_AT).toBe(HOLD_AT + HOLD_MS);
+    expect(F.CLOSE_AT).toBe(35300);
+    expect(landing(NOPT) + C.settleBeat).toBeLessThanOrEqual(F.CLOSE_AT);
+    expect(F.CLOSE_AT).toBeLessThan(STORY_MS);
+    // planted: a beat of 2000 would not fit
+    expect(landing(NOPT) + 2000).toBeGreaterThan(F.CLOSE_AT);
+  });
+  it('the starter, the intro and the band: the count rolls to 4,356 before Option 1; the intro gone at 3,400; the band label from 3,000 with its percent', () => {
+    const name1 = turnStart(1) + titleAt(1);
+    expect(F.starterOf(BUILD_TIMING.intro.end - BUILD_TIMING.intro.labelLead - 1)).toBeNull();
+    expect(F.starterOf(name1 - BUILD_TIMING.intro.countLead)?.digits).toBe('4,356');
+    expect(F.introOf(BUILD_TIMING.intro.end)).toBeNull();
+    const i0 = F.introOf(0)!;
+    expect(i0.kids.map((k) => k.opacity)).toEqual([0, 0, 0, 0]);
+    expect(F.introOf(BUILD_TIMING.intro.step + BUILD_TIMING.intro.in)?.kids[1]?.opacity).toBe(1);
+    const words = { lot: 'The lot', laws: 'The by-laws', options: 'Options · {pct}% complete' };
+    expect(F.bandOf(2999, F.CLOSE_AT, words).label).toBeNull();
+    expect(F.bandOf(3000, F.CLOSE_AT, words).label).toBe('The lot');
+    expect(F.bandOf(BUILD_TIMING.bylaw.in, F.CLOSE_AT, words).label).toBe('The by-laws');
+    expect(F.bandOf(name1, F.CLOSE_AT, words).label).toBe('Options · 0% complete');
+    expect(F.bandOf(F.CLOSE_AT, F.CLOSE_AT, words)).toMatchObject({ label: 'Options · 100% complete', segs: [1, 1, 1] });
+    expect([F.sizeOf(700, 390).bubble, F.sizeOf(800, 390).bubble, F.sizeOf(950, 390).bubble].map(F.bubbleClass)).toEqual(['label1', 'label2', 'label3']);
+  });
+});

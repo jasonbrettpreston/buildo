@@ -31,7 +31,8 @@
 // rolls back, RR-0769 (6); the engine's own roller can), moved from the old engine unchanged in body. atScreenWidth keeps every line at its screen width
 // (RR-0787, RR-0789): the engine draws in model units, the pass divides each path and group width by the points per unit; the block outline is glowOf.
 import {
-  BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
+  BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, CLOSE_KINDS, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
+  type CloseKind,
 } from '@/constants/buildAnimation';
 import { ease, glowOf, growU, liftH, loaderEngine, restsOn, rowFix } from '@/lib/buildScene';
 
@@ -576,3 +577,122 @@ export function makeSize(Z: Dyn = ENGINE_SIZES) {
 }
 export const SIZE = makeSize();
 // MOTION PORT END
+
+/* ---------- task-572 (MF-159; PLAN-572-v2 section 2.9): the loader bubble, its working word, the check list by phone height, the starter, the intro, the
+   band and the closing, pure, on the tables (BUILD_TIMING word, close, intro, band; BUILD_STAGE listWin, word, intro, band, units; CLOSE_KINDS). The
+   approved phone report mock v34 is the reference, never copied (fe.48): wordsOpen :7724-7745, listRowsOf :7594, rulesCountHTML :8044, introFrame
+   :8137-8146, bandFrame :8158-8164, closing :8409-8424 and the scene's grow :8445-8459. Named reasons: no closing and no word schedule existed. ---------- */
+/** The story's closing mark: the hold's end (HOLD_AT + HOLD_MS, 35,300 ms): the list's last tick and its beat are past, the last option has landed
+ *  (HOLD_MS adds list.beat, so the last landing plus close.settleBeat is at or before it). marks().STORY_MS keeps its value for the engine's readers. */
+export const CLOSE_AT = HOLD_AT + HOLD_MS;
+const WD = TM.word, CL = TM.close, IN = TM.intro;
+
+/** The Trade working words the stage reads (ReportBinding.storyWordsOf): the five opening words (the pool), the eight check-step words, the held last. */
+export type Trade = { pre: readonly string[]; step: readonly string[]; last: string };
+/** One change of the working word: from wall time t (ms) the word w; hold marks the last word, held until the closing. */
+export type WordAt = { t: number; w: string; hold?: boolean };
+/** The working word's schedule (the mock's wordsOpen on the list's own clock): before Option 1 a word every 1 to 2 s naming the running list row's step,
+ *  never one already used nor the one before it (then the first unused pool word); from Option 1's start the zoning step; then per option two words, each as
+ *  its check step starts (steps pick and pick + 4; the next step's word when it would repeat; held within word.min and word.max of the word before), and
+ *  the last word held from Option 8's last tick. With any
+ *  Trade word empty (an absent key) there is no schedule. */
+export function wordsOf(words: ListWords, trade: Trade): WordAt[] {
+  const steps = words.checks.length + 1; // the option's check row: the zone by-law, then the seven checks (planOf)
+  if (trade.step.length !== steps || [...trade.pre, ...trade.step, trade.last].some((w) => w === '') || Object.values(ST.word.pre).some((i) => !trade.pre[i])) return [];
+  const plan = planOf(words), sec1 = plan.slice(0, BUILD_LIST.length), opts = plan.filter((r) => r.sub), r1 = opts[0];
+  const A0 = r1?.items[ST.word.pick[0]]?.a ?? 0, S1 = r1?.a ?? 0;
+  let n0 = Math.max(1, Math.round(A0 / WD.each));
+  while (A0 / n0 > WD.max) n0++;
+  while (A0 / n0 < WD.min && n0 > 1) n0--;
+  const out: WordAt[] = [], used = new Set<string>();
+  const last = (): string | undefined => out[out.length - 1]?.w;
+  for (let i = 0; i < n0; i++) {
+    const t = (i * A0) / n0;
+    let key = BUILD_LIST[0]?.key ?? '';
+    sec1.forEach((r, j) => { if (r.a <= t + 1) key = BUILD_LIST[j]?.key ?? key; });
+    let w = t >= S1 - WD.fade ? trade.step[0] ?? '' : trade.pre[ST.word.pre[key] ?? 0] ?? '';
+    if (last() === w || used.has(w)) w = trade.pre.find((p) => !used.has(p) && last() !== p) ?? w;
+    used.add(w);
+    out.push({ t, w });
+  }
+  opts.forEach((r, k) => {
+    const p = ST.word.pick[k % ST.word.pick.length] ?? 0;
+    [p, p + 4].forEach((j) => {
+      let w = trade.step[j] ?? '';
+      if (last() === w) { let k2 = (j + 1) % steps; for (let n = 0; n < steps && trade.step[k2] === w; n++) k2 = (k2 + 1) % steps; w = trade.step[k2] ?? w; }
+      // the mock's rule (:7708, "never under 1 s or over 2 s"): on this engine's clock an option whose first block comes late (Option 4) would put its
+      // word 2.1 s after the last, so each option word is held within word.min and word.max of the word before
+      const at = r.items[j]?.a ?? r.a, pt = out[out.length - 1]?.t;
+      out.push({ t: pt === undefined ? at : cl(at, pt + WD.min, pt + WD.max), w });
+    });
+    if (k === opts.length - 1) out.push({ t: r.items[r.items.length - 1]?.tk ?? r.tk, w: trade.last, hold: true });
+  });
+  return out;
+}
+/** The working word at wall time t: the current word, the one before it (fading out) and q, the current word's share of the word.fade cross-fade. */
+export function wordAt(t: number, plan: readonly WordAt[]): { cur: string | null; prev: string | null; q: number } {
+  let i = -1;
+  plan.forEach((e, k) => { if (t >= e.t) i = k; });
+  const e = plan[i];
+  if (!e) return { cur: null, prev: null, q: 1 };
+  return { cur: e.w, prev: plan[i - 1]?.w ?? null, q: r2(prog(t, e.t, WD.fade)) };
+}
+/** The loader bubble's size class (SIZE.of on the phone's height and width) and its layout key (BUILD_STAGE_LAYOUT label1, label2, label3). */
+export const sizeOf = (h: number, w: number): ReturnType<typeof SIZE.of> => SIZE.of(h, w);
+export const bubbleClass = (bubble: number): 'label1' | 'label2' | 'label3' => (bubble <= 1 ? 'label1' : bubble === 2 ? 'label2' : 'label3');
+/** The check list's rows by phone height h and text scale (the mock's listRowsOf): none below noListBelowH, 2 with big text on a shorter phone, else 3;
+ *  never more rows as the height falls. listHOf: the window's height, the rows plus pad (no rows: no window, 0). */
+export function listRowsOf(h: number, scale: number): number {
+  const W = ST.listWin;
+  if (h < W.noListBelowH) return 0;
+  return scale >= W.bigText && h < W.shortAt ? 2 : 3;
+}
+export const listHOf = (rows: number): number => (rows <= 0 ? 0 : rows * ST.listWin.rowH + ST.listWin.pad);
+/** The bubble's starter before Option 1 (the mock's bubble start and rulesCountHTML): from labelLead before the intro's end, the by-law count rolling to
+ *  BUILD_LIST's regulations figure (a fixed, illustrative table figure, RR-0770, never the lot's) by a quartic ease, landing countLead before Option 1's
+ *  name; null before. The stage draws it while no option label shows. */
+export function starterOf(t: number): { digits: string } | null {
+  const from = IN.end - IN.labelLead;
+  if (t < from) return null;
+  const N = BUILD_LIST.find((r) => r.key === 'regulations')?.n ?? 0;
+  const a = Math.min(TM.bylaw.in, from), b = turnStart(1) + titleAt(1) - IN.countLead;
+  return { digits: groupDigits(Math.round(N * eOut(prog(t, a, Math.max(1, b - a))))) };
+}
+/** The opening's intro (the mock's introFrame, opening B): its four lines (brand line, the two lines, the tag) each fade in step ms after the last, sliding
+ *  in; the whole fades and slides out from intro.out; nothing from intro.end. */
+export type IntroView = { opacity: number; kids: { opacity: number; x: number }[] };
+export function introOf(t: number): IntroView | null {
+  if (t >= IN.end) return null;
+  const qo = eInOut(prog(t, IN.out, IN.outDur)), I = ST.intro;
+  return { opacity: r2(1 - qo), kids: [0, 1, 2, 3].map((i) => { const q = eOut(prog(t, i * IN.step, IN.in)); return { opacity: r2(q), x: r2(I.inShift * (1 - q) - I.outShift * qo) }; }) };
+}
+/** The band over the stage (the mock's bandFrame, opening B): three segments, the lot (to the by-law card), the by-laws (to Option 1's name) and the options
+ *  (to the closing at tClose), each filled by its share; its label from labelLead before the intro's end: the running segment's word, the options' with its
+ *  whole percent. Words: the band's three texts ({pct} in the third). */
+export type BandView = { opacity: number; segs: number[]; label: string | null };
+export function bandOf(t: number, tClose: number, words: { lot: string; laws: string; options: string }): BandView {
+  const A1 = turnStart(1) + titleAt(1);
+  const segs = [[0, TM.bylaw.in, words.lot], [TM.bylaw.in, A1, words.laws], [A1, tClose, words.options]] as const;
+  let cur = 0;
+  const q = segs.map(([a, b], i) => { if (t >= a) cur = i; return r2(cl((t - a) / Math.max(1, b - a))); });
+  const s = segs[cur], pct = Math.round(cl(q[cur] ?? 0) * 100);
+  return { opacity: r2(eOut(prog(t, 0, TM.band.fade))), segs: q, label: t < IN.end - IN.labelLead || !s ? null : fill(s[2], { pct }) };
+}
+/** The closing at tc ms from its first frame (the mock's closing and its scene 1, the full layer), in a root h points high and w wide, the layer starting
+ *  H0 points high: the bubble leaves over bubbleOut, the check list over listOut, the house reframes over closeReframe made longer where the motion rules
+ *  need (MOTION.needT on the layer's travel), the layer grows from H0 to the top over grow made longer the same way (the mock's govT) as the band fades;
+ *  kind is the CLOSE_KINDS row; done once both moves are over. */
+export type CloseView = {
+  bubble: number; list: number; reframe: { x: number; T: number }; grow: { h: number; y: number; share: number; T: number };
+  band: { opacity: number; segs: number[]; done: true }; kind: (typeof CLOSE_KINDS)[CloseKind]; done: boolean;
+};
+export function closeFrameOf(tc: number, h: number, w: number, H0: number, kind: CloseKind = 'locked'): CloseView {
+  const P = MOTION.lims(w).P, ms = ST.units.msPerS, t = Math.max(0, tc);
+  const reT = Math.max(CL.closeReframe, ms * MOTION.needT(H0, P)), govT = Math.max(CL.grow, ms * MOTION.needT(Math.max(0, h - H0), P));
+  const g = ease(prog(t, 0, govT)), lh = lerp(H0, Math.max(H0, h), g);
+  return {
+    bubble: r2(1 - eOut(prog(t, 0, CL.bubbleOut))), list: r2(1 - prog(t, 0, CL.listOut)),
+    reframe: { x: r2(ease(prog(t, 0, reT))), T: r2(reT) }, grow: { h: r2(lh), y: r2(Math.max(H0, h) - lh), share: r2(g), T: r2(govT) },
+    band: { opacity: r2(1 - g), segs: [1, 1, 1], done: true }, kind: CLOSE_KINDS[kind], done: t >= Math.max(reT, govT),
+  };
+}

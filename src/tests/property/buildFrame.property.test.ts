@@ -145,3 +145,45 @@ describe('task-563 the motion rules (MOTION, SIZE), property', () => {
     }));
   });
 });
+
+// task-572 (MF-159; PLAN-572-v2 section 5 T32): the closing frame's shares stay in [0, 1] and its layer between H0 and the top for any time, height,
+// width and start; the working word's schedule keeps every change 1 to 2 s apart except the held last and never repeats a word; the list rows are 0, 2
+// or 3, 0 only below noListBelowH, never more as the height falls, and the window is the rows times rowH plus pad.
+describe('task-572 the closing, the word plan and the list rows, property (T32)', () => {
+  const f = frame as unknown as {
+    closeFrameOf: (tc: number, h: number, w: number, H0: number) => { bubble: number; list: number; reframe: { x: number }; grow: { h: number; share: number }; band: { opacity: number } };
+    wordsOf: (words: Record<string, unknown>, trade: { pre: string[]; step: string[]; last: string }) => { t: number; w: string; hold?: boolean }[];
+    listRowsOf: (h: number, scale: number) => number; listHOf: (rows: number) => number;
+  };
+  const S = rows as unknown as { BUILD_TIMING: { word: { min: number; max: number } }; BUILD_STAGE: { listWin: { noListBelowH: number; rowH: number; pad: number } } };
+  it('closeFrameOf: every share in [0, 1], the layer between H0 and the top', () => {
+    fc.assert(fc.property(fc.integer({ min: -2000, max: 6000 }), fc.integer({ min: 400, max: 1400 }), fc.integer({ min: 300, max: 1024 }), fc.integer({ min: 120, max: 400 }), (tc, h, w, H0) => {
+      const c = f.closeFrameOf(tc, h, w, H0);
+      for (const x of [c.bubble, c.list, c.reframe.x, c.grow.share, c.band.opacity]) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); }
+      expect(c.grow.h).toBeGreaterThanOrEqual(H0);
+      expect(c.grow.h).toBeLessThanOrEqual(Math.max(h, H0) + 0.01);
+    }));
+  });
+  it('wordsOf: gaps within word.min and word.max except the held last, never the same word twice running, for any fourteen different words', () => {
+    fc.assert(fc.property(fc.uniqueArray(fc.string({ minLength: 1, maxLength: 12 }), { minLength: 14, maxLength: 14 }), (ws) => {
+      const words = { load: {}, done: {}, count: '', optionDone: '', checkOn: '', checkDone: '', checks: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], names: [] };
+      const plan = f.wordsOf(words, { pre: ws.slice(0, 5), step: ws.slice(5, 13), last: ws[13]! });
+      expect(plan.length).toBeGreaterThan(16);
+      plan.slice(1).forEach((e, i) => {
+        const p = plan[i]!;
+        expect(e.w).not.toBe(p.w);
+        if (!e.hold) { expect(e.t - p.t).toBeGreaterThanOrEqual(S.BUILD_TIMING.word.min - 1); expect(e.t - p.t).toBeLessThanOrEqual(S.BUILD_TIMING.word.max + 1); }
+      });
+    }), { numRuns: 60 });
+  });
+  it('listRowsOf: 0, 2 or 3; 0 only below noListBelowH; never more rows as the height falls; listHOf = rows x rowH + pad', () => {
+    const W = S.BUILD_STAGE.listWin;
+    fc.assert(fc.property(fc.integer({ min: 500, max: 1400 }), fc.integer({ min: 0, max: 300 }), fc.double({ min: 0.8, max: 3, noNaN: true }), (h, d, scale) => {
+      const n = f.listRowsOf(h, scale);
+      expect([0, 2, 3]).toContain(n);
+      expect(n === 0).toBe(h < W.noListBelowH);
+      expect(f.listRowsOf(h - d, scale)).toBeLessThanOrEqual(n);
+      expect(f.listHOf(n)).toBe(n === 0 ? 0 : n * W.rowH + W.pad);
+    }));
+  });
+});
