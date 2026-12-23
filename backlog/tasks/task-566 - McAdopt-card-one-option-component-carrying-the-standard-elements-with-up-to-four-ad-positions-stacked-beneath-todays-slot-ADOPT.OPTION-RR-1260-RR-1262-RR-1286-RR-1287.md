@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T02:28:00Z'
+updated_date: '2026-12-23T03:41:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -95,4 +95,6 @@ The titles:
 - Whether each roof form is drawn as its own card, as in the mock, is put to this card and task-564 (RR-1326 reading).
 
 Dated note 2026-12-22 (Scope-Grounder-N8, RR-1326, operator, verbatim: it should read what the lot can deliver): whether each roof form is drawn as its own card as the mock rows option-3/3F, 4/4F and 8/8P do is this card's. task-564 draws one card per option and the chips draw no number, so no mismatch shows until the closing.
+
+Dated note 2026-12-22 (Plan-Grounder-Q9 for task-126, integration#7): after task-126 C1 a stored lot opens on a picture-less page and the pictures land later, with no height reserved; the From the side box (about 175 px at 375 px) moves content down once. This card builds the option component and so reserves the picture height or holds the open for pictures. Tests P4 and P10 (reportChecked, reportPage.behaviour) are the locks to re-pin. The three code lines in useParcelLookup.ts (:164, :194, :298) are the owner of when the report read is sent; re-read them on the folded tree. Undo: none; this records the seam.
 <!-- SECTION:NOTES:END -->

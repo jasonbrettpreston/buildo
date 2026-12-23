@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-23T03:41:00Z'
 labels:
   - LANE-REPORT
   - McAdopt
@@ -86,4 +86,8 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Nothing else changes. It loads the concept pictures that task-567 (ADOPT.CONCEPTS) shows.
+
+Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1315, RR-1316, RR-1321, RR-1323): replacements: What (5) now reads "The operator's phone walk of Option 1 (main picture, From the side picture, the 3D concepts window) and of Option 2 (main picture and From the side picture only)." The first Inputs bullet now reads "Option 1 concepts as WebP under 2,000,000 bytes, made and renamed by task-126's --export mode from the Drive originals; no blueprints exist yet (RR-1315); a blueprint-only run may follow later (RR-1321)." AC #5 now reads "The operator opens Option 1 on his phone for a lot with a stored report in a loaded cell and sees the main picture, the 3D concepts window and the From the side picture, with no See blueprint, Build chip or Blueprints; he opens Option 2 and sees its main picture and its From the side picture and no concepts window (task-126 AC #18)." The dependency on task-543 is removed: the export keeps files under 2,000,000 bytes, and 543 stays registered for files over that. The dry run prints the empty and short cells of the loaded concept grid. Correction: this card's text "task-126 (BUILT and folded)" is not true at 2026-12-22 (task-126 is LATER, planned as PLAN-126-v3); this card waits for task-126 to fold, expected with status WAITS, open on its AC #17 and #18, which this card's test-stack load, dev load (the operator's typed GO in his terminal, RR-0709) and phone walk close. The "Options 1 and 2 carousel with See blueprint" wording is superseded by What (5) above. The import's --write signs in as an admin (no service key) and takes --skip-taken for a re-run after a stop.
+
+Dated note 2026-12-22 (Plan-Grounder-Q9 for task-126; RR-1315, RR-1316, RR-1321, RR-1323): replacements as in the planner's note (What (5), the first Inputs bullet, AC #5, the task-543 dependency removed). Added: task-126's AC #17 (the test-stack load, then the dev load on the operator's typed GO) is re-pointed here and is closed by this card's AC 3 and AC 4; task-126 folds WAITS, open on its AC #18, which this card's phone walk (AC 5) closes. The walk starts by opening the proof lot once so a stored report exists; the proof lot's corner, lot_size_sqm and side.storeys are read from parcels and the scenario rows (dev on 2026-12-22: 0 stored records; 1,921 lots with scenario rows, 3 with a null corner; Option 1 lots 1,888 at 2 storeys). Before the test-stack load, the orchestrator runs task-126's read-only DB1 test (findStoredConcept's SQL) on the test database. The import's --write signs in as an admin through isProfileAdmin (no service key) and takes --skip-taken for a re-run after a stop. Undo: the operator names another loader.
 <!-- SECTION:NOTES:END -->
