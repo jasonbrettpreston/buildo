@@ -431,9 +431,12 @@ export interface PageTree { page: string; sections: PageSection[] }
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
 // task-557 (MF-145, FE-75): + counts, the chip counts the server made (validCounts), copied onto the view by lookup-flow beside house.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[] }
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[]; scenes?: Record<string, SceneView> }
 // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
+// task-574 (MF-161, ADOPT.LOTSET; RR-1348 item 2): one option's scene facts as the server resolved them (pictures.ts sceneFactsOf), copied onto the view by
+// lookup-flow beside images; card 575 draws from them, and a null storeys or roof keeps the saved picture.
+export interface SceneView { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }
 export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
 export interface ConceptView { asset_id: string; alt: string; src: string; expires_at: string; blueprints: BlueprintView[] }
 // task-525 (MF-135 C7, the label commit; RR-1081 item 3; grounder Sonnet-PhoneLabel-G525): a From the side picture with the saved places of its shown labels,
@@ -589,6 +592,17 @@ export const validConcepts = (o: unknown): ConceptView[] | null => {
   if (!Array.isArray(o)) return null;
   const list = (o as unknown[]).flatMap((c) => (validConcept(c) ? [c] : []));
   return list.length ? list : null;
+};
+// task-574 (MF-161, fe.69): the scene facts by option, checked in the validConcepts form: closed keys, all four present, corner and lane booleans, storeys an
+// integer of one or more or null, roof a string or null. An invalid entry is DROPPED WHOLE (that option keeps its saved picture); none left is null.
+const SCENE_KEYS = ['corner', 'lane', 'storeys', 'roof'];
+const WHOLE = /^[1-9]\d*$/; // a whole storeys count of one or more, read as text (FE-05: no maths in this file); review#1: prior /^-?\d+$/ took 0 and below
+const validScene = (x: unknown): x is SceneView => closed(x, SCENE_KEYS) && SCENE_KEYS.every((k) => k in x) && typeof x.corner === 'boolean' && typeof x.lane === 'boolean'
+  && (x.storeys === null || (typeof x.storeys === 'number' && WHOLE.test(JSON.stringify(x.storeys)))) && (x.roof === null || typeof x.roof === 'string');
+export const validScenes = (o: unknown): Record<string, SceneView> | null => {
+  if (o === null || typeof o !== 'object' || Array.isArray(o)) return null;
+  const kept = Object.entries(o as Json).filter(([, v]) => validScene(v));
+  return kept.length ? Object.fromEntries(kept) as Record<string, SceneView> : null;
 };
 // task-525 (MF-135; plan C7 (b)): one option's From the side picture as the server signed it (pictures.ts, the main picture's ViewImage form): closed keys,
 // every leaf a non-empty string, the phone frame whole or absent and the desktop frame whole or absent, at least one of them. An invalid entry is DROPPED WHOLE

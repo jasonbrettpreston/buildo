@@ -2876,8 +2876,8 @@
       "resolve_errors": 0,
       "fingerprints": [
         "45854e0183317478",
-        "ed863795f47b97ce",
-        "fe3b95fa46a1844d"
+        "9d7fc644fe0e4b7a",
+        "ed863795f47b97ce"
       ],
       "reads": {
         "bylaw_resolution_lots": [
@@ -2906,9 +2906,12 @@
           "zoning_layer_version"
         ],
         "parcels": [
+          "abuts_laneway",
           "address_number",
+          "centreline_dataset_version_when_enriched",
           "heritage_dataset_version_when_enriched",
           "id",
+          "is_corner_lot",
           "is_heritage_designated",
           "is_in_ravine_protection_area",
           "linear_name_full",
@@ -3250,7 +3253,7 @@
         "2e8524a035b0785c",
         "39b91759afd4bb88",
         "468788336305f8a3",
-        "7029821b7173133a",
+        "608ac932a1681775",
         "79330f4da157ed0d",
         "7bbcde9cfab6c79c",
         "83cc21ad31fee961",
@@ -3377,6 +3380,7 @@
           "value_sqm"
         ],
         "parcels": [
+          "abuts_laneway",
           "address_number",
           "centreline_dataset_version_when_enriched",
           "centroid_lat",

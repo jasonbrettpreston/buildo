@@ -1,0 +1,6 @@
+surfaces ok (9 surfaces, 61 goldens)
+emit rc=0
+[surface-registry] clean — no drift (184 rows, 184 descriptors)
+registry rc=0
+rule-lists: docs/reports/generated/rule-lists-by-kind.md is current
+rule-lists rc=0

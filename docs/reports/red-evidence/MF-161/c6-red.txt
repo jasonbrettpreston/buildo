@@ -1,0 +1,4 @@
+== red: T25 on the C5 standard (no note)
+   × task-574 the lot sets and the harness override > T25 testPagesOf hashes six-lots.json; the storeys_map the tool reads equals six-lots.json and the map quoted in the standard 5
+      Tests  1 failed | 36 passed (37)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

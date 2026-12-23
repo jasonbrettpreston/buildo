@@ -1,0 +1,22 @@
+M2 compare, set triples, at tip f8157dc47 (the standard's M2; run output kept in ~/Buildo-scratch/lanes-20261223/mclotset574/compare/triples, summary lines only here)
+Run: report-compare run --mock report-phone-v34.html --sha 156fcf35...d076 --set triples --card task-574; mobile/node_modules linked read-only at Buildo-wt-mcadoptgen (has react-native-web); Metro cache in a lane temp folder (TMPDIR), since the shared cache drew the router's empty start page.
+Result: 120 pairs passed (4.7 min); 13 tables; drawnSha 1fe6a22b...; 12 layouts = storeys 1, 2, 3 x lot i, c x lane 0, 1 at text 100, state 0, 390 s; o5, o6, o8 stubs (0 rows). Every triple pairs (no not-paired line).
+Open rows by option (open = failed rows; hit:<id> = the app-side tap-size rows of report-oN-<id>):
+o1 rows 2220 open 420 per layout 35 {"above_side":132,"ad":12,"bylaw_specs":36,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":96,"hit:cost-open":12,"hit:how":12}
+o2 rows 2220 open 432 per layout 36 {"above_side":144,"ad":12,"bylaw_specs":36,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":96,"hit:cost-open":12,"hit:how":12}
+o3 rows 2016 open 408 per layout 34 {"above_side":144,"ad":12,"bylaw_specs":24,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":84,"hit:cost-open":12,"hit:how":12}
+o4 rows 2052 open 360 per layout 30 {"above_side":144,"ad":12,"bylaw_specs":24,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":24,"title":24,"variances":60,"hit:how":12}
+o5 stub (0 rows)
+o6 stub (0 rows)
+o7 rows 1596 open 372 per layout 31 {"above_side":120,"ad":12,"bylaw_specs":72,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":24,"bubble":12,"hit:cost-open":12}
+o8 stub (0 rows)
+o9 rows 1416 open 240 per layout 20 {"above_side":36,"bylaw_specs":48,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":12,"title":24,"variances":24,"bubble":12,"hit:size-open":12,"hit:cost-open":12}
+o10 rows 1596 open 372 per layout 31 {"above_side":108,"ad":12,"bylaw_specs":72,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":24,"bubble":12,"hit:size-open":12,"hit:cost-open":12}
+o11 rows 1644 open 360 per layout 30 {"above_side":96,"ad":12,"bylaw_specs":72,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":24,"bubble":12,"hit:size-open":12,"hit:cost-open":12}
+o12 rows 1644 open 360 per layout 30 {"above_side":96,"ad":12,"bylaw_specs":72,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":24,"bubble":12,"hit:size-open":12,"hit:cost-open":12}
+o13 rows 1644 open 360 per layout 30 {"above_side":96,"ad":12,"bylaw_specs":72,"concepts":12,"cost":24,"lot_details":12,"lot_size":12,"size":36,"title":24,"variances":24,"bubble":12,"hit:size-open":12,"hit:cost-open":12}
+Reading: per option, every one of the twelve layouts has the same failed key set (the per-layout difference is empty for all 10 drawn options), so no open row depends on storeys, lot or lane. Every open row is a report-page group this card does not draw (no option component or page-section file is in 488059648..f8157dc47).
+Owners (GROUNDER-COMPARE-7): above_side, bylaw_specs, variances, title, ad, size, lot_size, lot_details task-566 ADOPT.OPTION; the sheet groups (size, cost, how, the lot size form) and the hit rows cost-open, how, size-open task-579 ADOPT.OPTPAGE (moved from task-566); concepts and bubble task-567 ADOPT.CONCEPTS; concepts at lot c, lane 1 or storeys not 2 also task-575 ADOPT.VIEWER-1 (A19 note).
+Baseline concepts: concepts fails at the baseline layout too (storeys 2, lot i, lane 0); A19 does not cover it; its owner is task-567, as in MF-151.
+Not proven: no before-run on the launch head (no tree at the base without a checkout); that the counts equal the base's is not proven (the MF-151 limit).
+Not measured here: the loader drawing itself (boxes and text only); the loader is proved by the engine parity tests T12-T14 (four keys equal the v34 engine). Storeys 4 has no mock switch; it is proved by server frames (T8, T36, T21) and by the headless engine in card 575 #15.

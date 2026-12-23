@@ -20,6 +20,7 @@ const MANIFEST = 'scripts/surfaces/_schema/converted-surfaces.json';
 const PAGE_TABLE = 'scripts/surfaces/_schema/static-page.json'; // PAGE.TABLE (task-390): `screens`, the rows of an interactive page
 const PRESENTATION = 'scripts/surfaces/_schema/report-presentation.json'; // MF-48 Stage B: the REPORT lifecycle texts
 const REPORT_TABLE = 'scripts/surfaces/_schema/report-page.json'; // task-564 (MF-152 C2): the report page table, its loader rows
+const REPORT_IMAGES = 'scripts/surfaces/_schema/report-images.json'; // task-574 (MF-161): the declared storey sets, the scene facts' bounds
 const GOLDEN_ROOT = 'src/tests/fixtures/surfaces';
 export const SLICE_DIR = 'mobile/src/generated/surfaces';
 export const GOLDEN_COPY_DIR = 'mobile/__tests__/fixtures/surfaces';
@@ -128,7 +129,13 @@ export function buildOutputs(root = REPO) {
     // once and carried in the slice (so input_sha covers them), the PAGE.TABLE member form above; the binding reads them, no list in code.
     const loader = rj(root, REPORT_TABLE).loader;
     checkLoader(id, loader);
-    const slice = { surface: id, config: {}, content, loader };
+    // task-574 (MF-161, A14; fe.47): the page table's scene_facts with the storeys bounds read from report-images.json storey_sets (new builds the ends,
+    // renovations the table's minimum to one below the highest set), carried in the slice so input_sha covers them; cards 577 and 537 read them here.
+    const facts = rj(root, REPORT_TABLE).scene_facts;
+    checkSceneFacts(id, facts);
+    const sets = [...rj(root, REPORT_IMAGES).storey_sets].sort((a, b) => a - b);
+    const scene_facts = { ...facts, new_build: { min: sets[0], max: sets[sets.length - 1] }, renovation: { min: facts.renovation_min, max: sets[sets.length - 2] } };
+    const slice = { surface: id, config: {}, content, loader, scene_facts };
     out.set(`${SLICE_DIR}/${id}.json`, text({ $comment: `${COMMENT} (input_sha ${sha(slice)})`, ...slice }));
   }
   return out;
@@ -145,6 +152,21 @@ export function checkLoader(id, loader) {
     if (!ok) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} loader row ${i} is not an object with a string key and option`);
   });
   if (loader.length !== LOADER_ROWS) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has ${loader.length} loader rows, not ${LOADER_ROWS}`);
+}
+
+/** task-574 (MF-161; the checkLoader form): the scene_facts member's shape, checked before it is written into the slice; a bad member throws, nothing is written. */
+const SCENE_KEYS = ['corner', 'lane', 'storeys', 'roof'];
+export function checkSceneFacts(id, f) {
+  const bad = (why) => { throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} scene_facts ${why}`); };
+  const str = (v) => typeof v === 'string' && v !== '';
+  if (f === null || typeof f !== 'object' || Array.isArray(f)) bad('is not an object');
+  if (JSON.stringify(f.keys) !== JSON.stringify(SCENE_KEYS)) bad(`keys are not ${SCENE_KEYS.join(', ')}`);
+  if (!str(f.fallback)) bad('has no fallback');
+  if (f.forms === null || typeof f.forms !== 'object' || !Object.values(f.forms).every(str)) bad('forms are not option to roof form strings');
+  if (!Array.isArray(f.roof_flip) || !f.roof_flip.every(str)) bad('roof_flip is not a list of option ids');
+  if (!Number.isInteger(f.renovation_min) || f.renovation_min < 1) bad('renovation_min is not a whole number of at least 1');
+  if (f.round !== 'up') bad('round is not up');
+  if (f.expand === null || typeof f.expand !== 'object' || !str(f.expand.option) || !Number.isInteger(f.expand.plus)) bad('expand is not {option, plus}');
 }
 
 /** Problem lines: a stale or hand-edited output, or a stray generated file no converted mobile surface owns. */

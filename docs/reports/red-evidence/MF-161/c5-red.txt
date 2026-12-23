@@ -1,0 +1,12 @@
+== red: T24, T26, T37 on the C4 tool and harness (six-lots.json present)
+   × the tool: sha, switch map and layouts (MF-147 C3) > layouts with no app test page, and the three stub options, are named not paired 2ms
+   × task-574 the lot sets and the harness override > T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__) 0ms
+   × task-574 the lot sets and the harness override > T37 set lots holds 132 layouts and set triples 12; all twelve pair; the slow state query has no st 0ms
+      Tests  3 failed | 33 passed (36)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+== guards T21-T23: pass on the C4 code; plants (together): the phone drawLotOf swaps corner and lane and reads lane !== false; the server drawLot keeps a null corner; o6 added to ready
+   × task-574 the six lots: server and phone read the lot alike > T21 six lots: picture key, concept set, loader key, renoLoaderStoreys, drawLot and the o10 plu
+   × task-574 the six lots: server and phone read the lot alike > T22 unknown corner and lane read interior and no lane on server and phone 0ms
+   × task-574 the six lots: server and phone read the lot alike > T23 ready, accepted, o5, o6 and lot.laneway unchanged 1ms
+      Tests  3 failed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯

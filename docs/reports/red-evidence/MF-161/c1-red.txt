@@ -1,0 +1,26 @@
+      Tests  13 passed (13)
+   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is u
+   × task-574 the checked lot: corner and lane through the centreline stamp > T1 readWhatWeChecked carries the lot's corner and lane, null without the centreline stamp 2ms
+   × task-574 the checked lot: corner and lane through the centreline stamp > T2 guard: the lot key never reaches core: the paced lines are the same with and without lot facts, and core refuses lot as
+   × task-574 the checked lot: corner and lane through the centreline stamp > T29 the stamp CASE texts of read-stored.ts and what-we-checked.ts are equal 1ms
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > returns whatWeChecked (the checked view,
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > task-480: fast with semi=answered on an 
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > the checked view schema refuses a stray 
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane false 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane true 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner null, lane null 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane true 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane false 0ms
+   × task-574 the fast read carries the lot facts > T4 a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem 1ms
+AssertionError: expected 115 to be 118 // Object.is equality
+AssertionError: expected null not to be null
+AssertionError: Target cannot be null or undefined.
+AssertionError: expected false to be true // Object.is equality
+AssertionError: expected undefined to deeply equal { corner: true, lane: false }
+AssertionError: expected undefined to deeply equal { corner: false, lane: true }
+AssertionError: expected undefined to deeply equal { corner: null, lane: null }
+AssertionError: expected undefined to deeply equal { corner: true, lane: true }
+AssertionError: expected undefined to deeply equal { corner: false, lane: false }
+AssertionError: expected [Function] to throw an error
+AssertionError: expected [] to deeply equal [ …(2) ]
+      Tests  13 failed | 159 passed (172)

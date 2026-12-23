@@ -1,0 +1,6 @@
+# Grounder ruling (sonnet, read-only Explore), 2026-12-23, lane mclotset574: Files line widening
+RULING: yes. Prepend to the Description's "Files:" line (the only line check-task-files.mjs reads, through rule-lists.mjs filesEntries :406-410):
+scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json, docs/reports/panels/MF-161.json, docs/reports/red-evidence/MF-161/
+Evidence: check-task-files.mjs:82-84 (always allowed: task file, docs/reports/reviews/<id>/, docs/reports/lanes/); precedent task-572 Files line at 04912c28e^ begins with the same three entries for MF-159; the 'Draft paths' paragraph has no Files: token and is not read.
+Consequence named by the grounder: the card body edit changes planHash (check-lane-close.mjs:994-997), compared at the launch and close gates against the last Plan line of GROUNDER-PLAN*.md / FOLD-CHECK*.md (:1091-1093, :1121-1123).
+Lane decision: the lane applies the Files-line edit only. It does NOT write or append any Plan hash line to the plan grounder or fold-check files (that would be the lane certifying its own plan grounding); re-grounding the plan hash after this edit is left to the orchestrator's plan grounder, named in the lane report.

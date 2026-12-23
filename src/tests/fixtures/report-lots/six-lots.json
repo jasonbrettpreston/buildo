@@ -1,0 +1,12 @@
+{
+  "$comment": "task-574 (MF-161, plan A15; RR-1344, RR-1346, RR-1347, RR-1358 choice c): the six lots the comparison tool pairs over one captured page (page_v21; the renovation pages pair page_renovation with entered storeys equal to the mock's Storeys). Each lot is a mock setting {st, lot, lane} and the app override {corner, lane, storeys}; the six are a pairwise cover of the twelve Storeys by Lot by Lane combinations. storeys_map: the mock's Storeys 1, 2, 3 to the app's storeys (RR-1344: 1 draws 2). No pairing table: every triple pairs.",
+  "storeys_map": { "1": 2, "2": 2, "3": 3 },
+  "lots": [
+    { "id": "st1-i-0", "mock": { "st": "1", "lot": "i", "lane": "0" }, "app": { "corner": false, "lane": false, "storeys": 2 } },
+    { "id": "st1-c-1", "mock": { "st": "1", "lot": "c", "lane": "1" }, "app": { "corner": true, "lane": true, "storeys": 2 } },
+    { "id": "st2-i-1", "mock": { "st": "2", "lot": "i", "lane": "1" }, "app": { "corner": false, "lane": true, "storeys": 2 } },
+    { "id": "st2-c-0", "mock": { "st": "2", "lot": "c", "lane": "0" }, "app": { "corner": true, "lane": false, "storeys": 2 } },
+    { "id": "st3-i-0", "mock": { "st": "3", "lot": "i", "lane": "0" }, "app": { "corner": false, "lane": false, "storeys": 3 } },
+    { "id": "st3-c-1", "mock": { "st": "3", "lot": "c", "lane": "1" }, "app": { "corner": true, "lane": true, "storeys": 3 } }
+  ]
+}

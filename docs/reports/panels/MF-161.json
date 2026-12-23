@@ -1,0 +1,29 @@
+{
+  "task": "MF-161",
+  "item": "task-574: McAdopt card ADOPT.LOTSET, the lot's corner, lane and storeys from one source for the loaders, the pictures and the main viewer; the corner scene ported; six sample lots; the compare pairing, the mirror test and a dev-only lot override on the harness route.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-161-1 (round 304), this record and the review context (records only); C1 server lot facts; C2 resolver, lane path, scenes and the page member; C3 loader engine; C4 loader wiring; C5 six lots, pairing, harness and mirror; C6 the standard and Spec 99 notes and M2 evidence; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1346): \"the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup\"",
+    "Operator, verbatim (RR-1344): \"we just don't know the max buidl size and best fit until the report is ready\"",
+    "Operator, verbatim (RR-1347): \"the app should mirror the mock 100% - hence the settings on the mock to ensure it looks good an works\"",
+    "Operator, verbatim (RR-1040): \"if no corner lot designation or unknow - run the interior lot\"",
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\"",
+    "Operator, verbatim (RR-1352): \"it is a physical representation of exactly what is needs and we test against it\""
+  ],
+  "plan": "The task-574 Implementation Plan (plan v2), reviewed by the repo review tool on docs/reports/reviews/task-574/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-574/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold checked in FOLD-CHECK.md, FOLD-CHECK-2.md, GROUNDER-PLAN-2.md and GROUNDER-PLAN-3.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mclotset574/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mclotset574/",
+  "notes": []
+}

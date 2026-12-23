@@ -439,3 +439,28 @@ describe('task-557 the counts on the phone view (C2)', () => {
     expect(() => reportProps(parsed as unknown as Parameters<typeof reportProps>[0])).not.toThrow();
   });
 });
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346): the fast read's checked view carries the lot's corner and lane (optional, so an older server still parses),
+// and the page carries per-option scene facts (optional; a bad value is dropped whole, the saved picture then stays).
+describe('task-574 the checked lot and the page scenes', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { CheckedViewSchema, ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
+  const CHECKED = {
+    summary: 's', groups: [], skip: { text: 'Skip', after_ms: 0 }, ready: { text: 'r', at_ms: 1 }, open: { text: 'o' }, min_ms: 2, paced: true, href: null,
+  };
+  const field = (v: unknown, k: string): unknown => (v as Record<string, unknown>)[k];
+  const VIEW = { target: 'mobile', layout: { details: 'collapsed' }, sections: [] };
+  it('T6 the checked view parses with and without lot; each flag is boolean or null', () => {
+    expect(field(CheckedViewSchema.parse(CHECKED), 'lot')).toBeUndefined();
+    for (const lot of [{ corner: true, lane: false }, { corner: null, lane: null }, { corner: false, lane: true }]) expect(field(CheckedViewSchema.parse({ ...CHECKED, lot }), 'lot')).toEqual(lot);
+    expect(() => CheckedViewSchema.parse({ ...CHECKED, lot: { corner: 'yes', lane: null } })).toThrow();
+  });
+  it('T6 scenes are optional on the page; a valid value is kept, a malformed one dropped whole and the view kept', () => {
+    const SCENES = { o1: { corner: true, lane: false, storeys: 2, roof: 'pitched' }, o7: { corner: false, lane: false, storeys: null, roof: null } };
+    expect(field(ReportPageViewSchema.parse(VIEW), 'scenes')).toBeUndefined();
+    expect(field(ReportPageViewSchema.parse({ ...VIEW, scenes: SCENES }), 'scenes')).toEqual(SCENES);
+    const v = ReportPageViewSchema.parse({ ...VIEW, scenes: { o1: { corner: 'x', lane: false, storeys: 2, roof: null } } });
+    expect(field(v, 'scenes')).toBeUndefined();
+    expect(v.target).toBe('mobile');
+  });
+});

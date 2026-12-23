@@ -1,0 +1,11 @@
+    TypeError: (0 , _buildScene.engineFor) is not a function
+  ● task-574 T30 engine isolation › T30 engine isolation: a mutated viewer instance leaves the loader frame unchanged; key A, key B, key A give equal A frames; no setEngineTilt on the loader or landing path
+  ● task-574 the loader engine per lot (loader.parity.json) › T12 engineFor equals the mock LE (loader.parity.json) at the four keys: rows, neighbours, city layer, marks, glowX and the model at options 1, 2, 4, 5 and 8
+  ● task-574 the loader engine per lot (loader.parity.json) › T13 timing is key-independent: marks, landAt and optionAt equal on all four engineFor keys
+  ● task-574 the loader engine per lot (loader.parity.json) › T14 engine-port-record names the roles corner and loader with the v34 sha and lines
+Tests:       4 failed, 59 passed, 63 total
+== plants: NB_ROOF west 2.3; record bytes 5143057; engineFor returns loaderEngine
+  ● task-574 T30 engine isolation › T30 engine isolation: a mutated viewer instance leaves the loader frame unchanged; k
+  ● task-574 the loader engine per lot (loader.parity.json) › T12 engineFor equals the mock LE (loader.parity.json) at t
+  ● task-574 the loader engine per lot (loader.parity.json) › T14 engine-port-record names the roles corner and loader w
+Tests:       3 failed, 60 passed, 63 total

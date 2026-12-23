@@ -15,6 +15,8 @@
 // (Spec 00 section 12.12): wrap stays in [-180, 180) and has period 360; ease is 0 at 0, 1 at 1, monotone and clamped; a travel's needed time allows
 // that travel, needT grows with the travel and allow with the time; an unlocked one-channel track's moves last at least the time their travel needs,
 // with f at least 1, in time order; the size class is monotone in height.
+// task-574 C8 re-pin (MF-161, plan A10; GROUNDER-STATION-9): the frame's timing is engineFor(INTERIOR) since C4, so the turn, landing, angle and camera
+// are read from that engine (the landing engine's option 8 timing differs). Prior: loaderEngine().
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 
@@ -29,7 +31,7 @@ const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as {
   roomOf: (slotH: number | null, rootY: number | null) => number | null;
   stageGrowOf: (s: number, base: number, room: number | null) => { share: number; stageH: number };
   rollerAt: (t: number, k: number, target: number | null) => number; sampleOf: (k: number) => number; marks: () => { HOLD_AT: number };
-  MOTION: Motion; SIZE: { cls: (h: number) => string };
+  MOTION: Motion; SIZE: { cls: (h: number) => string }; INTERIOR: { corner: boolean; lane: boolean };
 };
 type Lim = { v: number; a: number };
 type Motion = {
@@ -38,9 +40,9 @@ type Motion = {
   govern: (S: { t: number; th: number; tl: number; lz: number; X: number; Y: number }[], opt?: Record<string, unknown>) => { moves: { a: number; b: number; from: Record<string, number>; to: Record<string, number> }[]; f: number };
 };
 const E = ((await import(`${PHONE}lib/buildScene.ts`)) as {
-  loaderEngine: () => { landAt: (k: number) => number; turnStart: (k: number) => number; thetaAt: (t: number) => number; holdNow: () => number;
+  engineFor: (lot: { corner: boolean; lane: boolean }) => { landAt: (k: number) => number; turnStart: (k: number) => number; thetaAt: (t: number) => number; holdNow: () => number;
     camAt: (t: number, view: { W: number; H: number; K: number; Hn: number }) => { s: number } };
-}).loaderEngine();
+}).engineFor(frame.INTERIOR);
 const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
   ENGINE_NUMBERS: { BUILD_CAMERA_V4: { stops: readonly number[]; scales: readonly number[] } }; BUILD_TIMING: { options: { each: number } };
   BUILD_STAGE: { stageGrow: { dur: number } }; ENGINE_MOTION: { turn: number; turnAcc: number };

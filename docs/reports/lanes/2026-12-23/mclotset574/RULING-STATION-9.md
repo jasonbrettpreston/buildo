@@ -1,0 +1,7 @@
+# GROUNDER-STATION-9 (sonnet Explore, read-only), lane mclotset574, task-574 MF-161, 2026-12-23
+Question: GROUNDER-STATION-9-question.md (station FAIL on 5bc9c88d0).
+RULING
+1) Both fixes are right and inside the plan; neither weakens a guard. pictures.ts reads RENOVATION_OPTIONS from the page table option sections whose scenario starts "renovation" (o7, o9, o10, o11, o12, o13, the same set and order); the scan BASELINE drops the stale 'o10' entry (the sanctioned direction, test :7-8; scanner and planted cases untouched). buildFrame.property reads engineFor(frame.INTERIOR), the engine the frame uses since C4 (buildFrame.ts:39-56; engineFor buildScene.ts:1048-1056 uses loaderRows, so option 8 timing differs); the property body is unchanged; plan A10.
+2) The lane may widen its Files line with src/tests/property/buildFrame.property.test.ts and src/tests/surfaces/option-literal-scan.logic.test.ts (GROUNDER-FILES-n route; precedent GROUNDER-FILES-4).
+3) Before the station re-run: report-pictures logic and property tests, the mirror test, the three phone loaderEngine readers (buildFrame.logic, buildScene.logic, buildAnimation.behaviour), the whole property file; confirm no RENOVATION_OPTIONS order dependence (table order equals the old order).
+Notes for the lane record: C2 should have shrunk the baseline and did not; GROUNDER-FILES-4's "buildFrame.property only checks shape" was wrong (it reads engine timing).

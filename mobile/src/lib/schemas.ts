@@ -453,6 +453,15 @@ const ReportCountsLenientSchema = z.unknown().optional().transform((v): ReportCo
   const p = ReportCountsSchema.safeParse(v);
   return p.success ? p.data : undefined;
 });
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346, RR-1348 item 2): the per-option scene facts (corner and lane as drawn booleans, the nearest storeys set, the roof
+// form). Lenient as counts: a malformed value is dropped whole and the view kept, so the saved picture stays (fe.42 fallback).
+const ReportScenesSchema = z.record(z.string(), z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }));
+export type ReportScenes = z.infer<typeof ReportScenesSchema>;
+const ReportScenesLenientSchema = z.unknown().optional().transform((v): ReportScenes | undefined => {
+  if (v === undefined) return undefined;
+  const p = ReportScenesSchema.safeParse(v);
+  return p.success ? p.data : undefined;
+});
 /** task-556: the 200 of POST /api/parcels/house-details (route.ts HouseDetailsEntryResponseSchema, the stored entry view), plain. */
 export const HouseDetailsEntryResponseSchema = z.object({
   house_details: z.object({ footprint_m2: z.number(), footprint_display: z.string(), storeys: z.number(), basement: z.enum(['none', 'unfinished', 'finished']), entered_at: z.string(), entered_at_display: z.string(), source: z.literal('user') }),
@@ -474,6 +483,7 @@ export const ReportPageViewSchema = z.object({
   concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
   sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
   house: ReportHouseLenientSchema, // task-556 (MF-144): the house details form's value, sent only while the form is open; a bad one is dropped (no form), the lookup kept
+  scenes: ReportScenesLenientSchema, // task-574 (MF-161): the per-option scene facts; a bad value is dropped whole, the lookup kept
   counts: ReportCountsLenientSchema, // task-557 (MF-145): the chip counts the server made; a bad value is dropped whole, the lookup kept
 });
 
@@ -501,6 +511,8 @@ export const CheckedViewSchema = z.object({
   min_ms: z.number(),
   paced: z.boolean(),
   href: z.string().nullable(),
+  // task-574 (MF-161; RR-1346 answers 6 and 7): the lot's corner and lane (null = no centreline stamp); optional, so an older server still parses.
+  lot: z.object({ corner: z.boolean().nullable(), lane: z.boolean().nullable() }).optional(),
 });
 export type CheckedView = z.infer<typeof CheckedViewSchema>;
 

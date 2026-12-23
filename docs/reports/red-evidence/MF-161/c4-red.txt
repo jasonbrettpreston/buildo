@@ -1,0 +1,21 @@
+== red: the C4 tests on the C3 code (buildFrame.ts, BuildAnimation.tsx, ReportPageHost.tsx, buildScene.ts at HEAD c5a3ad31b)
+    TypeError: (0 , _buildFrame.drawLotOf) is not a function
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S14 the eight sample sizes, worked out from the rows (sq ft; RR-0728 counter
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S5 with no target the counter rolls to the option's sample, never down, and 
+  ● task-481 A2 the phone animation engine (buildScene.ts) and its data (buildAnimation.ts) › S6 with a target it lands exactly on the target as the turn's last piece lan
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F4 with no number the counter rolls to the option's sample, never down, lands on it, then reads Not yet e
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))
+  ● task-492 C2 and task-499 F BuildAnimation › BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)
+  ● task-574 the host hands the lot to the stage › T19 the host hands checked.lot to the stage; a checked view without lot draws interior, no lane
+  ● task-574 the host hands the lot to the stage › T20 a corner lot's loader draws the corner city layer through the host
+  ● task-574 the loader frame per lot › T15 corner false: no side street, interior neighbours and city; corner true: side street, corner neighbours, corner city, glow x -
+  ● task-574 the loader frame per lot › T16 lane false and null: no lane strip; lane true: the strip
+  ● task-574 the loader frame per lot › T17 frames identical for any page storeys; no storeys input
+  ● task-574 the loader frame per lot › T31 two lots in one module: interior, corner, interior again, with the right city string and still frame each time
+  ● task-574 the stage per lot › T18 the stage passes its lot to frameOf, cityXmlOf and stillFrameOf (Reduce Motion), and the still is re-made when the lot changes
+  ● task-574 the stage per lot › T32 a 375 wide mount of an interior and a corner stage
+== plants (together): glowXOf returns BX0; setLane omitted (the default lane on); the host drops lot; one city cache
+  ● task-574 the host hands the lot to the stage › T19 the host hands checked.lot to the stage; a checked view without l
+  ● task-574 the host hands the lot to the stage › T20 a corner lot's loader draws the corner city layer through the hos
+  ● task-574 the loader frame per lot › T15 corner false: no side street, interior neighbours and city; corner true: sid
+  ● task-574 the loader frame per lot › T31 two lots in one module: interior, corner, interior again, with the right cit

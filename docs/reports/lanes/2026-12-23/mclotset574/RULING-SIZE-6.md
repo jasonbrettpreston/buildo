@@ -1,0 +1,3 @@
+# Grounder ruling 6 (sonnet, read-only Explore), 2026-12-23, lane mclotset574: review size 270,330 over the 265,000 stop
+RULING: trim (allowed; the task-572 precedent 2f4e1678a, its card line 694: "trimmed to the failing names, first assertion lines and totals (the full run kept in the lane folder). No code moves."). The stop is a card convention (card :61; mcadopt-standard.md:38 sets the 350,000 bound); no gate enforces it (check-lane-close.mjs has no size bound). Over the stop: a grounder rules and the lane goes on (mcadopt-standard.md:65, E2).
+Action: one docs-only commit trimming c1-red.txt, c2-red.txt (and c4-red.txt) to the failing names, error lines and totals; the full runs kept in the lane folder red-full/; a dated card note; re-measure and record the figure.

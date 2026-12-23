@@ -42,6 +42,9 @@ const PARCEL_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.so
 // task-522 (MF-127): the version line (rule version_line) reads both columns of the one row, so resolved_at is read whenever a version_line binding exists,
 // even if the footer binding ever goes.
 const RESOLUTION_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? (b.rule === VERSION_RULE ? ['resolved_at', b.source.column] : [b.source.column]) : [])))];
+/** task-574 (MF-161; RR-1346 answer 6, RR-0661 Q3): the parcels columns the picture and scene facts read that no page part binds (the held lot.laneway row
+ *  keeps no binding), read inside the same parcels statement and copied into lot.columns beside the bound ones. */
+const LANE_COLUMNS: string[] = ['abuts_laneway'];
 /** task-518 (MF-121, FE-66): the neighbourhoods columns the page binds (the About this lot Neighbourhood row), read inside the same parcels statement. */
 const NEIGHBOURHOOD_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'neighbourhoods' ? [b.source.column] : [])))];
 // K2: a heritage / ravine yes-no column is NOT NULL DEFAULT false, so a never-enriched lot would read "No"; the lineage column nulls it (the page then shows the dash).
@@ -52,11 +55,14 @@ const NEIGHBOURHOOD_COLUMNS: string[] = [...new Set(pageBindings().flatMap((b) =
 // lot the centreline step has not enriched reads the dash on the size sheet and on About this lot (F7), never a false No. This ends the deferral of
 // task-484 and task-489, which left the read bare as a scope call. The lot's by-law results table_version (bytea since migration 295) is read as hex
 // from the same one row as resolved_at (parcel_id is the key of bylaw_resolution_lots) for the size sheet's version line.
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346 answer 6), dated 2026-12-23: abuts_laneway (migration 191, NOT NULL DEFAULT false) is read through the same
+// centreline stamp, for the picture and scene facts only (LANE_COLUMNS); the held report row lot.laneway keeps no binding (RR-0661 Q3).
 const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, frontage_m, depth_m, address_number, linear_name_full,
        CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot,
        CASE WHEN heritage_dataset_version_when_enriched IS NULL THEN NULL ELSE is_heritage_designated END AS is_heritage_designated,
        CASE WHEN ravine_dataset_version_when_enriched IS NULL THEN NULL ELSE is_in_ravine_protection_area END AS is_in_ravine_protection_area,
        CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_through_lot END AS is_through_lot,
+       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE abuts_laneway END AS abuts_laneway,
        CASE WHEN frontage_m IS NULL THEN NULL ELSE is_irregular END AS is_irregular,
        CASE WHEN zoning_base_source_id IS NULL THEN NULL ELSE zoning_is_ambiguous END AS zoning_is_ambiguous,
        exception_number::text AS exception_number, in_sixplex_area, zoning_holding, on_policy_road,
@@ -66,8 +72,9 @@ const PARCEL_SQL = `SELECT id, parcel_id, zoning_zn_string, lot_size_sqm, fronta
        (SELECT n.name FROM neighbourhoods n WHERE n.id = parcels.neighbourhood_id) AS neighbourhood_name
   FROM parcels WHERE parcel_id = $1 LIMIT 1`;
 const PARCEL_SELECTED = ['lot_size_sqm', 'is_corner_lot', 'is_heritage_designated', 'is_in_ravine_protection_area', 'zoning_zn_string', 'frontage_m', 'depth_m', 'address_number', 'linear_name_full',
-  'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road'];
+  'is_through_lot', 'is_irregular', 'in_sixplex_area', 'zoning_holding', 'exception_number', 'zoning_is_ambiguous', 'on_policy_road', 'abuts_laneway'];
 for (const c of PARCEL_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`MB-93: page field source parcels:${c} is not in the static parcels read`);
+for (const c of LANE_COLUMNS) if (!PARCEL_SELECTED.includes(c)) throw new Error(`task-574: picture fact source parcels:${c} is not in the static parcels read`);
 // task-484 (MF-106): the lot's by-law results row (bylaw_resolution_lots, keyed by parcels.id; at most one per lot) gives the footer date.
 const RESOLUTION_SELECTED = ['resolved_at', 'table_version'];
 for (const c of RESOLUTION_COLUMNS) if (!RESOLUTION_SELECTED.includes(c)) throw new Error(`MB-93: page field source bylaw_resolution_lots:${c} is not in the static parcels read`);
@@ -295,7 +302,7 @@ export async function readLotFacts(db: Queryable, parcelId: string): Promise<Lot
   const p = (await db.query<Record<string, unknown>>(PARCEL_SQL, [parcelId])).rows[0];
   if (!p) return null;
   const columns: Record<string, unknown> = {};
-  for (const c of [...PARCEL_COLUMNS, ...RESOLUTION_COLUMNS]) columns[c] = p[c];
+  for (const c of [...PARCEL_COLUMNS, ...LANE_COLUMNS, ...RESOLUTION_COLUMNS]) columns[c] = p[c]; // task-574: + LANE_COLUMNS
   // task-518 (MF-121, FE-66): keyed with the table prefix, so it cannot collide with a parcels column of the same name.
   for (const c of NEIGHBOURHOOD_COLUMNS) columns[`neighbourhoods.${c}`] = p[`neighbourhood_${c}`];
   return { id: Number(p.id), parcel_id: String(p.parcel_id), address: (p.address as string | null) ?? null, zoning: (p.zoning_zn_string as string | null) ?? null, columns };

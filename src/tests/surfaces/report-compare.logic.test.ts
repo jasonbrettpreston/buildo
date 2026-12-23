@@ -19,8 +19,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
-  tableFor, tableName, viewportOf, writeRun,
+  DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
+  STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -140,9 +140,15 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(fullSet().length).toBeGreaterThanOrEqual(36);
     expect(fullSet().length).toBeLessThanOrEqual(60);
   });
+  // T24 (task-574, MF-161, plan A15) re-pin: lot c now pairs; all twelve triples pair; state long and the stubs stay unpaired (prior: lot c not paired)
   it('layouts with no app test page, and the three stub options, are named not paired', () => {
     expect(notPairedReason({ ...DEFAULT_LAYOUT }, 'o1')).toBeNull();
-    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBe('not paired: no app test page');
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBeNull();
+    for (const l of triplesSet()) for (const o of ['o1', 'o7']) expect(notPairedReason(l, o)).toBeNull();
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1', lot: 'c', lane: '1' }, 'o1')).toEqual({ page: 'page_v21', override: { corner: true, lane: true, storeys: 2 } });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1' }, 'o9')).toEqual({ page: 'page_renovation', override: { corner: false, lane: false, storeys: 1 } });
+    expect(STOREYS_MAP).toEqual({ 1: 2, 2: 2, 3: 3 });
     expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
     for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
     expect(OPTION_IDS.length).toBe(13);
@@ -392,5 +398,67 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
       expect(r.code).toBe(1);
       expect(fs.existsSync(out)).toBe(false);
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+});
+
+// task-574 (MF-161, plan A15, A18; T26, T37): the harness override and the two lot sets.
+describe('task-574 the lot sets and the harness override', () => {
+  it('T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__)', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, ROUTE), 'utf8'));
+    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.indexOf('const { override, ...f } ='), spread = src.indexOf('{...f}');
+    expect(dev).toBeGreaterThan(-1);
+    expect(take).toBeGreaterThan(dev);
+    expect(spread).toBeGreaterThan(take);
+    const reads = [...src.matchAll(/\boverride\b/g)].map((m) => m.index ?? -1);
+    expect(reads.length).toBeGreaterThan(1);
+    for (const i of reads) expect({ i, inDev: i > dev && i < redirect }).toEqual({ i, inDev: true });
+  });
+  it('T25 testPagesOf hashes six-lots.json; the storeys_map the tool reads equals six-lots.json and the map quoted in the standard', () => {
+    const six = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/report-lots/six-lots.json'), 'utf8')) as { storeys_map: Record<string, number> };
+    expect(STOREYS_MAP).toEqual(six.storeys_map);
+    expect(testPagesOf(ROOT)).toContain(path.join(ROOT, 'src/tests/fixtures/report-lots/six-lots.json'));
+    const std = fs.readFileSync(path.join(ROOT, 'docs/specs/02-web-admin/mcadopt-standard.md'), 'utf8');
+    expect(std).toContain(`The mock's Storeys ${Object.keys(STOREYS_MAP).join(', ')} pair to the app's ${Object.values(STOREYS_MAP).join(', ')} (RR-1344)`);
+  });
+  it('T37 set lots holds 132 layouts and set triples 12; all twelve pair; the slow state query has no st', () => {
+    const lots = lotsSet(), triples = triplesSet();
+    expect(lots).toHaveLength(132);
+    expect(triples).toHaveLength(12);
+    for (const l of [...lots, ...triples]) expect(layoutProblems(l)).toEqual([]);
+    expect(new Set(triples.map((l) => `${l.storeys}${l.lot}${l.lane}`)).size).toBe(12);
+    expect(lots.filter((l) => l.height === 'l')).toHaveLength(24);
+    for (const l of triples) expect(notPairedReason(l, 'o1')).toBeNull();
+    expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o1')).not.toContain('st=');
+    expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3' }, 'o1')).toContain('st=3');
+    expect(testPagesOf(ROOT).map((p) => path.relative(ROOT, p))).toContain('src/tests/fixtures/report-lots/six-lots.json');
+  });
+  // T39-T41 (task-574, MF-161, GROUNDER-HARNESS-8): a host-state page that carries neither a checked view nor a page gets no override, so the harness
+  // throw (GROUNDER-HARNESS-5) never fires on a pair the tool sent; such layouts are measured with the captured page only and say so in every row.
+  it('T39 appPageOf sends no override for the pages that carry no lot (miss, error) and keeps it for checking and the report pages', () => {
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'nf', lot: 'c' }, 'o1')).toStrictEqual({ page: 'miss' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'off' }, 'o1')).toStrictEqual({ page: 'error' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'err', lane: '1' }, 'o1')).toStrictEqual({ page: 'error' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
+    const pages = new Set((Object.values(STATE_PAGE) as Array<string | null>).filter((p): p is string => typeof p === 'string' && p !== 'own'));
+    for (const p of pages) {
+      const tp = JSON.parse(fs.readFileSync(path.join(ROOT, `src/tests/fixtures/report-page/props/${p}.mobile.json`), 'utf8')) as Record<string, unknown>;
+      const carries = tp.checked !== undefined || tp.view !== undefined || tp.page !== undefined;
+      const state = Object.keys(STATE_PAGE).find((s) => STATE_PAGE[s as keyof typeof STATE_PAGE] === p) as string;
+      expect({ p, override: 'override' in appPageOf({ ...DEFAULT_LAYOUT, state }, 'o1') }).toEqual({ p, override: carries });
+    }
+  });
+  it('T40 the measure spec sends the override key only when the tool gave one', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('...(override === undefined ? {} : { override })');
+    expect(src).not.toMatch(/content: content\(\), override \}/);
+  });
+  it('T41 a layout measured with no override carries the no-override line on every row of the table', () => {
+    const header = { mockPath: '/m.html', mockSha: 'a'.repeat(64), drawnSha: 'b'.repeat(64), card: 'task-574', startedAt: 1, ruled: [] };
+    const row = { kind: 'pair', tier: 'map', key: 'title', group: 'title', testID: 'report-o1-title-row', mock: { x: 0, y: 0, w: 10, h: 10 }, app: { x: 0, y: 0, w: 10, h: 10 } };
+    const t = tableFor('o1', 'lots', [
+      { layout: { ...DEFAULT_LAYOUT, state: 'nf', lot: 'c' }, noOverride: true, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
+      { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
+    ] as never, header as never) as { rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.override ?? null)).toEqual(['measured, no override applied (page carries none)', null]);
   });
 });

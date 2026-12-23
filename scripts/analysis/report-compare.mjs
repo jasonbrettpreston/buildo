@@ -8,7 +8,7 @@
 // a mock page, mock text or a snapshot). The pure parts below are exported and tested with no browser (src/tests/surfaces/report-compare.logic.test.ts,
 // src/tests/property/report-compare.property.test.ts); the browser part is tests/e2e/report-compare.measure.ts, run with its own config.
 //
-// usage: node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full
+// usage: node scripts/analysis/report-compare.mjs run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full|lots|triples
 //          [--states a,b] [--options o1,...] [--card task-N]
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -110,19 +110,52 @@ export const mockQuery = (layout, option) => {
   const m = OPTIONS[option].mock;
   const q = [MOCK_REST, `at=${m}`];
   if (m.startsWith('option-r')) q.push('hd=1');
-  for (const [name, key] of Object.entries(QUERY_KEY)) if (layout[name] !== DEFAULT_LAYOUT[name]) q.push(`${key}=${layout[name]}`);
+  // task-574 (MF-161, plan A15): the loader state (slow) omits st, so the mock loader runs at Storeys 2 as the app's does (RR-1344, RR-1346 answer 5)
+  for (const [name, key] of Object.entries(QUERY_KEY)) if (layout[name] !== DEFAULT_LAYOUT[name] && !(name === 'storeys' && layout.state === 'slow')) q.push(`${key}=${layout[name]}`);
   return `?${q.join('&')}`;
 };
 
 /** Why a layout cannot be paired for an option, or null when the app has a test page for it (plan 7b not-paired lines). */
 export const notPairedReason = (layout, option) => {
   if (OPTIONS[option].page === null) return `not paired: ${OPTIONS[option].stub}`;
-  if (layout.storeys !== '2' || layout.lot !== 'i' || layout.lane !== '0' || STATE_PAGE[layout.state] === null) return 'not paired: no app test page';
+  // task-574 (plan A15): every Storeys by Lot by Lane combination pairs through the harness override; prior: storeys 2, interior, no lane only
+  if (STATE_PAGE[layout.state] === null) return 'not paired: no app test page';
   return null;
 };
 
-/** The app test page that draws a layout for an option. */
-export const appPageOf = (layout, option) => (STATE_PAGE[layout.state] === 'own' ? OPTIONS[option].page : STATE_PAGE[layout.state]);
+/** task-574 (MF-161, plan A15): the six lots and the storeys map, read from the fixture (no code literal). */
+export const SIX_LOTS_FILE = 'src/tests/fixtures/report-lots/six-lots.json';
+export const SIX_LOTS = Object.freeze(JSON.parse(fs.readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), SIX_LOTS_FILE), 'utf8')));
+export const STOREYS_MAP = Object.freeze({ ...SIX_LOTS.storeys_map });
+
+/** The app test page that draws a layout for an option and the harness override (task-574, plan A15, A18): corner for lot c, lane for lane 1, and the
+ *  storeys: storeys_map for the new-build pages and the loader, the mock's Storeys as the entered storeys on the renovation page. Prior: the page name. */
+/** task-574 (GROUNDER-HARNESS-8): the host-state test pages whose props carry neither a checked view nor a page (miss.mobile.json, error.mobile.json), so no
+ *  override can apply; the tool sends none for them and the harness throw (GROUNDER-HARNESS-5) stays for a pair that asks for one. Checking keeps it. */
+export const NO_LOT_CARRIER = Object.freeze(['miss', 'error']);
+
+export const appPageOf = (layout, option) => {
+  const page = STATE_PAGE[layout.state] === 'own' ? OPTIONS[option].page : STATE_PAGE[layout.state];
+  const storeys = page === 'page_renovation' ? Number(layout.storeys) : STOREYS_MAP[layout.storeys];
+  if (NO_LOT_CARRIER.includes(page)) return { page };
+  return { page, override: { corner: layout.lot === 'c', lane: layout.lane === '1', storeys } };
+};
+
+/** task-574 (plan A15): set lots, the six lots x text 100 and 130 x 390 s, 360 s, 390 m and 390 l x states 0 and rm (96), plus the six x text 100 and 130
+ *  x 390 s x states part, empty and nf (36): 132 layouts. */
+export const lotsSet = () => {
+  const out = [];
+  const of = (l, text, width, height, state) => ({ ...DEFAULT_LAYOUT, storeys: l.mock.st, lot: l.mock.lot, lane: l.mock.lane, text, width, height, state });
+  for (const l of SIX_LOTS.lots) for (const text of ['100', '130']) for (const [width, height] of [['390', 's'], ['360', 's'], ['390', 'm'], ['390', 'l']]) for (const state of ['0', 'rm']) out.push(of(l, text, width, height, state));
+  for (const l of SIX_LOTS.lots) for (const text of ['100', '130']) for (const state of ['part', 'empty', 'nf']) out.push(of(l, text, '390', 's', state));
+  return out;
+};
+/** task-574 (plan A15): set triples, the twelve Storeys by Lot by Lane combinations at text 100, 390 s, state 0. */
+export const triplesSet = () => {
+  const out = [];
+  for (const storeys of ['1', '2', '3']) for (const lot of ['i', 'c']) for (const lane of ['0', '1']) out.push({ ...DEFAULT_LAYOUT, storeys, lot, lane });
+  return out;
+};
 
 /** The per-card subset (plan 3b): text 100 and 130; 390 and 360 at height s, plus 390 at height m; storeys 2, interior, no lane; normal plus the states. */
 export const subset = (states = []) => {
@@ -263,6 +296,9 @@ const r2 = (n) => Math.round(n * 100) / 100;
  * @param {string} option @param {string} set @param {Record<string, any>[]} results @param {Record<string, any>} header @param {Tolerances} [tol]
  * @param {Record<string, any>[]} [ruledEntries]
  */
+/** task-574 (GROUNDER-HARNESS-8 item 6): the line on every row of a layout measured with no override, so it never reads as a lot-specific pass. */
+export const NO_OVERRIDE_LINE = 'measured, no override applied (page carries none)';
+
 export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEntries) => {
   const rows = []; const notPaired = [];
   const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
@@ -287,6 +323,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       if (row.kind === 'overlap') out.other = row.other;
       if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
       out.failed = fails;
+      if (r.noOverride) out.override = NO_OVERRIDE_LINE;
       if (fails.length > 0) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
       rows.push(out);
     }
@@ -387,7 +424,7 @@ export const writeRun = (dir, tables) => {
   return bodies.map((b) => b.p);
 };
 
-const SETS = ['baseline', 'subset', 'full'];
+const SETS = ['baseline', 'subset', 'full', 'lots', 'triples'];
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const TEST_PAGE_DIR = 'src/tests/fixtures/report-page/props';
 export const PAGE_TABLE = 'scripts/surfaces/_schema/report-page.json';
@@ -396,7 +433,7 @@ const STATE_VALUES = SWITCH.state.values;
 /** Parse and check the run arguments; { args } or { refusal } (plan 7a: refused before anything is launched). */
 export const parseArgs = (argv) => {
   const [cmd, ...rest] = argv;
-  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full [--states a,b] [--options o1,...] [--card task-N] [--ruled <file>]' };
+  if (cmd !== 'run') return { refusal: 'report-compare: usage: run --mock <path> --sha <sha256> --out <dir> --set baseline|subset|full|lots|triples [--states a,b] [--options o1,...] [--card task-N] [--ruled <file>]' };
   const a = {};
   for (let i = 0; i < rest.length; i += 2) {
     const k = rest[i]; const v = rest[i + 1];
@@ -422,7 +459,7 @@ export const parseArgs = (argv) => {
 };
 
 /** The layouts of a set. */
-export const layoutsOf = (set, states) => (set === 'baseline' ? [{ ...DEFAULT_LAYOUT }] : set === 'subset' ? subset(states) : fullSet());
+export const layoutsOf = (set, states) => (set === 'baseline' ? [{ ...DEFAULT_LAYOUT }] : set === 'subset' ? subset(states) : set === 'lots' ? lotsSet() : set === 'triples' ? triplesSet() : fullSet());
 
 /** A path as written into a table: under the home folder it is written from ~, so no machine user name enters the repo. */
 export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`${home}${path.sep}`) ? `~${p.slice(home.length)}` : p);
@@ -430,7 +467,7 @@ export const homeRel = (p, home = os.homedir()) => (p === home || p.startsWith(`
 const readOrNull = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
 
 /** The test pages a run reads (hashed before and after the run). */
-const testPagesOf = (root) => [...new Set([...Object.values(OPTIONS).map((o) => o.page), ...Object.values(STATE_PAGE)].filter((p) => p && p !== 'own'))].map((p) => path.join(root, TEST_PAGE_DIR, `${p}.mobile.json`));
+export const testPagesOf = (root) => [...[...new Set([...Object.values(OPTIONS).map((o) => o.page), ...Object.values(STATE_PAGE)].filter((p) => p && p !== 'own'))].map((p) => path.join(root, TEST_PAGE_DIR, `${p}.mobile.json`)), path.join(root, SIX_LOTS_FILE)];   // task-574: + six-lots.json
 
 /** The default spawn: the root e2e runner with this tool's own config (the runner name is joined so no command line carries it whole). */
 const defaultSpawn = (env) => spawnSync('npx', ['play' + 'wright', 'test', '--config', 'tests/e2e/report-compare.config.ts'], { cwd: REPO, stdio: 'inherit', env: { ...process.env, ...env } });
@@ -489,7 +526,8 @@ export const run = (argv, deps = {}) => {
       const results = jobs.filter((j) => j.option === option).map((j) => {
         if (j.notPaired) return { layout: j.layout, notPaired: j.notPaired };
         const m = measured.find((x) => x.option === option && JSON.stringify(x.layout) === JSON.stringify(j.layout));
-        return m ?? { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
+        if (!m) return { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
+        return j.appPage && j.appPage.override === undefined ? { ...m, noOverride: true } : m;
       });
       return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header, TOLERANCES, ruledEntries) };
       });

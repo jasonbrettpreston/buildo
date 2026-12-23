@@ -320,3 +320,25 @@ describe('task-138 T17: the gallery label falls back to the title only for a sec
     expect(problemsOf(() => buildPage(withO7(), { ...reportCtx, page: none })).some((p) => /^RR-PAGE o7\.gal\.region: 0 built label parts/.test(p))).toBe(true);
   });
 });
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1348 item 2, fe.69): the per-option scene facts travel in the page with a closed-key check in the validConcepts form:
+// a bad entry is dropped whole (that option keeps its saved picture), none left is null.
+describe('task-574 validScenes (T34)', () => {
+  it('T34 validScenes drops an unknown key, a non-boolean corner or lane, a non-integer storeys, a non-string roof; a dropped entry leaves the saved picture', async () => {
+    const core = (await import('../../lib/surfaces/report/core')) as unknown as { validScenes: (x: unknown) => Record<string, unknown> | null };
+    const good = { corner: true, lane: false, storeys: 2, roof: 'pitched' };
+    expect(core.validScenes({ o1: good, o7: { corner: false, lane: false, storeys: null, roof: null } })).toEqual({ o1: good, o7: { corner: false, lane: false, storeys: null, roof: null } });
+    for (const bad of [{ ...good, depth: 3 }, { ...good, corner: 'yes' }, { ...good, lane: null }, { ...good, storeys: 2.5 }, { ...good, storeys: '2' }, { ...good, roof: 7 }, { corner: true, lane: false, storeys: 2 }]) {
+      expect(core.validScenes({ o1: good, o2: bad })).toEqual({ o1: good });
+    }
+    expect(core.validScenes({ o2: { ...good, roof: 7 } })).toBeNull();
+    for (const notObj of [null, [], 'x', undefined]) expect(core.validScenes(notObj)).toBeNull();
+  });
+  // T42 (task-574 review#1, round 1 fix): a storeys count below one is not drawable, so the entry is dropped and the option keeps its saved picture.
+  it('T42 validScenes drops a storeys of 0 or below and keeps 1 to 4', async () => {
+    const core = (await import('../../lib/surfaces/report/core')) as unknown as { validScenes: (x: unknown) => Record<string, unknown> | null };
+    const good = { corner: false, lane: true, storeys: 1, roof: null };
+    for (const n of [0, -3, -0]) expect(core.validScenes({ o1: good, o2: { ...good, storeys: n } })).toEqual({ o1: good });
+    for (const n of [1, 2, 3, 4]) expect(core.validScenes({ o2: { ...good, storeys: n } })).toEqual({ o2: { ...good, storeys: n } });
+  });
+});

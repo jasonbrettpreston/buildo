@@ -353,6 +353,23 @@ const ENGINE_RAW = {
 export type EngineNumbers = typeof ENGINE_RAW;
 /** The engine's tables, deeply readonly; an instance works on its own JSON copy. */
 export const ENGINE_NUMBERS: DeepReadonly<EngineNumbers> = ENGINE_RAW;
+/** task-574 C3 (MF-161, plan A10; mock v34): the opening loader engine numbers.
+ *  NB_LIMITS: the neighbour sizing bounds (M:5309). NB_ROOF: the one-storey loader neighbours' roof rise above the 3.0 m wall top, metres (V21S.nbRoof,
+ *  M:3410, RR-1191 (1), RR-1200 roof 1). CORNER_CITY: the corner lot in the drawn city, block i 0, j 0, north row, lots 13, 14 and 15, the lot itself
+ *  lot 15 (M:5368); its x0 (BX0 + 15 LW) is computed in buildScene.ts. LOADER_ROWS: rows 0, 1, 2, 4 and 5 as LDR_ROWS (M:7450-7459) leaves them at
+ *  storeys 2, written by the scratch generator from the v34 run (its sha in engine-port-record.json; fixtures/engine/loader.parity.json checks them). */
+export const LOADER_NUMBERS = {
+  NB_LIMITS: { w: [3.0, 6.5], d: [6, 24], h: [4, 15] },
+  NB_ROOF: { west: 2.4, east: 2.2 },
+  CORNER_CITY: { i: 0, j: 0, lots: [13, 14, 15], lot: 15 },
+} as const;
+export const LOADER_ROWS: Readonly<Record<0 | 1 | 2 | 4 | 5, EngineRow>> = {
+  0: {"pieces":[{"id":"e1","k":"box","b":[0.9,6.7,6,17,0,3],"m":"ctx"},{"id":"eroof","k":"gable","b":[0.9,6.7,6,17,3,5.4],"ax":"y","m":"ctx"}]},
+  1: {"pieces":[{"id":"f1","k":"box","b":[0.9,6.7,6,23,0,2.8],"m":"neu","in":{"grow":[0.9,6.7,6,23,0,0.05],"d":540,"u":700,"was":"slide","order":1}},{"id":"f2","k":"box","b":[0.9,6.7,6,23,2.8,5.6],"m":"neu","in":{"grow":[0.9,6.7,6,23,2.8,2.8499999999999996],"d":940,"u":520,"was":"drop","order":1}},{"id":"roofP","k":"gable","b":[0.9,6.7,6,23,5.6,8],"m":"neu","ax":"y","in":{"grow":[0.9,6.7,6,23,8.4,8.450000000000001],"d":1980,"u":480,"was":"drop","order":1}}],"out":{"eroof":{"lift":7,"d":0,"u":380},"e2":{"lift":7,"d":80,"u":380},"e1":{"lift":7,"d":160,"u":380}}},
+  2: {"pieces":[{"id":"f1","k":"box","b":[0.9,6.7,6,23,0,2.8],"m":"neu"},{"id":"f2","k":"box","b":[0.9,6.7,6,23,2.8,5.6],"m":"neu","in":{"grow":[0.9,6.7,6,23,2.8,2.8499999999999996],"d":600,"u":520,"was":"drop"}},{"id":"roofF2","k":"box","b":[0.7,6.9,5.8,23.2,5.6,6],"m":"neu","in":{"drop":3.0553600000000003,"d":2240,"u":440,"was":"fall","order":1}}],"out":{"roofP":{"lift":6,"d":0,"u":340},"f3":{"lift":7,"d":60,"u":340},"f2":{"lift":7,"d":120,"u":340}}},
+  4: {"pieces":[{"id":"f1","k":"box","b":[0.3,7.3,6,27,0,2.8],"m":"neu","in":{"grow":[0.9,6.7,6,23,0,2.8],"d":600,"u":700}},{"id":"f2","k":"box","b":[0.3,7.3,6,27,2.8,5.6],"m":"neu","in":{"grow":[0.9,6.7,6,23,2.8,5.6],"d":840,"u":700}},{"id":"roofP","k":"gable","b":[0.3,7.3,6,27,5.6,8],"m":"neu","ax":"y","in":{"grow":[0.9,6.7,6,23,5.6,8],"d":1080,"u":700}}],"out":{"roofF":{"lift":6,"d":0,"u":340},"b1":{"into":[0.9,6.7,14.6,14.65,0,3.1],"d":0,"u":460},"b2":{"into":[0.9,6.7,14.6,14.65,3.1,6.2],"d":0,"u":460}}},
+  5: {"pieces":[{"id":"h1","k":"box","b":[0.9,6.7,6,20,0,3.5],"m":"neu","in":{"from":"f1","d":560,"u":620}},{"id":"h2","k":"box","b":[0.9,6.7,6,20,3.5,7],"m":"neu","in":{"from":"f2","d":560,"u":620}},{"id":"hroof","k":"gable","b":[0.9,6.7,6,20,7,9.4],"ax":"y","m":"neu","in":{"from":"roofP","d":560,"u":620}},{"id":"g1","k":"box","b":[1.2,6.4,29.9,36.4,0,2.7],"m":"neu","in":{"grow":[1.2,6.4,29.9,36.4,0,0.05],"d":800,"u":560}},{"id":"g2","k":"box","b":[1.2,6.4,29.9,36.4,2.7,4.9],"m":"neu","in":{"grow":[1.2,6.4,29.9,36.4,2.7,2.75],"d":1360,"u":400}},{"id":"groof","k":"gable","b":[1.2,6.4,29.9,36.4,4.9,6.1],"ax":"x","m":"neu","in":{"grow":[1.2,6.4,29.9,36.4,4.9,4.95],"d":1760,"u":400}}],"out":{"f3":{"into":[0.9,6.7,6,20,7,7],"d":560,"u":620}}},
+};
 /** The motion numbers the ported rowFix and liftH read: grow (m/s, v29-settings.js :15) and PV, the easing's peak speed (v29-motion.js :19).
  *  task-563 C1 (MF-151; PLAN-563-v4 section 1.1): the ceilings, rest speeds, knot sizes and the shortest move the motion rules read (v29-settings.js
  *  :9-18): turn and turnAcc (degrees a second, and a second per second), place and placeAcc (px at a 390 px phone), scale and scaleAcc (percent),

@@ -1,0 +1,6 @@
+# GROUNDER-COMPARE-7 follow-up (same sonnet Explore grounder, read-only), set lots, 2026-12-23
+RULING
+1. report-back hit rows: owner task-565 ADOPT.SHELL (#9, task-565:65; dated note task-565:99). The nf miss-screen rows (group other: states.lifecycle.miss, miss.note, back_to_search.text): no open card claims them (task-579, 566, 567, 575, 576 do not; the screens were built by task-267 LOAD.2); record "owner: none on record", with a question to the orchestrator (task-565 ADOPT.SHELL or a later state-screens card).
+2. M2 for set lots stands met in the MF-151 form with the same conditions (lotDependentLayouts 0 for all 10 drawn options; none of the extra groups is drawn by a file this card changed). C8 (6ca1c32a3) needs no re-run if the drawnSha the tool computes at 6ca1c32a3 equals the tables' header drawnSha.
+CONDITIONS: docs/reports/red-evidence/MF-161/m2-compare-lots-after.txt in the MF-151 form with the run tip, the C8 no-re-run reason (drawnSha equality), the 60 no-override nf rows per option, the owners line, the not-proven line.
+Lane check: drawnSha at 6ca1c32a3 = 1fe6a22bca73d149175f0c58f761c6e48d11ba98071bd23e336ece20896bbd63 = the tables' header drawnSha (equal; no re-run).

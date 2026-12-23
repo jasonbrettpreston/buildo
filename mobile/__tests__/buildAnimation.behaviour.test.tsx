@@ -179,7 +179,8 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
   it('BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
     // task-572 C4 re-pin: thumbXmls leaves the allowed set with the cover (prior: + thumbXmls(f.cover.thumbScale)[i] ?? '')
-    const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML)$/;
+    // task-574 C4 re-pin: the city takes the stage's lot (prior: cityXmlOf())
+    const allowed = /^(cityXmlOf\(stageLot\)|f\.model\.xml|markXmlOf\(\)|TICK_XML)$/;
     const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
     expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5); // task-572 C3a re-pin: + the intro's brand mark (prior 5); C4: the cover's mark and pictures go (prior 6); C5: + the closing's brand mark (prior 4)
     expect(bad(src)).toEqual([]);
@@ -747,5 +748,41 @@ describe('task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41)', () => {
         r.unmount();
       }
     }
+  });
+});
+
+// task-574 C4 (MF-161, plan A10, A11; T18, T32): the stage draws its lot. The lot reaches frameOf, cityXmlOf and stillFrameOf; the still is re-made
+// when the lot changes; a 375-wide mount draws the interior and the corner city.
+describe('task-574 the stage per lot', () => {
+  const CORNER = { corner: true, lane: true };
+  it('T18 the stage passes its lot to frameOf, cityXmlOf and stillFrameOf (Reduce Motion), and the still is re-made when the lot changes', () => {
+    const frame = jest.spyOn(frameLib, 'frameOf'), city = jest.spyOn(frameLib, 'cityXmlOf'), still = jest.spyOn(frameLib, 'stillFrameOf');
+    render(<BuildAnimation {...props({ lot: CORNER })} />);
+    at(1500);
+    expect(frame.mock.calls.at(-1)?.[4]).toEqual(CORNER);
+    expect(city.mock.calls.at(-1)?.[0]).toEqual(CORNER);
+    screen.unmount();
+    const r = render(<BuildAnimation {...props({ reduceMotion: true, lot: { corner: true, lane: null } })} />);
+    expect(still.mock.calls.at(-1)?.[1]).toEqual({ corner: true, lane: false });
+    const n = still.mock.calls.length;
+    r.rerender(<BuildAnimation {...props({ reduceMotion: true, lot: { corner: false, lane: true } })} />);
+    expect(still.mock.calls.length).toBeGreaterThan(n);
+    expect(still.mock.calls.at(-1)?.[1]).toEqual({ corner: false, lane: true });
+  });
+  it('T32 a 375 wide mount of an interior and a corner stage', () => {
+    const cityOf = (lot: BuildAnimationProps['lot']): string => {
+      render(<BuildAnimation {...props({ lot })} />);
+      layout('build-animation', { y: 103, width: 375, height: 900 });
+      layout('build-scene', { width: 343, height: 421.56 });
+      at(1500);
+      const xml = String(screen.getByTestId('build-city').props.xml);
+      expect(String(screen.getByTestId('build-model').props.xml).length).toBeGreaterThan(0);
+      screen.unmount();
+      return xml;
+    };
+    const interior = cityOf(null), corner = cityOf({ corner: true, lane: false });
+    expect(interior).toBe(frameLib.cityXmlOf(frameLib.INTERIOR));
+    expect(corner).toBe(frameLib.cityXmlOf({ corner: true, lane: false }));
+    expect(corner).not.toBe(interior);
   });
 });

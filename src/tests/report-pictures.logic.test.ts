@@ -23,7 +23,8 @@ const allRows = (over: Record<string, string> = {}, status: Record<string, strin
 const lot = (corner: unknown = false) => ({ id: 485, parcel_id: 'T485-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', frontage_m: '10', is_corner_lot: corner } });
 const factsOf = (rows: StoredRow[], corner: unknown = false) => (projectStoredPage({ lot: lot(corner), stamp: STAMP, rows, current: CURRENT_SEED_SHAS }) as unknown as { picture_facts: Record<string, PictureFacts> }).picture_facts;
 
-const F = (o: Partial<PictureFacts> = {}): PictureFacts => ({ corner: false, storeys: 3, frontage_m: 10, lot_size_m2: 300, roof: null, ...o });
+// task-574 (MF-161): + lane and entered (the picture facts gain them). Prior form: the five members, typed.
+const F = (o: Partial<PictureFacts> = {}): PictureFacts => ({ corner: false, lane: false, entered: null, storeys: 3, frontage_m: 10, lot_size_m2: 300, roof: null, ...o }) as PictureFacts;
 const LIMITS = [
   { variable_key: 'media_upload_max_bytes', variable_value: '2000000' }, { variable_key: 'media_signed_url_ttl_seconds', variable_value: '600' },
   { variable_key: 'media_list_page_max', variable_value: '50' }, { variable_key: 'media_list_cache_seconds', variable_value: '60' },
@@ -96,14 +97,17 @@ describe('the facts: o1 and o2 read the storeys their side line states; the page
     expect(factsOf(allRows({ storeys_fit: '2.5' })).o2?.storeys).toBeNull();
     expect(factsOf(allRows({ storeys_fit: 'NaN' })).o2?.storeys).toBeNull();
   });
-  it('corner true, false and null, as read', () => {
+  // task-574 (MF-161, T7; RR-1040 "if no corner lot designation or unknow - run the interior lot"): a null corner now reads interior (false) in the picture
+  // facts. Prior title and pin: "corner true, false and null, as read", null read as null.
+  it('T7 corner true, false and null read true, false and false (an unknown corner is interior)', () => {
     expect(factsOf(allRows(), true).o1?.corner).toBe(true);
     expect(factsOf(allRows(), false).o1?.corner).toBe(false);
-    expect(factsOf(allRows(), null).o1?.corner).toBeNull();
+    expect(factsOf(allRows(), null).o1?.corner).toBe(false);
   });
   it('pictureFactsOf is pure over its inputs and gives every option section a fact set', () => {
     const f = pictureFactsOf(lot(true), (k: string) => (k === 'o2.side.storeys' ? '4' : null), ['o1', 'o2']);
-    expect(f).toEqual({ o1: { corner: true, storeys: null, frontage_m: 10, lot_size_m2: 300, roof: null }, o2: { corner: true, storeys: 4, frontage_m: 10, lot_size_m2: 300, roof: null } });
+    // task-574 (MF-161): + lane (no abuts_laneway column here: false) and entered (null outside the renovations). Prior pin: the five members only.
+    expect(f).toEqual({ o1: { corner: true, lane: false, entered: null, storeys: null, frontage_m: 10, lot_size_m2: 300, roof: null }, o2: { corner: true, lane: false, entered: null, storeys: 4, frontage_m: 10, lot_size_m2: 300, roof: null } });
   });
 });
 
@@ -724,5 +728,62 @@ describe('task-126 C7 the renovation From the side keys', () => {
       expect(f.rows.some((r) => r.side === e?.side && r.building === e?.building && r.roof === e?.roof), k).toBe(true);
     }
     expect(Object.values(TWINS).map((k) => f.keys[`${k}/side`]?.side)).toEqual(['7', 'r5', 'r4', 'r3', 'r2', 'r1']);
+  });
+});
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1344, RR-1346, RR-1040, RR-1039): one resolver for the lot, the storeys and the per-option scene facts. Read through a cast
+// so the type check passes before the exports exist (the task-138 form above).
+type SceneFact = { corner: boolean; lane: boolean; storeys: number | null; roof: string | null };
+const R = P as unknown as {
+  newBuildStoreys: (raw: unknown) => number | null; renoLoaderStoreys: (entered: unknown) => number | null;
+  sceneFactsOf: (facts: Record<string, PictureFacts>) => Record<string, SceneFact>; lotFactsOf: (c: Record<string, unknown>) => { corner: boolean | null; lane: boolean | null };
+};
+const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+const NEW_BUILD = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o8'];
+const FX = (o: Record<string, unknown> = {}): PictureFacts => ({ ...F(), ...o }) as PictureFacts;
+describe('task-574 the lot, storeys and scene facts resolver', () => {
+  it('T8 newBuildStoreys and sceneFactsOf at raw 0, 1, 4, 5 and null give null, 2, 4, 4 and null; mainKeyOf unchanged for them', () => {
+    expect([0, 1, 4, 5, null].map((n) => R.newBuildStoreys(n))).toEqual([null, 2, 4, 4, null]);
+    expect([-1, Number.NaN, Number.POSITIVE_INFINITY].map((n) => R.newBuildStoreys(n))).toEqual([null, null, null]);
+    for (const [raw, want] of [[0, null], [1, 2], [4, 4], [5, 4], [null, null]] as Array<[number | null, number | null]>) {
+      expect(R.sceneFactsOf({ o1: FX({ storeys: raw }) }).o1?.storeys).toBe(want);
+      expect(mainKeyOf('o1', FX({ storeys: raw }))).toBe(mainKeyOf('o1', F({ storeys: raw })));
+    }
+  });
+  it('T9 lane true, false and null without the stamp read true, false and false', () => {
+    const laneOf = (v: unknown) => pictureFactsOf({ columns: { lot_size_sqm: '300', frontage_m: '10', is_corner_lot: false, abuts_laneway: v } }, () => null, ['o1']).o1 as PictureFacts & { lane: unknown };
+    expect([true, false, null, undefined].map((v) => laneOf(v).lane)).toEqual([true, false, false, false]);
+  });
+  it('T10 sceneFactsOf over every option: corner and lane booleans, storeys 2-4 for new builds and 1-3 for renovations, o1 and o2 with their fixed roof', () => {
+    const facts = Object.fromEntries([...NEW_BUILD, ...RENO].map((o) => [o, FX({ corner: true, lane: true, storeys: 9, entered: 0.5, roof: o === 'o3' ? 'flat' : null })]));
+    const s = R.sceneFactsOf(facts);
+    expect(Object.keys(s).sort()).toEqual([...NEW_BUILD, ...RENO].sort());
+    for (const o of [...NEW_BUILD, ...RENO]) expect([o, s[o]?.corner, s[o]?.lane]).toEqual([o, true, true]);
+    for (const o of NEW_BUILD) expect([o, s[o]?.storeys]).toEqual([o, 4]);
+    for (const o of RENO) expect([o, s[o]?.storeys, s[o]?.roof]).toEqual([o, 1, null]);
+    expect([s.o1?.roof, s.o2?.roof, s.o5?.roof, s.o6?.roof, s.o3?.roof, s.o4?.roof, s.o8?.roof]).toEqual(['pitched', 'flat_or_shallow_roof', 'pitched', 'pitched', 'flat', null, null]);
+    const unknown = R.sceneFactsOf({ o1: FX({ corner: null, storeys: null }), o9: FX({ entered: null }) });
+    expect(unknown.o1).toEqual({ corner: false, lane: false, storeys: null, roof: 'pitched' });
+    expect(unknown.o9).toEqual({ corner: false, lane: false, storeys: null, roof: null });
+  });
+  it('T36 the per-option table: every renovation at entered 0 to 4 and null; o7 reads the entered storeys, never the fitted Back storeys', () => {
+    const want: Array<[number | null, number | null]> = [[0, null], [0.5, 1], [1, 1], [1.5, 2], [2, 2], [2.5, 3], [3, 3], [3.5, 3], [4, 3], [null, null]];
+    for (const [entered, w] of want) for (const o of RENO) expect([o, entered, R.sceneFactsOf({ [o]: FX({ entered }) })[o]?.storeys]).toEqual([o, entered, w]);
+    for (const back of [1, 3, 5, null]) expect(R.sceneFactsOf({ o7: FX({ storeys: back, entered: 2 }) }).o7?.storeys).toBe(2);
+    expect(R.sceneFactsOf({ o1: FX({ roof: null }), o2: FX({ roof: null }) })).toMatchObject({ o1: { roof: 'pitched' }, o2: { roof: 'flat_or_shallow_roof' } });
+    const viaProject = pictureFactsOf(lot(false), () => null, ['o7', 'o9', 'o1'], () => null, 2.5) as Record<string, PictureFacts & { entered: unknown }>;
+    expect([viaProject.o7?.entered, viaProject.o9?.entered, viaProject.o1?.entered]).toEqual([2.5, 2.5, null]);
+  });
+  it('T28 the lane column: the stored read copies abuts_laneway; the page facts carry lane; with no stamp both flags read null and lane reads false', () => {
+    const stored = fs.readFileSync(path.join(process.cwd(), 'src/lib/report-projection/read-stored.ts'), 'utf8');
+    expect(stored).toMatch(/LANE_COLUMNS: string\[\] = \['abuts_laneway'\]/);
+    expect(stored).toMatch(/\[\.\.\.PARCEL_COLUMNS, \.\.\.LANE_COLUMNS, \.\.\.RESOLUTION_COLUMNS\]/);
+    const withLane = { id: 485, parcel_id: 'T485-LOT', address: null, zoning: null, columns: { lot_size_sqm: '300', frontage_m: '10', is_corner_lot: true, abuts_laneway: true } };
+    const f = (projectStoredPage({ lot: withLane, stamp: STAMP, rows: allRows(), current: CURRENT_SEED_SHAS }) as unknown as { picture_facts: Record<string, PictureFacts & { lane: unknown }> }).picture_facts;
+    expect([f.o1?.corner, f.o1?.lane]).toEqual([true, true]);
+    expect(R.lotFactsOf({ is_corner_lot: null, abuts_laneway: null })).toEqual({ corner: null, lane: null });
+    const noStamp = { ...withLane, columns: { ...withLane.columns, is_corner_lot: null, abuts_laneway: null } };
+    const g = (projectStoredPage({ lot: noStamp, stamp: STAMP, rows: allRows(), current: CURRENT_SEED_SHAS }) as unknown as { picture_facts: Record<string, PictureFacts & { lane: unknown }> }).picture_facts;
+    expect([g.o1?.corner, g.o1?.lane]).toEqual([false, false]);
   });
 });

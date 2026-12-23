@@ -1,0 +1,4 @@
+# C2 generators: emit-mobile-surfaces.mjs --write then the check (surfaces ok), report-page-capture.ts (page goldens: 41 changed, fingerprint lines only), report-capture.ts --check (72 goldens, 0 stale), reportScreens.golden props check (56 passed, no write needed), surface registry and the descriptor 118 -> 120 (scenes, roof) with the census twin; the SQL ledger unchanged at C2
+$ git diff src/tests/fixtures/report-page/ scripts/surfaces/parcel_product/F06 | grep '^[-+] ' | grep -vc 'report-page.json'
+0
+ 7 files changed, 99 insertions(+), 11 deletions(-)

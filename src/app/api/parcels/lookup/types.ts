@@ -222,6 +222,8 @@ export const ReportPageViewSchema = z
     house: z.object({ storeys: z.array(z.object({ value: z.number(), label: z.string() }).strict()).min(1), start: z.number().int().nonnegative(), footprint_min_sqft: z.number() }).strict().optional(),
     // task-557 (MF-145, PLAN-557-v2 section 2.6): the three chip counts the server made (core validCounts closes the ids and order), strict at every level.
     counts: z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }).strict()).optional(),
+    // task-574 (MF-161, A14): the per-option scene facts (core validScenes), keyed by option id, strict at every level.
+    scenes: z.record(z.string(), z.object({ corner: z.boolean(), lane: z.boolean(), storeys: z.number().int().nullable(), roof: z.string().nullable() }).strict()).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;
@@ -245,6 +247,8 @@ export const CheckedViewSchema = z
     min_ms: Ms,
     paced: z.boolean(),
     href: z.null(),
+    // task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7): the lot's corner and lane as read (null = no centreline stamp); the loader draws them.
+    lot: z.object({ corner: z.boolean().nullable(), lane: z.boolean().nullable() }).strict(),
   })
   .strict();
 export type CheckedView = z.infer<typeof CheckedViewSchema>;

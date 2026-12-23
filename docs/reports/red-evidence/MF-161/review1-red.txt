@@ -1,0 +1,4 @@
+review#1 red at bd123fa74 before the fix: report-gallery.logic.test.ts -t T42
+   × task-574 validScenes (T34) > T42 validScenes drops a storeys of 0 or below and keeps 1 to 4 3ms
+     → expected { o1: { corner: false, …(3) }, …(1) } to deeply equal { o1: { corner: false, …(3) } }
+      Tests  1 failed | 28 skipped (29)

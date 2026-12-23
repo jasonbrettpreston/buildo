@@ -1,0 +1,6 @@
+# C1 generators: node scripts/violations/generate-surface-registry.mjs (both 127 files; only the registry row's data_story count moved), node scripts/analysis/src-sql-ledger.mjs --write (fingerprints of what-we-checked.ts and read-stored.ts), the descriptor whitelist 115 -> 118 (lot, corner, lane) with its two stated counts and the census twin copied
+ docs/reports/generated/127-surface-registry.md                 |  2 +-
+ scripts/steps/_schema/src-sql-ledger.json                      | 10 +++++++---
+ scripts/surfaces/_schema/census/contracts.json                 |  9 ++++++---
+ .../F02/contracts/contract_parcels_lookup.descriptor.json      |  9 ++++++---
+ 4 files changed, 20 insertions(+), 10 deletions(-)

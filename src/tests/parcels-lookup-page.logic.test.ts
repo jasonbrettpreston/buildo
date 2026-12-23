@@ -236,7 +236,9 @@ describe('task-485 the main pictures ride the page', () => {
     src: 'https://store.test/sign/report_image/x.png?t=1', expires_at: '2026-12-10T12:10:00.000Z',
     desktop: { asset_id: ID, alt: 'A two-storey house with a pitched roof', src: 'https://store.test/sign/report_image/y.png?t=1', expires_at: '2026-12-10T12:10:00.000Z' },
   };
-  const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
+  // task-574 (MF-161): + lane and entered; the page then carries scenes built from these facts (sceneFactsOf). Prior literal: the five members.
+  const FACTS = { o1: { corner: false, lane: false, entered: null, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } } as Record<string, PictureFacts>;
+  const SCENES = { o1: { corner: false, lane: false, storeys: 2, roof: 'pitched' } };
   it('with picture facts: one read with those facts, and page.images carries the phone and desktop pictures', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     vi.mocked(readOptionPictureSet).mockResolvedValueOnce({ images: { o1: IMG }, concepts: {}, sides: {} } as never); // task-525 C7: + sides
@@ -251,7 +253,15 @@ describe('task-485 the main pictures ride the page', () => {
     expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
     expect(readOptionPictureSet).not.toHaveBeenCalled();
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
-    expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+    expect((await call()).body.data?.page).toEqual({ ...PAGE, scenes: SCENES }); // task-574: + scenes from the facts; task-564 C3: prior pin GOLDEN.view
+  });
+  it('task-574 page.scenes is built from the picture facts, on the fast stored read too; no facts, no scenes key', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: { ...FACTS, o9: { ...FACTS.o1!, entered: 2.5 } as PictureFacts } });
+    expect(((await call()).body.data?.page as Json).scenes).toEqual({ ...SCENES, o9: { corner: false, lane: false, storeys: 3, roof: null } });
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+    expect(((await call('parcelId=P-48&fast=1')).body.data?.page as Json).scenes).toEqual(SCENES);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+    expect(Object.keys((await call()).body.data?.page as Json)).not.toContain('scenes');
   });
   it('the fast read and a lookup with no page read no pictures', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
@@ -282,7 +292,9 @@ describe('task-485 the main pictures ride the page', () => {
 // read, a lookup with no page and the report data switch off (readOrComputeLot gives no page and no picture facts) read none and send no concepts key.
 // (task-556, dated 2026-12-21: prior wording named the web live switch.)
 describe('task-525 the concepts ride the page', () => {
-  const FACTS: Record<string, PictureFacts> = { o1: { corner: false, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } };
+  // task-574 (MF-161): + lane and entered; the page then carries scenes built from these facts (sceneFactsOf). Prior literal: the five members.
+  const FACTS = { o1: { corner: false, lane: false, entered: null, storeys: 2, frontage_m: 10, lot_size_m2: 300, roof: null } } as Record<string, PictureFacts>;
+  const SCENES = { o1: { corner: false, lane: false, storeys: 2, roof: 'pitched' } };
   const CONCEPTS = JSON.parse(read('src/tests/fixtures/report-page/gallery.mobile.json')).response_fixture.concepts as Json;
   it('with concepts: page.concepts is the signed list, the page is built with them (gallery parts), and the lot response is not mutated', async () => {
     const response = JSON.parse(JSON.stringify(GOLDEN.response_fixture)) as Json;
@@ -314,7 +326,7 @@ describe('task-525 the concepts ride the page', () => {
   it('with no concepts the page is the golden view, byte for byte, and has no concepts key', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     const page = (await call()).body.data?.page as Json;
-    expect(page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+    expect(page).toEqual({ ...PAGE, scenes: SCENES }); // task-574: + scenes from the facts; task-564 C3: prior pin GOLDEN.view
     expect(Object.keys(page)).not.toContain('concepts');
     expect(Object.keys(page)).not.toContain('sides'); // task-525 C7
   });

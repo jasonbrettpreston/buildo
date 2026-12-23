@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the lot's corner, lane and storeys from one source for the
   loaders, the pictures and the main viewer, the corner scene ported, six sample
   lots (ADOPT.LOTSET; RR-1344, RR-1346, RR-1347, RR-1104)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T16:48:00Z'
+updated_date: '2026-12-23T21:27:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -34,6 +34,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mclotset574/REPORT.md
+  - docs/reports/lanes/2026-12-23/mclotset574/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mclotset574/TRIAGE.md
+  - docs/reports/lanes/2026-12-23/mclotset574/FIX-CHECK.md
 priority: high
 type: build
 ordinal: 245210
@@ -70,47 +74,47 @@ Source: the scope grounder texts ~/Buildo-scratch/lanes-20261223/storeys-lot-lan
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
-Files: src/lib/parcels/what-we-checked.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/steps/_schema/src-sql-ledger.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-lots/six-lots.json, src/lib/surfaces/report/core.ts, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/03-mobile/99_mobile_state_architecture.md, src/tests/report-lotset-mirror.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-pictures.property.test.ts, src/tests/report-checked-producer.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/factories.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, mobile/__tests__/fixtures/engine/loader.parity.json, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/schemas.test.ts
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json, docs/reports/panels/MF-161.json, docs/reports/red-evidence/MF-161/, src/lib/parcels/what-we-checked.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, src/lib/report-projection/read-stored.ts, src/lib/report-projection/pictures.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_lookup.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/steps/_schema/src-sql-ledger.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-lots/six-lots.json, src/lib/surfaces/report/core.ts, mobile/src/lib/schemas.ts, mobile/src/lib/buildScene.ts, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/app/(auth)/report-compare.tsx, scripts/analysis/report-compare.mjs, tests/e2e/report-compare.measure.ts, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/03-mobile/99_mobile_state_architecture.md, src/tests/report-lotset-mirror.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/report-pictures.property.test.ts, src/tests/report-checked-producer.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/factories.ts, src/tests/fix-tune.logic.test.ts, src/tests/surfaces/report-compare.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, mobile/__tests__/fixtures/engine/loader.parity.json, mobile/__tests__/engineParity.logic.test.ts, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/schemas.test.ts, src/tests/customer-report-read.logic.test.ts, scripts/steps/_schema/consumer-registry.json, docs/specs/01-pipeline/55_source_parcels.md, docs/specs/01-pipeline/62_source_centreline.md, mobile/__tests__/buildScene.logic.test.ts, src/tests/property/buildFrame.property.test.ts, src/tests/surfaces/option-literal-scan.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
-- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
-- [ ] #4 M4: every field the component shows traces to the signed field table or a page-text key; no literal in a binding.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
-- [ ] #8 The fast read's checked view carries `corner` and `lane` as boolean or null, nulled where centreline_dataset_version_when_enriched is NULL; a test pins the three states of each.
-- [ ] #9 A null corner draws the interior loader; a null lane draws no lane strip; a lane lot draws the strip; the lane strip is no longer always drawn (the loader sets lane on every instance; the module default at buildScene.ts:755 stays true for the web landing).
-- [ ] #10 A corner lot draws the side street, the corner neighbours and the corner city layer as the mock's `LE` does (M:7450-7463, M:7752-7762, M:7861-7870) and the neighbour list is the mock's one-storey L_NB; the neighbour list and city numbers are engine data; a keyed engine getter replaces the module constant (buildFrame.ts:39).
-- [ ] #11 The loader's storeys stay at 2 until the report is ready; no storeys input reaches it before the page.
-- [ ] #12 One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader.
-- [ ] #13 pictureFactsOf reads a null corner as interior (RR-1040), with tests for storeys 1, 4, 5 and null.
-- [ ] #14 The response carries per-option scene facts as declared derived keys, fail closed to the saved picture when a fact is null; the page table and the generator declare them.
-- [ ] #15 Six fixtures and the compare pairing exist; `notPairedReason` (report-compare.mjs:120) no longer answers "no app test page" for storeys 1 and 3, lot c or lane 1; the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard.
-- [ ] #16 A mirror test over the six lots asserts the picture key, the concept set, the loader inputs, renoLoaderStoreys, drawLot and the o10 plus-one rule, and the scene facts agree.
-- [ ] #17 Frame tests at corner true and false and lane on and off exist for the loader, and engine parity covers the keyed instance with the loader rows and neighbours.
-- [ ] #18 The harness route (mobile/app/(auth)/report-compare.tsx) accepts dev-only lot, lane and storeys overrides over a captured page; a production bundle keeps none (the existing `__DEV__` form).
-- [ ] #19 A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot.
-- [ ] #20 No option 5 or 6 or `lot.laneway` row is switched on by this card.
-- [ ] #21 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #22 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- [x] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
+- [x] #4 M4: every field the component shows traces to the signed field table or a page-text key; no literal in a binding.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [x] #8 The fast read's checked view carries `corner` and `lane` as boolean or null, nulled where centreline_dataset_version_when_enriched is NULL; a test pins the three states of each.
+- [x] #9 A null corner draws the interior loader; a null lane draws no lane strip; a lane lot draws the strip; the lane strip is no longer always drawn (the loader sets lane on every instance; the module default at buildScene.ts:755 stays true for the web landing).
+- [x] #10 A corner lot draws the side street, the corner neighbours and the corner city layer as the mock's `LE` does (M:7450-7463, M:7752-7762, M:7861-7870) and the neighbour list is the mock's one-storey L_NB; the neighbour list and city numbers are engine data; a keyed engine getter replaces the module constant (buildFrame.ts:39).
+- [x] #11 The loader's storeys stay at 2 until the report is ready; no storeys input reaches it before the page.
+- [x] #12 One resolver supplies corner, lane, storeys (nearest set) and roof to the loader, the picture facts, the scene facts and the renovation loader.
+- [x] #13 pictureFactsOf reads a null corner as interior (RR-1040), with tests for storeys 1, 4, 5 and null.
+- [x] #14 The response carries per-option scene facts as declared derived keys, fail closed to the saved picture when a fact is null; the page table and the generator declare them.
+- [x] #15 Six fixtures and the compare pairing exist; `notPairedReason` (report-compare.mjs:120) no longer answers "no app test page" for storeys 1 and 3, lot c or lane 1; the compare map pairs mock st 1 to 2, 2 to 2, 3 to 3 and writes it in the standard.
+- [x] #16 A mirror test over the six lots asserts the picture key, the concept set, the loader inputs, renoLoaderStoreys, drawLot and the o10 plus-one rule, and the scene facts agree.
+- [x] #17 Frame tests at corner true and false and lane on and off exist for the loader, and engine parity covers the keyed instance with the loader rows and neighbours.
+- [x] #18 The harness route (mobile/app/(auth)/report-compare.tsx) accepts dev-only lot, lane and storeys overrides over a captured page; a production bundle keeps none (the existing `__DEV__` form).
+- [x] #19 A dated note in mcadopt-standard.md adds the six-lot subset and the viewer settings list to cards whose drawing depends on the lot.
+- [x] #20 No option 5 or 6 or `lot.laneway` row is switched on by this card.
+- [x] #21 The checklist stages A to F are in the plan (RR-1242).
+- [x] #22 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -619,4 +623,62 @@ regression#8 MED folded Its instances are re
 Dated note 2026-12-23 (plan fold of Plan-Grounder-J6; RR-1358, RR-1359; orchestrator decision under RR-1357 and RR-1311): the Files line gains docs/reports/generated/127-surface-review-queue.md, src/lib/surfaces/report/core.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, src/tests/report-pictures.property.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/factories.ts and src/tests/surfaces/report-gallery.logic.test.ts; mobile/__tests__/fixtures/engine/loader.parity.json replaces corner.parity.json. The standard gains M8 in section 5 and a whole-mock line under the integration seat question, both as dated lines (undo: drop the two lines).
 
 2026-12-23 taken on the board at lane launch (lane mclotset574, worktree /Users/brettpreston_macmini/Buildo-wt-mclotset574, branch wf2/mclotset574), RR-0240
+
+2026-12-23 commit 0 (lane mclotset574): prereg-MF-161-1.json (round 304) with the panel record docs/reports/panels/MF-161.json and the review context context-r2.md, records only, before any frontend path moves.
+
+Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-1 in the lane dir): the Files line gains scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json, docs/reports/panels/MF-161.json and docs/reports/red-evidence/MF-161/ (the commit 0 paths and the plan's red evidence folder, as task-572's line had); the plan hash moves with this edit and its re-grounding is owed to the orchestrator's plan grounder.
+
+2026-12-23 C1 (lane mclotset574): server lot facts; tests T1-T6, T29, T33 written first. Departure (test-only): the three existing producer cases that pass readWhatWeChecked's result to buildTree strip the lot (pacedOf), and the gate test's mocks carry lot (CHECKED_READ), since the producer now returns the lot beside the paced lines.
+
+2026-12-23 C2 (lane mclotset574): tests T7-T11, T27, T28, T34-T36 and the re-pins (report-pictures pure-facts pin gains lane and entered, beside the :100-103 re-pin; parcels-lookup-page FACTS and scenes; fix-tune 120) written first. Departure: the phone page schema's scenes landed in C1 with T6.
+
+Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-2 in the lane dir): the Files line gains src/tests/customer-report-read.logic.test.ts; its route page pin gains scenes (A14) and its lot columns pin gains abuts_laneway (A13), test-only; the 15-statement pin holds. Plan section 3 called the file not changed.
+
+Dated note 2026-12-23 (lane mclotset574, C3): engineFor and its loader parity landed; the four keys equal the v34 LE at first run. The generator runs the v34 page itself in headless Chromium per key rather than a vm over the same code (the page edited in memory only to expose closure values). cityLayerCorner is the engine's cityLayer(true), one function with two caches.
+
+Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-3 in the lane dir): the Files line gains scripts/steps/_schema/consumer-registry.json and the Target Files lines of specs 55 and 62 (generator output for the C1 reads; gate D is enforced at src/tests/gate-consumer-registry.infra.test.ts:153). The plan named only the SQL ledger.
+
+Dated note 2026-12-23 (lane mclotset574, C4; grounder ruling GROUNDER-FILES-4): the Files line gains mobile/__tests__/buildScene.logic.test.ts. The loader's samples move to the mock loader's own L_SAMPLE [2123, 2123, 2198, 3165, 2476, 2847, 2045, 3484] (prior 3184 for options 1, 2 and 4); S5, S6 and S14 re-pinned test-only. The Release-build frame-rate run is OWED (it needs the operator at the phone).
+
+Dated note 2026-12-23 (lane mclotset574, C5; grounder ruling GROUNDER-HARNESS-5): the captured pages carry no scenes and no checked lot, so the harness applies the override to the checked view's lot and to page scenes only where they exist, shows the values on screen, and throws only when nothing carries it (A18 read literally would throw on every page pair, against A15). T25 moves to C6 with the standard note it reads.
+
+Dated note 2026-12-23 (lane mclotset574, C6): the A19 exact texts landed (standard rule 1 note, M8, the whole-mock line, the Spec 99 note); T25 reads the map the standard quotes.
+
+Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-SIZE-6): the review diff was 270,330 over the 265,000 stop after C6; the red evidence c1, c2 and c4 is trimmed to the failing names, the error lines and the totals (the full runs kept in the lane folder), as task-572 did. No code moves; the red proof is kept (names and reasons).
+
+2026-12-23 M2 set triples ran at f8157dc47: 120 pairs passed, every triple pairs, no open row depends on storeys, lot or lane; open rows are report-page groups with owners task-566, task-579, task-567, task-575 (GROUNDER-COMPARE-7); evidence docs/reports/red-evidence/MF-161/m2-compare-after.txt. Set lots running.
+
+2026-12-23 C7 (GROUNDER-HARNESS-8, a build commit before the station): set lots timed out at every state nf layout because appPageOf sent an override to the miss page, which carries neither a checked view nor a page, and the harness throws (GROUNDER-HARNESS-5). Fix: NO_LOT_CARRIER (miss, error) gets no override; those rows carry 'measured, no override applied (page carries none)'; the measure spec sends the override key only when given. T39-T41 added, red at eff78a9a2 (c7-red.txt). Plan correction: lines 328 and 341 read with the HARNESS-5 and HARNESS-8 wording (no override for a page that carries no lot; the throw stays for a pair that asks for one); the A19 note carries the evidence limit.
+
+2026-12-23 C8 (GROUNDER-STATION-9): the station on 5bc9c88d0 failed two tests: the option-literal scan (C2 added the 'o7' literal list and left the 'o10' baseline entry stale) and buildFrame.property (it read loaderEngine timing while the frame reads engineFor(INTERIOR) since C4; GROUNDER-FILES-4 had called it shape-only). Fix: pictures.ts reads the renovation sections from the page table; the scan baseline shrinks by 'o10'; the property reads engineFor(frame.INTERIOR). Files line widened with the two test paths.
+
+2026-12-23 M2 set lots at 5bc9c88d0: 1320 pairs passed, no open row depends on the lot (lotDependentLayouts 0 for every option); the 60 nf rows per option are marked no override; owners per GROUNDER-COMPARE-7 follow-up, with the nf miss-screen rows unowned (question to the orchestrator). State slow re-run at 6ca1c32a3: 120 pairs passed. Evidence docs/reports/red-evidence/MF-161/m2-compare-lots-after.txt.
+
+2026-12-23 output review round 1 (GROUNDER.md, Output-Reviewer-574): 3 findings. review#1 LOW fixed (validScenes takes a storeys of one or more; T42 red first); review#2 LOW and review#3 NIT closed in TRIAGE.md as the plan's own choices.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mclotset574, MF-161, ADOPT.LOTSET): the lot's corner and lane come from one source for the loader, the pictures and the scene facts. The phone report's loader draws the customer's lot as the mock v34 LE does: a corner lot gets the side street, the corner neighbours and the corner city layer; a laneway lot gets the lane strip; an unknown corner or lane reads interior and no lane. The page carries per-option scene facts (fail closed to the saved picture). Six sample lots, all twelve Storeys by Lot by Lane triples paired in the comparison tool, and the dev harness override.
+
+Work commits: C0 37cacb439, C1 5c1605402, C2 72953b2ac, C3 b84fdc93d, C3b c5a3ad31b, C4 827d81c0d, C5 43da2202e, C6 2ec408430; evidence trim f8157dc47; M2 triples eff78a9a2; C7 5bc9c88d0 (no override to the pages that carry no lot, GROUNDER-HARNESS-8); C8 6ca1c32a3 (renovation sections read from the page table; two re-pins, GROUNDER-STATION-9); M2 lots 3dd258191; records 5a399082a; review inputs f5068ca97; grounder file bd123fa74; review fix d00db2912; round records 351cfb3bb.
+Size: 289,675 at 5a399082a (check-lane-close --review-diff), over the 265,000 stop and under the 350,000 bound (mcadopt-standard.md:38); ruled under E2 by GROUNDER-SIZE-6.
+Station: FAIL 5bc9c88d0 (option-literal scan, buildFrame.property; fixed in C8); 6ca1c32a3 suite green, refused (the lane wrote a file during the run); PASS 3dd258191; PASS d00db2912.
+M2 (#2): report-compare against mock v34, drawnSha 1fe6a22b: set triples 120 pairs passed (every triple pairs; the twelve layouts of each option fail the same key set); set lots 1320 pairs passed (lotDependentLayouts 0 for all 10 drawn options; the 60 nf rows per option marked no override); state slow 120 passed. Open rows are report-page and state-screen groups this card does not draw, ruled with owners (GROUNDER-COMPARE-7 and follow-up): task-566, task-579, task-567, task-575, task-565; the nf miss-screen rows have no owner on record (question to the orchestrator). Not proven: counts equal to the base's. Evidence docs/reports/red-evidence/MF-161/m2-compare-after.txt and m2-compare-lots-after.txt.
+M3 (#3): report-schema.mjs --check exit 0 at the first step (m3-first.txt) and at close (docs/reports/lanes/2026-12-23/mclotset574/m3-close.txt): RS-13 WARN (12), RS-14 PASS.
+M5 (#5): mobile/src +237 -40, src/lib +111 -16, src/components 0 (git diff --numstat 488059648..HEAD); mobile/app +25 -2, scripts/surfaces +67 -8, scripts/analysis +172 -10. Deleted: the module constant E of buildFrame.ts (now engineFor), the module cityXml cache (now per corner), the always-on lane strip, notPairedReason's storeys, lot and lane conditions, the EXPAND_OPTION literal. Reused: makeEng (engineFor), cityLayer, drawLot, the existing harness route and ReportPageHost.
+Departures (each ruled, in the lane rulings RULING-*.md): Files line widened four times plus C8 (FILES-1 to 4, STATION-9); harness throw form (HARNESS-5) and no override to miss and error pages (HARNESS-8); the size over the stop (SIZE-6). Plan hash re-grounding after the Files-line widenings is owed to the orchestrator.
+UNVERIFIED on a device: the corner city, neighbours and glow, the lane strip, the samples; the Release-build frame-rate run (Spec 90 :112, 30 frames a second, no stall over 100 ms) on a never-opened corner lot and interior lot is owed to the operator's phone walk (steps in REPORT.md).
+Validation (the reviewer's, GROUNDER.md "## Validation"):
+- plan: plan body lines 116-300 (A8 to A14, A10, A11, A12).
+- findings: core.ts:601, buildFrame.ts:47, report-compare.tsx:41.
+- descriptors: types.ts CheckedViewSchema lot and ReportPageViewSchema scenes.
+- milestone: report-compare.mjs, six-lots.json, mcadopt-standard.md dated notes.
+- exploit: acceptance #8, #9, #13 traced; null corner or lane reads false.
+- red-green: c1 to c8 red evidence read.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 2 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mclotset574/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mclotset574/TRIAGE.md
+
+review#1 LOW fixed d00db29
+<!-- SECTION:FINAL_SUMMARY:END -->

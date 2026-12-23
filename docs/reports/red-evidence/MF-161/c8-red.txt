@@ -1,0 +1,10 @@
+c8 red: the station suite on 5bc9c88d0 (push-station run 5bc9c88d0-20261223-150140), before the C8 fix (GROUNDER-STATION-9)
+FILE /Users/brettpreston_macmini/Buildo-wt-mclotset574/src/tests/property/buildFrame.property.test.ts failed=1
+  - task-492 F18 and task-499 F the stage frame, property rollerAt is never above its target and never decreases, for any option, target (or none) and pair of times in the turn: Error: Property failed after 3 tests
+FILE /Users/brettpreston_macmini/Buildo-wt-mclotset574/src/tests/surfaces/option-literal-scan.logic.test.ts failed=4
+  - the option-literal scan (MF-148, task-560 C5) GREEN: the source trees hold exactly the baseline literals: AssertionError: expected [ Array(1) ] to deeply equal []
+  - the option-literal scan (MF-148, task-560 C5) RED (planted): an option literal in a fresh file under src/lib fails: AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+  - the option-literal scan (MF-148, task-560 C5) RED (planted): a swapped literal in a listed file, and an ad section id, fail: AssertionError: expected [ …(3) ] to have a length of 2 but got 3
+  - the option-literal scan (MF-148, task-560 C5) RED (planted): a stale baseline entry fails; a comment line is skipped: AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+Counterexample (buildFrame.property): [8,null,0,0]
+Scan finding at the tip: src/lib/report-projection/pictures.ts: option literals o7 | o9,o10,o11,o12,o13 differ from the baseline o10 | o9,o10,o11,o12,o13

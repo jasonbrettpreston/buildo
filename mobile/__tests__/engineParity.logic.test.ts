@@ -11,9 +11,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES } from '../src/constants/buildAnimation';
+import { ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES, LOADER_ROWS } from '../src/constants/buildAnimation';
 import { makeMotion, makeSize, MOTION, SIZE } from '../src/lib/buildFrame';
-import { makeEngine, type Engine, type EngineConfig } from '../src/lib/buildScene';
+import { cityLayerCorner, engineFor, glowXOf, loaderNeighbours, makeEngine, type Engine, type EngineConfig } from '../src/lib/buildScene';
 import { makeSections, type ConceptData, type Sections } from '../src/lib/buildSections';
 import { conceptFit, ELEMENT_KEYS, type FitConcept, type FitRules, type MaxBuild } from '../src/lib/conceptFit';
 import shippedRules from '../src/constants/concept-fit-rules.json';
@@ -304,5 +304,47 @@ describe('engine parity frames (task-562, PLAN-562-v4 3.6)', () => {
       expect({ h: shaOf(MOTION.knots(S4.map((s) => ({ ...s })))) }).toEqual(frame('M4.knots'));
       expect({ h: shaOf(makeSize({ ...ENGINE_SIZES, narrow: 0.93 }).of(740, 360)) }).not.toEqual(frame('size.740.360'));
     });
+  });
+});
+
+// task-574 C3 (MF-161, plan A10, T12-T14): the opening loader engine per lot. loader.parity.json is the v34 page's own LE run per key at storeys 2
+// (gen-loader.mjs, scratch only; its sha in the record's generator): the specs after LDR_ROWS, L_NB, the city layer, the marks, glowX and the model at
+// the middle of the slots of options 1, 2, 4, 5 and 8. engineFor's engine on each key must equal every hash; the timing must not depend on the key.
+type LoaderKey = { corner: boolean; lane: boolean; raw?: string; specs: string; nb: string; nbN: number; city: [string, number]; marks: unknown; land: number[]; glowX: number;
+  frames: { k: number; t: number; th: number; p: [number, string]; g: [string, number] }[] };
+type LoaderFile = { schema: string; mock: { name: string; bytes: number; sha256: string }; generator: { name: string; sha256: string }; storeys: number; rowsSha: string; keys: LoaderKey[] };
+describe('task-574 the loader engine per lot (loader.parity.json)', () => {
+  const file = readJson<LoaderFile>(path.join(FIX, 'loader.parity.json'));
+  const loaderOf = (E: Engine, corner: boolean): Omit<LoaderKey, 'corner' | 'lane'> => {
+    const each = E.scope().BUILD_TIMING.options.each, city = corner ? cityLayerCorner() : E.cityLayer(), nb = loaderNeighbours(corner);
+    return { specs: shaOf([0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => { const s = E.specAt(k); return { pieces: s.pieces, out: s.out }; })), nb: shaOf(nb), nbN: nb.length,
+      city: [sha(city), Buffer.byteLength(city)], marks: E.marks(), land: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => E.landAt(k)), glowX: glowXOf(corner),
+      frames: [1, 2, 4, 5, 8].map((k) => { const t = E.turnStart(k) + each / 2, th = E.thetaAt(t), pcs = E.piecesAt(t), svg = E.modelSVG(th, stOf(E, t), pcs);
+        return { k, t, th, p: [pcs.length, shaOf(pcs)] as [number, string], g: [sha(svg), Buffer.byteLength(svg)] as [string, number] }; }) };
+  };
+  it('T12 engineFor equals the mock LE (loader.parity.json) at the four keys: rows, neighbours, city layer, marks, glowX and the model at options 1, 2, 4, 5 and 8', () => {
+    need(file, ['schema', 'mock', 'generator', 'storeys', 'rowsSha', 'keys'], 'loader.parity.json');
+    expect(file.storeys).toBe(2);
+    expect(shaOf(LOADER_ROWS)).toBe(file.rowsSha);
+    expect(file.keys.map((k) => [k.corner, k.lane])).toEqual([[false, false], [false, true], [true, false], [true, true]]);
+    // raw (the whole row list after LDR_ROWS) is the generator's record only: the engine does not expose its rows; specs, the rows as the engine plays them, carries the check
+    for (const key of file.keys) { const want: Partial<LoaderKey> = { ...key }; delete want.raw; expect({ corner: key.corner, lane: key.lane, ...loaderOf(engineFor(key), key.corner) }).toEqual(want); }
+  });
+  it('T13 timing is key-independent: marks, landAt and optionAt equal on all four engineFor keys', () => {
+    const timing = (E: Engine) => ({ marks: E.marks(), land: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => E.landAt(k)), turns: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => E.turnStart(k)),
+      options: Array.from({ length: 80 }, (_, i) => E.optionAt(i * 500)) });
+    const keys = file.keys.map(({ corner, lane }) => timing(engineFor({ corner, lane })));
+    for (const k of keys) expect(k).toEqual(keys[0]);
+  });
+  it('T14 engine-port-record names the roles corner and loader with the v34 sha and lines', () => {
+    const rec = record() as PortRecord & { generator: string };
+    const of = (role: string) => rec.files.find((f) => f.role === role) as (RecordFile & { lines?: string }) | undefined;
+    for (const [role, lines] of [['corner', '5302-5497'], ['loader', '3410, 7450-7461, 7752-7762']] as const) {
+      expect({ role, name: of(role)?.name, version: of(role)?.version, bytes: of(role)?.bytes, sha256: of(role)?.sha256, lines: of(role)?.lines })
+        .toEqual({ role, name: file.mock.name, version: 'v34', bytes: 5143058, sha256: file.mock.sha256, lines });
+      expect(of(role)?.portedTo).toEqual(['mobile/src/lib/buildScene.ts', 'mobile/src/constants/buildAnimation.ts']);
+    }
+    expect(file.mock.sha256.startsWith('156fcf35')).toBe(true);
+    expect(rec.generator).toContain(file.generator.sha256);
   });
 });

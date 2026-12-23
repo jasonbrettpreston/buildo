@@ -289,6 +289,22 @@ beforeEach(() => {
 });
 
 // Dated 2026-12-21 (task-556, MF-144; RR-1259 item 3 read as the switch split, the route grounder ruling of 2026-12-21); prior title: T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data.
+// task-574 (MF-161 C2): the scene facts the lookup sends for CURRENT_LOT (an interior, no-lane lot with no entered storeys), as a literal.
+const SCENES_CURRENT = {
+  o1: { corner: false, lane: false, storeys: 2, roof: 'pitched' },
+  o2: { corner: false, lane: false, storeys: 2, roof: 'flat_or_shallow_roof' },
+  o3: { corner: false, lane: false, storeys: null, roof: null },
+  o4: { corner: false, lane: false, storeys: null, roof: null },
+  o5: { corner: false, lane: false, storeys: null, roof: 'pitched' },
+  o6: { corner: false, lane: false, storeys: null, roof: 'pitched' },
+  o7: { corner: false, lane: false, storeys: null, roof: null },
+  o8: { corner: false, lane: false, storeys: null, roof: null },
+  o9: { corner: false, lane: false, storeys: null, roof: null },
+  o10: { corner: false, lane: false, storeys: null, roof: null },
+  o11: { corner: false, lane: false, storeys: null, roof: null },
+  o12: { corner: false, lane: false, storeys: null, roof: null },
+  o13: { corner: false, lane: false, storeys: null, roof: null },
+};
 describe('T1 the gate: MAXBLD_REPORT_DATA_LIVE false returns null and reads no lot data', () => {
   it('a current lot is still a miss, and the pool is never touched', async () => {
     use(CURRENT_LOT);
@@ -665,7 +681,8 @@ describe('T7 the route: the real lookup route over the real read module', () => 
     expect(r.status).toBe(200);
     // task-557 (MF-145 C2, dated 2026-12-23): lookup-flow copies the counts onto the page beside the view (mobilePageView builds the view only); prior pin
     // toEqual(mobilePageView(EXPECTED_CURRENT)).
-    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED });
+    // task-574 (MF-161 C2, dated 2026-12-23; plan A14): + scenes from the picture facts; prior pin { ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED }.
+    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED, scenes: SCENES_CURRENT });
     expect(meterLog().page).toBe(true);
   });
   it('a current lot is read, never computed (W first)', async () => {
@@ -859,7 +876,8 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
     expect(String(lot?.columns.table_version).startsWith('ab12cd34')).toBe(true);
     // task-518 (MF-121 commit 1b, dated 2026-12-07; RR-0866): + neighbourhoods.name, the lot's neighbourhood name read inside the same statement and keyed
     // with its table prefix; prior pin: the parcels and by-law results columns only.
-    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name'].sort());
+    // task-574 (MF-161 C2, dated 2026-12-23; plan A13): + abuts_laneway (LANE_COLUMNS, read for the picture facts, not a page binding); prior pin without it.
+    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name', 'abuts_laneway'].sort());
     expect(lot?.columns['neighbourhoods.name']).toBe('Annex (95)');
   });
 });

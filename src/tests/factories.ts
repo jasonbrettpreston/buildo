@@ -909,6 +909,7 @@ export interface StoredParcelRow {
   is_in_ravine_protection_area: boolean | null;
   // task-489 (MF-106): the About this lot rows the parcels read returns (the CASE aliases carry the bound name; no lineage column)
   is_through_lot: boolean | null;
+  abuts_laneway: boolean | null; // task-574 (MF-161): the lane flag through the centreline stamp (read-stored.ts PARCEL_SQL)
   is_irregular: boolean | null;
   in_sixplex_area: boolean | null;
   zoning_holding: string | null;
@@ -931,6 +932,7 @@ export function makeStoredParcelRow(
     is_heritage_designated: null,
     is_in_ravine_protection_area: null,
     is_through_lot: null,
+    abuts_laneway: null,
     is_irregular: null,
     in_sixplex_area: null,
     zoning_holding: null,
