@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T23:18:32.611Z file_sha256=92766bcc2dba45442aed74a7d179f8250ed96459e1bd290b4cd11106673684f1 prompt_sha256=feba70db0b527b46dc3e4be3e9483a2cd7024c38febd8badc2bd58ce594964f3
+🔍 Lens review of docs/reports/reviews/task-565/.remake-45677-in-plan-compliance-step-132-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #21 "the sheet and toast appear without slide or fade (global rule M:243)" — PLAN-565-v2 §11 "Reduce Motion: applies, 5.2, 5.4 and 5.5: no ease, no roll and no pops" and §5.3 names no sheet motion — the settings sheet slide-up and the toast 220 ms fade have no Reduce Motion path and no test (T-W5 covers roll and pop only) — add Reduce Motion handling for the sheet opening and the toast fade under §5.3/§5.2, with a test row for each.
+BUG severity=HIGH — acceptance #11 "slide-up 0.3 s and none under Reduce Motion, a label (key bylaw.cat.units) and a Units control" — PLAN-565-v2 §5.3 "The sheet is a gorhom BottomSheet in the Add-lot-size form (ReportPageHost.tsx:305-320)" — the mock's grab bar, scrim-tap close, the 0.3 s slide and the keydown Escape close are not named; §5.8 only says "The BackHandler chain gains costNote, then settingsOpen" — name grab bar, scrim tap, keydown Escape (M:7042) and slide-up 0.3 s in §5.3/§5.8 and add them to tests T-U1/T-U2.
+BUG severity=MED — acceptance #13 "the lot heart (22 pt, the existing Heart icon and REPORT_HEART) inside the pill" and "address pill 48 high with the address bold 16/20" — PLAN-565-v2 §5.2 "It is a 48 hit Button with the Heart icon, which is already in ICONS" — the 22 pt heart size, REPORT_HEART token, 48 pill height and 16/20 bold address typography are absent from the SIZING table and §5.1 — add those sizes and token to SIZING and to §5.1/§5.2 with a test assertion.
+BUG severity=MED — acceptance #3 "the schema check is green at the first step and at close, and RS-13 runs strict for every option the frame touches" — PLAN-565-v2 §6 "G5: node scripts/analysis/report-schema.mjs --check ... This is M3, green at the first edit and at close" — RS-13 strict is never run or named — add the RS-13 strict run for every option the frame touches to G5 and to the acceptance #3 result line.
+BUG severity=MED — acceptance #16 "800 13/16, opacity .88, never interactive (M:6469, CSS M:1324-1325)" — PLAN-565-v2 §5.7 "build.wordmark sits at left 16, bottom 14 in the card (M:1324-1325)" — the 800 13/16 type, opacity .88 and non-interactive rule are not specified — add weight/size 13/16, opacity 0.88 and pointerEvents none to SIZING and §5.7 with a test assertion.
+BUG severity=MED — x-captures.1 "Captures are reproducible from committed data alone: every capture has a recapture.json entry" — PLAN-565-v2 §3 "The lane captures it with a scratch reader outside the repo, at 4 heights x 3 widths x 4 text sizes" — mobile/__tests__/fixtures/report-sizing.mock.json has no committed recipe, its generator stays in scratch — commit the capture reader or a recipe entry beside the fixture so the rows can be retaken.
+DEFER severity=MED — x-rulings.4 "a citation of an unknown one" — PLAN-565-v2 header "The RR-1357 D1/D5 and RR-0704 item 2 readings come from the card notes. They were not copied; see NOTES" — these cited ids are not verbatim quotes from a committed decisions log, so the pre-commit decision check cannot prove they resolve — copy D1, D5 and RR-0704 item 2 verbatim and cite their `<log stem>#<decision id>`.
+DEFER severity=LOW — acceptance #18 "the gear and the settings sheet by DOM query (#gear, #set: they are not in state())" — PLAN-565-v2 §8 "ELEMENT_MAP (:83) gains topbar, gear, settings, bubble, toast, costnote and wordmark" — the DOM selectors #gear and #set are not named in the measure.ts shell collector — name #gear and #set in measure.ts and in T-H3.
+
+MET — x-verify.2 — PLAN-565-v2 §6 — mock compared at pinned sha "156fcf35..." with partial `--set shell` and `--set lots` runs.
+MET — x-tooling.1 — PLAN-565-v2 §15 — "S5: one suite at a time. If ~/Buildo-scratch/SUITE.lock is held, wait and retry" and every generator check runs at C2-C6.
+MET — x-rulings.1 — PLAN-565-v2 §7 C1 — "The FE-76 row's Lock names T-S1, and the 'Next free id' header moves to FE-77".
+MET — x-captures.3 — PLAN-565-v2 §6 G2/G3 — props goldens written by REPORT_PROPS_WRITE=1 and `report-page-capture.ts --check` kept green, no unexplainable differential.
+MET — x-stages.4 — PLAN-565-v2 §14 D — owner specs 98, 99, 126 and 135 are staged with dated notes and the FE-76 row.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 52   Unmet: 8
+Rules met: x-stages.4, x-captures.3, x-rulings.1, x-verify.2, x-tooling.1
+
+---
+⏱  67665ms (67.7s)
+📊 Tokens — total: 57214, input: 34762, output: 22452, reasoning: 21141

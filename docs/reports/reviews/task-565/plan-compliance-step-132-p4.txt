@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T23:18:32.615Z file_sha256=a04f2a13c723279caddaad68040ceedbc537a0b8fce16740f5df6f67f9377639 prompt_sha256=a89793433cee35856771a5c7f6070834945c5ed044cf192dc1292d337f837b1c
+🔍 Lens review of docs/reports/reviews/task-565/.remake-45677-in-plan-compliance-step-132-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #13 "the lot heart (22 pt, the existing Heart icon and REPORT_HEART) inside the pill replacing the Track this lot button (M:6492, CSS M:1608-1612)" — PLAN-565-v2 §5.1 "On the right: the lot heart, then the gear." — clause unmet: the plan places the heart as a right-side bar button, not inside the 48 high address pill, and names neither 22 pt nor REPORT_HEART — fix: state the 22 pt Heart in REPORT_HEART inside the address pill in 5.1/5.2 and assert it in T-B6
+BUG severity=HIGH — #21 "the sheet and toast appear without slide or fade (global rule M:243); test: mock `?report&rm=1` and the app with the setting on" — PLAN-565-v2 C4 "T-W5: under Reduce Motion, no roll and no pop." — clause unmet: no Reduce Motion branch or test covers the settings sheet slide or the toast fade; T-W5 covers only roll and pop and 5.2 keeps "hides at 4000 ms with a 220 ms fade" with no RM condition — fix: add RM-off slide and fade branches for sheet and toast and assert them in T-W5
+DEFER severity=MED — #11 "the sheet is the mock's: grab bar, title from shell.preferences, close X (key summary.close), scrim tap closes, Escape closes (M:7042), Android Back closes it, slide-up 0.3 s and none under Reduce Motion" — PLAN-565-v2 §5.3 "The sheet is a gorhom BottomSheet in the Add-lot-size form (ReportPageHost.tsx:305-320)." — clause partly unmet: grab bar, scrim tap close and the 0.3 s slide-up are not in 5.3 — fix: add those three behaviours to 5.3 and T-U1
+DEFER severity=MED — #16 "800 13/16, opacity .88, never interactive (M:6469, CSS M:1324-1325)" — PLAN-565-v2 §5.7 "build.wordmark sits at left 16, bottom 14 in the card (M:1324-1325)." — clause unmet: weight 800 13/16, opacity .88 and non-interactive are not carried into the SIZING table or 5.7 — fix: add them to SIZING and 5.7 and assert them in T-F1
+DEFER severity=MED — #3 "RS-13 runs strict for every option the frame touches" — PLAN-565-v2 §13 "M3: met (G5)." — clause unmet: G5 names only report-schema.mjs --check; no step runs RS-13 strict for the options the frame reads — fix: add the RS-13 strict run for each touched option to G5/C7
+DEFER severity=MED — #2 "text 100, 130, 160, 200; width 390, 360, 768; height s, t, m, l; state 0, long, part, rm" — PLAN-565-v2 §8 "A new set, shell: the subset, plus 768x1024 at text 100 and 130 across states 0, long, nf, err and rm (learning 7)." — clause unmet: the shell set does not state heights s, t, m, l, state part, or text 160 and 200, and "the subset" is not enumerated — fix: enumerate the shell set to match #2 exactly
+DEFER severity=MED — RR-1347 "the app should mirror the mock 100%" — PLAN-565-v2 C6 "the radial gradient is drawn flat." — clause unmet: an acknowledged mock difference is listed under "Ruled open, with the closing card" without a closing card or ruling id — fix: implement the radial gradient or record the grounder ruling and closing card for C6
+DEFER severity=MED — #18 "the gear and the settings sheet by DOM query (#gear, #set: they are not in state())" — PLAN-565-v2 §8 "measure.ts gains a mock-side shell collector." — clause unmet: no step says the gear and settings are read by DOM query #gear and #set, or names the state fields read (bubble, wmk, track, v12.save, v12.cnote) — fix: state the #gear/#set DOM queries and the __v12.state fields in section 8 and T-H3
+
+MET — #8 — PLAN-565-v2 C2 "reportScreens.golden.test.ts:589-590 (the 430 pin)" — 430 column deletion, dated re-pin, G2 props writer and G3 check are named
+MET — #10 — PLAN-565-v2 §3 "SHF = round(424 x min(1, SW/358)): M:6530" — x 16, TOP 120 plus 2, colW 720 at 768, minH 667 scroll, P4 and P10 re-pin
+MET — #12 — PLAN-565-v2 U2 "It splits the server string at its last space" — option size.m2 part switched with no arithmetic, storyRowsOf units, unitsStore reset at sign-out
+MET — #22 — PLAN-565-v2 §3 "Resize (#22). The host keeps {slot, window, fontScale} in state from onLayout" — one pure function and T-F2 no-remount test
+MET — #25 — PLAN-565-v2 §5.3 "The sheet is a gorhom BottomSheet in the Add-lot-size form" — existing components reused and no new component file; one Settings icon added
+MET — #27 — PLAN-565-v2 §5.10 "lifecycleProps (ReportBinding.tsx:1003) is unchanged" — host wrapper styled sizing.state with T-N1
+MET — #17 — PLAN-565-v2 §5.9 "SCREEN_CONTENT_KEYS (ReportBinding.tsx:1273) gains them, and the slice is regenerated (G1)." — all shell keys listed with mock texts
+MET — #23 — PLAN-565-v2 §5.8 "gains costNote, then settingsOpen, ahead of options, sheet and detail" — Escape chain order with panel left to task-578 and ds-open guard
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 8
+Rules met: none
+
+---
+⏱  51354ms (51.4s)
+📊 Tokens — total: 49804, input: 33619, output: 16185, reasoning: 14747
