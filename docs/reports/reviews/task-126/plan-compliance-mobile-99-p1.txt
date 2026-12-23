@@ -1,20 +1,28 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-11T15:40:28.701Z file_sha256=91391047948cb666ad62f43de7ff2576cfe3f31cd15e662a8f2e902ea4adf337 prompt_sha256=4598a06a740e396a873b11a260f31f0e7e53bf9bf6b2714f61380ca02d647180
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T02:55:13.019Z file_sha256=2cd1490e33ec79704056412f6f02a7708b506a74999a8cfffbea94951acf691d prompt_sha256=b4b2a02fcd35ed1f6a94522e21d963e8bc6878747a4f831e118db811ff42eedc
 🔍 Lens review of docs/reports/reviews/task-126/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — card size note "borderline against the 80,000 bound (spec 137:208 section 7.1). If it runs over, I would split off the side rendering (item 3), not the phone fix." — PLAN-126-v2 §9 "Total | 112,000-164,000" — the plan's own estimate is far past the 80,000 bound and it does not take the card's split (item 3 off); its stop rule only splits above 160,000 — adopt the card's split of item 3 at 80,000, or get the RR-0968 bound raise, before lock
-DEFER severity=LOW — card item 1 "The animation must not change." — PLAN-126-v2 §6 P1 "After mount and tick(0): report-page is present; the checks label is absent" — the plan pins the check lines only at tick(0), not after the report read lands at tick(500), so a story replay on data arrival is not proven absent — add a P1 assertion that the checks label and story stage stay absent at tick(500) and every later tick
-DEFER severity=LOW — card item 1 "Either skip the setQueryData write at :164 or make fastDone true at :194" — PLAN-126-v2 §1 "(b) :298 gets the same `{ updatedAt: 0 }` on the report-entry write" — the semi-arm change at :298 is outside the lines the card names — record it as covered by the widened fix (RR-1091) in the C0 card note
-DEFER severity=LOW — AC #3 "The brief file opens with a front-matter block" — PLAN-126-v2 §7 "C0: the prereg, the panel record and a card dated note" — C0 names the prereg, panel record and card note but not the brief's write_scope front-matter — add the write_scope front-matter to C0
-MET — §4 B1 — PLAN-126-v2 §1 — "No new query key, effect, invalidateQueries call or store is added", parcel-lookup key unchanged
-MET — §6.5 — PLAN-126-v2 §1/§6 — "isFetching not read by the gate" and "At every tick report-page is present: no loading or lifecycle screen between"
-REJECT — §2.1 — the fast page is persisted to MMKV — the parcel-lookup payload is public cadastral data already persisted today, §2.1 restricts PII and credentials only
-REJECT — §6.3 — the unconditional setQueryData write — §6.3 governs Zustand store setters, not a TanStack cache write
+```
+BUG severity=HIGH — AC #20 "the evidence for Option 1 (main, From the side) and Option 2 (main, From the side) on their switch subset is generated, current to the page-table sha and green" — PLAN-126-v3 section 12 #20 "The compare's app test pages carry no pictures. The picture parts are therefore NOT MEASURED by the tool and are covered only by #18." — the M2 instrument named in the plan cannot produce the picture evidence this rewritten AC names, so the clause is unmet by construction and a green compare would prove nothing about the pictures — fix: make the compare pages carry the main and side pictures for o1 and o2, or record a grounder or operator ruling that the #18 phone walk is the picture evidence and re-point AC #20 accordingly
+BUG severity=MED — AC #10 "existing tests unchanged and green" — PLAN-126-v3 section 12 #10 "The C12 re-pin is named, so \"existing tests unchanged\" is NOT MET for C12 alone" — the plan knowingly changes an existing reportChecked expectation (the C12 call count goes one to two in C1) with no ruling on record, so a pasted acceptance criterion closes unmet — fix: record the AC #10 exception for the C12 re-pin as a ruled conflict (grounder or operator) before plan-lock, or keep the one-call pin
+BUG severity=MED — AC #17 "The import loads on the test stack first; the dev load runs only on the operator's typed GO." — PLAN-126-v3 section 12 #17 "NOT MET on this card by design: the loads are task-544's (RR-0477, RR-0709)." — the scope note lists only "AC #18, #20, #21" as replaced, so AC #17 stands as written for this card and the plan leaves it unmet and punted to the grounder — fix: have the grounder's re-point of AC #17 to task-544 recorded before plan-lock, relying on the pasted Description line "The test-stack load and the dev load are task-544's."
+DEFER severity=LOW — AC #21 "RS-13 strict for Option 1 and Option 2" — PLAN-126-v3 section 12 #21 "Instrument: `node scripts/analysis/report-schema.mjs --check` after C7 (flags re-read at L1 from its header). Its RS-14 (task-561, the M3 dated note) is run as well." — the instrument names --check and RS-14 but never the RS-13 strict run for o1 and o2 nor its result line — fix: add the RS-13 o1/o2 strict command and its expected result to the C8 instrument list
+DEFER severity=LOW — §1 "Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending this spec" — PLAN-126-v3 C8 "The Spec 99 :245 row gets a dated note inside its third cell, adding no pipe." — the plan never states what that dated note records, so a reviewer cannot check the spec text carries the behaviour C1 changes (the stale fast-page write and the report read always following) — fix: state the note's content in C8
+MET — §4 B1 dated note 2026-12-10 "useReportScreen drops an expired picture before the host draws it" — PLAN-126-v3 section 5 P9 — "the report read that now always follows brings fresh links", so lapsed signed links on a cached fast page are replaced
+MET — §6.5 "A render gate condition (`if (X) return <Loading/>`) MUST evaluate to the same value across consecutive renders" — PLAN-126-v3 section 3c — "fastDone reads checking.isError and checking.data from the fast query", no gate reads isFetching, and reportScreen.gateStability stays green as the proof
+MET — §4 B1 "Adding a new server query requires a row here" — PLAN-126-v3 section 3c — the fix writes only the registered ['parcel-lookup', parcelId] and the report entry, no new query key is added
+MET — §8.3 "Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate" — PLAN-126-v3 section 6 — "mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, its gate signals are timestamps and settled answers, which the stale write leaves stable; it is run in C1 as the proof"
+MET — §3.1 "Modifying ownership requires a spec amendment" — PLAN-126-v3 section 3c — no field ownership moves; storeAnsweredLookup stays the §3.4c writer and only gains a write option
+MET — AC #11 "src/tests/parcels-lookup-page.logic.test.ts:249 still passes" — PLAN-126-v3 section 3c — "The server skip at lookup-flow.ts:173 is unchanged (AC #11)."
+MET — AC #15 "a test for 1, 5 and 9" — PLAN-126-v3 section 5 S1, S2, I4j — "S1 R (media-contract.logic). The contract validator refuses storeys 1, 5 and 9 for a main key, a side key and a concept key", with S2 (route) and I4j (import) calling the shared validator
+MET — RR-1323 "just when it has build prints associated with it" — PLAN-126-v3 section 0 (i) — "The Build chip association is the existing blueprint row (blueprints.length > 0 on the concept)", no new chip logic added
+REJECT — §6.5 "Adding a new permitted carve-out requires extending this enumeration in the same commit" — the phone fix's fastDone flag accused of being an unenumerated isFetching carve-out — fastDone reads checking.isError and checking.data (settled signals), not isFetching, and no new render gate is added
 
-VERDICT: PASS on compliance with the pasted clauses
-Clauses checked: 24   Unmet: 0
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 4
 Rules met: none
+```
 
 ---
-⏱  205160ms (205.2s)
-📊 Tokens — total: 71972, input: 43188, output: 28784, reasoning: 28164
+⏱  214703ms (214.7s)
+📊 Tokens — total: 82522, input: 52414, output: 30108, reasoning: 28723
