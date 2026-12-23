@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T16:54:00Z'
+updated_date: '2026-12-23T16:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -623,4 +623,6 @@ Dated note 2026-12-23 (plan fold of Plan-Grounder-J6; RR-1358, RR-1359; orchestr
 2026-12-23 commit 0 (lane mclotset574): prereg-MF-161-1.json (round 304) with the panel record docs/reports/panels/MF-161.json and the review context context-r2.md, records only, before any frontend path moves.
 
 Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-1 in the lane dir): the Files line gains scripts/analysis/bylaw-validation/coa-expected/prereg-MF-161-1.json, docs/reports/panels/MF-161.json and docs/reports/red-evidence/MF-161/ (the commit 0 paths and the plan's red evidence folder, as task-572's line had); the plan hash moves with this edit and its re-grounding is owed to the orchestrator's plan grounder.
+
+2026-12-23 C1 (lane mclotset574): server lot facts; tests T1-T6, T29, T33 written first. Departure (test-only): the three existing producer cases that pass readWhatWeChecked's result to buildTree strip the lot (pacedOf), and the gate test's mocks carry lot (CHECKED_READ), since the producer now returns the lot beside the paced lines.
 <!-- SECTION:NOTES:END -->

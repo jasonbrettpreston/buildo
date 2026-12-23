@@ -1,0 +1,42 @@
+# c1 red: commit attempt at parent 37cacb439 with only the C1 test files and the card staged (src/tests/report-checked-producer.logic.test.ts, src/tests/parcel-lookup-gate.infra.test.ts, src/tests/fix-tune.logic.test.ts, mobile/__tests__/schemas.test.ts) and no code on disk, refused by the pre-commit related run (exit 1); the failing cases and their assertion lines:
+      Tests  13 passed (13)
+   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends) 3ms
+   × task-574 the checked lot: corner and lane through the centreline stamp > T1 readWhatWeChecked carries the lot's corner and lane, null without the centreline stamp 2ms
+   × task-574 the checked lot: corner and lane through the centreline stamp > T2 guard: the lot key never reaches core: the paced lines are the same with and without lot facts, and core refuses lot as a stray key 1ms
+   × task-574 the checked lot: corner and lane through the centreline stamp > T29 the stamp CASE texts of read-stored.ts and what-we-checked.ts are equal 1ms
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > returns whatWeChecked (the checked view, no href) and runs no compute; it counts nothing (not_produced) and logs fast 4ms
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > task-480: fast with semi=answered on an unsure lot not yet stored returns the check lines, page null, no compute, meter not_produced 1ms
+   × task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > the checked view schema refuses a stray key (strict) and accepts the view the route sends 1ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane false 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane true 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner null, lane null 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane true 0ms
+   × task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane false 0ms
+   × task-574 the fast read carries the lot facts > T4 a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem 1ms
+ FAIL  src/tests/fix-tune.logic.test.ts > D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends)
+AssertionError: expected 115 to be 118 // Object.is equality
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > returns whatWeChecked (the checked view, no href) and runs no compute; it counts nothing (not_produced) and logs fast
+AssertionError: expected null not to be null
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > task-480: fast with semi=answered on an unsure lot not yet stored returns the check lines, page null, no compute, meter not_produced
+AssertionError: Target cannot be null or undefined.
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5) > G5 the fast read (fast=1, RR-0497 Q-e A) > the checked view schema refuses a stray key (strict) and accepts the view the route sends
+AssertionError: expected false to be true // Object.is equality
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane false
+AssertionError: expected undefined to deeply equal { corner: true, lane: false }
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane true
+AssertionError: expected undefined to deeply equal { corner: false, lane: true }
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner null, lane null
+AssertionError: expected undefined to deeply equal { corner: null, lane: null }
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner true, lane true
+AssertionError: expected undefined to deeply equal { corner: true, lane: true }
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T3 fast=1 sends whatWeChecked.lot as read: corner false, lane false
+AssertionError: expected undefined to deeply equal { corner: false, lane: false }
+ FAIL  src/tests/parcel-lookup-gate.infra.test.ts > task-574 the fast read carries the lot facts > T4 a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem
+AssertionError: expected null not to be null
+ FAIL  src/tests/report-checked-producer.logic.test.ts > task-574 the checked lot: corner and lane through the centreline stamp > T1 readWhatWeChecked carries the lot's corner and lane, null without the centreline stamp
+AssertionError: expected undefined to deeply equal { corner: true, lane: false }
+ FAIL  src/tests/report-checked-producer.logic.test.ts > task-574 the checked lot: corner and lane through the centreline stamp > T2 guard: the lot key never reaches core: the paced lines are the same with and without lot facts, and core refuses lot as a stray key
+AssertionError: expected [Function] to throw an error
+ FAIL  src/tests/report-checked-producer.logic.test.ts > task-574 the checked lot: corner and lane through the centreline stamp > T29 the stamp CASE texts of read-stored.ts and what-we-checked.ts are equal
+AssertionError: expected [] to deeply equal [ …(2) ]
+      Tests  13 failed | 159 passed (172)

@@ -58,6 +58,10 @@ const fakeDb = (o: { vars?: Json; lot?: Json | null; city?: Json | null; decisio
   };
 };
 
+// task-574 (MF-161): readWhatWeChecked also carries the lot facts, which core refuses as a stray key; the fast read strips them before buildTree
+// (lookup-flow.ts readFastChecked), so these cases do the same. Prior form: what_we_checked: w.
+const pacedOf = (w: unknown): unknown => { const { lot: _lot, ...rest } = (w ?? {}) as Json; return w === null ? null : rest; };
+
 describe('P1 citywide: the stored row only (X-1 a)', () => {
   it('the five lines, in order, server-formatted; builds = active permits + CoA applications', () => {
     expect(citywideLines(CITY as never, 4356)).toEqual([
@@ -187,7 +191,7 @@ describe('P4 the re-opened-lot rule (MF-45 meter kinds)', () => {
 describe('P5 the producer and the contract agree', () => {
   it('a full read builds and asserts a loading tree; dates are Toronto calendar dates', async () => {
     const w = await readWhatWeChecked(fakeDb() as never, 'P1');
-    const tree = buildTree({ lifecycle: 'loading', what_we_checked: w }, reportCtx);
+    const tree = buildTree({ lifecycle: 'loading', what_we_checked: pacedOf(w) }, reportCtx);
     expect(() => assertTree(tree, reportCtx)).not.toThrow();
     expect(tree.checked.dates.text).toContain('2026-11-10');
     expect(tree.checked.dates.text).toContain('2026-02-20');
@@ -197,7 +201,7 @@ describe('P5 the producer and the contract agree', () => {
   it('no stored row: the tree carries the lot group only, still valid', async () => {
     const w = await readWhatWeChecked(fakeDb({ city: null }) as never, 'P1');
     expect(w?.groups.map((g) => g.key)).toEqual(['lot']);
-    expect(() => assertTree(buildTree({ lifecycle: 'loading', what_we_checked: w }, reportCtx), reportCtx)).not.toThrow();
+    expect(() => assertTree(buildTree({ lifecycle: 'loading', what_we_checked: pacedOf(w) }, reportCtx), reportCtx)).not.toThrow();
   });
 });
 
@@ -267,10 +271,40 @@ describe('P7 the processing sequence (operator 2026-11-11)', () => {
   }
   it('the producer and the contract agree on the new keys: the tree carries the ready line with the address and the view text', async () => {
     const w = await readWhatWeChecked(fakeDb() as never, 'P1');
-    const tree = buildTree({ lifecycle: 'loading', what_we_checked: w }, reportCtx);
+    const tree = buildTree({ lifecycle: 'loading', what_we_checked: pacedOf(w) }, reportCtx);
     expect(() => assertTree(tree, reportCtx)).not.toThrow();
     expect(tree.checked.ready.text).toBe('The Building Possibilities Report for 100 Example Ave is ready.');
     expect(tree.checked.ready.at_ms).toBe(w?.ready_ms);
     expect(tree.checked.groups[0].lines[1].verb).toBe('Pulling by-law results…');
+  });
+});
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, RR-1040): the fast read's lot facts, read through the centreline stamp as the report read does.
+describe('task-574 the checked lot: corner and lane through the centreline stamp', () => {
+  it('T1 readWhatWeChecked carries the lot\'s corner and lane, null without the centreline stamp', async () => {
+    const w = await readWhatWeChecked(fakeDb({ lot: { ...LOT, is_corner_lot: true, abuts_laneway: false } }) as never, 'P1');
+    expect((w as Json | null)?.lot).toEqual({ corner: true, lane: false });
+    const n = await readWhatWeChecked(fakeDb({ lot: { ...LOT, is_corner_lot: null, abuts_laneway: null } }) as never, 'P1');
+    expect((n as Json | null)?.lot).toEqual({ corner: null, lane: null });
+    const f = await readWhatWeChecked(fakeDb({ lot: { ...LOT, is_corner_lot: false, abuts_laneway: true } }) as never, 'P1');
+    expect((f as Json | null)?.lot).toEqual({ corner: false, lane: true });
+  });
+  it('T2 guard: the lot key never reaches core: the paced lines are the same with and without lot facts, and core refuses lot as a stray key', async () => {
+    const a = await readWhatWeChecked(fakeDb() as never, 'P1');
+    const b = await readWhatWeChecked(fakeDb({ lot: { ...LOT, is_corner_lot: true, abuts_laneway: true } }) as never, 'P1');
+    const { lot: _a, ...pa } = a as Json;
+    const { lot: _b, ...pb } = b as Json;
+    expect(pa).toEqual(pb);
+    expect(() => assertTree(buildTree({ lifecycle: 'loading', what_we_checked: pa }, reportCtx), reportCtx)).not.toThrow();
+    expect(() => assertTree(buildTree({ lifecycle: 'loading', what_we_checked: a }, reportCtx), reportCtx)).toThrow();
+  });
+  it('T29 the stamp CASE texts of read-stored.ts and what-we-checked.ts are equal', () => {
+    const stored = fs.readFileSync(path.join(ROOT, 'src/lib/report-projection/read-stored.ts'), 'utf8');
+    const cases = LOT_SQL.match(/CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE \w+ END AS \w+/g) ?? [];
+    expect(cases).toEqual([
+      'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot',
+      'CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE abuts_laneway END AS abuts_laneway',
+    ]);
+    for (const c of cases) expect(stored).toContain(c);
   });
 });

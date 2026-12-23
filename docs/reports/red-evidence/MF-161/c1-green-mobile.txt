@@ -1,0 +1,2 @@
+# c1 green (phone): npm run test:ci -- schemas.test in mobile/ with the C1 code
+Tests:       43 passed, 43 total

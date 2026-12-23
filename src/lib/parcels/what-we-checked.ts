@@ -27,6 +27,7 @@ import universe from '../../../scripts/seeds/bylaw/universe.lock.json';
 import { logError, logWarn } from '@/lib/logger';
 import { areaSqftM2Dot } from '@/lib/parcels/display-rules';
 import { LOT_SIZE_PLAUSIBLE_M2 } from '@/lib/report-projection/project';
+import { lotFactsOf, type LotFacts } from '@/lib/report-projection/pictures';
 import { readReportCheckPace, type Queryable, type ReportCheckPace } from './report-check-pace';
 
 export { REPORT_CHECK_BOUNDS, REPORT_CHECK_KEYS, readReportCheckPace } from './report-check-pace';
@@ -50,6 +51,9 @@ export interface WhatWeChecked {
 
 /** Re-opened lot rule (MF-45 meter): the screen shows for a newly counted lot and on the unmetered transitional path; never for a lot already
  * opened this billing month (`already_counted`), nor for a refusal or a non-hit. */
+/** task-574 (MF-161): the producer's answer, the paced lines plus the lot facts; the fast read strips lot before core (core.ts CHECKED_KEYS) and sends it
+ *  inside the checked view (types.ts CheckedViewSchema lot). */
+export type CheckedRead = WhatWeChecked & { lot: LotFacts };
 export const showsWhatWeChecked = (meter: string): boolean => meter === 'counted' || meter === 'unmetered';
 
 const fmtCount = (n: number): string => n.toLocaleString('en-CA');
@@ -69,16 +73,22 @@ interface LotRow {
   has_resolution: boolean; lot_gate: string | null; resolved_at: Date | string | null; limits_evaluated: string | number | null;
   types_evaluated: string | number | null;
   address_number: string | null; linear_name_full: string | null;
+  // task-574 (MF-161): the stamped corner and lane flags (null without the centreline stamp), the CASE of read-stored.ts PARCEL_SQL.
+  is_corner_lot?: boolean | null; abuts_laneway?: boolean | null;
 }
 export interface CitywideRow {
   parcels_total: unknown; building_footprints_total: unknown; permits_active_distinct: unknown; coa_total: unknown; map_areas_total: unknown;
   zoning_layer_version: Date | string | null; permits_last_seen_at: Date | string | null; coa_last_seen_at: Date | string | null;
 }
 
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, dated 2026-12-23): + the lot's corner and lane through the centreline stamp, the same CASE
+// texts as read-stored.ts PARCEL_SQL (unqualified: only parcels carries these columns), for the fast read's whatWeChecked.lot.
 // The lot's own rows by key: parcels by parcel_id, its bylaw_resolution_lots row (parcels.id), and its evaluated results (status not not_evaluated).
 export const LOT_SQL = `SELECT p.lot_size_sqm, p.neighbourhood_id, p.address_number, p.linear_name_full,
        p.is_in_ravine_protection_area, p.ravine_dataset_version_when_enriched,
        p.is_heritage_designated, p.heritage_dataset_version_when_enriched,
+       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE is_corner_lot END AS is_corner_lot,
+       CASE WHEN centreline_dataset_version_when_enriched IS NULL THEN NULL ELSE abuts_laneway END AS abuts_laneway,
        (l.parcel_id IS NOT NULL) AS has_resolution, l.lot_gate, l.resolved_at,
        (SELECT COUNT(*) FROM bylaw_resolution_results r WHERE r.parcel_id = p.id AND r.status <> 'not_evaluated') AS limits_evaluated,
        (SELECT COUNT(DISTINCT r.class) FROM bylaw_resolution_results r WHERE r.parcel_id = p.id AND r.status <> 'not_evaluated') AS types_evaluated
@@ -168,7 +178,7 @@ export function paced(
 }
 
 /** The whole `what_we_checked` response for one lot (parcels.parcel_id), or null when the pace settings are unusable or the lot is unknown. */
-export async function readWhatWeChecked(db: Queryable, parcelId: string): Promise<WhatWeChecked | null> {
+export async function readWhatWeChecked(db: Queryable, parcelId: string): Promise<CheckedRead | null> {
   try {
     return await readOnce(db, parcelId);
   } catch (err) {
@@ -177,7 +187,7 @@ export async function readWhatWeChecked(db: Queryable, parcelId: string): Promis
   }
 }
 
-async function readOnce(db: Queryable, parcelId: string): Promise<WhatWeChecked | null> {
+async function readOnce(db: Queryable, parcelId: string): Promise<CheckedRead | null> {
   const pace = await readReportCheckPace(db);
   if ('bad' in pace) {
     logWarn('[what-we-checked]', 'pace settings unusable; screen skipped', { keys: pace.bad });
@@ -207,5 +217,5 @@ async function readOnce(db: Queryable, parcelId: string): Promise<WhatWeChecked 
     logWarn('[what-we-checked]', 'pace leaves no room for the facts; screen skipped', { facts, ...pace });
     return null;
   }
-  return paced(groups, dates, pace, address);
+  return { ...paced(groups, dates, pace, address), lot: lotFactsOf(lot as unknown as Record<string, unknown>) };
 }

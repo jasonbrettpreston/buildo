@@ -522,6 +522,10 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
 
 const CHECKED_FIXTURE = (JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/surfaces/report/loading_checked.mobile.json'), 'utf8')) as { response_fixture: { what_we_checked: unknown } }).response_fixture.what_we_checked;
 
+// task-574 (MF-161): readWhatWeChecked now also returns the lot facts (corner, lane), which the fast read sends inside whatWeChecked; the mocks carry
+// them as the producer does. Prior form: mockResolvedValue(CHECKED_FIXTURE).
+const CHECKED_READ = { ...(CHECKED_FIXTURE as Record<string, unknown>), lot: { corner: null, lane: null } };
+
 describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick computes once (PLAN-267-v2 section 5, G1-G5)', () => {
   const meterLog = () => (logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] ?? {}) as Record<string, unknown>;
   beforeEach(() => { ctx(null); parcelTool('active'); });
@@ -570,7 +574,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
   describe('G5 the fast read (fast=1, RR-0497 Q-e A)', () => {
     it('returns whatWeChecked (the checked view, no href) and runs no compute; it counts nothing (not_produced) and logs fast', async () => {
       producers.stored.mockResolvedValue(null);
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.status).toBe(200);
       expect(r.body.data?.page).toBeNull();
@@ -586,7 +590,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(meterLog()).toMatchObject({ meter: 'not_produced', fast: true, page: false });
     });
     it('a stored page is returned (no checked view) and counted like any page', async () => {
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.body.data?.page).not.toBeNull();
       expect(r.body.data?.whatWeChecked).toBeNull();
@@ -595,7 +599,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     });
     it('a held (unsure, unanswered) lot gets no checked view and no page', async () => {
       vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.body.data?.page).toBeNull();
       expect(r.body.data?.whatWeChecked).toBeNull();
@@ -605,7 +609,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     it('the fast read then the report read for one lot computes once and inserts once', async () => {
       producers.stored.mockResolvedValue(null);
       producers.computed.mockResolvedValue(GOLDEN.response_fixture);
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       await call('parcelId=P-45&fast=1');
       expect(producers.computed).not.toHaveBeenCalled();
       const r = await call('parcelId=P-45');
@@ -629,7 +633,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     it('task-480: fast with semi=answered on an unsure lot not yet stored returns the check lines, page null, no compute, meter not_produced', async () => {
       vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
       producers.stored.mockResolvedValue(null);
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1&semi=answered');
       expect(r.status).toBe(200);
       expect(r.body.data?.page).toBeNull();
@@ -640,7 +644,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     });
     it('task-480: fast with semi=answered on a stored unsure lot opens the page at once and counts it once; a repeat (Try again) counts nothing more', async () => {
       vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1&semi=answered');
       expect(r.status).toBe(200);
       expect(r.body.data?.page).not.toBeNull();
@@ -657,7 +661,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     it('task-480: fast alone on an unsure lot stays held (no page, no lines, nothing counted)', async () => {
       vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
       producers.stored.mockResolvedValue(null);
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.body.data?.page).toBeNull();
       expect(r.body.data?.whatWeChecked).toBeNull();
@@ -703,7 +707,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     });
     it('the checked view schema refuses a stray key (strict) and accepts the view the route sends', async () => {
       producers.stored.mockResolvedValue(null);
-      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+      vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_READ as never);
       const view = (await call('parcelId=P-45&fast=1')).body.data?.whatWeChecked;
       const { CheckedViewSchema } = await import('@/app/api/parcels/lookup/types');
       expect(CheckedViewSchema.safeParse(view).success).toBe(true);
@@ -1050,5 +1054,36 @@ describe('task-501 A1/A2 L1: the lookup log carries the phone send time and the 
     const log = lookupLog();
     expect(log).toHaveProperty('compute_phases');
     expect(log?.compute_phases).toBeNull();
+  });
+});
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7): the lot's corner and lane ride inside the fast read's checked view, as read (null = no stamp).
+describe('task-574 the fast read carries the lot facts', () => {
+  beforeEach(() => { ctx(null); parcelTool('active'); });
+  it.each<[boolean | null, boolean | null]>([[true, false], [false, true], [null, null], [true, true], [false, false]])(
+    'T3 fast=1 sends whatWeChecked.lot as read: corner %s, lane %s', async (corner, lane) => {
+      producers.stored.mockResolvedValue(null);
+      vi.mocked(readWhatWeChecked).mockResolvedValue({ ...CHECKED_READ, lot: { corner, lane } } as never);
+      const r = await call('parcelId=P-45&fast=1');
+      expect((r.body.data?.whatWeChecked as { lot?: unknown } | null)?.lot).toEqual({ corner, lane });
+    });
+  it('T4 a stray key inside whatWeChecked.lot is refused (strict) and the view is null with its problem', async () => {
+    producers.stored.mockResolvedValue(null);
+    vi.mocked(readWhatWeChecked).mockResolvedValue({ ...CHECKED_READ, lot: { corner: true, lane: false } } as never);
+    expect((await call('parcelId=P-45&fast=1')).body.data?.whatWeChecked).not.toBeNull();
+    vi.mocked(readWhatWeChecked).mockResolvedValue({ ...CHECKED_READ, lot: { corner: true, lane: false, depth: 3 } } as never);
+    const r = await call('parcelId=P-45&fast=1');
+    expect(r.status).toBe(200);
+    expect(r.body.data?.whatWeChecked).toBeNull();
+  });
+  it('T33 guard: a refused or not_produced open carries no whatWeChecked.lot and no page.scenes', async () => {
+    vi.mocked(readWhatWeChecked).mockResolvedValue({ ...CHECKED_READ, lot: { corner: true, lane: true } } as never);
+    meter({ used: 3, already: false });
+    const refused = await call('parcelId=P-45&fast=1');
+    expect(refused.status).toBe(403);
+    expect(JSON.stringify(refused.body)).not.toMatch(/"lot"|"scenes"/);
+    const q = await call(`q=${encodeURIComponent(RAW_Q)}`);
+    expect(q.body.data?.whatWeChecked ?? null).toBeNull();
+    expect(JSON.stringify(q.body)).not.toMatch(/"scenes"/);
   });
 });

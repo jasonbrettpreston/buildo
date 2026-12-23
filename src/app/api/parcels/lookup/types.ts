@@ -245,6 +245,8 @@ export const CheckedViewSchema = z
     min_ms: Ms,
     paced: z.boolean(),
     href: z.null(),
+    // task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7): the lot's corner and lane as read (null = no centreline stamp); the loader draws them.
+    lot: z.object({ corner: z.boolean().nullable(), lane: z.boolean().nullable() }).strict(),
   })
   .strict();
 export type CheckedView = z.infer<typeof CheckedViewSchema>;

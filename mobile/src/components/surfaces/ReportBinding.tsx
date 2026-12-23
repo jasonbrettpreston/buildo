@@ -84,6 +84,7 @@ export type CheckedLine = { key: string; text: string; verb: string; delay_ms: n
 export type CheckedView = {
   summary: string; groups: { key: string; lines: CheckedLine[] }[]; dates?: { text: string; delay_ms: number }; skip: { text: string; after_ms: number };
   ready: { text: string; at_ms: number }; open: { text: string }; min_ms: number; paced: boolean; href: string | null;
+  lot?: { corner: boolean | null; lane: boolean | null }; // task-574 (MF-161): the lot facts the loader draws (null = no centreline stamp)
 };
 /** task-267: what the report screen shows. `view` is the page; the other five are the loading screen and its endings. */
 export type ReportScreen = 'view' | 'checking' | 'ready' | 'holding' | 'error' | 'miss';

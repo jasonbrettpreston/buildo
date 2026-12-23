@@ -68,8 +68,10 @@ export async function readFastChecked(db: Queryable, parcelRef: string): Promise
   try {
     const w = await readWhatWeChecked(db, parcelRef);
     if (w === null) return { checked: null, problem: null };
-    const view = viewOf(buildTree({ lifecycle: 'loading', what_we_checked: w }, reportCtx), { target: MOBILE_TARGET }, reportCtx) as { checked?: unknown };
-    return { checked: CheckedViewSchema.parse(view.checked), problem: null };
+    // task-574 (MF-161; RR-1346): the lot facts leave before core (core refuses a stray key, core.ts CHECKED_KEYS) and ride in the checked view, parsed strict.
+    const { lot, ...lines } = w;
+    const view = viewOf(buildTree({ lifecycle: 'loading', what_we_checked: lines }, reportCtx), { target: MOBILE_TARGET }, reportCtx) as { checked?: unknown };
+    return { checked: CheckedViewSchema.parse({ ...(view.checked as object), lot }), problem: null };
   } catch (err) {
     return { checked: null, problem: err instanceof Error ? err.name : 'unknown' };
   }

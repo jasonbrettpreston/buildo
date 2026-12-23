@@ -23,6 +23,22 @@ const TAG = '[report-pictures]';
 
 /** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
 export interface PictureFacts { corner: boolean | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
+/**
+ * task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, RR-1040): the lot facts every drawing reads, from the stamped parcels columns (is_corner_lot and
+ * abuts_laneway, each nulled by the SQL CASE where centreline_dataset_version_when_enriched is NULL: read-stored.ts PARCEL_SQL, what-we-checked.ts LOT_SQL).
+ * null means no centreline stamp; false includes the lots the centreline step matched to no road (the enrich step writes COALESCE(.., false)).
+ */
+export interface LotFacts { corner: boolean | null; lane: boolean | null }
+/** The lot facts of already stamped columns: each flag a boolean or null (anything else reads null). Pure; it carries no stamp itself. */
+export function lotFactsOf(columns: Record<string, unknown>): LotFacts {
+  const flag = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
+  return { corner: flag(columns.is_corner_lot), lane: flag(columns.abuts_laneway) };
+}
+/** What a drawing draws (RR-1040 "if no corner lot designation or unknow - run the interior lot"; RR-1346 answer 6: no lane where the flag is false or
+ *  unknown): only a stored true draws the corner or the lane. */
+export function drawLot(facts: LotFacts): { corner: boolean; lane: boolean } {
+  return { corner: facts.corner === true, lane: facts.lane === true };
+}
 /** paths, the link lifetime in seconds and the time limit in ms -> one signed link per path, null where it could not be signed. */
 export type Signer = (paths: string[], ttlSeconds: number, timeoutMs: number) => Promise<Array<string | null>>;
 export interface PictureOpts { caption: string; labelOf: (option: string) => string; now: () => number }
