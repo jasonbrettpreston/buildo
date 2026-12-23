@@ -1,0 +1,19 @@
+# T1-GREEN (task-573): the hook tail of the landed commit 89f81af47 (pre-commit related run and the commit-msg gates); lint-staged had no staged file under its globs
+
+[step-validate] programme: blocks batching: 0 (scripts/steps/_schema/programme-items.json; npm run programme-backlog for the full table)
+[step-validate] #43 (commit) PASS OWNER-SPEC-DIFF: 0 file(s) appended to converted[] (index vs HEAD) — nothing to check
+[step-validate] --staged: no converted/pending step touched by this commit — nothing to validate, exiting clean.
+→ lint-staged could not find any staged files matching configured tasks.
+footgun[multi-transaction] (info): scripts/backfill-realtor-permit-trades.js has 2 withTransaction calls. Multiple transactions risk partial writes — review whether they should be merged into one atomic block (§47 §R9).
+
+ RUN  v2.1.9 ~/Buildo-wt-mcfix573
+
+ ✓ src/tests/biome-config.logic.test.ts (2 tests) 1ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  23:33:20
+   Duration  3.00s (transform 2ms, setup 4ms, collect 1ms, tests 1ms, environment 0ms, prepare 18ms)
+
+GATE OK
+POLICY CHECKS OK (commit-msg): 1 file(s)

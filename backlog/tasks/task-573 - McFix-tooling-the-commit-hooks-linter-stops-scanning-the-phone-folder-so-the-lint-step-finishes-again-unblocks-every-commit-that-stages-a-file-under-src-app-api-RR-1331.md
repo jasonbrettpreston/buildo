@@ -4,11 +4,11 @@ title: >-
   McFix tooling: the commit hook's linter stops scanning the phone folder, so
   the lint step finishes again (unblocks every commit that stages a file under
   src/app/api; RR-1331)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:23:00Z'
+updated_date: '2026-12-23T05:05:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -27,6 +27,8 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcfix573/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcfix573/GROUNDER.md
 priority: high
 type: fix
 ordinal: 244210
@@ -54,25 +56,25 @@ Files: biome.json, src/tests/biome-config.logic.test.ts
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 biome.json files.includes ends with the entry !!mobile/** and no other key differs (the diff of biome.json is that one entry).
-- [ ] #2 src/tests/biome-config.logic.test.ts reads biome.json, asserts the entry is present, asserts includes still lists src/features/leads/**, src/lib/observability/** and src/app/api/**, and carries the reason in a comment (the type scan hangs on the phone engine file; remove the entry when that file is fixed). The test is red before the entry and green after.
-- [ ] #3 With the fix, biome check --no-errors-on-unmatched on a tracked file under src/app/api finishes within 15 seconds with exit 0 in the lane worktree, and the finish line (Checked 1 file) is saved as evidence; a stopped run is never counted as a pass.
-- [ ] #4 Lint cover of the three listed folders is unchanged: the same files are checked before and after for src/app/api (evidence saved).
-- [ ] #5 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+- [x] #1 biome.json files.includes ends with the entry !!mobile/** and no other key differs (the diff of biome.json is that one entry).
+- [x] #2 src/tests/biome-config.logic.test.ts reads biome.json, asserts the entry is present, asserts includes still lists src/features/leads/**, src/lib/observability/** and src/app/api/**, and carries the reason in a comment (the type scan hangs on the phone engine file; remove the entry when that file is fixed). The test is red before the entry and green after.
+- [x] #3 With the fix, biome check --no-errors-on-unmatched on a tracked file under src/app/api finishes within 15 seconds with exit 0 in the lane worktree, and the finish line (Checked 1 file) is saved as evidence; a stopped run is never counted as a pass.
+- [x] #4 Lint cover of the three listed folders is unchanged: the same files are checked before and after for src/app/api (evidence saved).
+- [x] #5 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -302,4 +304,22 @@ regression#1 MED folded A later hang from an
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-23 taken on the board at lane launch (lane mcfix573, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix573, branch wf2/mcfix573), RR-0240
+
+2026-12-23 C0 (lane mcfix573): checklist A to F copied into the lane NEXT.md (E1). BEFORE run on the base tree: biome check --no-errors-on-unmatched src/app/api/admin/app-health/cache.ts NOT FINISHED at 60.02 s (signal SIGKILL from the lane's 60 s limit, no Checked line); the wrapper and the native biome were stopped by their own process group, none left. Old tree b3058156e exported to the lane scratch folder: Checked 86 files in 8ms, exit 0.
+
+2026-12-23 T1 red: a commit attempt with only src/tests/biome-config.logic.test.ts and this task file staged, before the biome.json edit; the pre-commit related run refuses it on T1 (evidence T1-RED.out).
+
+2026-12-23 C1 (lane mcfix573): biome.json files.includes gains the last entry !!mobile/** (git diff: 1 file, 2 insertions, 1 deletion; no other key). AFTER: the probe command finished in 0.23 s, error empty, signal null, status 0, Checked 1 file in 151ms (docs/reports/lanes/2026-12-23/mcfix573/AFTER.md). b2: npx lint-staged --allow-empty in a scratch export of the post-edit tree with the probe file staged: exit 0 in 0.61 s, signal null; with --verbose the biome line prints Checked 1 file in 138ms (B2.md). COVER: Checked 86 files in both the old tree b3058156e and the lane tree, zero diagnostics both, the file lists and both git lists identical (COVER.md). T1 red: T1 failed (expected 1, received 0), T2 passed (T1-RED.out); green is this commit's hook run.
+
+2026-12-23 T1 green: the landed commit 89f81af47; its pre-commit related run passed src/tests/biome-config.logic.test.ts (2 tests) (docs/reports/lanes/2026-12-23/mcfix573/T1-GREEN.out). Acceptance 1 to 5 met: 1 git diff biome.json (COVER.md); 2 T1-RED.out then T1-GREEN.out; 3 AFTER.md; 4 COVER.md; 5 the plan's checklist A to F section.
+
+2026-12-23 STATION PASS on db8b66620 (the merge of board commit d2eab431e, MF-158 moved under convert-on-touch): suite 31346 passed, 4 skipped, 0 failed. Output review inputs: the single-form review diff (check-lane-close.mjs --review-diff task-573 at db8b66620, 3,005 bytes over 2 files, within the 40,000-byte stop, exempt paths not counted, nothing cut) saved once as docs/reports/lanes/2026-12-23/mcfix573/in-out-single.txt beside the TASK file.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-573, lane mcfix573: biome.json files.includes gains the last entry !!mobile/** so the biome type scan (needed by noFloatingPromises) no longer hangs on the phone engine file and the commit hook's lint step finishes; new pin test src/tests/biome-config.logic.test.ts. Commits: C0 8007188a2; C1 89f81af47 (biome.json, the test, evidence); 8f7436e39 (T1 green evidence); merge db8b66620 of the named board commit d2eab431e; review inputs 7d74eaa5e (in-out-single.txt, 3,005 bytes over 2 files, stop 40,000); grounder file 1d7e919f6. Evidence: BEFORE not finished at 60.02 s; AFTER Checked 1 file in 151ms in 0.23 s; b2 lint-staged exit 0 in 0.61 s (with --verbose Checked 1 file in 138ms); COVER Checked 86 files before and after, identical lists; T1 red then green. STATION PASS on db8b66620 (STATION.pass), suite 31346 passed, 0 failed.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcfix573/GROUNDER.md; triage none (no CONFIRMED or CONFLICT id; check-lane-close --outcomes: checked 0 ids (single form))
+<!-- SECTION:FINAL_SUMMARY:END -->
