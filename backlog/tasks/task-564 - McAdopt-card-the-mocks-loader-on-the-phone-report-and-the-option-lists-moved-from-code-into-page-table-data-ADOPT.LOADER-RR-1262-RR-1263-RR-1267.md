@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:19:00Z'
+updated_date: '2026-12-23T08:22:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -24,6 +24,7 @@ references:
   - docs/reports/reviews/task-564/GROUNDER-PLAN.md
   - docs/reports/reviews/task-564/TRIAGE-PLAN.md
   - docs/reports/reviews/task-564/FOLD-CHECK.md
+  - docs/reports/reviews/task-564/GROUNDER-PLAN-2.md
 priority: high
 type: build
 ordinal: 235210
