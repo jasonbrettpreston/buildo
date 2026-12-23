@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.446Z file_sha256=9f6fa2e30d6c9496bfbb8dbcf48e1c0fde64a51570dea23c3a876594e12e22f0 prompt_sha256=2dd71044a7dadc6016760ff07de3ac8bc6593b7f3040010e358c8c82aeda2f66
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — plan §10 "AC6 NOT MET as written (\"both strict schemas\"); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — clause unmet: the phone schema is lenient not strict, and the cited "scope ruling point 5" is not pasted so the override is unverified — make the phone schema strict to satisfy AC6 as written or attach the operator/scope ruling text that authorizes the lenient schema.
+
+BUG severity=HIGH — AC4 "Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254)." — plan §2.3 "After details with no stored renovation rows: ren 0, unlocked." — clause unmet: for a lot with the six renovation options in ready but no stored rows, entering details moves ren from 6 to 0, not unchanged, and §10 narrows AC4 to "the count unchanged when the stored rows hide none" — keep the count unchanged after details or record an operator ruling that explicitly scopes AC4 to lots with stored renovation rows.
+
+BUG severity=MED — AC3 "a hidden option is in no count; a lot with five renovation options gives 5, not 6." — plan §2.3 "An option in `hidden` is in no count, all its roof forms dropped together, except in a locked category." — clause unmet: the plan counts hidden renovation options (6) while locked, contradicting AC3's flat hidden-count rule, while §10 still claims "AC3 met as ruled" — record RR-1254 as the explicit override of AC3's hidden-count rule for locked categories or reconcile the count so the exception is stated.
+
+MET — AC1 — plan §2.2 "report-v2-seed/page-text.json `texts` gains the three keys, with the values New Build, Renovate Existing and Rental Build" — chip words are page-text keys read through `categories`, not typed in a client (T12, T19, T37).
+MET — AC2 — plan §2.7 RS-16 FAILs on "an option section whose `category` is not exactly one string from the ids" with planted twin T3 — exactly one category per option section, failing on none or two.
+MET — AC5 — plan §2.3 "lockedOf ... is total: a flag that is absent, false or not a boolean reads locked" with T26 and "empty_lot only: locked" — locked function total over input states including a lot marked empty only.
+MET — AC10 — plan §1 "**A. Before the planner**" through "**F. Reporting**" — checklist stages A to F carried in the plan.
+MET — AC13 — plan §3 "15: applies, the whole plan applies mcadopt-standard.md" and §1 A1 to F1 each with a Result line — M1 15: line and checklist result lines present.
+MET — AC12 — plan §10 "NOTES OWED: task-564, task-566, task-537; RR-1018" — owed rows placed on existing cards.
+MET — AC19 — plan §11 "M7 met: `git diff --name-only` holds no .html and no mock file. The words are authored in page-text.json" — no mock file, chip words from page text.
+MET — AC7 — plan §10 "Second half met (the phone draws every state without a throw). Instrument: T35" — phone report draws every state without a throw.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 3
+Rules met: none
+
+---
+⏱  83377ms (83.4s)
+📊 Tokens — total: 47799, input: 26096, output: 21703, reasoning: 20877

@@ -1,0 +1,42 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-23T01:32:23.445Z file_sha256=8f23361f2cace2bb47e783d992b14c963a6995dc8f855fe8a0b5dffd8b39c1f7 prompt_sha256=68896b50d75baf0d6be1411aa9103e78c8936926672f9e86fd03bb6d3a962843
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10. Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in scripts/, migrations/, or scripts/lib/." — PLAN-557-v1 Files line "scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/analysis/report-schema.mjs" and §2.7 "RS-16 in report-schema.mjs" — clause unmet: a frontend card (LANE-REPORT, McFrontend) edits seven scripts/ paths including a new gate, and the plan never addresses the §11 Frontend Boundary Check item "No modifications to scripts/, migrations/, or scripts/lib/ (§10.2)" — fix: record a grounder/operator ruling in the plan excepting the surface-schema and report-schema generator files from §10.2 (they do not change how data enters the database), or narrow §10.2 to DB pipeline scripts before lock
+
+DEFER severity=MED — 12.12 Property-Based Tests "Pure functions with arithmetic invariants ... MUST have at least one `fast-check` property test asserting the invariant." — PLAN-557-v1 §2.3 "`count` is the sum of `roof_forms` over the members, counting a member only when `locked` is true or its id is not in `hidden`" — no property test is planned for the new summation; section 12 lists only example-based T19-T31 — fix: add src/tests/property/report-counts.property.test.ts asserting count equals the sum over counted members, is non-increasing as `hidden` grows, and that lockedOf is total
+
+DEFER severity=MED — 4.4 API Design for Multi-App Consumption "All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes." — PLAN-557-v1 §12 T36 "response keys re-pinned to ['counts', 'flags', 'hidden', 'not_evaluated', 'page', 'values']" — the modified lookup route adds `counts` to an ad-hoc top-level key list, not the mandated envelope, and the plan never addresses the §11 API-route checklist item "Consistent response envelope: `{ data, error, meta }` (§4.4)" — fix: state in the plan whether §4.4 binds this legacy route and, if the shape stays, record the ruling with the debt card
+
+DEFER severity=MED — 2.1 The "Unhappy Path" Test Mandate "When writing integration tests (`.infra.test.ts`), you MUST include tests for error paths and silent failures." — PLAN-557-v1 §13 "A behavioural lookup-flow test: CONFLICTS 10." and §6 "src/tests/consumer-parcel-lookup.infra.test.ts: not changed" — the response shape gains a server-computed field with no infra-level unhappy-path case (400/404/500) planned, only logic tests and a text pin of the copy — fix: add counts-present/counts-absent and a forced-projection-error case to consumer-parcel-lookup.infra.test.ts, or record the CONFLICTS 10 ruling explicitly against §2.1
+
+DEFER severity=LOW — 10.3 API Route Discipline "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route." — PLAN-557-v1 §2.6 "types.ts (strict): PageSectionSchema (types.ts:181) gains `category: z.string().optional()`. ReportPageViewSchema (types.ts:211) gains `counts: ...`" — the new response type is declared in src/app/api/parcels/lookup/types.ts, not a src/lib/[feature]/types.ts shared file — fix: name the existing file as the ruled shared type home in the plan, or move the counts interface to src/lib/
+
+DEFER severity=LOW — 4.4 API Design for Multi-App Consumption "Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it." — PLAN-557-v1 §2.3 "`word` is `texts[c.text]`" and "CountItem = { category, word, count, locked }" — the API resolves the page-text key into a display word instead of returning the key for the client to resolve — fix: return the text key (report.new_build) in CountItem and resolve it in the client, or record why the resolved word is the normalized contract
+
+MET — 5.3 Red-Green Test Cycle — PLAN-557-v1 §7 C1 "Tests first: T1-T18. Save c1-red.txt, then write the code and data" and C2 "Tests first: T19-T36. Save c2-red.txt" — red evidence saved per commit before implementation
+
+MET — 5.2 Test File Pattern — PLAN-557-v1 §12 "report-categories.logic: categoryCounts on the committed table, nothing hidden, house_details_entered true gives 4 / 6 / 2" — new pure logic has a `*.logic.test.ts` sibling
+
+MET — 2.3 Assumption Documentation — PLAN-557-v1 §7 "New code avoids `!`. Any that remains carries a why comment on or above its line" and "`lockedOf(c, flags)` = `typeof c.unlock_flag === 'string' && flags[c.unlock_flag] !== true`" — no non-null assertions, optional-chained, total function
+
+MET — 10.2 shared-module cross-boundary — PLAN-557-v1 §1 E1 "Run a wide related test run at the first edit" and §7 green evidence "pre-commit runs the cheap gates, typecheck, lint, the related run" — `npx vitest related` planned for the shared src/lib modules
+
+MET — 10.3 API Route Discipline — PLAN-557-v1 §2.3 "new src/lib/report-projection/counts.ts; pure, total, no I/O, no option-id literal" — business logic lives in src/lib, route handler untouched ("src/app/api/parcels/lookup/route.ts: not changed")
+
+MET — 4.3 Frontend Security — PLAN-557-v1 §2.5 "an array whose items are exactly {category, word, count, locked}" — named stable fields returned, no `SELECT *`, no secrets in client code
+
+MET — 12.11 Footgun Lint Gate — PLAN-557-v1 §2.3 "pure, total, no I/O" — counts.ts has no silent-catch fallback, no `new Pool(`, no env default
+
+REJECT — 1.1 Mobile-First UI Mandate — the change is accused of adding no mobile-first layout classes or 44px touch targets — the card "draws nothing" and the Files line holds no component or JSX file, so §1.1 is not triggered
+
+REJECT — 2.2 The Try-Catch Boundary Rule — the change is accused of adding a handler with no overarching try-catch — no new `route.ts` handler is created; "src/app/api/parcels/lookup/route.ts: not changed"
+
+REJECT — 8.1 API Route Export Rule — the change is accused of adding non-handler exports to a route file — the new types live in src/app/api/parcels/lookup/types.ts which is not a route.ts
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 19   Unmet: 6
+
+---
+⏱  51433ms (51.4s)
+📊 Tokens — total: 46409, input: 33683, output: 12726, reasoning: 11017

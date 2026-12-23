@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.447Z file_sha256=98ad573db5e0bd8192c2ae9f4bd1b5ac295f88cc903092cd924abcd40965a766 prompt_sha256=317ec8c8604b470b078e122edc268fb09610fad5bb561933f1b30530c0f659bb
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-agents-s5-1to3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — PLAN-557-v1 §10 "AC6 NOT MET as written" — clause unmet, the plan ships the phone counts schema lenient (schemas.ts) on the strength of a scope ruling (A4-SCOPE-RULING.txt) that is not in the pasted context — paste that ruling or amend AC #6 to lenient-on-phone before plan-lock, else add counts to the strict phone schema
+BUG severity=HIGH — Implementation Notes 2026-12-22 "The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan; the v28 file named in the Description is no longer the pointer." — PLAN-557-v1 §0 "Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html" — no sha256 for the mock appears anywhere in the plan, only the path and line cites (:6272-6279, :5576-5592) — add the mock's sha256 beside the path in section 0 or 2.1
+DEFER severity=MED — AC #15 "report-schema.mjs --check green with one category on every option section and the counts field declared" — PLAN-557-v1 §11 "M3 met by `node scripts/analysis/report-schema.mjs --check` at exit 0, with RS-14, RS-15 and RS-16 PASS" — the RS-16 gate in §2.7 checks categories, category and roof_forms only and never says where the counts field is declared for the gate — name the declaration the gate checks and add its case
+DEFER severity=MED — §5.2 "Ground-truth runs at the START of any WF that touches a spec-governed area" and §5.1 "a stale spec makes compliance-checking a check against fiction" — PLAN-557-v1 §1 "A. Before the planner" (A1 size, A2 readers, A3 ids, A4 scope, A5 spec 137 texts) — checklist A to F holds no reality-versus-spec drift pass for the specs this card edits (Spec 135, Spec 136, mcadopt-standard.md), only cite re-reads in trap 4 — add a ground-truth item to checklist A and record any drift before compliance
+DEFER severity=MED — rule list dated note 2026-11-20 "refuses a commit that sets a lane's task BUILT or DONE unless `docs/reports/lanes/<date>/<lane>/` holds one compliance lens output per attached list and a `GROUNDER.md` whose `Grounder:` is not the `Lane:`" and "leaves the task RUNNING with "grounder owed"" — PLAN-557-v1 §1 "E5 Close, fold dry run, fold by the tool, queue row BUILT, station on the board, push check." — the lane's close steps name neither the compliance lens outputs, the separate grounder's GROUNDER.md, nor the grounder-owed state — add them to E5 and the close evidence
+DEFER severity=LOW — AC #12 "Owed rows go on existing cards (RR-1018)." — PLAN-557-v1 §13 "Response fixtures gaining `counts`: not built (CONFLICTS 9)." — the owed rows in §13 (response fixtures counts, behavioural lookup-flow test) name no owning card — name an existing card for each or record why neither is owed
+DEFER severity=LOW — AC #4 "after details locked is false and the count is unchanged (RR-1254)." — PLAN-557-v1 §12 T28 "details entered with no renovation rows: ren 0, unlocked" — the plan's own case moves ren from 6 to 0 on entering details, so AC #4 holds only when no option is hidden (T24) — have the grounder rule the reading and state it in section 2.3
+DEFER severity=LOW — AC #13 "every checklist item A1 to F1 with the section that meets it and its result line." — PLAN-557-v1 §1 "D1 Queue row MF-145 committed before the re-issue. Result: PENDING (orchestrator)." — items B6, B8, B10, C1 to C6, D1 to D5 and E1 to E6 carry a result line but name no section — add the section reference to each
+MET — AC #1 — PLAN-557-v1 §2.2 "scripts/surfaces/_schema/report-v2-seed/page-text.json `texts` gains the three keys, with the values New Build, Renovate Existing and Rental Build" — chip words are page-text keys and T12, T19, T37 keep clients from typing them
+MET — AC #2 — PLAN-557-v1 §2.7 "an option section whose `category` is not exactly one string from the ids (none, a list or an unknown id)" — RS-16 and T2 to T5 fail on none, two or unknown
+MET — AC #3 — PLAN-557-v1 §2.3 "An option in `hidden` is in no count" and §12 "five renovation options give 5" — counts are server-side and the five-option case is pinned
+MET — AC #5 — PLAN-557-v1 §12 T26 "empty_lot only: locked" — lockedOf is total and pinned over its input states
+MET — AC #8 — PLAN-557-v1 §12 T36 "with a dated comment holding the prior pin" — the one re-pin carries its prior value and the landing sample is rebuilt by its writer
+MET — AC #9 — PLAN-557-v1 §7 C2 "the Spec 135 FE-75 row" and "generate-surface-handbook `--write`" — register row, dated notes and generator checks sit in the commits
+MET — AC #10 — PLAN-557-v1 §1 "Checklist A to F (RR-1242; each item names the section that meets it, then its result line)" — stages A to F are in the plan text
+MET — AC #19 — PLAN-557-v1 §11 "M7 met: `git diff --name-only` holds no .html and no mock file." — no mock page file in the diff
+REJECT — mock quote "a hidden option is in neither the list nor the count" — counting hidden renovation options while locked — RR-1254 "6 with a lock like the mock" requires that count and §2.3 applies the exception to the locked category only
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 8
+Rules met: none
+
+---
+⏱  77199ms (77.2s)
+📊 Tokens — total: 47122, input: 26206, output: 20916, reasoning: 19420

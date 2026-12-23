@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.459Z file_sha256=db45ea5c0857b48a1f04382ac8c0b65e57084013d4e8caa327abe17d83232bdf prompt_sha256=9695f9ed83b19c26be9212cfeb0cf411fd3923da91f77a6dd38b15345a41f7e3
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — Plan §10 AC6 "AC6 NOT MET as written ('both strict schemas'); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — clause unmet because the phone schema is lenient and the plan itself declares AC6 not met as written; the cited scope ruling point 5 is not pasted — make the phone schema strict with a two-way parse test or obtain a pasted ruling that amends AC6.
+
+BUG severity=HIGH — Acceptance #4 "Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254)." — Plan §2.3 "After details with no stored renovation rows: ren 0, unlocked." and Plan §10 AC4 "after, locked false and the count unchanged when the stored rows hide none" — clause unmet because the plan makes the unchanged count conditional on stored rows hiding none and gives a case where entering details drops ren from 6 to 0 — define the post-details count so entering details does not change it, or get a pasted ruling for the drop.
+
+BUG severity=HIGH — Acceptance #3 "a hidden option is in no count" — Plan §2.3 "counting a member only when `locked` is true or its id is not in `hidden`" — clause unmet because a hidden renovation option is counted while the category is locked; the plan's own mock quote says "a hidden option is in neither the list nor the count" — exclude hidden options from every count or get a pasted ruling that locked categories count hidden renovation options.
+
+DEFER severity=MED — Acceptance #15 "RS-13 strict for each option it touches once task-560 has landed RS-13." — Plan §11 M3 "RS-13 strict for each option touched is NOT APPLICABLE: `accepted` is empty and this card adds nothing to it; only a switch-on card does (standard rule 7)." — clause trigger is task-560 landing, not `accepted` emptiness; the plan keeps RS-13 in today's WARN state and does not state whether task-560 has landed — confirm task-560 landing and if landed make RS-13 strict for each option touched or get a ruling.
+
+MET — Acceptance #1 — Plan §2.1 and §2.2 — the three chip words are page-text keys with values New Build, Renovate Existing and Rental Build, and no client types them.
+
+MET — Acceptance #2 — Plan §2.7 and T2,T3 — RS-16 fails on a missing category and on a planted twin, and the table carries one category per option.
+
+MET — Acceptance #5 — Plan §2.3 and T26 — lockedOf is total and pinned over owner null, one/two/all keys, empty_lot only, no house input and non-boolean flags.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 4
+Rules met: none
+
+---
+⏱  44372ms (44.4s)
+📊 Tokens — total: 46775, input: 35791, output: 10984, reasoning: 10309

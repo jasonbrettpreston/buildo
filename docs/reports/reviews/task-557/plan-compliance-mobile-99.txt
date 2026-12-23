@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.445Z file_sha256=4ccbb2a3cbb46db6ddb42f192cd17b1803413c2cf79f7895622ccfc61ce6bcf3 prompt_sha256=41e38c7ac1a663099e0b4968a5ac7a44285f8dc624bda6e866063bd3264f029e
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — PLAN-557-v1 §10 "AC6 NOT MET as written ("both strict schemas"); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — the pasted acceptance criterion is admitted unmet: counts is not in a strict phone schema — paste the scope-ruling text that replaces AC6 into this record, or add counts to the strict phone schema with a parse test in both directions.
+
+BUG severity=MED — Implementation Notes dated note 2026-12-22 "The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan" — PLAN-557-v1 §0 "Mock and table pinned as in the Description." and "Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html" — the plan names the v34 path and line numbers but carries no sha256 for the mock, and the Description it points to names the stale v28 with no sha256 — add the mock path and its sha256 to section 0 and the mock quote block.
+
+BUG severity=MED — AC #4 "after details locked is false and the count is unchanged (RR-1254)" — PLAN-557-v1 §2.3 "After details with no stored renovation rows: ren 0, unlocked." and §12 T28 "details entered with no renovation rows: ren 0, unlocked" — the count changes from 6 to 0 when details are stored with no renovation rows, and the plan's AC4 answer adds the condition "when the stored rows hide none" with no pasted ruling for that case — record a ruling for the after-details no-rows case or keep the locked inclusion until renovation rows exist.
+
+BUG severity=MED — AC #15 "report-schema.mjs --check green with one category on every option section and the counts field declared" — PLAN-557-v1 §2.7 "It FAILs on: categories not a list, an id empty or twice" and §11 "M3 met by `node scripts/analysis/report-schema.mjs --check` at exit 0" — RS-16 checks categories and roof_forms only, and neither §2.1 nor §2.7 declares the counts field in the page table or presentation the gate reads — name where counts is declared (page table, schema md row or response schema) and pin it in the generator check.
+
+DEFER severity=LOW — AC #13 "every checklist item A1 to F1 with the section that meets it and its result line" — PLAN-557-v1 §1 "B6 Database steps. Result: not applicable." and "C1 Measure the lens prompt before the first run and set the bound once. Result: PENDING (orchestrator)." — items B6, B8, B10 and C1 to F1 carry a result line but no section reference — add the section (or "not applicable") to each item's line.
+
+DEFER severity=LOW — AC #9 "The decisions register row and the dated spec notes are recorded" — PLAN-557-v1 §1 B4 "the FE-75 row, report-categories.logic.test.ts and c2-red.txt land together in C2" vs §7 C1 "Tests first: T1-T18" (T12, T13, T18 are report-categories.logic cases) — the lock file is created in C1, so it cannot land together with the FE-75 row in C2 — state that C2 adds T19 to T36 to the lock file or move the FE-75 row to C1.
+
+REJECT — Spec 99 §3 "Adding a field to the mobile app requires adding a row here." — the plan adds counts and category to the phone report page view with no §3 row — not a real issue: the fields ride the existing ['parcel-lookup', parcelId] query payload (Layer 2) and create no Layer-3 store or mirror, matching the spec's own precedent note for task-569 "No ownership, bridge or routing rule moves".
+
+MET — AC #1 "The chip words are page-text keys, read and never typed in a client (fe.31)." — PLAN-557-v1 §2.3 "`word` is `texts[c.text]`" — the three words live in page-text.json and reach the phone only through the server response.
+
+MET — AC #2 "Every option section has exactly one category; a pin fails on none or two, with a planted twin." — PLAN-557-v1 §12 T3 "RS-16 FAIL on the planted twin category ['nb','rent'] (a list of two)" — RS-16 fails on none, a list or an unknown id, with planted twins T2 to T5.
+
+MET — AC #3 "the client counts nothing (fe.05)" — PLAN-557-v1 §12 T34 "the phone only parses" — categoryCounts runs in src/lib/report-projection/counts.ts on the server; mobile/src/lib/schemas.ts only validates.
+
+MET — AC #5 "The locked function is total and pinned over its input states, including a lot marked empty only." — PLAN-557-v1 §2.3 "`lockedOf(c, flags)` = `typeof c.unlock_flag === 'string' && flags[c.unlock_flag] !== true`" — total over absent, false and non-boolean flags, with T26 pinning the empty_lot only case.
+
+MET — AC #8 "the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment" — PLAN-557-v1 §10 AC8 "The only re-pin is the admin response keys, with its prior value in a dated comment (T36)" — the landing sample is rebuilt by report-page-capture and no web or landing pin moves.
+
+MET — AC #16 "the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding" — PLAN-557-v1 §2.8 "No new part, section kind or binding" — no binding is touched; words and counts arrive on the page response.
+
+MET — Spec 99 §4 B1 "every response MUST be parsed through a Zod schema before TanStack stores it" — PLAN-557-v1 §2.6 "the view gains `counts: ReportCountsLenientSchema`, in the ReportHouseLenientSchema form" — the new response keys are parsed in mobile/src/lib/schemas.ts before the phone stores them.
+
+MET — AC #9 "The decisions register row and the dated spec notes are recorded; every generator check passes" — PLAN-557-v1 §7 C2 "the Spec 135 FE-75 row" with "the dated note on mcadopt-standard.md" and the four `--check` runs in §8.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 44   Unmet: 4
+Rules met: none
+
+---
+⏱  121913ms (121.9s)
+📊 Tokens — total: 80631, input: 48502, output: 32129, reasoning: 30597

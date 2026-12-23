@@ -1,0 +1,12 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-23T01:32:23.458Z file_sha256=9d9f4fa05b49ea2bd55a944a42d7f2c758fa5d29e2546ec4a46c83e637b609a7 prompt_sha256=0ee17641e766b7882fc223560f3a7f781d60bd4431bd3890405f0f1d4c3462f8
+🔍 Lens review of docs/reports/reviews/task-557/context-r1.md (model: deepseek-reasoner)
+
+NOT APPLICABLE: no money, auth, entitlements, PII or admin surface moves. The card adds server-computed display counts (`categoryCounts` over the lot's own page/hidden/flags), three page-text keys and lenient schema parsing; nothing is stored, no request shape changes, no caller identity or client-supplied flag reaches the count maths. The one inference a new `counts[].locked` might permit (whether house details were entered for a lot) is already exposed by the pre-existing `hidden` response key, and the plan states "counts are the same for every user and ride only on a page the existing parcel_tool access gate already serves or withholds" (section 4, user not entitled: not applicable).
+
+VERDICT: NOT APPLICABLE on exploitability
+Surfaces touched: none
+
+---
+⏱  7532ms (7.5s)
+📊 Tokens — total: 40395, input: 39125, output: 1270, reasoning: 1095

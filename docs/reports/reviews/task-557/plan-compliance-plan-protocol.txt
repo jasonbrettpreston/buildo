@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.453Z file_sha256=086fa66aeb768785522b4b89f62c612f1c662c0d2e308bf2084228e953aed21e prompt_sha256=366dcccd24c72cabc53bb2eddfcb1e38961eebca9bd4a8492cf935d5cbbf0ec3
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — PLAN-557-v1 section 10 "AC6 NOT MET as written (\"both strict schemas\"); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone, with parse tests both ways." — AC6 is unmet as pasted because the plan keeps the phone schema lenient and relies on an unpasted scope ruling — add counts to the strict phone schema with both-direction parse tests, or paste the operator ruling that amends AC6 before claiming it met
+BUG severity=HIGH — AC4 "Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254)." — PLAN-557-v1 section 2.3 "After details with no stored renovation rows: ren 0, unlocked." — AC4 is unmet because after details with no stored rows the plan changes the Renovate count from 6 to 0, while section 10 narrows the criterion to "when the stored rows hide none" — keep the post-details count unchanged as written, or get a pasted ruling that changes AC4 and align T24 and T28
+DEFER severity=MED — AC13 "M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line." — PLAN-557-v1 section 1 "C1 Measure the lens prompt before the first run and set the bound once. Result: PENDING (orchestrator)." — C1 and several other checklist items give a result line but no plan section that meets them — add the plan section that meets each item, or state why no section applies
+DEFER severity=MED — plan-protocol dated note "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — PLAN-557-v1 section 1 C3 "Seats asked as in standard section 3." — the single-lane plan does not name the enforced Spec 08 section 7 lens set and cannot be checked against the pasted clause from standard section 3 alone — name the enforced lens set and the separate grounder in C3
+MET — AC1 — PLAN-557-v1 section 2.2 — the chip words are page-text keys, read by T12, T19 and T37 from page text
+MET — AC2 — PLAN-557-v1 section 12 T2 to T5 — every option section has exactly one category and the planted none and two cases fail
+MET — AC3 — PLAN-557-v1 section 2.3 — counts are made on the server, hidden options are excluded, and T20, T21, T22 and T25 pin the counts
+MET — AC5 — PLAN-557-v1 section 12 T26 and T30 — lockedOf is total over the input states including empty_lot only
+MET — AC7 — PLAN-557-v1 section 10 — no new part is added and T35 pins the phone draw without a throw
+MET — AC10 — PLAN-557-v1 section 1 — the checklist stages A to F are in the plan
+MET — AC11 — PLAN-557-v1 section 10 — props are unchanged, no web draw is added, and the FE-75 row says draws nothing
+MET — AC16 — PLAN-557-v1 section 11 M4 — the chip words are page-text keys and every count is server served with no binding literal
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 4
+Rules met: none
+
+---
+⏱  71450ms (71.5s)
+📊 Tokens — total: 43332, input: 24112, output: 19220, reasoning: 18374

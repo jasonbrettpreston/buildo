@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.448Z file_sha256=383b7e5c12e9af6edb8538be5dfbc7f7b1db2c92c91e89008aa59191edf0055f prompt_sha256=a67abf59329fcf1b9dbb3f346f31e83a39bc5e951b615b855a2b6375f3aa4513
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — PLAN-557-v1 sec 10 "AC6 NOT MET as written (both strict schemas); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — the phone ReportPageViewSchema is lenient for counts, so the strict-schema clause is unmet as written and the claimed scope ruling is not pasted — make counts strict in the phone schema, or paste the ruling and amend AC6.
+BUG severity=MED — fe.74 "The server sets two read-time page flags from the lot's three owner rows and the entry switch, house_details_open (switch on, nothing stored) and house_details_entered (all three stored)." — PLAN-557-v1 sec 2.3 "It holds a value only when a house input is passed: the customer read and the one-lot compute. The admin preview and the Tracked Lots list pass none, so they read locked." — projectStoredPage makes house_details_entered depend on a caller-supplied house input, so stored owner rows do not set the flag for admin preview or Tracked Lots — read the three owner rows in projectStoredPage for every caller, or stop sending counts there, and pin the stored-rows case.
+DEFER severity=MED — AC15 "RS-13 strict for each option it touches once task-560 has landed RS-13." — PLAN-557-v1 sec 10 "RS-13 strict for each option touched is NOT APPLICABLE: accepted is empty and this card adds nothing to it; only a switch-on card does (standard rule 7)." — the card touches all 13 option sections and task-560 is folded, yet the plan skips RS-13 strict on a standard rule not pasted — run RS-13 strict over the touched option sections or paste the exemption.
+REJECT — AC3/fe.41 — the plan counts hidden renovation options while the Renovate category is locked — RR-1254 "6 with a lock like the mock" and the card Description "6 on a lot that draws all six" are later operator words for the locked chip, so the locked exception is ruled; not a defect.
+MET — fe.05 — PLAN-557-v1 sec 2.3 and 2.6 — the server computes categoryCounts and the phone only parses counts; no UI maths.
+MET — fe.31 — PLAN-557-v1 sec 2.2 — the chip words are page-text keys, no client literal.
+MET — fe.34 — PLAN-557-v1 sec 2.2 and 2.5 — one report-page contract gains category and buildPage carries it.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 3
+Rules met: fe.05, fe.31, fe.34
+
+---
+⏱  76978ms (77.0s)
+📊 Tokens — total: 53699, input: 35119, output: 18580, reasoning: 17946

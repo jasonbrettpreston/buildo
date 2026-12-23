@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.458Z file_sha256=9ece82f94beede5d37ec1729ab8d5c8253d5deb9f894e6eb70c81059ef51f53c prompt_sha256=68e44933996f6514f6f14cc88793a712f9fbfc0a104c7e5fdde61819547d65b9
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — plan §10 "AC6 NOT MET as written ("both strict schemas"); met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — the pasted acceptance criterion asks for a strict phone counts schema, the plan ships a lenient one and rests on "scope ruling point 5" that is not pasted, while Spec 90 §4 records "the client is looser than the server it mirrors" as the drift Spec 126 §5.2 closes — fix: paste the scope-ruling text that amends AC6 with its record path, or make the phone counts schema strict
+DEFER severity=MED — Implementation note 2026-12-22 "The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option." — plan §2.1 "On each of the 13 option sections, two short lines beside `scenario`: `category` and `roof_forms`." — the plan authors `category` per section from the mock's OPTION_ROWS and names no task-560 element declaration for it — fix: name the task-560 element (file and key) that `category` implements, or record a dated note saying it is a per-section table key
+DEFER severity=MED — Implementation note 2026-12-22 "the approved phone report mock, pinned by path and sha256 at this card's plan" — plan §0 "Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "With the sample data they read 6 / 6 / 4."" — the mock is pinned by path and line cites only, no sha256 appears anywhere in the plan — fix: add the mock file's sha256 at the head beside its path
+DEFER severity=MED — AC #4 "after details locked is false and the count is unchanged (RR-1254)" — plan §2.3 "After details with no stored renovation rows: ren 0, unlocked." — entering details on a lot with no stored renovation rows moves the renovation count from 6 to 0, which reads against AC4's unchanged count — fix: record this case as an explicit dated exception under AC4 with the ruling that settles the AC3 and AC4 tension
+DEFER severity=MED — AC #15 "report-schema.mjs --check green with one category on every option section and the counts field declared" — plan §2.7 "The gate reads only the page table and presentation.page and executes no repo code" (FAILs on categories, category, roof_forms only) — no step or test in the plan declares `counts` in the report-schema check output — fix: name the instrument that declares `counts` under report-schema.mjs --check or state its site
+DEFER severity=LOW — AC #13 "every checklist item A1 to F1 with the section that meets it and its result line" — plan §1 "B6 Database steps. Result: not applicable. No migration and no dev database write." — items A5, B6, B8, B10 and C1 to F1 carry a result line but name no plan section that meets them — fix: add the meeting section (or "process step, no section") to each item
+DEFER severity=LOW — Spec 90 §10 "Minimum 80% coverage threshold" — plan §7 "the phone part runs with `npm --prefix mobile run test:ci -- --coverage=false __tests__/schemas.test.ts`" — the only named phone run disables coverage and no step checks the threshold for the changed mobile/src/lib/schemas.ts — fix: name the coverage run that shows the threshold held
+MET — AC #1 "The chip words are page-text keys, read and never typed in a client" — plan §2.1 "{"id":"nb","text":"report.new_build"}" and §2.2 page-text.json gains the three keys
+MET — AC #5 "The locked function is total and pinned over its input states, including a lot marked empty only" — plan §12 T26 "empty_lot only: locked"
+MET — AC #10 "The checklist stages A to F are in the plan (RR-1242)" — plan §1 "1. Checklist A to F"
+MET — AC #13 "this card's plan carries a 15: line in its Known traps block" — plan §3 "15: applies, the whole plan applies mcadopt-standard.md"
+MET — Spec 90 §3 "MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — plan §2.3 categoryCounts in src/lib/report-projection/counts.ts, T34 "the phone only parses"
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — plan §2.6 "The view gains `counts: ReportCountsLenientSchema`"
+MET — AC #8 "the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment" — plan §8 "the landing sample: fingerprint and 13 category lines" with `--check`, T36 dated prior pin
+MET — AC #19 "the diff holds no mock page file, mock-only text or trial data" — plan §11 "M7 met: `git diff --name-only` holds no .html and no mock file"
+REJECT — AC #3 "a hidden option is in no count" — the plan counts hidden renovation options while Renovate is locked — the pasted Description rules "before details the Renovate chip's data is the lot's renovation count with the lock, 6 on a lot that draws all six (RR-1254)", and the plan states the exception and pins it (T23)
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 1
+Rules met: none
+
+---
+⏱  61108ms (61.1s)
+📊 Tokens — total: 42739, input: 26567, output: 16172, reasoning: 14842

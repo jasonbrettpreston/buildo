@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-23T01:32:23.451Z file_sha256=9d9f4fa05b49ea2bd55a944a42d7f2c758fa5d29e2546ec4a46c83e637b609a7 prompt_sha256=ce4ba15628ac8c7aa5c768afba1f253081670548ad197f69c6bce6c993956cd8
+🔍 Lens review of docs/reports/reviews/task-557/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §2.3 "After details with no stored renovation rows: ren 0, unlocked." vs acceptance #4 "after details locked is false and the count is unchanged (RR-1254)." — After the person stores house details, the Renovate chip can drop from 6 to 0 with no lock shown — keep the Renovate count unchanged after details unless a stored row actually hides that option, or obtain an operator ruling that changes AC4
+BUG severity=HIGH — plan §2.3 "except in a locked category. Before details every renovation option is hidden for lack of a row (project.ts:669), and RR-1254 rules '6 with a lock'." vs mock "a hidden option is in neither the list nor the count" and acceptance #3 "a hidden option is in no count" — Before details the person sees Renovate 6 while the list hides all six renovation options — do not count hidden members while locked, or record an operator-approved exception to the mock and AC3
+DEFER severity=MED — plan §2.3 "The admin preview and the Tracked Lots list pass none, so they read locked." — A tester opening the admin preview for a lot with stored house details still gets locked true, contradicting the after-details state in AC4 — This card draws no chips and Tracked Lots ignores counts, so the visible blast radius is limited to later readers of that response
+REJECT — plan §2.3 "Today, everything ready shown: 4 / 6 / 2, with ren locked before details and unlocked after." — The counts look different from the mock's "With the sample data they read 6 / 6 / 4." — This matches the design because the mock is the all-ready lot and the plan names o5, o6 and o8 as not ready today, so the person today sees the smaller count
+
+VERDICT: FAIL on the person's experience
+States checked: first view (not drawn), loading (counts carried), answered, error (no page / no counts), empty (no stored rows, empty_lot), offline, back, repeat visit (admin preview and Tracked Lots)   Dead ends found: 0
+
+---
+⏱  36213ms (36.2s)
+📊 Tokens — total: 47268, input: 39134, output: 8134, reasoning: 7666

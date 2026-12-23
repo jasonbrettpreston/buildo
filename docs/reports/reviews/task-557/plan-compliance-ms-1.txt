@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T01:32:23.446Z file_sha256=1edf478f0e760a96c06117a46ac89e2938f5e4e0233678225419de764a69b927 prompt_sha256=26a478f16d3b5b1e0c4e671cd18915119fac43533af0e0249f7fdf9a40cd3f48
+🔍 Lens review of docs/reports/reviews/task-557/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC6 "The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions." — plan §10 AC6 "met as ruled. Strict on the server (types.ts) and plain and lenient on the phone" — clause unmet: the phone schema is lenient, so the counts field is not in both strict schemas — fix: make the phone counts schema strict as AC6 requires, or paste an operator ruling and update AC6
+BUG severity=HIGH — AC15/M3 "RS-13 strict for each option it touches once task-560 has landed RS-13." — plan §11 M3 "RS-13 strict for each option touched is NOT APPLICABLE: `accepted` is empty and this card adds nothing to it; only a switch-on card does (standard rule 7)." — clause unmet: plan leaves RS-13 WARN while task-560 has folded and the card touches every option section — fix: run RS-13 strict for each touched option, or record a ruling that accepted-empty exempts
+BUG severity=HIGH — AC4 "Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254)." — plan §2.3 "After details with no stored renovation rows: ren 0, unlocked." — clause unmet: the count changes from the locked lot count to 0 after details when no rows are stored, so it is not unchanged — fix: keep the renovation count unchanged after details, or record a ruling and update AC4 and T28
+BUG severity=HIGH — AC3 "a hidden option is in no count; a lot with five renovation options gives 5, not 6." — plan §2.3 "An option in `hidden` is in no count, all its roof forms dropped together, except in a locked category." — clause unmet: hidden renovation options are counted while locked, so a hidden option is in a count — fix: separate lock-hidden from the hidden flag, or record an operator ruling that a locked category is exempt from AC3
+BUG severity=HIGH — Implementation Notes M-246 "The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option." — plan §2.1 "On each of the 13 option sections, two short lines beside `scenario`: `category` and `roof_forms`." — clause unmet: plan adds category as a per-option section field instead of binding it to the task-560 standard element set — fix: bind category to task-560's standard element set, or record a ruling that this table field is that element
+DEFER severity=MED — AC18/M6 "The integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder." — plan §11 M6 "M6 PENDING (C3): the integration and reality seat answers on record as finding lines, each ruled by the grounder." — M6 is pending, not on record as ruled findings — rationale: C3 is a plan-review step and must complete before plan-lock
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 6
+Rules met: none
+
+---
+⏱  81873ms (81.9s)
+📊 Tokens — total: 43373, input: 22346, output: 21027, reasoning: 20305
