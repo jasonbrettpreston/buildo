@@ -1,0 +1,29 @@
+{
+  "task": "MF-145",
+  "item": "task-557: McReport card B: the data behind the report's three category chips: the categories list and a category and roof-form count on each option section of report-page.json, the three chip words as page-text keys, the category gate in report-schema.mjs, the category on the built page tree, the chip counts made on the server by roof form in src/lib/report-projection/counts.ts with the Renovate locked flag and the vacant reading, sent as the counts response key, closed on the server and read leniently by the phone; the FE-75 register row, dated notes on the register and the adoption standard, the handbook regenerated. It draws nothing.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-145-1 (round 286), this record and the card (records only); C1 the category, roof forms and chip words on the table and the tree, with the category gate; C2 the counts, the response key, the register row and notes, the handbook regenerated; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1201): \"yes, 6,6,4 is correct - this should be calculated by the server and subject to change depending on the lot\"",
+    "Operator, verbatim (RR-1254): \"6 with a lock like the mock\"",
+    "Operator, verbatim (RR-1312): \"1. count roof forms\"",
+    "Operator, verbatim (RR-1326): \"they can build either in all cases\"",
+    "Operator, verbatim (RR-1327): \"1 yes 2 yes 3 yes\"",
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\""
+  ],
+  "plan": "The task-557 Implementation Plan (PLAN-557-v2), reviewed by the repo review tool on docs/reports/reviews/task-557/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-557/GROUNDER-PLAN.md and TRIAGE-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcchips557/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mcchips557/",
+  "notes": []
+}

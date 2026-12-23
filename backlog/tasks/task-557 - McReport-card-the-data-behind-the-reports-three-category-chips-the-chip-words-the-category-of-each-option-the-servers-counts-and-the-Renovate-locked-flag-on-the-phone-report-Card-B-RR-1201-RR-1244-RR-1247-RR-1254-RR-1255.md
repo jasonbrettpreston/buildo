@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T02:23:00Z'
+updated_date: '2026-12-23T02:26:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -995,4 +995,6 @@ regression#2 MED folded After C1, every exis
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" (placement: shared report parts in 1·D) and "4. yes" (the label McAdopt); RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Milestone m-8 to m-3 (increment 1·D, with the shared report parts). The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan; the v28 file named in the Description is no longer the pointer. The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option. Size, scope and order in the Description are unchanged.
 
 2026-12-23 taken on the board at lane launch (lane mcchips557, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips557, branch wf2/mcchips557), RR-0240
+
+2026-12-23 commit 0 (lane mcchips557): prereg-MF-145-1.json (round 286; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-31, FE-34, FE-74 each read RULED by cite-parse isRuled at the parent 80075d4d5, B9 result; FE-48 reads OWED and is named in words), docs/reports/panels/MF-145.json and the launch review context context-r2.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at launch, equal to the plan. Operator rulings since the plan, built as stated: RR-1327 (verbatim: "1 yes 2 yes 3 yes"): a not yet evaluated card counts (NOT_EVALUATED_COUNTS true) and a lot marked vacant reads Renovate 0, locked; the plan words pending the operator on these two are out of date in wording only. RR-1329 (verbatim: "yes re-use existing components and never build any component from scratch unless no alternatives exist"): counts.ts is the only new source file.
 <!-- SECTION:NOTES:END -->
