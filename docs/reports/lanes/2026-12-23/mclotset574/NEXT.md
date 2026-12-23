@@ -32,4 +32,4 @@ Known failure points: engineParity hashes any record change (572 station fail 1)
 - [x] station 5bc9c88d0 FAIL (option-literal scan, buildFrame.property): C8 6ca1c32a3 (GROUNDER-STATION-9).
 - [x] station 6ca1c32a3: suite rc 0, refused "worktree changed during the run" (the lane wrote an evidence file mid-run; lesson: no writes during a station).
 - [x] station 3dd258191 PASS.
-- [ ] review inputs, one reviewer, GROUNDER.md, TRIAGE.md, close, gate, release.
+- [x] review inputs f5068ca97; GROUNDER.md bd123fa74 (3 findings: 2 LOW, 1 NIT); review#1 fixed d00db2912, station PASS d00db2912, FIX-CHECK signed by the reviewer; TRIAGE 351cfb3bb; close commit (status BUILT); gate; claim released.
