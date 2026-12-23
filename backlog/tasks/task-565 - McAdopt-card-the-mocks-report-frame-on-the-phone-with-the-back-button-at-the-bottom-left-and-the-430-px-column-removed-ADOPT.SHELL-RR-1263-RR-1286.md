@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:35:00Z'
+updated_date: '2026-12-23T23:47:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -704,4 +704,6 @@ Dated note 2026-12-23: UNVERIFIED items carried into the lane: the HTTP body of 
 2026-12-23 taken on the board at lane launch (lane mcshell565, worktree /Users/brettpreston_macmini/Buildo-wt-mcshell565, branch wf2/mcshell565), RR-0240
 
 2026-12-23 commit 0 (lane mcshell565): prereg-MF-153-1.json (round 294) with the panel record MF-153.json, the lane TASK and NEXT.md and the review context, before any frontend path moves. First step done: mobile/node_modules points at the full phone install; report-schema --check green (RS-13 WARN 12, no accepted option, so strict holds).
+
+2026-12-23 C1 (sizing): reportSizing.ts (one pure function of slot, window, text size and the Reduce Motion read), shellModelBottom.ts (48 rows captured from the mock), the capture fixture, T-S1 to T-S6 red then green (docs/reports/red-evidence/MF-153/c1-red.txt); FE-76 RULED row with its lock, header FE-77, Spec 126 and 135 Cross-Spec lines both ways; G6 written, G7 no change, G5 green. Deviations from the plan text, each the mock's number (RR-1347), undo by changing one SIZING value: the bubble width is min(300, W - 60) (CSS .v11-bub-in M:1361, 100 % is the app width; the plan text read card.w - 60; the capture shows 300 at 360 wide); popMs is 300 (the v11pop animation .3s, M:1367; the plan text read 250, the .25s transition at M:1365).
 <!-- SECTION:NOTES:END -->

@@ -1,0 +1,20 @@
+# c1 red (phone): npm run test:ci -- reportSizing.logic in mobile/ with the T-S cases on disk and reportSizing.ts as a stub returning the 430 column, the raw slot, an unclamped k, motion always on and no model-bottom row (exit 1):
+  ● task-565 reportSizing against the mock capture › T-S1 every grid row within 1 px: slot, card, SHF, card heights by category, k, bubble top and width, wordmark
+    360x667 at 100 card q: app 388, mock 253
+  ● task-565 reportSizing against the mock capture › T-S1 off-grid phones take the nearest row not above the window, else min(SHF, room)
+    Expected: 389
+    Received: 424
+  ● task-565 reportSizing against the mock capture › T-S3 the tablet column: 768 gives colW 720, 440 gives 430; the column caps the card
+    Expected: 720
+    Received: 430
+  ● task-565 reportSizing against the mock capture › T-S4 the 667 floor: a 600 high window keeps minH 667 and scrolls; the slot never reads under 540
+    Expected: 540
+    Received: 473
+  ● task-565 reportSizing against the mock capture › T-S5 bubble k: 360x667 at 100 gives 0.790, label 10, top 8; 360x600 gives 0.74, top 7; at 200 % k is 1 and the label 11
+    Expected: 0.74
+    Received: 0.711
+  ● task-565 reportSizing against the mock capture › T-S6 every motion value is 0 with Reduce Motion on or unresolved, the mock values otherwise
+    - Expected  - 5
+    + Received  + 5
+Tests:       6 failed, 2 passed, 8 total
+# c1 green: the same run on the real reportSizing.ts: Tests: 8 passed, 8 total
