@@ -235,6 +235,28 @@ describe('media contract — request_schema and delete_schema', () => {
     expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
   });
 
+  // task-126 (C2, plan section 5 S1; dated 2026-12-22): storeys is the contract enum [2, 3, 4], the storey sets the report selects from (report-images.json
+  // storey_sets); 1, 5 and 9 are refused for a main key, a side key and a concept key. Prior: the range 1 to 9.
+  it('S1 storeys outside 2, 3, 4 is refused for a main, a side and a concept key; 2, 3 and 4 pass', () => {
+    const file = url('image/png', PNG);
+    const side = PICTURE_KEYS.find((p) => p.view === 'side')!.key; // the side keys exist (the side key test above pins them)
+    const bodies = [
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0, role: 'main', corner: true, storeys: n, frame: 'phone' }),
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: side, position: 0, role: 'main', corner: false, storeys: n, frame: 'desktop' }),
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 1, role: 'concept', corner: false, storeys: n }),
+    ];
+    for (const body of bodies) {
+      for (const n of [1, 5, 9]) {
+        const r = requestValidator.safeParse(body(n));
+        expect(r.success, String(n)).toBe(false);
+        expect(JSON.stringify(r.error?.issues), String(n)).toContain('storeys');
+      }
+      for (const n of [2, 3, 4]) expect(requestValidator.safeParse(body(n)).success, String(n)).toBe(true);
+    }
+    // the enum is the storey sets; minimum and maximum stay at its ends so the admin form keeps its bound errors.maximum sentence (Use a smaller number.)
+    expect(props(CONTRACT.request_schema).storeys).toEqual({ type: 'integer', enum: IMAGES.storey_sets, minimum: IMAGES.storey_sets[0], maximum: IMAGES.storey_sets.at(-1) });
+  });
+
   it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
     const file = url('image/png', PNG);
     const bp = { kind: 'blueprint', alt: 'Plan', file, concept_asset_id: ASSET, position: 1 };

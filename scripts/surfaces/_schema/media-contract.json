@@ -111,8 +111,13 @@
       },
       "storeys": {
         "type": "integer",
-        "minimum": 1,
-        "maximum": 9
+        "enum": [
+          2,
+          3,
+          4
+        ],
+        "minimum": 2,
+        "maximum": 4
       },
       "frame": {
         "type": "string",

@@ -1,0 +1,19 @@
+C2 red (task-126, the storey enum): a commit attempt with only S1, S2 and the card staged, the contract as at the head; the hook refused it.
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: 3f754c23b0f6e4c718f10ebd7b83545aa50eada8
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 717ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × media contract — request_schema and delete_schema > S1 storeys outside 2, 3, 4 is refused for a main, a side and a concept key; 2, 3 and 4 pass 2ms
+   × task-485 POST: roles, rules and blueprints > S2 storeys 1, 5 and 9 each answer 400 validation with no write, no audit and no upload 28ms
+ FAIL  src/tests/admin-media.infra.test.ts > task-485 POST: roles, rules and blueprints > S2 storeys 1, 5 and 9 each answer 400 validation with no write, no audit and no upload
+AssertionError: expected [ 1, 200, false ] to deeply equal [ 1, 400, true ]
+- Expected
++ Received
+ FAIL  src/tests/media-contract.logic.test.ts > media contract — request_schema and delete_schema > S1 storeys outside 2, 3, 4 is refused for a main, a side and a concept key; 2, 3 and 4 pass
+AssertionError: 1: expected true to be false // Object.is equality
+- Expected
++ Received
+ Test Files  2 failed (2)
+      Tests  2 failed | 84 passed (86)

@@ -393,6 +393,19 @@ describe('task-485 POST: roles, rules and blueprints', () => {
     expect(h.log).not.toContain('BEGIN');
   });
 
+  // task-126 (C2, plan section 5 S2; dated 2026-12-22): storeys outside the contract enum [2, 3, 4] answers 400 validation with no INSERT, no audit and no
+  // storage call.
+  it('S2 storeys 1, 5 and 9 each answer 400 validation with no write, no audit and no upload', async () => {
+    for (const n of [1, 5, 9]) {
+      const res = await upload({ ...mainBody, role: 'main', corner: true, storeys: n, frame: 'phone' });
+      expect([n, res.status, JSON.stringify(await res.json()).includes('storeys')]).toEqual([n, 400, true]);
+    }
+    expect(insertCall()).toBeUndefined();
+    expect(vi.mocked(writeAdminAudit)).not.toHaveBeenCalled();
+    expect(h.upload).not.toHaveBeenCalled();
+    expect(h.log).not.toContain('BEGIN');
+  });
+
   it('rule fields on ad_creative or blueprint, or a scenario_key on a blueprint, give 400 naming the field', async () => {
     for (const [body, field] of [
       [{ ...adBody, storeys: 3 }, 'storeys'],

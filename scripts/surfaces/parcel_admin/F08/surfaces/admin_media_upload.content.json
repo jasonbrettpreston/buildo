@@ -32,7 +32,7 @@
   "admin_media_upload.field.corner": "Corner lot",
   "admin_media_upload.help.corner": "Tick for a corner lot picture, leave clear for an interior lot. Corner lot, storeys and framing are named together, or not at all for the default picture.",
   "admin_media_upload.field.storeys": "Storeys",
-  "admin_media_upload.help.storeys": "The storeys of the house the picture shows.",
+  "admin_media_upload.help.storeys": "The storeys of the house the picture shows: 2, 3 or 4, the storey sets the report selects from.",
   "admin_media_upload.field.frame": "Framing",
   "admin_media_upload.field.frame.option.phone": "Phone",
   "admin_media_upload.field.frame.option.desktop": "Desktop",
