@@ -1,0 +1,1877 @@
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index c88d353c778271cecd0f26e9178128ff6e968e48..3173edc75a6d9e128291b59ab92b93ab3defa6c7 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -40,6 +40,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | RS-13 | WARN | every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape | — | 12 |
+ | RS-14 | PASS | every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json) | — | 0 |
+ | RS-15 | PASS | every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0) | — | 0 |
++| RS-16 | PASS | every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section | — | 0 |
+ 
+ ## Report gaps by section
+ 
+diff --git a/docs/reports/panels/MF-145.json b/docs/reports/panels/MF-145.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..79816658ed45e1e486b49850c065ad700adc2bf0
+--- /dev/null
++++ b/docs/reports/panels/MF-145.json
+@@ -0,0 +1,29 @@
++{
++  "task": "MF-145",
++  "item": "task-557: McReport card B: the data behind the report's three category chips: the categories list and a category and roof-form count on each option section of report-page.json, the three chip words as page-text keys, the category gate in report-schema.mjs, the category on the built page tree, the chip counts made on the server by roof form in src/lib/report-projection/counts.ts with the Renovate locked flag and the vacant reading, sent as the counts response key, closed on the server and read leniently by the phone; the FE-75 register row, dated notes on the register and the adoption standard, the handbook regenerated. It draws nothing.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-23",
++  "head": "C0 prereg-MF-145-1 (round 286), this record and the card (records only); C1 the category, roof forms and chip words on the table and the tree, with the category gate; C2 the counts, the response key, the register row and notes, the handbook regenerated; a fix commit only if the output review finds one",
++  "cards": [
++    "Operator, verbatim (RR-1201): \"yes, 6,6,4 is correct - this should be calculated by the server and subject to change depending on the lot\"",
++    "Operator, verbatim (RR-1254): \"6 with a lock like the mock\"",
++    "Operator, verbatim (RR-1312): \"1. count roof forms\"",
++    "Operator, verbatim (RR-1326): \"they can build either in all cases\"",
++    "Operator, verbatim (RR-1327): \"1 yes 2 yes 3 yes\"",
++    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\""
++  ],
++  "plan": "The task-557 Implementation Plan (PLAN-557-v2), reviewed by the repo review tool on docs/reports/reviews/task-557/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-557/GROUNDER-PLAN.md and TRIAGE-PLAN.md.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcchips557/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [],
++  "evidence": "docs/reports/lanes/2026-12-23/mcchips557/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-145/c1-generators.txt b/docs/reports/red-evidence/MF-145/c1-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e795b6495b3a54a96ee0ba0587942d35b52a42af
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c1-generators.txt
+@@ -0,0 +1,48 @@
++# c1 generators: the writers run in the PLAN-557-v2 section 8 order after the table, page text and tree schema edits (the seed's provenance lines cut; its full output kept in the lane folder)
++c1-generators.raw: ## seed --write
++c1-generators.raw: seed-report-v2 wrote 4 files; presentation: 14 keys, 84 illustration assets
++c1-generators.raw: exit 0
++c1-generators.raw: ## report-schema --write
++c1-generators.raw: report-schema wrote 4 files; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++c1-generators.raw: exit 0
++c1-generators.raw: ## report-capture
++c1-generators.raw: report-capture wrote 72 goldens; 72 changed
++c1-generators.raw: exit 0
++c1-generators.raw: ## report-page-capture
++c1-generators.raw: page goldens written (56; 49 changed)
++c1-generators.raw: exit 0
++c1-checks.raw: ## seed --check
++c1-checks.raw: seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
++c1-checks.raw: exit 0 (re-read: seed-report-v2 --check exit 0)
++c1-checks.raw: ## report-schema --check
++c1-checks.raw: report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++c1-checks.raw: exit 0
++c1-checks.raw: ## report-capture --check
++c1-checks.raw: report-capture checked 72 goldens; 0 stale
++c1-checks.raw: exit 0
++c1-checks.raw: ## report-page-capture --check
++c1-checks.raw: page goldens current (56 and the landing sample)
++c1-checks.raw: exit 0
++c1-checks.raw: ## emit-mobile-surfaces --check
++c1-checks.raw: surfaces ok (9 surfaces, 61 goldens)
++c1-checks.raw: exit 0
++c1-checks.raw: ## house-details-golden-capture --check
++c1-checks.raw: house details goldens ok (6)
++c1-checks.raw: exit 0
++c1-checks.raw: ## report-schema --dry-report (RS-15 states)
++c1-checks.raw: o1 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o2 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o3 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o4 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o5 · ready no · accepted no · RS-15 stub
++c1-checks.raw: o6 · ready no · accepted no · RS-15 stub
++c1-checks.raw: o7 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o9 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o10 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o11 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o12 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o13 · ready yes · accepted no · RS-15 stale
++c1-checks.raw: o8 · ready no · accepted no · RS-15 stub
++
++# off-list outputs: report-v2.rulings.json, report-v2-seed/catalogue-fields.json and the other five docs/reference outputs were written byte-identical (git status lists none of them); nothing restored.
++# generated diff by line kind (git diff -U0 over the goldens, props, landing sample, decl and presentation): category lines (nb 244, rent 98, ren 36), fingerprint lines (presentation, decl, page table, tree schema), the three page texts and the provenance sha; nothing else.
+diff --git a/docs/reports/red-evidence/MF-145/c1-green.txt b/docs/reports/red-evidence/MF-145/c1-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b5fd8c369b4ba208600cad0a80068fe20660cbe
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c1-green.txt
+@@ -0,0 +1,14 @@
++# c1 green (the task-561 form): the whole C1 set staged at parent aea1b9965 (the merge of board 2c2cd0e3c, the linter fix), committed with a message holding no Task trailer.
++# The pre-commit hook ran to its end in 78 s (lint-staged biome check finished normally; the first attempt of 2026-12-22, biome stopped by hand, is void), then commit-msg refused by design.
++# Index proven byte-identical to the C1 set saved before the merge (git diff --cached --binary compared with cmp).
++GATE OK
++[STARTED] biome check --no-errors-on-unmatched
++[COMPLETED] biome check --no-errors-on-unmatched
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++ Test Files  5 passed (5)
++      Tests  138 passed (138)
++ Test Files  68 passed | 5 skipped (73)
++      Tests  2435 passed | 24 skipped | 1 todo (2460)
++check-backlog-task: this commit changes code (mobile/__tests__/schemas.test.ts, mobile/src/lib/schemas.ts, scripts/analysis/report-schema.mjs, ...) but its mess
++# The two text-reading locks (option-literal-scan, non-null-assertion-comment) are not run by name here: the lane may not call the test runner directly; they run in the station's full suite before the review.
+diff --git a/docs/reports/red-evidence/MF-145/c1-mobile.txt b/docs/reports/red-evidence/MF-145/c1-mobile.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..56ba68645832ce44d2091de7be65d9d4a1cea305
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c1-mobile.txt
+@@ -0,0 +1,11 @@
++# c1 mobile: the phone tests and the coverage figure of mobile/src/lib/schemas.ts (Spec 90 line 96: 80 %; no coverageThreshold enforces it)
++## green: jest from mobile/ on schemas.test.ts, reportScreens.golden.test.ts (T35 category half: reportProps over every rewritten props view), useParcelLookup.test.ts, reportPage.behaviour.test.tsx
++
++Test Suites: 4 passed, 4 total
++## coverage: jest __tests__/schemas.test.ts --coverage --collectCoverageFrom=src/lib/schemas.ts (coverage folder outside the repo)
++Statements   : 80% ( 56/70 )
++Branches     : 40% ( 8/20 )
++Functions    : 18.18% ( 2/11 )
++Lines        : 88.52% ( 54/61 )
++Tests:       36 passed, 36 total
++## phone typecheck: npx tsc --noEmit -p mobile exit 0
+diff --git a/docs/reports/red-evidence/MF-145/c1-red.txt b/docs/reports/red-evidence/MF-145/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..855b7c5df5a312d56bd3b299f1d1d016457471d6
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c1-red.txt
+@@ -0,0 +1,30 @@
++# c1 red: commit attempt at parent ce2aa2439 with only the C1 test files staged (src/tests/report-categories.logic.test.ts new, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, mobile/__tests__/schemas.test.ts) and no code, refused by the pre-commit related run (exit 1). PLAN-557-v2 section 12 rows 1-18, 40, 41, 42 (C1 half).
++# Each failing case and its reason (no categories list, no category on sections or the tree, no RS-16 gate, no page texts, no category in the server section type):
++   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > membership from the table equals the mock rows: nb o1, o2, o4, o5, o6; ren o7, o9 to o13; rent o3, o8
++   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > roof_forms is 2 on o3, o4 and o8 and 1 elsewhere; o8 has no roof flag behind its 2 (the mock rows option-8 and option-8P)
++   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > the categories order is nb, ren, rent; only ren carries an unlock flag (house_details_entered)
++   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > the text keys and their page texts are New Build, Renovate Existing and Rental Build (RR-1247)
++   × T18 the server page view type (types.ts, strict) > a section with category parses; a stray section key is refused
++   × T14 and T15 task-557 the category on the built page tree (MF-145) > T14 buildPage carries category on every built option section, equal to the table, and on no other section; the tree validates
++   × T14 and T15 task-557 the category on the built page tree (MF-145) > T15 the tree schema refuses a section with category "" (planted)
++   × RS-16 the category gate (MF-145 C1) > T1 the committed tree: RS-16 PASS with nothing failing
++   × RS-16 the category gate (MF-145 C1) > T2 a planted option section with no category FAILs
++   × RS-16 the category gate (MF-145 C1) > T3 the planted twin category ["nb", "rent"] (a list of two) FAILs
++   × RS-16 the category gate (MF-145 C1) > T4 the planted twin: an id twice in categories FAILs
++   × RS-16 the category gate (MF-145 C1) > T5 a category id that is not in the list FAILs
++   × RS-16 the category gate (MF-145 C1) > T7 roof_forms missing, 0 or 1.5 FAILs
++   × RS-16 the category gate (MF-145 C1) > T8 a roof option (two roof_<fit>_ flags besides roof_none_) planted with roof_forms 1 FAILs
++   × RS-16 the category gate (MF-145 C1) > T9 a non-option section carrying category or roof_forms FAILs, and a category no option section has FAILs
++   × RS-16 the category gate (MF-145 C1) > the shape lines: categories not a list, an empty id, a text with no page text and an unlock_flag not in flags each FAIL
++   × RS-16 the category gate (MF-145 C1) > T10 the gate table row RS-16 is on the schema page after --write
++   × RS-16 the category gate (MF-145 C1) > T11 and T40 --dry-report: 13 option lines; after the table change the ten ready options read RS-15 stale and o5, o6 and o8 stub
++ Test Files  3 failed | 1 passed (4)
++      Tests  18 failed | 308 passed (326)
++# Not red before code, by design: T16 web-landing (red only on its planted case, which is in the same file and passes as a check of the checker); T41 the record-shape survive lock (green before and after; its planted category field moving the sha is asserted in the same case); T13 the bubble titles (an existing property the card pins); T6 is not added (it duplicates an existing guard).
++
++# Part 2: the phone tests run with jest from mobile/ (the hook runs no jest; the MF-144 and MF-131 precedent), -t task-557. Exit 1:
++  ● task-557 the section category on the phone view (C1) › T17 a section with category keeps it; a non-string category is dropped and the section and the view kept
++    Expected: "nb"
++    Received: undefined
++Tests:       1 failed, 34 skipped, 1 passed, 36 total
++# T42 (C1 half) passed before code: a survive lock (the current phone schema already strips an unknown section key; it pins the older phone against a newer server).
+diff --git a/docs/reports/red-evidence/MF-145/c2-generators.txt b/docs/reports/red-evidence/MF-145/c2-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa965bc07895fe3590b9ab3b61c40dd4f6507e81
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c2-generators.txt
+@@ -0,0 +1,20 @@
++# c2 generators and records, after the C2 code (PLAN-557-v2 section 8): every check run on the working tree before the green capture.
++mtsc 0
++seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
++seed 0
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++rs 0
++report-capture checked 72 goldens; 0 stale
++rc 0
++page goldens current (56 and the landing sample)
++rpc 0
++surfaces ok (9 surfaces, 61 goldens)
++ems 0
++house details goldens ok (6)   (node_modules/.bin/tsx --tsconfig mobile/tsconfig.json, the form its header names; the first run without the mobile aliases could not load the phone binding)
++RS-16 PASS
++# generate-surface-handbook --write: Spec 136 gains the fe.75 line and the count 74 -> 75; scripts/surfaces/_schema/surface-rule-map.json gains the FE-75 entry (15 lines; the plan names Spec 136 only, see the lane report).
++2	1	docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++5	2	docs/specs/02-web-admin/136_mcfrontend_handbook.md
++1	0	docs/specs/02-web-admin/mcadopt-standard.md
++15	0	scripts/surfaces/_schema/surface-rule-map.json
++# Spec 135 line 17: git diff --word-diff shows [-`FE-75`.-] -> {+`FE-76`. Dated note 2026-12-23 ...+}; the five prior dated notes on the line kept.
+diff --git a/docs/reports/red-evidence/MF-145/c2-green.txt b/docs/reports/red-evidence/MF-145/c2-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..33eadbac49e63e47955a5870c9f12efa6d8d11c5
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c2-green.txt
+@@ -0,0 +1,16 @@
++# c2 green (the task-561 form): the whole C2 set staged at parent ed6752024 (C1), committed with no Task trailer; the pre-commit hook ran to its end, then commit-msg refused by design.
++# Three earlier attempts were refused by the hook and fixed before this one (no review had started):
++#   1. the system map drift lock: npm run system-map adds src/tests/report-categories.logic.test.ts to the Spec 135 row (generated; the MF-144 C2 precedent 896a4b7b7 carries it).
++#   2. report-no-maths (FE-05): validCounts used Number.isInteger, a banned global in core.ts; it now reuses core's isMs (finite, digits only).
++#   3. customer-report-read.logic: five pins of the page response (T4, T5, T5b, T7 twice, T8) re-pinned with counts, hand-written, each with a dated prior-pin comment.
++GATE OK
++[STARTED] biome check --no-errors-on-unmatched
++[COMPLETED] biome check --no-errors-on-unmatched
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++ Test Files  4 passed (4)
++      Tests  136 passed (136)
++ Test Files  67 passed | 5 skipped (72)
++      Tests  2365 passed | 24 skipped | 1 todo (2390)
++check-backlog-task: this commit changes code (mobile/__tests__/schemas.test.ts, mobile/src/lib/schemas.ts, scripts/surfa
++# The two text-reading locks (option-literal-scan, non-null-assertion-comment) run in the station suite, not by name (the lane may not call the test runner directly).
+diff --git a/docs/reports/red-evidence/MF-145/c2-mobile.txt b/docs/reports/red-evidence/MF-145/c2-mobile.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..16131e444a31252ed8832c25b13ce32597bef209
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c2-mobile.txt
+@@ -0,0 +1,6 @@
++# c2 phone: jest from mobile/ over schemas, reportScreens.golden, useParcelLookup and reportPage.behaviour, no coverage:
++Test Suites: 4 passed, 4 total
++Tests:       244 passed, 244 total
++# coverage of mobile/src/lib/schemas.ts (Spec 90 line 96, 80 % lines; no threshold enforces it), folder outside the repo:
++ schemas.ts |   81.57 |       50 |      25 |   89.39 | 413-414,420,424-425,432-433 
++# mobile tsc --noEmit: exit 0
+diff --git a/docs/reports/red-evidence/MF-145/c2-red.txt b/docs/reports/red-evidence/MF-145/c2-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe5aae91ac8ee3adb65e2ee2b39617d4bbb380ca
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-145/c2-red.txt
+@@ -0,0 +1,22 @@
++# c2 red: at parent ed6752024 (C1) with only the C2 test files and no code. PLAN-557-v2 section 12 rows 19-36, 39 and 42 (C2 half).
++# Part 1, commit attempt with every C2 test staged: refused at the pre-commit typecheck (exit 1), the counts module and the counts key do not exist yet:
++src/tests/property/report-counts.property.test.ts(13,76): error TS2307: Cannot find module '@/lib/report-projection/counts' or its corresponding type declarations.
++src/tests/report-categories.logic.test.ts(17,80): error TS2307: Cannot find module '@/lib/report-projection/counts' or its corresponding type declarations.
++src/tests/report-categories.logic.test.ts(175,124): error TS2339: Property 'counts' does not exist on type 'PageResponse'.
++src/tests/report-categories.logic.test.ts(206,149): error TS2339: Property 'counts' does not exist on type 'PageResponse'.
++  (report-categories.logic: T19-T30 and T32 import categoryCounts and read response.counts; property/report-counts: T39 imports the module; 30 type errors in these two files; one more was a test cast in report-page.logic T31, made `as unknown as` before part 2; the phone T34 cast got the same fix after part 3, types only)
++# Part 2, commit attempt with the three C2 test files that compile staged (the two above set aside, then restored byte-identical from the lane copy): refused by the related run (exit 1):
++   × T33 task-557 the counts on the page through the lookup route (MF-145) > a stored response with a valid counts: page.counts equals it and the rest of the page equals the golden view
++   × T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass
++   × T31 task-557 the closed counts value in buildPage (MF-145) > refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item
++   × L4 and ST: the payload contract and the option states > never sends synthetic; only page keys; only the page response keys; buildPage passes
++ Test Files  3 failed (3)
++      Tests  4 failed | 342 passed (346)
++  (T36: the re-pinned response keys hold counts; T31: buildPage raises no counts defect; T33: the page carries no counts)
++# Part 3, the phone tests with jest from mobile/ (the hook runs no jest), -t "task-557 the counts". Exit 1:
++  ● task-557 the counts on the phone view (C2) › T34 absent reads undefined; a valid value is kept as sent
++  ● task-557 the counts on the phone view (C2) › T34 a two-item array that parses is kept (the server closes the length and order); an extra item key is stripped
++  ● task-557 the counts on the phone view (C2) › T42 (C2 half, a survive lock) an unknown top-level key beside counts is stripped and the view kept
++  ● task-557 the counts on the phone view (C2) › T35 reportProps over the page_v21 view with counts and a category on every option section draws without a throw
++Tests:       4 failed, 36 skipped, 1 passed, 41 total
++# Not red before code, by design: T34 "a malformed value is dropped whole" (the phone schema has no counts key yet, so it reads undefined either way; it is the lenient half of T34 and goes with the kept case above it).
+diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
+index 6f7fb52880e078bbc6f5005fe030c0d5d8126a0f..3aafa4db925e6896f28482cec8501b2e5dfa7c26 100644
+--- a/docs/specs/00-architecture/00_system_map.md
++++ b/docs/specs/00-architecture/00_system_map.md
+@@ -97,7 +97,7 @@
+ | 126 | `02-web-admin/126_maxbld_surface_standard.md` | MaxBLD Surface Standard (the surface descriptor as contract) | `scripts/violations/generate-spec-mirror.mjs`, `src/surfaces/_schema/surface.schema.json`, `src/surfaces/_schema/contract.schema.json`, `src/surfaces/_schema/job.schema.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/system-map.infra.test.ts`, `src/tests/golden-fingerprint.infra.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surface-registry.infra.test.ts`, `src/tests/logic-variable-groups.infra.test.ts`, `src/tests/parcel-cost-line-keys.logic.test.ts`, `src/tests/admin-lead-schemas.contract.test.ts`, `src/tests/surface-schema-drift.infra.test.ts`, `src/tests/contracts.infra.test.ts`, `src/tests/admin-placements-seed.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/parcels-lot-size-route.infra.test.ts`, `src/tests/surfaces/error-class-409.logic.test.ts`, `src/tests/surfaces/search-parity.golden.test.ts`, `src/tests/surfaces/search-web-binding.ui.test.tsx`, `src/tests/maxbld-web-pages.logic.test.ts`, `src/tests/host-policy.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/safe-redirect.logic.test.ts`, `src/tests/migration-322-plan-checkout.infra.test.ts`, `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-webhook.infra.test.ts`, `src/tests/db/mf47-checkout.db.test.ts` | DRAFT |
+ | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
+ | 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
+-| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts`, `src/app/api/parcels/house-details/route.ts`, `src/lib/parcels/house-details-entry.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts`, `src/tests/surfaces/report-bylaw-results-source.logic.test.ts`, `src/tests/surfaces/report-gallery.logic.test.ts`, `src/tests/parcels-house-details-route.infra.test.ts`, `src/tests/report-house-details-flags.logic.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts`, `src/components/surfaces/web/staticIcons.tsx`, `src/lib/parcels/lot-size-entry.ts`, `src/lib/report-projection/neighbours.ts`, `src/app/api/parcels/house-details/route.ts`, `src/lib/parcels/house-details-entry.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`, `src/tests/LoginForm.ui.test.tsx`, `src/tests/surfaces/report-favourite.logic.test.ts`, `src/tests/surfaces/report-footer-date.logic.test.ts`, `src/tests/surfaces/report-neighbours-source.logic.test.ts`, `src/tests/surfaces/report-neighbourhood-source.logic.test.ts`, `src/tests/surfaces/report-projects-part.logic.test.ts`, `src/tests/surfaces/report-bylaw-results-source.logic.test.ts`, `src/tests/surfaces/report-gallery.logic.test.ts`, `src/tests/parcels-house-details-route.infra.test.ts`, `src/tests/report-house-details-flags.logic.test.ts`, `src/tests/report-categories.logic.test.ts` | DRAFT |
+ | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
+ | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/lib/stripe/client.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/admin/subscription-ops-schemas.ts` | `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-checkout-actions.infra.test.ts` | ACTIVE |
+ | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 53aa2b12f3533f8ca28142375efc27e8ce1a302f..1cacec44d9717f2a6d052e5c84b0d4a7439e3354 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-75`. Dated note 2026-12-21 (M-246, prior text kept; MF-144 · McFrontend queue · lane mchousepage556, task-556 C2; RR-1228, RR-1241, RR-1259; Spec 135 rule 3 form): the line read "Next free id: FE-74" before this note; FE-74 (the house details page) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-74) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-75. Dated note 2026-12-21 (M-246, prior text kept; MF-143 · McFrontend queue · lane mchouseapi555, task-555 C1; RR-1226, RR-1222, RR-1228; Spec 135 rule 3 form): the line read "Next free id: FE-73" before this note; FE-73 (the house-details entry contract) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-73) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-74. Dated note 2026-12-20 (M-246, prior text kept; MF-142 · McFrontend queue · lane mcreno554, task-554 C2; RR-1224, RR-1225; Spec 135 rule 3 form): the line read "Next free id: FE-72" before this note; FE-72 (the From above and From the side views on the six renovation options and the Back figures on Addition Back) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-72) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-73. Dated note 2026-12-20 (M-246, prior text kept; MF-141 · McFrontend queue · lane mcreno138, task-138 C2; RR-1222, RR-1226; Spec 135 rule 3 form): the line read "Next free id: FE-71" before this note; FE-71 (the six renovation option sections) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-71) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-72. Dated note 2026-12-20 (M-246, prior text kept; MF-140 · McFrontend queue · lane mcreport553, task-553 C2; RR-1192 item 3, RR-1195; Spec 135 rule 3 form): the line read "Next free id: FE-70" before this note; FE-70 (the Building bigger sheet) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-70) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-71. Dated note 2026-12-11 (M-246, prior text kept; MF-135 · McFrontend queue · lane mcreport525, task-525 C2; RR-1011 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-69" before this note; FE-69 (the concept gallery and See blueprint) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-69) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-70. Dated note 2026-12-11 (M-246, prior text kept; MF-125 · McFrontend queue · lane mcreport520, task-520 C1; RR-1068; Spec 135 rule 3 form): the line read "Next free id: FE-68" before this note; FE-68 (the bylaw_results source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-68) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-69. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-76`. Dated note 2026-12-23 (M-246, prior text kept; MF-145 · McFrontend queue · lane mcchips557, task-557 C2; RR-1247, RR-1254, RR-1312, RR-1326, RR-1327; Spec 135 rule 3 form): the line read "Next free id: FE-75" before this note; FE-75 (the three category chips' data) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-75) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-76. Dated note 2026-12-21 (M-246, prior text kept; MF-144 · McFrontend queue · lane mchousepage556, task-556 C2; RR-1228, RR-1241, RR-1259; Spec 135 rule 3 form): the line read "Next free id: FE-74" before this note; FE-74 (the house details page) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-74) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-75. Dated note 2026-12-21 (M-246, prior text kept; MF-143 · McFrontend queue · lane mchouseapi555, task-555 C1; RR-1226, RR-1222, RR-1228; Spec 135 rule 3 form): the line read "Next free id: FE-73" before this note; FE-73 (the house-details entry contract) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-73) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-74. Dated note 2026-12-20 (M-246, prior text kept; MF-142 · McFrontend queue · lane mcreno554, task-554 C2; RR-1224, RR-1225; Spec 135 rule 3 form): the line read "Next free id: FE-72" before this note; FE-72 (the From above and From the side views on the six renovation options and the Back figures on Addition Back) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-72) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-73. Dated note 2026-12-20 (M-246, prior text kept; MF-141 · McFrontend queue · lane mcreno138, task-138 C2; RR-1222, RR-1226; Spec 135 rule 3 form): the line read "Next free id: FE-71" before this note; FE-71 (the six renovation option sections) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-71) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-72. Dated note 2026-12-20 (M-246, prior text kept; MF-140 · McFrontend queue · lane mcreport553, task-553 C2; RR-1192 item 3, RR-1195; Spec 135 rule 3 form): the line read "Next free id: FE-70" before this note; FE-70 (the Building bigger sheet) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-70) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-71. Dated note 2026-12-11 (M-246, prior text kept; MF-135 · McFrontend queue · lane mcreport525, task-525 C2; RR-1011 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-69" before this note; FE-69 (the concept gallery and See blueprint) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-69) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-70. Dated note 2026-12-11 (M-246, prior text kept; MF-125 · McFrontend queue · lane mcreport520, task-520 C1; RR-1068; Spec 135 rule 3 form): the line read "Next free id: FE-68" before this note; FE-68 (the bylaw_results source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-68) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-69. Dated note 2026-12-08 (M-246, prior text kept; MF-122 · McFrontend queue · lane mcreport519, task-519 C1; RR-0867 item 2; Spec 135 rule 3 form): the line read "Next free id: FE-67" before this note; FE-67 (the neighbours project cards) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-67) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-68. Dated note 2026-12-07 (M-246, prior text kept; MF-121 · McFrontend queue · lane mcreport518, task-518 commit 1a; RR-0866, RR-0867 item 1; Spec 135 rule 3 form): the line read "Next free id: FE-66" before this note; FE-66 (the neighbourhoods source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-66) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-67. Dated note 2026-12-04 (M-246, prior text kept; MF-110 · McFrontend queue · lane mcreport500, task-500 commit 3; RR-0667 ASK 1; Spec 135 rule 3 form): the line read "Next free id: FE-65" before this note; FE-65 (the coa_neighbours source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-65) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-66. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 footer date commit; RR-0661 Q2, RR-0664; Spec 135 rule 3 form): the line read "Next free id: FE-64" before this note; FE-64 (the footer data date source) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-64) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-65. Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 5; RR-0661 A1, RR-0662; Spec 135 rule 3 form): the line read "Next free id: FE-63" before this note; FE-63 (the favourite heart) is taken by this card (id claimed in ~/Buildo-scratch/ids/FE-63) and lands with its lock, so the first value on the line, the one the Spec 136 generator reads, is FE-64. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -94,6 +94,7 @@
+ | FE-72 | The six renovation option sections (o7, o9, o10, o11, o12, o13) carry the From above and From the side views in the parts Option 1 uses (RR-1225 "it is standard all options are the same"): `lotview.above` (B17, its drawing and needs list), the three `lotview.note` parts and `lotview.caption` (B18), `above.label`, the From above label/value rows, `side.label`, the side picture `view.picture` (VIEW-S, shown when `side_<o>`, buildPage's own flag) and the From the side label/value rows. No producer sends a renovation drawing or side picture yet, so the lot view and the picture draw nothing (owed: the drawing producer task-288, the six side picture keys and the view.label pills task-126). Addition Back (o7) binds its seven Back figures, each a stored field of building type renovation_addition: From above Addition (`reno_back_depth_fit_m`), Width (`reno_back_width_m`), Rear (`reno_back_rear_yard_m`), Footprint (`reno_back_footprint_fit_m2`, the dot form on the face); From the side Storeys (`reno_back_storeys`), Height (`reno_back_height_m`), Main wall height (`reno_back_main_wall_m`); the same seven are rows of its size sheet after the B9.1 Back Size row (`reno_back_gfa_m2`, fe.71), Footprint in the bracket form. A row not computed sends no key and draws the ruled dash; the rows after it keep their own figures. The Addition row of the size sheet carries "(estimated)" (`size.row.sub`, B9.17.1, `row.estimated`) when the page flag `est_o7` is true: the producer sets it when the Addition value is sent and its stored row carries the engine's word `existing_depth_from_footprint_assumed` (RR-1022 Q2; nothing stored). The picture of Addition Back reads its storeys from the binding `o7.side.storeys` (no picture code edit). o9 to o13 carry the same seven rows as waiting label/value pairs (35 pending parts tagged task-276, each reading Not yet evaluated, no number); the row set of o10 to o13 is a placeholder until the operator answers. No Back fits (RR-1025, amends fe.71's shown rule): a renovation option the other rules show, whose height row (the field its `<o>.side.height` part binds) is not_applicable with reason no_back_room or back_below_min_depth, reads not evaluated with that reason; See details reads No Back fits for back_below_min_depth and Not yet evaluated for no_back_room; it sends no cost, size or figure value. The six Back reason words have status texts: No Back fits for back_below_min_depth and Not yet evaluated for no_back_room, fit_inputs_missing, existing_depth_beyond_lot, fitted_height_above_max and fitted_main_wall_above_max (RR-1198). | 126 11a.1; FE-05; FE-07; FE-15; FE-18; FE-24; FE-41; FE-71 | D pass (page table parts, one page text, six status texts, one producer flag and one shown-rule arm; no migration and no stored row), P pass (no user key), F pass (no new request; the figures arrive in the one page response), S pass (the Option 1 view parts and the existing row form reused), H pass (the dash and Not yet evaluated, never a guessed value; No Back fits only where the engine says no Back fits), E pass (phone and web draw the same parts) | Operator, verbatim: RR-1224 "what are the back figures - we sill want the from the side and from the top views - is this the question?"; RR-1225 "I didn't realize the from the top on the main viewer doesnt appear for the renovation options because it should - it is standard all options are the same"; RR-1226 "great! splitting it is fine.. but you should just do it now"; RR-1025 "1. done 2, a 3, TASK 510 - there is no view report in the final approved mock (or if there is let me see it?)"; RR-1198 "let's use one phrase for everything - even dahsed lines". | RULED 2026-12-20 (RR-1224, RR-1225, RR-1226, RR-1025), lock landed with the task-554 work commit (red evidence `docs/reports/red-evidence/MF-142/c2-red.txt`). Lock: `src/tests/surfaces/report-page.logic.test.ts` |
+ | FE-73 | The house details of a lot (the footprint, the storeys, the basement), the input the six renovation options read (RR-1228), are entered once per lot by a signed-in user with the parcel tool through `POST /api/parcels/house-details` (`src/app/api/parcels/house-details/route.ts`, the library `src/lib/parcels/house-details-entry.ts`) and the input contract `scripts/surfaces/_schema/house-details-entry-contract.json`: the footprint is typed in square feet with at most two decimals inside two settings and stored in square metres converted on the server; the storeys in exact half steps up to a setting; the basement one of none, unfinished, finished. The field answers come in the order footprint, basement, storeys; the rate limit counts only a body that passed; the three `parcel_owner_inputs` rows are one statement in one transaction with who and when; a second entry, a repeat or a lost race answers 409 with the stored entry and writes nothing; the record of the lot is made current after the commit. No lawfully-existing answer is taken (RR-1222 item 4). The switch `house_details_entry_enabled` is seeded off with seed bounds 0 to 0, so no database can be written until task-556 raises it under its five conditions. | 126 11a.9; 126 11b; FE-05; FE-15; FE-18; FE-20; FE-31; FE-32; FE-47 | D pass (five settings, migration 347, settings only; the rows of migration 342; no new table), P pass (the stored entry is shared by design, 126 11a.9; never entered_by in the answer), F pass (one request, one transaction, one settings read), S pass (the sibling lot-size route form, the shared gate, the existing limiter and record writer reused), H pass (a refused entry writes nothing; a partial set answers house_details null with the stored keys), E pass (the server converts and formats; the page never converts) | Operator, verbatim: RR-1226 "great! splitting it is fine.. but you should just do it now"; RR-1222 item 4 "4. No"; RR-1228 "the input are required to see any renovation option as per the mock". | RULED 2026-12-21 (RR-1226, RR-1222, RR-1228), lock landed with the task-555 work commit (red evidence `docs/reports/red-evidence/MF-143/c1-red.txt`). Lock: `src/tests/parcels-house-details-route.infra.test.ts` |
+ | FE-74 | The house details page: the six renovation options stay locked until the house details of the lot are entered (RR-1228). The server sets two read-time page flags from the lot's three owner rows and the entry switch, `house_details_open` (switch on, nothing stored) and `house_details_entered` (all three stored), and while the form is open the response key `house` (the stepper list from the contract's half step and the storeys maximum, its start index, the footprint minimum); a partial set shows no form and is logged. The page table's `house_details` section, before o7, shows Existing house, the prompt and the form in place of the six options; the phone draws it from its page parts (the storeys stepper by index over the server's list; the eight lines are page parts) and posts to the FE-73 route. The server refuses only a wild mistake (RR-1241): a footprint above `house_details_footprint_lot_ratio_max` times the lot's effective area answers 400 FOOTPRINT_EXCEEDS_LOT. The entered storeys choose the renovation picture sets. The web report pages stay off. | 126 11a.9; 126 11a.7; FE-05; FE-07; FE-18; FE-19; FE-32; FE-34; FE-54; FE-71; FE-73 | D pass (the flags and the house value are read-time, nothing new stored; migration 348 adds one setting), P pass (the shared entry, 126 11a.9), F pass (one settings read on the read path), S pass (the existing page table, binding, host and renderer; no new renderer; mobile FORM, first consumer: the render half lists FORM, mapping.mobile.FORM is a subset of REPORT, Spec 126 §11b.5), H pass (every failure has its page line; a 409 and a 429 lock the form), E pass (the server builds the stepper list; the phone holds no maths) | Operator, verbatim: RR-1228 "the input are required to see any renovation option as per the mock"; RR-1241 "the user detail is always correct - unless they make a wild mistake"; RR-1259 "1 yes 2 password - whatever is standard 3. it should always be on - we have no users". | RULED 2026-12-21 (RR-1228, RR-1241, RR-1259), lock landed with the task-556 work commit (red evidence `docs/reports/red-evidence/MF-144/c2-red.txt`). Lock: `src/tests/report-house-details-flags.logic.test.ts` |
++| FE-75 | The three category chips' data on the phone report, drawn by later cards: the page table's closed `categories` list (id, page-text key, unlock flag; nb New Build, ren Renovate Existing with `house_details_entered`, rent Rental Build, RR-1247) and on every option section one `category` and a `roof_forms` count (o3, o4 and o8 count 2: RR-1312 "count roof forms", RR-1326 "they can build either in all cases"); the gate RS-16 checks both. The server makes the counts over what the lot draws and sends them on every page response as `counts` (one item per category in table order: category, word, count, locked; closed by core validCounts, strict on the server, plain and lenient on the phone, which counts nothing). A ready option counts when shown or not yet evaluated (RR-1327 item 1) and, in a locked category on a lot not known to be vacant, also when hidden, so Renovate reads 6 with the lock before details (RR-1254); a lot with a stored empty_lot reads Renovate 0, locked (RR-1327 item 2); an option outside ready or hidden in an unlocked category counts nothing. The built option section carries `category` (the one page tree contract, FE-34). The card draws nothing; the operator sees nothing new. The new table keys move the drawn sha, so every task-560 comparison table reads stale; that is deliberate (accepted is empty, RS-15 stays PASS; the switch-on cards re-run the compare). | FE-34; 126 11a.7; FE-05; FE-18; FE-31; FE-74 | D pass (page-table data and one response key; nothing stored, no migration, the record shape sha unchanged), P pass (one page table for phone and web), F pass (pure functions on the existing read path, no new read), S pass (the existing page table, schemas, validHouse form and landing sample generator; the only new source file is src/lib/report-projection/counts.ts, RR-1329), H pass (a bad counts value is a buildPage defect on the server and is dropped whole on the phone, the view kept), E pass (the server counts; the phone parses only) | Operator, verbatim: RR-1201 "yes, 6,6,4 is correct - this should be calculated by the server and subject to change depending on the lot"; RR-1247 "Rental Build like in the MOCK"; RR-1254 "6 with a lock like the mock"; RR-1312 "1. count roof forms"; RR-1326 "they can build either in all cases"; RR-1327 "1 yes 2 yes 3 yes". | RULED 2026-12-23 (RR-1201, RR-1247, RR-1254, RR-1312, RR-1326, RR-1327), lock landed with the task-557 work commits (red evidence `docs/reports/red-evidence/MF-145/c1-red.txt` and `docs/reports/red-evidence/MF-145/c2-red.txt`). Lock: `src/tests/report-categories.logic.test.ts` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 14c78edcc1fad626cce56b791bdd6927883e7ca1..93564cf2452fc88d16cf7d564999822754fd6d0c 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 74 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 75 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 74**: 74 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 75**: 75 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -253,6 +253,9 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.74** The house details page: the six renovation options stay locked until the house details of the lot are entered (RR-1228). The server sets two read-time page flags from the lot's three owner rows and the entry switch, house_details_open (switch on, nothing stored) and house_details_entered (all three stored), and while the form is open the response key house (the stepper list from the contract's half step and the storeys maximum, its start index, the footprint minimum); a partial set shows no form and is logged. The page table's house_details section, before o7, shows Existing house, the prompt and the form in place of the six options; the phone draws it from its page parts (the storeys stepper by index over the server's list; the eight lines are page parts) and posts to the FE-73 route. The server refuses only a wild mistake (RR-1241): a footprint above house_details_footprint_lot_ratio_max times the lot's effective area answers 400 FOOTPRINT_EXCEEDS_LOT. The entered storeys choose the renovation picture sets. The web report pages stay off.
+   Status: RULED 2026-12-21 · Enforced by: src/tests/report-house-details-flags.logic.test.ts
+ 
++- **fe.75** The three category chips' data on the phone report, drawn by later cards: the page table's closed categories list (id, page-text key, unlock flag; nb New Build, ren Renovate Existing with house_details_entered, rent Rental Build, RR-1247) and on every option section one category and a roof_forms count (o3, o4 and o8 count 2: RR-1312 "count roof forms", RR-1326 "they can build either in all cases"); the gate RS-16 checks both. The server makes the counts over what the lot draws and sends them on every page response as counts (one item per category in table order: category, word, count, locked; closed by core validCounts, strict on the server, plain and lenient on the phone, which counts nothing). A ready option counts when shown or not yet evaluated (RR-1327 item 1) and, in a locked category on a lot not known to be vacant, also when hidden, so Renovate reads 6 with the lock before details (RR-1254); a lot with a stored empty_lot reads Renovate 0, locked (RR-1327 item 2); an option outside ready or hidden in an unlocked category counts nothing. The built option section carries category (the one page tree contract, FE-34). The card draws nothing; the operator sees nothing new. The new table keys move the drawn sha, so every task-560 comparison table reads stale; that is deliberate (accepted is empty, RS-15 stays PASS; the switch-on cards re-run the compare).
++  Status: RULED 2026-12-23 · Enforced by: src/tests/report-categories.logic.test.ts
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+diff --git a/docs/specs/02-web-admin/mcadopt-standard.md b/docs/specs/02-web-admin/mcadopt-standard.md
+index 2ac378150cba2ea5a01078a3b927933bbb3e1c2f..ea4ef3efa83cc5028e1c2ebf04cd4bf142e0e57f 100644
+--- a/docs/specs/02-web-admin/mcadopt-standard.md
++++ b/docs/specs/02-web-admin/mcadopt-standard.md
+@@ -14,6 +14,7 @@ Design and wording are fixed by the approved phone report mock, the fields by th
+ 1. A card that changes what the report draws proves the app against the mock on its seven switches (text size, storeys, lot, lane, phone width, phone height, state) once ADOPT.COMPARE has folded; before that its plan says so (RR-1266).
+ 2. Text at 130% works as on the mock; at 200% cut text is accepted and no line is added (RR-1263 item 2, RR-1198).
+ 3. One standard element set for every option, in the existing report schema and its generator; no second structure (RR-1260, RR-1261, RR-1262).
++Dated note 2026-12-23 (M-246, prior text kept; MF-145 · McFrontend queue · lane mcchips557, task-557 C2; RR-1312, RR-1326; the plan grounder Plan-Grounder-T4 under RR-1292 and RR-1311, reversible): an option's chip category is a key of its page-table section (`category`, with its roof-form count `roof_forms`) and the closed `categories` list (id, page-text key, unlock flag) is a page-table list; neither is a 13th standard element (the element set stays exactly 12, RS-13 unchanged), and the category gate RS-16 checks both. Undo: delete the key and the list.
+ 4. Existing components, bindings and patterns only; say what is deleted and reused (Spec 126 section 0b item 4; RR-1267).
+ 5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
+ 6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).
+diff --git a/mobile/__tests__/schemas.test.ts b/mobile/__tests__/schemas.test.ts
+index 2e519d785575b1dd999a1a38f4743977401500c4..733622ea2545880840adc2a27a4fde59d53e7ddb 100644
+--- a/mobile/__tests__/schemas.test.ts
++++ b/mobile/__tests__/schemas.test.ts
+@@ -367,3 +367,75 @@ describe('task-556 the house value and the house details 200', () => {
+     expect(HouseDetailsEntryResponseSchema.safeParse({}).success).toBe(false);
+   });
+ });
++
++// task-557 (MF-145 C1; PLAN-557-v2 sections 2.6 and 12 rows 17 and 42; scope ruling point 5: plain and lenient on the phone, the rule above
++// ReportPageViewSchema): a section's category parses leniently (a non-string is dropped, the section and the view kept), and the phone schema strips a
++// section key it does not know, so an older phone keeps reading a newer server.
++describe('task-557 the section category on the phone view (C1)', () => {
++  // eslint-disable-next-line @typescript-eslint/no-require-imports
++  const { ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
++  const SEC = { kind: 'option', id: 'o1', parts: [] };
++  const VIEW = { target: 'mobile', layout: { details: 'collapsed' } };
++  it('T17 a section with category keeps it; a non-string category is dropped and the section and the view kept', () => {
++    expect(ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: 'nb' }] }).sections[0]?.category).toBe('nb');
++    for (const bad of [1, null, ['nb', 'rent'], { id: 'nb' }]) {
++      const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: bad }] });
++      expect(v.sections).toHaveLength(1);
++      expect(v.sections[0]?.id).toBe('o1');
++      expect(v.sections[0]?.category).toBeUndefined();
++    }
++  });
++  it('T42 (C1 half, a survive lock) an unknown section key is stripped and the view kept', () => {
++    const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, roof_forms: 2 }] });
++    expect(v.sections[0]).toEqual(SEC);
++  });
++});
++
++// task-557 (MF-145 C2; PLAN-557-v2 sections 2.6 and 12 rows 34, 35 and 42; scope ruling point 5): the counts the server made parse whole or not at all on
++// the phone (plain and lenient, the house form): absent reads undefined, one bad item drops the whole value and the view is kept, an extra item key is
++// stripped. The phone counts nothing: it keeps what the server sent. The binding draws a view carrying counts and category without a throw.
++describe('task-557 the counts on the phone view (C2)', () => {
++  // eslint-disable-next-line @typescript-eslint/no-require-imports
++  const { ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
++  const VIEW = { target: 'mobile', layout: { details: 'collapsed' }, sections: [] };
++  const COUNTS = [
++    { category: 'nb', word: 'New Build', count: 4, locked: false },
++    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
++    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++  ];
++  it('T34 absent reads undefined; a valid value is kept as sent', () => {
++    expect(ReportPageViewSchema.parse(VIEW).counts).toBeUndefined();
++    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS }).counts).toEqual(COUNTS);
++  });
++  it('T34 a malformed value is dropped whole and the view kept: a count as a string, locked missing, not an array, item 2 of 3 with a string count', () => {
++    const [nb, ren, rent] = COUNTS as unknown as [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>];
++    const noLock = Object.fromEntries(Object.entries(nb).filter(([k]) => k !== 'locked'));
++    for (const bad of [[{ ...nb, count: '4' }, ren, rent], [noLock, ren, rent], { nb: 4 }, [nb, { ...ren, count: '6' }, rent]]) {
++      const v = ReportPageViewSchema.parse({ ...VIEW, counts: bad });
++      expect(v.counts).toBeUndefined();
++      expect(v.target).toBe('mobile');
++    }
++  });
++  it('T34 a two-item array that parses is kept (the server closes the length and order); an extra item key is stripped', () => {
++    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS.slice(0, 2) }).counts).toEqual(COUNTS.slice(0, 2));
++    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS.map((c) => ({ ...c, extra: 1 })) }).counts).toEqual(COUNTS);
++  });
++  it('T42 (C2 half, a survive lock) an unknown top-level key beside counts is stripped and the view kept', () => {
++    const v = ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS, planted_key: { a: 1 } }) as Record<string, unknown>;
++    expect('planted_key' in v).toBe(false);
++    expect(v.counts).toEqual(COUNTS);
++  });
++  it('T35 reportProps over the page_v21 view with counts and a category on every option section draws without a throw', () => {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const fs = require('node:fs') as typeof import('node:fs');
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const path = require('node:path') as typeof import('node:path');
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { reportProps } = require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding');
++    const g = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src/tests/fixtures/report-page/props/page_v21.mobile.json'), 'utf8')) as { view: { sections: Array<Record<string, unknown>> } };
++    const view = { ...g.view, counts: COUNTS, sections: g.view.sections.map((s) => (s.kind === 'option' ? { ...s, category: 'nb' } : s)) };
++    const parsed = ReportPageViewSchema.parse(view);
++    expect(parsed.counts).toEqual(COUNTS);
++    expect(() => reportProps(parsed as unknown as Parameters<typeof reportProps>[0])).not.toThrow();
++  });
++});
+diff --git a/mobile/src/lib/schemas.ts b/mobile/src/lib/schemas.ts
+index ecd09d51855894abef1100a443589adf515d1938..606a92f1129340cfc5778cb7dd405225d6a18f64 100644
+--- a/mobile/src/lib/schemas.ts
++++ b/mobile/src/lib/schemas.ts
+@@ -441,6 +441,18 @@ const ReportHouseLenientSchema = z.unknown().optional().transform((v): ReportHou
+   const p = ReportHouseSchema.safeParse(v);
+   return p.success && p.data.storeys[p.data.start] !== undefined ? p.data : undefined;
+ });
++// task-557 (MF-145, PLAN-557-v2 section 2.6; scope ruling point 5): the option section's chip category, plain and lenient in the house form above: a value
++// that is not a string reads undefined and the section is kept.
++const ReportCategoryLenientSchema = z.unknown().optional().transform((v): string | undefined => (typeof v === 'string' ? v : undefined));
++// task-557 (MF-145, PLAN-557-v2 section 2.6; scope ruling point 5): the chip counts the server made, plain (an extra item key is stripped); the whole value
++// parses or reads undefined (one bad item drops it) and the lookup is kept. The phone counts nothing and does not check the length or order (the server does).
++export const ReportCountsSchema = z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }));
++export type ReportCounts = z.infer<typeof ReportCountsSchema>;
++const ReportCountsLenientSchema = z.unknown().optional().transform((v): ReportCounts | undefined => {
++  if (v === undefined) return undefined;
++  const p = ReportCountsSchema.safeParse(v);
++  return p.success ? p.data : undefined;
++});
+ /** task-556: the 200 of POST /api/parcels/house-details (route.ts HouseDetailsEntryResponseSchema, the stored entry view), plain. */
+ export const HouseDetailsEntryResponseSchema = z.object({
+   house_details: z.object({ footprint_m2: z.number(), footprint_display: z.string(), storeys: z.number(), basement: z.enum(['none', 'unfinished', 'finished']), entered_at: z.string(), entered_at_display: z.string(), source: z.literal('user') }),
+@@ -453,6 +465,7 @@ export const ReportPageViewSchema = z.object({
+       kind: z.string(),
+       id: z.string(),
+       scenario: z.string().optional(),
++      category: ReportCategoryLenientSchema, // task-557 (MF-145): the option section's chip category; a non-string is dropped, the section kept
+       ad: z.object({ field: z.string(), slot: z.string(), value: z.string(), disclosure: z.string() }).optional(),
+       parts: z.array(ReportPagePartSchema),
+     }),
+@@ -461,6 +474,7 @@ export const ReportPageViewSchema = z.object({
+   concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
+   sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
+   house: ReportHouseLenientSchema, // task-556 (MF-144): the house details form's value, sent only while the form is open; a bad one is dropped (no form), the lookup kept
++  counts: ReportCountsLenientSchema, // task-557 (MF-145): the chip counts the server made; a bad value is dropped whole, the lookup kept
+ });
+ 
+ // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c6e77b78ed22cd425309918bb89955c79c519dc
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json
+@@ -0,0 +1,115 @@
++{
++ "$comment": "Pre-registration, task MF-145 (task-557, McReport card B: the data behind the report's three category chips: a categories list (id, page-text key, unlock flag) on the page table, a category and a roof-form count on each of the 13 option sections, the chip words New Build, Renovate Existing and Rental Build as page-text keys, the category gate in report-schema.mjs, the category carried on the built page tree, the chip counts made on the server by roof form in the new src/lib/report-projection/counts.ts with the Renovate locked flag and the vacant reading, sent on the page response as counts and read leniently by the phone; the decisions register row FE-75 and dated notes on the register and the adoption standard, the handbook regenerated; it draws nothing; regular path; lane mcchips557; plan PLAN-557-v2), prereg 1, round 286 (claimed in ~/Buildo-scratch/ids/round-286 for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-557 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-145-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds page-table data, one response key and pure server functions; nothing is stored. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-05, FE-18, FE-31, FE-34, FE-74), each read RULED at the commit 0 parent 80075d4d5 by cite-parse.mjs isRuled; FE-48 (no mock page text in the repo) reads OWED and is named in words only.",
++ "schema": "coa-round-prereg-v1",
++ "round": 286,
++ "task": "MF-145",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-34",
++  "FE-74"
++ ],
++ "rulings": [
++  "RR-1201 (\"yes, 6,6,4 is correct - this should be calculated by the server and subject to change depending on the lot\"): the chip counts are made on the server over what the lot draws; the client counts nothing",
++  "RR-1247 (\"Rental Build like in the MOCK\"): the three chip words New Build, Renovate Existing and Rental Build are page-text keys",
++  "RR-1254 (\"6 with a lock like the mock\"): before house details the Renovate chip reads the lot renovation count with locked true",
++  "RR-1312 (\"1. count roof forms\") and RR-1326 (\"they can build either in all cases\"): the counting unit is the roof form; o3, o4 and o8 count 2",
++  "RR-1326 (\"we assume if its not a vacant lot that an existing house has 6 removation options\"): a lot not known to be vacant reads Renovate 6 while locked",
++  "RR-1327 (\"1 yes 2 yes 3 yes\"): a not yet evaluated card counts on its chip (NOT_EVALUATED_COUNTS true); a lot marked vacant reads Renovate 0, locked",
++  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): the only new source file is src/lib/report-projection/counts.ts; everything else re-uses the page table, schemas, validHouse form and landing sample generator",
++  "RR-1238: one card, no split after the plan; review-diff stop-and-report 245,000 bytes, registered stop 376,000"
++ ],
++ "plan_ref": "backlog task-557 Implementation Plan PLAN-557-v2, plan review round 1 ruled by docs/reports/reviews/task-557/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "T1-T11, T40 src/tests/report-schema.logic.test.ts the category gate on the page table and the RS-15 states after C1 (red: no category gate)",
++  "T12, T13, T18, T41 src/tests/report-categories.logic.test.ts the table membership, roof forms, order, chip words, bubble titles, server section type and the record shape survive lock (red: no categories list)",
++  "T14, T15, T31 src/tests/surfaces/report-page.logic.test.ts the built section category, the tree schema and the closed counts value (red: no category on the tree)",
++  "T16 src/tests/surfaces/web-landing.logic.test.ts every landing option section carries the table category",
++  "T17, T34, T35, T42 mobile/__tests__/schemas.test.ts the lenient phone category and counts parse",
++  "T19-T30, T32 src/tests/report-categories.logic.test.ts the counts by roof form, the lock, the vacant reading and the projection (red: no counts.ts)",
++  "T33 src/tests/parcels-lookup-page.logic.test.ts counts carried through the lookup route",
++  "T36 src/tests/admin-report-preview-live.logic.test.ts the response keys re-pinned with counts",
++  "T39 src/tests/property/report-counts.property.test.ts the counts properties over arbitrary states (red: no counts.ts)"
++ ],
++ "expected_repin": [
++  "src/tests/admin-report-preview-live.logic.test.ts response keys gain counts (prior pin in a dated comment)",
++  "src/tests/report-schema.logic.test.ts the RS-15 dry-report states: the ten ready options read stale after the table change (prior states in a dated comment)"
++ ],
++ "expected_other_moves": [
++  "no engine value and no stored row moves; the page goldens and props gain category on built option sections and a new fingerprint; the surface report goldens and the landing sample gain a new fingerprint and the landing sample 13 category lines; the schema page gains the category gate row; the handbook gains the FE-75 row; the drawn sha of every option moves, so the task-560 compare tables read stale while RS-15 stays PASS with accepted empty"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/analysis/report-schema.mjs b/scripts/analysis/report-schema.mjs
+index bc4de369c7c53c15be4937016fec9e32f6cf5726..9876288b37405f19eaa1aa62ad1279cac35b1821 100644
+--- a/scripts/analysis/report-schema.mjs
++++ b/scripts/analysis/report-schema.mjs
+@@ -31,7 +31,9 @@
+ // RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-14 the mock manifest (MF-149:
+ // FAIL for a binding of the 12 standard elements with no manifest row of its kind or naming a mock_only row, a pin that differs from the key extract
+ // of the signed field table, or a manifest shape breach) · RS-15 the comparison evidence of
+-// every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs). Deterministic; no DB, no network, executes no repo code.
++// every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs) · RS-16 the category gate (MF-145: FAIL for an option section
++// without exactly one category of the categories list or a roof_forms of 1 or more that matches its roof form flags, or a categories entry with no id,
++// page text, known unlock flag or option section). Deterministic; no DB, no network, executes no repo code.
+ //   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
+ //                                                           values and the RS-15 state; writes nothing
+ 
+@@ -360,6 +362,43 @@ export function manifestProblems(manifest, keyExtract, page) {
+   return bad;
+ }
+ 
++// ------------------------------------------------------------------ the category gate (MF-145, task-557)
++
++/**
++ * The RS-16 failing lines (PLAN-557-v2 section 2.7; RR-1247, RR-1312, RR-1326): empty when the categories list and every option section's category and
++ * roof_forms hold. Pure: reads only the page table and presentation.page. A roof option's roof_forms must equal its roof_<fit>_<id> flags other than
++ * roof_none_<id> when it has any (o3 and o4 read 2); an option with no roof flag keeps its declared count (o8's 2 is pinned by its test, task-284 checks it).
++ */
++const ROOF_FLAG_RE = /^roof_([a-z]+)_(o\d+)$/;
++export function categoryProblems(page, pageTexts) {
++  const bad = [];
++  const texts = pageTexts ?? {};
++  const flags = Array.isArray(page?.flags) ? page.flags : [];
++  const sections = Array.isArray(page?.sections) ? page.sections : [];
++  const cats = page?.categories;
++  const ids = [];
++  if (!Array.isArray(cats)) bad.push('categories must be a list of { id, text, unlock_flag? } entries');
++  else cats.forEach((c, i) => {
++    if (typeof c?.id !== 'string' || c.id === '') { bad.push(`categories entry ${i}: id must be a non-empty string`); return; }
++    if (ids.includes(c.id)) bad.push(`categories holds ${c.id} twice`);
++    ids.push(c.id);
++    if (typeof c.text !== 'string' || typeof texts[c.text] !== 'string' || texts[c.text] === '') bad.push(`categories ${c.id}: text ${String(c.text)} has no page text`);
++    if (c.unlock_flag !== undefined && !flags.includes(c.unlock_flag)) bad.push(`categories ${c.id}: unlock_flag ${String(c.unlock_flag)} is not a flag of the page table`);
++    if (!sections.some((s) => s?.kind === 'option' && s.category === c.id)) bad.push(`categories ${c.id}: no option section has it`);
++  });
++  for (const s of sections) {
++    if (s?.kind !== 'option') {
++      if (s && (Object.hasOwn(s, 'category') || Object.hasOwn(s, 'roof_forms'))) bad.push(`${String(s.id)}: a ${String(s.kind)} section carries category or roof_forms`);
++      continue;
++    }
++    if (typeof s.category !== 'string' || !ids.includes(s.category)) bad.push(`${String(s.id)}: category must be exactly one id of the categories list (got ${JSON.stringify(s.category)})`);
++    if (!Number.isInteger(s.roof_forms) || s.roof_forms < 1) { bad.push(`${String(s.id)}: roof_forms must be a whole number of 1 or more (got ${JSON.stringify(s.roof_forms)})`); continue; }
++    const forms = flags.filter((f) => { const m = ROOF_FLAG_RE.exec(String(f)); return m !== null && m[2] === s.id && m[1] !== 'none'; }).length;
++    if (forms > 0 && forms !== s.roof_forms) bad.push(`${String(s.id)}: roof_forms ${s.roof_forms} differs from its ${forms} roof form flags`);
++  }
++  return bad;
++}
++
+ /** The RS-15 state of one option (plan 3.3): missing, stub, stale, red, conflict or green, from the newest table (startedAt, then the higher -rN). */
+ export function evidenceState(option, evidence, page) {
+   const mine = (evidence ?? []).filter((e) => e.option === option);
+@@ -727,6 +766,10 @@ export function evaluate(inputs) {
+   }
+   gate('RS-15', 'every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0)', bad15);
+ 
++  // RS-16 the category gate (MF-145, task-557 PLAN-557-v2 section 2.7; RR-1247, RR-1312, RR-1326): the categories list and the category and roof_forms of
++  // every option section, from the page table and presentation.page only; failing only, no warnings.
++  gate('RS-16', 'every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section', categoryProblems(page, presentation?.page));
++
+   return { gates, templates };
+ }
+ 
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index c84a3b33ea25ad254e2d0a13c56cd8b1a71b91c0..0e5fd5c91d4d0ea3437ef2dee466c130e301a71c 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -718,6 +718,21 @@
+     "o13"
+   ],
+   "accepted": [],
++  "categories": [
++    {
++      "id": "nb",
++      "text": "report.new_build"
++    },
++    {
++      "id": "ren",
++      "text": "report.renovate_existing",
++      "unlock_flag": "house_details_entered"
++    },
++    {
++      "id": "rent",
++      "text": "report.rental_build"
++    }
++  ],
+   "sections": [
+     {
+       "kind": "title",
+@@ -1222,6 +1237,8 @@
+       "kind": "option",
+       "id": "o1",
+       "scenario": "detached_house/pitched",
++      "category": "nb",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "label",
+@@ -2149,6 +2166,8 @@
+       "kind": "option",
+       "id": "o2",
+       "scenario": "detached_house/flat_or_shallow_roof",
++      "category": "nb",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "label",
+@@ -3015,6 +3034,8 @@
+       "kind": "option",
+       "id": "o3",
+       "scenario": "detached_houseplex",
++      "category": "rent",
++      "roof_forms": 2,
+       "parts": [
+         {
+           "role": "label",
+@@ -4113,6 +4134,8 @@
+       "kind": "option",
+       "id": "o4",
+       "scenario": "house_with_secondary_suite",
++      "category": "nb",
++      "roof_forms": 2,
+       "parts": [
+         {
+           "role": "label",
+@@ -5244,6 +5267,8 @@
+     {
+       "kind": "option",
+       "id": "o5",
++      "category": "nb",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "label",
+@@ -5392,6 +5417,8 @@
+     {
+       "kind": "option",
+       "id": "o6",
++      "category": "nb",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "label",
+@@ -5610,6 +5637,8 @@
+       "kind": "option",
+       "id": "o7",
+       "scenario": "renovation_addition",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -6199,6 +6228,8 @@
+       "kind": "option",
+       "id": "o9",
+       "scenario": "renovation_addition",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -6689,6 +6720,8 @@
+       "kind": "option",
+       "id": "o10",
+       "scenario": "renovation_expand",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -7179,6 +7212,8 @@
+       "kind": "option",
+       "id": "o11",
+       "scenario": "renovation_interior",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -7669,6 +7704,8 @@
+       "kind": "option",
+       "id": "o12",
+       "scenario": "renovation_basement_underpinned",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -8159,6 +8196,8 @@
+       "kind": "option",
+       "id": "o13",
+       "scenario": "renovation_basement_finish",
++      "category": "ren",
++      "roof_forms": 1,
+       "parts": [
+         {
+           "role": "title",
+@@ -8655,6 +8694,8 @@
+     {
+       "kind": "option",
+       "id": "o8",
++      "category": "rent",
++      "roof_forms": 2,
+       "parts": [
+         {
+           "role": "label",
+diff --git a/scripts/surfaces/_schema/report-page.schema.json b/scripts/surfaces/_schema/report-page.schema.json
+index 1ebc375c1b32f500137ed170448362003c2dc4bf..0fa61fb625dcd4c3f100847379fad2273cfb5df2 100644
+--- a/scripts/surfaces/_schema/report-page.schema.json
++++ b/scripts/surfaces/_schema/report-page.schema.json
+@@ -20,6 +20,7 @@
+         "id": { "type": "string", "minLength": 1 },
+         "brief": { "$ref": "#/$defs/brief" },
+         "scenario": { "type": "string", "minLength": 1 },
++        "category": { "type": "string", "minLength": 1 },
+         "ad": { "$ref": "report-tree.schema.json#/$defs/slot" },
+         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } }
+       }
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index d254c74c51c8d64ae244e418b6418843fc7d18b5..80ee121090688369f7006588910c67fcd6e8453b 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -652,7 +652,10 @@
+     "ad.kind.land_surveyor": "Land surveyor",
+     "ad.kind.architect_designer": "Architect or designer",
+     "ad.kind.developer_contractor": "Developer or contractor",
+-    "ad.kind.real_estate_agent": "Real estate agent"
++    "ad.kind.real_estate_agent": "Real estate agent",
++    "report.new_build": "New Build",
++    "report.renovate_existing": "Renovate Existing",
++    "report.rental_build": "Rental Build"
+   },
+   "illustrations": {
+     "ruling": "Q-10",
+diff --git a/scripts/surfaces/_schema/report-v2-seed/page-text.json b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+index 86375002af6f6751e29ef3264d9b8a4d83d25bde..d352d1736a29857ee89a9af6c51bd027bdad1f69 100644
+--- a/scripts/surfaces/_schema/report-v2-seed/page-text.json
++++ b/scripts/surfaces/_schema/report-v2-seed/page-text.json
+@@ -306,6 +306,9 @@
+     "ad.kind.land_surveyor": "Land surveyor",
+     "ad.kind.architect_designer": "Architect or designer",
+     "ad.kind.developer_contractor": "Developer or contractor",
+-    "ad.kind.real_estate_agent": "Real estate agent"
++    "ad.kind.real_estate_agent": "Real estate agent",
++    "report.new_build": "New Build",
++    "report.renovate_existing": "Renovate Existing",
++    "report.rental_build": "Rental Build"
+   }
+ }
+diff --git a/scripts/surfaces/_schema/report-v2.decl.json b/scripts/surfaces/_schema/report-v2.decl.json
+index c2d95071556cb3781df89aa6576d7c78d9b399ff..035e6716556bf0125764b1ebc5c43ee37a479064 100644
+--- a/scripts/surfaces/_schema/report-v2.decl.json
++++ b/scripts/surfaces/_schema/report-v2.decl.json
+@@ -11,7 +11,7 @@
+     },
+     "review": "scratchpad/report-review/REVIEW.md §6",
+     "seeded": "2026-10-20",
+-    "inputs_sha256_16": "ae28eb08a1f6ae46"
++    "inputs_sha256_16": "84f432afcf680b97"
+   },
+   "inputs": {
+     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
+diff --git a/scripts/surfaces/_schema/surface-rule-map.json b/scripts/surfaces/_schema/surface-rule-map.json
+index 5b3a105d69b8a6ef3791d04d79dab543bd7029f3..9c6b77b0f4d302243934c3859c9bab39823b139c 100644
+--- a/scripts/surfaces/_schema/surface-rule-map.json
++++ b/scripts/surfaces/_schema/surface-rule-map.json
+@@ -323,6 +323,10 @@
+     {
+       "id": "fe.74",
+       "section": "rules"
++    },
++    {
++      "id": "fe.75",
++      "section": "rules"
+     }
+   ],
+   "rules": [
+@@ -1139,6 +1143,17 @@
+         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+         "anchor": "FE-74"
+       }
++    },
++    {
++      "id": "FE-75",
++      "kind": "fe-row",
++      "status": "active",
++      "handbook_line": "fe.75",
++      "source": {
++        "register": true,
++        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
++        "anchor": "FE-75"
++      }
+     }
+   ]
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 49a5d668cb29537fef2e5e587d9f5dcacc6c86f8..54025a5f34696121c81f304d8da09a917fcdeb5a 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -1670,6 +1670,7 @@
+         "kind": "option",
+         "id": "o1",
+         "scenario": "detached_house/pitched",
++        "category": "nb",
+         "parts": [
+           {
+             "role": "label",
+@@ -3455,6 +3456,7 @@
+         "kind": "option",
+         "id": "o2",
+         "scenario": "detached_house/flat_or_shallow_roof",
++        "category": "nb",
+         "parts": [
+           {
+             "role": "label",
+@@ -5339,6 +5341,7 @@
+         "kind": "option",
+         "id": "o3",
+         "scenario": "detached_houseplex",
++        "category": "rent",
+         "parts": [
+           {
+             "role": "label",
+@@ -6373,6 +6376,7 @@
+         "kind": "option",
+         "id": "o4",
+         "scenario": "house_with_secondary_suite",
++        "category": "nb",
+         "parts": [
+           {
+             "role": "label",
+@@ -7386,6 +7390,7 @@
+         "kind": "option",
+         "id": "o5",
+         "scenario": "garden_suite",
++        "category": "nb",
+         "parts": [
+           {
+             "role": "label",
+@@ -8069,6 +8074,7 @@
+         "kind": "option",
+         "id": "o6",
+         "scenario": "laneway_suite",
++        "category": "nb",
+         "parts": [
+           {
+             "role": "label",
+@@ -8752,6 +8758,7 @@
+         "kind": "option",
+         "id": "o7",
+         "scenario": "renovation_addition",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -9273,6 +9280,7 @@
+         "kind": "option",
+         "id": "o9",
+         "scenario": "renovation_addition",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -9696,6 +9704,7 @@
+         "kind": "option",
+         "id": "o10",
+         "scenario": "renovation_expand",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -10119,6 +10128,7 @@
+         "kind": "option",
+         "id": "o11",
+         "scenario": "renovation_interior",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -10542,6 +10552,7 @@
+         "kind": "option",
+         "id": "o12",
+         "scenario": "renovation_basement_underpinned",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -10965,6 +10976,7 @@
+         "kind": "option",
+         "id": "o13",
+         "scenario": "renovation_basement_finish",
++        "category": "ren",
+         "parts": [
+           {
+             "role": "title",
+@@ -11388,6 +11400,7 @@
+         "kind": "option",
+         "id": "o8",
+         "scenario": "houseplex_6_units",
++        "category": "rent",
+         "parts": [
+           {
+             "role": "label",
+@@ -12386,11 +12399,11 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "f5bb05e73323a64c",
+       "scripts/surfaces/_schema/binding-sources.json": "80b7d85b5a692a9a",
+-      "scripts/surfaces/_schema/report-presentation.json": "58a6d92f3a6d993c",
++      "scripts/surfaces/_schema/report-presentation.json": "17463218e185e630",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+-      "scripts/surfaces/_schema/report-v2.decl.json": "df0fee59e421d943",
+-      "scripts/surfaces/_schema/report-page.json": "bc8046891dfc16ee",
+-      "scripts/surfaces/_schema/report-page.schema.json": "1df83e4214f8369a"
++      "scripts/surfaces/_schema/report-v2.decl.json": "8d6383b9fe51bfe6",
++      "scripts/surfaces/_schema/report-page.json": "b6d828c6861d3998",
++      "scripts/surfaces/_schema/report-page.schema.json": "27c33ae5edd79fd6"
+     }
+   }
+ }
+diff --git a/src/app/api/parcels/lookup/types.ts b/src/app/api/parcels/lookup/types.ts
+index 7579b9557be39342bfcf73aeb029fa2dda60c53a..a2c42ff1f41b77846c9ab7e9f74dd09c1fa39033 100644
+--- a/src/app/api/parcels/lookup/types.ts
++++ b/src/app/api/parcels/lookup/types.ts
+@@ -179,7 +179,8 @@ const PageAdSchema = z
+   .object({ field: z.string(), slot: z.string(), source: z.string(), label: z.string(), value: z.string(), disclosure: z.string(), scenario: z.string().optional() })
+   .strict();
+ const PageSectionSchema = z
+-  .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
++  // task-557 (MF-145, FE-75): + category, the option section's chip category (strict on the server, lenient on the phone).
++  .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), category: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
+   .strict();
+ // task-485 (MF-130; RR-0923 (a), RR-0986 (3)): one option's main picture, keyed by option id under images: the phone framing, its short-lived link and
+ // expires_at, and the desktop framing riding on it. Strict at every level. Departure ruling 6 (2026-12-10): a desktop-only entry carries no phone
+@@ -219,6 +220,8 @@ export const ReportPageViewSchema = z
+     sides: z.record(z.string(), PageSideSchema).optional(),
+     // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.3): the house details form's value, sent only while the form is open (core validHouse, closed).
+     house: z.object({ storeys: z.array(z.object({ value: z.number(), label: z.string() }).strict()).min(1), start: z.number().int().nonnegative(), footprint_min_sqft: z.number() }).strict().optional(),
++    // task-557 (MF-145, PLAN-557-v2 section 2.6): the three chip counts the server made (core validCounts closes the ids and order), strict at every level.
++    counts: z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }).strict()).optional(),
+   })
+   .strict();
+ export type ReportPageView = z.infer<typeof ReportPageViewSchema>;
+diff --git a/src/lib/parcels/lookup-flow.ts b/src/lib/parcels/lookup-flow.ts
+index a2658eec1a070111ce29e07803ecb4fe2bf23b74..4755d66e377b88d2b0b1d62503783bf77dc1b056 100644
+--- a/src/lib/parcels/lookup-flow.ts
++++ b/src/lib/parcels/lookup-flow.ts
+@@ -185,6 +185,9 @@ export async function runLookupFlow(input: {
+       // task-556 (MF-144, PLAN-556-v5 section 3.3): the house details form's value, beside concepts and sides (validated by buildPage inside mobilePageView).
+       const houseValue = (pageResponse as { house?: unknown } | null)?.house;
+       if (page !== null && houseValue !== undefined) page.house = houseValue as NonNullable<typeof page.house>;
++      // task-557 (MF-145, PLAN-557-v2 section 2.6): the chip counts, beside house (validated by buildPage inside mobilePageView).
++      const countsValue = (pageResponse as { counts?: unknown } | null)?.counts;
++      if (page !== null && countsValue !== undefined) page.counts = countsValue as NonNullable<typeof page.counts>;
+       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
+       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;
+       const whatWeChecked = fastChecked?.checked ?? null;
+diff --git a/src/lib/report-projection/counts.ts b/src/lib/report-projection/counts.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b348e3f7c779f592ca4f1313ad1bf12975627feb
+--- /dev/null
++++ b/src/lib/report-projection/counts.ts
+@@ -0,0 +1,54 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-75 (the three category chips' data), FE-05 (single source: the server counts,
++//            the client counts nothing), FE-74 (the house details lock).
++//
++// MF-145 (task-557, PLAN-557-v2 section 2.3) · the chip counts, PURE: no I/O, no clock, no option-id literal. One count per entry of the page table's
++// categories list, in its order, over the option sections of that category that are in `ready`:
++// - unitsOf: the counting unit is the roof form (RR-1312 "1. count roof forms"; RR-1326 "they can build either in all cases"), so a shown o3 or o4 counts
++//   both forms whatever its stored roof arm. Undo, to count cards: return 1.
++// - memberCounts: a shown member counts; a not yet evaluated member counts (RR-1327 item 1, NOT_EVALUATED_COUNTS); a hidden member counts only in a locked
++//   category on a lot not known to be vacant (RR-1254 "6 with a lock like the mock"; RR-1326 "we assume if its not a vacant lot that an existing house
++//   has 6 removation options"), so a lot marked vacant reads Renovate 0, locked (RR-1327 item 2). Undo of the vacant reading: delete the !s.vacant term.
++// - lockedOf: a category with an unlock flag is locked until the server sends that flag exactly true (total: absent, null or non-boolean flags read locked).
++
++/** One entry of the page table's categories list (report-page.json `categories`; the RS-16 gate checks its shape). */
++export interface CountCategory { id: string; text: string; unlock_flag?: string }
++/** The members of the page table the counts read: an option section's id, category and roof-form count. */
++export interface CountSection { kind: string; id: string; category?: string; roof_forms?: number }
++export interface CountsPage { categories: CountCategory[]; sections: CountSection[]; ready: string[] }
++/** One chip's data on the page response (`counts`): the category id, its page-text word, the count and the lock. core.ts validCounts closes it. */
++export interface CountItem { category: string; word: string; count: number; locked: boolean }
++export interface CountsInput { page: CountsPage; hidden: readonly string[]; not_evaluated: readonly string[]; flags: Readonly<Record<string, unknown>> | null | undefined; texts: Readonly<Record<string, string>>; vacant: boolean }
++interface MemberState { locked: boolean; vacant: boolean; hidden: readonly string[]; not_evaluated: readonly string[] }
++
++/** RR-1327 item 1 ("1 yes"): a card shown as not yet evaluated counts on its chip. Undo: false. */
++export const NOT_EVALUATED_COUNTS = true;
++
++/** The one place the counting unit is decided: the section's roof-form count (RS-16 refuses a value that is not a whole number of 1 or more). */
++export function unitsOf(section: CountSection): number {
++  const n = section.roof_forms;
++  return typeof n === 'number' && Number.isInteger(n) && n >= 1 ? n : 1;
++}
++
++/** Locked until the category's unlock flag is sent exactly true; a category with no unlock flag is never locked. Total over every flags value. */
++export function lockedOf(c: CountCategory, flags: Readonly<Record<string, unknown>> | null | undefined): boolean {
++  return typeof c.unlock_flag === 'string' && flags?.[c.unlock_flag] !== true;
++}
++
++/** Whether one ready member counts: shown (or not yet evaluated, per the constant), or hidden in a locked category on a lot not known to be vacant. */
++export function memberCounts(id: string, s: MemberState, notEvaluatedCounts: boolean = NOT_EVALUATED_COUNTS): boolean {
++  const shownCounts = !s.hidden.includes(id) && (notEvaluatedCounts || !s.not_evaluated.includes(id));
++  return shownCounts || (s.locked && !s.vacant);
++}
++
++/** The chip data of one lot, one item per category in the table order. `notEvaluatedCounts` exists for the planted twin of the tests only. */
++export function categoryCounts(input: CountsInput, notEvaluatedCounts: boolean = NOT_EVALUATED_COUNTS): CountItem[] {
++  const { page, hidden, not_evaluated, flags, texts, vacant } = input;
++  const ready = new Set(page.ready);
++  return page.categories.map((c) => {
++    const locked = lockedOf(c, flags);
++    const count = page.sections
++      .filter((x) => x.kind === 'option' && x.category === c.id && ready.has(x.id) && memberCounts(x.id, { locked, vacant, hidden, not_evaluated }, notEvaluatedCounts))
++      .reduce((sum, x) => sum + unitsOf(x), 0);
++    return { category: c.id, word: String(texts[c.text] ?? ''), count, locked };
++  });
++}
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index ee1a04d5934bc8b5be215bc5d1a592075abe2240..dae3098bfbf8a59088a3869e18727e589ae1b078 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -43,6 +43,8 @@ import { canonicalSha } from './settings-sha';
+ import { pictureFactsOf, type PictureFacts } from './pictures';
+ import type { OwnerInput } from './read-stored';
+ import houseContract from '../../../scripts/surfaces/_schema/house-details-entry-contract.json';
++// task-557 (MF-145, FE-75; PLAN-557-v2 section 2.4): the chip counts, made here over what the lot draws (the client counts nothing, FE-05).
++import { categoryCounts, type CountItem, type CountsPage } from './counts';
+ 
+ /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
+ export interface StoredRow {
+@@ -104,7 +106,8 @@ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: s
+ /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+ /** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
+ /** task-520 (MF-125, FE-68): `bylaws` carries the By-laws that apply rows of each option whose list has 1 or more valid rows (sent only then). */
+-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]>; house?: HouseResponse }
++/** task-557 (MF-145, FE-75): `counts` carries the three chip counts (categoryCounts), always sent by projectStoredPage; optional so an authored response types. */
++export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]>; house?: HouseResponse; counts?: CountItem[] }
+ /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
+  *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
+  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
+@@ -405,6 +408,10 @@ const NBR_TEXT = {
+ };
+ for (const k of ['some', 'none_approved', 'zero'] as const) if (!NBR_TEXT[k].includes('{reach}{since}')) throw new Error(`MF-110: the page text nbr.answer.${k} has no {reach}{since}`);
+ if (!NBR_TEXT.since.includes('{date}')) throw new Error('MF-110: the page text nbr.since has no {date}');
++// task-557 (MF-145; PLAN-557-v2 section 2.4, the MF-110 form above): every category of the page table names a page text, else the module refuses to load
++// (the category gate RS-16 refuses it first, at commit time).
++const COUNTS_PAGE = reportPage as unknown as CountsPage;
++for (const c of COUNTS_PAGE.categories) if (typeof PAGE_TEXT[c.text] !== 'string' || PAGE_TEXT[c.text] === '') throw new Error(`MF-145: the page text ${c.text} of category ${c.id} is missing`);
+ const fillText = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
+ 
+ /**
+@@ -843,6 +850,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   const house = input.house === undefined ? null : houseDetailsPageFlags(input.house.owner, input.house.enabled);
+   flags.house_details_open = house?.house_details_open === true;
+   flags.house_details_entered = house?.house_details_entered === true;
++  // task-557 (MF-145, PLAN-557-v2 section 2.3; RR-1326, RR-1327 item 2): the server knows a lot is vacant only from a stored empty_lot; a lot with no owner
++  // rows is not known to be vacant. The lock reads the house_details_entered flag just set (RR-1254).
++  const vacant = input.house?.owner?.empty_lot === true;
+ 
+   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
+   const lineage: Lineage = {
+@@ -880,6 +890,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       })),
+   };
+   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
++  // task-557 (MF-145, PLAN-557-v2 section 2.4): the chip counts, always sent; never stored (the record shape does not move).
++  response.counts = categoryCounts({ page: COUNTS_PAGE, hidden, not_evaluated: notEvaluated, flags, texts: PAGE_TEXT, vacant });
+   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
+   // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.5): the house value, sent only while the form is open (the sides and concepts precedent).
+   if (flags.house_details_open && input.house !== undefined) response.house = houseResponseOf(input.house);
+diff --git a/src/lib/surfaces/report/core.ts b/src/lib/surfaces/report/core.ts
+index e023e67e8d2aac17f18f3081433319d60417b6e1..fdb20ad9631b1fa9c0f0ef7abd7916fdaa0eea58 100644
+--- a/src/lib/surfaces/report/core.ts
++++ b/src/lib/surfaces/report/core.ts
+@@ -424,12 +424,14 @@ export const viewOf = (tree: Json, pick: Json, ctx: ReportCtx): Json => {
+ // The contract is report-page.schema.json (it reuses the node contract's slot by $ref). Accumulates every problem, then throws once.
+ // MF-83 (FE-41): `ref` parts exist only in a summary section: `option` is the option section id, `ref` the role of that option's BUILT part whose text is shown.
+ export interface PagePart { role: string; brief: string; kind: 'value' | 'content' | 'pending' | 'ref' | 'drawing'; field?: string; key?: string; rule?: string; content?: string; pending?: string; option?: string; ref?: string; drawing?: LotDrawing; text: string }
+-export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; ad?: ReportSlot; parts: PagePart[] }
++// task-557 (MF-145, FE-75): + category, the option section's chip category (the table key, carried on the built option section; the counts are the server's).
++export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; category?: string; ad?: ReportSlot; parts: PagePart[] }
+ export interface PageTree { page: string; sections: PageSection[] }
+ // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
+ // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
+ // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
+-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView> }
++// task-557 (MF-145, FE-75): + counts, the chip counts the server made (validCounts), copied onto the view by lookup-flow beside house.
++export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[] }
+ // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
+ // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
+ export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
+@@ -454,7 +456,8 @@ const FILL_NOTE = 'size.panel.notes';
+ // task-525 (MF-135; plan C7 (b)): + sides, the signed From the side picture by option section id (validSide), never values.
+ // task-556 (MF-144, PLAN-556-v5 section 3.2): + house, the house-details form's value (the stepper list, its start index, the footprint minimum), sent only
+ // while the form is open; its shape is closed (validHouse) and a bad one is a defect.
+-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides', 'house'];
++// task-557 (MF-145, PLAN-557-v2 section 2.5): + counts, the three chip counts by category in the table's categories order, closed (validCounts).
++const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides', 'house', 'counts'];
+ /** task-556: the house value the server sends while the house details form is open: { storeys: [{ value, label }], start, footprint_min_sqft }, no other key. */
+ export interface HouseView { storeys: Array<{ value: number; label: string }>; start: number; footprint_min_sqft: number }
+ const isPlain = (x: unknown): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x);
+@@ -466,6 +469,15 @@ export const validHouse = (x: unknown): x is HouseView => {
+   if (!list.every((i) => isPlain(i) && sameKeys(i, ['value', 'label']) && typeof i.value === 'number' && Number.isFinite(i.value) && typeof i.label === 'string' && i.label !== '')) return false;
+   return typeof x.start === 'number' && Number.isFinite(x.start) && x.start >= 0 && list[x.start] !== undefined && typeof x.footprint_min_sqft === 'number' && Number.isFinite(x.footprint_min_sqft);
+ };
++/** task-557 (MF-145): one chip's data as the server sends it: { category, word, count, locked }, no other key. */
++export interface CountView { category: string; word: string; count: number; locked: boolean }
++/** task-557 (MF-145, PLAN-557-v2 section 2.5; the validHouse form): an array whose items are exactly { category, word, count, locked }, in the ids and order of
++ *  the table's categories list; word a non-empty string, count a whole number of 0 or more (isMs: finite and digits only; the report-no-maths lock bans Number.isInteger here), locked a boolean. */
++export const validCounts = (x: unknown, T: Json): x is CountView[] => {
++  const ids: unknown[] = Array.isArray(T.categories) ? (T.categories as Json[]).map((c) => c?.id) : [];
++  if (!Array.isArray(x) || x.length !== ids.length) return false;
++  return x.every((i, n) => isPlain(i) && sameKeys(i, ['category', 'word', 'count', 'locked']) && i.category === ids[n] && typeof i.word === 'string' && i.word !== '' && isMs(i.count) && typeof i.locked === 'boolean');
++};
+ 
+ // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
+ // closed; an entry that is not exactly valid is DROPPED WHOLE (fail closed: the panel is left out, never half drawn). Ruled fallback lines are content keys in the table.
+@@ -687,6 +699,9 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+   }
+   // task-556 (MF-144, PLAN-556-v5 section 3.2): the house value, closed shape; it is the view's (lookup-flow copies it), never a tree part.
+   if (response?.house !== undefined && !validHouse(response.house)) out.push('RR-PAGE response: house is not the closed house value');
++  // task-557 (MF-145, PLAN-557-v2 section 2.5): the counts value, closed against the table's categories; checked only when sent and only when the table holds a
++  // categories list (a ctx that plants none never fails on counts); it is the view's (lookup-flow copies it), never a tree part.
++  if (response?.counts !== undefined && Array.isArray(T.categories) && !validCounts(response.counts, T)) out.push('RR-PAGE response: counts is not the closed counts value');
+   const flags: Json = { ...sentFlags };
+   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(galleryFlagOf(String(s.id)))) flags[galleryFlagOf(String(s.id))] = concepts.has(String(s.id));
+   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(sideFlagOf(String(s.id)))) flags[sideFlagOf(String(s.id))] = sides.has(String(s.id));
+@@ -852,7 +867,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
+       if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${at}: no pending text for ${String(p.pending)}`);
+       return { ...base, kind: 'pending', pending: p.pending, text: String(t) };
+     });
+-    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
++    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), ...(s.kind === 'option' && typeof s.category === 'string' ? { category: s.category } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
+   }
+   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
+   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index d17a4df37310ae7a2670762129b67ece43075749..4929ddc218a7641d3ba30ad93b700dfcdfc4311f 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -554,7 +554,9 @@ describe('L4 and ST: the payload contract and the option states', () => {
+   it('never sends synthetic; only page keys; only the page response keys; buildPage passes', () => {
+     for (const rows of [base(), [], null]) {
+       const { response } = run(rows);
+-      expect(Object.keys(response).sort()).toEqual(['flags', 'hidden', 'not_evaluated', 'page', 'values']); // task-484: + the Most space flags
++      // task-557 (MF-145 C2, dated 2026-12-23; PLAN-557-v2 section 12 row 36): + counts, the chip counts projectStoredPage always sends.
++      // Prior pin: ['flags', 'hidden', 'not_evaluated', 'page', 'values'] (task-484: + the Most space flags).
++      expect(Object.keys(response).sort()).toEqual(['counts', 'flags', 'hidden', 'not_evaluated', 'page', 'values']);
+       // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 5 TC2): the admin preview passes no house input, so both house flags are false and no house key is sent.
+       expect([response.flags.house_details_open, response.flags.house_details_entered]).toEqual([false, false]);
+       expect('synthetic' in response).toBe(false);
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 6715e64acf5b7113ec5f4f7755cd6fea026681bf..3ea0a51543a5b01c09c27e91a6b2cc4008b1ff4f 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -193,6 +193,14 @@ const RENO_FLAGS: Record<string, boolean> = { ...Object.fromEntries(RENO6.flatMa
+ // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.2): the two house-details page flags, false on these lots (the switch reads off, nothing
+ // stored); prior pins without them.
+ const HOUSE_OFF = { house_details_open: false, house_details_entered: false };
++// task-557 (MF-145 C2, dated 2026-12-23; prior pins without counts): the three chip counts the server now always sends, hand-written. On both lots o5, o6,
++// o8 and the six renovation options are hidden and o3, o4 (or o1 to o4) are not evaluated; a not evaluated card counts (RR-1327 item 1): New Build o1 1 + o2 1
++// + o4 2 = 4; Renovate is locked (no house details), its count the six ready renovation options whatever is hidden (RR-1254, RR-1326); Rental o3 2 (o8 not ready).
++const COUNTS_LOCKED = [
++  { category: 'nb', word: 'New Build', count: 4, locked: false },
++  { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
++  { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++];
+ const RENO_LOT: Record<string, string> = Object.fromEntries(RENO6.flatMap((o) => [[`${o}.row.corner`, 'No'], [`${o}.size.ver`, 'Calculated 11 Nov 2026 · by-law data version ab12cd34']]));
+ const EXPECTED_CURRENT = {
+   page: 'v21',
+@@ -243,6 +251,7 @@ const EXPECTED_CURRENT = {
+   hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
+   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
+   flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
++  counts: COUNTS_LOCKED, // task-557 (MF-145 C2, dated 2026-12-23): prior pin without counts
+ };
+ const EXPECTED_GATED = {
+   page: 'v21',
+@@ -261,6 +270,7 @@ const EXPECTED_GATED = {
+   hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
+   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
+   flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
++  counts: COUNTS_LOCKED, // task-557 (MF-145 C2, dated 2026-12-23): prior pin without counts (a not evaluated card counts, RR-1327 item 1)
+ };
+ const OLD_SHA = 'f'.repeat(64);
+ /** W followed by the one miss rule (what the lookup flow serves). */
+@@ -653,7 +663,9 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+     use(CURRENT_LOT);
+     const r = await call();
+     expect(r.status).toBe(200);
+-    expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
++    // task-557 (MF-145 C2, dated 2026-12-23): lookup-flow copies the counts onto the page beside the view (mobilePageView builds the view only); prior pin
++    // toEqual(mobilePageView(EXPECTED_CURRENT)).
++    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED });
+     expect(meterLog().page).toBe(true);
+   });
+   it('a current lot is read, never computed (W first)', async () => {
+@@ -673,7 +685,8 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+     const r = await call();
+     expect(r.status).toBe(200);
+     expect(computeLot).toHaveBeenCalledWith(REF);
+-    expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
++    // task-557 (MF-145 C2, dated 2026-12-23): the computed response carries counts, copied onto the page; prior pin toEqual(mobilePageView(EXPECTED_CURRENT)).
++    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED });
+     expect(meterLog().page).toBe(true);
+     expect(meterLog().page_source).toBe('computed');
+     expect(meterLog().meter).toBe('unmetered');
+@@ -722,7 +735,8 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+ 
+ describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
+   beforeEach(() => { live.on = true; });
+-  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags']; // task-484: + the producer's page flags (Most space)
++  // task-557 (MF-145 C2, dated 2026-12-23): + counts, the chip counts (a closed core response key, validCounts); prior pin ['page', 'values', 'hidden', 'not_evaluated', 'flags'].
++  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags', 'counts']; // task-484: + the producer's page flags (Most space)
+   const DECLARED_VALUE_KEYS = new Set(pageBindings().map((b) => b.key));
+   const keysDeep = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(keysDeep) : v !== null && typeof v === 'object' ? Object.entries(v as Json).flatMap(([k, x]) => [k, ...keysDeep(x)]) : []);
+   it('the closed top-level keys, for a current page and a gated page', async () => {
+diff --git a/src/tests/parcels-lookup-page.logic.test.ts b/src/tests/parcels-lookup-page.logic.test.ts
+index bf76ba269f5907f44b36047cf5a0c3cf4ab59a9f..927f7be5f69ea497b46bd0fa49e35fd05e9297c3 100644
+--- a/src/tests/parcels-lookup-page.logic.test.ts
++++ b/src/tests/parcels-lookup-page.logic.test.ts
+@@ -333,3 +333,27 @@ describe('task-525 the concepts ride the page', () => {
+ });
+ 
+ // task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
++
++// task-557 (MF-145 C2; PLAN-557-v2 sections 2.6 and 12 row 33; integration#2): the counts the server made ride the page through the real route handler and
++// lookup-flow, beside house, validated by buildPage inside mobilePageView; with no counts the page is the golden view unchanged.
++describe('T33 task-557 the counts on the page through the lookup route (MF-145)', () => {
++  const COUNTS = [
++    { category: 'nb', word: 'New Build', count: 4, locked: false },
++    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
++    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++  ];
++  it('a stored response with a valid counts: page.counts equals it and the rest of the page equals the golden view', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, counts: COUNTS }));
++    const r = await call();
++    expect(r.status).toBe(200);
++    const { counts, ...rest } = r.body.data?.page as Json;
++    expect(counts).toEqual(COUNTS);
++    expect(rest).toEqual(GOLDEN.view);
++  });
++  it('with counts absent the page equals the golden view', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
++    const r = await call();
++    expect(r.body.data?.page).toEqual(GOLDEN.view);
++    expect('counts' in (r.body.data?.page as Json)).toBe(false);
++  });
++});
+diff --git a/src/tests/property/report-counts.property.test.ts b/src/tests/property/report-counts.property.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b5f70093b1ae5838d19b809701761d8aa5db0ea
+--- /dev/null
++++ b/src/tests/property/report-counts.property.test.ts
+@@ -0,0 +1,63 @@
++// SPEC LINK: docs/specs/00_engineering_standards.md section 5 (testing; the fast-check form of house-details.property.test.ts);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-75 (the chip counts), FE-05 (the server counts).
++//
++// MF-145 (task-557, PLAN-557-v2 section 12 row 39; engineering#2) · the chip counts as properties, over arbitrary hidden and not_evaluated subsets, flags
++// (null, absent, non-boolean and boolean unlock values), vacant, and ready lists drawn from the table's own option ids:
++//   the result has three items in the order nb, ren, rent and never throws; an unlocked count never rises when hidden grows; a locked count on a lot that
++//   is not vacant does not depend on hidden (RR-1254); every count lies between 0 and the roof forms of the ready members; with vacant true a locked count
++//   equals the unlocked count for the same hidden (RR-1327 item 2).
++import { describe, expect, it } from 'vitest';
++import fc from 'fast-check';
++import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
++import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
++import { categoryCounts, unitsOf, type CountsInput, type CountsPage } from '@/lib/report-projection/counts';
++
++const TABLE = reportPage as unknown as CountsPage;
++const TEXTS = (presentation as unknown as { page: Record<string, string> }).page;
++const IDS = TABLE.sections.filter((s) => s.kind === 'option').map((s) => s.id);
++const subset = fc.subarray(IDS);
++const unlock = fc.constantFrom<unknown>(true, false, undefined, null, 'true', 1);
++const flagsArb = fc.oneof(fc.constant(null), fc.constant(undefined), unlock.map((v) => (v === undefined ? {} : { house_details_entered: v })));
++const inputArb = fc.record({ ready: subset, hidden: subset, not_evaluated: subset, flags: flagsArb, vacant: fc.boolean() });
++type Arb = { ready: string[]; hidden: string[]; not_evaluated: string[]; flags: CountsInput['flags']; vacant: boolean };
++const run = (a: Arb, over: Partial<CountsInput> = {}) =>
++  categoryCounts({ page: { ...TABLE, ready: a.ready }, hidden: a.hidden, not_evaluated: a.not_evaluated, flags: a.flags, texts: TEXTS, vacant: a.vacant, ...over });
++const maxOf = (ready: string[], cat: string): number => TABLE.sections.filter((s) => s.kind === 'option' && s.category === cat && ready.includes(s.id)).reduce((n, s) => n + unitsOf(s), 0);
++
++describe('the chip counts (property)', () => {
++  it('three items in the order nb, ren, rent; never throws; each count between 0 and the roof forms of the ready members', () => {
++    fc.assert(fc.property(inputArb, (a) => {
++      const r = run(a);
++      expect(r.map((c) => c.category)).toEqual(['nb', 'ren', 'rent']);
++      for (const c of r) {
++        expect(Number.isInteger(c.count)).toBe(true);
++        expect(c.count).toBeGreaterThanOrEqual(0);
++        expect(c.count).toBeLessThanOrEqual(maxOf(a.ready, c.category));
++      }
++    }));
++  });
++  it('an unlocked count never rises when hidden grows', () => {
++    fc.assert(fc.property(inputArb, subset, (a, more) => {
++      const open = { ...a, flags: { house_details_entered: true } };
++      const before = run(open);
++      const after = run({ ...open, hidden: [...new Set([...a.hidden, ...more])] });
++      for (let i = 0; i < before.length; i++) expect(after[i]?.count ?? 0).toBeLessThanOrEqual(before[i]?.count ?? 0);
++    }));
++  });
++  it('a locked count on a lot that is not vacant does not depend on hidden (RR-1254)', () => {
++    fc.assert(fc.property(inputArb, subset, (a, other) => {
++      const shut = { ...a, flags: { house_details_entered: false }, vacant: false };
++      const x = run(shut).filter((c) => c.locked).map((c) => c.count);
++      const y = run({ ...shut, hidden: other }).filter((c) => c.locked).map((c) => c.count);
++      expect(y).toEqual(x);
++    }));
++  });
++  it('with vacant true a locked count equals the unlocked count for the same hidden (RR-1327 item 2)', () => {
++    fc.assert(fc.property(inputArb, (a) => {
++      const locked = run({ ...a, vacant: true, flags: { house_details_entered: false } });
++      const unlocked = run({ ...a, vacant: true, flags: { house_details_entered: true } });
++      expect(locked.map((c) => c.count)).toEqual(unlocked.map((c) => c.count));
++      expect(locked.find((c) => c.category === 'ren')?.locked).toBe(true);
++    }));
++  });
++});
+diff --git a/src/tests/report-categories.logic.test.ts b/src/tests/report-categories.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d74810ac9ca5946435da8bc7b5d9a255839b66a0
+--- /dev/null
++++ b/src/tests/report-categories.logic.test.ts
+@@ -0,0 +1,268 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-75 (the three category chips' data: the categories list, the category and
++//            roof-form count of every option section, the counts the server makes and the Renovate lock), FE-05 (single source, the client counts
++//            nothing), FE-31 (the chip words are page-text keys), FE-34 (the one page tree contract gains category), FE-74 (the house details lock);
++//            docs/specs/02-web-admin/mcadopt-standard.md (dated note 2026-12-23: a section key and the categories list, not a 13th standard element).
++//
++// MF-145 (task-557, PLAN-557-v2 section 12) · the register lock of the chip data. The rulings it rests on, verbatim:
++//   RR-1247 "Rental Build like in the MOCK" · RR-1312 "1. count roof forms" · RR-1326 "they can build either in all cases" and "we assume if its not a
++//   vacant lot that an existing house has 6 removation options" · RR-1254 "6 with a lock like the mock" · RR-1201 "yes, 6,6,4 is correct - this should be
++//   calculated by the server and subject to change depending on the lot" · RR-1327 "1 yes 2 yes 3 yes" (a not yet evaluated card counts; a lot marked
++//   vacant reads Renovate 0, locked).
++// C1: T12 the table membership, roof forms, order and chip words; T13 the bubble titles; T18 the server section type; T41 the record shape.
++// C2: T19 to T30 the counts, the lock and the vacant reading, on categoryCounts and through projectStoredPage; T32 the server view type with counts.
++import { describe, expect, it } from 'vitest';
++import reportPage from '../../scripts/surfaces/_schema/report-page.json';
++import presentation from '../../scripts/surfaces/_schema/report-presentation.json';
++import { houseDetailsPageFlags, pageBindings, pageOptions, projectStoredPage, RECORD_FIELDS, RECORD_SHAPE_SHA, RECORD_TYPES, type HouseInput, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
++import { categoryCounts, lockedOf, NOT_EVALUATED_COUNTS, type CountItem } from '@/lib/report-projection/counts';
++import type { OwnerInput } from '@/lib/report-projection/read-stored';
++import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { canonicalSha } from '@/lib/report-projection/settings-sha';
++import { ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- the page table read as plain JSON
++const TABLE = reportPage as unknown as Json;
++const PAGE_TEXT = (presentation as unknown as { page: Record<string, string> }).page;
++const OPTIONS: Json[] = (TABLE.sections as Json[]).filter((s) => s.kind === 'option');
++const idsOf = (cat: string): string[] => OPTIONS.filter((s) => s.category === cat).map((s) => String(s.id));
++
++describe('T12 the categories list and every option section (the mock rows, RR-1247, RR-1312)', () => {
++  it('membership from the table equals the mock rows: nb o1, o2, o4, o5, o6; ren o7, o9 to o13; rent o3, o8', () => {
++    expect(idsOf('nb')).toEqual(['o1', 'o2', 'o4', 'o5', 'o6']);
++    expect(idsOf('ren')).toEqual(['o7', 'o9', 'o10', 'o11', 'o12', 'o13']);
++    expect(idsOf('rent')).toEqual(['o3', 'o8']);
++    expect(OPTIONS).toHaveLength(13);
++  });
++  it('roof_forms is 2 on o3, o4 and o8 and 1 elsewhere; o8 has no roof flag behind its 2 (the mock rows option-8 and option-8P)', () => {
++    expect(Object.fromEntries(OPTIONS.map((s) => [s.id, s.roof_forms]))).toEqual({ o1: 1, o2: 1, o3: 2, o4: 2, o5: 1, o6: 1, o7: 1, o9: 1, o10: 1, o11: 1, o12: 1, o13: 1, o8: 2 });
++    expect((TABLE.flags as string[]).filter((f) => /^roof_[a-z]+_o8$/.test(f))).toEqual([]);
++  });
++  it('the categories order is nb, ren, rent; only ren carries an unlock flag (house_details_entered)', () => {
++    expect((TABLE.categories as Json[]).map((c) => c.id)).toEqual(['nb', 'ren', 'rent']);
++    expect((TABLE.categories as Json[]).map((c) => c.unlock_flag ?? null)).toEqual([null, 'house_details_entered', null]);
++    expect(TABLE.flags as string[]).toContain('house_details_entered');
++  });
++  it('the text keys and their page texts are New Build, Renovate Existing and Rental Build (RR-1247)', () => {
++    const cats = TABLE.categories as Json[];
++    expect(cats.map((c) => c.text)).toEqual(['report.new_build', 'report.renovate_existing', 'report.rental_build']);
++    expect(cats.map((c) => PAGE_TEXT[c.text])).toEqual(['New Build', 'Renovate Existing', 'Rental Build']);
++  });
++});
++
++describe('T13 the short titles for the top bubble', () => {
++  it('every option section has a title part whose content key has a non-empty page text', () => {
++    const missing = OPTIONS.filter((s) => !(s.parts as Json[]).some((p) => p.role === 'title' && typeof p.content === 'string' && typeof PAGE_TEXT[p.content] === 'string' && PAGE_TEXT[p.content] !== ''));
++    expect(missing.map((s) => s.id)).toEqual([]);
++  });
++});
++
++describe('T18 the server page view type (types.ts, strict)', () => {
++  const VIEW = { target: 'mobile', layout: { columns: 1, details: 'collapsed', details_view: 'sheet', meta: 'x', page_break: 'x' } };
++  it('a section with category parses; a stray section key is refused', () => {
++    expect(ReportPageViewSchema.safeParse({ ...VIEW, sections: [{ kind: 'option', id: 'o1', category: 'nb', parts: [] }] }).success).toBe(true);
++    expect(ReportPageViewSchema.safeParse({ ...VIEW, sections: [{ kind: 'option', id: 'o1', category: 'nb', roof_forms: 1, parts: [] }] }).success).toBe(false);
++  });
++});
++
++describe('T41 the record shape does not move (a survive lock)', () => {
++  // task-557 (MF-145 C1, dated 2026-12-23): the chip data is page-table data and a response key, never a stored field, so the record shape sha is the value it
++  // read at 23f9e6f48 (prior value, unchanged): 93578a3137c2517a8dd8c65bce317bc2192de07f420c607a9809413def430640.
++  it('RECORD_SHAPE_SHA equals its value at 23f9e6f48; a planted category field in RECORD_FIELDS moves it', () => {
++    expect(RECORD_SHAPE_SHA).toBe('93578a3137c2517a8dd8c65bce317bc2192de07f420c607a9809413def430640');
++    expect(canonicalSha({ types: RECORD_TYPES, fields: [...RECORD_FIELDS, 'category'].sort() })).not.toBe(RECORD_SHAPE_SHA);
++  });
++});
++
++// ---- C2 (PLAN-557-v2 section 2.3 and section 12 rows 19 to 30 and 32): the counts made on the server, by roof form, with the Renovate lock and the vacant
++// reading. A not yet evaluated card counts (RR-1327 item 1, NOT_EVALUATED_COUNTS); a lot marked vacant reads Renovate 0, locked (RR-1327 item 2).
++const ALL_IDS = OPTIONS.map((s) => String(s.id));
++const READY = TABLE.ready as string[];
++const RENO = idsOf('ren');
++const OPEN = { house_details_entered: true };
++const SHUT = { house_details_entered: false };
++type CountsArgs = Parameters<typeof categoryCounts>[0];
++const run = (over: Partial<CountsArgs> = {}, notEvaluatedCounts?: boolean) =>
++  categoryCounts({ page: TABLE as CountsArgs['page'], hidden: [], not_evaluated: [], flags: OPEN, texts: PAGE_TEXT, vacant: false, ...over }, notEvaluatedCounts);
++const nums = (r: CountItem[]): number[] => r.map((c) => c.count);
++const ren = (r: CountItem[]): CountItem => r.find((c) => c.category === 'ren') as CountItem;
++const withReady = (ready: string[]): CountsArgs['page'] => ({ ...(TABLE as CountsArgs['page']), ready });
++
++describe('T19 the committed table, nothing hidden, details entered, not vacant', () => {
++  it('4 / 6 / 2, all unlocked, the words from page text', () => {
++    expect(run()).toEqual([
++      { category: 'nb', word: 'New Build', count: 4, locked: false },
++      { category: 'ren', word: 'Renovate Existing', count: 6, locked: false },
++      { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++    ]);
++  });
++});
++
++describe('T20 every option section in ready (a planted ready list from the table ids)', () => {
++  it('6 / 6 / 4, the mock numbers (RR-1201)', () => {
++    expect(nums(run({ page: withReady(ALL_IDS) }))).toEqual([6, 6, 4]);
++  });
++});
++
++describe('T21 roof forms count together (RR-1312, RR-1326)', () => {
++  it('a hidden o3 gives rent 0; a hidden o4 gives nb 2 (both roof forms dropped together)', () => {
++    expect(nums(run({ hidden: ['o3'] }))[2]).toBe(0);
++    expect(nums(run({ hidden: ['o4'] }))[0]).toBe(2);
++  });
++  it('an o3 shown with roof_none_o3 true (plain title) counts 2', () => {
++    expect(nums(run({ flags: { ...OPEN, roof_none_o3: true, title_plain_o3: true } }))[2]).toBe(2);
++  });
++  it('an o3 in not_evaluated counts 2 (RR-1327 item 1); with NOT_EVALUATED_COUNTS false planted it counts 0', () => {
++    expect(NOT_EVALUATED_COUNTS).toBe(true);
++    expect(nums(run({ not_evaluated: ['o3'] }))[2]).toBe(2);
++    expect(nums(run({ not_evaluated: ['o3'] }, false))[2]).toBe(0);
++  });
++});
++
++describe('T22 a section outside ready is in no count', () => {
++  it('o4 out of ready and not hidden: nb 2; o5, o6 and o8 (outside ready today) count nothing', () => {
++    expect(nums(run({ page: withReady(READY.filter((x) => x !== 'o4')) }))[0]).toBe(2);
++    expect(['o5', 'o6', 'o8'].filter((x) => READY.includes(x))).toEqual([]);
++    expect(nums(run())).toEqual([4, 6, 2]);
++  });
++});
++
++describe('T23 the Renovate lock (RR-1254 "6 with a lock like the mock"; RR-1326; RR-1327 item 2)', () => {
++  it('locked, not vacant, all six hidden: ren 6, locked', () => {
++    expect(ren(run({ flags: SHUT, hidden: RENO }))).toMatchObject({ count: 6, locked: true });
++  });
++  it('variant: locked with one ready renovation hidden by a stored hidden state still counts it: ren 6', () => {
++    expect(ren(run({ flags: SHUT, hidden: ['o10'] })).count).toBe(6);
++  });
++  it('locked and vacant: ren 0, still locked', () => {
++    expect(ren(run({ flags: SHUT, hidden: RENO, vacant: true }))).toMatchObject({ count: 0, locked: true });
++  });
++});
++
++describe('T24 unlocked: entering the details does not itself change the count', () => {
++  it('none hidden: ren 6 unlocked, the same count as locked', () => {
++    expect(ren(run({ flags: OPEN }))).toMatchObject({ count: 6, locked: false });
++    expect(ren(run({ flags: SHUT })).count).toBe(6);
++  });
++});
++
++describe('T25 a lot with five renovation options reads 5, not 6', () => {
++  const five = READY.filter((x) => x !== 'o13');
++  it('a five-id ready list, locked and unlocked', () => {
++    expect(ren(run({ page: withReady(five), flags: SHUT })).count).toBe(5);
++    expect(ren(run({ page: withReady(five), flags: OPEN })).count).toBe(5);
++  });
++  it('after details, one renovation hidden by its stored row: 5', () => {
++    expect(ren(run({ flags: OPEN, hidden: ['o12'] })).count).toBe(5);
++  });
++});
++
++describe('T26 lockedOf is total over the input states (through houseDetailsPageFlags)', () => {
++  const REN = (TABLE.categories as Json[])[1] as Parameters<typeof lockedOf>[0];
++  const FULL: OwnerInput = { footprint_m2: 94.76, storeys: 2, basement: 'finished' };
++  it('the owner states', () => {
++    const cases: Array<[string, OwnerInput | null, boolean, boolean]> = [
++      ['owner null, switch on', null, true, true],
++      ['owner null, switch off', null, false, true],
++      ['one key stored', { storeys: 2 }, true, true],
++      ['two keys stored', { storeys: 2, basement: 'none' }, true, true],
++      ['all three stored', FULL, true, false],
++      ['empty_lot only', { empty_lot: true }, true, true],
++      ['all three plus empty_lot', { ...FULL, empty_lot: true }, false, false],
++    ];
++    for (const [label, owner, enabled, want] of cases) expect(lockedOf(REN, { ...houseDetailsPageFlags(owner, enabled) }), label).toBe(want);
++  });
++  it('no house input: locked (projectStoredPage sets house_details_entered false)', () => {
++    expect(ren(projectStoredPage({ lot: lotAt(400), stamp: STAMP, rows: fullRows(), current: CURRENT_SEED_SHAS }).response.counts ?? []).locked).toBe(true);
++  });
++  it('a flag absent or not a boolean, and a flags object null or undefined: locked, no throw', () => {
++    for (const flags of [{}, { house_details_entered: 'true' }, { house_details_entered: 1 }, null, undefined]) expect(lockedOf(REN, flags as Record<string, unknown> | null | undefined), JSON.stringify(flags)).toBe(true);
++  });
++});
++
++describe('T27 a category with no unlock flag is never locked', () => {
++  it('nb and rent read unlocked whatever the flags', () => {
++    for (const flags of [OPEN, SHUT, {}, null, undefined]) {
++      const r = run({ flags: flags as CountsArgs['flags'] });
++      expect([r[0]?.locked, r[2]?.locked], JSON.stringify(flags)).toEqual([false, false]);
++    }
++  });
++});
++
++// The projection cases build stored rows in the report-lot-size-rule form: a renovation type stores only its own size rows, never a permitted row.
++const BINDINGS = pageBindings();
++const RENO_TYPES: ReadonlySet<string> = new Set(pageOptions().filter((o) => RENO.includes(o.id)).map((o) => o.building_type));
++const row = (building_type: string, field_id: string, status: string, value: string | null, reason: string | null = null): StoredRow => ({
++  building_type, field_id, increment: 1, status, value, unit: null, reason, flags: null,
++  content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'T557',
++});
++const ownFields = (bt: string): string[] => [...new Set(BINDINGS.flatMap((b) => (b.building_type === bt && b.source.kind === 'catalogue' && b.source.field_id !== 'permitted' ? [b.source.field_id] : [])))];
++const newBuildRows = (): StoredRow[] => RECORD_TYPES.filter((bt) => !RENO_TYPES.has(bt)).flatMap((bt) => RECORD_FIELDS.map((f) => (f === 'permitted' ? row(bt, f, 'permitted', null) : row(bt, f, 'computed', '100'))));
++const renoRows = (status = 'computed', reason: string | null = null): StoredRow[] => [...RENO_TYPES].flatMap((bt) => ownFields(bt).map((f) => row(bt, f, status, status === 'computed' ? '100' : null, reason)));
++const fullRows = (): StoredRow[] => [...newBuildRows(), ...renoRows()];
++const STAMP: LotStamp = { lot_gate: null, table_version: 'T557', evaluator_version: 'T557' };
++const lotAt = (m: number | null) => ({ id: 557, parcel_id: 'T557-LOT', address: null, zoning: null, columns: { lot_size_sqm: m === null ? null : String(m) } });
++const houseOf = (owner: OwnerInput | null, enabled = true): HouseInput => ({ enabled, owner, storeys_max: 4, footprint_min_sqft: 100 });
++const project = (rows: StoredRow[] | null, house?: HouseInput, size: number | null = 400) => projectStoredPage({ lot: lotAt(size), stamp: STAMP, rows, current: CURRENT_SEED_SHAS, ...(house ? { house } : {}) }).response;
++const countsOf = (rows: StoredRow[] | null, house?: HouseInput, size: number | null = 400): Array<[number, boolean]> => (project(rows, house, size).counts ?? []).map((c) => [c.count, c.locked]);
++const ENTERED: OwnerInput = { footprint_m2: 94.76, storeys: 2, basement: 'finished' };
++
++describe('T28 projectStoredPage always sends counts (the unlocked cases planted: no dev lot reaches them before the turn-on card)', () => {
++  it('the admin preview (no house input) with ready rows: 4 / 6 locked / 2', () => {
++    expect(countsOf(fullRows())).toEqual([[4, false], [6, true], [2, false]]);
++  });
++  it('a lot with no stored rows: 4 / 6 locked / 2', () => {
++    expect(countsOf([])).toEqual([[4, false], [6, true], [2, false]]);
++    expect(countsOf(null)).toEqual([[4, false], [6, true], [2, false]]);
++  });
++  it('a lot whose options are not evaluated (the lot-size rule): 4 / 6 locked / 2', () => {
++    const r = project(fullRows(), undefined, 22820);
++    expect(r.not_evaluated).toEqual(expect.arrayContaining(['o1', 'o3', 'o7']));
++    expect((r.counts ?? []).map((c) => [c.count, c.locked])).toEqual([[4, false], [6, true], [2, false]]);
++  });
++  it('a houseplex hidden by a stored hidden state before the lot-size rule runs (implausible size): 4 / 6 locked / 0', () => {
++    const o3 = pageOptions().find((o) => o.id === 'o3')?.building_type;
++    const rows = fullRows().map((r) => (r.building_type === o3 && r.field_id === 'permitted' ? { ...r, status: 'not_permitted' } : r));
++    const r = project(rows, undefined, 17.76);
++    expect(r.hidden).toContain('o3');
++    expect((r.counts ?? []).map((c) => [c.count, c.locked])).toEqual([[4, false], [6, true], [0, false]]);
++  });
++  it('details entered with no renovation rows (the failed-store state): ren 0, unlocked', () => {
++    expect(countsOf(newBuildRows(), houseOf(ENTERED))[1]).toEqual([0, false]);
++  });
++});
++
++describe('T29 the read error path: a failed settings read (enabled false) with all three stored', () => {
++  it('ren unlocked, 6', () => {
++    expect(countsOf(fullRows(), houseOf(ENTERED, false))[1]).toEqual([6, false]);
++  });
++});
++
++describe('T30 a lot marked vacant (owner empty_lot only; RR-1327 item 2)', () => {
++  const HIDDEN = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
++  const VACANT_STATE = 'not_applicable'; // renovation.js gives every renovation row not_applicable with the word vacant_lot
++  it('the vacant state is a hidden state of the presentation', () => {
++    expect(HIDDEN).toContain(VACANT_STATE);
++  });
++  it('no renovation rows: ren 0, locked', () => {
++    expect(countsOf(newBuildRows(), houseOf({ empty_lot: true }))[1]).toEqual([0, true]);
++  });
++  it('renovation rows in the vacant_lot not_applicable state: ren 0, locked', () => {
++    expect(countsOf([...newBuildRows(), ...renoRows(VACANT_STATE, 'vacant_lot')], houseOf({ empty_lot: true }))[1]).toEqual([0, true]);
++  });
++  it('the same lot with no owner rows: ren 6, locked (the RR-1326 assumption)', () => {
++    expect(countsOf(newBuildRows(), houseOf(null))[1]).toEqual([6, true]);
++  });
++  it('all three stored plus empty_lot, the rows vacant: ren 0, unlocked', () => {
++    expect(countsOf([...newBuildRows(), ...renoRows(VACANT_STATE, 'vacant_lot')], houseOf({ ...ENTERED, empty_lot: true }))[1]).toEqual([0, false]);
++  });
++});
++
++describe('T32 the server page view type carries counts (types.ts, strict)', () => {
++  const VIEW = { target: 'mobile', layout: { columns: 1, details: 'collapsed', details_view: 'sheet', meta: 'x', page_break: 'x' }, sections: [] };
++  const COUNTS = [{ category: 'nb', word: 'New Build', count: 4, locked: false }];
++  it('a view with counts parses; a stray item key and a count of -1 are refused', () => {
++    expect(ReportPageViewSchema.safeParse({ ...VIEW, counts: COUNTS }).success).toBe(true);
++    expect(ReportPageViewSchema.safeParse({ ...VIEW, counts: [{ ...COUNTS[0], extra: 1 }] }).success).toBe(false);
++    expect(ReportPageViewSchema.safeParse({ ...VIEW, counts: [{ ...COUNTS[0], count: -1 }] }).success).toBe(false);
++  });
++});
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index a5e05ef027b5e3fcb60d431b0e1fd058a8dc9cca..4111b8e3ae0b327e4fcd1e067a3470340803d7f3 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -8,7 +8,8 @@
+ //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
+ //            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
+ //            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15;
+-//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json).
++//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json;
++//            MF-145, task-557: RS-16 the category gate, the categories list and the category and roof_forms of every option section).
+ //
+ // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
+ // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
+@@ -685,6 +686,89 @@ describe('RS-14 the mock manifest (MF-149 C1)', () => {
+   });
+ });
+ 
++// task-557 (MF-145 C1; PLAN-557-v2 sections 2.1, 2.7 and 12 rows 1 to 11 and 40; RR-1247, RR-1312, RR-1326): the category gate. Every option section of
++// the page table carries exactly one category from the closed categories list and a roof-form count; the gate reads only the page table and
++// presentation.page. Every planted input is structuredClone(loadInputs(ROOT)) with one named patch.
++describe('RS-16 the category gate (MF-145 C1)', () => {
++  const sec = (inp: Json, id: string): Json => inp.page.sections.find((s: Json) => s.id === id);
++  const failing = (inp: Json): string[] => gate(inp, 'RS-16').failing;
++  it('T1 the committed tree: RS-16 PASS with nothing failing', () => {
++    const g = gate(fresh(), 'RS-16');
++    expect(g.failing).toEqual([]);
++    expect(g.state).toBe('PASS');
++  });
++  it('T2 a planted option section with no category FAILs', () => {
++    const inp = fresh();
++    delete sec(inp, 'o2').category;
++    expect(failing(inp)).toContain('o2: category must be exactly one id of the categories list (got undefined)');
++  });
++  it('T3 the planted twin category ["nb", "rent"] (a list of two) FAILs', () => {
++    const inp = fresh();
++    sec(inp, 'o3').category = ['nb', 'rent'];
++    expect(failing(inp)).toContain('o3: category must be exactly one id of the categories list (got ["nb","rent"])');
++  });
++  it('T4 the planted twin: an id twice in categories FAILs', () => {
++    const inp = fresh();
++    inp.page.categories.push({ ...inp.page.categories[0] });
++    expect(failing(inp)).toContain('categories holds nb twice');
++  });
++  it('T5 a category id that is not in the list FAILs', () => {
++    const inp = fresh();
++    sec(inp, 'o1').category = 'garden';
++    expect(failing(inp)).toContain('o1: category must be exactly one id of the categories list (got "garden")');
++  });
++  it('T7 roof_forms missing, 0 or 1.5 FAILs', () => {
++    for (const bad of [undefined, 0, 1.5]) {
++      const inp = fresh();
++      if (bad === undefined) delete sec(inp, 'o7').roof_forms;
++      else sec(inp, 'o7').roof_forms = bad;
++      expect(failing(inp), String(bad)).toContain(`o7: roof_forms must be a whole number of 1 or more (got ${JSON.stringify(bad)})`);
++    }
++  });
++  it('T8 a roof option (two roof_<fit>_ flags besides roof_none_) planted with roof_forms 1 FAILs', () => {
++    const inp = fresh();
++    expect(inp.page.flags).toEqual(expect.arrayContaining(['roof_flat_o3', 'roof_pitched_o3', 'roof_none_o3']));
++    sec(inp, 'o3').roof_forms = 1;
++    expect(failing(inp)).toContain('o3: roof_forms 1 differs from its 2 roof form flags');
++  });
++  it('T9 a non-option section carrying category or roof_forms FAILs, and a category no option section has FAILs', () => {
++    const inp = fresh();
++    sec(inp, 'summary').category = 'nb';
++    sec(inp, 'lot').roof_forms = 1;
++    expect(failing(inp)).toEqual(expect.arrayContaining(['summary: a summary section carries category or roof_forms', 'lot: a lot_facts section carries category or roof_forms']));
++    const empty = fresh();
++    empty.page.categories.push({ id: 'zz', text: 'report.new_build' });
++    expect(failing(empty)).toContain('categories zz: no option section has it');
++  });
++  it('the shape lines: categories not a list, an empty id, a text with no page text and an unlock_flag not in flags each FAIL', () => {
++    const notList = fresh();
++    notList.page.categories = { nb: 'report.new_build' };
++    expect(failing(notList)).toContain('categories must be a list of { id, text, unlock_flag? } entries');
++    const inp = fresh();
++    inp.page.categories[0].id = '';
++    inp.page.categories[1].text = 'zz.no_text';
++    inp.page.categories[2].unlock_flag = 'zz_flag';
++    expect(failing(inp)).toEqual(expect.arrayContaining(['categories entry 0: id must be a non-empty string', 'categories ren: text zz.no_text has no page text', 'categories rent: unlock_flag zz_flag is not a flag of the page table']));
++  });
++  it('T10 the gate table row RS-16 is on the schema page after --write', () => {
++    const md = RS.render(fresh(), RS.evaluate(fresh()))['docs/reference/maxbld-report-v2-schema.md'] as string;
++    expect(md).toMatch(/^\| RS-16 \| PASS \| /m);
++    expect(fs.readFileSync(path.join(ROOT, 'docs/reference/maxbld-report-v2-schema.md'), 'utf8')).toMatch(/^\| RS-16 \| PASS \| /m);
++  });
++  it('T11 and T40 --dry-report: 13 option lines; after the table change the ten ready options read RS-15 stale and o5, o6 and o8 stub', () => {
++    // task-557 (MF-145 C1, dated 2026-12-23; PLAN-557-v2 section 2.8): the categories list and the two section keys are outside DEFAULT_SHA_EXCLUDES, so the
++    // drawn sha moved and every task-560 subset table reads stale (deliberate; accepted is empty, so RS-15 stays PASS; the switch-on cards re-run the compare).
++    // Prior states, measured at 23f9e6f48: green for o1, o2, o3, o4, o7, o9, o10, o11, o12 and o13; stub for o5, o6 and o8.
++    const r = spawnSync('node', [GEN, '--dry-report'], { cwd: ROOT, encoding: 'utf8' });
++    expect(r.status).toBe(0);
++    const lines = r.stdout.split('\n').filter((l) => /^o\d+ /.test(l));
++    expect(lines).toHaveLength(13);
++    const stateOf = (id: string): string | undefined => /RS-15 (\w+)$/.exec(lines.find((l) => l.startsWith(`${id} `)) ?? '')?.[1];
++    for (const id of ['o1', 'o2', 'o3', 'o4', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']) expect(stateOf(id), id).toBe('stale');
++    for (const id of ['o5', 'o6', 'o8']) expect(stateOf(id), id).toBe('stub');
++  });
++});
++
+ describe('CLI', () => {
+   it('exits 2 on an unknown flag and on no mode flag', () => {
+     expect(spawnSync('node', [GEN, '--chek'], { cwd: ROOT }).status).toBe(2);
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index f445a44bb416b67267d4a22bda3c28c8b6726a26..25430a378051b7f590bc113b0fb719bb83322207 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -2421,3 +2421,65 @@ describe('TC11 task-556 the F02 house details states: each page part equals its
+     expect(drifted[key]).not.toBe(content[`${F02}.state.hit`]);
+   });
+ });
++
++// task-557 (MF-145 C1; PLAN-557-v2 sections 2.2, 2.5 and 12 rows 14 and 15; FE-34): the built option sections carry the table's category (the chip data),
++// no other section does, and the tree contract refuses an empty category.
++describe('T14 and T15 task-557 the category on the built page tree (MF-145)', () => {
++  const tableCategory = new Map(((table().sections as Json[]).filter((s) => s.kind === 'option')).map((s) => [String(s.id), s.category]));
++  it('T14 buildPage carries category on every built option section, equal to the table, and on no other section; the tree validates', () => {
++    const tree = buildPage(clone(response()), reportCtx);
++    const opts = (tree.sections as Json[]).filter((s) => s.kind === 'option');
++    expect(opts.length).toBeGreaterThan(0);
++    for (const s of opts) {
++      expect(typeof s.category === 'string' && s.category !== '', String(s.id)).toBe(true);
++      expect(s.category, String(s.id)).toBe(tableCategory.get(String(s.id)));
++    }
++    expect((tree.sections as Json[]).filter((s) => s.kind !== 'option' && 'category' in s).map((s) => s.id)).toEqual([]);
++    expect((tree.sections as Json[]).filter((s) => 'roof_forms' in s).map((s) => s.id)).toEqual([]);
++    expect(() => assertPage(tree, reportCtx)).not.toThrow();
++  });
++  it('T15 the tree schema refuses a section with category "" (planted)', () => {
++    const tree = buildPage(clone(response()), reportCtx);
++    const o = (tree.sections as Json[]).find((s) => s.kind === 'option') as Json;
++    o.category = '';
++    expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.startsWith('RR-SCHEMA') && p.includes('/category'))).toBe(true);
++  });
++});
++
++// task-557 (MF-145 C2; PLAN-557-v2 sections 2.5 and 12 row 31): the counts response key is closed: checked only when sent and only against the table's
++// categories list (ids and order), each item exactly { category, word, count, locked }; an authored response with no counts passes unchanged.
++describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
++  const COUNTS = [
++    { category: 'nb', word: 'New Build', count: 4, locked: false },
++    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
++    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++  ];
++  const withCounts = (counts: unknown): Json => ({ ...clone(response()), counts });
++  const COUNTS_DEFECT = 'RR-PAGE response: counts is not the closed counts value';
++  it('a valid counts and an authored response with no counts both pass', () => {
++    expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx))).toEqual([]);
++    expect('counts' in response()).toBe(false);
++    expect(problemsOf(() => buildPage(clone(response()), reportCtx))).toEqual([]);
++  });
++  it('a ctx with no categories: no counts passes, and a sent counts raises no counts defect', () => {
++    const ctx = { ...reportCtx, page: { ...(reportCtx.page as Json) } } as typeof reportCtx;
++    delete (ctx.page as Json).categories;
++    expect(problemsOf(() => buildPage(clone(response()), ctx))).toEqual([]);
++    expect(problemsOf(() => buildPage(withCounts([{ anything: 1 }]), ctx))).not.toContain(COUNTS_DEFECT);
++  });
++  it('refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item', () => {
++    const [nb, ren, rent] = COUNTS as unknown as [Json, Json, Json];
++    const bad: Array<[string, unknown]> = [
++      ['not an array', { nb: 4 }],
++      ['wrong order', [ren, nb, rent]],
++      ['unknown category', [nb, ren, { ...rent, category: 'garden' }]],
++      ['count -1', [{ ...nb, count: -1 }, ren, rent]],
++      ['count 1.5', [{ ...nb, count: 1.5 }, ren, rent]],
++      ['locked not a boolean', [nb, { ...ren, locked: 'yes' }, rent]],
++      ['empty word', [nb, ren, { ...rent, word: '' }]],
++      ['stray item key', [nb, { ...ren, extra: 1 }, rent]],
++      ['missing item', [nb, ren]],
++    ];
++    for (const [label, counts] of bad) expect(problemsOf(() => buildPage(withCounts(counts), reportCtx)), label).toContain(COUNTS_DEFECT);
++  });
++});
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index bb700700ca7fde9d86e8405ab0f377ac54239428..ea875e70934c469dc88a5d34c4989a902de0d972 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -692,3 +692,20 @@ describe('task-553 the landing sample Building bigger sheet (MF-140)', () => {
+     expect(sheetProblems({ sections: cut.sections.filter((x) => !['o7', 'o9', 'o10', 'o11', 'o12', 'o13'].includes(String(x.id))) })).toEqual([expect.stringMatching(/^o4: /)]);
+   });
+ });
++
++// task-557 (MF-145 C1; PLAN-557-v2 section 12 row 16): the landing sample tree is rebuilt by its writer, and every option section in it, the clones o5, o6
++// and o8 included, carries the page table's category for its id (thirteen).
++describe('T16 task-557 the landing sample carries the table category on every option section (MF-145)', () => {
++  const TABLE_CATS = new Map((rj('scripts/surfaces/_schema/report-page.json').sections as Json[]).filter((x) => x.kind === 'option').map((x) => [String(x.id), x.category]));
++  const wrong = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => x.kind === 'option' && x.category !== TABLE_CATS.get(String(x.id))).map((x) => `${String(x.id)} ${JSON.stringify(x.category)}`);
++  it('thirteen option sections, each with its table category', () => {
++    const t = rj(LANDING_SAMPLE).rendered_tree as { sections: Json[] };
++    expect(t.sections.filter((x) => x.kind === 'option')).toHaveLength(13);
++    expect(wrong(t)).toEqual([]);
++  });
++  it('RED (planted): a wrong category on o8 is caught', () => {
++    const t = JSON.parse(JSON.stringify(rj(LANDING_SAMPLE).rendered_tree)) as { sections: Json[] };
++    (t.sections.find((x) => x.id === 'o8') as Json).category = 'nb';
++    expect(wrong(t)).toEqual(['o8 "nb"']);
++  });
++});
