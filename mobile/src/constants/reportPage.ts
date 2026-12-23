@@ -444,7 +444,10 @@ export const REPORT_PAGE_LAYOUT = {
  *  intro over the stage's top (mock .v16-op.b :1757-1758, :1752-1754); the band above the stage (mock .v16-band.b :1739-1742). Prior values kept as text:
  *  labelText 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small'; labelOption
  *  'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft'; labelTitle 'text-[18px] leading-[24px] font-bold tracking-[-0.27px]
- *  text-report-ink'; listClip 'relative h-[168px] overflow-hidden' (its height now by style, listClipHOf). */
+ *  text-report-ink'; listClip 'relative h-[168px] overflow-hidden' (its height now by style, listClipHOf). C3b (D3): the Max Build label, the tick and
+ *  the late and no-number forms leave the bubble; prior alertLabel 'text-[15px] leading-[20px] font-semibold text-report-muted', alertLate 'text-[24px]
+ *  leading-[30px] font-normal text-report-ink', alertNone 'text-[22px] leading-[28px] font-normal text-report-ink', alertTick 'h-[18px] w-[18px]',
+ *  alertTickHd 'h-[20px] w-[20px]'. */
 export const BUILD_STAGE_LAYOUT = {
   root: 'w-full px-[16px] pt-[4px]',
   stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
@@ -485,14 +488,9 @@ export const BUILD_STAGE_LAYOUT = {
   bandFill: 'h-[3px] bg-report-ink',
   bandLabel: 'mt-[4px] text-[11.5px] leading-[15px] font-semibold tracking-[0.01em] text-report-muted',
   alert: 'items-start',
-  alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   alertLine: 'flex-row items-center gap-[6px]',
   alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
   alertSmall: 'text-[15px] leading-[20px] font-semibold text-report-muted',
-  alertLate: 'text-[24px] leading-[30px] font-normal text-report-ink',
-  alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
-  alertTick: 'h-[18px] w-[18px]',
-  alertTickHd: 'h-[20px] w-[20px]',
   cardWrap: 'absolute left-[16px] right-[16px] bottom-[18px] items-center',
   card: 'self-center w-full max-w-[304px] rounded-[16px] bg-report-card px-[14px] pt-[14px] pb-[12px] shadow-report-card',
   cardHead: 'flex-row items-center justify-between',

@@ -1,0 +1,41 @@
+# c3b red (jest, phone): the C3b tests and re-pins against the parent 2f4e1678a code (BuildAnimation.tsx, buildFrame.ts, reportPage.ts restored from HEAD on disk, then the C3b code put back). PLAN-572-v2 T36; re-pins F4-F8, F12-F14, F20, BA4, BA6. Trimmed to failing names, first assertion lines and totals.
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F4 with no number the counter rolls to the option's sample, never down, lands on it, then reads Not yet evaluated (task-572; prior: Achieved, late form)
+    Expected: "notEvaluated"
+    Received: "achieved"
+    > 113 |       expect(formOf(alertOf(landing(k), k, null, null))).toBe('notEvaluated');
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F5 a number present all turn rolls up to it and shows the server text verbatim at the landing (task-572; prior: with Achieved)
+    Expected: ["2,670", "sq ft"]
+    Received: null
+    > 121 |     expect(landedOf(v)).toEqual(['2,670', 'sq ft']);
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F6 a number arriving after the landing: Not yet evaluated until it arrives, then its digits (task-572 D3; prior: the late form, fixed at the landing)
+    Expected: "notEvaluated"
+    Received: "achieved"
+    > 127 |     expect(formOf(alertOf(end - 3, k, row('2,670'), end - 2))).toBe('notEvaluated');
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))
+    Expected: "300"
+    Received: undefined
+    > 137 |     expect(landedOf(v)?.[0]).toBe('300');
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F8 a pending option or a text that is not a figure reads Not yet evaluated (task-572; prior: the no-number form); the cover reads Loading…, the value or No
+    Expected: "notEvaluated"
+    Received: "achieved"
+    > 142 |     expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('notEvaluated');
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F12 unreadable figure texts give no target: the roll goes to the sample and the size row reads Not yet evaluated (task-572; prior: the no-number form)
+    > 209 |       expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'notEvaluated']);
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F13 a number arriving mid-roll still lands on the server text (the digits may jump to the new target)
+    Expected: "3,000"
+    Received: undefined
+    > 221 |     expect(landedOf(v)?.[0]).toBe('3,000');
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F14 a number arriving after the landing inside the turn: Not yet evaluated, then its digits once in (task-572 D3; prior: the late form, no number)
+    Expected: [null, null]
+    Received: null
+    > 226 |     expect(landedOf(alertOf(late - 50, k, row('3,000'), late))).toEqual([null, null]);
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F20 the landed state: steady at full opacity, no tick and no Achieved; the digits, or Not yet evaluated for an absent or pending row
+    > 290 |     for (const dt of [0, pop, pop + 200, pop + 2000]) expect([dt, at(dt)]).toEqual([dt, { kind: 'landed', text: '2,670', unit: 'sq ft', opacity: 1, y: 0 }]);
+  ● task-492 C2 and task-499 F BuildAnimation › BA4 the landed number is the server text verbatim, with its unit and no Achieved or Max Build
+    > 151 |     expect(screen.queryByText('Achieved')).toBeNull();
+  ● task-492 C2 and task-499 F BuildAnimation › BA6 a pending option lands on Not yet evaluated with no number
+    > 172 |     expect(screen.getByText('Not yet evaluated')).toBeTruthy();
+  ● task-572 C3b the size row as the mock (T36) › T36 after a landing: the digits, unit and word only, no Max Build, no tick, no Achieved; a row in after the landing reads Not yet evaluated, then its digits
+    > 764 |     for (const word of ['Max Build:', 'Achieved']) expect(within(box).queryByText(word)).toBeNull();
+Test Suites: 2 failed, 2 total
+Tests:       12 failed, 72 passed, 84 total

@@ -137,22 +137,15 @@ export const groupDigits = (n: number): string => String(Math.max(0, Math.floor(
  *  `y` its rise; tick and word are the tick's pop and the word's fade (the by-law card's tick motion). */
 export type AlertView =
   | { kind: 'rolling'; digits: string; opacity: number; y: number }
-  | { kind: 'achieved'; form: 'number' | 'late' | 'none'; text: string | null; unit: string | null; opacity: number; y: number; tick: { opacity: number; scale: number }; word: number };
+  // task-572 C3b (PLAN-572-v2 D3; mock v34 :7708-7712 "no spinner, tick or Achieved"): one landed state; text null reads Not yet evaluated. Prior: the
+  // achieved kind with its forms number, late and none fixed at the landing, the tick, the word fade and the pulses (pulseOf, labEnd)
+  | { kind: 'landed'; text: string | null; unit: string | null; opacity: number; y: number };
 
-/** When option k's name leaves, from its turn start: the next option's name swap (label.swapOut before it), or the fold for the last option. */
-const labEnd = (k: number): number => (k < NOPT ? OP.each + titleAt(k + 1) - ST.label.swapOut : T_FOLD - turnStart(k));
-/** The alert's pulse (the mock's unitOp): full while the tick pops, then roomPulses calm pulses (one fewer when the label leaves sooner), then steady. */
-function pulseOf(a: number, k: number): number {
-  const A = ST.alert, pop = TM.bylaw.checkDur;
-  if (a < pop) return 1;
-  const n = labEnd(k) - landAt(k) - pop >= A.roomPulses * A.period ? A.roomPulses : A.roomPulses - 1, b = a - pop;
-  if (b >= n * A.period) return 1;
-  return 1 - (1 - A.low) * Math.pow(Math.sin((Math.PI * b) / A.period), 2);
-}
 /**
  * The alert of option `turn` (1-based) at drawing time t. `row` is the option's page row (null while the page is out); `arrivedAt` is the wall time
  * the page arrived (null while out). It is compared only against the landings, which all fall before the hold (33,750 ms at most), where wall and
- * drawing time are the same. The digits roll to the lot's figure once it is in, else to the sample (R2); the form is fixed at the landing.
+ * drawing time are the same. The digits roll to the lot's figure once it is in, else to the sample (R2). task-572 C3b: after the landing one state,
+ * the lot's digits and unit when its row is in and readable at the drawn time, else none (Not yet evaluated: pending, unreadable or not yet in).
  */
 export function alertOf(t: number, turn: number, row: StoryRow | null, arrivedAt: number | null): AlertView {
   const tl = t - turnStart(turn), L = landAt(turn);
@@ -160,15 +153,7 @@ export function alertOf(t: number, turn: number, row: StoryRow | null, arrivedAt
   const inNow = row !== null && arrivedAt !== null && arrivedAt <= t ? row : null;
   const figure = inNow && !inNow.pending ? figureOf(inNow.value) : null;
   if (tl < L) return { kind: 'rolling', digits: groupDigits(rollerAt(t, turn, figure)), opacity: r2(mq), y: r2(ST.alert.shift * (1 - mq)) };
-  const landedIn = row !== null && arrivedAt !== null && arrivedAt <= turnStart(turn) + L ? row : null;
-  const landedFigure = landedIn && !landedIn.pending ? figureOf(landedIn.value) : null;
-  const form = !landedIn ? 'late' : landedFigure === null ? 'none' : 'number';
-  const a = tl - L, q = prog(a, 0, TM.bylaw.checkDur), B = ST.bylaw;
-  return {
-    kind: 'achieved', form, text: form === 'number' ? landedIn?.value ?? null : null, unit: form === 'number' ? landedIn?.unit ?? null : null,
-    opacity: r2(pulseOf(a, turn)), y: 0,
-    tick: { opacity: r2(cl(q * 2)), scale: r2(B.tickFrom + (1 - B.tickFrom) * eBack(q, B.tickBack)) }, word: r2(eOut(q)),
-  };
+  return { kind: 'landed', text: figure === null ? null : inNow?.value ?? null, unit: figure === null ? null : inNow?.unit ?? null, opacity: 1, y: 0 };
 }
 
 /** A cover cell (F14): Loading… while the page is out, the server's value and unit, or Not yet evaluated for a pending option. */

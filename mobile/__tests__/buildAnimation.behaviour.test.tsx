@@ -140,14 +140,16 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     expect(screen.getAllByLabelText('Building your report')).toHaveLength(1);
   });
 
-  it('BA4 the landed number is the server text verbatim, with Achieved', () => {
+  // task-572 C3b re-pin (PLAN-572-v2 D3; mock v34 :7708-7712): the landed size row is the digits and unit only; prior: with Achieved and Max Build:
+  it('BA4 the landed number is the server text verbatim, with its unit and no Achieved or Max Build', () => {
     render(<BuildAnimation {...props()} />);
     at(turnStart(3) + landAt(3) - 200);
     expect(screen.queryByText('Achieved')).toBeNull();
     at(turnStart(3) + landAt(3) + 50);
     expect(screen.getByText('2,670')).toBeTruthy();
-    expect(screen.getByText('Achieved')).toBeTruthy();
-    expect(screen.getByText('Max Build:')).toBeTruthy();
+    expect(screen.getByText('sq ft')).toBeTruthy();
+    expect(screen.queryByText('Achieved')).toBeNull();
+    expect(screen.queryByText('Max Build:')).toBeNull();
   });
 
   it('BA5 no frame is requested in the background; on return the frame draws at now - mark', () => {
@@ -162,11 +164,13 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     expect(screen.getByText('Detached House (Flat Roof)')).toBeTruthy();
   });
 
-  it('BA6 a pending option lands on Achieved with no number (the no-number form)', () => {
+  // task-572 C3b re-pin (D3): a pending option lands on Not yet evaluated; prior: on Achieved with no number (the no-number form)
+  it('BA6 a pending option lands on Not yet evaluated with no number', () => {
     render(<BuildAnimation {...props()} />);
     at(turnStart(5) + landAt(5) + 50);
     expect(screen.getByText('Garden Suite + Detached house')).toBeTruthy();
-    expect(screen.getByText('Achieved')).toBeTruthy();
+    expect(screen.getByText('Not yet evaluated')).toBeTruthy();
+    expect(screen.queryByText('Achieved')).toBeNull();
     expect(screen.queryByText('2,670')).toBeNull();
   });
 
@@ -746,5 +750,32 @@ describe('task-572 the loader bubble, starter, list rows, intro, band and word (
     expect(screen.queryByTestId('build-word')).toBeNull();
     expect(screen.getByTestId('build-starter')).toBeTruthy();
     expect(err).not.toHaveBeenCalled();
+  });
+});
+
+// task-572 C3b (MF-159; PLAN-572-v2 section 5 T36; mock v34 :8008 bubble 2 and :7708-7712): the size row as the mock.
+describe('task-572 C3b the size row as the mock (T36)', () => {
+  it('T36 after a landing: the digits, unit and word only, no Max Build, no tick, no Achieved; a row in after the landing reads Not yet evaluated, then its digits', () => {
+    const r = render(<BuildAnimation {...props()} />);
+    at(turnStart(3) + landAt(3) + 300);
+    const box = screen.getByTestId('build-label-box');
+    expect(within(box).getByText('2,670')).toBeTruthy();
+    expect(within(box).getByText('sq ft')).toBeTruthy();
+    for (const word of ['Max Build:', 'Achieved']) expect(within(box).queryByText(word)).toBeNull();
+    expect(within(box).UNSAFE_queryAllByProps({ xml: frameLib.TICK_XML })).toHaveLength(0);
+    r.unmount();
+    // the page arrives after Option 2's landing: Not yet evaluated, then the late row's digits
+    const k = 2, late = turnStart(k) + landAt(k) + 200;
+    const r2 = render(<BuildAnimation {...props({ rows: null })} />);
+    at(late - 100);
+    expect(within(screen.getByTestId('build-label-box')).getByText('Not yet evaluated')).toBeTruthy();
+    at(late);
+    r2.rerender(<BuildAnimation {...props()} />);
+    at(late + 60);
+    expect(within(screen.getByTestId('build-label-box')).getByText('2,670')).toBeTruthy();
+    expect(within(screen.getByTestId('build-label-box')).queryByText('Not yet evaluated')).toBeNull();
+    // build.achieved and build.max stay in the slice, undrawn (D11)
+    expect(REPORT_SLICE.content['build.achieved']).toBe('Achieved');
+    expect(typeof REPORT_SLICE.content['build.max']).toBe('string');
   });
 });

@@ -110,21 +110,20 @@ const logFrameError = (err: unknown): void => {
 function tickOf(cls: string, opacity: number, scale: number): React.ReactNode {
   return <V className={cls} style={{ opacity, transform: [{ scale }] }}><X xml={TICK_XML} width="100%" height="100%" /></V>;
 }
-/** The Max Build alert under the option name: the rolling digits, or the tick and Achieved in the form fixed at the landing. */
-function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.ReactNode {
+/** The size row's left part under the option name: the rolling digits and unit, then the landed digits and unit, or Not yet evaluated (task-572 C3b, D3;
+ *  mock v34 bubble 2 :8008 holds only the size and the word: no Max Build label, no tick, no Achieved; prior: the label, the tick and Achieved in the form
+ *  fixed at the landing). */
+function alertNode(view: AlertView | null, texts: BuildAnimationTexts, b: BubbleView): React.ReactNode {
   if (view === null) return null;
-  let line: React.ReactNode;
-  if (view.kind === 'rolling') line = <V className={L.alertLine}><T className={L.alertNumber}>{view.digits}</T><T className={L.alertSmall}>{texts.unit}</T></V>;
-  else if (view.form === 'number') {
-    line = <V className={L.alertLine}><T className={L.alertNumber}>{view.text}</T><T className={L.alertSmall}>{view.unit ?? texts.unit}</T>
-      {tickOf(L.alertTick, view.tick.opacity, view.tick.scale)}<T className={L.alertSmall} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
-  } else {
-    line = <V className={L.alertLine}>{tickOf(L.alertTickHd, view.tick.opacity, view.tick.scale)}<T className={view.form === 'late' ? L.alertLate : L.alertNone} style={{ opacity: view.word }}>{texts.achieved}</T></V>;
-  }
+  const digits = view.kind === 'rolling' ? view.digits : view.text;
+  const unit = view.kind === 'rolling' ? texts.unit : view.unit ?? texts.unit;
   return (
     <V testID="build-alert" className={L.alert} style={{ opacity: view.opacity, transform: [{ translateY: view.y }] }}>
-      <T className={L.alertLabel}>{texts.max}</T>
-      {line}
+      {digits === null ? (
+        <T className={L.alertSmall} style={b.unit} numberOfLines={1}>{texts.notEvaluated}</T>
+      ) : (
+        <V className={L.alertLine}><T className={L.alertNumber} style={b.num}>{digits}</T><T className={L.alertSmall} style={b.unit}>{unit}</T></V>
+      )}
     </V>
   );
 }
@@ -275,7 +274,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
                   <T testID="build-label-title" className={L.labelTitle} style={bubble.name} numberOfLines={BUILD_STAGE.label.titleLines}>{shown.title}</T>
                 </V>
                 <V testID="build-label-row2" className={L.labelRow2}>
-                  {alertNode(drawn?.alert ?? null, texts)}
+                  {alertNode(drawn?.alert ?? null, texts, bubble)}
                   {wordNode(drawn?.word, bubble, big)}
                 </V>
               </V>
@@ -313,7 +312,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
               );
               const line = [null, texts.intro1, texts.intro2, a11yLabel][i] ?? '';
               const cls = [L.introLine1, L.introLine1, L.introLine2, L.introTag][i] ?? L.introTag;
-              const size = i === 1 ? bubble.intro[0] : i === 2 ? bubble.intro[1] : undefined;
+              const size = [undefined, bubble.intro[0], bubble.intro[1]][i]; // the two lines take the intro sizes (no number typed: FE-05)
               return line ? <T key={`intro-${i}`} testID="build-intro-line" className={cls} style={{ ...size, ...move }}>{line}</T> : null;
             })}
           </V>

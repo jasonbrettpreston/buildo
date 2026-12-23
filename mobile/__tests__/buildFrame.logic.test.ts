@@ -59,7 +59,10 @@ const MOTION_LITERALS: number[] = [10, 3, 360, 540, 360, 180, 390, 390, 100, 100
   1, 0.001, 1000, 1, 0, 0.5, 0, 0.5, 1, 0, 40, 0, 1, 1, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 1, 1, 1, 0.05, 0.05, 0.0005, 0.2, 1, 0, 0.02, 0, 1000, 1000, 60, 1000, 60, 1, 0, 0, 1e-6, 1, 0, 0, 1, 0, 1, 1, 1, 1e-6, 900, 770,
   375, 1, 2, 2, 2, 2, 2, 2];
 const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
-const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
+// task-572 C3b re-pin (PLAN-572-v2 D3; mock v34 :7708-7712, no tick, no Achieved): one landed state, the lot's digits when its row is in and readable at
+// the drawn time, else Not yet evaluated; prior forms 'number', 'late' and 'none' fixed at the landing, with the tick, Achieved and the pulses
+const formOf = (v: AlertView): string => (v.kind === 'landed' ? (v.text === null ? 'notEvaluated' : 'number') : v.kind);
+const landedOf = (v: AlertView): [string | null, string | null] | null => (v.kind === 'landed' ? [v.text, v.unit] : null);
 const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
 const nonDecreasing = (xs: number[]): boolean => xs.slice(1).every((x, i) => x >= (xs[i] ?? x));
 // the list's words as the content will give them (illustrative; the content file and its keys land in commit W)
@@ -101,28 +104,29 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(frameOf(T_FOLD + HOLD_MS + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull();
   });
 
-  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then Achieved in the late form', () => {
+  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then reads Not yet evaluated (task-572; prior: Achieved, late form)', () => {
     for (let k = 1; k <= NOPT; k++) {
       const v = range(turnStart(k), landing(k)).map((t) => alertOf(t, k, null, null));
       expect(v.every((x) => x.kind === 'rolling')).toBe(true);
       const d = v.map(digitsOf);
       expect({ k, up: nonDecreasing(d), max: Math.max(...d) <= sampleOf(k) }).toEqual({ k, up: true, max: true });
-      expect(formOf(alertOf(landing(k), k, null, null))).toBe('late');
+      expect(formOf(alertOf(landing(k), k, null, null))).toBe('notEvaluated');
     }
   });
 
-  it('F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing', () => {
+  it('F5 a number present all turn rolls up to it and shows the server text verbatim at the landing (task-572; prior: with Achieved)', () => {
     const k = 3;
     expect(alertOf(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
     const v = alertOf(landing(k), k, row('2,670'), 0);
-    expect(v.kind === 'achieved' ? [v.form, v.text, v.unit] : null).toEqual(['number', '2,670', 'sq ft']);
+    expect(landedOf(v)).toEqual(['2,670', 'sq ft']);
     expect(formOf(alertOf(landing(k) + 900, k, row('2,670'), 0))).toBe('number');
   });
 
-  it('F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)', () => {
+  it('F6 a number arriving after the landing: Not yet evaluated until it arrives, then its digits (task-572 D3; prior: the late form, fixed at the landing)', () => {
     const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
-    expect(formOf(alertOf(end - 1, k, row('2,670'), end - 2))).toBe('late');
-    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('late');
+    expect(formOf(alertOf(end - 3, k, row('2,670'), end - 2))).toBe('notEvaluated');
+    expect(landedOf(alertOf(end - 1, k, row('2,670'), end - 2))).toEqual(['2,670', 'sq ft']);
+    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('number');
   });
 
   it('F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))', () => {
@@ -130,15 +134,15 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(Math.max(...d)).toBeLessThanOrEqual(300);
     expect(nonDecreasing(d)).toBe(true);
     const v = alertOf(landing(k), k, row('300'), 0);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '300']);
+    expect(landedOf(v)?.[0]).toBe('300');
   });
 
-  it('F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated', () => {
+  it('F8 a pending option or a text that is not a figure reads Not yet evaluated (task-572; prior: the no-number form); the cover reads Loading…, the value or Not yet evaluated', () => {
     expect(figureOf('Not yet available')).toBeNull();
-    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('none');
+    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('notEvaluated');
     expect(alertOf(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
     expect(digitsOf(alertOf(landing(1) - 1, 1, row(null, true), 0))).toBeLessThanOrEqual(sampleOf(1));
-    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('none');
+    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('notEvaluated');
     expect(coverCellsOf(null).every((c) => c.kind === 'loading')).toBe(true);
     expect(coverCellsOf(BUILD_OPTION_KEYS.map((_, i) => (i === 0 ? row('1,650') : row(null, true))))[0]).toEqual({ kind: 'value', text: '1,650', unit: 'sq ft' });
     expect(coverCellsOf(BUILD_OPTION_KEYS.map(() => row(null, true)))[7]).toEqual({ kind: 'notEvaluated' });
@@ -199,10 +203,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(markXmlOf().match(/<svg/g)).toHaveLength(1);
   });
 
-  it('F12 unreadable figure texts give no target: the roll goes to the sample and the alert takes the no-number form', () => {
+  it('F12 unreadable figure texts give no target: the roll goes to the sample and the size row reads Not yet evaluated (task-572; prior: the no-number form)', () => {
     for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
       expect([s, figureOf(s)]).toEqual([s, null]);
-      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'none']);
+      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'notEvaluated']);
     }
     expect(figureOf(null)).toBeNull();
     expect(figureOf('870')).toBe(870);
@@ -214,12 +218,13 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(alertOf(mid - 20, k, row('3,000'), mid).kind).toBe('rolling');
     expect(digitsOf(alertOf(mid + 20, k, row('3,000'), mid))).toBeLessThanOrEqual(3000);
     const v = alertOf(landing(k), k, row('3,000'), mid);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '3,000']);
+    expect(landedOf(v)?.[0]).toBe('3,000');
   });
 
-  it('F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert', () => {
-    const k = 6, late = landing(k) + 100, v = alertOf(late + 50, k, row('3,000'), late);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['late', null]);
+  it('F14 a number arriving after the landing inside the turn: Not yet evaluated, then its digits once in (task-572 D3; prior: the late form, no number)', () => {
+    const k = 6, late = landing(k) + 100;
+    expect(landedOf(alertOf(late - 50, k, row('3,000'), late))).toEqual([null, null]);
+    expect(landedOf(alertOf(late + 50, k, row('3,000'), late))).toEqual(['3,000', 'sq ft']);
   });
 
   it('F15 the story ends before the hook gives up (39,790 ms below 60,000)', () => {
@@ -277,15 +282,13 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     }
   });
 
-  it('F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady', () => {
-    const k = 1, L = landing(k), A = BUILD_STAGE.alert, pop = BUILD_TIMING.bylaw.checkDur;
+  // task-572 C3b re-pin (mock v34 :7708-7712 "no spinner, tick or Achieved"): one landed state, steady, with no tick and no word fade; prior: the tick
+  // popped, Achieved faded in, then calm pulses down to BUILD_STAGE.alert.low, then steady
+  it('F20 the landed state: steady at full opacity, no tick and no Achieved; the digits, or Not yet evaluated for an absent or pending row', () => {
+    const k = 1, L = landing(k), pop = BUILD_TIMING.bylaw.checkDur;
     const at = (dt: number): AlertView => alertOf(L + dt, k, row('2,670'), 0);
-    const v0 = at(0), v1 = at(pop);
-    expect(v0.kind === 'achieved' ? [v0.tick.opacity, v0.word, v0.opacity] : null).toEqual([0, 0, 1]);
-    expect(v1.kind === 'achieved' ? [v1.tick.opacity, v1.word] : null).toEqual([1, 1]);
-    expect(at(pop + A.period / 2).opacity).toBeCloseTo(A.low, 2);
-    expect(at(pop + A.roomPulses * A.period + 1).opacity).toBe(1);
-    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'late', 'none']);
+    for (const dt of [0, pop, pop + 200, pop + 2000]) expect([dt, at(dt)]).toEqual([dt, { kind: 'landed', text: '2,670', unit: 'sq ft', opacity: 1, y: 0 }]);
+    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'notEvaluated', 'notEvaluated']);
   });
 
   it('F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8\'s check row)', () => {
