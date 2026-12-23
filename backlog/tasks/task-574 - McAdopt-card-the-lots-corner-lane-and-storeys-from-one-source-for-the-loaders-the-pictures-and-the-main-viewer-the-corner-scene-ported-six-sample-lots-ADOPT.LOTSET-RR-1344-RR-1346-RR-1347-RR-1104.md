@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T16:34:00Z'
+updated_date: '2026-12-23T16:44:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -540,6 +540,63 @@ Reduce Motion: applies, stillFrameOf takes the lot, so the still house is drawn 
 read error: applies, the producer catch logs and returns null (what-we-checked.ts:171-178); a frame error keeps onFailed
 
 Database: adds no table, it reads two existing parcels columns through the centreline stamp, and writes nothing
+
+Plan review round 1: 89 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-574/GROUNDER-PLAN.md; triage docs/reports/reviews/task-574/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded The tool runs set lo
+plan-compliance-agents-s5-1to3#2 MED folded The mock's Storeys 1
+plan-compliance-agents-s7-s11#1 MED folded The viewer settings
+plan-compliance-agents-s7-s11#2 MED folded the map is the store
+plan-compliance-agents-s7-s11#3 MED folded set triples = the tw
+plan-compliance-agents-s7-s11#5 HIGH folded its storeys, lot and
+plan-compliance-inc-1#1 HIGH folded subset() is kept unc
+plan-compliance-inc-1#2 HIGH folded T24 report-compare.l
+plan-compliance-inc-1#3 MED folded the tool reads store
+plan-compliance-inc-1#4 MED folded states 0, rm, part,
+plan-compliance-mobile-90#1 HIGH folded and the data-poor st
+plan-compliance-mobile-90#2 MED folded the Release-build ph
+plan-compliance-mobile-90#3 MED folded The standard note qu
+plan-compliance-mobile-99#2 HIGH folded viewports 390 s, 360
+plan-compliance-mobile-99#3 HIGH folded appPageOf returns {p
+plan-compliance-mobile-99#4 MED folded Dated note 2026-12-2
+plan-compliance-mobile-99#5 MED folded the fast read's what
+plan-compliance-ms-1#1 HIGH folded heights s, m and l;
+plan-compliance-plan-protocol#1 HIGH folded Storeys 4 has no moc
+plan-compliance-plan-protocol#4 MED folded set lots (the six lo
+plan-compliance-step-132#1 HIGH folded plus six lots x text
+plan-compliance-step-132#3 MED folded The loader state (sl
+plan-compliance-surface-136#1 HIGH folded o7 renovation (fe.71
+plan-compliance-surface-136#2 HIGH folded Renovation pages pai
+plan-compliance-surface-136#3 MED folded Ruled open until tas
+plan-compliance-surface-136#6 MED folded validScenes in core.
+plan-compliance-surface-136#7 MED folded Only state long and
+plan-error-paths#2 MED folded newBuildStoreys(raw)
+plan-ux#2 HIGH folded LOADER_ROWS, the typ
+plan-ux#4 HIGH folded L5 one-storey neighb
+integration#1 HIGH folded the copy loop at :29
+integration#2 HIGH folded o1 new build | newBu
+integration#3 HIGH folded Two new sets, each w
+integration#4 HIGH folded both FACTS literals
+integration#5 HIGH folded neighboursFor(nb, ki
+integration#6 MED folded Card 575 calls neigh
+integration#7 MED folded writes BOTH 127-surf
+integration#8 MED folded check the same comma
+integration#9 MED folded for state slow mockQ
+integration#10 MED folded One source for the b
+reality-check#1 HIGH folded a list that is not a
+reality-check#2 HIGH folded picture storeys = cl
+reality-check#3 HIGH folded engineFor({corner, l
+reality-check#4 MED folded storeys 2-4 for new
+reality-check#5 MED folded the pairing map is p
+reality-check#6 MED folded The tool compares bo
+reality-check#7 MED folded Tests T2, T17, T23,
+regression#1 HIGH folded cityXmlOf(lot) cache
+regression#2 HIGH folded lotFactsOf(columns)
+regression#3 MED folded the guard at :70 get
+regression#4 MED folded then plants a stray
+regression#5 MED folded PictureFacts gains l
+regression#6 MED folded o7's picture reads t
+regression#7 MED folded the renovation maxim
+regression#8 MED folded Its instances are re
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
