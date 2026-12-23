@@ -185,3 +185,29 @@ describe('task-572 the emit step checks the loader rows (T20)', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 });
+
+// task-574 (MF-161, ADOPT.LOTSET; RR-1344, fe.47): the page table's scene_facts member reaches the phone slice with its storeys bounds read from
+// report-images.json storey_sets (no duplicate number in the page table); the emit step checks the member before it writes.
+describe('task-574 the slice scene facts (T11, T35)', () => {
+  type SceneFacts = { keys: string[]; fallback: string; forms: Record<string, string>; roof_flip: string[]; round: string; expand: { option: string; plus: number }; new_build: { min: number; max: number }; renovation: { min: number; max: number } };
+  const slice = (): SceneFacts | undefined => (rj('mobile/src/generated/surfaces/mobile_parcel_detail.json') as { scene_facts?: SceneFacts }).scene_facts;
+  it('T11 the slice carries scene_facts as the page table declares it; checkSceneFacts refuses a bad member', async () => {
+    const table = rj('scripts/surfaces/_schema/report-page.json') as { scene_facts?: Record<string, unknown> };
+    expect(table.scene_facts).toBeDefined();
+    const s = slice();
+    expect(s).toMatchObject(table.scene_facts as object);
+    expect(s?.keys).toEqual(['corner', 'lane', 'storeys', 'roof']);
+    const emit = (await import(`${process.cwd()}/scripts/surfaces/emit-mobile-surfaces.mjs`)) as { checkSceneFacts: (id: string, f: unknown) => void };
+    expect(() => emit.checkSceneFacts('mobile_parcel_detail', table.scene_facts)).not.toThrow();
+    for (const bad of [undefined, { ...table.scene_facts, keys: ['corner'] }, { ...table.scene_facts, renovation_min: 0 }, { ...table.scene_facts, forms: { o1: 7 } }, { ...table.scene_facts, expand: { option: 'o10' } }]) {
+      expect(() => emit.checkSceneFacts('s', bad)).toThrow(/scene_facts/);
+    }
+  });
+  it('T35 the slice bounds equal the STOREY_SETS ends and BASE_STOREYS_MAX (one below the highest set), and the renovation minimum is the table\'s', () => {
+    const sets = [...(rj('scripts/surfaces/_schema/report-images.json') as { storey_sets: number[] }).storey_sets].sort((a, b) => a - b);
+    const table = rj('scripts/surfaces/_schema/report-page.json') as { scene_facts?: { renovation_min?: number } };
+    expect(slice()?.new_build).toEqual({ min: sets[0], max: sets[sets.length - 1] });
+    expect(slice()?.renovation).toEqual({ min: table.scene_facts?.renovation_min, max: sets[sets.length - 2] });
+    expect(JSON.stringify(table.scene_facts)).not.toMatch(/"(min|max)"/);
+  });
+});

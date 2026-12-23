@@ -1,0 +1,32 @@
+# c2 red: commit attempt at parent 5c1605402 with only the C2 test files and the card staged (report-pictures.logic and .property, surfaces/build-animation-content.logic, surfaces/report-gallery.logic, parcels-lookup-page.logic, fix-tune.logic) and no code on disk, refused by the pre-commit related run (exit 1); the failing cases and their first assertion lines:
+      Tests  13 passed (13)
+   × the facts: o1 and o2 read the storeys their side line states; the page gates hold > T7 corner true, false and null read true, false and false (an unknown corner is interior) 5ms
+   × the facts: o1 and o2 read the storeys their side line states; the page gates hold > pictureFactsOf is pure over its inputs and gives every option section a fact set 3ms
+   × task-574 the lot, storeys and scene facts resolver > T8 newBuildStoreys and sceneFactsOf at raw 0, 1, 4, 5 and null give null, 2, 4, 4 and null; mainKeyOf unchanged for them 0ms
+   × task-574 the lot, storeys and scene facts resolver > T9 lane true, false and null without the stamp read true, false and false 0ms
+   × task-574 the lot, storeys and scene facts resolver > T10 sceneFactsOf over every option: corner and lane booleans, storeys 2-4 for new builds and 1-3 for renovations, o1 and o2 with their fixed roof 0ms
+   × task-574 the lot, storeys and scene facts resolver > T36 the per-option table: every renovation at entered 0 to 4 and null; o7 reads the entered storeys, never the fitted Back storeys 0ms
+   × task-574 the lot, storeys and scene facts resolver > T28 the lane column: the stored read copies abuts_laneway; the page facts carry lane; with no stamp both flags read null and lane reads false 0ms
+   × task-574 the slice scene facts (T11, T35) > T11 the slice carries scene_facts as the page table declares it; checkSceneFacts refuses a bad member 3ms
+   × task-574 the slice scene facts (T11, T35) > T35 the slice bounds equal the STOREY_SETS ends and BASE_STOREYS_MAX (one below the highest set), and the renovation minimum is the table's 2ms
+   × D15 the two descriptor entries are corrected > semi is a request parameter (the query schema), not a response field: it is out of the lookup contract field_whitelist and the rest of the list is unchanged (count and both ends) 3ms
+   × task-574 validScenes (T34) > T34 validScenes drops an unknown key, a non-boolean corner or lane, a non-integer storeys, a non-string roof; a dropped entry leaves the saved picture 2ms
+   × task-574 the scene storeys bounds > T27 newBuildStoreys in [2, 4] or null, renoLoaderStoreys in [1, 3] or null, the o10 picture = clamp(scene + 1) 3ms
+   × task-485 the main pictures ride the page > without picture facts, or with no picture chosen: no images key and the page is the golden view 55ms
+   × task-485 the main pictures ride the page > task-574 page.scenes is built from the picture facts, on the fast stored read too; no facts, no scenes key 7ms
+   × task-525 the concepts ride the page > with no concepts the page is the golden view, byte for byte, and has no concepts key 41ms
+AssertionError: expected 118 to be 120 // Object.is equality
+AssertionError: expected { target: 'mobile', …(3) } to deeply equal { target: 'mobile', …(4) }
+AssertionError: expected undefined to deeply equal { o1: { corner: false, …(3) }, …(1) }
+AssertionError: expected { target: 'mobile', …(3) } to deeply equal { target: 'mobile', …(4) }
+AssertionError: expected null to be false // Object.is equality
+AssertionError: expected { o1: { corner: true, …(4) }, …(1) } to deeply equal { o1: { corner: true, …(6) }, …(1) }
+TypeError: R.newBuildStoreys is not a function
+AssertionError: expected [ undefined, undefined, …(2) ] to deeply equal [ true, false, false, false ]
+TypeError: R.sceneFactsOf is not a function
+TypeError: R.sceneFactsOf is not a function
+AssertionError: expected '// SPEC LINK: docs/specs/00_engineeri…' to match /LANE_COLUMNS = \[[^\]]*'abuts_laneway'/
+AssertionError: expected undefined to be defined
+AssertionError: expected undefined to deeply equal { min: 2, max: 4 }
+TypeError: core.validScenes is not a function
+      Tests  15 failed | 159 passed (174)

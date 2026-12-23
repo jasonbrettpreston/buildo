@@ -731,6 +731,33 @@
       "option": "o8"
     }
   ],
+  "scene_facts": {
+    "$comment": "task-574 (MF-161, ADOPT.LOTSET; RR-1344, RR-1346, RR-1348 item 2, RR-1035, RR-1039; fe.47): the per-option scene facts the page carries as scenes (pictures.ts sceneFactsOf; core.ts validScenes). keys: the members of one entry; fallback: a null storeys or roof keeps the saved picture; forms: the fixed roof form of an option; roof_flip: the options whose roof is the stored roof word; renovation_min: the renovation scenes' lowest storeys; round: the entered storeys round up; expand: Expand Envelope's picture is one storey more. The storeys bounds are not repeated here: new builds take the ends of report-images.json storey_sets, renovations at most one below the highest set (emit-mobile-surfaces.mjs writes both into the slice).",
+    "keys": [
+      "corner",
+      "lane",
+      "storeys",
+      "roof"
+    ],
+    "fallback": "saved_picture",
+    "forms": {
+      "o1": "pitched",
+      "o2": "flat_or_shallow_roof",
+      "o5": "pitched",
+      "o6": "pitched"
+    },
+    "roof_flip": [
+      "o3",
+      "o4",
+      "o8"
+    ],
+    "renovation_min": 1,
+    "round": "up",
+    "expand": {
+      "option": "o10",
+      "plus": 1
+    }
+  },
   "sections": [
     {
       "kind": "title",

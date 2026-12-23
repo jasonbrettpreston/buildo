@@ -14,6 +14,7 @@
 // served-concept check. Signing and whether the option is shown are not checked there (a selected but unsigned concept is accepted).
 import cfg from '../../../scripts/surfaces/_schema/report-images.json';
 import labelsCfg from '../../../scripts/surfaces/_schema/report-side-labels.json';
+import pageTable from '../../../scripts/surfaces/_schema/report-page.json';
 import { readMediaLimits } from '@/lib/media/contract';
 import { logError, logWarn } from '@/lib/logger';
 import { ImageSelectError, selectConcepts, selectImage, type ImageRef, type ImageRole, type ImageSet, type LotEdges } from '@/lib/surfaces/report-images/select';
@@ -22,7 +23,9 @@ import { MAX_BLUEPRINTS, type BlueprintView, type ConceptView, type SideLabel, t
 const TAG = '[report-pictures]';
 
 /** The facts one option's main picture is chosen by. roof is the stored headline roof word (o3, o4, o8), null until task-132 and task-186 bind it. */
-export interface PictureFacts { corner: boolean | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
+/** task-574 (MF-161): + lane (abuts_laneway drawn: only a stored true) and entered (the raw entered house storeys for the renovation sections o7 and o9 to o13,
+ *  null otherwise); corner is drawn the same way (RR-1040: an unknown corner reads interior), so it is a boolean from pictureFactsOf. */
+export interface PictureFacts { corner: boolean | null; lane: boolean; entered: number | null; storeys: number | null; frontage_m: number | null; lot_size_m2: number | null; roof: string | null }
 /**
  * task-574 (MF-161, ADOPT.LOTSET; RR-1346 answers 6 and 7, RR-1040): the lot facts every drawing reads, from the stamped parcels columns (is_corner_lot and
  * abuts_laneway, each nulled by the SQL CASE where centreline_dataset_version_when_enriched is NULL: read-stored.ts PARCEL_SQL, what-we-checked.ts LOT_SQL).
@@ -47,6 +50,11 @@ interface PictureKey { key: string; option: string; form?: string | null; pick: 
 
 /** The declared storey sets (report-images.json storey_sets), lowest to highest. */
 export const STOREY_SETS: readonly number[] = Object.freeze([...(cfg.storey_sets as number[])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+/** task-574 (MF-161, ADOPT.LOTSET): the page table's scene_facts member (report-page.json; fe.47 tunables as data): the fixed roof forms, the options whose
+ *  roof is the stored word, the renovation minimum, the rounding and the Expand Envelope plus-one. The storeys bounds are not repeated there: the new-build
+ *  bounds are the ends of STOREY_SETS, the renovation maximum BASE_STOREYS_MAX. */
+interface SceneFactsTable { keys: string[]; fallback: string; forms: Record<string, string>; roof_flip: string[]; renovation_min: number; round: string; expand: { option: string; plus: number } }
+const SCENE_FACTS = (pageTable as unknown as { scene_facts: SceneFactsTable }).scene_facts;
 // task-525 (MF-135; plan C7 (b)): a key with view side is a From the side picture place; it is never a main key (mainKeyOf reads only keys with no view).
 const KEYS = (cfg.picture_keys as PictureKey[]).filter((k) => k.view === undefined);
 const SIDE_VIEW = 'side';
@@ -80,17 +88,21 @@ const wholeOrNull = (v: unknown): number | null => {
  * catalogue pairing key (Options 3 and 4), else null; it defaults to null for every option (prior form: roof was null for every option).
  */
 export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueOf: (key: string) => unknown, optionIds: readonly string[], roofOf: (option: string) => string | null = () => null, houseStoreys: number | null = null): Record<string, PictureFacts> {
-  const c = lot.columns.is_corner_lot;
-  const corner = typeof c === 'boolean' ? c : null;
+  // task-574 (MF-161; RR-1040, RR-1346 answers 6 and 7): corner and lane through the one resolver: a stored true draws, null or anything else reads false.
+  // Prior form: corner = the column when boolean, else null (a null corner then matched no corner rule, select.ts:104).
+  const { corner, lane } = drawLot(lotFactsOf(lot.columns));
   const frontage = numOrNull(lot.columns.frontage_m);
   const size = numOrNull(lot.columns.lot_size_sqm);
-  return Object.fromEntries(optionIds.map((o) => [o, { corner, storeys: ENTERED_STOREYS_OPTIONS.includes(o) ? renovationPictureStoreys(o, houseStoreys) : wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: roofOf(o) }]));
+  return Object.fromEntries(optionIds.map((o) => [o, { corner, lane, entered: RENOVATION_OPTIONS.includes(o) ? houseStoreys : null, storeys: ENTERED_STOREYS_OPTIONS.includes(o) ? renovationPictureStoreys(o, houseStoreys) : wholeOrNull(valueOf(`${o}.side.storeys`)), frontage_m: frontage, lot_size_m2: size, roof: roofOf(o) }]));
 }
 
 /** task-556 (MF-144, PLAN-556-v5 section 3.8): the renovation sections whose picture reads the entered house storeys (o7 keeps reno_back_storeys). */
 const ENTERED_STOREYS_OPTIONS: readonly string[] = ['o9', 'o10', 'o11', 'o12', 'o13'];
+/** task-574 (MF-161; fe.71): the renovation sections, whose scene reads the entered house storeys (o7 Addition Back included, RR-1346 answer 4; its saved
+ *  picture keeps reno_back_storeys, the named exception). */
+const RENOVATION_OPTIONS: readonly string[] = ['o7', ...ENTERED_STOREYS_OPTIONS];
 /** task-556: Expand Envelope, one storey more than the house (RR-1035). */
-const EXPAND_OPTION = 'o10';
+const EXPAND_OPTION = SCENE_FACTS.expand.option;
 /** task-556: the base pictures take the 3-storey version for 3 storeys or more for now (RR-1039, pending the operator; one below the highest declared set,
  *  which Expand Envelope keeps). */
 const BASE_STOREYS_MAX = STOREY_SETS[STOREY_SETS.length - 2] as number;
@@ -102,7 +114,32 @@ const BASE_STOREYS_MAX = STOREY_SETS[STOREY_SETS.length - 2] as number;
 export function renovationPictureStoreys(option: string, entered: number | null): number | null {
   if (entered === null || !Number.isFinite(entered)) return null;
   const up = Math.ceil(entered);
-  return clampStoreys(option === EXPAND_OPTION ? up + 1 : Math.min(up, BASE_STOREYS_MAX));
+  return clampStoreys(option === EXPAND_OPTION ? up + SCENE_FACTS.expand.plus : Math.min(up, BASE_STOREYS_MAX));
+}
+
+/** One option's scene facts (card 575 draws from them; RR-1348 item 2: a null storeys or roof keeps the saved picture). */
+export interface SceneFact { corner: boolean; lane: boolean; storeys: number | null; roof: string | null }
+const positiveOrNull = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+/** task-574 (RR-1344 "Beyond 4 stories always gets the 4 storey picture"): a new build's scene storeys, the nearest declared set (2 to 4); null for null,
+ *  0, a negative or a non-finite value. */
+export function newBuildStoreys(raw: unknown): number | null {
+  const n = positiveOrNull(raw);
+  return n === null ? null : clampStoreys(n);
+}
+/** task-574 (RR-1344, RR-1039 "round up to the next whole storey"): the renovation loader's and scenes' storeys from the entered house storeys: rounded up,
+ *  at least the renovation minimum, at most BASE_STOREYS_MAX (the mock's storeysPick, M:6450, for every positive entry); null for no positive entry. */
+export function renoLoaderStoreys(entered: unknown): number | null {
+  const n = positiveOrNull(entered);
+  return n === null ? null : Math.min(Math.max(Math.ceil(n), SCENE_FACTS.renovation_min), BASE_STOREYS_MAX);
+}
+/** task-574 (MF-161, A14): per option, the drawn corner and lane, the scene storeys (new builds newBuildStoreys of the side storeys, the renovations
+ *  renoLoaderStoreys of the entered storeys; o10's extra storey is drawn by the engine, RR-1035) and the roof form (a fixed form, the stored word, or null). */
+export function sceneFactsOf(facts: Record<string, PictureFacts>): Record<string, SceneFact> {
+  return Object.fromEntries(Object.entries(facts).map(([o, f]) => {
+    const reno = RENOVATION_OPTIONS.includes(o);
+    const roof = reno ? null : SCENE_FACTS.forms[o] ?? (SCENE_FACTS.roof_flip.includes(o) ? f.roof : null);
+    return [o, { corner: f.corner === true, lane: f.lane === true, storeys: reno ? renoLoaderStoreys(f.entered) : newBuildStoreys(f.storeys), roof }];
+  }));
 }
 
 /**

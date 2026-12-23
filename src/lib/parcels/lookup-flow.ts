@@ -30,9 +30,9 @@ import { mobilePageView } from '@/lib/parcels/report-page';
 import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
-import { buildTree, viewOf } from '@/lib/surfaces/report/core';
+import { buildTree, validScenes, viewOf } from '@/lib/surfaces/report/core';
 import { pool } from '@/lib/db/client';
-import { pictureLabelOf, readOptionPictureSet, REPORT_SIGNER, type PictureFacts } from '@/lib/report-projection/pictures';
+import { pictureLabelOf, readOptionPictureSet, REPORT_SIGNER, sceneFactsOf, type PictureFacts } from '@/lib/report-projection/pictures';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { CheckedViewSchema, ConsumerParcelLookupResponseSchema, type CheckedView, type ConsumerParcelLookupResponse } from '@/app/api/parcels/lookup/types';
 
@@ -179,6 +179,10 @@ export async function runLookupFlow(input: {
       const concepts = set !== null && Object.keys(set.concepts).length > 0 ? set.concepts : null;
       const sides = set !== null && Object.keys(set.sides).length > 0 ? set.sides : null;
       const page = pageResponse === null ? null : mobilePageView(concepts === null && sides === null ? pageResponse : { ...pageResponse, ...(concepts !== null ? { concepts } : {}), ...(sides !== null ? { sides } : {}) });
+      // task-574 (MF-161, A14; RR-1346, RR-1348 item 2): the per-option scene facts from the one resolver, whenever a page and its picture facts exist (the fast
+      // stored read included); a bad entry is dropped (validScenes) and none left sends no key, so the saved picture stays.
+      const scenes = page !== null && pictureFacts !== undefined ? validScenes(sceneFactsOf(pictureFacts)) : null;
+      if (page !== null && scenes !== null) page.scenes = scenes;
       if (page !== null && set !== null) {
         if (Object.keys(set.images).length > 0) page.images = set.images;
         if (concepts !== null) page.concepts = concepts;
