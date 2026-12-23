@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T00:08:00Z'
+updated_date: '2026-12-23T00:26:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -505,4 +505,6 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 2026-12-22 output review round 1 (lane mcadoptmanifest): the one separate reviewer's file (Output-Reviewer-P9) saved by save-report (dry run, save, cmp equal; 9961 bytes) as docs/reports/lanes/2026-12-22/mcadoptmanifest/GROUNDER.md: 7 findings CONFIRMED (review#1 MED; review#2, #3, #4, #6 LOW; review#5, #7 NIT), 3 dropped after verifying, 0 CONFLICT. Committed before any fix; all seven are fixed in one fix commit.
 
 2026-12-22 fix of output review round 1 (lane mcadoptmanifest): one fix commit for review#1 to review#7; red first (tests-only commit attempt refused), then the gate closure rules, the region binding with its legacy row (legacy_max 212 to 213 with the prior-pin comment), the manifest comment sentence on AC 4, the per-field grammar lock, the factory case and the full hook lines in the green files. AC 4 is not met in part: 77 of the 92 field pairs bound in the 12 standard elements are legacy rows naming a declaration path, not a signed table row, because the signed table prints a field only for the size, above and side, and cost elements and only the first six keys of each list.
+
+2026-12-22 output review round 1 records (lane mcadoptmanifest): FIX-CHECK.md (Output-Reviewer-P9, 11 Fixed lines at 0d62e7162) saved by save-report (dry run, save, cmp equal); TRIAGE.md: review#1 to review#7 fixed:0d62e7162; STATION.pass of 0d62e7162; SIZE-C3 191,067. check-lane-close.mjs --outcomes: checked 7 ids (single form); its only lines are the five quote-moved lines of fixed findings whose reviewed line the fix changed (re-read at the Reviewed commit by the close).
 <!-- SECTION:NOTES:END -->
