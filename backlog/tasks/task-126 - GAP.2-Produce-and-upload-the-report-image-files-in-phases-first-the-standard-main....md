@@ -4,11 +4,11 @@ title: >-
   GAP.2 Pictures in: the phone shows a stored report's pictures on the first
   open, a batch import loads a folder of named picture files, the From the side
   pictures come out of the tuner, an upload outside the storey sets is refused
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T06:57:00Z'
+updated_date: '2026-12-23T07:19:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -45,6 +45,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcreport126/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcreport126/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcreport126/TRIAGE.md
+  - docs/reports/lanes/2026-12-23/mcreport126/FIX-CHECK.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -75,45 +79,45 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, scri
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
-- [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
-- [ ] #9 A test written first, proven red then green: with the fast read returning a stored page with no images, the report read is sent and useReportScreen().data.page.images is filled.
-- [ ] #10 The check lines and loading animation behave as before: the fast read is still first, and a cached or seeded lot still skips it (RR-0485 item 5; existing tests unchanged and green).
-- [ ] #11 The server skip of pictures on the fast read is unchanged (src/tests/parcels-lookup-page.logic.test.ts:249 still passes).
-- [ ] #12 The import has a dry-run mode that prints each file with the row it would write and loads nothing.
-- [ ] #13 The import refuses, by file name and before any write: a name that does not parse, a key or band outside report-images.json, storeys outside 2, 3, 4, a file over media_upload_max_bytes, a duplicate place.
-- [ ] #14 For the same file, the import's row (kind, role, scenario_key, rule, position, concept link, alt, mime, bytes) equals what POST /api/admin/media would write; one test proves it by calling the shared validator and buildRule.
-- [ ] #15 An upload of storeys outside 2, 3, 4 is refused (or warned, as the planner rules) in the route and the import; a test for 1, 5 and 9.
-- [ ] #16 Side picture files can be produced from the tuner as role main with the /side key, or the card states the by-hand route; the manifest names the key.
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [x] #9 A test written first, proven red then green: with the fast read returning a stored page with no images, the report read is sent and useReportScreen().data.page.images is filled.
+- [x] #10 The check lines and loading animation behave as before: the fast read is still first, and a cached or seeded lot still skips it (RR-0485 item 5; existing tests unchanged and green).
+- [x] #11 The server skip of pictures on the fast read is unchanged (src/tests/parcels-lookup-page.logic.test.ts:249 still passes).
+- [x] #12 The import has a dry-run mode that prints each file with the row it would write and loads nothing.
+- [x] #13 The import refuses, by file name and before any write: a name that does not parse, a key or band outside report-images.json, storeys outside 2, 3, 4, a file over media_upload_max_bytes, a duplicate place.
+- [x] #14 For the same file, the import's row (kind, role, scenario_key, rule, position, concept link, alt, mime, bytes) equals what POST /api/admin/media would write; one test proves it by calling the shared validator and buildRule.
+- [x] #15 An upload of storeys outside 2, 3, 4 is refused (or warned, as the planner rules) in the route and the import; a test for 1, 5 and 9.
+- [x] #16 Side picture files can be produced from the tuner as role main with the /side key, or the card states the by-hand route; the manifest names the key.
 - [ ] #17 The import loads on the test stack first; the dev load runs only on the operator's typed GO.
 - [ ] #18 Own open item, not closable by tests: the operator opens Option 1 on his phone for an interior lot of 2 storeys in a loaded band, with a stored report, and sees the main picture, the 3D concepts window and the From the side picture with his labels, and no See blueprint, Build chip or Blueprints; he opens Option 2 and sees its main picture and its From the side picture and no concepts window.
-- [ ] #19 M1: this card's next plan review round carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [x] #19 M1: this card's next plan review round carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
 - [ ] #20 M2: applies to the first-open picture fix and the pictures: task-559 has folded, so the evidence for Option 1 (main, From the side) and Option 2 (main, From the side) on their switch subset is generated, current to the page-table sha and green, each failed pair fixed or ruled (RR-1266); the concepts window's own comparison belongs to task-567.
-- [ ] #21 M3: report-schema.mjs --check green; RS-13 strict for Option 1 and Option 2 (RS-13 landed with task-560).
-- [ ] #22 M4: picture places come from report-images.json keys and the concept words from the saved file names; no literal text or number in a binding.
-- [ ] #23 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the import reuses the admin upload validator and buildRule).
-- [ ] #24 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
-- [ ] #25 M7: the diff holds no mock page file, mock-only text or trial data; picture files are loaded to storage, never committed.
+- [x] #21 M3: report-schema.mjs --check green; RS-13 strict for Option 1 and Option 2 (RS-13 landed with task-560).
+- [x] #22 M4: picture places come from report-images.json keys and the concept words from the saved file names; no literal text or number in a binding.
+- [x] #23 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the import reuses the admin upload validator and buildRule).
+- [x] #24 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
+- [x] #25 M7: the diff holds no mock page file, mock-only text or trial data; picture files are loaded to storage, never committed.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -894,4 +898,27 @@ Dated note 2026-12-23 (lane mcreport126; orchestrator decision RR-1334 of 2026-1
 2026-12-23 output review round 1 records: review#1 to review#4 fixed in bbea316de (TRIAGE.md, one line each naming a path the commit touches). STATION PASS on bbea316de (~/Buildo-scratch/push-station/pass/bbea316deaac378a2d93777e0526a790038a3be1.pass), copied as STATION.pass. check-lane-close.mjs --outcomes: checked 4 ids (single form), no outcome error; it also prints that the quotes of review#1, review#2 and review#4 are not on their cited lines at the tip, because the fix moved those lines; the close re-reads a fixed id's quote at the Reviewed commit (check-lane-close.mjs:965, task-540 E), which --outcomes does not. FIX-CHECK.md (the reviewer's signature on the non-test fix of scripts/surfaces/media-import.ts) is still to come from the orchestrator.
 
 2026-12-23 FIX-CHECK.md (Output-Grounder-M8; five Fixed lines at bbea316de: media-import.ts:441 and :163, media-import.logic.test.ts:208, api.infra.test.ts:1060, FIX-red.txt:43) saved by save-report, dry run first, byte-identical: the reviewer checked the fix commit and signed it (all four fixes and I19 sound, no new defect). STATION.pass now writes the home folder as ~, as the precedent 9aaf87ae6 does (same sha and RESULT lines).
+
+Dated note 2026-12-23 (lane mcreport126; decision RR-1335, close ruling Prereg-Remedy-Grounder-D2, ~/Buildo-scratch/lanes-20261223/mcreport126/CLOSE-RULING.txt; prior text kept): the instrument of #20 (card line 725, the report-compare run for Option 1 and Option 2) was not run "after C7", a lane slip. At the close it was attempted once with --out in the lane folder (docs/reports/lanes/2026-12-23/mcreport126/compare, not under red-evidence, so no covered path moves after Reviewed): NOT RUN TO A RESULT. The phone app on web at port 8099 served the Expo starter page ("Welcome to Expo"), so [data-testid="report-host"] never showed; 7 of 12 measures timed out at 120 s each and the 15-minute limit stopped the run; nothing was written to the --out folder; the run log is docs/reports/lanes/2026-12-23/mcreport126/compare-run.log; the dev server the run started was stopped and no process of the run is left. #20 stays open with #18, as card lines 726-727 say, owner task-544. #24 is met by docs/reports/reviews/task-126/seat-integration-2.md (11 findings) and seat-reality-check-2.md (7 findings), ruled in GROUNDER-PLAN-2.md (Seat lines :17 and :19, one verdict line per finding, e.g. :93-98). #21 is met by node scripts/analysis/report-schema.mjs --check at 4e4d65a3e: exit 0, "report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS". #17 and #18 stay open, owned by task-544.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcreport126, MF-158, GAP.2 Pictures in): the phone stores a found fast page stale, so the report read follows and the pictures show on the first open; the media contract's storeys is the enum [2,3,4]; the admin upload's row, place checks and one transaction (INSERT, writeAdminAudit, storage.upload) live in src/lib/media/write.ts and the route calls it; scripts/surfaces/media-import.ts imports report pictures through the same write (dry run by default, --export to WebP with the rename rule, --write with an admin sign-in, a later blueprint linked to its stored concept); report-pictures.ts --side makes the From the side stills; the six renovation side places; the Spec 126 11a.7 note; the api.infra audit lock reads the one shared write (decision RR-1334). Prereg 2 (decision RR-1332).
+
+M5: mobile/src/hooks/useParcelLookup.ts +8 -8; src/lib/media/write.ts +174 -0 (the route's write moved whole and reused by the import); src/components 0 (git diff --numstat d0954602f~1 bbea316de -- mobile/src src/lib src/components).
+M3 (#21): report-schema.mjs --check exit 0, RS-13 WARN (12), RS-14 PASS.
+Not met at the close: #17 and #18 (the test-stack load, the typed GO, the operator's phone walk), owner task-544; #20 open with #18 (decision RR-1335): the comparison was NOT RUN TO A RESULT (the phone app on web served the Expo starter page, report-host never showed; docs/reports/lanes/2026-12-23/mcreport126/compare-run.log), owed to task-544 after the load. The DB1 arm (src/tests/db/media-assets.db.test.ts arm (i)) not run: needs a test database; first proven by task-544's test-stack load.
+Departures accepted by the reviewer: (1) storeys enum with minimum 2 and maximum 4 kept; (2) buildMediaRow(body, decoded) (card line 232); (3) storeMediaAsset takes withTx and storage (card line 234); (4) the rename table derived from picture_keys (card lines 270, 446); (5) "short" is fewer than the fullest cell (card line 330); (6) suite side rows not made; (7) one side PNG serves four manifest rows; (8) KEPT_O7 gains five twins; (9) C3 over its per-commit cap (prereg 2). Slips: the C7 red is a direct-run red (e2e99447a); the #20 run missed its slot after C7.
+Decisions: RR-1332 (prereg 2), RR-1334 (the audit lock), RR-1335 (the close).
+Validation (the reviewer's, GROUNDER.md "## Validation"):
+- plan: every planned test present by file; DB1 present, not run.
+- findings: media-import.ts:79, 145, 424; api.infra.test.ts:888-890, 1048-1131; write.ts:95-174; the route POST; useParcelLookup.ts:153-197, 291-300; the report-pictures.ts side functions.
+- descriptors: the F08 media descriptors, census, ledger, report-images.json, report-side-labels.json, media-contract.json checked as generator outputs consistent with their sources.
+- milestone: acceptance 9 to 16 met; 17 and 18 WAITS (task-544); 20 open with 18.
+- exploit: the import's trust model (dry run default, admin sign-in, audit uid, no secret printed); the one gap (the manifest path read) fixed as review#1.
+- red-green: the red and green evidence of C1 to C9 read; C7 a direct-run red; the fix's red in FIX-red.txt.
+
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcreport126/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcreport126/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
