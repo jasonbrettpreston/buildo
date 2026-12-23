@@ -230,12 +230,15 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
 // WAITS); prior pin ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'], prior title '... exactly the pinned 8'.
 // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): task-556 leaves (its one owed entry R+24 closes: the house_details section places
 // it); prior pin [..., 'task-288', 'task-556'], prior title '... exactly the pinned 7'.
-const PINNED_OWNERS = ['task-126', 'task-135', 'task-262', 'task-276', 'task-277', 'task-288'];
+// task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7; decision RR-1336): task-126 leaves (folded BUILT; its six VIEW-S owed entries close, the
+// six renovation side keys landed at report-images.json and the task-544 note owns making the six pictures); prior pin ['task-126', 'task-135', 'task-262',
+// 'task-276', 'task-277', 'task-288'], prior title '... exactly the pinned 6'; prior twin plant task-126.
+const PINNED_OWNERS = ['task-135', 'task-262', 'task-276', 'task-277', 'task-288'];
 
 describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
   const dir = path.join(ROOT, 'backlog/tasks');
   const card = (id: string): Card => readCard(dir, id);
-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 6', () => {
+  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 5', () => {
     const t = table();
     expect(openCardProblems(t, card)).toEqual([]);
     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
@@ -248,7 +251,7 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
     (t.owed as Json[]).find((o) => o.task === 'task-288')!.task = 'task-554';
     expect(ownersOf(t)).not.toEqual(PINNED_OWNERS);
     const u = clone(table());
-    (u.owed as Json[]).find((o) => o.task === 'task-126')!.task = 'task-99998';
+    (u.owed as Json[]).find((o) => o.task === 'task-288')!.task = 'task-99998';
     expect(openCardProblems(u, card)).toEqual([expect.stringMatching(/^task-99998 \(no card file\)/)]);
   });
   it('a BUILT card before a bracket fails, by name', () => {
@@ -338,7 +341,8 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
 // join, so 27 -> 33; prior title: 'TG4 task-345: the owed entries by section (27 after task-553 C2)'.
 // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 4; RR-1018, RR-1225): one VIEW-S owed entry (task-126, the side picture) joins each of the six
 // renovation sections; the six B17 entries are re-tagged task-288 and stay, so 33 -> 39; prior title: 'TG4 task-345: the owed entries by section (33 after task-138 C2)'.
-describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () => {
+// task-564 (MF-152 C1, dated 2026-12-23): the six VIEW-S entries close, 38 -> 32; prior title: 'TG4 task-345: the owed entries by section (39 after task-554 C2)'.
+describe('TG4 task-345: the owed entries by section (32 after task-564 C1)', () => {
   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
@@ -355,10 +359,12 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () 
   // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): R+24 closes, so o7 4 -> 3 and 39 -> 38; prior pin { ..., o7: 4, ... }, 39 entries,
   // prior title 'the owed list holds 39 entries, pinned by section'.
   // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): o3 8 -> 7 (the D2 row closes) and ad_o2 1 (the per-caller serving row); the total holds at 38; prior pin { ..., o3: 8, ... } with no ad_o2.
-  const PINNED = { o1: 2, o2: 1, o3: 7, ad_o2: 1, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
-  it('the owed list holds 38 entries, pinned by section', () => {
+  // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7): the six VIEW-S entries (task-126) close, one on each of o7 and o9 to o13, so 38 -> 32;
+  // prior pin { ..., o7: 3, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 }, prior title 'the owed list holds 38 entries, pinned by section'.
+  const PINNED = { o1: 2, o2: 1, o3: 7, ad_o2: 1, o4: 2, o5: 4, o6: 1, o7: 2, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 };
+  it('the owed list holds 32 entries, pinned by section', () => {
     expect(owedBySection(table())).toEqual(PINNED);
-    expect((table().owed as Json[]).length).toBe(38); // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+    expect((table().owed as Json[]).length).toBe(32); // task-564 C1: prior pin 38; // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
   });
   it('dropping one owed entry breaks the pin', () => {
     const t = clone(table());
@@ -370,7 +376,8 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () 
     (add.owed as Json[]).push({ brief: 'B17', section: 'o11', task: 'task-288', why: 'Planted: an extra entry' });
     expect(owedBySection(add)).not.toEqual(PINNED);
     const drop = clone(table());
-    drop.owed = (drop.owed as Json[]).filter((o) => !(o.section === 'o11' && o.brief === 'VIEW-S'));
+    // task-564 C1 (dated 2026-12-23): the o11 VIEW-S entry is closed, so the drop plant removes the o11 B17 entry; prior plant brief 'VIEW-S'.
+    drop.owed = (drop.owed as Json[]).filter((o) => !(o.section === 'o11' && o.brief === 'B17'));
     expect(owedBySection(drop)).not.toEqual(PINNED);
   });
 });
@@ -2179,6 +2186,9 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
   // task-554; the six B17 entries (the From above drawing) are tagged task-288 and the six VIEW-S entries (the side picture) task-126, one per section; each
   // of the six holds lotview.above, above.label, side.label and view.picture (TA1 below holds the full form). Prior pin: viewProblems kept the entries tagged
   // task-554 and expected the six B17 entries.
+  // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7; decision RR-1336): the six VIEW-S entries close (task-126 folded BUILT, the six side keys
+  // landed), so the VIEW-S arm expects none on the six; prior pin: the VIEW-S arm expected IDS.map((o) => o + ' task-126'), prior title 'T6: no owed entry
+  // tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: ...'.
   const VIEW_ROLES = ['lotview.above', 'above.label', 'side.label', 'view.picture'];
   const viewProblems = (t: Json): string[] => {
     const owed = t.owed as Json[];
@@ -2186,11 +2196,11 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     return [
       ...owed.filter((e) => String(e.task).includes('task-554')).map((e) => `owed ${e.section} ${e.brief} tagged task-554`),
       ...(JSON.stringify(of('B17')) === JSON.stringify(IDS.map((o) => `${o} task-288`)) ? [] : [`B17 entries: ${of('B17').join(', ')}`]),
-      ...(JSON.stringify(of('VIEW-S')) === JSON.stringify(IDS.map((o) => `${o} task-126`)) ? [] : [`VIEW-S entries: ${of('VIEW-S').join(', ')}`]),
+      ...(of('VIEW-S').length === 0 ? [] : [`VIEW-S entries: ${of('VIEW-S').join(', ')}`]),
       ...IDS.flatMap((o) => VIEW_ROLES.filter((r) => !(sec(t, o).parts as Json[]).some((p) => p.role === r)).map((r) => `${o}: no ${r}`)),
     ];
   };
-  it('T6: no owed entry tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126', () => {
+  it('T6: no owed entry tagged task-554; the six B17 entries tagged task-288; no VIEW-S entry on the six (task-564 C1); the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126, a VIEW-S entry re-added on o9', () => {
     expect(viewProblems(table())).toEqual([]);
     const t = clone(table());
     (t.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-554';
@@ -2198,6 +2208,10 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
     const w = clone(table());
     (w.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-126';
     expect(viewProblems(w)).toEqual([expect.stringMatching(/^B17 entries: o7 task-126/)]);
+    // T6b (task-564 C1): one VIEW-S entry re-added on o9 fails by name.
+    const v = clone(table());
+    (v.owed as Json[]).push({ brief: 'VIEW-S', section: 'o9', task: 'task-126', why: 'Planted: a re-added side picture entry' });
+    expect(viewProblems(v)).toEqual(['VIEW-S entries: o9 task-126']);
   });
   // TA1 (task-554, PLAN-554-v4 section 3.1; RR-1224, RR-1225): the six hold the Option 1 view parts in its form, and the side flag of each is declared.
   const o1Part = (role: string): Json => (sec(table(), 'o1').parts as Json[]).find((p) => p.role === role) as Json;

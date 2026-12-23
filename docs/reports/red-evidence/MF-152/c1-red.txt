@@ -1,0 +1,17 @@
+# c1 red: commit attempt at parent 4c93cc059 with only the C1 test files staged (src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/report-schema.logic.test.ts) and no code, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T6, T6b, T7, T8, T9.
+# The five TG3 tests are also red at head (task-126 folded BUILT while six owed entries still name it); the board station on 90e2a41a5 failed on exactly these five.
+# Each failing case:
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × task-525 C7 the From the side picture part > the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes no VIEW-S entry (task-564 C1); planted: view.picture on o8, side_o8 declared, a VIEW-S owed entry added on o12 3ms
+   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 5 51ms
+   × TG3 task-535: a tag names only open cards before its first bracket > task-554 (pin 2 twin): an owed entry tagged task-554 breaks the pinned owners; an unknown id fails by name 49ms
+   × TG3 task-535: a tag names only open cards before its first bracket > a BUILT card before a bracket fails, by name 45ms
+   × TG3 task-535: a tag names only open cards before its first bracket > a bracket naming a BUILT card passes (bracket ids are checked for existence only, by TG2) 43ms
+   × TG3 task-535: a tag names only open cards before its first bracket > a dead-labelled card, an absent card file and an unreadable status each fail by name 44ms
+   × TG4 task-345: the owed entries by section (32 after task-564 C1) > the owed list holds 32 entries, pinned by section 1ms
+   × task-138 the six renovation option sections (MF-141) > T6: no owed entry tagged task-554; the six B17 entries tagged task-288; no VIEW-S entry on the six (task-564 C1); the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126, a VIEW-S entry re-added on o9 0ms
+   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card 74ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  9 failed | 292 passed (301)

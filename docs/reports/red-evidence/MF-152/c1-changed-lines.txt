@@ -1,0 +1,7 @@
+# C1 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
+# files changed:
+ 41 files changed, 41 insertions(+), 41 deletions(-)
+# every changed line, with the key it carries, counted (a value is masked to its key):
+  41 - "scripts/surfaces/_schema/report-page.json"
+  41 + "scripts/surfaces/_schema/report-page.json"
+# result: every changed line is the report-page.json fingerprint line (b6d828c6861d3998 -> 5e23b0fc17419a02); no other line moved; the props goldens and src/tests/fixtures/surfaces/report/ did not move.
