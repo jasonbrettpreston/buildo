@@ -4260,7 +4260,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads media_assets (written only by this library's routes, never by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
+| 2 | `inputs` | `app_outputs` | It reads media_assets (inserted only through src/lib/media/write.ts, by this library's upload route and by scripts/surfaces/media-import.ts; deleted by the delete route; never written by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
 | 3 | `outputs` | `direct_db` | It deletes one media_assets row and inserts one admin_audit_log row in one transaction. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/admin/admin-audit.ts` |
 | 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/admin/media/[asset_id]/route.ts — DELETE export: verifyAdminAuth first, then the media handler` |
 | 5 | `staleness` | `live` | A write; nothing is cached. — `src/app/api/admin/media/[asset_id]/route.ts — DELETE export: verifyAdminAuth first, then the media handler` |
@@ -4330,7 +4330,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads media_assets (written only by this library's routes, never by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
+| 2 | `inputs` | `app_outputs` | It reads media_assets (inserted only through src/lib/media/write.ts, by this library's upload route and by scripts/surfaces/media-import.ts; deleted by the delete route; never written by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
 | 3 | `outputs` | `none` | A read: it writes no table. — `src/lib/media/list.ts` |
 | 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/admin/media/route.ts — GET export: verifyAdminAuth first, then the media handler` |
 | 5 | `staleness` | `live` | Read per request; the browser may keep the response for media_list_cache_seconds (Cache-Control: private). — `src/app/api/admin/media/route.ts — GET export: verifyAdminAuth first, then the media handler` |
@@ -4387,7 +4387,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
-| `files` | `src/app/api/admin/media/route.ts` |
+| `files` | `src/app/api/admin/media/route.ts` · `src/lib/media/write.ts` |
 | `contracts` | `src/app/api/admin/media/route.ts — POST export` |
 | `tables` | `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies` |
 | `gate` | `src/app/api/admin/media/route.ts — POST export: verifyAdminAuth first, then the media handler` |
@@ -4400,7 +4400,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads media_assets (written only by this library's routes, never by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
+| 2 | `inputs` | `app_outputs` | It reads media_assets (inserted only through src/lib/media/write.ts, by this library's upload route and by scripts/surfaces/media-import.ts; deleted by the delete route; never written by a pipeline step) and the Admin Media logic_variables rows. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/media/contract.ts — readMediaLimits` |
 | 3 | `outputs` | `direct_db` | It inserts one media_assets row and one admin_audit_log row in one transaction; the object upload runs inside it and a failure rolls both back. — `migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies`, `src/lib/admin/admin-audit.ts` |
 | 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/admin/media/route.ts — POST export: verifyAdminAuth first, then the media handler` |
 | 5 | `staleness` | `live` | A write; nothing is cached. — `src/app/api/admin/media/route.ts — POST export: verifyAdminAuth first, then the media handler` |

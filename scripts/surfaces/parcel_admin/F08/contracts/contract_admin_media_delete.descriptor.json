@@ -56,7 +56,7 @@
   },
   "inputs": {
     "answer": "app_outputs",
-    "why": "It reads media_assets (written only by this library's routes, never by a pipeline step) and the Admin Media logic_variables rows.",
+    "why": "It reads media_assets (inserted only through src/lib/media/write.ts, by this library's upload route and by scripts/surfaces/media-import.ts; deleted by the delete route; never written by a pipeline step) and the Admin Media logic_variables rows.",
     "evidence": [
       "migrations/300_media_assets_surface_media.sql — media_assets, RLS on, media_assets_select_admin, the surface-media bucket and three admin policies",
       "src/lib/media/contract.ts — readMediaLimits"

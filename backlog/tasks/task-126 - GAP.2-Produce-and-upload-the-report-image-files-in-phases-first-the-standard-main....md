@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T04:36:00Z'
+updated_date: '2026-12-23T05:11:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -868,4 +868,8 @@ C1: the phone fix (three hook lines), P1 to P12 and P5b, the Spec 99 :245 note; 
 Dated note 2026-12-22 (lane mcreport126; orchestrator decision RR-1332 of 2026-12-22, not a ruling, basis RR-0570, the form of 29b5ba5cb (task-485, orchestrator decision 2026-12-10, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:5759), precedents 5098d8863 and 961275052; ruling file Prereg-Remedy-Grounder-D2, ~/Buildo-scratch/lanes-20261222/card126/PREREG-REMEDY-RULING.txt; prior text kept): the C2 commit was refused by the commit gate, FAIL:C:no-rules (cite-arms.mjs runFrontend: the task's newest prereg must hold a non-empty rules[] of ruled register rows when a commit touches a frontend path; prereg 1 held rules[] empty as the plan wrote it). A second prereg file was refused by check-task-files: "is outside the Files: line of task-126 ... Declare it on the task or move it to its own task." Adding the rules to prereg 1 in place was refused by the loop gate: "loop: FAIL record_missing" (a modified prereg is not prereg-only). So commit 0c adds prereg-MF-158-2.json (round 301), prereg 1 plus three ruled register rows, alone with this card file, and the Files line gains that one path. Plan B9 ("The prereg rules[] is empty") and the plan sentences "rules[] is empty" (sections 4 and 7) are superseded by prereg 2; no owed row is cited and no register row is touched, so the intent of B9 is kept. prereg-MF-158-1.json is not edited; the CoA totals are unchanged. The storeys departure (plan section 4 C2, the contract line): the contract storeys field is the enum [2,3,4] with minimum 2 and maximum 4 kept beside it, so the admin form's errors.maximum sentence stays bound and the upload goldens keep their maximum errors entry (the plan said they lose it); without them the binding test names errors.maximum orphaned and two string-count pins off the Files line move (surface-validate.logic, surface-conformance.logic, 742 to 741). S1, S2 and acceptance line 15 hold either way (storeys 1, 5 and 9 refused, 2, 3 and 4 accepted). Accepted by the orchestrator as a recorded departure, named to the output review.
 
 C2: the storey enum [2,3,4] in the media contract (minimum 2 and maximum 4 kept, the recorded departure above), S1 and S2; the 10 admin goldens re-stamped by buildGoldens.
+
+C3: src/lib/media/write.ts takes the upload row, its place checks and its one transaction from the route (RR-1329); W2, W4 and W5 called directly, I2 and W3 re-pointed; the media sentence in three descriptors and their census entries; ledger and registry regenerated.
+
+C3 departures (named to the output review): buildMediaRow(body, decoded) in place of the plan's buildMediaRow(parsed, limits) (card line 232): the row needs the decoded file's mime and bytes and no limit; storeMediaAsset takes { withTx, storage, adminUid, row, reason, tag } without the plan's db (card line 234): no statement inside it runs outside the transaction client. The board merge efab4de23 brought the task-573 linter fix (orchestrator's named commit 2c2cd0e3c).
 <!-- SECTION:NOTES:END -->

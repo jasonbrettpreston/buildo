@@ -1,0 +1,26 @@
+C3 red (task-126, write.ts): a commit attempt with W2, W4, W5, the I2 and W3 re-points and the card staged; route.ts and the ledger as at the head and src/lib/media/write.ts an uncommitted stub whose functions throw (so the tests compile); the hook refused it. W3 (db/media-assets.db.test.ts) is skipped in this run (it runs under the database suite).
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: b32c11d259ada87d74603ba11d14cef93aeda379
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 298ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ❯ src/tests/migration-341-media-assets-picture-role.infra.test.ts (6 tests | 1 failed) 6ms
+   × migration 341: the picture role, the blueprint link and the lot-size edges (RR-0874, RR-0632, IMG-1 b) > the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485) 2ms
+ ❯ src/tests/admin-media.infra.test.ts (53 tests | 3 failed) 16ms
+   × task-126 write.ts: the upload row, its place checks and its one transaction > W2 a failing storage upload rolls back, logs media_upload_storage and returns storage_upload_failed 2ms
+   × task-126 write.ts: the upload row, its place checks and its one transaction > W4 checkPlace answers the range, NOT_A_CONCEPT and POSITION_TAKEN with the route bodies; takenBlueprintPlace reads the concept place 0ms
+   × task-126 write.ts: the upload row, its place checks and its one transaction > W5 a COMMIT failing after the upload removes the object and returns commit_failed; a failure before the upload is the rollback answer 0ms
+ FAIL  src/tests/admin-media.infra.test.ts > task-126 write.ts: the upload row, its place checks and its one transaction > W2 a failing storage upload rolls back, logs media_upload_storage and returns storage_upload_failed
+ ❯ src/tests/admin-media.infra.test.ts:611:21
+ FAIL  src/tests/admin-media.infra.test.ts > task-126 write.ts: the upload row, its place checks and its one transaction > W4 checkPlace answers the range, NOT_A_CONCEPT and POSITION_TAKEN with the route bodies; takenBlueprintPlace reads the concept place
+ ❯ src/tests/admin-media.infra.test.ts:620:33
+ FAIL  src/tests/admin-media.infra.test.ts > task-126 write.ts: the upload row, its place checks and its one transaction > W5 a COMMIT failing after the upload removes the object and returns commit_failed; a failure before the upload is the rollback answer
+ ❯ src/tests/admin-media.infra.test.ts:635:21
+ FAIL  src/tests/migration-341-media-assets-picture-role.infra.test.ts > migration 341: the picture role, the blueprint link and the lot-size edges (RR-0874, RR-0632, IMG-1 b) > the upload route INSERT names role, rule and concept_asset_id after the nine columns of 300 (task-485)
+AssertionError: expected undefined to be 'asset_id, kind, path, mime, bytes, al…' // Object.is equality
+- Expected: 
++ Received: 
+ ❯ src/tests/migration-341-media-assets-picture-role.infra.test.ts:95:22
+ Test Files  2 failed | 1 skipped (3)
+      Tests  4 failed | 55 passed | 8 skipped (67)

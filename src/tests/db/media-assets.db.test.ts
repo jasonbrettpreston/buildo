@@ -194,7 +194,8 @@ describe.skipIf(!dbAvailable())('migrations 300/301/341: media_assets, surface-m
   });
 
   // task-485 (MF-130): arm (g) re-pinned to the route's new INSERT column list (role, rule and concept_asset_id named).
-  const routeCols = (): string => /INSERT INTO media_assets \(([^)]*)\)/.exec(fs.readFileSync(path.join(process.cwd(), 'src/app/api/admin/media/route.ts'), 'utf8'))?.[1] ?? '';
+  // task-126 (C3, dated 2026-12-22): re-pointed to src/lib/media/write.ts, which holds the upload INSERT for the route and the batch import; prior target src/app/api/admin/media/route.ts.
+  const routeCols = (): string => /INSERT INTO media_assets \(([^)]*)\)/.exec(fs.readFileSync(path.join(process.cwd(), 'src/lib/media/write.ts'), 'utf8'))?.[1] ?? '';
   it("(g) the upload route's INSERT column list inserts a main picture with its rule and no link", async () => {
     arms += 1;
     const cols = routeCols();
