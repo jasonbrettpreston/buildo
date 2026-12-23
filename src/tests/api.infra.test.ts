@@ -1046,20 +1046,87 @@ describe('Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1)', () => {
     'users/[uid]/subscription/retry-cancel/route.ts POST',
   ];
 
+  // task-126 (C9, dated 2026-12-23; orchestrator decision RR-1334 on grounder Prereg-Remedy-Grounder-D2, basis RR-0570; RR-1329): the one shared
+  // media write. C3 moved the media upload's INSERT, writeAdminAudit and storage.upload, whole and in one transaction, from the route into
+  // storeMediaAsset (src/lib/media/write.ts), which scripts/surfaces/media-import.ts also writes through. A handler is audited if its body calls
+  // writeAdminAudit( OR calls a helper of this CLOSED list that its own file imports from the listed module; the next test pins each listed
+  // helper's body (INSERT, then writeAdminAudit(..., client), then storage.upload, inside its transaction callback), so the delegation cannot hide
+  // a missing audit (the house shape of the sentinel-gate delegation below). Prior lock text, kept:
+  //   if (!/writeAdminAudit\s*\(/.test(h.body)) offenders.push(`${rel} ${h.method}`);
+  const AUDITED_HELPERS: ReadonlyArray<{ name: string; file: string }> = [{ name: 'storeMediaAsset', file: 'src/lib/media/write.ts' }];
+  const auditOffenders = (rel: string, src: string, helpers: ReadonlyArray<{ name: string; file: string }> = AUDITED_HELPERS): string[] => {
+    const code = stripComments(src);
+    const imported = (h: { name: string; file: string }): boolean => {
+      const spec = `@/${h.file.replace(/^src\//, '').replace(/\.ts$/, '')}`;
+      return [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)].some((m) => m[2] === spec && m[1]!.split(',').map((x) => x.trim()).includes(h.name));
+    };
+    const out: string[] = [];
+    for (const h of adminHandlerBodies(src)) {
+      if (h.method === 'GET') continue;
+      const viaHelper = helpers.some((x) => imported(x) && new RegExp(`\\b${x.name}\\s*\\(`).test(stripComments(h.body)));
+      if (!/writeAdminAudit\s*\(/.test(h.body) && !viaHelper) out.push(`${rel} ${h.method}`);
+    }
+    return out;
+  };
+  /** The body of `export async function <name>(`, comments stripped, must hold, in order, the transaction callback, the INSERT INTO media_assets,
+   *  writeAdminAudit({...}, client) and storage.upload(. `client` is bound only inside the callback, so an audit outside it fails. */
+  const helperAuditProblems = (src: string, name: string): string[] => {
+    const code = stripComments(src);
+    const start = code.indexOf(`export async function ${name}(`);
+    if (start === -1) return [`${name} is not declared`];
+    const next = code.indexOf('\nexport ', start + 1);
+    const body = code.slice(start, next === -1 ? code.length : next);
+    const at = (re: RegExp): number => { const m = re.exec(body); return m ? m.index : -1; };
+    const steps: Array<[string, number]> = [
+      ['the transaction callback', at(/withTx\(\s*async\s*\(\s*client\s*\)\s*=>/)],
+      ['the INSERT INTO media_assets', at(/INSERT INTO media_assets\b/)],
+      ['writeAdminAudit(..., client)', at(/writeAdminAudit\(\s*\{[\s\S]*?\}\s*,\s*client\s*,?\s*\)/)],
+      ['storage.upload(', at(/storage\.upload\(/)],
+    ];
+    const problems = steps.filter(([, i]) => i === -1).map(([w]) => `${name} has no ${w}`);
+    for (let i = 1; i < steps.length; i++) if (steps[i - 1]![1] !== -1 && steps[i]![1] !== -1 && steps[i]![1] < steps[i - 1]![1]) problems.push(`${name}: ${steps[i]![0]} comes before ${steps[i - 1]![0]}`);
+    return problems;
+  };
+
   it('every mutating /api/admin/** export writes an admin_audit_log row', () => {
     const offenders: string[] = [];
     for (const file of findRouteFiles(adminApiDir)) {
       const rel = path.relative(adminApiDir, file).replace(/\\/g, '/');
-      const src = fs.readFileSync(file, 'utf-8');
-      for (const h of adminHandlerBodies(src)) {
-        if (h.method === 'GET') continue;
-        if (!/writeAdminAudit\s*\(/.test(h.body)) offenders.push(`${rel} ${h.method}`);
-      }
+      offenders.push(...auditOffenders(rel, fs.readFileSync(file, 'utf-8')));
     }
     // An unaudited admin mutation is a compliance hole (admin-audit.ts:56-58)
     // and blocks Spec 126 surface conversion (Spec 128 R-12).
     // Membership is the lock; order is filesystem noise.
     expect([...offenders].sort()).toEqual([...AUDIT_GAPS_FILED].sort());
+  });
+
+  it('task-126 C9: each listed audited helper writes its audit row inside its transaction, after the INSERT and before the upload', () => {
+    expect(AUDITED_HELPERS.map((h) => h.name)).toEqual(['storeMediaAsset']);
+    for (const h of AUDITED_HELPERS) expect(helperAuditProblems(fs.readFileSync(path.join(__dirname, '../..', h.file), 'utf-8'), h.name), h.file).toEqual([]);
+  });
+
+  it('task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails', () => {
+    const route = (imp: string, call: string) => `${imp}
+      export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+        const r = await ${call}({ withTx, storage, adminUid, row, reason, tag });
+        return NextResponse.json({ data: r, error: null, meta: null });
+      });`;
+    expect(auditOffenders('fixture/route.ts', route("import { storeMediaAsset } from '@/lib/media/write';", 'storeMediaAsset'))).toEqual([]);
+    expect(auditOffenders('fixture/route.ts', route("import { saveMediaAsset } from '@/lib/media/write';", 'saveMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    expect(auditOffenders('fixture/route.ts', route("import { storeMediaAsset } from '@/lib/media/elsewhere';", 'storeMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    expect(auditOffenders('fixture/route.ts', route("// import { storeMediaAsset } from '@/lib/media/write';", 'storeMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    const helper = (audit: string) => `export async function storeMediaAsset(p: P): Promise<R> {
+      await p.withTx(async (client) => {
+        await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);
+        ${audit}
+        await storage.upload(path, row.bytes, row.mime);
+      });
+    }
+    export function other() {}`;
+    expect(helperAuditProblems(helper('await writeAdminAudit({ adminUid, action: "media_upload", newValue: { a: 1 } }, client);'), 'storeMediaAsset')).toEqual([]);
+    expect(helperAuditProblems(helper(''), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('// await writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('await writeAdminAudit({ adminUid }, pool);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
   });
 
   it('every mutating /api/admin/** export refuses the shared non-session sentinels', () => {
