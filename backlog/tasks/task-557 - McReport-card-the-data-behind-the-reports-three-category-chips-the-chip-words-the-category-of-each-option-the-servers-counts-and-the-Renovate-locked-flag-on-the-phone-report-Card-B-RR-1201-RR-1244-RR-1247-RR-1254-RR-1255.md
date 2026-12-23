@@ -5,10 +5,11 @@ title: >-
   words, the category of each option, the server's counts and the Renovate
   locked flag, on the phone report (Card B; RR-1201, RR-1244, RR-1247, RR-1254,
   RR-1255)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T02:18:00Z'
+updated_date: '2026-12-23T02:23:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -24,6 +25,18 @@ references:
   - docs/reports/reviews/task-557/seat-integration-1.md
   - docs/reports/reviews/task-557/seat-reality-check-1.md
   - docs/reports/reviews/task-557/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 228210
@@ -980,4 +993,6 @@ regression#2 MED folded After C1, every exis
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" (placement: shared report parts in 1·D) and "4. yes" (the label McAdopt); RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Milestone m-8 to m-3 (increment 1·D, with the shared report parts). The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan; the v28 file named in the Description is no longer the pointer. The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option. Size, scope and order in the Description are unchanged.
+
+2026-12-23 taken on the board at lane launch (lane mcchips557, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips557, branch wf2/mcchips557), RR-0240
 <!-- SECTION:NOTES:END -->
