@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
-  tableFor, tableName, viewportOf, writeRun,
+  STATE_PAGE, tableFor, tableName, viewportOf, writeRun,
 } from '../../../scripts/analysis/report-compare.mjs';
 
 const ROOT = process.cwd();
@@ -431,5 +431,34 @@ describe('task-574 the lot sets and the harness override', () => {
     expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o1')).not.toContain('st=');
     expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3' }, 'o1')).toContain('st=3');
     expect(testPagesOf(ROOT).map((p) => path.relative(ROOT, p))).toContain('src/tests/fixtures/report-lots/six-lots.json');
+  });
+  // T39-T41 (task-574, MF-161, GROUNDER-HARNESS-8): a host-state page that carries neither a checked view nor a page gets no override, so the harness
+  // throw (GROUNDER-HARNESS-5) never fires on a pair the tool sent; such layouts are measured with the captured page only and say so in every row.
+  it('T39 appPageOf sends no override for the pages that carry no lot (miss, error) and keeps it for checking and the report pages', () => {
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'nf', lot: 'c' }, 'o1')).toStrictEqual({ page: 'miss' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'off' }, 'o1')).toStrictEqual({ page: 'error' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, state: 'err', lane: '1' }, 'o1')).toStrictEqual({ page: 'error' });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
+    const pages = new Set((Object.values(STATE_PAGE) as Array<string | null>).filter((p): p is string => typeof p === 'string' && p !== 'own'));
+    for (const p of pages) {
+      const tp = JSON.parse(fs.readFileSync(path.join(ROOT, `src/tests/fixtures/report-page/props/${p}.mobile.json`), 'utf8')) as Record<string, unknown>;
+      const carries = tp.checked !== undefined || tp.view !== undefined || tp.page !== undefined;
+      const state = Object.keys(STATE_PAGE).find((s) => STATE_PAGE[s as keyof typeof STATE_PAGE] === p) as string;
+      expect({ p, override: 'override' in appPageOf({ ...DEFAULT_LAYOUT, state }, 'o1') }).toEqual({ p, override: carries });
+    }
+  });
+  it('T40 the measure spec sends the override key only when the tool gave one', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/e2e/report-compare.measure.ts'), 'utf8'));
+    expect(src).toContain('...(override === undefined ? {} : { override })');
+    expect(src).not.toMatch(/content: content\(\), override \}/);
+  });
+  it('T41 a layout measured with no override carries the no-override line on every row of the table', () => {
+    const header = { mockPath: '/m.html', mockSha: 'a'.repeat(64), drawnSha: 'b'.repeat(64), card: 'task-574', startedAt: 1, ruled: [] };
+    const row = { kind: 'pair', tier: 'map', key: 'title', group: 'title', testID: 'report-o1-title-row', mock: { x: 0, y: 0, w: 10, h: 10 }, app: { x: 0, y: 0, w: 10, h: 10 } };
+    const t = tableFor('o1', 'lots', [
+      { layout: { ...DEFAULT_LAYOUT, state: 'nf', lot: 'c' }, noOverride: true, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
+      { layout: { ...DEFAULT_LAYOUT, lot: 'c' }, pairs: [row], unpaired: [], cut: [], overlap: [], hit: [] },
+    ] as never, header as never) as { rows: Array<Record<string, unknown>> };
+    expect(t.rows.map((r) => r.override ?? null)).toEqual(['measured, no override applied (page carries none)', null]);
   });
 });

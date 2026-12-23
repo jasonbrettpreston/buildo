@@ -130,9 +130,14 @@ export const STOREYS_MAP = Object.freeze({ ...SIX_LOTS.storeys_map });
 
 /** The app test page that draws a layout for an option and the harness override (task-574, plan A15, A18): corner for lot c, lane for lane 1, and the
  *  storeys: storeys_map for the new-build pages and the loader, the mock's Storeys as the entered storeys on the renovation page. Prior: the page name. */
+/** task-574 (GROUNDER-HARNESS-8): the host-state test pages whose props carry neither a checked view nor a page (miss.mobile.json, error.mobile.json), so no
+ *  override can apply; the tool sends none for them and the harness throw (GROUNDER-HARNESS-5) stays for a pair that asks for one. Checking keeps it. */
+export const NO_LOT_CARRIER = Object.freeze(['miss', 'error']);
+
 export const appPageOf = (layout, option) => {
   const page = STATE_PAGE[layout.state] === 'own' ? OPTIONS[option].page : STATE_PAGE[layout.state];
   const storeys = page === 'page_renovation' ? Number(layout.storeys) : STOREYS_MAP[layout.storeys];
+  if (NO_LOT_CARRIER.includes(page)) return { page };
   return { page, override: { corner: layout.lot === 'c', lane: layout.lane === '1', storeys } };
 };
 
@@ -291,6 +296,9 @@ const r2 = (n) => Math.round(n * 100) / 100;
  * @param {string} option @param {string} set @param {Record<string, any>[]} results @param {Record<string, any>} header @param {Tolerances} [tol]
  * @param {Record<string, any>[]} [ruledEntries]
  */
+/** task-574 (GROUNDER-HARNESS-8 item 6): the line on every row of a layout measured with no override, so it never reads as a lot-specific pass. */
+export const NO_OVERRIDE_LINE = 'measured, no override applied (page carries none)';
+
 export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEntries) => {
   const rows = []; const notPaired = [];
   const counts = { byMap: 0, byText: 0, unpaired: 0, failed: 0, unpairedReasons: {} };
@@ -315,6 +323,7 @@ export const tableFor = (option, set, results, header, tol = TOLERANCES, ruledEn
       if (row.kind === 'overlap') out.other = row.other;
       if (row.kind === 'hit') out.reach = [r2(row.w), r2(row.h)];
       out.failed = fails;
+      if (r.noOverride) out.override = NO_OVERRIDE_LINE;
       if (fails.length > 0) { counts.failed += 1; bump(failedBy.tier, row.tier ?? row.kind); if (row.group) bump(failedBy.group, row.group); for (const f of fails) bump(failedBy.measure, f); }
       rows.push(out);
     }
@@ -517,7 +526,8 @@ export const run = (argv, deps = {}) => {
       const results = jobs.filter((j) => j.option === option).map((j) => {
         if (j.notPaired) return { layout: j.layout, notPaired: j.notPaired };
         const m = measured.find((x) => x.option === option && JSON.stringify(x.layout) === JSON.stringify(j.layout));
-        return m ?? { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
+        if (!m) return { layout: j.layout, notPaired: 'not paired: harness drew nothing' };
+        return j.appPage && j.appPage.override === undefined ? { ...m, noOverride: true } : m;
       });
       return { name: tableName(option, a.set, a.card, header.mockSha), table: tableFor(option, a.set, results, header, TOLERANCES, ruledEntries) };
       });

@@ -1,0 +1,8 @@
+c7 red at eff78a9a2 before the fix (GROUNDER-HARNESS-8): report-compare.logic.test.ts -t T39|T40|T41
+   × task-574 the lot sets and the harness override > T39 appPageOf sends no override for the pages that carry no lot (miss, error) and keeps it for checking and the report pages 3ms
+     → expected { page: 'miss', override: { …(3) } } to strictly equal { page: 'miss' }
+   × task-574 the lot sets and the harness override > T40 the measure spec sends the override key only when the tool gave one 3ms
+     → expected '\n\n\n\n\n\n\n\nimport fs from \'node…' to contain '...(override === undefined ? {} : { o…'
+   × task-574 the lot sets and the harness override > T41 a layout measured with no override carries the no-override line on every row of the table 1ms
+     → expected [ null, null ] to deeply equal [ …(2) ]
+      Tests  3 failed | 37 skipped (40)
