@@ -43,6 +43,8 @@ import { canonicalSha } from './settings-sha';
 import { pictureFactsOf, type PictureFacts } from './pictures';
 import type { OwnerInput } from './read-stored';
 import houseContract from '../../../scripts/surfaces/_schema/house-details-entry-contract.json';
+// task-557 (MF-145, FE-75; PLAN-557-v2 section 2.4): the chip counts, made here over what the lot draws (the client counts nothing, FE-05).
+import { categoryCounts, type CountItem, type CountsPage } from './counts';
 
 /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
 export interface StoredRow {
@@ -104,7 +106,8 @@ export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: s
 /** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
 /** task-519 (MF-122; RR-0667 ASK 2): `projects` carries the neighbours project cards of each option that has 1 or more valid cards (sent only then). */
 /** task-520 (MF-125, FE-68): `bylaws` carries the By-laws that apply rows of each option whose list has 1 or more valid rows (sent only then). */
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]>; house?: HouseResponse }
+/** task-557 (MF-145, FE-75): `counts` carries the three chip counts (categoryCounts), always sent by projectStoredPage; optional so an authored response types. */
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean>; projects?: Record<string, OptionProjects>; bylaws?: Record<string, BylawRow[]>; house?: HouseResponse; counts?: CountItem[] }
 /** task-506 (MF-110 stage 2): one lot's neighbours read (read-stored.ts readCoaNeighbours, read at open, never stored). `read`: the family results with
  *  each family's reach in metres (by family id), the since date (ISO, or null for all years) and the DB today (ISO; task-519: a card dated after it shows no date); `bad`: the setting, centroid or pattern keys that are
  *  missing or out of bounds; `unavailable`: the read threw or passed its time limit (the caller logged it). */
@@ -405,6 +408,10 @@ const NBR_TEXT = {
 };
 for (const k of ['some', 'none_approved', 'zero'] as const) if (!NBR_TEXT[k].includes('{reach}{since}')) throw new Error(`MF-110: the page text nbr.answer.${k} has no {reach}{since}`);
 if (!NBR_TEXT.since.includes('{date}')) throw new Error('MF-110: the page text nbr.since has no {date}');
+// task-557 (MF-145; PLAN-557-v2 section 2.4, the MF-110 form above): every category of the page table names a page text, else the module refuses to load
+// (the category gate RS-16 refuses it first, at commit time).
+const COUNTS_PAGE = reportPage as unknown as CountsPage;
+for (const c of COUNTS_PAGE.categories) if (typeof PAGE_TEXT[c.text] !== 'string' || PAGE_TEXT[c.text] === '') throw new Error(`MF-145: the page text ${c.text} of category ${c.id} is missing`);
 const fillText = (t: string, vars: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (m, v: string) => vars[v] ?? m);
 
 /**
@@ -843,6 +850,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const house = input.house === undefined ? null : houseDetailsPageFlags(input.house.owner, input.house.enabled);
   flags.house_details_open = house?.house_details_open === true;
   flags.house_details_entered = house?.house_details_entered === true;
+  // task-557 (MF-145, PLAN-557-v2 section 2.3; RR-1326, RR-1327 item 2): the server knows a lot is vacant only from a stored empty_lot; a lot with no owner
+  // rows is not known to be vacant. The lock reads the house_details_entered flag just set (RR-1254).
+  const vacant = input.house?.owner?.empty_lot === true;
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -880,6 +890,8 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       })),
   };
   const response: PageResponse = { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags };
+  // task-557 (MF-145, PLAN-557-v2 section 2.4): the chip counts, always sent; never stored (the record shape does not move).
+  response.counts = categoryCounts({ page: COUNTS_PAGE, hidden, not_evaluated: notEvaluated, flags, texts: PAGE_TEXT, vacant });
   if (Object.keys(nbr.projects).length) response.projects = nbr.projects;
   // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.5): the house value, sent only while the form is open (the sides and concepts precedent).
   if (flags.house_details_open && input.house !== undefined) response.house = houseResponseOf(input.house);

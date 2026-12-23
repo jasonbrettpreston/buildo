@@ -1188,6 +1188,7 @@
         "kind": "option",
         "id": "o1",
         "scenario": "detached_house/pitched",
+        "category": "nb",
         "parts": [
           {
             "role": "label",
@@ -3169,6 +3170,7 @@
         "kind": "option",
         "id": "o2",
         "scenario": "detached_house/flat_or_shallow_roof",
+        "category": "nb",
         "parts": [
           {
             "role": "label",
@@ -5116,6 +5118,7 @@
         "kind": "option",
         "id": "o3",
         "scenario": "detached_houseplex",
+        "category": "rent",
         "parts": [
           {
             "role": "label",
@@ -6229,6 +6232,7 @@
         "kind": "option",
         "id": "o4",
         "scenario": "house_with_secondary_suite",
+        "category": "nb",
         "parts": [
           {
             "role": "label",
@@ -7318,6 +7322,7 @@
       {
         "kind": "option",
         "id": "o5",
+        "category": "nb",
         "parts": [
           {
             "role": "label",
@@ -7431,6 +7436,7 @@
       {
         "kind": "option",
         "id": "o6",
+        "category": "nb",
         "parts": [
           {
             "role": "label",
@@ -7542,6 +7548,7 @@
       {
         "kind": "option",
         "id": "o8",
+        "category": "rent",
         "parts": [
           {
             "role": "label",

@@ -8,7 +8,8 @@
 //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
 //            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
 //            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15;
-//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json).
+//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json;
+//            MF-145, task-557: RS-16 the category gate, the categories list and the category and roof_forms of every option section).
 //
 // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
 // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
@@ -682,6 +683,89 @@ describe('RS-14 the mock manifest (MF-149 C1)', () => {
     const ext = fresh();
     ext.keyExtract = { data: createMockKeyExtract(), sha256: ext.manifest.field_table.extract_sha256 };
     expect(failing(ext)).toContain(`manifest field_table.sha256 ${ext.manifest.field_table.sha256} differs from the extract's recorded table sha256 ${'0'.repeat(64)}`);
+  });
+});
+
+// task-557 (MF-145 C1; PLAN-557-v2 sections 2.1, 2.7 and 12 rows 1 to 11 and 40; RR-1247, RR-1312, RR-1326): the category gate. Every option section of
+// the page table carries exactly one category from the closed categories list and a roof-form count; the gate reads only the page table and
+// presentation.page. Every planted input is structuredClone(loadInputs(ROOT)) with one named patch.
+describe('RS-16 the category gate (MF-145 C1)', () => {
+  const sec = (inp: Json, id: string): Json => inp.page.sections.find((s: Json) => s.id === id);
+  const failing = (inp: Json): string[] => gate(inp, 'RS-16').failing;
+  it('T1 the committed tree: RS-16 PASS with nothing failing', () => {
+    const g = gate(fresh(), 'RS-16');
+    expect(g.failing).toEqual([]);
+    expect(g.state).toBe('PASS');
+  });
+  it('T2 a planted option section with no category FAILs', () => {
+    const inp = fresh();
+    delete sec(inp, 'o2').category;
+    expect(failing(inp)).toContain('o2: category must be exactly one id of the categories list (got undefined)');
+  });
+  it('T3 the planted twin category ["nb", "rent"] (a list of two) FAILs', () => {
+    const inp = fresh();
+    sec(inp, 'o3').category = ['nb', 'rent'];
+    expect(failing(inp)).toContain('o3: category must be exactly one id of the categories list (got ["nb","rent"])');
+  });
+  it('T4 the planted twin: an id twice in categories FAILs', () => {
+    const inp = fresh();
+    inp.page.categories.push({ ...inp.page.categories[0] });
+    expect(failing(inp)).toContain('categories holds nb twice');
+  });
+  it('T5 a category id that is not in the list FAILs', () => {
+    const inp = fresh();
+    sec(inp, 'o1').category = 'garden';
+    expect(failing(inp)).toContain('o1: category must be exactly one id of the categories list (got "garden")');
+  });
+  it('T7 roof_forms missing, 0 or 1.5 FAILs', () => {
+    for (const bad of [undefined, 0, 1.5]) {
+      const inp = fresh();
+      if (bad === undefined) delete sec(inp, 'o7').roof_forms;
+      else sec(inp, 'o7').roof_forms = bad;
+      expect(failing(inp), String(bad)).toContain(`o7: roof_forms must be a whole number of 1 or more (got ${JSON.stringify(bad)})`);
+    }
+  });
+  it('T8 a roof option (two roof_<fit>_ flags besides roof_none_) planted with roof_forms 1 FAILs', () => {
+    const inp = fresh();
+    expect(inp.page.flags).toEqual(expect.arrayContaining(['roof_flat_o3', 'roof_pitched_o3', 'roof_none_o3']));
+    sec(inp, 'o3').roof_forms = 1;
+    expect(failing(inp)).toContain('o3: roof_forms 1 differs from its 2 roof form flags');
+  });
+  it('T9 a non-option section carrying category or roof_forms FAILs, and a category no option section has FAILs', () => {
+    const inp = fresh();
+    sec(inp, 'summary').category = 'nb';
+    sec(inp, 'lot').roof_forms = 1;
+    expect(failing(inp)).toEqual(expect.arrayContaining(['summary: a summary section carries category or roof_forms', 'lot: a lot_facts section carries category or roof_forms']));
+    const empty = fresh();
+    empty.page.categories.push({ id: 'zz', text: 'report.new_build' });
+    expect(failing(empty)).toContain('categories zz: no option section has it');
+  });
+  it('the shape lines: categories not a list, an empty id, a text with no page text and an unlock_flag not in flags each FAIL', () => {
+    const notList = fresh();
+    notList.page.categories = { nb: 'report.new_build' };
+    expect(failing(notList)).toContain('categories must be a list of { id, text, unlock_flag? } entries');
+    const inp = fresh();
+    inp.page.categories[0].id = '';
+    inp.page.categories[1].text = 'zz.no_text';
+    inp.page.categories[2].unlock_flag = 'zz_flag';
+    expect(failing(inp)).toEqual(expect.arrayContaining(['categories entry 0: id must be a non-empty string', 'categories ren: text zz.no_text has no page text', 'categories rent: unlock_flag zz_flag is not a flag of the page table']));
+  });
+  it('T10 the gate table row RS-16 is on the schema page after --write', () => {
+    const md = RS.render(fresh(), RS.evaluate(fresh()))['docs/reference/maxbld-report-v2-schema.md'] as string;
+    expect(md).toMatch(/^\| RS-16 \| PASS \| /m);
+    expect(fs.readFileSync(path.join(ROOT, 'docs/reference/maxbld-report-v2-schema.md'), 'utf8')).toMatch(/^\| RS-16 \| PASS \| /m);
+  });
+  it('T11 and T40 --dry-report: 13 option lines; after the table change the ten ready options read RS-15 stale and o5, o6 and o8 stub', () => {
+    // task-557 (MF-145 C1, dated 2026-12-23; PLAN-557-v2 section 2.8): the categories list and the two section keys are outside DEFAULT_SHA_EXCLUDES, so the
+    // drawn sha moved and every task-560 subset table reads stale (deliberate; accepted is empty, so RS-15 stays PASS; the switch-on cards re-run the compare).
+    // Prior states, measured at 23f9e6f48: green for o1, o2, o3, o4, o7, o9, o10, o11, o12 and o13; stub for o5, o6 and o8.
+    const r = spawnSync('node', [GEN, '--dry-report'], { cwd: ROOT, encoding: 'utf8' });
+    expect(r.status).toBe(0);
+    const lines = r.stdout.split('\n').filter((l) => /^o\d+ /.test(l));
+    expect(lines).toHaveLength(13);
+    const stateOf = (id: string): string | undefined => /RS-15 (\w+)$/.exec(lines.find((l) => l.startsWith(`${id} `)) ?? '')?.[1];
+    for (const id of ['o1', 'o2', 'o3', 'o4', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13']) expect(stateOf(id), id).toBe('stale');
+    for (const id of ['o5', 'o6', 'o8']) expect(stateOf(id), id).toBe('stub');
   });
 });
 

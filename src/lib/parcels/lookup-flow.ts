@@ -185,6 +185,9 @@ export async function runLookupFlow(input: {
       // task-556 (MF-144, PLAN-556-v5 section 3.3): the house details form's value, beside concepts and sides (validated by buildPage inside mobilePageView).
       const houseValue = (pageResponse as { house?: unknown } | null)?.house;
       if (page !== null && houseValue !== undefined) page.house = houseValue as NonNullable<typeof page.house>;
+      // task-557 (MF-145, PLAN-557-v2 section 2.6): the chip counts, beside house (validated by buildPage inside mobilePageView).
+      const countsValue = (pageResponse as { counts?: unknown } | null)?.counts;
+      if (page !== null && countsValue !== undefined) page.counts = countsValue as NonNullable<typeof page.counts>;
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
       const fastChecked = fast !== undefined && page === null && !held ? await readFastChecked(fast.db, parcelRef) : null;
       const whatWeChecked = fastChecked?.checked ?? null;

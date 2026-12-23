@@ -193,6 +193,14 @@ const RENO_FLAGS: Record<string, boolean> = { ...Object.fromEntries(RENO6.flatMa
 // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 3.2): the two house-details page flags, false on these lots (the switch reads off, nothing
 // stored); prior pins without them.
 const HOUSE_OFF = { house_details_open: false, house_details_entered: false };
+// task-557 (MF-145 C2, dated 2026-12-23; prior pins without counts): the three chip counts the server now always sends, hand-written. On both lots o5, o6,
+// o8 and the six renovation options are hidden and o3, o4 (or o1 to o4) are not evaluated; a not evaluated card counts (RR-1327 item 1): New Build o1 1 + o2 1
+// + o4 2 = 4; Renovate is locked (no house details), its count the six ready renovation options whatever is hidden (RR-1254, RR-1326); Rental o3 2 (o8 not ready).
+const COUNTS_LOCKED = [
+  { category: 'nb', word: 'New Build', count: 4, locked: false },
+  { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+  { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+];
 const RENO_LOT: Record<string, string> = Object.fromEntries(RENO6.flatMap((o) => [[`${o}.row.corner`, 'No'], [`${o}.size.ver`, 'Calculated 11 Nov 2026 · by-law data version ab12cd34']]));
 const EXPECTED_CURRENT = {
   page: 'v21',
@@ -243,6 +251,7 @@ const EXPECTED_CURRENT = {
   hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
   flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true, ...NBR_UNREAD, yard_o1: true, yard_o2: true, sheet_o1: true, sheet_o2: true, reason_o1: false, reason_o2: false, exception_o1: true, exception_o2: true, width_o2: true, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: false, reason_o4: false, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (both shown, an exception lot, a wall width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (both Front yard values sent); prior pin without them // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size); task-506, dated 2026-12-04: + the 12 neighbours flags (no settings stored: every family option unread), prior pin without them
+  counts: COUNTS_LOCKED, // task-557 (MF-145 C2, dated 2026-12-23): prior pin without counts
 };
 const EXPECTED_GATED = {
   page: 'v21',
@@ -261,6 +270,7 @@ const EXPECTED_GATED = {
   hidden: [...RENO6, 'o5', 'o6', 'o8'], // task-560 (MF-148 C3, dated 2026-12-22; RR-1270 item 4, RR-1301): o5, o6 and o8 are outside ready and hidden at every read; prior pin RENO6. task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228): prior pin []
   not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
   flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false, ...NBR_UNREAD, yard_o1: false, yard_o2: false, sheet_o1: false, sheet_o2: false, reason_o1: true, reason_o2: true, exception_o1: false, exception_o2: false, width_o2: false, ...ROOF_PLAIN, yard_o3: false, yard_o4: false, sheet_o3: false, sheet_o4: false, reason_o3: true, reason_o4: true /* task-132 C2 (dated 2026-12-19): Option 4 carries the worded reason; prior pin false */, exception_o3: false, exception_o4: false, ...RENO_FLAGS /* task-138 (MF-141 C2, dated 2026-12-20; plan section 5 row 19; RR-1228) */, ...HOUSE_OFF /* task-556 */ }, // task-522 commit 2 (dated 2026-12-07): + the notes flags (not shown, the worded reason, no width sent); prior pin without them // task-522 (dated 2026-12-07): + the yard flags (no Front yard value on a gated lot) // task-484: no tag on a gated lot; task-506, dated 2026-12-04: + the 12 neighbours flags, prior pin without them
+  counts: COUNTS_LOCKED, // task-557 (MF-145 C2, dated 2026-12-23): prior pin without counts (a not evaluated card counts, RR-1327 item 1)
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -653,7 +663,9 @@ describe('T7 the route: the real lookup route over the real read module', () => 
     use(CURRENT_LOT);
     const r = await call();
     expect(r.status).toBe(200);
-    expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
+    // task-557 (MF-145 C2, dated 2026-12-23): lookup-flow copies the counts onto the page beside the view (mobilePageView builds the view only); prior pin
+    // toEqual(mobilePageView(EXPECTED_CURRENT)).
+    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED });
     expect(meterLog().page).toBe(true);
   });
   it('a current lot is read, never computed (W first)', async () => {
@@ -673,7 +685,8 @@ describe('T7 the route: the real lookup route over the real read module', () => 
     const r = await call();
     expect(r.status).toBe(200);
     expect(computeLot).toHaveBeenCalledWith(REF);
-    expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
+    // task-557 (MF-145 C2, dated 2026-12-23): the computed response carries counts, copied onto the page; prior pin toEqual(mobilePageView(EXPECTED_CURRENT)).
+    expect(r.body.data?.page).toEqual({ ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED });
     expect(meterLog().page).toBe(true);
     expect(meterLog().page_source).toBe('computed');
     expect(meterLog().meter).toBe('unmetered');
@@ -722,7 +735,8 @@ describe('T7 the route: the real lookup route over the real read module', () => 
 
 describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
   beforeEach(() => { live.on = true; });
-  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags']; // task-484: + the producer's page flags (Most space)
+  // task-557 (MF-145 C2, dated 2026-12-23): + counts, the chip counts (a closed core response key, validCounts); prior pin ['page', 'values', 'hidden', 'not_evaluated', 'flags'].
+  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags', 'counts']; // task-484: + the producer's page flags (Most space)
   const DECLARED_VALUE_KEYS = new Set(pageBindings().map((b) => b.key));
   const keysDeep = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(keysDeep) : v !== null && typeof v === 'object' ? Object.entries(v as Json).flatMap(([k, x]) => [k, ...keysDeep(x)]) : []);
   it('the closed top-level keys, for a current page and a gated page', async () => {

@@ -1,0 +1,48 @@
+# c1 generators: the writers run in the PLAN-557-v2 section 8 order after the table, page text and tree schema edits (the seed's provenance lines cut; its full output kept in the lane folder)
+c1-generators.raw: ## seed --write
+c1-generators.raw: seed-report-v2 wrote 4 files; presentation: 14 keys, 84 illustration assets
+c1-generators.raw: exit 0
+c1-generators.raw: ## report-schema --write
+c1-generators.raw: report-schema wrote 4 files; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+c1-generators.raw: exit 0
+c1-generators.raw: ## report-capture
+c1-generators.raw: report-capture wrote 72 goldens; 72 changed
+c1-generators.raw: exit 0
+c1-generators.raw: ## report-page-capture
+c1-generators.raw: page goldens written (56; 49 changed)
+c1-generators.raw: exit 0
+c1-checks.raw: ## seed --check
+c1-checks.raw: seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
+c1-checks.raw: exit 0 (re-read: seed-report-v2 --check exit 0)
+c1-checks.raw: ## report-schema --check
+c1-checks.raw: report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+c1-checks.raw: exit 0
+c1-checks.raw: ## report-capture --check
+c1-checks.raw: report-capture checked 72 goldens; 0 stale
+c1-checks.raw: exit 0
+c1-checks.raw: ## report-page-capture --check
+c1-checks.raw: page goldens current (56 and the landing sample)
+c1-checks.raw: exit 0
+c1-checks.raw: ## emit-mobile-surfaces --check
+c1-checks.raw: surfaces ok (9 surfaces, 61 goldens)
+c1-checks.raw: exit 0
+c1-checks.raw: ## house-details-golden-capture --check
+c1-checks.raw: house details goldens ok (6)
+c1-checks.raw: exit 0
+c1-checks.raw: ## report-schema --dry-report (RS-15 states)
+c1-checks.raw: o1 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o2 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o3 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o4 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o5 · ready no · accepted no · RS-15 stub
+c1-checks.raw: o6 · ready no · accepted no · RS-15 stub
+c1-checks.raw: o7 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o9 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o10 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o11 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o12 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o13 · ready yes · accepted no · RS-15 stale
+c1-checks.raw: o8 · ready no · accepted no · RS-15 stub
+
+# off-list outputs: report-v2.rulings.json, report-v2-seed/catalogue-fields.json and the other five docs/reference outputs were written byte-identical (git status lists none of them); nothing restored.
+# generated diff by line kind (git diff -U0 over the goldens, props, landing sample, decl and presentation): category lines (nb 244, rent 98, ren 36), fingerprint lines (presentation, decl, page table, tree schema), the three page texts and the provenance sha; nothing else.

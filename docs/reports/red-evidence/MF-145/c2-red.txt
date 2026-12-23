@@ -1,0 +1,22 @@
+# c2 red: at parent ed6752024 (C1) with only the C2 test files and no code. PLAN-557-v2 section 12 rows 19-36, 39 and 42 (C2 half).
+# Part 1, commit attempt with every C2 test staged: refused at the pre-commit typecheck (exit 1), the counts module and the counts key do not exist yet:
+src/tests/property/report-counts.property.test.ts(13,76): error TS2307: Cannot find module '@/lib/report-projection/counts' or its corresponding type declarations.
+src/tests/report-categories.logic.test.ts(17,80): error TS2307: Cannot find module '@/lib/report-projection/counts' or its corresponding type declarations.
+src/tests/report-categories.logic.test.ts(175,124): error TS2339: Property 'counts' does not exist on type 'PageResponse'.
+src/tests/report-categories.logic.test.ts(206,149): error TS2339: Property 'counts' does not exist on type 'PageResponse'.
+  (report-categories.logic: T19-T30 and T32 import categoryCounts and read response.counts; property/report-counts: T39 imports the module; 30 type errors in these two files; one more was a test cast in report-page.logic T31, made `as unknown as` before part 2; the phone T34 cast got the same fix after part 3, types only)
+# Part 2, commit attempt with the three C2 test files that compile staged (the two above set aside, then restored byte-identical from the lane copy): refused by the related run (exit 1):
+   × T33 task-557 the counts on the page through the lookup route (MF-145) > a stored response with a valid counts: page.counts equals it and the rest of the page equals the golden view
+   × T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass
+   × T31 task-557 the closed counts value in buildPage (MF-145) > refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item
+   × L4 and ST: the payload contract and the option states > never sends synthetic; only page keys; only the page response keys; buildPage passes
+ Test Files  3 failed (3)
+      Tests  4 failed | 342 passed (346)
+  (T36: the re-pinned response keys hold counts; T31: buildPage raises no counts defect; T33: the page carries no counts)
+# Part 3, the phone tests with jest from mobile/ (the hook runs no jest), -t "task-557 the counts". Exit 1:
+  ● task-557 the counts on the phone view (C2) › T34 absent reads undefined; a valid value is kept as sent
+  ● task-557 the counts on the phone view (C2) › T34 a two-item array that parses is kept (the server closes the length and order); an extra item key is stripped
+  ● task-557 the counts on the phone view (C2) › T42 (C2 half, a survive lock) an unknown top-level key beside counts is stripped and the view kept
+  ● task-557 the counts on the phone view (C2) › T35 reportProps over the page_v21 view with counts and a category on every option section draws without a throw
+Tests:       4 failed, 36 skipped, 1 passed, 41 total
+# Not red before code, by design: T34 "a malformed value is dropped whole" (the phone schema has no counts key yet, so it reads undefined either way; it is the lenient half of T34 and goes with the kept case above it).

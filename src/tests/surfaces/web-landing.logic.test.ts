@@ -692,3 +692,20 @@ describe('task-553 the landing sample Building bigger sheet (MF-140)', () => {
     expect(sheetProblems({ sections: cut.sections.filter((x) => !['o7', 'o9', 'o10', 'o11', 'o12', 'o13'].includes(String(x.id))) })).toEqual([expect.stringMatching(/^o4: /)]);
   });
 });
+
+// task-557 (MF-145 C1; PLAN-557-v2 section 12 row 16): the landing sample tree is rebuilt by its writer, and every option section in it, the clones o5, o6
+// and o8 included, carries the page table's category for its id (thirteen).
+describe('T16 task-557 the landing sample carries the table category on every option section (MF-145)', () => {
+  const TABLE_CATS = new Map((rj('scripts/surfaces/_schema/report-page.json').sections as Json[]).filter((x) => x.kind === 'option').map((x) => [String(x.id), x.category]));
+  const wrong = (tree: { sections: Json[] }): string[] => tree.sections.filter((x) => x.kind === 'option' && x.category !== TABLE_CATS.get(String(x.id))).map((x) => `${String(x.id)} ${JSON.stringify(x.category)}`);
+  it('thirteen option sections, each with its table category', () => {
+    const t = rj(LANDING_SAMPLE).rendered_tree as { sections: Json[] };
+    expect(t.sections.filter((x) => x.kind === 'option')).toHaveLength(13);
+    expect(wrong(t)).toEqual([]);
+  });
+  it('RED (planted): a wrong category on o8 is caught', () => {
+    const t = JSON.parse(JSON.stringify(rj(LANDING_SAMPLE).rendered_tree)) as { sections: Json[] };
+    (t.sections.find((x) => x.id === 'o8') as Json).category = 'nb';
+    expect(wrong(t)).toEqual(['o8 "nb"']);
+  });
+});

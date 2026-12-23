@@ -1,0 +1,16 @@
+# c2 green (the task-561 form): the whole C2 set staged at parent ed6752024 (C1), committed with no Task trailer; the pre-commit hook ran to its end, then commit-msg refused by design.
+# Three earlier attempts were refused by the hook and fixed before this one (no review had started):
+#   1. the system map drift lock: npm run system-map adds src/tests/report-categories.logic.test.ts to the Spec 135 row (generated; the MF-144 C2 precedent 896a4b7b7 carries it).
+#   2. report-no-maths (FE-05): validCounts used Number.isInteger, a banned global in core.ts; it now reuses core's isMs (finite, digits only).
+#   3. customer-report-read.logic: five pins of the page response (T4, T5, T5b, T7 twice, T8) re-pinned with counts, hand-written, each with a dated prior-pin comment.
+GATE OK
+[STARTED] biome check --no-errors-on-unmatched
+[COMPLETED] biome check --no-errors-on-unmatched
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  4 passed (4)
+      Tests  136 passed (136)
+ Test Files  67 passed | 5 skipped (72)
+      Tests  2365 passed | 24 skipped | 1 todo (2390)
+check-backlog-task: this commit changes code (mobile/__tests__/schemas.test.ts, mobile/src/lib/schemas.ts, scripts/surfa
+# The two text-reading locks (option-literal-scan, non-null-assertion-comment) run in the station suite, not by name (the lane may not call the test runner directly).

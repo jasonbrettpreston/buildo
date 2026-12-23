@@ -20,6 +20,7 @@
         "id": { "type": "string", "minLength": 1 },
         "brief": { "$ref": "#/$defs/brief" },
         "scenario": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
         "ad": { "$ref": "report-tree.schema.json#/$defs/slot" },
         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } }
       }

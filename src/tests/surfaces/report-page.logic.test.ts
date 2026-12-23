@@ -2421,3 +2421,65 @@ describe('TC11 task-556 the F02 house details states: each page part equals its 
     expect(drifted[key]).not.toBe(content[`${F02}.state.hit`]);
   });
 });
+
+// task-557 (MF-145 C1; PLAN-557-v2 sections 2.2, 2.5 and 12 rows 14 and 15; FE-34): the built option sections carry the table's category (the chip data),
+// no other section does, and the tree contract refuses an empty category.
+describe('T14 and T15 task-557 the category on the built page tree (MF-145)', () => {
+  const tableCategory = new Map(((table().sections as Json[]).filter((s) => s.kind === 'option')).map((s) => [String(s.id), s.category]));
+  it('T14 buildPage carries category on every built option section, equal to the table, and on no other section; the tree validates', () => {
+    const tree = buildPage(clone(response()), reportCtx);
+    const opts = (tree.sections as Json[]).filter((s) => s.kind === 'option');
+    expect(opts.length).toBeGreaterThan(0);
+    for (const s of opts) {
+      expect(typeof s.category === 'string' && s.category !== '', String(s.id)).toBe(true);
+      expect(s.category, String(s.id)).toBe(tableCategory.get(String(s.id)));
+    }
+    expect((tree.sections as Json[]).filter((s) => s.kind !== 'option' && 'category' in s).map((s) => s.id)).toEqual([]);
+    expect((tree.sections as Json[]).filter((s) => 'roof_forms' in s).map((s) => s.id)).toEqual([]);
+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
+  });
+  it('T15 the tree schema refuses a section with category "" (planted)', () => {
+    const tree = buildPage(clone(response()), reportCtx);
+    const o = (tree.sections as Json[]).find((s) => s.kind === 'option') as Json;
+    o.category = '';
+    expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.startsWith('RR-SCHEMA') && p.includes('/category'))).toBe(true);
+  });
+});
+
+// task-557 (MF-145 C2; PLAN-557-v2 sections 2.5 and 12 row 31): the counts response key is closed: checked only when sent and only against the table's
+// categories list (ids and order), each item exactly { category, word, count, locked }; an authored response with no counts passes unchanged.
+describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
+  const COUNTS = [
+    { category: 'nb', word: 'New Build', count: 4, locked: false },
+    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+  ];
+  const withCounts = (counts: unknown): Json => ({ ...clone(response()), counts });
+  const COUNTS_DEFECT = 'RR-PAGE response: counts is not the closed counts value';
+  it('a valid counts and an authored response with no counts both pass', () => {
+    expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx))).toEqual([]);
+    expect('counts' in response()).toBe(false);
+    expect(problemsOf(() => buildPage(clone(response()), reportCtx))).toEqual([]);
+  });
+  it('a ctx with no categories: no counts passes, and a sent counts raises no counts defect', () => {
+    const ctx = { ...reportCtx, page: { ...(reportCtx.page as Json) } } as typeof reportCtx;
+    delete (ctx.page as Json).categories;
+    expect(problemsOf(() => buildPage(clone(response()), ctx))).toEqual([]);
+    expect(problemsOf(() => buildPage(withCounts([{ anything: 1 }]), ctx))).not.toContain(COUNTS_DEFECT);
+  });
+  it('refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item', () => {
+    const [nb, ren, rent] = COUNTS as unknown as [Json, Json, Json];
+    const bad: Array<[string, unknown]> = [
+      ['not an array', { nb: 4 }],
+      ['wrong order', [ren, nb, rent]],
+      ['unknown category', [nb, ren, { ...rent, category: 'garden' }]],
+      ['count -1', [{ ...nb, count: -1 }, ren, rent]],
+      ['count 1.5', [{ ...nb, count: 1.5 }, ren, rent]],
+      ['locked not a boolean', [nb, { ...ren, locked: 'yes' }, rent]],
+      ['empty word', [nb, ren, { ...rent, word: '' }]],
+      ['stray item key', [nb, { ...ren, extra: 1 }, rent]],
+      ['missing item', [nb, ren]],
+    ];
+    for (const [label, counts] of bad) expect(problemsOf(() => buildPage(withCounts(counts), reportCtx)), label).toContain(COUNTS_DEFECT);
+  });
+});

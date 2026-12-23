@@ -1,0 +1,30 @@
+# c1 red: commit attempt at parent ce2aa2439 with only the C1 test files staged (src/tests/report-categories.logic.test.ts new, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, mobile/__tests__/schemas.test.ts) and no code, refused by the pre-commit related run (exit 1). PLAN-557-v2 section 12 rows 1-18, 40, 41, 42 (C1 half).
+# Each failing case and its reason (no categories list, no category on sections or the tree, no RS-16 gate, no page texts, no category in the server section type):
+   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > membership from the table equals the mock rows: nb o1, o2, o4, o5, o6; ren o7, o9 to o13; rent o3, o8
+   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > roof_forms is 2 on o3, o4 and o8 and 1 elsewhere; o8 has no roof flag behind its 2 (the mock rows option-8 and option-8P)
+   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > the categories order is nb, ren, rent; only ren carries an unlock flag (house_details_entered)
+   × T12 the categories list and every option section (the mock rows, RR-1247, RR-1312) > the text keys and their page texts are New Build, Renovate Existing and Rental Build (RR-1247)
+   × T18 the server page view type (types.ts, strict) > a section with category parses; a stray section key is refused
+   × T14 and T15 task-557 the category on the built page tree (MF-145) > T14 buildPage carries category on every built option section, equal to the table, and on no other section; the tree validates
+   × T14 and T15 task-557 the category on the built page tree (MF-145) > T15 the tree schema refuses a section with category "" (planted)
+   × RS-16 the category gate (MF-145 C1) > T1 the committed tree: RS-16 PASS with nothing failing
+   × RS-16 the category gate (MF-145 C1) > T2 a planted option section with no category FAILs
+   × RS-16 the category gate (MF-145 C1) > T3 the planted twin category ["nb", "rent"] (a list of two) FAILs
+   × RS-16 the category gate (MF-145 C1) > T4 the planted twin: an id twice in categories FAILs
+   × RS-16 the category gate (MF-145 C1) > T5 a category id that is not in the list FAILs
+   × RS-16 the category gate (MF-145 C1) > T7 roof_forms missing, 0 or 1.5 FAILs
+   × RS-16 the category gate (MF-145 C1) > T8 a roof option (two roof_<fit>_ flags besides roof_none_) planted with roof_forms 1 FAILs
+   × RS-16 the category gate (MF-145 C1) > T9 a non-option section carrying category or roof_forms FAILs, and a category no option section has FAILs
+   × RS-16 the category gate (MF-145 C1) > the shape lines: categories not a list, an empty id, a text with no page text and an unlock_flag not in flags each FAIL
+   × RS-16 the category gate (MF-145 C1) > T10 the gate table row RS-16 is on the schema page after --write
+   × RS-16 the category gate (MF-145 C1) > T11 and T40 --dry-report: 13 option lines; after the table change the ten ready options read RS-15 stale and o5, o6 and o8 stub
+ Test Files  3 failed | 1 passed (4)
+      Tests  18 failed | 308 passed (326)
+# Not red before code, by design: T16 web-landing (red only on its planted case, which is in the same file and passes as a check of the checker); T41 the record-shape survive lock (green before and after; its planted category field moving the sha is asserted in the same case); T13 the bubble titles (an existing property the card pins); T6 is not added (it duplicates an existing guard).
+
+# Part 2: the phone tests run with jest from mobile/ (the hook runs no jest; the MF-144 and MF-131 precedent), -t task-557. Exit 1:
+  ● task-557 the section category on the phone view (C1) › T17 a section with category keeps it; a non-string category is dropped and the section and the view kept
+    Expected: "nb"
+    Received: undefined
+Tests:       1 failed, 34 skipped, 1 passed, 36 total
+# T42 (C1 half) passed before code: a survive lock (the current phone schema already strips an unknown section key; it pins the older phone against a newer server).

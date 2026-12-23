@@ -5,11 +5,11 @@ title: >-
   words, the category of each option, the server's counts and the Renovate
   locked flag, on the phone report (Card B; RR-1201, RR-1244, RR-1247, RR-1254,
   RR-1255)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T02:23:00Z'
+updated_date: '2026-12-23T06:23:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -37,6 +37,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcchips557/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcchips557/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcchips557/TRIAGE.md
 priority: high
 type: build
 ordinal: 228210
@@ -60,44 +63,44 @@ Order: planned only after task-556 folds; the Files line, the flag names and eve
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json, docs/reports/panels/MF-145.json, docs/reports/red-evidence/MF-145/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/analysis/report-schema.mjs, src/lib/report-projection/counts.ts, src/lib/report-projection/project.ts, src/lib/surfaces/report/core.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, mobile/src/lib/schemas.ts, src/tests/report-categories.logic.test.ts, src/tests/property/report-counts.property.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, mobile/__tests__/schemas.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, docs/reference/maxbld-report-v2-schema.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/mcadopt-standard.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json, docs/reports/panels/MF-145.json, docs/reports/red-evidence/MF-145/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, scripts/analysis/report-schema.mjs, src/lib/report-projection/counts.ts, src/lib/report-projection/project.ts, src/lib/surfaces/report/core.ts, src/lib/parcels/lookup-flow.ts, src/app/api/parcels/lookup/types.ts, mobile/src/lib/schemas.ts, src/tests/report-categories.logic.test.ts, src/tests/property/report-counts.property.test.ts, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, mobile/__tests__/schemas.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, docs/reference/maxbld-report-v2-schema.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/mcadopt-standard.md, docs/specs/00-architecture/00_system_map.md, scripts/surfaces/_schema/surface-rule-map.json, src/tests/customer-report-read.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The chip words are page-text keys, read and never typed in a client (fe.31).
-- [ ] #2 Every option section has exactly one category; a pin fails on none or two, with a planted twin.
-- [ ] #3 The counts are made on the server from what the lot draws; the client counts nothing (fe.05); a hidden option is in no count; a lot with five renovation options gives 5, not 6.
-- [ ] #4 Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254).
-- [ ] #5 The locked function is total and pinned over its input states, including a lot marked empty only.
-- [ ] #6 The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions.
-- [ ] #7 Every new part is placed or listed as not shown on the phone; the phone report draws every state without a throw.
-- [ ] #8 The web report and the landing sample keep passing: the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment.
-- [ ] #9 The decisions register row and the dated spec notes are recorded; every generator check passes.
-- [ ] #10 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #11 The operator sees nothing new on the page; the records say so.
+- [x] #1 The chip words are page-text keys, read and never typed in a client (fe.31).
+- [x] #2 Every option section has exactly one category; a pin fails on none or two, with a planted twin.
+- [x] #3 The counts are made on the server from what the lot draws; the client counts nothing (fe.05); a hidden option is in no count; a lot with five renovation options gives 5, not 6.
+- [x] #4 Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254).
+- [x] #5 The locked function is total and pinned over its input states, including a lot marked empty only.
+- [x] #6 The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions.
+- [x] #7 Every new part is placed or listed as not shown on the phone; the phone report draws every state without a throw.
+- [x] #8 The web report and the landing sample keep passing: the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment.
+- [x] #9 The decisions register row and the dated spec notes are recorded; every generator check passes.
+- [x] #10 The checklist stages A to F are in the plan (RR-1242).
+- [x] #11 The operator sees nothing new on the page; the records say so.
 - [ ] #12 Owed rows go on existing cards (RR-1018).
-- [ ] #13 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
-- [ ] #14 M2: not applicable: this card adds the chip data and draws nothing; the chips, counts and lock are drawn by later cards (Description, Not on this card).
+- [x] #13 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [x] #14 M2: not applicable: this card adds the chip data and draws nothing; the chips, counts and lock are drawn by later cards (Description, Not on this card).
 - [ ] #15 M3: report-schema.mjs --check green with one category on every option section and the counts field declared; RS-13 strict for each option it touches once task-560 has landed RS-13.
-- [ ] #16 M4: the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding.
-- [ ] #17 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the existing page table, schemas and landing sample generator).
+- [x] #16 M4: the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding.
+- [x] #17 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the existing page table, schemas and landing sample generator).
 - [ ] #18 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
-- [ ] #19 M7: the diff holds no mock page file, mock-only text or trial data; the chip words come from page text, not from the mock file.
+- [x] #19 M7: the diff holds no mock page file, mock-only text or trial data; the chip words come from page text, not from the mock file.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -995,4 +998,28 @@ regression#2 MED folded After C1, every exis
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "3. yes" (placement: shared report parts in 1·D) and "4. yes" (the label McAdopt); RR-1270, operator, verbatim: "1-4 yes"; adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. Milestone m-8 to m-3 (increment 1·D, with the shared report parts). The design source is named by role: the approved phone report mock, pinned by path and sha256 at this card's plan; the v28 file named in the Description is no longer the pointer. The category of each option is one standard element of the standard element set that task-560 (ADOPT.GEN-1) declares, not a field of its own per option. Size, scope and order in the Description are unchanged.
 
 2026-12-23 taken on the board at lane launch (lane mcchips557, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips557, branch wf2/mcchips557), RR-0240
+
+2026-12-23 commit 0 (lane mcchips557): prereg-MF-145-1.json (round 286; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-31, FE-34, FE-74 each read RULED by cite-parse isRuled at the parent 80075d4d5, B9 result; FE-48 reads OWED and is named in words), docs/reports/panels/MF-145.json and the launch review context context-r2.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at launch, equal to the plan. Operator rulings since the plan, built as stated: RR-1327 (verbatim: "1 yes 2 yes 3 yes"): a not yet evaluated card counts (NOT_EVALUATED_COUNTS true) and a lot marked vacant reads Renovate 0, locked; the plan words pending the operator on these two are out of date in wording only. RR-1329 (verbatim: "yes re-use existing components and never build any component from scratch unless no alternatives exist"): counts.ts is the only new source file.
+
+2026-12-23 C1 (lane mcchips557): the categories list (nb, ren with unlock_flag house_details_entered, rent) and the category and roof_forms of the 13 option sections on report-page.json, the three chip words as page-text keys, the category gate RS-16, category carried on the built option section (core.ts, types.ts strict, the phone lenient). Tests T1-T5, T7-T18, T40-T42 (C1 half) red first (docs/reports/red-evidence/MF-145/c1-red.txt), then green through the hook; generators and checks in c1-generators.txt; phone coverage of schemas.ts 88.52 % lines (c1-mobile.txt). T14 was strengthened before the red run to require a non-empty category on every built option section (the plan's red), since an equality of two absent values passed.
+
+2026-12-23 C2 (lane mcchips557): counts.ts (categoryCounts, the one new source file) and the counts response key: projectStoredPage always sends it, core closes it (validCounts, reusing isMs), lookup-flow copies it onto the page, the server view type strict and the phone lenient; the FE-75 register row with its lock and both red files, the next free id line moved on with a dated note, the dated note on mcadopt-standard, Spec 136 regenerated. Tests T19-T36, T39, T42 (C2 half) red first (docs/reports/red-evidence/MF-145/c2-red.txt), then green through the hook (c2-green.txt); phone coverage of schemas.ts 89.39 % lines (c2-mobile.txt). Outside the Files line, owed a decision before the close (the close check reads the union of the launch and staged Files lines): scripts/surfaces/_schema/surface-rule-map.json (written by the handbook generator beside Spec 136), docs/specs/00-architecture/00_system_map.md (the system map drift lock), src/tests/customer-report-read.logic.test.ts (five pins of the page response re-pinned with counts). Before C1 the board commit 2c2cd0e3c (the linter fix of task-573) was merged in (aea1b9965).
+
+Dated note 2026-12-23 (lane mcchips557, task-557 C2; orchestrator decision RR-1333 of 2026-12-23, not a ruling, basis RR-0570, the form of 29b5ba5cb and 83aa24a3c; grounder Prereg-Remedy-Grounder-D2, ~/Buildo-scratch/lanes-20261223/mcchips557/FILES-LINE-RULING.txt): the Files line gains docs/specs/00-architecture/00_system_map.md, scripts/surfaces/_schema/surface-rule-map.json and src/tests/customer-report-read.logic.test.ts. The C2 commit was refused by check-task-files for each: "docs/specs/00-architecture/00_system_map.md is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task.", "scripts/surfaces/_schema/surface-rule-map.json is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task.", "src/tests/customer-report-read.logic.test.ts is outside the Files: line of task-557 (Files: ...). Declare it on the task or move it to its own task." (a) 00_system_map.md is the generated mirror (npm run system-map), whose Spec 135 row gains src/tests/report-categories.logic.test.ts; the system map drift lock refused the green attempt without it. (b) surface-rule-map.json is the output of generate-surface-handbook --write beside Spec 136 for the FE-75 row (15 added lines). (c) customer-report-read.logic.test.ts is a missed reader, a plan miss for the output-review grounder: plan line 537 said "not changed", while projectStoredPage always sends counts (plan lines 350 and 879); the five pins T4, T5, T5b, T7 (two cases) and T8 are re-pinned to the hand-written counts New Build 4 / Renovate 6 locked / Rental 2, each with the prior pin kept in a dated comment. Checked from the fixture: CURRENT_LOT and GATED_LOT carry no owner rows (the read returns owner_input null), so neither lot is marked vacant and Renovate reads its locked 6, not the vacant 0 (RR-1327 item 2).
+
+2026-12-23 output review round 1 inputs (lane mcchips557): STATION PASS 1c74c33f9; the single-form review diff docs/reports/lanes/2026-12-23/mcchips557/in-out-single.txt (check-lane-close.mjs --review-diff task-557 at 1c74c33f9, 180,593 bytes, under the 245,000 stop) and the TASK file. For the output-review grounder: src/tests/customer-report-read.logic.test.ts is a plan miss (plan line 537 said not changed), declared on the Files line by the dated note above.
+
+2026-12-23 output review round 1 (single form, reviewer Output-Grounder-T4, reviewed 8e12131ed): 1 finding (review#1 LOW, the fallback arm of unitsOf pinned by no test), 3 dropped after verifying; the reviewer file saved unchanged by save-report as GROUNDER.md (dry run first; 6447 bytes, byte-identical).
+
+2026-12-23 review#1 fixed, test only: T21b in src/tests/report-categories.logic.test.ts plants o1 roof_forms 0, 1.5 and missing in memory and expects New Build 4 each time; red by a planted fallback change in counts.ts, restored (docs/reports/red-evidence/MF-145/review1-red.txt). No non-test file changes.
+
+2026-12-23 round 1 records: TRIAGE.md (review#1 fixed in 68c256fa0, the newest commit that touches src/tests/report-categories.logic.test.ts); STATION.pass is the push station pass file of 68c256fa0 (STATION PASS); check-lane-close.mjs --outcomes: checked 1 ids (single form). The fix is test only, so the round-1 review stands by the test-only skip (no FIX-CHECK.md needed).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcchips557, MF-145): the page table carries the categories list (New Build; Renovate Existing, unlocked by house_details_entered; Rental Build) and a category and roof-form count on every option section, the three chip words are page texts, the category gate RS-16 guards them; the server makes the three chip counts (counts.ts: ready members by roof form, hidden out, not evaluated in, a locked Renovate counts its ready members, a vacant lot reads Renovate 0 locked) and always sends them on the page response, closed by core and read strictly on the server and leniently on the phone; the FE-75 register row with its lock. The card draws nothing; the operator sees nothing new. Round line: output review round 1 (single form, Output-Grounder-T4): 1 confirmed (review#1 LOW, fixed test only in 68c256fa0), 3 dropped, 0 CONFLICT; STATION PASS on 68c256fa0. Open: AC#12, AC#15 (waits on RS-13), AC#18 (plan records), DoD#6, DoD#7, DoD#9.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcchips557/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcchips557/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

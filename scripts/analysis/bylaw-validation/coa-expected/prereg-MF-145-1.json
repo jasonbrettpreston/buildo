@@ -1,0 +1,115 @@
+{
+ "$comment": "Pre-registration, task MF-145 (task-557, McReport card B: the data behind the report's three category chips: a categories list (id, page-text key, unlock flag) on the page table, a category and a roof-form count on each of the 13 option sections, the chip words New Build, Renovate Existing and Rental Build as page-text keys, the category gate in report-schema.mjs, the category carried on the built page tree, the chip counts made on the server by roof form in the new src/lib/report-projection/counts.ts with the Renovate locked flag and the vacant reading, sent on the page response as counts and read leniently by the phone; the decisions register row FE-75 and dated notes on the register and the adoption standard, the handbook regenerated; it draws nothing; regular path; lane mcchips557; plan PLAN-557-v2), prereg 1, round 286 (claimed in ~/Buildo-scratch/ids/round-286 for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-557 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-145-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds page-table data, one response key and pure server functions; nothing is stored. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-05, FE-18, FE-31, FE-34, FE-74), each read RULED at the commit 0 parent 80075d4d5 by cite-parse.mjs isRuled; FE-48 (no mock page text in the repo) reads OWED and is named in words only.",
+ "schema": "coa-round-prereg-v1",
+ "round": 286,
+ "task": "MF-145",
+ "rules": [
+  "FE-05",
+  "FE-18",
+  "FE-31",
+  "FE-34",
+  "FE-74"
+ ],
+ "rulings": [
+  "RR-1201 (\"yes, 6,6,4 is correct - this should be calculated by the server and subject to change depending on the lot\"): the chip counts are made on the server over what the lot draws; the client counts nothing",
+  "RR-1247 (\"Rental Build like in the MOCK\"): the three chip words New Build, Renovate Existing and Rental Build are page-text keys",
+  "RR-1254 (\"6 with a lock like the mock\"): before house details the Renovate chip reads the lot renovation count with locked true",
+  "RR-1312 (\"1. count roof forms\") and RR-1326 (\"they can build either in all cases\"): the counting unit is the roof form; o3, o4 and o8 count 2",
+  "RR-1326 (\"we assume if its not a vacant lot that an existing house has 6 removation options\"): a lot not known to be vacant reads Renovate 6 while locked",
+  "RR-1327 (\"1 yes 2 yes 3 yes\"): a not yet evaluated card counts on its chip (NOT_EVALUATED_COUNTS true); a lot marked vacant reads Renovate 0, locked",
+  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): the only new source file is src/lib/report-projection/counts.ts; everything else re-uses the page table, schemas, validHouse form and landing sample generator",
+  "RR-1238: one card, no split after the plan; review-diff stop-and-report 245,000 bytes, registered stop 376,000"
+ ],
+ "plan_ref": "backlog task-557 Implementation Plan PLAN-557-v2, plan review round 1 ruled by docs/reports/reviews/task-557/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1-T11, T40 src/tests/report-schema.logic.test.ts the category gate on the page table and the RS-15 states after C1 (red: no category gate)",
+  "T12, T13, T18, T41 src/tests/report-categories.logic.test.ts the table membership, roof forms, order, chip words, bubble titles, server section type and the record shape survive lock (red: no categories list)",
+  "T14, T15, T31 src/tests/surfaces/report-page.logic.test.ts the built section category, the tree schema and the closed counts value (red: no category on the tree)",
+  "T16 src/tests/surfaces/web-landing.logic.test.ts every landing option section carries the table category",
+  "T17, T34, T35, T42 mobile/__tests__/schemas.test.ts the lenient phone category and counts parse",
+  "T19-T30, T32 src/tests/report-categories.logic.test.ts the counts by roof form, the lock, the vacant reading and the projection (red: no counts.ts)",
+  "T33 src/tests/parcels-lookup-page.logic.test.ts counts carried through the lookup route",
+  "T36 src/tests/admin-report-preview-live.logic.test.ts the response keys re-pinned with counts",
+  "T39 src/tests/property/report-counts.property.test.ts the counts properties over arbitrary states (red: no counts.ts)"
+ ],
+ "expected_repin": [
+  "src/tests/admin-report-preview-live.logic.test.ts response keys gain counts (prior pin in a dated comment)",
+  "src/tests/report-schema.logic.test.ts the RS-15 dry-report states: the ten ready options read stale after the table change (prior states in a dated comment)"
+ ],
+ "expected_other_moves": [
+  "no engine value and no stored row moves; the page goldens and props gain category on built option sections and a new fingerprint; the surface report goldens and the landing sample gain a new fingerprint and the landing sample 13 category lines; the schema page gains the category gate row; the handbook gains the FE-75 row; the drawn sha of every option moves, so the task-560 compare tables read stale while RS-15 stays PASS with accepted empty"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}

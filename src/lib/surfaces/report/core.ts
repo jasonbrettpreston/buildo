@@ -424,12 +424,14 @@ export const viewOf = (tree: Json, pick: Json, ctx: ReportCtx): Json => {
 // The contract is report-page.schema.json (it reuses the node contract's slot by $ref). Accumulates every problem, then throws once.
 // MF-83 (FE-41): `ref` parts exist only in a summary section: `option` is the option section id, `ref` the role of that option's BUILT part whose text is shown.
 export interface PagePart { role: string; brief: string; kind: 'value' | 'content' | 'pending' | 'ref' | 'drawing'; field?: string; key?: string; rule?: string; content?: string; pending?: string; option?: string; ref?: string; drawing?: LotDrawing; text: string }
-export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; ad?: ReportSlot; parts: PagePart[] }
+// task-557 (MF-145, FE-75): + category, the option section's chip category (the table key, carried on the built option section; the counts are the server's).
+export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; category?: string; ad?: ReportSlot; parts: PagePart[] }
 export interface PageTree { page: string; sections: PageSection[] }
 // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
 // after the view (src/lib/parcels/lookup-flow.ts, readOptionPictures), each with its short-lived link, expires_at and the desktop framing.
-export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView> }
+// task-557 (MF-145, FE-75): + counts, the chip counts the server made (validCounts), copied onto the view by lookup-flow beside house.
+export interface PageView { target: string; layout: Json; sections: PageSection[]; images?: Record<string, ViewImage>; concepts?: Record<string, ConceptView[]>; sides?: Record<string, SideView>; counts?: CountView[] }
 // task-525 (MF-135; RR-1011 item 2, RR-0874 "Maximum five", migration 341 blueprint position 1 to 5): one concept picture of an option's gallery as the
 // server signed it, with its blueprints in position order. pictures.ts builds them (readOptionPictureSet); the lookup sends them as the concepts key.
 export interface BlueprintView { asset_id: string; alt: string; src: string; expires_at: string }
@@ -454,7 +456,8 @@ const FILL_NOTE = 'size.panel.notes';
 // task-525 (MF-135; plan C7 (b)): + sides, the signed From the side picture by option section id (validSide), never values.
 // task-556 (MF-144, PLAN-556-v5 section 3.2): + house, the house-details form's value (the stepper list, its start index, the footprint minimum), sent only
 // while the form is open; its shape is closed (validHouse) and a bad one is a defect.
-const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides', 'house'];
+// task-557 (MF-145, PLAN-557-v2 section 2.5): + counts, the three chip counts by category in the table's categories order, closed (validCounts).
+const PAGE_RESPONSE_KEYS = ['page', 'synthetic', 'values', 'hidden', 'not_evaluated', 'flags', 'drawings', 'projects', 'bylaws', 'concepts', 'sides', 'house', 'counts'];
 /** task-556: the house value the server sends while the house details form is open: { storeys: [{ value, label }], start, footprint_min_sqft }, no other key. */
 export interface HouseView { storeys: Array<{ value: number; label: string }>; start: number; footprint_min_sqft: number }
 const isPlain = (x: unknown): x is Json => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -465,6 +468,15 @@ export const validHouse = (x: unknown): x is HouseView => {
   if (!Array.isArray(list) || list.length === 0) return false;
   if (!list.every((i) => isPlain(i) && sameKeys(i, ['value', 'label']) && typeof i.value === 'number' && Number.isFinite(i.value) && typeof i.label === 'string' && i.label !== '')) return false;
   return typeof x.start === 'number' && Number.isFinite(x.start) && x.start >= 0 && list[x.start] !== undefined && typeof x.footprint_min_sqft === 'number' && Number.isFinite(x.footprint_min_sqft);
+};
+/** task-557 (MF-145): one chip's data as the server sends it: { category, word, count, locked }, no other key. */
+export interface CountView { category: string; word: string; count: number; locked: boolean }
+/** task-557 (MF-145, PLAN-557-v2 section 2.5; the validHouse form): an array whose items are exactly { category, word, count, locked }, in the ids and order of
+ *  the table's categories list; word a non-empty string, count a whole number of 0 or more (isMs: finite and digits only; the report-no-maths lock bans Number.isInteger here), locked a boolean. */
+export const validCounts = (x: unknown, T: Json): x is CountView[] => {
+  const ids: unknown[] = Array.isArray(T.categories) ? (T.categories as Json[]).map((c) => c?.id) : [];
+  if (!Array.isArray(x) || x.length !== ids.length) return false;
+  return x.every((i, n) => isPlain(i) && sameKeys(i, ['category', 'word', 'count', 'locked']) && i.category === ids[n] && typeof i.word === 'string' && i.word !== '' && isMs(i.count) && typeof i.locked === 'boolean');
 };
 
 // MF-83 group 2 (FE-42): the lot-view drawing, built by the server in a fixed 0..1000 frame. The client draws coordinates and does no geometry (Rule 16). The state is
@@ -687,6 +699,9 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
   }
   // task-556 (MF-144, PLAN-556-v5 section 3.2): the house value, closed shape; it is the view's (lookup-flow copies it), never a tree part.
   if (response?.house !== undefined && !validHouse(response.house)) out.push('RR-PAGE response: house is not the closed house value');
+  // task-557 (MF-145, PLAN-557-v2 section 2.5): the counts value, closed against the table's categories; checked only when sent and only when the table holds a
+  // categories list (a ctx that plants none never fails on counts); it is the view's (lookup-flow copies it), never a tree part.
+  if (response?.counts !== undefined && Array.isArray(T.categories) && !validCounts(response.counts, T)) out.push('RR-PAGE response: counts is not the closed counts value');
   const flags: Json = { ...sentFlags };
   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(galleryFlagOf(String(s.id)))) flags[galleryFlagOf(String(s.id))] = concepts.has(String(s.id));
   for (const s of T.sections as Json[]) if (s.kind === 'option' && declared.includes(sideFlagOf(String(s.id)))) flags[sideFlagOf(String(s.id))] = sides.has(String(s.id));
@@ -852,7 +867,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
       if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${at}: no pending text for ${String(p.pending)}`);
       return { ...base, kind: 'pending', pending: p.pending, text: String(t) };
     });
-    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
+    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), ...(s.kind === 'option' && typeof s.category === 'string' ? { category: s.category } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
   }
   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`

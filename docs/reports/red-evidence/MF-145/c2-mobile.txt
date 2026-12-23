@@ -1,0 +1,6 @@
+# c2 phone: jest from mobile/ over schemas, reportScreens.golden, useParcelLookup and reportPage.behaviour, no coverage:
+Test Suites: 4 passed, 4 total
+Tests:       244 passed, 244 total
+# coverage of mobile/src/lib/schemas.ts (Spec 90 line 96, 80 % lines; no threshold enforces it), folder outside the repo:
+ schemas.ts |   81.57 |       50 |      25 |   89.39 | 413-414,420,424-425,432-433 
+# mobile tsc --noEmit: exit 0

@@ -40,6 +40,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | RS-13 | WARN | every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape | — | 12 |
 | RS-14 | PASS | every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json) | — | 0 |
 | RS-15 | PASS | every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0) | — | 0 |
+| RS-16 | PASS | every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section | — | 0 |
 
 ## Report gaps by section
 

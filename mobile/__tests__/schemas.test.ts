@@ -367,3 +367,75 @@ describe('task-556 the house value and the house details 200', () => {
     expect(HouseDetailsEntryResponseSchema.safeParse({}).success).toBe(false);
   });
 });
+
+// task-557 (MF-145 C1; PLAN-557-v2 sections 2.6 and 12 rows 17 and 42; scope ruling point 5: plain and lenient on the phone, the rule above
+// ReportPageViewSchema): a section's category parses leniently (a non-string is dropped, the section and the view kept), and the phone schema strips a
+// section key it does not know, so an older phone keeps reading a newer server.
+describe('task-557 the section category on the phone view (C1)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
+  const SEC = { kind: 'option', id: 'o1', parts: [] };
+  const VIEW = { target: 'mobile', layout: { details: 'collapsed' } };
+  it('T17 a section with category keeps it; a non-string category is dropped and the section and the view kept', () => {
+    expect(ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: 'nb' }] }).sections[0]?.category).toBe('nb');
+    for (const bad of [1, null, ['nb', 'rent'], { id: 'nb' }]) {
+      const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: bad }] });
+      expect(v.sections).toHaveLength(1);
+      expect(v.sections[0]?.id).toBe('o1');
+      expect(v.sections[0]?.category).toBeUndefined();
+    }
+  });
+  it('T42 (C1 half, a survive lock) an unknown section key is stripped and the view kept', () => {
+    const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, roof_forms: 2 }] });
+    expect(v.sections[0]).toEqual(SEC);
+  });
+});
+
+// task-557 (MF-145 C2; PLAN-557-v2 sections 2.6 and 12 rows 34, 35 and 42; scope ruling point 5): the counts the server made parse whole or not at all on
+// the phone (plain and lenient, the house form): absent reads undefined, one bad item drops the whole value and the view is kept, an extra item key is
+// stripped. The phone counts nothing: it keeps what the server sent. The binding draws a view carrying counts and category without a throw.
+describe('task-557 the counts on the phone view (C2)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
+  const VIEW = { target: 'mobile', layout: { details: 'collapsed' }, sections: [] };
+  const COUNTS = [
+    { category: 'nb', word: 'New Build', count: 4, locked: false },
+    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+  ];
+  it('T34 absent reads undefined; a valid value is kept as sent', () => {
+    expect(ReportPageViewSchema.parse(VIEW).counts).toBeUndefined();
+    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS }).counts).toEqual(COUNTS);
+  });
+  it('T34 a malformed value is dropped whole and the view kept: a count as a string, locked missing, not an array, item 2 of 3 with a string count', () => {
+    const [nb, ren, rent] = COUNTS as unknown as [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>];
+    const noLock = Object.fromEntries(Object.entries(nb).filter(([k]) => k !== 'locked'));
+    for (const bad of [[{ ...nb, count: '4' }, ren, rent], [noLock, ren, rent], { nb: 4 }, [nb, { ...ren, count: '6' }, rent]]) {
+      const v = ReportPageViewSchema.parse({ ...VIEW, counts: bad });
+      expect(v.counts).toBeUndefined();
+      expect(v.target).toBe('mobile');
+    }
+  });
+  it('T34 a two-item array that parses is kept (the server closes the length and order); an extra item key is stripped', () => {
+    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS.slice(0, 2) }).counts).toEqual(COUNTS.slice(0, 2));
+    expect(ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS.map((c) => ({ ...c, extra: 1 })) }).counts).toEqual(COUNTS);
+  });
+  it('T42 (C2 half, a survive lock) an unknown top-level key beside counts is stripped and the view kept', () => {
+    const v = ReportPageViewSchema.parse({ ...VIEW, counts: COUNTS, planted_key: { a: 1 } }) as Record<string, unknown>;
+    expect('planted_key' in v).toBe(false);
+    expect(v.counts).toEqual(COUNTS);
+  });
+  it('T35 reportProps over the page_v21 view with counts and a category on every option section draws without a throw', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('node:fs') as typeof import('node:fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('node:path') as typeof import('node:path');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { reportProps } = require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding');
+    const g = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src/tests/fixtures/report-page/props/page_v21.mobile.json'), 'utf8')) as { view: { sections: Array<Record<string, unknown>> } };
+    const view = { ...g.view, counts: COUNTS, sections: g.view.sections.map((s) => (s.kind === 'option' ? { ...s, category: 'nb' } : s)) };
+    const parsed = ReportPageViewSchema.parse(view);
+    expect(parsed.counts).toEqual(COUNTS);
+    expect(() => reportProps(parsed as unknown as Parameters<typeof reportProps>[0])).not.toThrow();
+  });
+});
