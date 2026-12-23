@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:22:00Z'
+updated_date: '2026-12-23T08:23:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -628,6 +628,33 @@ Operator-only items (each with a reversible default):
 - The chip widths at 375 px are estimates. On-device centring under min-w-full is not checked.
 - Whether react-native-web resolves from the named sibling worktrees at the lane's run time.
 - No test was run and nothing was rendered.
+
+Plan review round 1: 41 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-564/GROUNDER-PLAN.md; triage docs/reports/reviews/task-564/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded the task stays RUNNI
+plan-compliance-agents-s5-1to3#2 MED folded a locked chip with c
+plan-compliance-agents-s7-s11#1 HIGH folded Item 1 is a ruled re
+plan-compliance-agents-s7-s11#2 MED folded reportPage.behaviour
+plan-compliance-inc-1#1 HIGH folded The lock icon is key
+plan-compliance-mobile-90#1 HIGH folded The card text on the
+plan-compliance-mobile-98#1 HIGH folded The hint house.form_
+plan-compliance-mobile-99#1 HIGH folded Basis of the reversa
+plan-compliance-ms-1#1 HIGH folded Icon Lock is the exi
+plan-compliance-plan-protocol#1 HIGH folded Icon Lock sits besid
+plan-compliance-plan-protocol#3 HIGH folded zero is count === 0
+plan-compliance-surface-136#1 HIGH folded Undo of the lock: de
+plan-ux#1 MED folded The pressed look is
+plan-ux#2 MED folded so one chip is alway
+plan-ux#3 MED folded A sighted user sees
+integration#1 HIGH folded T6 at report-page.lo
+integration#2 MED folded Interim here: ui.chi
+integration#3 MED folded durable: the Button
+integration#4 MED folded M2 does not cover th
+reality-check#1 MED folded The dimmed zero chip
+reality-check#2 MED folded It is a selection, n
+reality-check#3 MED folded task-544 owns making
+regression#1 MED folded load-failure-page be
+regression#2 MED folded prior pin RENO tagge
+regression#3 MED folded Changed-line check (
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
