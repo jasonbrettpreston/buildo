@@ -413,6 +413,13 @@ describe('task-574 the lot sets and the harness override', () => {
     expect(reads.length).toBeGreaterThan(1);
     for (const i of reads) expect({ i, inDev: i > dev && i < redirect }).toEqual({ i, inDev: true });
   });
+  it('T25 testPagesOf hashes six-lots.json; the storeys_map the tool reads equals six-lots.json and the map quoted in the standard', () => {
+    const six = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/tests/fixtures/report-lots/six-lots.json'), 'utf8')) as { storeys_map: Record<string, number> };
+    expect(STOREYS_MAP).toEqual(six.storeys_map);
+    expect(testPagesOf(ROOT)).toContain(path.join(ROOT, 'src/tests/fixtures/report-lots/six-lots.json'));
+    const std = fs.readFileSync(path.join(ROOT, 'docs/specs/02-web-admin/mcadopt-standard.md'), 'utf8');
+    expect(std).toContain(`The mock's Storeys ${Object.keys(STOREYS_MAP).join(', ')} pair to the app's ${Object.values(STOREYS_MAP).join(', ')} (RR-1344)`);
+  });
   it('T37 set lots holds 132 layouts and set triples 12; all twelve pair; the slow state query has no st', () => {
     const lots = lotsSet(), triples = triplesSet();
     expect(lots).toHaveLength(132);

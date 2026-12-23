@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T17:52:00Z'
+updated_date: '2026-12-23T17:56:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -637,4 +637,6 @@ Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-FILES-3 in the
 Dated note 2026-12-23 (lane mclotset574, C4; grounder ruling GROUNDER-FILES-4): the Files line gains mobile/__tests__/buildScene.logic.test.ts. The loader's samples move to the mock loader's own L_SAMPLE [2123, 2123, 2198, 3165, 2476, 2847, 2045, 3484] (prior 3184 for options 1, 2 and 4); S5, S6 and S14 re-pinned test-only. The Release-build frame-rate run is OWED (it needs the operator at the phone).
 
 Dated note 2026-12-23 (lane mclotset574, C5; grounder ruling GROUNDER-HARNESS-5): the captured pages carry no scenes and no checked lot, so the harness applies the override to the checked view's lot and to page scenes only where they exist, shows the values on screen, and throws only when nothing carries it (A18 read literally would throw on every page pair, against A15). T25 moves to C6 with the standard note it reads.
+
+Dated note 2026-12-23 (lane mclotset574, C6): the A19 exact texts landed (standard rule 1 note, M8, the whole-mock line, the Spec 99 note); T25 reads the map the standard quotes.
 <!-- SECTION:NOTES:END -->

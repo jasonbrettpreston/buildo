@@ -248,6 +248,8 @@ const query = useQuery({
 
 > Dated note 2026-12-10 (M-246, prior text kept; task-485, MF-130; RR-0923 (a)): the report page in ['parcel-lookup', parcelId] carries images[option].src, a short-lived signed link to an illustration, with its expires_at. The query is persisted (it is not in NOT_PERSISTED, persistFilter.ts:30), so a cached link can outlive its life; useReportScreen drops an expired picture before the host draws it (dropExpiredImages), the clock compare the offline cache allows. Links expire within media_signed_url_ttl_seconds.
 
+> Dated note 2026-12-23 (M-246, prior text kept; task-574, MF-161; RR-1346): the fast read's whatWeChecked.lot {corner, lane} and the page's scenes ride in the existing ['parcel-checking', parcelId] and ['parcel-lookup', parcelId] entries; no store, no mirror, no new query key.
+
 ### B2 — TanStack → Zustand (server-to-local hydration)
 
 **Pattern:**
