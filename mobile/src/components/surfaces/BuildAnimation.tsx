@@ -35,6 +35,8 @@
 // starter (the pin, the first address latched for the starter's life and cut to one line, the by-law count rolling with its unit); the intro over the
 // stage's top and the band above the stage (both off under Reduce Motion); the list window takes listRowsOf's rows (3, 2 or none) by style, and none
 // is drawn below its phone height. All numbers come from buildFrame.
+// task-572 C4 (PLAN-572-v2 2.10, D5): the cover tree is deleted (the closing replaces it); the stage draws the frame held at the closing mark (heldAt);
+// Reduce Motion draws the house at rest (stillFrameOf: the frame at HOLD_AT with no label and no by-law card) in its base box, the still list under it.
 import * as React from 'react';
 import { ActivityIndicator, AppState, ScrollView, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { MapPin } from 'lucide-react-native';
@@ -47,11 +49,11 @@ import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE } from '@/constants/buildAnimation';
-import { BUILD_STAGE_LAYOUT as L, REPORT_GLANCE as GLANCE } from '@/constants/reportPage';
+import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
 import {
-  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, introHOf, introOf, listAt,
-  listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, thumbXmls, TICK_XML, wordAt,
-  wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type CoverMeasure, type IntroView, type ListRow, type ListWords, type StageFrame,
+  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, cityXmlOf, elapsedAt, frameOf, heldAt, introHOf, introOf, listAt,
+  listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, TICK_XML, wordAt,
+  wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type IntroView, type ListRow, type ListWords, type StageFrame,
   type StoryRow, type Trade, type WordView,
 } from '@/lib/buildFrame';
 import { sceneAt } from '@/lib/buildFrame';
@@ -166,9 +168,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const bandWords = React.useMemo(() => ({ lot: texts.bandLot ?? '', laws: texts.bandLaws ?? '', options: texts.barOptions ?? '' }), [texts.bandLot, texts.bandLaws, texts.barOptions]);
   // task-510: this root's measured top and width, and the cover's laid-out height (state: a new measure draws a new frame)
   const [box, setBox] = React.useState<{ y: number; w: number } | null>(null);
-  // task-550: the cover's measure and its re-measure count (coverMeasureOf: the fit's passes, then fixed); the scene's measured width (the stage width)
-  const [measure, setMeasure] = React.useState<CoverMeasure | null>(null);
-  const coverH = measure?.h ?? null;
+  // task-550: the scene's measured width (the stage width); task-572 C4: the cover's measure is deleted with the cover
   const [sceneW, setSceneW] = React.useState<number | null>(null);
   const [failed, setFailed] = React.useState(false);
   const rowsRef = React.useRef(rows);
@@ -180,7 +180,6 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     rowsRef.current = rows;
     if (rows !== null && arrivedRef.current === null) arrivedRef.current = elapsedAt(Date.now(), startAt);
   }, [rows, startAt]);
-  const cells = React.useMemo(() => coverCellsOf(rows), [rows]);
   const still = React.useMemo(() => listAt(0, words, true), [words]);
   const mark = React.useMemo(() => wordmarkParts(texts.wordmark), [texts.wordmark]);
   // the scene box's layout is the base box: the frame's size, never the grown stage (F4)
@@ -193,10 +192,9 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     const { y, width } = e.nativeEvent.layout;
     setBox((b) => (b !== null && b.y === y && b.w === width ? b : { y, w: width }));
   }, []);
-  const onCover = React.useCallback((e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setMeasure((m) => coverMeasureOf(m, h)); }, []);
   const room = reduceMotion ? roomOf(slotH, box?.y ?? null) : bandRoomOf(roomOf(slotH, box?.y ?? null)); // task-572: less the band's row
   const size = listSizeOf(box?.w ?? null);
-  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW, coverH) : null), [reduceMotion, sceneW, coverH]);
+  const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW) : null), [reduceMotion, sceneW]);
 
   React.useEffect(() => {
     if (reduceMotion || failed) return undefined;
@@ -205,7 +203,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
       raf = 0;
       try {
         const t = elapsedAt(Date.now(), startAt);
-        const frame = frameOf(t, undefined, sizeRef.current, room, coverH);
+        const frame = frameOf(heldAt(t), undefined, sizeRef.current, room);
         const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
         setDrawn({
           frame, alert, list: listN > 0 ? listAt(t, words, false, listN) : [],
@@ -224,7 +222,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, words, room, coverH, listN, plan, bandWords]);
+  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords]);
 
   if (failed) return null;
   const f = stillFrame ?? drawn?.frame ?? null;
@@ -239,7 +237,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         {f && f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
         {f && f.model.opacity > 0 ? (
           <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"
-            style={{ position: 'absolute', transform: [{ translateX: f.model.flip.x }, { translateY: f.model.flip.y }, { scale: f.model.flip.scale }] }} />
+            style={{ position: 'absolute' }} />
         ) : null}
         {f ? <T testID="build-wordmark" className={L.wordmark} style={{ opacity: f.wordmark }}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T> : null}
         {f && f.bylaw.opacity > 0 ? (
@@ -318,49 +316,6 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
           </V>
         ) : null}
       </V>
-      {f && f.cover.opacity > 0 ? (
-        <V className={L.coverLayer}>
-          <V testID="build-cover" className={L.loadCover} onLayout={onCover}
-            style={{ width: f.cover.w, opacity: f.cover.card.opacity, transform: [{ translateY: f.cover.card.y }, { scale: f.cover.card.scale }] }}>
-            <T testID="build-cover-wordmark" className={L.loadWordmark} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
-              {mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T>
-            </T>
-            <V testID="build-cover-head" className={L.loadHead} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>
-              <T testID="build-cover-title" className={L.loadTitle} style={{ fontSize: f.cover.title.size, lineHeight: f.cover.title.line }}>
-                <V testID="build-cover-mark" className={L.loadMark} aria-hidden
-                  style={{ width: f.cover.title.mark, height: f.cover.title.mark, marginRight: f.cover.title.gap, transform: [{ translateY: f.cover.title.drop }] }}>
-                  <X xml={markXmlOf()} width="100%" height="100%" />
-                </V>
-                {texts.title}<T>{texts.tm}</T>
-              </T>
-            </V>
-            {texts.address ? (
-              <T testID="build-cover-address" className={L.loadAddress} style={{ opacity: f.cover.heads.opacity, transform: [{ translateY: f.cover.heads.y }] }}>{texts.address}</T>
-            ) : null}
-            <V testID="build-cover-list" className={L.loadGrid}>
-              {options.map((o, i) => {
-                const m = f.cover.cells[i];
-                const c = cells[i];
-                const cap = { opacity: m?.caption ?? 1 };
-                return (
-                  <V key={`cell-${o.label}`} testID="build-cell" className={L.loadItem} style={{ opacity: m?.opacity ?? 1, transform: [{ translateY: m?.y ?? 0 }, { scale: m?.scale ?? 1 }] }}>
-                    <V testID="build-cell-thumb" className={L.cellThumb}><X xml={thumbXmls(f.cover.thumbScale)[i] ?? ''} width="100%" height="100%" /></V>
-                    <V testID="build-cell-text" className={L.loadText}>
-                      <T testID="build-cell-label" className={L.glanceLabel} style={cap}>{o.label}</T>
-                      <T testID="build-cell-title" className={L.loadOptionTitle} style={cap} numberOfLines={GLANCE.titleLines}>{o.title}</T>
-                      <T testID="build-cell-max" className={L.glanceMax} style={cap}>{texts.coverMax}</T>
-                      <V testID="build-cell-value" className={L.glanceValueRow} style={cap}>
-                        {c?.kind === 'value' ? <T className={L.glanceValue}>{c.text}</T> : <T className={L.coverPending}>{c?.kind === 'notEvaluated' ? texts.notEvaluated : texts.loading}</T>}
-                        {c?.kind === 'value' && c.unit ? <T className={L.glanceValue}>{c.unit}</T> : null}
-                      </V>
-                    </V>
-                  </V>
-                );
-              })}
-            </V>
-          </V>
-        </V>
-      ) : null}
     </V>
   );
   const band = reduceMotion ? null : drawn?.band ?? null;

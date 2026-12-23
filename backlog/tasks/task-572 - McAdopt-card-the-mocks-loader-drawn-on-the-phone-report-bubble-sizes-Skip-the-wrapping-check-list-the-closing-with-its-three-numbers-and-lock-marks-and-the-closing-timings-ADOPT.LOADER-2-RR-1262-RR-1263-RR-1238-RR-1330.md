@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T12:10:00Z'
+updated_date: '2026-12-23T12:29:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -688,4 +688,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 C3a evidence trim (lane mcloader572): c3a-red-mobile.txt held react fiber dumps (213,857 bytes) and pushed the review diff past the stop line; trimmed to the failing names, first assertion lines and totals (the full run kept in the lane folder). No code moves.
 
 2026-12-23 C3b (lane mcloader572): the tick, Achieved forms and Max Build label leave the bubble; alertOf has one landed state (the lot's digits and unit when its row is in and readable at the drawn time, else Not yet evaluated); pulseOf and labEnd deleted; the alertLabel, alertTick, alertTickHd, alertLate and alertNone keys deleted. Also fixes C3a's intro size pick, which typed the number 2 in the binding (FE-05; caught by a lane copy of the no-maths walk before the station). BUILD_STAGE.alert's pulse members stay until C4's F10 re-pin.
+
+2026-12-23 C4 (lane mcloader572): the cover deleted (coverCellsOf, thumbXmls, coverOf, flipOf, coverWOf, coverMeasureOf, coverPlaceOf, stillStageHOf, the cover part of frameOf, the cover tree, the cover layout keys and table members); the stage draws the frame held at the closing mark (heldAt); Reduce Motion draws the house at rest (stillFrameOf(w) = frameOf(HOLD_AT) with no label and no card). F10 re-pinned from the final text to [0.5, 0.7]. Departures (standard E2, NEXT.md): listSizeOf is kept (it sizes the list rows, BA27 and F32 read it; the plan's deletion line names it with the cover); BA8 and BA9's cover lines re-pointed here (BA8's closing lines stay for C5); BUILD_STAGE.alert's pulse members removed here with the F10 re-pin.
 <!-- SECTION:NOTES:END -->

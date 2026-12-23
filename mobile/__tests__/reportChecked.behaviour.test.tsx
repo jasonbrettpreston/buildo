@@ -480,11 +480,10 @@ describe('task-499 W the story on the report screen', () => {
     // kept. The station run on 04b9449eb read 7 rows because the v21 view hides o7, and the cover then showed Option 8's row under Option 7.
     const rows = storyRowsOf(VIEW as never);
     expect(rows).toHaveLength(8);
-    expect(rows).toHaveLength(frameLib.coverCellsOf(rows).length);
+    // task-572 C4: the cover's cells (coverCellsOf) go with the cover; the storyRowsOf pins stay by id
     expect(rows?.[0]).toEqual({ value: '2,670', unit: 'sq ft', pending: false });
     expect(storyRowsOf(null)).toBeNull();
     expect(rows?.[6]).toEqual({ value: null, unit: null, pending: true });                       // o7 is not in this view: its own slot, pending
-    expect(frameLib.coverCellsOf(rows)[6]).toEqual({ kind: 'notEvaluated' });                     // the existing "Not yet evaluated", never Loading…
     expect(rows?.[7]).toEqual({ value: 'Not yet evaluated', unit: null, pending: false });       // o8 keeps its own row (the v21 text)
   });
   it('W4b planted twin: a hidden option leaves its own cell without a figure and no other cell takes its row (by id, not by place)', () => {
@@ -497,9 +496,10 @@ describe('task-499 W the story on the report screen', () => {
     };
     const base = storyRowsOf(VIEW as never);
     // (a) o7 absent and o8 with a figure: slot 7 has no figure, slot 8 is o8's figure
-    const a = frameLib.coverCellsOf(storyRowsOf(plant((ps) => ps.map((p) => (p.option === 'o8' && p.role === 'item.value' ? { ...p, text: '5,420' } : p)))));
-    expect(a[6]).toEqual({ kind: 'notEvaluated' });
-    expect(a[7]).toEqual({ kind: 'value', text: '5,420', unit: null });
+    // task-572 C4 re-pin: read on the rows themselves (prior: through coverCellsOf, notEvaluated and value '5,420')
+    const a = storyRowsOf(plant((ps) => ps.map((p) => (p.option === 'o8' && p.role === 'item.value' ? { ...p, text: '5,420' } : p))));
+    expect(a?.[6]).toEqual({ value: null, unit: null, pending: true });
+    expect(a?.[7]).toEqual({ value: '5,420', unit: null, pending: false });
     // (b) o3 hidden: slot 3 has no figure, and o4 to o8 stay on their own slots
     const b = storyRowsOf(plant((ps) => ps.filter((p) => p.option !== 'o3')));
     expect(b?.[2]).toEqual({ value: null, unit: null, pending: true });
@@ -596,13 +596,14 @@ describe('task-499 W the story on the report screen', () => {
     await tick(0);
     expect(screen.getByTestId('report-page')).toBeTruthy(); // the page was in: Try again opens it, no new read
   });
-  it('W17 Reduce Motion: the still cover and the still list, no server lines beside them, View report at min_ms', async () => {
+  it('W17 Reduce Motion: the house at rest and the still list, no server lines beside them, View report at min_ms (task-572 C4; prior: the still cover)', async () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     report = () => after(1000, PAGE);
     mount();
     await tick(500);
     // the drawing is one image node: its parts are hidden from the screen reader, so the query includes hidden elements
-    expect(screen.getByTestId('build-cover', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('build-stage', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('build-cover', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('build-still-list', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
     await tick(CHECKED.min_ms - 500 - 1000);

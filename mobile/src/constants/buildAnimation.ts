@@ -152,7 +152,7 @@ export const BUILD_STAGE = {
   sort: { eps: 0.05 },
   /* task-499 A1/A2 (RR-0726, RR-0750 (1), RR-0756 (3)): the Achieved alert pulses every period ms down to low, roomPulses times when the label stays
      long enough, else one fewer; the Max Build line follows the name by roll.lead ms, rising shift points (the mock's labM motion) */
-  alert: { period: 400, low: 0.35, roomPulses: 3, shift: 6 },
+  alert: { shift: 6 }, // task-572 C4: the landed pulses left with C3b (D3); prior period 400, low 0.35, roomPulses 3
   /* task-499 R1: the roll starts lead ms after the option's name */
   roll: { lead: 120 },
   /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
@@ -193,28 +193,10 @@ export const BUILD_STAGE = {
      under the stage in points, typed from its classes (reportPage.ts checkEnd pt-[10px] pb-[12px] and the hairline, checkReady 22, gap 6, open 48,
      checkDates 14 and its gap): roomOf takes it off the measured slot. The bar above the stage is measured, never typed. */
   endH: 118,
-  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
-    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's picture; its picture shows from showFrom of the
-       flip; its caption comes in over caption ms after the flip. task-510 (PLAN-510-v3b section C; prior value x 0.75, y 0.8, scale 0.4, shares of
-       the stage): the picture's place is derived from the page cover's classes (coverPlaceOf): option 8 is the right item of the last row, right
-       points from the cover's right edge (cover px-[14px]), its row's top item points above the cover's bottom padding bottom (cover pb-[16px]); item
-       is the glance item's height (picture 56, label 16, title min-h 32, max 17, value 18 and four 2 pt gaps) */
-    /* task-550 (MF-137; Mock 10 :91 three equal columns, gaps 12 and 8, :93 item gap 4 and pb 4, :98 text group gap 1 and pt 2; prior: right 14, item
-       147, option 8 at the right end of a justify-between row): option 8 is the middle item (col, 0-based) of the last row of the left-aligned grid,
-       left points from the cover's left edge (cover px-[14px]) and gapX between columns (loadGrid gap-x-[8px]); item is the loading item's height
-       (picture 56, gap 4, text group pt 2 + label 16 + title min-h 32 + max 17 + value 18 + three 1 pt gaps, pb 4) */
-    live: { showFrom: 0.88, caption: 160, left: 14, col: 1, gapX: 8, bottom: 16, item: 152 },
-    /* task-499 lines: the cover picture's points per unit, for its line widths. task-510 (prior value pad 28, share 0.485, inset 14, the 2-across
-       cell): the page glance item is share of the cover's inner width (cover px-[14px] both sides: pad; REPORT_PAGE_LAYOUT.glanceItem w-[31.5%]) and
-       its picture is h points high (BUILD_STAGE_LAYOUT.cellThumb h-[56px]); the picture is drawn whole in that box */
-    thumb: { pad: 28, share: 0.315, h: 56 },
-    /* task-510: the fit keeps fitPad points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad
-       (Small Pages :813, Mock 10 :8682). task-550 (MF-137; RR-1102; Mock 10 :111 --cw 340, :350-358, :8769-8784; prior: column { max: 430, pad: 32 },
-       the page column): the loading cover is cw points wide (at most the stage); its title is titlePt on screen (laid out at titlePt / fit, line
-       titleLine of its size) by at most fitPasses re-measures; the Lot Intelligence mark sits inline before the title at markEm of the title size, a gap
-       of markGap and a drop of markDrop (em); the card is moved so its title line (titleIn points into the card: pt 18, wordmark 20, gap 8, head mt 4)
-       meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
-    fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
+  /* task-572 C4 (PLAN-572-v2 2.9): the cover's members are deleted with the cover; the bottom-left mark's share and its fold fade stay. Prior: cardShift
+     30, cardScaleFrom 0.96, headShift 8, dealShift 20, dealScaleFrom 0.85, captionShift 4, captionFrom 0.2, live, thumb, fitPad 20, stillPad 24, cw 340,
+     titlePt 18, titleLine 1.08, markEm 1, markGap 0.3, markDrop 0.16, fitPasses 4, titleIn 50, titleAt 43, minTop 4 */
+  cover: { wordmark: 0.88, wordmarkOut: 300 },
 } as const;
 
 /** task-572 (MF-159; PLAN-572-v2 D9; mock v34 lockedLi :8392-8393, unlockedLi :8394): the closing's two kinds. chip names the stage text the count chip

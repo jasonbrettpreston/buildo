@@ -1,0 +1,21 @@
+# c4 red (jest, phone): the C4 tests and re-pins against the parent 33ab8e643 code (BuildAnimation.tsx, buildFrame.ts, buildAnimation.ts, reportPage.ts restored from HEAD on disk, then the C4 code put back). PLAN-572-v2 T26, T27, T33 (F15, F23, F28, F30), T34 (F10 re-pin); BA2, BA2b, BA7, BA8 and BA9 cover lines, BA25, W17. Removed cases (BA14, BA16-BA22, BA28, F28 x2, F29, F31, W4/W4b coverCellsOf lines, the property task-510 cover parts) have no red. Trimmed to failing names, first assertion lines and totals.
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F10 buildFrame.ts types no number of the timing table (the S9 form)
+    > 177 |     expect(typedIn(src)).toEqual([0.5, 0.7]);
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F15 the story ends before the hook gives up (39,790 ms below 60,000)
+    Expected: 1
+    Received: 0
+    > 239 |     expect(STILL_FRAME.model.opacity).toBe(1);
+  ● task-510 the room and the grown stage (F30; task-572 C4: F29 and F31 deleted with the cover) › F30 the room, the grown stage (never below the base) and the Reduce Motion stage
+    > 429 |     expect([still.grow.share, still.label, still.bylaw.opacity, still.model.opacity]).toEqual([0, null, 0, 1]);
+  ● Console
+    > 81 |         set({ answers: {} });
+    > 81 |         set({ answers: {} });
+    > 81 |         set({ answers: {} });
+  ● task-499 W the story on the report screen › W17 Reduce Motion: the house at rest and the still list, no server lines beside them, View report at min_ms (task-572 C4; prior: the still cover)
+    > 606 |     expect(screen.queryByTestId('build-cover', { includeHiddenElements: true })).toBeNull();
+  ● Test suite failed to run
+Test Suites: 3 failed, 3 total
+Tests:       4 failed, 82 passed, 86 total
+# buildAnimation.behaviour at the parent: both runs (the whole file, then -t "BA2 |BA2b|BA7 |BA8 |BA9 |BA25|T26|T27") ended in a jest heap crash
+# ("Jest worker ran out of memory and crashed"; "FATAL ERROR: Ineffective mark-compacts near heap limit"), not a pass: the parent draws build-cover,
+# and a failing queryByTestId(...).toBeNull() prints the test renderer's element. Green on the C4 tree: c4-green-mobile.txt.

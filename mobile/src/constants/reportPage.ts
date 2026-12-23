@@ -447,7 +447,9 @@ export const REPORT_PAGE_LAYOUT = {
  *  text-report-ink'; listClip 'relative h-[168px] overflow-hidden' (its height now by style, listClipHOf). C3b (D3): the Max Build label, the tick and
  *  the late and no-number forms leave the bubble; prior alertLabel 'text-[15px] leading-[20px] font-semibold text-report-muted', alertLate 'text-[24px]
  *  leading-[30px] font-normal text-report-ink', alertNone 'text-[22px] leading-[28px] font-normal text-report-ink', alertTick 'h-[18px] w-[18px]',
- *  alertTickHd 'h-[20px] w-[20px]'. */
+ *  alertTickHd 'h-[20px] w-[20px]'. C4: the loading cover's keys are deleted with the cover (the closing replaces it); cellThumb and readyMark stay.
+ *  Prior: coverLayer, loadCover (the page cover's class with pt-[18px]), loadWordmark, loadHead, loadTitle, loadMark, address and loadAddress (the page
+ *  address), loadGrid, loadItem, loadText, loadOptionTitle, glanceLabel, glanceMax, glanceValueRow, glanceValue (the page's) and coverPending. */
 export const BUILD_STAGE_LAYOUT = {
   root: 'w-full px-[16px] pt-[4px]',
   stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
@@ -503,23 +505,6 @@ export const BUILD_STAGE_LAYOUT = {
   cardId: 'w-[88px] text-[13px] leading-[18px] font-medium text-report-soft tabular-nums',
   cardTitle: 'flex-1 text-[13px] leading-[18px] font-medium text-report-soft',
   cardTick: 'h-[14px] w-[14px]',
-  coverLayer: 'absolute inset-0 items-center',
-  loadCover: REPORT_PAGE_LAYOUT.cover.replace('pt-[24px]', 'pt-[18px]'),
-  loadWordmark: 'px-[4px] text-[16px] leading-[20px] font-extrabold tracking-[-0.48px] text-report-ink',
-  loadHead: 'mt-[4px] px-[4px]',
-  loadTitle: 'font-bold text-report-ink tracking-[-0.27px]',
-  loadMark: '',
-  address: REPORT_PAGE_LAYOUT.address,
-  loadAddress: `${REPORT_PAGE_LAYOUT.address} px-[4px] pb-[8px]`,
-  loadGrid: 'mt-[4px] flex-row flex-wrap justify-start gap-x-[8px] gap-y-[12px]',
-  loadItem: 'w-[31.5%] gap-[4px] pb-[4px]',
-  loadText: 'gap-[1px] px-[2px] pt-[2px]',
-  loadOptionTitle: 'min-h-[32px] text-[12.5px] leading-[16px] font-semibold tracking-[-0.19px] text-report-ink',
-  glanceLabel: REPORT_PAGE_LAYOUT.glanceLabel,
-  glanceMax: REPORT_PAGE_LAYOUT.glanceMax,
-  glanceValueRow: REPORT_PAGE_LAYOUT.glanceValueRow,
-  glanceValue: REPORT_PAGE_LAYOUT.glanceValue,
-  coverPending: `${REPORT_PAGE_LAYOUT.glanceValue} ${REPORT_PENDING}`,
   cellThumb: 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky',
   // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
   stillScroll: 'w-full',

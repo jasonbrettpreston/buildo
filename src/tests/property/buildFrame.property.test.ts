@@ -24,13 +24,10 @@ vi.mock('@/constants/buildAnimation', async () => import(`${process.cwd()}/mobil
 vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));
 const PHONE = `${process.cwd()}/mobile/src/`;
 
-type Flip = { x: number; y: number; scale: number };
 const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as {
   elapsedAt: (now: number, mark: number) => number; STORY_END_MS: number; STAGE_ASPECT: number;
   roomOf: (slotH: number | null, rootY: number | null) => number | null;
   stageGrowOf: (s: number, base: number, room: number | null) => { share: number; stageH: number };
-  coverPlaceOf: (stageW: number, stageH: number, coverH: number | null) => { fit: number; y: number; target: Flip };
-  stillStageHOf: (coverH: number) => number;
   rollerAt: (t: number, k: number, target: number | null) => number; sampleOf: (k: number) => number; marks: () => { HOLD_AT: number };
   MOTION: Motion; SIZE: { cls: (h: number) => string };
 };
@@ -80,17 +77,16 @@ describe('task-492 F18 and task-499 F the stage frame, property', () => {
     }));
     expect(BUILD_STOPS).toHaveLength(8);
   });
-  it('task-510 the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage, the still stage is the cover plus 24', () => {
-    const { roomOf, stageGrowOf, coverPlaceOf, stillStageHOf, STAGE_ASPECT } = frame;
+  // task-572 C4 (PLAN-572-v2 section 7): the cover's fit, the flip target and the still stage leave with the cover (coverPlaceOf, stillStageHOf);
+  // the room and grown-stage parts stay. Prior title: "the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage,
+  // the still stage is the cover plus 24"
+  it('task-510 the stage is max(base, room) and never below its base', () => {
+    const { roomOf, stageGrowOf, STAGE_ASPECT } = frame;
     const done = marks().HOLD_AT + rows.BUILD_STAGE.stageGrow.dur;
     fc.assert(fc.property(fc.integer({ min: 320, max: 1024 }), fc.integer({ min: 450, max: 1300 }), fc.integer({ min: 60, max: 120 }), fc.integer({ min: 560, max: 760 }), (w, slotH, rootY, coverH) => {
       const base = w / STAGE_ASPECT, room = roomOf(slotH, rootY);
       const stageH = stageGrowOf(done, base, room).stageH;
-      const p = coverPlaceOf(w, stageH, coverH);
-      const fitOk = p.fit > 0 && p.fit <= 1 && (p.fit === 1 || coverH * p.fit <= stageH - 20 + 0.01);
-      const stageOk = Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01;
-      const inside = p.target.x > 0 && p.target.x < w && p.target.y > 0 && p.target.y < stageH;
-      return fitOk && stageOk && inside && stillStageHOf(coverH) === coverH + 24;
+      return Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01 && coverH > 0;
     }));
   });
 });
