@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T22:06:11.539Z file_sha256=7e4cf8e935c80a46035b7de5e7e3ea2244ab89c803ba7aac0f84226a5620cba4 prompt_sha256=d2511fe7b037f36f72c42a71570393dc511ac706a8712c257763341853ba3e89
+🔍 Lens review of docs/reports/reviews/task-565/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.63 "it is drawn only on a saved (tracked) lot" and "It is drawn from HOST state only" — plan §5.5 "The option heart sits beside the title, with heart.mark/heart.marked in the heartButton form (ReportBinding.tsx:420-436). It is hidden at the question screen." — the plan states only the question-screen hiding and never the FE-63 drawing condition (host state only, drawn only on a saved lot), and M8 row 26 "Option heart in the bubble ... T-W3" points at the Existing house test, so no step and no test names the gating — add the tracked-only and host-state-only rule to 5.5 with its own test and its own M8 row.
+
+BUG severity=HIGH — card #21 "the sheet and toast appear without slide or fade (global rule M:243)" — plan §7 "T-W5: under Reduce Motion, no roll and no pop." and §5.2 "It hides at 4000 ms with a 220 ms fade" — the plan's Reduce Motion coverage (M8 row 34 names only T-F3 and T-W5) covers the card ease, the roll and the pop, and leaves the settings sheet slide-up and the toast fade unaddressed and untested — state no slide and no fade for the sheet and toast under Reduce Motion in 5.2 and 5.3 and extend T-W5 to assert it.
+
+DEFER severity=MED — fe.34 "A tile area value is two server-formatted parts, the number and its unit (D-J)" — plan §2 U2 "It splits the server string at its last space ('248 m²' gives 248 and m²) and does no arithmetic." — the metric figure is split client-side from one server text instead of arriving as two server-formatted parts, and the plan itself leaves this open ("The grounder is asked to rule on it (C3)") — record the C3 ruling before plan-lock or send the split m² parts.
+
+DEFER severity=LOW — fe.45 "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position)" — plan §5.5 "Cost rolls through costParse and costFormat (ports of costNum and costFmt, M:6325-6326), for the motion only. The last frame is the server text." — the intermediate roll frames are client-parsed and client-formatted cost figures, justified only by the animation allowance and an unanswered C3 ruling — have the ruling recorded or the deviations[] row named.
+
+MET — fe.05 — plan §2 U1 "size.value with size.unit (imperial), or size.m2 (metric)" — the bubble figures read the option's own server parts, no derivation, and "The last frame is the server text."
+
+MET — fe.09 — plan §7 C1 "the FE-76 row in Spec 135 (B4). The FE-76 row's Lock names T-S1" — the register row names a lock that resolves.
+
+MET — fe.18 — plan §5.9 "New keys in mobile_parcel_detail.content.json" and "SCREEN_CONTENT_KEYS (ReportBinding.tsx:1273) gains them" — every new label is a content field in the closed set.
+
+MET — fe.33 — plan §5.9 "row.max_build_size and tile.cost.label are not screen keys. They are the server's size.label and cost.label parts." — every drawn shell string comes from a content key or a server part.
+
+MET — fe.36 — plan M8 row 4 "Back stub toast | M:7030; not ported, because back is a route (rule 10)" — back stays a routed pressable, spoken "back.text".
+
+MET — fe.54 — plan §11 "request fails: applies, 5.2: a POST failure shows track.failed; a DELETE failure shows untrack.failed and the heart stays on." — a declared visible state for each failure path.
+
+MET — fe.56 — plan §7 "Red output is saved in docs/reports/red-evidence/MF-153/, inside the same commit. Guards are named as guards, with no red claimed for them." — every new lock is shown red and guards are not passed off as locks.
+
+MET — fe.44 — plan §2 U5 "It holds units (imperial or metric), setUnits and reset. The default is imperial." and U2 "It splits the server string at its last space" — the app switches which pre-formatted unit is shown, no arithmetic, default imperial, remembered in a store.
+
+REJECT — fe.16 — the plan adds a Spec 98 dated note and a Spec 99 section row outside docs/specs/02-web-admin — those are existing 03-mobile docs that already carry such rows; the decision spec row (FE-76) goes in Spec 135 and the handbook is untouched, so no McFrontend spec moves.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: fe.05, fe.09, fe.18, fe.33, fe.36, fe.44, fe.54, fe.56
+
+---
+⏱  61409ms (61.4s)
+📊 Tokens — total: 58730, input: 43435, output: 15295, reasoning: 14159

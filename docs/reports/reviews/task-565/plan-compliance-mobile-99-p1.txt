@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T22:06:11.547Z file_sha256=c366ffc65446ea6a63820517ded9b24db7a75927d7a9081de0eb3095de88d73c prompt_sha256=fdadff4805f3b29f74a253f3cc2e53fa9d82dfb4782a35097e1e3686891d89a4
+🔍 Lens review of docs/reports/reviews/task-565/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #21 "and the sheet and toast appear without slide or fade (global rule M:243)" — plan §10 row 34 "34 Reduce Motion | M:243, 6224 | rm=1 | 11 | T-F3, T-W5" and §5.2 "It hides at 4000 ms with a 220 ms fade (M:7263-7264)" and §5.3 (no slide-up or Reduce Motion line for the sheet) — the sheet's 0.3 s slide-up (#11) and the toast's 220 ms fade are never suppressed under Reduce Motion and no named test covers them (T-F3 is the card height, T-W5 is roll and pop); M8 / #19 makes an unnamed mock behaviour card-failing — add the sheet slide (and its rm=1 suppression) and the toast fade suppression to 5.2/5.3 and extend T-W5 with a no-slide, no-fade assertion at rm=1.
+
+BUG severity=MED — acceptance #4 M4 "the frame's words are page-text keys and its sizes are data in reportSizing.ts; no literal in a binding" — plan §3 SIZING row "wordmark left 16, bottom 14: M:1324-1325" and §5.7 "build.wordmark sits at left 16, bottom 14 in the card" — four sizes the card names are absent from the SIZING data table and so would land as literals in a binding: the address pill 48 high and bold 16/20 (#13), the lot heart 22 pt (#13), the wordmark 800 13/16 and opacity .88 (#16) — add these rows to SIZING and cite them in 5.1, 5.2 and 5.7.
+
+DEFER severity=MED — RR-1347 "the app should mirror the mock 100%" — plan §5.4 "The mock's radial gradient (M:1440) is a noted difference (RR-1329, C6)." — the plan records the flat card background as a difference but no pasted ruling grants it; C6 is left to the grounder — obtain the ruling before lock or draw the gradient as the mock does.
+
+DEFER severity=LOW — Spec 99 §7.1 "Subscribe to every Zustand store and log every mutation with field-level diffs" — plan READER CHECK "mobile/src/lib/debug/stateDebug.ts: not changed, it dumps authStore state for debug only; there is no new field on that store" — the new unitsStore is not named as covered by the stateDebug hub (DEV mutation trace) — state in U5 how unitsStore mutations are subscribed, or name stateDebug.ts as changed and add it to the Files line.
+
+DEFER severity=LOW — acceptance #3 "RS-13 runs strict for every option the frame touches" — plan §13 "M3: met (G5)." and §6 "G5: node scripts/analysis/report-schema.mjs --check" — the plan answers M3 with the plain schema check only and never names an RS-13 strict run for the options whose parts the bubble now reads (U1) — add the RS-13 strict run to C1 and to close.
+
+DEFER severity=LOW — Spec 99 §6.3 "IS DISTINCT FROM gate on mutation" — plan U5 "It holds units (imperial or metric), setUnits and reset." — no same-value no-write gate is stated for setUnits (the segmented control can be pressed on the selected value) and the unitsStore tests are named only as "default, persist, reset" — state the §6.3 gate in setUnits and add a no-notify assertion on a repeat set.
+
+MET — §3 "Adding a field to the mobile app requires adding a row here" and §1 gate-keeper — plan U5 "Spec 99 gets a section 3.4c row (99_mobile_state_architecture.md:167-178)" with that file on the Files line — the new store and its MMKV blob are authorised by a matrix row in the same change.
+MET — §B5 / §8.5 — plan U5 "reset() is called in clearLocalSessionState after semiAnswers (authStore.ts:128)" and C4 guard "storeReset.coverage.test.ts:114-120 (floor of at least 6; 10 stores after)" — the new store is enumerated in the sign-out fan-out and the enumeration test is named as a guard.
+MET — §2.1 — plan U5 "uses Zustand with MMKV persist, in the semiAnswersStore pattern" — the units choice is not in the sensitive list (tokens, keys, payment credentials, government IDs, photo content) and reaches Layer 4a only through the exempt persist middleware.
+MET — §8.6 — READER CHECK "mobile/scripts/check-spec99-matrix.mjs: not changed, it checks only the section 3.1 profile table; the new row goes in section 3.4c" — no server field is added, so the schema-vs-matrix check stays green.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 2
+Rules met: none
+
+---
+⏱  79565ms (79.6s)
+📊 Tokens — total: 72058, input: 51626, output: 20432, reasoning: 19289

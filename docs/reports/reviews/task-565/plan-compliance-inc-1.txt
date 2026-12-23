@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T22:06:11.567Z file_sha256=2b97ef67cedd5ca362130621721a98755eaa40cbb6e06fd2f4dfed071ff66354 prompt_sha256=79eb8a7d7a2d154abe8bfc8edc796ecfc5754c97f76e6eec91e64991e89376b6
+🔍 Lens review of docs/reports/reviews/task-565/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #21 "the sheet and toast appear without slide or fade (global rule M:243)" — PLAN-565-v2 5.2 "It hides at 4000 ms with a 220 ms fade (M:7263-7264)." — clause unmet: no Reduce Motion path or test for the toast fade or settings sheet slide, T-W5 covers only roll and pop — add RM skips for toast and sheet and assert in T-W5.
+BUG severity=HIGH — #11 "scrim tap closes, Escape closes (M:7042), Android Back closes it, slide-up 0.3 s and none under Reduce Motion" — PLAN-565-v2 5.3 "The sheet is a gorhom BottomSheet in the Add-lot-size form (ReportPageHost.tsx:305-320)." — clause unmet: plan names Close and Back only, no scrim tap, Escape, slide-up 0.3 s or RM path — add handlers and tests for scrim, Escape, slide and RM.
+BUG severity=HIGH — #16 "MaxBLD wordmark sits at the picture card's bottom left, left 16, bottom 14, 800 13/16, opacity .88, never interactive" — PLAN-565-v2 5.7 "build.wordmark sits at left 16, bottom 14 in the card (M:1324-1325)." — clause unmet: plan omits 800 13/16, opacity .88 and non-interactive rule — add typography, opacity and pointerEvents none with a test.
+BUG severity=HIGH — #25 "use existing components and tokens ... REPORT_SHEET, H.scrim, REPORT_HEART, the Heart, X, Info, ChevronLeft icons and one added Settings icon ... no new component file" — PLAN-565-v2 5.3 "The sheet is a gorhom BottomSheet in the Add-lot-size form" — clause unmet: REPORT_SHEET, H.scrim and X are not named and no new-component guard is stated — bind those tokens/icons and state no new component file.
+BUG severity=HIGH — #18 "not only report&hint=0&ld=0 (report-compare.mjs:36)" and "text 160 and 200 are measured" — PLAN-565-v2 8 "A new set, shell: the subset, plus 768x1024 at text 100 and 130 across states 0, long, nf, err and rm" — clause unmet: shell set has no landing ld=0, text 160/200, state part, or DOM gear/settings measurement — add those rows and DOM collectors.
+BUG severity=HIGH — #13 "the lot heart (22 pt, the existing Heart icon and REPORT_HEART) inside the pill replacing the Track this lot button" — PLAN-565-v2 5.2 "It is a 48 hit Button with the Heart icon, which is already in ICONS." — clause unmet: no 22 pt, inside-pill placement or REPORT_HEART binding — place it inside the pill at 22 pt and use REPORT_HEART.
+BUG severity=HIGH — #27 "from the chip band's top to the tabs, at least 200 high" — PLAN-565-v2 5.10 "its height is max(200, slot - top)" — clause unmet: T-N1 measures slot instead of tabs top, against the plan data row "height = max(200, tabs top - top)" — assert height from tabs top.
+DEFER severity=MED — Scope-Grounder-N8 "it depends on ADOPT.LOADER-2 (task-572), not task-564" — PLAN-565-v2 "Order and dependencies: it depends on ADOPT.LOADER (task-564)." — plan names the wrong predecessor and keeps a stale dependency — change dependency to task-572 and keep loader-slot ownership with task-576.
+MET — #12 — PLAN-565-v2 2 U1-U6 — Units reads option parts, no maths, store default imperial, reset at sign-out.
+MET — #22 — PLAN-565-v2 3 Resize and T-F2 — reportSizing pure, window change re-derives with no remount.
+MET — #8 — PLAN-565-v2 C2 and G2-G3 — reportSizing exists, 430 column removed, golden re-pinned, props goldens writer and check.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 8
+Rules met: none
+
+---
+⏱  70892ms (70.9s)
+📊 Tokens — total: 53302, input: 34031, output: 19271, reasoning: 18291

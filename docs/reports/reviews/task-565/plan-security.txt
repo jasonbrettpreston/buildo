@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-12-23T22:06:11.569Z file_sha256=a037002be7399042169481269dd903f70da278f6e025986bb89695661e398bf7 prompt_sha256=e802a5eb08ab4b0c1761948b318e6f117e7a541e1063347b3420eac3c7e91a78
+🔍 Lens review of docs/reports/reviews/task-565/context-r1.md (model: deepseek-reasoner)
+
+This change touches auth (the sign-out store reset in mobile/src/store/authStore.ts and the lot-tracking POST/DELETE writes on the signed-in user's own record) and PII (the lot address drawn in the top bar and used as an accessibility label); it touches no money, no entitlement gate and no admin surface.
+
+REJECT — 5.2 "Not tracked: a press runs save_lot (POST)." and "undo_track runs remove (DELETE, useTrackedLots.ts:118-152)" — a new delete path for tracked lots from the report heart (retiring RR-0535 Q2 A "removal in Manage only") looks like a widening of who can remove a record — it removes only the caller's own tracked-lot row through the existing session-bound useTrackedLotWrites().remove, the widening is an operator-grounded scope decision (Scope-Grounder-S5 item 4), and the server-side check on that DELETE is outside the diff and cannot be seen.
+REJECT — 4 K3 "The toast and Undo are keyed by parcelId. An Undo for lot A pressed after lot B opens does nothing." — the pre-change shape could let an Undo fire a DELETE against the wrong parcel after a lot switch — the plan keys the toast and Undo by parcelId, clears the timer on parcel change, and T-K1 step 5 asserts that an Undo after the switch does not DELETE lot A.
+REJECT — 4 K1 "saved and saveFailed (:64-65) are not keyed by parcelId, so a second lot inherits tracked or failed." — cross-lot state that could draw a heart as tracked or a stale failure on the wrong lot — replaced by savedFor, failedFor and removedFor compared with parcelId with T-K1 red before the change.
+REJECT — 5.2 "Its label is {text: shell.track.track_named or shell.track.tracked_named, vars: {addr}} (syncTrack M:6919)." — the lot address in a label looks like PII exposure — it is on-device screen-reader text for the lot the user is already viewing, not written to a log, a URL or a cache entry.
+DEFER severity=LOW — 8 "report-compare.tsx gains dev-only inputs: address, units, track, openSettings, a frozen story clock, and the 44/83 inset." — confirm the harness route mobile/app/(auth)/report-compare.tsx stays out of production builds now that it accepts a supplied address and track state — if it ships, a signed-in user can mount the shell with arbitrary inputs, and whether the lookup and limit checks are re-applied server-side cannot be seen in this diff.
+DEFER severity=LOW — 2 U5 "reset() is called in clearLocalSessionState after semiAnswers (authStore.ts:128)." — the Units choice is persisted in MMKV, so any sign-out path that misses this reset leaves the previous user's unit preference for the next user on a shared device — not sensitive on its own, keep it pinned by the storeReset coverage test named in C4.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, PII
+
+---
+⏱  17789ms (17.8s)
+📊 Tokens — total: 54711, input: 51186, output: 3525, reasoning: 2836

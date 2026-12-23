@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T22:06:11.570Z file_sha256=88a8c832b6a321f6958069f49b0b948907c9e961cd06c2a088525de887993de1 prompt_sha256=79c3aaca14062aaa3c8bf9ce9aa74d47ce701ed4c804ffb0696ee9df2a22126d
+🔍 Lens review of docs/reports/reviews/task-565/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #3 "M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the frame touches." — "M3: met (G5)." — clause unmet: the plan names only the G5 report-schema check and no RS-13 strict run for the options the frame touches. — add the RS-13 strict command and result for every touched option in C1/C2 and name its test.
+BUG severity=HIGH — acceptance #11/#21 "slide-up 0.3 s and none under Reduce Motion" and "the sheet and toast appear without slide or fade (global rule M:243)" — "Reduce Motion: applies, 5.2, 5.4 and 5.5: no ease, no roll and no pops" — clause unmet: 5.3 sheet slide and 5.2 toast fade under Reduce Motion are not planned and T-W5 tests only roll and pop. — add the sheet and toast Reduce Motion steps and tests in 5.2, 5.3 and T-W5/T-U.
+BUG severity=HIGH — acceptance #13 "the lot heart (22 pt, the existing Heart icon and REPORT_HEART) inside the pill replacing the Track this lot button" — "On the right: the lot heart, then the gear." — clause unmet: the plan puts the heart among the right-side bar buttons, not inside the address pill, and omits 22 pt and REPORT_HEART. — move the heart into the 48 high address pill, name 22 pt and REPORT_HEART, and update 5.1/5.2 and T-B1.
+BUG severity=HIGH — acceptance #16 "The MaxBLD wordmark sits at the picture card's bottom left, left 16, bottom 14, 800 13/16, opacity .88, never interactive" — "build.wordmark sits at left 16, bottom 14 in the card (M:1324-1325)." — clause unmet: the plan records only position and omits 800 13/16, opacity .88 and non-interactive. — add the wordmark type, opacity and non-interactive rules to 5.7 and a test.
+BUG severity=HIGH — acceptance #25 "REPORT_SHEET, H.scrim, REPORT_HEART, the Heart, X, Info, ChevronLeft icons and one added Settings icon" — "The sheet is a gorhom BottomSheet in the Add-lot-size form" — clause unmet: the plan names BottomSheet and the Heart icon but does not bind REPORT_SHEET, H.scrim or REPORT_HEART for the sheet, toast, bubble and cost note. — name each required token in 5.2, 5.3, 5.5 and 5.6 and assert reuse in tests.
+BUG severity=HIGH — acceptance #2 "text 100, 130, 160, 200; width 390, 360, 768; height s, t, m, l; state 0, long, part, rm; the loader start for the bar only" — "A new set, shell: the subset, plus 768x1024 at text 100 and 130 across states 0, long, nf, err and rm" — clause unmet: the shell set does not name heights s/t/m/l, state part, text 160/200 or the bar-only loader start, so the required evidence is not regenerated. — add those SWITCHES and states to set shell and T-H rows.
+BUG severity=HIGH — RR-1347 "the app should mirror the mock 100%" — "The background is H.inner with radius 22. The mock's radial gradient (M:1440) is a noted difference (RR-1329, C6)." — clause unmet: the plan knowingly draws the card background flat and cites no pasted ruling for that deviation. — port the available gradient treatment or record and quote an operator ruling that authorises the flat background.
+MET — acceptance #8 — "C2, frame" — the 430 px column is removed, the golden pin is re-pinned, G2 rewrites the props goldens and G3 checks report-page-capture.
+MET — acceptance #22 — "reportSizing({slot:{w,h}, window:{w,h}, fontScale, category: new, ren, rent or q})" — host state re-derives on slot, window and font scale with T-F2.
+MET — acceptance #23 — "The BackHandler chain (ReportPageHost.tsx:234-239) gains costNote, then settingsOpen, ahead of options, sheet and detail." — cost note, settings, panel and detail-sheet order are named.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 43   Unmet: 7
+Rules met: none
+
+---
+⏱  61711ms (61.7s)
+📊 Tokens — total: 46581, input: 30281, output: 16300, reasoning: 15261

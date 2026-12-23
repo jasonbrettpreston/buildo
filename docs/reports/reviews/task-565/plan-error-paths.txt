@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-23T22:06:11.562Z file_sha256=a037002be7399042169481269dd903f70da278f6e025986bb89695661e398bf7 prompt_sha256=09a396f9e5cd390d49e252bdfb98a7f70733e203c0f9221d1efb7ad56520a18f
+🔍 Lens review of docs/reports/reviews/task-565/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-565-v2 §5.2 "Not tracked: a press runs save_lot (POST). On a 200, the toast shows tracked.text with an Undo (shell.undo) at top 70." — tracked flips only on the 200, so a second tap before the response sees not-tracked again and sends a second POST (and a double tap on Undo sends two DELETEs), with no in-flight flag, no disabled state and no dedup key named — hold a per-parcel pending flag that blocks the press until the write settles, and state the server key that makes a repeat POST/DELETE a no-op
+BUG severity=MED — PLAN-565-v2 §4 K1 "tracked (:75) reads list membership or savedFor, and reads false after removedFor." — after an untrack sets removedFor, a later save on the same parcel sets savedFor but the plan never names where removedFor clears, so a retrack can keep the heart off, and no listed test covers track, untrack, track on one parcel — clear removedFor for the parcel on the save 200 and add that sequence to the red tests
+DEFER severity=MED — PLAN-565-v2 §11 "request fails: applies, 5.2: a POST failure shows track.failed; a DELETE failure shows untrack.failed and the heart stays on." — the C3 red list names only T-B3 "a DELETE 500 shows untrack.failed.", so the claimed POST failure path and the stays-on state after a failed DELETE have no failing test — add a POST 500 test and assert the heart stays on inside T-B3
+DEFER severity=MED — PLAN-565-v2 §4 K3 "The timer is cleared on unmount and on a parcel change." — on the same parcel an Undo followed by a re-track inside 4000 ms shows a new toast while the old hide timer still runs and hides it early — clear any pending hide timer whenever a toast is shown
+DEFER severity=MED — PLAN-565-v2 §7 C5 "- ReportPageHost.tsx: shownOption, costNote, the roll rAF." — no cancellation of the roll rAF on unmount or at the start of a second roll is named, so a remount or a repeated option change can leave two loops writing bubble state — keep the frame id and cancel it on unmount and before each new roll
+DEFER severity=MED — PLAN-565-v2 §11 "a tracked-list read error draws the heart off, and a press sends a POST." — a lot already tracked on the server, drawn off after a read error, then gets a second POST with no dedup key or conflict response named — name the unique key server-side or refetch the tracked list before writing on this path
+DEFER severity=LOW — PLAN-565-v2 §2 "Units reads unitsStore, which holds imperial until MMKV rehydrate." — the first frame after a cold start with metric saved draws imperial and flips on rehydrate, a transient wrong unit in the bubble and segment — hydrate before first paint or gate the figure on hydration
+REJECT — PLAN-565-v2 §4 T-K1 "Undo after the switch does not DELETE A." — a stale Undo for lot A pressed after lot B opens — handled, the toast and Undo are keyed by parcelId and the timer is cleared on a parcel change
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (POST/DELETE failure, MMKV read error), empty (no accepted option, null address, missing m2 part), retry/time-out (toast 4000 ms timer, no request timeout named), double-submit (heart tap, Undo tap, re-track), degrade (tracked-list read error, MMKV), idempotency (no write key named)   Unguarded: 5
+
+---
+⏱  34533ms (34.5s)
+📊 Tokens — total: 59582, input: 51196, output: 8386, reasoning: 7557

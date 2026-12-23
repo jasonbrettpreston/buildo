@@ -1,0 +1,45 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T22:06:11.538Z file_sha256=f9ad5a829ff09cd26c6c85caa09bb13302dafec8f5eb09b2dfa13cb5215e3340 prompt_sha256=68047fa37c9cf3279b99bd28aad53314c2990109e09c86b3d692ffb8ebbff662
+🔍 Lens review of docs/reports/reviews/task-565/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #21 "the sheet and toast appear without slide or fade (global rule M:243)" — plan "Reduce Motion: applies, 5.2, 5.4 and 5.5: no ease, no roll and no pops" and table row "34 Reduce Motion | M:243, 6224 | rm=1 | 11 | T-F3, T-W5" — the settings sheet slide (5.3) and the toast fade (5.2) are named in neither the Reduce Motion paths nor any test; T-F3 is card ease and T-W5 is roll and pop; clause unmet — add 5.3 and the toast fade to sections 5.2, 5.3 and 11 and add or extend a test that the sheet and toast appear with no animation under rm.
+
+BUG severity=HIGH — acceptance #13 "address pill 48 high with the address bold 16/20" and acceptance #16 "800 13/16, opacity .88" — plan SIZING row "wordmark left 16, bottom 14: M:1324-1325" and "bar 64 (CSS M:920-925) plus the chip band 56 (M:928) give TOP 120" — the pill height 48 and 16/20 type, the lot heart 22 pt, the gear 44 drawn circle and the wordmark 800 13/16 opacity .88 are absent from the SIZING table and from 5.1, 5.2, 5.3 and 5.7, so M4's no literal in a binding and sizes as data cannot hold — add these values to SIZING and state them in 5.1, 5.2, 5.3 and 5.7.
+
+DEFER severity=MED — acceptance #6 "both seat answers are recorded as finding lines and ruled by the grounder" — plan "M6: met at close." and "The integration seat is given the standard's whole-mock sentence (mcadopt-standard.md:32) and the four lists" — no seat answer finding line or grounder ruling appears in the plan; a plan-stage acceptance carried as a close claim is unmet — record both seat answers and the grounder's ruling in the plan before lock.
+
+DEFER severity=MED — acceptance #3 "RS-13 runs strict for every option the frame touches" — plan "G5: node scripts/analysis/report-schema.mjs --check ... This is M3, green at the first edit and at close." — no step, command or result line for RS-13 strict appears anywhere in the plan; only the schema check is named — add the RS-13 strict run for the options the frame touches with its result line in C1 and C5.
+
+DEFER severity=MED — RR-1347 "the app should mirror the mock 100%" — plan "The background is H.inner with radius 22. The mock's radial gradient (M:1440) is a noted difference (RR-1329, C6)." — a mock drawing in this card's area (cited in M8 row 15 "Card ease | M:6559-6566, 1440 | rm=1 | 5.4 | T-F3") is drawn flat, ruled open by the planner with no closing card and no pasted ruling — port the gradient with an existing token or record the grounder ruling and the owning card.
+
+DEFER severity=MED — Spec 98 §8.1 "idempotency tests for every bridge (B1 server→TanStack, ... B5 sign-out reset, ...)" — plan "unitsStore tests: default, persist, reset." with "reset() is called in clearLocalSessionState after semiAnswers (authStore.ts:128)" — the new B5 fan-out member has no idempotency test named, and the authStore fan-out test the spec names (store.test.ts) is not in the READER CHECK; unexplained 0 is claimed — add an idempotent reset assertion for unitsStore (reset twice, sign-out twice) and name the B5 fan-out test as a reader to re-run.
+
+DEFER severity=LOW — Spec 98 dated note 2026-11-24 "there is no phone lint step. The phone app has no lint tool installed" — plan S1 "typecheck and lint." — the pre-station list names lint with no command, which reads as the phone lint the spec removed — name the repo-level lint command or drop lint for mobile.
+
+DEFER severity=LOW — acceptance #12 "Units changes the top bubble's size figure and the loader bubble's size figures (storyRowsOf reads oN.size.m2 in metric)" — plan row "11 Units loader | M:8049 | units=m2&ld=1 | U4 | T-W1" with "T-W1: the o1 bubble shows 2,670 sq ft, then 248 m² after the switch." — T-W1 is the top bubble; no named test exercises storyRowsOf in metric for the loader bubble — add a storyRowsOf metric assertion to T-W1 or a loader row test.
+
+MET — §8.5 — plan "unitsStore.ts uses Zustand with MMKV persist, in the semiAnswersStore pattern ... reset() is called in clearLocalSessionState after semiAnswers (authStore.ts:128)" — the new store carries reset() in clearLocalSessionState and the guard storeReset.coverage.test.ts is named.
+
+MET — §8.3 — plan "reportScreen.gateStability.behaviour.test.tsx: not changed, it mounts the route with the page_v21 view and asserts no remount; K1 keys local state without a remount" — no isFetching enters a render gate.
+
+MET — acceptance #8 — plan "reportScreens.golden.test.ts:589-590 (the 430 pin)" re-pinned with a dated comment, G2 "REPORT_PROPS_WRITE=1 npx jest __tests__/reportScreens.golden.test.ts", G3 check.
+
+MET — acceptance #22 — plan "The host keeps {slot, window, fontScale} in state from onLayout, useWindowDimensions and PixelRatio.getFontScale. A change re-derives the sizes with no remount." with T-F2.
+
+MET — acceptance #23 — plan "The BackHandler chain (ReportPageHost.tsx:234-239) gains costNote, then settingsOpen, ahead of options, sheet and detail."
+
+MET — acceptance #25 — plan "one added Settings icon in SurfaceRenderer.tsx ICONS; no new component file" with the Add-lot-size BottomSheet reused.
+
+MET — MF-147 dated note "writes evidence tables of keys and measures only, never a mock page, text or snapshot" — plan "M7: met (the mock reader stays in scratch)" and C7 runs the comparison as a lane step.
+
+MET — acceptance #9 — plan "Back is a 48 hit Button holding a 44 round View and ChevronLeft at 20" with T-B6 and T-B5 for the loader-live path.
+
+REJECT — Decisions naming this task RR-0535 "report button reads Tracked" — the lot heart replaces the Track this lot button and untracks on press — the Scope-Grounder-S5 note (4) retires RR-0535 Q2 A under RR-1347/RR-1352 and acceptance #13 puts the heart in the bar as the mock draws it.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 31   Unmet: 6
+Rules met: §8.2, §8.3, §8.5
+
+---
+⏱  93543ms (93.5s)
+📊 Tokens — total: 59256, input: 33483, output: 25773, reasoning: 24127
