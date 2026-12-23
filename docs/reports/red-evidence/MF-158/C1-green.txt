@@ -1,0 +1,63 @@
+C1 green (task-126, the phone fix): the same tests with the three hook lines; then the phone files that read the hook; then the Spec 99 lint after the :245 note; then the mutation proofs of the locks P4, P5, P5b, P6, P8 and P10.
+
+command: cd mobile && npx jest __tests__/useParcelLookup.test.ts __tests__/reportChecked.behaviour.test.tsx __tests__/reportPage.behaviour.test.tsx -t task-126|P10 --verbose
+head: 63da91662b71c976abc75b6c8bf180da7536dcc5 (working tree: the commit's staged change)
+
+Test Suites: 3 passed, 3 total
+Tests:       182 skipped, 14 passed, 196 total
+
+command: cd mobile && npx jest __tests__/useParcelLookup.test.ts __tests__/reportChecked.behaviour.test.tsx __tests__/reportPage.behaviour.test.tsx __tests__/reportScreen __tests__/semiQuestionPage.behaviour.test.tsx __tests__/useAnswerParcelLookup.hook.test.tsx __tests__/maxbldAppGate.behaviour.test.tsx __tests__/parcelSearchScreen.behaviour.test.tsx __tests__/spec99.mandates.lint.test.ts
+head: 63da91662b71c976abc75b6c8bf180da7536dcc5 (working tree: the commit's staged change)
+
+Test Suites: 11 passed, 11 total
+Tests:       390 passed, 390 total
+
+command: cd mobile && npx jest __tests__/spec99.mandates.lint.test.ts
+head: 63da91662b71c976abc75b6c8bf180da7536dcc5 (working tree: the commit's staged change)
+
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+
+Mutation proofs (each applied alone to the working tree at head 63da91662b71c976abc75b6c8bf180da7536dcc5 plus this commit's change, the named test run, then restored byte for byte)
+
+P4 L (mutation: fastDone false until the report read lands, the old gate)
+  mutation: src/hooks/useParcelLookup.ts: "const fastDone = !sendFast || checking.isError || checking.data !== undefined;" -> "const fastDone = !sendFast || checking.isError || (checking.data !== undefined && !checking.data.page);"
+  command: cd mobile && npx jest __tests__/reportChecked.behaviour.test.tsx -t "P4 "
+    ● task-126 the pictures on the first open of a stored lot › P4 the stored fast page is drawn before the report read lands
+  Tests:       1 failed, 43 skipped, 44 total
+  restored: true
+
+P5 L (mutation: the error arm clears view)
+  mutation: src/components/surfaces/ReportBinding.tsx: "  if (q.gaveUp) return { view: null, lifecycle: 'error', screen: 'error' };\n" -> "  if (q.gaveUp || q.isError) return { view: null, lifecycle: 'error', screen: 'error' };\n"
+  command: cd mobile && npx jest __tests__/reportChecked.behaviour.test.tsx -t "P5 "
+    ● task-126 the pictures on the first open of a stored lot › P5 the report read fails (500) after a stored fast page: the page stays, no wall and no error screen
+  Tests:       1 failed, 43 skipped, 44 total
+  restored: true
+
+P5b L (mutation: retry on 429)
+  mutation: src/hooks/useParcelLookup.ts: "    !(err instanceof RateLimitError) &&\n    !(err instanceof ApiError && (err.status === 400 || err.status === 403)) &&" -> "    !(err instanceof ApiError && (err.status === 400 || err.status === 403)) &&"
+  command: cd mobile && npx jest __tests__/reportChecked.behaviour.test.tsx -t "P5b "
+    ● task-126 the pictures on the first open of a stored lot › P5b a 429 on the report read after a stored fast page: the page stays drawn and the read is not retried
+  Tests:       1 failed, 43 skipped, 44 total
+  restored: true
+
+P6 L (mutation: sendFast true)
+  mutation: src/hooks/useParcelLookup.ts: "const sendFast = !cachedPage && !(semi !== undefined && seeded);" -> "const sendFast = true;"
+  command: cd mobile && npx jest __tests__/reportChecked.behaviour.test.tsx -t "P6 "
+    ● task-126 the pictures on the first open of a stored lot › P6 a lot opened before on this phone sends no fast read and skips the lines (RR-0485 item 5)
+  Tests:       1 failed, 43 skipped, 44 total
+  restored: true
+
+P8 L (mutation: the report read enabled before the fast read settles)
+  mutation: src/hooks/useParcelLookup.ts: "const report = useParcelLookup(parcelId, semi, fastDone);" -> "const report = useParcelLookup(parcelId, semi, true);"
+  command: cd mobile && npx jest __tests__/reportChecked.behaviour.test.tsx -t "P8 "
+    ● task-126 the pictures on the first open of a stored lot › P8 a fast read with no page keeps today's order: the report read only after the fast read settles, and the lines play
+  Tests:       1 failed, 43 skipped, 44 total
+  restored: true
+
+P10 L (mutation: the page remounted on the data change, a new key)
+  mutation: __tests__/reportPage.behaviour.test.tsx: "    r.rerender(page(withImg()));" -> "    r.rerender(<React.Fragment key=\"remount\">{page(withImg())}</React.Fragment>);"
+  command: cd mobile && npx jest __tests__/reportPage.behaviour.test.tsx -t "P10"
+    ● task-485 the main pictures on the phone (MF-130) › P10 the same page re-rendered with its pictures shows them and keeps the shown section
+  Tests:       1 failed, 114 skipped, 115 total
+  restored: true

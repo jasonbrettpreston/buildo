@@ -35,8 +35,8 @@ jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }), useHeart: () => null }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
-import { ApiError, ReportLimitError } from '@/lib/errors';
-import { reportClock } from '@/hooks/useParcelLookup';
+import { ApiError, RateLimitError, ReportLimitError } from '@/lib/errors';
+import { reportClock, storeAnsweredLookup } from '@/hooks/useParcelLookup';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { storyRowsOf } from '@/components/surfaces/ReportBinding';
 import { marks } from '@/lib/buildFrame';
@@ -607,5 +607,121 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.getByTestId('build-animation').props.accessibilityLabel).toBe(OWN['build.a11y']);
     await tick(STORY_MS);
     expect(announce.mock.calls).toEqual([[CHECKED.summary]]);
+  });
+});
+
+// task-126 (C1, plan section 5 P3 to P12; RR-0485 item 5, "Always - except for a tracked/stored lot or one that has previously been opened"; dated
+// 2026-12-22): a page the fast read finds is stored stale, so the report read always follows and fills the pictures the fast read skips (lookup-flow.ts
+// reads no pictures on the fast read). Every page here spreads the golden VIEW (plan fold F18), never an inline page shape.
+describe('task-126 the pictures on the first open of a stored lot', () => {
+  const IMG = { asset_id: '00000000-0000-4000-8000-000000000001', alt: 'Option 1 main', caption: 'Not from a survey. Illustrative.', src: 'https://store.test/o1.png', expires_at: '2099-01-01T00:00:00.000Z' };
+  const STORED = answer({ page: VIEW }); // the fast read's stored page: no pictures
+  const FULL = answer({ page: { ...VIEW, images: { o1: IMG } } }); // the report read's page: the pictures signed
+  // the drawn Image carries its source as a list of one { uri, cacheKey } (ReportPageHost sourceOf), the uri being the signed link
+  const srcOf = (): string | undefined => (screen.getByTestId('report-o1-image').props as { source: { uri: string }[] }).source[0]?.uri;
+  it('P3 the fast read returns a stored page with no images: the report read is sent and the page gains its pictures', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => after(1000, FULL);
+    mount();
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    expect(screen.queryByTestId('report-o1-image')).toBeNull();
+    await tick(1500);
+    expect(calls).toEqual({ fast: 1, report: 1 });
+    expect(srcOf()).toBe(IMG.src);
+  });
+  it('P4 the stored fast page is drawn before the report read lands', async () => {
+    fast = () => Promise.resolve(STORED);
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 1, report: 1 });
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+  it('P5 the report read fails (500) after a stored fast page: the page stays, no wall and no error screen', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => Promise.reject(new ApiError(500, 'boom'));
+    mount();
+    await tick(8000);
+    expect(calls.report).toBe(4);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    expect(screen.queryByText(LIFE.error!)).toBeNull();
+    expect(screen.queryByTestId('parcel-wall-limit')).toBeNull();
+  });
+  it('P5b a 429 on the report read after a stored fast page: the page stays drawn and the read is not retried', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => Promise.reject(new RateLimitError(30));
+    mount();
+    await tick(8000);
+    expect(calls.report).toBe(1);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    expect(screen.queryByText(LIFE.error!)).toBeNull();
+  });
+  it('P6 a lot opened before on this phone sends no fast read and skips the lines (RR-0485 item 5)', async () => {
+    client.setQueryData(['parcel-lookup', 'PIN-777'], FULL.data); // the earlier open's report read, fresh
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 0 });
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+  it('P7 a seeded answered lot sends no second fast read and exactly one report read; the seed page draws first, with no check lines', async () => {
+    storeAnsweredLookup(client, 'PIN-777', STORED.data as never, 'yes');
+    report = () => after(1000, FULL);
+    mount();
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    await tick(1500);
+    expect(calls).toEqual({ fast: 0, report: 1 });
+    expect(srcOf()).toBe(IMG.src);
+    useSemiAnswersStore.getState().reset();
+  });
+  it('P8 a fast read with no page keeps today\'s order: the report read only after the fast read settles, and the lines play', async () => {
+    fast = () => after(1000, FAST);
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 1, report: 0 });
+    await tick(1000);
+    expect(calls).toEqual({ fast: 1, report: 1 });
+    expect(screen.getByText(OWN['checks.label']!)).toBeTruthy();
+  });
+  it('P9 the stored fast page carries a lapsed picture link: after the report read lands the picture carries the fresh link', async () => {
+    fast = () => Promise.resolve(answer({ page: { ...VIEW, images: { o1: { ...IMG, src: 'https://store.test/o1-old.png', expires_at: '2000-01-01T00:00:00.000Z' } } } }));
+    report = () => after(1000, FULL);
+    mount();
+    await tick(0);
+    expect(screen.queryByTestId('report-o1-image')).toBeNull(); // liveDataOf drops the lapsed link
+    await tick(1500);
+    expect(srcOf()).toBe(IMG.src);
+  });
+  it('P11 a fast read returns a page and the report read then answers page null: the screen ends on the miss screen', async () => {
+    fast = () => Promise.resolve(STORED);
+    report = () => after(1000, MISS);
+    mount();
+    await tick(1500);
+    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
+    expect(screen.queryByTestId('report-page')).toBeNull();
+  });
+  it('P11 with the page on screen (opened true): the report read answering page null still ends on the miss screen', async () => {
+    fast = () => Promise.resolve(answer({ page: VIEW, whatWeChecked: CHECKED }));
+    report = () => after(CHECKED.min_ms + 3000, MISS);
+    mount();
+    await tick(CHECKED.min_ms + 500);
+    fireEvent.press(screen.getByTestId('report-open'));
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
+    await tick(3000);
+    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
+  });
+  it('P12 the lot of C12 stored, seeded through storeAnsweredLookup (stale): one report read, with semi=answered', async () => {
+    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
+    storeAnsweredLookup(client, 'PIN-777', STORED.data as never, 'yes');
+    report = () => after(100, FULL);
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 1 });
+    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
+    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
+    useSemiAnswersStore.getState().reset();
   });
 });

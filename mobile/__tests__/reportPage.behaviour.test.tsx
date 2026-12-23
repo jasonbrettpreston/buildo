@@ -953,6 +953,20 @@ describe('task-485 the main pictures on the phone (MF-130)', () => {
     const desk = { field: 'o3', label: 'Option 3', caption: IMG.caption, expires_at: IMG.expires_at, desktop: { asset_id: IMG.asset_id, alt: IMG.alt, src: 'https://store.test/o3-desk.png', expires_at: IMG.expires_at } };
     expect(ReportPageViewSchema.parse({ ...view('page_v21'), images: { o1: IMG, o3: desk } }).images).toEqual({ o1: IMG });
   });
+  // task-126 (C1, plan section 5 P10; dated 2026-12-22): after a stored fast page the report read lands with the pictures; the same page re-rendered with
+  // IMG added shows the picture parts and keeps the open section (no remount, no return to the story). Lock: a remount (a new key) closes the section.
+  it('P10 the same page re-rendered with its pictures shows them and keeps the shown section', () => {
+    const page = (v: PageView) => <ReportPageHost view={v} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />;
+    const r = render(page(view('page_v21')));
+    fireEvent.press(screen.getByTestId('report-o1-size-open'));
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    expect(screen.queryByTestId('report-o1-image')).toBeNull();
+    r.rerender(page(withImg()));
+    expect(screen.getByTestId('report-o1-image')).toBeTruthy();
+    expect(within(screen.getByTestId('report-o1-picture')).getByText(IMG.caption)).toBeTruthy();
+    expect(screen.getByTestId('report-o1-size-panel')).toBeTruthy();
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+  });
 });
 
 // task-520 (MF-125 C2; RR-1070 draft v4 candidate 5 :1821; Spec 90 section 9, 44 px; FE-45 device state, Spec 99 nothing stored): the By-laws that apply list on
