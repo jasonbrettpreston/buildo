@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:39:00Z'
+updated_date: '2026-12-23T08:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -719,4 +719,6 @@ Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrato
 2026-12-23 C1 (lane mcchips564): the six VIEW-S owed entries tagged task-126 are deleted from report-page.json (owed 38 -> 32); TG3 (pinned 5), TG4 (32), T6 with T6b, the gallery sideProblems and E-GAP (158 gaps, 136 with a task, 22 NO TASK, 49 not a gap, over 207 rows, copied from the regenerated schema page) re-pinned with dated prior-pin comments. Red: docs/reports/red-evidence/MF-152/c1-red.txt (9 failed); generators and changed-line check: c1-generators.txt, c1-changed-lines.txt (fingerprint lines only).
 
 2026-12-23 C2 (lane mcchips564): the option lists are page-table data: report-page.json gains the loader list of eight rows {key, option} after categories; emit-mobile-surfaces.mjs carries it into the report slice (named throw when absent); ReportBinding.tsx loses the two literal arrays and reads the loader rows in STORY_CONTENT_KEYS, storyWordsOf and storyRowsOf (named throw when absent). T1 BC10, T5 baseline, T2 and T4 survive pins. Evidence: c2-red.txt, c2-survive-green.txt, c2-generators.txt, c2-changed-lines.txt, c2-mobile.txt.
+
+2026-12-23 C3 (lane mcchips564): the 8 v21 and entered response fixtures gain counts (nb 4, ren 6 locked, rent 2, computed by categoryCounts); the capture moved the 8 page goldens and the 7 props page goldens built from v21 (counts block and fingerprint only). T10 pins the 8 against categoryCounts; parcels-lookup-page re-pins five route cases to the golden view plus counts and serves the fixture without counts in the counts-absent case (departure: the plan named four lines; the no-concepts case at :312 and the T33 counts-absent case at :356 also read the fixture and are re-pinned the same way); T11 added. Evidence: c3-red.txt, c3-generators.txt, c3-changed-lines.txt, c3-mobile.txt.
 <!-- SECTION:NOTES:END -->

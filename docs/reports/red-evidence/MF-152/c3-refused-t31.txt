@@ -1,0 +1,31 @@
+# c3 refused landing attempt (the related run, exit 1): T31 task-557 at report-page.logic.test.ts:2476 pinned 'counts' in the v21 response as false; a reader the plan did not name. Re-pinned to the fixture with counts deleted (bare) before the landed commit.
+
+ ✓ src/tests/parcels-lookup-page.logic.test.ts (35 tests) 177ms
+ ❯ src/tests/surfaces/report-page.logic.test.ts (206 tests | 1 failed) 1468ms
+   ✓ TC11 task-556 the F02 house details states: each page part equals its F02 content line > the platform half: the F02 entry declares web and mobile, and its phone golden test is declared 306ms
+   × T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass 6ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tests/surfaces/report-page.logic.test.ts > T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/tests/surfaces/report-page.logic.test.ts:2476:36
+    2474|   it('a valid counts and an authored response with no counts both pass…
+    2475|     expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx)))…
+    2476|     expect('counts' in response()).toBe(false);
+       |                                    ^
+    2477|     expect(problemsOf(() => buildPage(clone(response()), reportCtx))).…
+    2478|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 240 passed (241)

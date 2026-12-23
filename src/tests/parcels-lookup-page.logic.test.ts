@@ -71,6 +71,11 @@ const served = (response: Json): LotOutcome => ({ response, source: 'stored', co
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };
+// task-564 (MF-152 C3, dated 2026-12-23; PLAN-564-v2 section 2.9): the v21 response fixture carries the server's counts, and lookup-flow.ts copies counts
+// onto the page, so a page served from GOLDEN.response_fixture is the golden view plus those counts; prior pin: toEqual(GOLDEN.view) at the four route
+// cases (:127, :203, :246, :249) and the no-concepts case. BARE is the fixture without counts, for the counts-absent case.
+const PAGE = { ...GOLDEN.view, counts: GOLDEN.response_fixture.counts };
+const { counts: _counts, ...BARE } = GOLDEN.response_fixture;
 const UID = '00000000-0000-0000-0000-0000000048b3';
 const ROW = { parcel_id: 'P-48', lot_size_sqm: 400, neighbourhood_id: null, __display_address: '5 Elm St' };
 
@@ -124,7 +129,7 @@ describe('T-B3 (2) with a producer response: the view is MF-57 pageViewOf(buildP
     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     const r = await call();
     expect(r.status).toBe(200);
-    expect(r.body.data?.page).toEqual(GOLDEN.view);
+    expect(r.body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
   });
   it('the log says only that a page was sent, never a page text', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
@@ -200,7 +205,7 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     const r = await call();
     expect(r.status).toBe(200);
-    expect(r.body.data?.page).toEqual(GOLDEN.view);
+    expect(r.body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
     expect(txQuery).not.toHaveBeenCalled();
     const log = logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Json;
     expect([log.access, log.meter, log.page]).toEqual(['parcel_tool', 'not_evaluated', true]);
@@ -243,10 +248,10 @@ describe('task-485 the main pictures ride the page', () => {
   });
   it('without picture facts, or with no picture chosen: no images key and the page is the golden view', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
-    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
+    expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
     expect(readOptionPictureSet).not.toHaveBeenCalled();
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
-    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
+    expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
   });
   it('the fast read and a lookup with no page read no pictures', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
@@ -309,7 +314,7 @@ describe('task-525 the concepts ride the page', () => {
   it('with no concepts the page is the golden view, byte for byte, and has no concepts key', async () => {
     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
     const page = (await call()).body.data?.page as Json;
-    expect(page).toEqual(GOLDEN.view);
+    expect(page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
     expect(Object.keys(page)).not.toContain('concepts');
     expect(Object.keys(page)).not.toContain('sides'); // task-525 C7
   });
@@ -351,9 +356,21 @@ describe('T33 task-557 the counts on the page through the lookup route (MF-145)'
     expect(rest).toEqual(GOLDEN.view);
   });
   it('with counts absent the page equals the golden view', async () => {
-    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+    // task-564 C3 (dated 2026-12-23): the fixture now carries counts, so the absent case serves BARE; prior: served(GOLDEN.response_fixture).
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(BARE));
     const r = await call();
     expect(r.body.data?.page).toEqual(GOLDEN.view);
     expect('counts' in (r.body.data?.page as Json)).toBe(false);
+  });
+});
+
+// task-564 (MF-152 C3; PLAN-564-v2 section 5 T11): the counts of the v21 fixture ride through the real route onto the page, unchanged.
+describe('task-564 T11 the fixture counts on the served page', () => {
+  it('page.counts deep-equals the fixture counts, and the page is the golden view plus counts', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+    const page = (await call()).body.data?.page as Json;
+    expect(GOLDEN.response_fixture.counts).toBeDefined();
+    expect(page.counts).toEqual(GOLDEN.response_fixture.counts);
+    expect(page).toEqual(PAGE);
   });
 });

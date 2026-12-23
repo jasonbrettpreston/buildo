@@ -18,6 +18,7 @@ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
 import { bylawRowsOf, pageBindings, projectStoredPage, type BylawResultRow, type StoredRow } from '../../lib/report-projection/project';
 import bylawContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
 import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
+import { categoryCounts, type CountsPage } from '../../lib/report-projection/counts'; // task-564 C3 (T10)
 import { makeLotStamp, makeStoredScenarioRow } from '../factories';
 import { pickFooterText } from '../../components/surfaces/web/footerNode';
 import { SEARCH_CONTENT } from '../../lib/surfaces/maxbld-web';
@@ -2470,15 +2471,19 @@ describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
   ];
   const withCounts = (counts: unknown): Json => ({ ...clone(response()), counts });
   const COUNTS_DEFECT = 'RR-PAGE response: counts is not the closed counts value';
+  // task-564 (MF-152 C3, dated 2026-12-23; PLAN-564-v2 section 2.8): the v21 response fixture now carries the server counts, so the authored response with
+  // no counts is that fixture with counts deleted (bare); prior pin: expect('counts' in response()).toBe(false) and buildPage(clone(response())) here.
+  const bare = (): Json => { const r = clone(response()); delete r.counts; return r; };
   it('a valid counts and an authored response with no counts both pass', () => {
     expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx))).toEqual([]);
-    expect('counts' in response()).toBe(false);
-    expect(problemsOf(() => buildPage(clone(response()), reportCtx))).toEqual([]);
+    expect(response().counts).toEqual(COUNTS); // task-564 C3
+    expect('counts' in bare()).toBe(false);
+    expect(problemsOf(() => buildPage(bare(), reportCtx))).toEqual([]);
   });
   it('a ctx with no categories: no counts passes, and a sent counts raises no counts defect', () => {
     const ctx = { ...reportCtx, page: { ...(reportCtx.page as Json) } } as typeof reportCtx;
     delete (ctx.page as Json).categories;
-    expect(problemsOf(() => buildPage(clone(response()), ctx))).toEqual([]);
+    expect(problemsOf(() => buildPage(bare(), ctx))).toEqual([]); // task-564 C3: prior clone(response())
     expect(problemsOf(() => buildPage(withCounts([{ anything: 1 }]), ctx))).not.toContain(COUNTS_DEFECT);
   });
   it('refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item', () => {
@@ -2495,5 +2500,30 @@ describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
       ['missing item', [nb, ren]],
     ];
     for (const [label, counts] of bad) expect(problemsOf(() => buildPage(withCounts(counts), reportCtx)), label).toContain(COUNTS_DEFECT);
+  });
+});
+
+// task-564 (MF-152 C3; PLAN-564-v2 sections 2.8 and 5 T10): the response fixtures of the v21 and entered states carry the server's counts, each equal to
+// what the server's own categoryCounts makes over that response and the page table (no house_details_entered flag, so Renovate reads 6, locked). The
+// renovation state carries none: it sets no house_details_entered flag, so categoryCounts would read Renovate locked over a page that shows the six
+// renovation cards, a state the server cannot produce. The other states are inline test views on the phone, not fixtures.
+describe('task-564 T10 the page goldens carry the server counts', () => {
+  const TEXTS = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as Json).page as Record<string, string>;
+  const countsOf = (r: Json): unknown => categoryCounts({ page: table() as unknown as CountsPage, hidden: (r.hidden as string[]) ?? [], not_evaluated: (r.not_evaluated as string[]) ?? [], flags: r.flags as Record<string, unknown>, texts: TEXTS, vacant: false });
+  const goldens = (): Array<[string, Json]> => fs.readdirSync(GOLD).filter((n) => n.endsWith('.json')).sort()
+    .map((n) => [n, (JSON.parse(fs.readFileSync(path.join(GOLD, n), 'utf8')) as Json).response_fixture as Json]);
+  const countsProblems = (gs: Array<[string, Json]>): string[] => gs.flatMap(([n, r]) => {
+    const want = /^(v21|entered)\./.test(n);
+    if (!want) return r.counts === undefined ? [] : [`${n}: carries counts`];
+    return JSON.stringify(r.counts) === JSON.stringify(countsOf(r)) ? [] : [`${n}: counts differ from categoryCounts`];
+  });
+  it('T10 exactly the 8 v21 and entered page goldens carry counts, each equal to categoryCounts over its response and the table; the renovation golden carries none; planted: ren 6 read as 5', () => {
+    const gs = goldens();
+    expect(gs.filter(([, r]) => r.counts !== undefined).map(([n]) => n)).toEqual(['entered.admin.json', 'entered.mobile.json', 'entered.pdf.json', 'entered.web.json', 'v21.admin.json', 'v21.mobile.json', 'v21.pdf.json', 'v21.web.json']);
+    expect(countsProblems(gs)).toEqual([]);
+    expect((gs.find(([n]) => n === 'v21.mobile.json')![1].counts as Json[]).map((c) => [c.category, c.count, c.locked])).toEqual([['nb', 4, false], ['ren', 6, true], ['rent', 2, false]]);
+    const planted = clone(gs);
+    ((planted.find(([n]) => n === 'v21.web.json')![1].counts as Json[])[1] as Json).count = 5;
+    expect(countsProblems(planted)).toEqual(['v21.web.json: counts differ from categoryCounts']);
   });
 });

@@ -1,0 +1,13 @@
+# c3 generators (PLAN-564-v2 section 8 order); the counts values were computed by npx tsx over src/lib/report-projection/counts.ts categoryCounts on each response (lane script counts-of.ts): v21 and entered all read nb 4, ren 6 locked, rent 2
+$ node scripts/analysis/report-schema.mjs --check
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+$ npx tsx scripts/surfaces/report-page-capture.ts
+page goldens written (56; 15 changed)
+$ node scripts/surfaces/emit-mobile-surfaces.mjs --write
+wrote 17 files
+$ npx tsx scripts/surfaces/report-page-capture.ts --check
+page goldens current (56 and the landing sample)
+$ npx tsx scripts/surfaces/report-capture.ts --check
+report-capture checked 72 goldens; 0 stale
+$ node scripts/surfaces/emit-mobile-surfaces.mjs
+surfaces ok (9 surfaces, 61 goldens)
