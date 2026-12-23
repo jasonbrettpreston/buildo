@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T03:41:00Z'
+updated_date: '2026-12-23T07:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -54,6 +54,8 @@ Known failure points: the plan goes stale after the previous fold, so every cite
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 Dated note 2026-12-22 (RR-1238; RR-1330): prior title, kept: "McAdopt card: the mock's loader on the phone report, and the option lists moved from code into page-table data (ADOPT.LOADER; RR-1262, RR-1263, RR-1267)". Prior items 1 and 4 of What it builds (the loader of the approved mock on the phone report; item 3 of task-545) moved to ADOPT.LOADER-2.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-152-1.json, docs/reports/panels/MF-152.json, docs/reports/red-evidence/MF-152/, scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, scripts/analysis/proof-slices.json, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/constants/reportPage.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/surfaces/option-literal-scan.logic.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts, src/tests/proof-slice.logic.test.ts, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reference/maxbld-report-v2-schema.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -72,6 +74,447 @@ Dated note 2026-12-22 (RR-1238; RR-1330): prior title, kept: "McAdopt card: the 
 - [ ] #12 The six VIEW-S owed entries tagged task-126 are removed and TG3's PINNED_OWNERS, TG4's count, the report-gallery owed pins and the gap pin are re-pinned with prior-pin comments.
 - [ ] #13 The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable; with no counts no chip row is drawn; no chip tree is mounted while the loading branch shows.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+# PLAN-564-v1: the option lists as page-table data, and the three category chips drawn from the server counts (ADOPT.LOADER part 1)
+
+## 0. Basis
+
+- Card: task-564 (MF-152, round-293). Board head: 90e2a41a57e7f274d5cd0783d4370d0d9c9dae3a (wf2/board). task-557 (fold 1272877f2) and task-126 (fold c182d0a1c) are folded. Every cite below was re-read at this head.
+- Scope ruling: Scope-Grounder-N8, ~/Buildo-scratch/lanes-20261222/card564/A4-SCOPE-RULING.txt. It binds except where this plan names a correction in section 14 (CONFLICTS).
+- Standard: docs/specs/02-web-admin/mcadopt-standard.md, applied whole (trap 15).
+- Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html, sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076 (re-measured tonight). Field table: ~/Buildo-scratch/lanes-20261222/mock-phone-report-v34/FIELD-TABLE-v34.md. The chip words are page-text keys (report.new_build, report.renovate_existing, report.rental_build), sent by the server in `counts[].word`.
+- Domain: Admin (mobile/) plus Backend for the scripts/surfaces data and generator edits. Precedent: task-557 and task-561 edited the same schema and generator files.
+- Execution provider: claude.
+
+Ruling quotes, copied with rule-lists.mjs quote:
+
+Ruling: RR-1329 "re-use existing components"
+Ruling: RR-1254 "6 with a lock like the mock"
+Ruling: RR-1326 "it should read what the lot can deliver"
+Ruling: RR-1327 "1 yes 2 yes 3 yes"
+Ruling: RR-1238 "seperating a card"
+Ruling: RR-1242 "are A thru F in the plan"
+Ruling: RR-1330 "can you also run 564"
+
+Mock quotes, copied with rule-lists.mjs quote:
+
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "' + CATS[c].chip + '</button>'; }"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "var CAT_ORDER = ['nb', 'ren', 'rent'];"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-chip { flex:none; height:44px;"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v11-chips.ctr { display:block; overflow-x:auto;"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html ".v4-chip.soon { color:var(--t3); background:transparent; border-style:dashed; cursor:default }"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "chips.querySelectorAll('.v4-chip[data-cat]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cat === cat); });"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "function chipOpen(cat) { if (cat === 'nb') return 'option-1';"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "LK_ICON + L('build.close.locked') + '</em></li>'; }"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "rail.classList.add('v13-hide'); chips.classList.add('v13-hide');"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "if (how === 'instant' || REDUCE || Math.abs(target - now) < 1)"
+Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "In the app the server sends the option list."
+
+What the mock draws for the chips, read at :6454-6456, :6495 and :6861-6874:
+- Three chips in CAT_ORDER nb, ren, rent. Each is a button holding the word only (CATS[c].chip). No number is drawn on a chip, and no lock is drawn on a chip.
+- The pressed chip is the category of the option shown (aria-pressed).
+- The numbers and the lock mark (LK_ICON, "Locked") are drawn in the closing row (sumHTML/lockedLi :8388-8408). That closing belongs to task-572.
+- In the default mode (tc=c) the row is a centred loop with three copies and a slide-to-centre animation. Under REDUCE the slide is instant.
+- A press opens a category's first option through chipOpen.
+- The chips are hidden while a loader plays (v13-hide).
+- The mock has no zero chip. The nearest dimmed look in the mock is the `.soon` chip (:934).
+
+Rules the work rests on. Each one reads RULED by scripts/analysis/mcbylaws/cite-parse.mjs isRuled over Spec 135 at this head, and each goes into prereg rules[]:
+- FE-02: generated, not hand-written (the slice).
+- FE-05: single source, no maths in the UI.
+- FE-15: every lock is red on a planted defect.
+- FE-18: every shown field binds to the table.
+- FE-31: host list and descriptor content.
+- FE-74: the house details lock.
+- FE-75: the three category chips' data.
+
+Two rows read OWED and are named in words only, not in rules[]: FE-45 (device state, which here is the chip selection) and FE-48 (no mock page text in the repo).
+
+Database: adds no table, the card moves page-table data, one generated slice and phone drawing code; nothing is stored, no migration and no dev database write.
+
+Ids claimed: MF-152
+
+## 1. Rules quoted, then what the code does today (cites at 90e2a41a5)
+
+What the code does today:
+- Option lists in code: mobile/src/components/surfaces/ReportBinding.tsx:1169 STORY_OPTION_KEYS and :1172 STORY_OPTION_IDS.
+- Their readers in the binding: STORY_CONTENT_KEYS :1178-1182, storyWordsOf :1187-1198 and storyRowsOf :1205-1214.
+- Host readers: ReportPageHost.tsx:180-181. SCREEN_CONTENT_KEYS at ReportBinding.tsx:1233 spreads STORY_CONTENT_KEYS.
+- The binding already imports the generated slice (ReportBinding.tsx:33, REPORT_SLICE :36).
+- emit-mobile-surfaces.mjs:120-128 writes the report slice as { surface, config: {}, content } only.
+- Counts on the server: src/lib/report-projection/counts.ts categoryCounts. core.ts:476-480 validCounts closes the value, and core.ts:704 checks a sent value. src/lib/parcels/lookup-flow.ts:189-190 copies `counts` onto the page view.
+- Counts on the phone: mobile/src/lib/schemas.ts:449-455 ReportCountsSchema, which is lenient (one bad item drops the whole value), and :477 `counts` on ReportPageViewSchema. The PageView type in ReportBinding.tsx (the line after :52) has no `counts` member, and nothing on the phone draws counts.
+- Table: report-page.json `categories` is at :721-735 (nb, ren with unlock_flag house_details_entered, rent) and `accepted` at :720. The six VIEW-S owed entries tagged task-126 are at :314-349 (o7, o9, o10, o11, o12, o13). The owed list holds 38 entries.
+- Chip parts that already exist:
+  - the By-laws chip row: ReportBinding.tsx:371-407 (bylawList: horizontal ScrollView, L.strip, L.chipRow, Button with accessibilityState selected and onPress select_chip);
+  - the classes L.chip, chipOn, chipText, chipTextOn and chipCount at reportPage.ts:283-290;
+  - select_chip at SurfaceRenderer.tsx:79-80 and :205;
+  - REPORT_UI.selectChip at ReportPageHost.tsx:60-65, wired at :189. closeDetail at :71 clears every chip;
+  - the disabled Button pattern trackButton at ReportBinding.tsx:1131-1137 (disabled, accessibilityState disabled, onPress null);
+  - the accessibilityHint content-ref pattern backProps at ReportBinding.tsx:1145;
+  - Icon 'Lock', which is in the closed ICONS table (SurfaceRenderer.tsx:42; SearchBinding.tsx:163 pattern).
+- Host mount order: `top` at ReportPageHost.tsx:239. The loading branch returns at :240-259, before any page tree. The page Renderer is at :266.
+- TG3 (src/tests/surfaces/report-page.logic.test.ts:240 PINNED_OWNERS, describe at :242-290) is red at this head. task-126 folded BUILT, and the six entries are still tagged task-126. The board station on 90e2a41a5 failed on exactly these five TG3 tests.
+- proof-slices.json:14: `load-failure-page` reads blockedBy ["task-317"], and task-317 is DROPPED.
+
+## 2. The change, file by file (each drawn part names what it reuses; RR-1329)
+
+### 2.1 scripts/surfaces/_schema/report-page.json
+- (C1) Delete the six VIEW-S owed entries at :314-349. The deletion is TRUE: task-126 landed the six renovation side keys in report-images.json:340-399. Each one is pick fixed, for options o7, o9, o10, o11, o12 and o13. pictures.ts:97-100 keyIn returns a fixed key, so sideKeyOf (pictures.ts:116-117) is non-null for all six. Whether the pictures are in storage is task-544's load (task-126 AC #17/#18), not a page-table gap. The owed list goes from 38 to 32.
+- (C2) Add a top-level `loader` list of eight rows {key, option} after `categories` (after :735, before `sections`), in this order:
+
+| key | option |
+|---|---|
+| detached_pitched | o1 |
+| detached_flat | o2 |
+| houseplex_4 | o3 |
+| secondary_suite | o4 |
+| garden_suite | o5 |
+| laneway_suite | o6 |
+| renovation | o7 |
+| houseplex_6 | o8 |
+
+  Line 2 (21,905 bytes) and line 635 are never edited. Reused: the categories-list pattern (task-557). The core reads neither `owed` nor `loader` (grep of core.ts and data.ts), so no built tree moves; only fingerprints move.
+
+### 2.2 scripts/surfaces/emit-mobile-surfaces.mjs (C2)
+- The report branch (:120-128) reads report-page.json once and adds `loader: page.loader` to the slice, so the input_sha covers it. The CLI, check modes and other outputs are unchanged.
+- It throws a named error if `loader` is not a list.
+- Reused: the PAGE.TABLE member pattern (:109-110).
+
+### 2.3 mobile/src/generated/surfaces/mobile_parcel_detail.json (C2, C4)
+- Written only by `node scripts/surfaces/emit-mobile-surfaces.mjs --write`. It gains `loader` (C2) and `house.form_h` (C4).
+
+### 2.4 mobile/src/components/surfaces/ReportBinding.tsx
+- C2:
+  - Delete STORY_OPTION_KEYS (:1169), STORY_OPTION_IDS (:1172) and their comment lines (:1170-1171).
+  - Add `const LOADER = slice.loader`, typed as { key: string; option: string }[], with a named throw at load when it is absent.
+  - STORY_CONTENT_KEYS maps LOADER keys, storyWordsOf maps LOADER keys, and storyRowsOf maps LOADER options.
+  - No literal option id is left. No `!` is added: the non-null count stays 5 (non-null-assertion-comment.logic.test.ts:37). No number other than 0 or 1, and no arithmetic (FE-05).
+- C4:
+  - PageView gains `counts?: PageCount[]`, with PageCount = { category, word, count, locked }, which mirrors schemas.ts:449.
+  - Add `export const CATEGORY_CHIP = 'report'`. This is the select_chip option key of the category row, not an option id.
+  - Add `export function categoryChipsProps(view, ui): PropsNode | null`. It returns null when `view.counts` is undefined or empty.
+  - The row is a horizontal ScrollView (testID report-cats, L.strip), copied from bylawList :402-404, with a View row (L.catRow) holding one Button per count item in the server's order.
+  - Each Button:
+    - testID report-cat-<category>;
+    - one Text child {derived: 'counts.<i>.word'}, with no number;
+    - accessibilityRole button and accessibilityState { selected, disabled: zero };
+    - disabled: zero;
+    - onPress null when zero, else { action: 'select_chip', option: CATEGORY_CHIP, category };
+    - accessibilityHint { content: 'house.form_h' } when locked.
+  - zero is `count === 0 && !locked`, so a locked chip is never zero: the lock wins (RR-1327 vacant reading).
+  - selected is `ui.chip?.[CATEGORY_CHIP] === category`.
+  - No visible lock icon (mock wins; section 14, item 1).
+  - SCREEN_CONTENT_KEYS (:1233) gains 'house.form_h'.
+  - Reused: bylawList's chip row, the trackButton disabled form, the backProps hint form, the derived-ref resolution already used for house.storeys.<i>.label, and Renderer. There are no new component files.
+
+### 2.5 mobile/src/components/surfaces/ReportPageHost.tsx (C4)
+- In the view branch only (after :262), compute `cats = categoryChipsProps(shown, ui)`. Draw `{cats ? <Renderer tree={cats} content={content} data={{ contract: {}, derived: { counts: shown.counts } }} actions={actions} /> : null}` between `{top}` (:265) and the page Renderer (:266). This is the third-Renderer form of A4 C.6.
+- The loading branch (:240-259) returns before this, so no chip tree is mounted while it shows.
+- REPORT_UI.closeDetail (:71) keeps `chip[CATEGORY_CHIP]` and clears the per-option chips. Without this, closing See details would drop the category selection.
+- COMPONENTS is unchanged, so the MOBILE_HOSTS pin (surface-conformance.logic.test.ts:875) holds.
+
+### 2.6 mobile/src/constants/reportPage.ts (C4)
+- New class strings in REPORT_PAGE_LAYOUT beside the By-laws chip keys (:283-290). These are class strings in the existing table, not a component.
+  - catRow: flex-row items-center gap-[8px] px-[16px] py-[8px]
+  - catChip: min-h-[44px] flex-row items-center justify-center rounded-full border border-report-tile-border bg-report-card px-[18px]
+  - catText: 15px/20px semibold text-report-ink
+  - catTextOn: same size, text-report-card
+  - catChipOff: the catChip shape with border-dashed and bg-transparent (the mock's .soon look)
+  - catTextOff: same size, text-report-soft
+- Selected reuses L.chipOn. Sizes follow the mock .v4-chip and v11-ctr (height 44, padding 0 18px, 600 15px/20px).
+- No shadow-report-card (count pin 7 at report-colours.logic.test.ts:116), no text-report-page, and no new colour key.
+
+### 2.7 scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json (C4)
+- Add "house.form_h": "Add house details to unlock". It is copied from page text (page-text.json:288; report-presentation.json:634) and pinned equal (T12).
+
+### 2.8 Response fixtures (C3)
+- src/tests/fixtures/report-page/v21.{mobile,web,admin,pdf}.json and entered.{...}.json each gain `counts` in response_fixture, typed from the server's own categoryCounts:
+  [{nb,"New Build",4,false},{ren,"Renovate Existing",6,true},{rent,"Rental Build",2,false}].
+  This was computed tonight with npx tsx over counts.ts for both v21 and entered (entered is the lot-size-entered state; it carries no house_details_entered flag, so Renovate reads locked; section 14, item 2).
+- Then run the capture, which moves:
+  - the 8 fingerprints' response_fixture sha;
+  - the 7 props page goldens whose response comes from v21 (page_all_null, page_gallery, page_house_details_open, page_no_ad, page_not_evaluated, page_option_hidden, page_v21). They gain counts in response_fixture only; their `view` (pageViewOf) and `props` do not move.
+- The unlocked, zero, vacant, missing and bad cases are inline test views, not fixtures.
+
+### 2.9 src/tests/parcels-lookup-page.logic.test.ts (C3)
+- :127, :203, :246 and :249 expect `page` toEqual GOLDEN.view. lookup-flow.ts:190 now copies the fixture's counts onto the page, so these expectations are re-pinned to { ...GOLDEN.view, counts: GOLDEN.response_fixture.counts }, with a dated prior-pin comment.
+
+### 2.10 scripts/analysis/proof-slices.json (C5, its own code commit)
+- :14 blockedBy ["task-317"] becomes ["task-267"]. task-267 is BUILT, which passes the not-DONE check at proof-slice.logic.test.ts:46-53. The reason text is unchanged.
+
+### 2.11 Not changed (each with its reason; full reader lines in section 9)
+- BuildAnimation.tsx, buildFrame.ts, buildScene.ts and buildAnimation.ts: not changed, because the loader draw is task-572.
+- report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements.
+- Spec 135, Spec 136 and surface-rule-map.json: no FE id is claimed and no register row is added.
+- 00_system_map.md: no new spec path, no spec Target Files change and no new test file. generate-system-map.mjs reads specs only, and the schema md row (system map :157) reads title and status, which do not move.
+- docs/reports/generated/127-surface-registry.md: it reads surface-census.json and component files. No new component file and no census row, so it does not move.
+- src/tests/customer-report-read.logic.test.ts and src/tests/api.infra.test.ts: the first reads the o7 reason_text part and the flags (:925, :1002), neither edited. The second reads no path on the Files line (it is not in the reader list at this head).
+- report-mock-manifest.json: not changed (above).
+- src/tests/fixtures/surfaces/report/: expected NOT to move. Its fingerprint files (report-checks.mjs:22-28) exclude report-page.json and the content file. It is on the Files line only because a generated-output folder reader is cleared only by the Files line. `npx tsx scripts/surfaces/report-capture.ts --check` must stay exit 0 at each commit.
+
+### 2.12 Layout (trap 12)
+- 375 px: one sideways-scrolling row (the mock's ctr row scrolls too). Chip widths are about 111, 166 and 126 px plus gaps and padding, about 451 px, so Rental Build is partly off the right edge until the user scrolls. Height 44 + 16 px padding, between the bar and the page column.
+- Tablet 768: the three chips sit in one row from the left padding. The mock centres them (section 14, item 8).
+- 200% text: the chips grow and the row scrolls; cut text is accepted (standard rule 2).
+
+## 3. Known traps
+
+Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
+1: applies, section 7: TG4 (38 to 32), PINNED_OWNERS (6 to 5), the E-GAP sentence and the row count (213 to 207) move in C1 only; the page goldens move in C1, C2 and C3, and each commit regenerates them
+2: applies, section 8: the schema md, the page goldens and props, the landing sample and the slice are on the Files line, each with its writer and --check
+3: applies, section 6: commit messages name rows in words (the single-source rule, the chip data row); no FE, M-n, R-XX or BOOT token outside the prereg rules
+4: applies, sections 1 and 14: every cite was re-read at 90e2a41a5; drift from the ruling is listed (VIEW-S at :314-349, STORY_* at :1178/:1187/:1205)
+5: applies, section 2.8: the new key is a table list, not a response key; the response key counts reaches 8 page goldens, 7 props goldens and the parcels-lookup-page pin; the landing sample moves by fingerprint only
+6: not applicable, this card adds no new file under any chk3 component glob; every edit is to an existing file
+7: applies, section 7 and section 9: grep found the TG3 twin (report-page.logic.test.ts:251), the TG4 twin (:373), the gallery plant (report-gallery.logic.test.ts:212), the E-GAP pins (report-schema.logic.test.ts:339, :342, :343) and the parcels-lookup-page view pins; all are on the Files line and re-pinned
+8: applies, section 2.4: the chip row reads view.counts, from the report read's page (lookup-flow.ts:190); it holds a value only once a page is drawn, and the loading branch never reads it
+9: applies, section 8: the props `props` member carries over unchanged and is asserted by reportScreens.golden.test.ts (writer: REPORT_PROPS_WRITE=1, not needed since reportProps is unchanged)
+10: applies, the Files line is written once in the Description; this plan refers to it and never repeats it
+11: applies, section 12: the station record, the fix check and the review records are each written once, last; a re-issue takes the next number
+12: applies, section 2.12: 375 px and tablet layout stated
+13: applies, section 2.4 and T16: with no counts no chip row is drawn (AC #13; FE-05: the word exists only in counts); the hint text is the page text house.form_h
+14: applies, section 13: the loader items task-557 and task-126 carried (the loader closing and the chips' numbers, the VIEW-S closure) are built here or named with an owner
+15: applies, sections 0, 10 and 11: the mock is the standard (section 14 names where it overrides a decision), both seat questions are asked as written, checklist A to F has result lines, M1 to M7 are answered
+
+## 4. Failure paths
+
+null: applies, T16: counts absent (an older server; schemas.ts:452-455 reads undefined) or an empty list draws no chip row; a null view takes the loading branch, where no chip tree mounts (T18)
+link expired: not applicable, the chips carry no signed link or picture; the word comes from counts and the hint from screen content, so no expiry or cached link can apply
+request fails: applies, T18: a failed or given-up report read keeps view null; the host returns the loading or error branch (ReportPageHost.tsx:240-259) before the chip mount, so no chip row is drawn
+row absent: applies, T12 and T15: with no stored row the server still sends counts (projectStoredPage always sends them; report-categories T28 reads 4/6 locked/2); a vacant lot reads Renovate 0 locked and the lock wins (T15)
+user not entitled: not applicable, a refused lookup draws the wall tree inside the loading branch (ReportPageHost.tsx:253-254) before any page exists, so no chip row exists to gate
+Reduce Motion: applies, T19: the row adds no motion; a press changes the selected look at once in both settings, as the mock's REDUCE path settles the row instantly (quoted above)
+read error: applies, T16 and T20: a counts value that fails the lenient parse is dropped whole (schemas.ts:451-455) and draws no row; a slice without loader rows throws a named error at load (T1 twin)
+
+## 5. Numbered tests (R = red before the code, G = green after; each lock has its planted change)
+
+| T | File and name | Asserts | Red/green | Planted change that turns it red |
+|---|---|---|---|---|
+| T1 | src/tests/surfaces/build-animation-content.logic.test.ts "BC10 the page table's loader rows" | The table's `loader` keys equal BUILD_OPTION_KEYS in order; the options equal the prior STORY_OPTION_IDS typed in the test (o1 to o8); each option is an option section of the table; the slice `loader` deep-equals the table's | R at C1 tree (no loader key), G at C2 | In-memory clone with rows 3 and 4 swapped fails; emit with `loader` dropped fails the slice equality |
+| T2 | mobile/__tests__/reportPage.behaviour.test.tsx "STORY_CONTENT_KEYS survive the move" | STORY_CONTENT_KEYS equals the prior 57-key list, built in the test from literal arrays copied from ReportBinding.tsx:1169-1181 at 90e2a41a5 | Survive pin: G before and G after (red evidence: the planted run) | jest.isolateModules plus doMock of the slice with two loader rows swapped turns it red |
+| T3 | reportPage.behaviour existing :211 slice pin, re-read | The slice content keys equal LIFECYCLE plus SCREEN_CONTENT_KEYS, now with house.form_h | R at C4 when the content gains the key before SCREEN_CONTENT_KEYS does; G after | Dropping house.form_h from the content file turns it red |
+| T4 | mobile/__tests__/reportChecked.behaviour.test.tsx "W4c storyRowsOf survives the move" | storyRowsOf(VIEW) equals rows read by the literal id list o1 to o8 in the test; W4 and W4b stay green unchanged | Survive: G/G | Slice with o7 and o8 swapped turns rows 6 and 7 red |
+| T5 | src/tests/surfaces/option-literal-scan.logic.test.ts BASELINE | The ReportBinding.tsx entry is removed; GREEN case holds | R: the new baseline over the C1 tree ("option literal in a file not in the baseline"); G at C2 | Re-adding the id list to ReportBinding.tsx turns it red |
+| T6 | src/tests/surfaces/report-page.logic.test.ts TG3, five tests | PINNED_OWNERS ['task-135','task-262','task-276','task-277','task-288'], title "pinned 5"; the twin at :251 re-pointed from task-126 to task-288 | R at head (the five reds of the board station on 90e2a41a5 are the red evidence); G at C1 | Tagging one owed entry task-126 (BUILT) turns test 1 red (existing plant form) |
+| T7 | report-page.logic TG4 | 32 entries; PINNED o7 2, o9 2, o10 2, o11 1, o12 1, o13 1; title "32 after task-564 C1"; twin at :373 re-pointed to o11 B17 | R before C1 (38); G at C1 | Existing pop and push plants |
+| T8 | src/tests/surfaces/report-gallery.logic.test.ts sideProblems | The VIEW-S owed list is [] (prior pin RENO tagged task-126, in a dated comment); plant c becomes "a VIEW-S owed entry added on o12 fails" | R before C1; G at C1 | Adding one VIEW-S owed entry fails |
+| T9 | src/tests/report-schema.logic.test.ts E-GAP :339, :342, :343 | Re-pinned from the regenerated md: 158 gaps, 136 with a task, 22 NO TASK, 0 retirements, 49 not a gap, over 207 rows (the lane copies the regenerated sentence) | R before C1 (213); G at C1 | Existing slice(1) twin |
+| T10 | report-page.logic "task-564 the page goldens' counts are the server's" | Exactly the 8 v21 and entered goldens carry counts; each equals categoryCounts over its response_fixture and the table | R at C2 tree (no golden carries counts); G at C3 | In-memory ren count 6 changed to 5 fails |
+| T11 | src/tests/parcels-lookup-page.logic.test.ts :127, :203, :246, :249 | page equals { ...GOLDEN.view, counts: response counts }; page.counts deep-equals the fixture counts | R at the C3 fixture edit without the re-pin; G with it | Dropping counts from lookup-flow's copy is caught by the added deep-equal |
+| T12 | reportPage.behaviour "chips from server counts: 4 / 6 locked / 2" | Host with VIEW plus the sample counts: three Buttons in order nb, ren, rent with the server words; no text "4", "6" or "2" in the row; ren has hint "Add house details to unlock"; all enabled, none dimmed; content house.form_h equals pageText house.form_h | R (no chip tree); G at C4 | Rendering counts[i].count in the Text turns it red |
+| T13 | reportPage.behaviour "a zero chip is dimmed and disabled" | rent {0, unlocked}: disabled, accessibilityState disabled, className catChipOff; a press leaves ui unchanged | R; G at C4 | Removing `disabled: zero` |
+| T14 | reportPage.behaviour "a locked chip is pressable and selects" | ren {6, locked}: enabled, hint present; a press makes ren selected and others not | R; G at C4 | Treating locked as zero |
+| T15 | reportPage.behaviour "a vacant lot reads Renovate 0, locked: the lock wins" | ren {0, locked}: not dimmed, pressable, hint present | R; G at C4 | Dropping `!locked` from the zero test |
+| T16 | reportPage.behaviour "no counts, no chip row" | View without counts gives no report-cats; counts [] gives none; a parsed response with one bad item (ReportPageViewSchema) gives none | R (the assertion that counts present draws a row fails); G at C4 | Drawing default page-text words when counts is absent |
+| T17 | reportPage.behaviour "press selects only" | Press nb then rent: selection moves; REPORT_UI.selectChip(u,'report','ren').chip.report is 'ren'; closeDetail keeps chip.report and clears per-option chips; no scroll and no sheet opens | R; G at C4 | closeDetail back to `chip: {}` |
+| T18 | mobile/__tests__/buildAnimation.behaviour.test.tsx "no chip tree while the loading branch shows" | view null with story.page carrying counts (checking, ready, holding, error) gives no report-cats; with view given it is present | R (second half); G at C4 | Moving the chip Renderer above the early return |
+| T19 | reportPage.behaviour "Reduce Motion: the row has no motion" | With the system reduce-motion read on and off, the chip tree's component set is within {ScrollView, View, Button, Text} and a press re-renders the selected look synchronously | R; G at C4 | Adding an Animated node to the row |
+| T20 | mobile/__tests__/reportScreens.golden.test.ts "every state draws the chips without a throw" | For each of the 8 page props views, with counts absent, sample, zero, locked-vacant and unlocked: categoryChipsProps does not throw; every derived ref resolves (resolveValue) against { counts }; the T4 layout rules hold (mapping.mobile.REPORT components, keyed children, exactly min-h-[44px] on Buttons, report colours); no literal display text | R (no function); G at C4 | A chip Text with a literal string fails the T3 rule |
+| T21 | emit and slice | `node scripts/surfaces/emit-mobile-surfaces.mjs` (check mode) prints surfaces ok; covered by T1's slice equality | G at C2 and C4 | Hand-editing the slice gives GEN-HAND-EDIT |
+| T22 | src/tests/proof-slice.logic.test.ts "load-failure-page is blocked by task-267" | byId('load-failure-page').notbuilt.blockedBy equals ['task-267'] (beside :278) | R (task-317); G at C5 | Restoring task-317 |
+
+All other tests are unchanged and must stay green: W4/W4b, BC1-BC9, the reportScreens T1-T5 page goldens (reportProps unchanged), report-mobile.logic :44 and :58, and RS-16.
+
+## 6. Commits (tests first; red evidence in docs/reports/red-evidence/MF-152/; each code commit carries Task: task-564 and McFrontend-Task: MF-152)
+
+| C | Paths | Tests | Size est. | Running total (stop-and-report 185,000 / stop 215,000) |
+|---|---|---|---|---|
+| C0 records | prereg-MF-152-1.json, docs/reports/panels/MF-152.json, docs/reports/reviews/task-564/context-rN.md (review record) | none | 6,000 | 6,000 |
+| C1 VIEW-S closure (first code commit; the tree starts red on the five TG3 tests) | report-page.json (six entries out), report-page.logic.test.ts (TG3, TG4), report-gallery.logic.test.ts, report-schema.logic.test.ts, maxbld-report-v2-schema.md (--write), src/tests/fixtures/report-page/ (fingerprints), web_landing.sample.json, red-evidence c1-* | T6-T9 | 24,000 (2,400 json out counted in full, 5,500 fingerprints, 2,500 md, 6,500 tests at 1.4, 2,000 evidence, 5,000 comment re-pins) | 30,000 |
+| C2 option lists to data | report-page.json (loader), emit-mobile-surfaces.mjs, slice, ReportBinding.tsx, option-literal-scan, build-animation-content, reportPage.behaviour (T2), reportChecked.behaviour (T4), goldens (fingerprint again; same lines, no net churn), red-evidence c2-* | T1, T2, T4, T5, T21 | 19,000 | 49,000 |
+| C3 counts on the fixtures | 8 page goldens, 7 props page goldens (capture), report-page.logic (T10), parcels-lookup-page.logic (T11), red-evidence c3-* | T10, T11 | 14,000 | 63,000 |
+| C4 the chips | ReportBinding.tsx, ReportPageHost.tsx, reportPage.ts, content.json, slice, reportPage.behaviour, buildAnimation.behaviour, reportScreens.golden, red-evidence c4-* | T3, T12-T20 | 40,000 (code 9,000 at 1.3, the :1233 line counted twice, tests 22,000, evidence 6,000) | 103,000 |
+| C5 proof-slices repoint (own code commit) | proof-slices.json, proof-slice.logic.test.ts, red-evidence c5-* | T22 | 3,000 | 106,000 |
+| M2 run (records) | compare output in the lane folder (section 8) | M2 | 0 in the review diff | 106,000 |
+| Fix reserve (one fix commit plus signed fix check) | as the review finds | as needed | 15,000 | 121,000 |
+
+Size by the ruling's method (E): R (code) is about 19,000, so 1.3R is about 24,700. D (tests at 1.4) is about 38,000. G (fingerprints, counts, md, sample, slice) is about 16,000. F is 44,000. Expected is about 123,000, against the card's 140,000. The high figure (1.67R + D x 1.3 + G + F) is about 160,000, under 185,000. Stop and report at 185,000; stop at 215,000. The lane re-measures with git diff --numstat after each commit and records the running total in NEXT.md.
+
+C0 prereg: rules [FE-02, FE-05, FE-15, FE-18, FE-31, FE-74, FE-75], each read RULED by cite-parse.mjs isRuled at the C0 parent (re-run then; tonight all seven read RULED). FE-45 and FE-48 read OWED and are named in words. CoA totals are copied by script from the newest prereg on the tip (prereg-MF-158-2.json at this head), not typed. expected_tests list T1-T22. expected_repin lists TG3, TG4, gallery, E-GAP, parcels-lookup-page and the option-literal baseline. C0 lands on the board alone (the task-557 and task-126 step 1 form) before any frontend path moves.
+
+## 7. Re-pins (each with a dated prior-pin comment)
+- report-page.logic.test.ts:240 PINNED_OWNERS, prior [..., 'task-126', ...]; title "pinned 6" becomes "pinned 5"; :251 twin task-126 becomes task-288.
+- TG4 :358-362 38 becomes 32; the twin at :373 moves to o11 B17.
+- report-gallery.logic.test.ts:196 and :212.
+- report-schema.logic.test.ts:339, :342 and :343.
+- parcels-lookup-page.logic.test.ts:127, :203, :246 and :249.
+- option-literal-scan BASELINE loses the ReportBinding.tsx entry.
+- No test count is moved by two commits except the page goldens, which are generated (trap 1).
+
+## 8. Generated files (writer, check, commit)
+
+| Output | Writer | Check | Commits |
+|---|---|---|---|
+| docs/reference/maxbld-report-v2-schema.md | node scripts/analysis/report-schema.mjs --write | node scripts/analysis/report-schema.mjs --check | C1 (gap table); C2 --check only, since loader is not printed (if it moves, it is on the line) |
+| src/tests/fixtures/report-page/ (40 page goldens and 16 props) and scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json | npx tsx scripts/surfaces/report-page-capture.ts | npx tsx scripts/surfaces/report-page-capture.ts --check | C1, C2, C3 |
+| props `props` member | REPORT_PROPS_WRITE=1 (mobile golden test) | reportScreens.golden T1 | not run: reportProps unchanged |
+| mobile/src/generated/surfaces/mobile_parcel_detail.json | node scripts/surfaces/emit-mobile-surfaces.mjs --write | node scripts/surfaces/emit-mobile-surfaces.mjs | C2, C4 |
+| src/tests/fixtures/surfaces/report/ | npx tsx scripts/surfaces/report-capture.ts | --check, expected exit 0 (no move) | every commit |
+| docs/specs/00-architecture/00_system_map.md | npm run system-map | git diff after running it shows nothing; restore if it does and name it | close |
+| Spec 136 and scripts/surfaces/_schema/surface-rule-map.json | node scripts/surfaces/generate-surface-handbook.mjs --write | --check, expected exit 0 (no register row) | close |
+| docs/reports/generated/127-surface-registry.md | node scripts/violations/generate-surface-registry.mjs | --check, expected exit 0 (no new component file or census row) | close |
+| scripts/surfaces/_schema/report-mock-manifest.json | hand data, RS-14 | report-schema.mjs --check RS-14 PASS | not moved |
+| src/tests/customer-report-read.logic.test.ts, src/tests/api.infra.test.ts | not generated | stays green | not moved (section 2.11) |
+
+Order of generator runs in a commit: edit the table or fixtures, then report-schema --write, then report-page-capture, then emit --write, then each --check. An off-list write is restored and named (B2).
+
+M2 instrument (named step, after C5 and BEFORE the station and the review inputs):
+- First, find why the web start served the Expo starter page in a lane worktree. Read tests/e2e/report-compare.config.ts (webServer `npx expo start --web --port 8099 --localhost`, cwd ../../mobile, REPORT_COMPARE_WEB=1). Read the task-563 lane note docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md:59 and :70 (the linked mobile/node_modules lacked react-native-web; M2 ran with the link re-pointed read-only at a tree that has it, then restored). Read the task-126 log docs/reports/lanes/2026-12-23/mcreport126/compare-run.log ("Welcome to Expo", report-host never showed). Check where the lane's mobile/node_modules points and whether react-native-web and the mobile/app/(auth)/report-compare.tsx route resolve from it.
+- Command: node scripts/analysis/report-compare.mjs run --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html --sha 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076 --out docs/reports/lanes/<date>/mcchips564/compare --set subset --options o1,o3,o7 --card task-564
+- One attempt with a 15-minute limit, logged to compare-run.log beside it.
+- What it shows: the harness view is a props golden view (pageViewOf, no counts; tests/e2e/report-compare.measure.ts:37-38), so the chips are never drawn there. The run proves only that the page-table move left the drawn report unchanged. accepted is empty, so RS-15 stays PASS.
+- If it cannot run, it is recorded as NOT RUN TO A RESULT with its cause, never as green. AC #2 stays "not applicable" in the card's words.
+
+## 9. Readers (A2 re-run on the folded head; plan-readers.mjs; Files-line paths and paths under its folders are left out)
+mobile/app/(app)/parcel-tool/[parcelId].tsx: not changed, it imports REPORT_SLICE and reportScreenState and passes the parsed page as view; neither export changes and counts already ride the parsed view (schemas.ts:477)
+mobile/app/(auth)/report-compare.tsx: not changed, the dev harness mounts ReportPageHost with a props golden view (pageViewOf output, no counts), so it draws no chip row and needs no edit
+mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it imports BUILD_STAGE_LAYOUT and REPORT_GLANCE only; this card adds new keys to REPORT_PAGE_LAYOUT and edits no existing key
+mobile/src/components/surfaces/SearchBinding.tsx: not changed, it imports REPORT_HEX only (SearchBinding.tsx:26), which this card does not touch
+mobile/src/hooks/useTrackedLots.ts: not changed, it imports the HeartState type only (useTrackedLots.ts:39), which this card does not touch
+scripts/analysis/proof-slice.mjs: not changed, it reads each row blockedBy list; the repoint changes one id value in one row, not the row shape
+scripts/analysis/report-compare.mjs: not changed, it reads report-page.json as text for the drawn sha only; the sha moves, its code and element map do not
+scripts/analysis/report-schema.mjs: not changed, it is run with --write to regenerate the gap table; its gap reader takes the owed list as it stands and reads no loader key
+scripts/surfaces/house-details-golden-capture.ts: not changed, it imports houseSectionProps and HOUSE_STATES; the page tree they cut from is unchanged, so its goldens stay byte-equal
+scripts/surfaces/report-page-capture.ts: not changed, it is the writer run for the page goldens and the landing sample; response_fixture is authored input it copies, no code edit is needed
+src/app/admin/report-preview/goldens.ts: not changed, it imports the v21 page goldens and the tree goldens as data; a counts key inside response_fixture changes no member it reads
+src/lib/parcels/lot-view-rule.ts: not changed, it reads drawing.states and drawing.classes of the page table only (lot-view-rule.ts:42-43), which this card does not edit
+src/lib/placements/preview.ts: not changed, it imports the ad_slot_present and not_permitted tree goldens, which do not move (report-capture.ts fingerprints exclude report-page.json)
+src/lib/report-projection/project.ts: not changed, it reads flags and sections of the page table (project.ts:191, :334, :344); the new loader list and the six removed owed entries are neither
+src/lib/surfaces/maxbld-landing.ts: not changed, it imports the landing sample tree; only the sample fingerprint member moves, which the landing never reads
+src/lib/surfaces/report/data.ts: not changed, it hands the whole page table to the core as context; core.ts reads neither owed nor a loader key, so the built trees do not move
+mobile/__tests__/schemas.test.ts: not changed, it parses page views and requires reportProps; the parse already carries counts (task-557) and reportProps is not edited
+mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, it replaces ReportPageHost with a jest mock, so the host chip row never renders in it
+src/tests/parcels-tracked.infra.test.ts: not changed, it reads the ready list of the page table, which this card does not edit (ready stays at report-page.json:708)
+src/tests/property/report-counts.property.test.ts: not changed, it reads categories and option sections of the page table, which this card does not edit
+src/tests/report-categories.logic.test.ts: not changed, it reads categories, roof_forms and sections of the page table and the server counts; none of these is edited here
+src/tests/surfaces/report-compare.logic.test.ts: not changed, it checks the harness route text and the compare pure parts; neither the route nor the tool changes
+src/tests/surfaces/report-failure.logic.test.ts: not changed, it mocks reportPage.ts and the slice with the real files and pins the failure screens, which the chip row does not touch
+src/tests/surfaces/surface-conformance.logic.test.ts: not changed, it checks the host COMPONENTS list (:875), the search slice (:1311) and that every emit output exists (:1323); the chips reuse SurfaceRenderer and add no output
+mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, it mounts the screen with the page_v21 props view, which carries no counts, so no chip row is drawn
+mobile/__tests__/reportScreen.mount.behaviour.test.tsx: not changed, it mounts the screen with the page_v21 props view, which carries no counts, so no chip row is drawn
+mobile/__tests__/useParcelLookup.test.ts: not changed, it reads the page_v21 props view as hook data; the hook is not edited and the view member does not move
+src/tests/admin-report-preview-live.logic.test.ts: not changed, it reads the field and key bindings of the page sections (:48), which this card does not edit
+src/tests/customer-report-read.logic.test.ts: not changed, it reads the o7 reason_text part (:925) and the flags list (:1002) of the page table, neither edited here
+src/tests/fix-tune.logic.test.ts: not changed, it greps the PAGE_SETTINGS map of emit-mobile-surfaces.mjs (:48), which the loader member leaves as it is
+src/tests/hooks-composition.infra.test.ts: not changed, it pins which pin test a golden path maps to (:715); no pin row or hook moves in this card
+src/tests/mctest/sweep.logic.test.ts: not changed, it names the page_v21 props golden as a sweep input path; the file stays a valid props golden
+src/tests/media-contract.logic.test.ts: not changed, it reads the option sections of the page table (:37) against the picture contract; no section is edited
+src/tests/non-null-assertion-comment.logic.test.ts: not changed, it pins five non-null assertions in ReportBinding.tsx (:37); this card adds none and removes none
+src/tests/parcel-cost-scenario.logic.test.ts: not changed, it reads the flags of the page table (:405) for the estimate flags; the flags list is not edited
+src/tests/parcel-lot-view.logic.test.ts: not changed, it reads drawing.states and drawing.classes of the page table (:27), which are not edited
+src/tests/placements-preview.logic.test.ts: not changed, it compares keys of the ad_slot_present tree golden (:55), which does not move
+src/tests/report-mock-manifest.logic.test.ts: not changed, it reads the sections of the page table against the manifest; no section, part or manifest row moves
+src/tests/report-page-expiry-floor.logic.test.ts: not changed, it is the pin test of the page golden folder (pin-tests.mjs:63) and checks signed link expiry in the goldens, which the counts key does not touch
+src/tests/report-roof-pair.logic.test.ts: not changed, it reads the roof pair parts of the option sections (:28), which are not edited
+src/tests/steps/compute_maxbld_scenarios/increment5-fitted-family.logic.test.ts: not changed, it reads the option sections of the page table (:24) for the fitted family; none is edited
+src/tests/surfaces/contract-binding.logic.test.ts: not changed, it is a pin test of the surface descriptors (pin-tests.mjs:53); no descriptor or contract moves
+src/tests/surfaces/mcfront-proof.infra.test.ts: not changed, it lists the schema md and the mobile binding folders as proof inputs (:52, :57); the no-maths rule holds as the chip code has no arithmetic
+src/tests/surfaces/nav-by-route.logic.test.ts: not changed, it greps ReportBinding.tsx for the select_slide action (:541), which stays
+src/tests/surfaces/render-smoke.logic.test.ts: not changed, it is a pin test of the web renderer (pin-tests.mjs:58); no web component moves
+src/tests/surfaces/report-colours.logic.test.ts: not changed, it greps reportPage.ts for the hex twins and the shadow count 7; the new chip classes use no shadow-report-card and no new colour
+src/tests/surfaces/report-favourite.logic.test.ts: not changed, it checks no user key in the page table and reads the heart texts of the content file; the loader rows and house.form_h are not user keys
+src/tests/surfaces/report-footer-date.logic.test.ts: not changed, it reads the footer section of the page table (:75), which is not edited
+src/tests/surfaces/report-honest-k2.logic.test.ts: not changed, it reads the parts of the page sections for honest wording; no part is edited
+src/tests/surfaces/report-honest-k2b.logic.test.ts: not changed, it reads the parts of the page sections for honest wording; no part is edited
+src/tests/surfaces/report-mobile.logic.test.ts: not changed, it checks each props golden view equals pageViewOf of its response and the two v21 responses are equal; both stay true with counts in both
+src/tests/surfaces/report-neighbourhood-source.logic.test.ts: not changed, it reads the lot and option parts of the page table (:53, :119), which are not edited
+src/tests/surfaces/report-page.ui.test.tsx: not changed, it reads the heart texts of the content file (:295, :1254) and the v21 web response; the added house.form_h and counts keys change neither read
+src/tests/surfaces/report-projects-part.logic.test.ts: not changed, it clones the v21 web response and edits projects (:27); the extra counts key is copied through and buildPage accepts it
+src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, it reads the v21 web response for shell fields (:68); the counts key is not a shell field
+src/tests/surfaces/surface-goldens.ts: not changed, it maps report_house_details_entry to its golden test (:57); that mapping and those goldens do not move
+src/tests/surfaces/surface-validate.infra.test.ts: not changed, it runs the generators in a temp copy (:26); emit-mobile-surfaces.mjs keeps its CLI and outputs
+src/tests/surfaces/surface-validate.logic.test.ts: not changed, it names emit-mobile-surfaces.mjs as the slice generator (:26); its name and check mode stay
+src/tests/surfaces/user-input-provenance.logic.test.ts: not changed, it reads the lot_size_entered section of the page table (:107), which is not edited
+src/tests/surfaces/web-landing.logic.test.ts: not changed, it checks the sample texts, address and categories (:139, :453, :699); only the sample fingerprint moves
+tests/e2e/report-compare.measure.ts: not changed, it builds the harness content from the content file (:32) and views from props goldens; an added content key is harmless to it
+src/tests/backlog/: not changed, these tooling tests hold the paths only as sample text in made-up Files lines and tool inputs, never reading the files contents
+mobile/__tests__/fixtures/: not changed, other surfaces situations and golden copies, read by tests that also read a Files path; emit copies them from goldens that do not move
+src/tests/fixtures/surfaces/: not changed, goldens of other surfaces (the report folder under it is on the Files line); no writer of theirs reads a path this card changes
+src/tests/fixtures/layer3/: not changed, the golden-25 by-law fixtures read by a test that also reads the page table; no by-law value or stored row moves in this card
+src/tests/fixtures/cost/: not changed, the golden-25 cost fixtures read by a test that also reads the page table; no cost value moves in this card
+
+The loader files are readers of nothing this card changes. BuildAnimation.tsx is named above; buildFrame.ts, buildScene.ts and buildAnimation.ts are not in the list.
+
+## 10. Checklist A to F (RR-1242)
+- A1 Size at registration (A1 and A4 E): result: re-sized by the ruling's method at about 123,000 expected and 160,000 high, against 140,000/185,000/215,000 (section 6).
+- A2 Readers first: result: A2-READERS-folded.out (2,398 lines) re-run tonight on the final line: 150 targets, 0 unexplained (section 9).
+- A3 Ids: result: MF-152 and round-293 claimed in the ledger. No FE id and no migration.
+- A4 Choices settled: result: A4 C.1-C.9 ruled; the mock overrides one decision (section 14, item 1).
+- A5 Spec 137 7.6 texts: result: the sha line a3e9643dc17f matches the brief printed tonight.
+- B1 Not-changed readers traced by reading: result: each named line cites the line it reads; folder lines only where one reason holds.
+- B2 Generators: result: section 8 order and flags, read from each header.
+- B3 Files line: result: plain paths, generated outputs included. The system map is not on it (no spec path). No queue file.
+- B4 Id row, test and red evidence in one commit: result: no register row; each code commit carries its red evidence.
+- B5 Size by group: result: section 6, with no split.
+- B6 Database steps: result: none (Database line).
+- B7 Traps and failure block: result: sections 3 and 4.
+- B8 No cite of the queue file or a card file with a line: result: none.
+- B9 Prereg rules RULED: result: seven RULED; FE-45 and FE-48 OWED, named in words.
+- B10 Migration refresh: result: not applicable, no migration.
+- C1 Lens prompt measured: result: the plan text is under 100,000 bytes; the lane measures the real prompt before the first run.
+- C2 plan-readers then the dry run: result: plan-readers run (section 9); the plan-prep dry run is the orchestrator's next step.
+- C3 Seats asked as in standard section 3: result: owed at plan review; the integration seat is given section 9 and section 14.
+- C4 The grounder rules every finding: result: owed.
+- C5 One planner fold: result: owed.
+- C6 A plan edit wipes the review block: result: noted for the orchestrator.
+- D1 to D5: result: the orchestrator's launch steps, unchanged.
+- E1 NEXT.md checklist: result: section 12, step 1.
+- E2 Off-list or over the stop: result: a grounder rules; the lane goes on.
+- E3 Station before the output review: result: section 12, step 7.
+- E4 Reviewer brief: result: section 12, step 9.
+- E5 Close: result: section 12, step 11.
+- E6 No board write after the push line: result: section 12, step 12.
+- F1 Counts from the file: result: every count above came from a file read or a command run tonight. Unverified items are marked in section 15.
+
+## 11. M1 to M7
+- M1: met by trap 15 and sections 0, 10 and 14.
+- M2: not applicable as the card states. The compare maps no chips group (report-compare.mjs:97), its harness view carries no counts (measure.ts:37-38), and accepted is empty. The subset run is still made and recorded (section 8).
+- M3: report-schema.mjs --check green at the first step and at close; RS-13 strict is vacuous while accepted is empty; RS-14 and RS-16 PASS.
+- M4: the chip word is counts[].word (a page-text key the server fills); the hint is page text house.form_h; the slots are table rows; no literal text or number.
+- M5: the lane reports git diff --numstat over mobile/src, src/lib and src/components. Deleted: STORY_OPTION_KEYS and STORY_OPTION_IDS. Reused: Renderer, the bylawList chip row, select_chip and REPORT_UI.selectChip, the trackButton disabled form, the backProps hint form, and the chip classes. src/lib and src/components are unchanged.
+- M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- M7: no mock page file, mock label or sample value in the diff. The chip words come from the server; house.form_h is the app's own page text.
+
+## 12. The lane's process (in order; nothing is discovered late)
+1. ai-env-check. Read the card and this plan. Copy checklist A to F into NEXT.md (E1).
+2. First step: node scripts/analysis/report-schema.mjs --check green (M3). Record that the tree starts red on the five TG3 tests (board station 90e2a41a5). Run a wide related test pass at the first edit.
+3. C0 is committed alone (records only, no frontend path). It lands on the board by a board merge before the lane cuts any code commit. Stage nothing before that board merge.
+4. C1 to C5 in order. For each: write the test, run it red at the parent, save the red output in docs/reports/red-evidence/MF-152/cN-*.txt, then write the code, run the generators (section 8) and the --checks, run green, commit. Each code commit carries the McFrontend-Task trailer. Re-measure size after each commit.
+5. C1 goes first because the board station and push are red until it lands.
+6. After C5: the M2 run (section 8), recorded in the lane folder.
+7. The station (the pre-push check list) on the lane head writes STATION.pass BEFORE any review input is made.
+8. Review inputs (context file, reviewer brief with the close rules in full) are made after the station. From then on, no commit under a covered path is allowed except the one fix commit.
+9. Output review by one separate reviewer, whose file is committed before any fix. Evidence files for a review fix go in the fix commit, followed by a signed fix check (FIX-CHECK.md) and a station re-run. A re-issued record takes the next number.
+10. Card notes, if owed, go before the fold check, never after.
+11. Close: fold dry run, fold by the tool, queue row BUILT, station on the board, push check, push line.
+12. After the push line, no board write until the operator has pushed.
+
+## 13. Not built here, and who owns it
+- The number and the lock mark in the closing row, and the main closing: task-572 (ADOPT.LOADER-2).
+- The renovation closing: task-537.
+- A chip press opening the category's first option (mock chipOpen), one chip always pressed for the shown option, and the centred three-copy loop with its slide: task-565 (frame and rail; the note on task-565 exists).
+- Each roof form as its own card: task-566.
+- Renovation side pictures in storage and the phone walk of 126: task-544.
+- FE-45 (device state) stays OWED: no owner card is changed here.
+
+Operator-only items (each with a reversible default):
+- The phone walk of the chips at 375 px and on a tablet: words, order, dimmed zero, locked hint read by VoiceOver/TalkBack, press selection. Owner: the operator at close.
+- Installing react-native-web in the board's mobile/node_modules so lanes can run the compare. Owner: the operator (task-563 note).
+- Ruling on the visible lock: the default follows the mock (no lock on the chip). Undo: section 14, item 1.
+
+## 14. Corrections to the card and the ruling at this head (detail in CONFLICTS)
+Items 1 to 12 are listed in the CONFLICTS block of the hand-back. Each one is applied as stated there.
+
+## 15. Unverified
+- The E-GAP figures 158/136/207 are derived (six rows tagged task-126 out). The lane copies the regenerated sentence.
+- The chip widths at 375 px are estimates.
+- No test was run and nothing was rendered. The compare's web start cause is not known.
+- Whether the context file counts in the review diff.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
