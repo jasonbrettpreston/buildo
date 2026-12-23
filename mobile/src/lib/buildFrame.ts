@@ -111,11 +111,13 @@ const r2 = (n: number): number => Math.round(n * 100) / 100 + 0; // + 0 turns -0
 const r4 = (n: number): number => Math.round(n * 1e4) / 1e4; // task-499 lines: stroke widths and scales, finer than the 2-place positions
 
 /** The story's end: the hook's own mark (read from the table, never typed). */
-export const STORY_END_MS = STORY_MS;
-/** Story time from the pick mark, clamped to 0..STORY_MS (F17): a clock set back never gives a negative time, a long background ends on the cover. */
-export const elapsedAt = (now: number, mark: number): number => cl(now - mark, 0, STORY_MS);
-/** True once the story has reached its end: the frame loop asks for no further frame. */
-export const storyOver = (t: number): boolean => t >= STORY_MS;
+// task-572 C5 (PLAN-572-v2 2.9, 2.13): the story ends at the closing mark, the hold's end (CLOSE_AT, 35,300 ms; typed here as HOLD_AT + HOLD_MS, the
+// same sum, because CLOSE_AT is declared after the motion port); marks().STORY_MS keeps 39,790 for the engine's readers. Prior: STORY_MS here.
+export const STORY_END_MS = HOLD_AT + HOLD_MS;
+/** Story time from the pick mark, clamped to 0..STORY_END_MS (F17): a clock set back never gives a negative time, a long background ends on the closing. */
+export const elapsedAt = (now: number, mark: number): number => cl(now - mark, 0, STORY_END_MS);
+/** True once the story has reached its end: the frame loop asks for no further story frame (the closing runs on its own clock). */
+export const storyOver = (t: number): boolean => t >= STORY_END_MS;
 
 /* ---------- the counter and its alert ---------- */
 /** One option's row from the page once it is in: the summary item's value and unit texts, or pending (no number for this option). */
@@ -623,3 +625,9 @@ export const introHOf = (stageH: number): number => Math.round(stageH * ST.intro
 export const bandRoomOf = (room: number | null): number | null => (room === null ? null : Math.max(0, room - ST.band.h));
 /** task-572: the band's three segments' flex widths (mock bandStart :8152: 1, 1 and band.w). */
 export const BAND_FLEX: readonly number[] = [1, 1, ST.band.w];
+/** task-572 C5: the closing layer's full height in a root at rootY in a slot slotH high (the end area is not drawn while the closing shows), never below
+ *  the stage's H0; before both are measured the layer keeps H0. The closing's headline and count sizes (SIZE.of head and closeNum, narrow under 375). */
+export const closeHOf = (slotH: number | null, rootY: number | null, H0: number): number => (slotH === null || rootY === null ? H0 : Math.max(H0, slotH - rootY));
+export const closeSizeOf = (h: number, w: number): { head: { fontSize: number }; num: { fontSize: number } } => { const z = SIZE.of(h, w); return { head: { fontSize: z.head }, num: { fontSize: z.closeNum } }; };
+/** task-572 C5 (T39): the closing's clock: ms since its first drawn frame, never negative (a clock set back draws the first frame). */
+export const closeTimeOf = (now: number, start: number): number => Math.max(0, now - start);

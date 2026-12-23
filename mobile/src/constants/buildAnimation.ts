@@ -177,6 +177,8 @@ export const BUILD_STAGE = {
   /* task-572 (mock v34 .v16-band :1739, 26 pt high, placed 2 below the bar, above the stage): the band's row height h with its gap, which the stage's
      room loses (bandRoomOf) */
   band: { w: 4, h: 28 },
+  /* task-572 C5 (D12; mock :2024): a closing count word takes two lines at text scale 1 or less (one, cut, above) */
+  closeWord: { lines: 2 },
   /* task-572 (MF-159; mock v34 .v16-lf2.bz1-bz3 :1806-1815): the loader bubble by SIZE's bubble class 1, 2, 3: [font, line] of the option name (r1), the
      badge's side and font, [font, line] of the size digits and the unit font (r2), [font, line] of the working word (ww); scaled by ENGINE_SIZES.narrow
      under a 375 pt window, to the half point (SIZE.of's rounding) */

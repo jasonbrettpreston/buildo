@@ -19,7 +19,7 @@ import { AccountDeletedError, ApiError, RateLimitError } from '@/lib/errors';
 import { useAuthStore } from '@/store/authStore';
 import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { playsStory, type SemiAnswer } from '@/lib/lotForm';
-import { marks } from '@/lib/buildFrame';
+import { CLOSE_AT } from '@/lib/buildFrame';
 import { boundedWait, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import searchSlice from '@/generated/surfaces/mobile_parcel_search.json';
 import { sliceNumber } from '@/lib/sliceConfig';
@@ -176,10 +176,10 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
  * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this
  * phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later
- * flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at STORY_MS from the pick mark (a remount
+ * flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at CLOSE_AT from the pick mark (a remount
  * resumes on the same mark), on Try again (linesFull), an ending or a failed stage. View report needs storyDone as well as the lines (RR-0176), and the
  * clock runs until both are done; the ready summary is announced for every story lot (RR-0771 A). stage: the host draws the stage while it plays,
- * not after Try again and not after it failed (markStageFailed, reset by Try again). REPORT_GIVE_UP_MS is unchanged (39,790 is under 60,000).
+ * not after Try again and not after it failed (markStageFailed, reset by Try again). REPORT_GIVE_UP_MS is unchanged (task-572: CLOSE_AT 35,300; prior 39,790).
  */
 export function useReportScreen(parcelId: string | undefined, semi?: string, remembered?: SemiAnswer) {
   const queryClient = useQueryClient();
@@ -282,9 +282,9 @@ export function storyLatchOf(q: { plays: boolean; motionSettled: boolean; reduce
   return q.plays && !q.reduceMotion;
 }
 
-/** task-499 W: the story is done when there is none, at STORY_MS from the pick mark, on Try again (linesFull), an ending or a failed stage. */
+/** task-499 W: the story is done when there is none, at CLOSE_AT from the pick mark (task-572; prior STORY_MS), on Try again, an ending or a failed stage. */
 export function storyDoneOf(q: { story: boolean; linesFull: boolean; ended: boolean; stageFailed: boolean; elapsedMs: number }): boolean {
-  return !q.story || q.linesFull || q.ended || q.stageFailed || q.elapsedMs >= marks().STORY_MS;
+  return !q.story || q.linesFull || q.ended || q.stageFailed || q.elapsedMs >= CLOSE_AT;
 }
 
 /**

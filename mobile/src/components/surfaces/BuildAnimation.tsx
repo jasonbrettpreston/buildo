@@ -37,9 +37,15 @@
 // is drawn below its phone height. All numbers come from buildFrame.
 // task-572 C4 (PLAN-572-v2 2.10, D5): the cover tree is deleted (the closing replaces it); the stage draws the frame held at the closing mark (heldAt);
 // Reduce Motion draws the house at rest (stillFrameOf: the frame at HOLD_AT with no label and no by-law card) in its base box, the still list under it.
+// task-572 C5 (PLAN-572-v2 2.10, D4, D6, D7, D9, D12, D13; mock v34 closing :8409-8459): the closing. Once the story reaches the closing mark and the
+// host says the screen is ready, the closing runs on its own clock from its first drawn frame (closeStart; closeFrameOf): the bubble and the list
+// leave, the band reads Complete and fades as the layer grows over the stage to the slot's foot; the layer (a sibling of the stage, outside its hidden
+// drawing) holds the brand line, the ready line, the headline, the three counts in the server's order (each its integer as text; a locked count above 0
+// dimmed with its chip, the kind's word, Lock icon in the locked kind; 0 dimmed with no chip) and View report, with the dates line under it. While the
+// closing shows the root is no longer one image, so View report is a button the screen reader reaches.
 import * as React from 'react';
 import { ActivityIndicator, AppState, ScrollView, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { MapPin } from 'lucide-react-native';
+import { Lock, MapPin } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
 // task-485 (MF-130; RR-0922 (3); orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570): + expo-image's Image, listed only.
@@ -48,10 +54,10 @@ import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
 import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
-import { BUILD_STAGE } from '@/constants/buildAnimation';
+import { BUILD_STAGE, CLOSE_KINDS, type CloseKind } from '@/constants/buildAnimation';
 import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
 import {
-  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, cityXmlOf, elapsedAt, frameOf, heldAt, introHOf, introOf, listAt,
+  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, closeFrameOf, closeHOf, closeSizeOf, closeTimeOf, cityXmlOf, elapsedAt, type CloseView, frameOf, heldAt, introHOf, introOf, listAt,
   listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, TICK_XML, wordAt,
   wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type IntroView, type ListRow, type ListWords, type StageFrame,
   type StoryRow, type Trade, type WordView,
@@ -68,6 +74,7 @@ const X = COMPONENTS['SvgXml'];
 const Spin = COMPONENTS['ActivityIndicator'];
 const Scroll = COMPONENTS['ScrollView'];
 const Ic = COMPONENTS['Icon'];
+const Btn = COMPONENTS['Button'];
 
 export type StoryOption = { label: string; title: string };
 /** The stage's words, all content or the page: the report name and its mark, the address, the Max Build words, the unit, the waiting word.
@@ -76,6 +83,15 @@ export type BuildAnimationTexts = {
   title: string; tm: string; wordmark: string; address: string; max: string; coverMax: string; achieved: string; unit: string; loading: string; notEvaluated: string;
   /** task-572: the starter's unit, the band's three words and the intro's two lines (content; absent: empty, nothing drawn for them). */
   startUnit?: string; bandLot?: string; bandLaws?: string; barOptions?: string; intro1?: string; intro2?: string;
+  /** task-572 C5: the closing's headline, its chip words, the band's last word (content). */
+  headline?: string; locked?: string; unlocked?: string; complete?: string;
+};
+/** task-572 C5: one server count (story.page.counts; ReportBinding's PageCount). */
+export type CloseCount = { category: string; word: string; count: number; locked: boolean };
+/** task-572 C5: the closing's inputs from the host: ready (the screen is ready: the page is in and the story done), the checked view's ready line,
+ *  View report and dates texts, the counts (null while the page has none), the kind (default locked, D9), the spoken lock reason and View report's press. */
+export type ClosingInput = {
+  ready: boolean; summary: string; open: string; dates: string | null; counts: readonly CloseCount[] | null; kind?: CloseKind; lockReason: string; onOpen?: () => void;
 };
 const NO_TRADE: Trade = { pre: [], step: [], last: '' };
 export type BuildAnimationProps = {
@@ -97,11 +113,13 @@ export type BuildAnimationProps = {
   slotH?: number | null;
   /** task-572: the working words (ReportBinding.storyWordsOf trade); absent or with an empty word: no word is drawn. */
   trade?: Trade;
+  /** task-572 C5: the closing (null or absent: none; the stage holds its end frame). */
+  closing?: ClosingInput | null;
 };
 
 type Drawn = {
   frame: StageFrame; alert: AlertView | null; list: ListRow[];
-  word: WordView; starter: { digits: string; opacity: number } | null; intro: IntroView | null; introH: number; band: BandView;
+  word: WordView; starter: { digits: string; opacity: number } | null; intro: IntroView | null; introH: number; band: BandView; close: CloseView | null;
 };
 const logFrameError = (err: unknown): void => {
   // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
@@ -155,7 +173,28 @@ function listRowOf(r: ListRow, still: boolean, size: ReturnType<typeof listSizeO
   );
 }
 
-export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE }: BuildAnimationProps) {
+/** task-572 C5: one count column: the integer as its text (no grouping), dimmed at 0 or when locked in a dimming kind; the word on two lines at text scale 1
+ *  or less, one line cut above; the chip (the kind's word, the Lock icon in the locked kind) under the word for a locked count above 0; one spoken label. */
+function countNode(c: CloseCount, i: number, kind: (typeof CLOSE_KINDS)[CloseKind], texts: BuildAnimationTexts, reason: string, num: { fontSize: number }, big: boolean): React.ReactNode {
+  const chip = c.count > 0 && c.locked;
+  const off = c.count === 0 || (chip && kind.dim);
+  const chipWord = (kind.chip === 'locked' ? texts.locked : texts.unlocked) ?? '';
+  const spoken = chip ? (kind.lock ? `${c.count} ${c.word}, ${chipWord}: ${reason}` : `${c.count} ${c.word}, ${chipWord}`) : `${c.count} ${c.word}`;
+  return (
+    <V key={`count-${i}`} testID="build-close-count" className={L.closeCol} accessible accessibilityLabel={spoken}>
+      <T testID="build-close-num" className={off ? L.closeNumOff : L.closeNum} style={num}>{String(c.count)}</T>
+      <T testID="build-close-word" className={L.closeCountWord} numberOfLines={big ? 1 : BUILD_STAGE.closeWord.lines} ellipsizeMode="tail">{c.word}</T>
+      {chip ? (
+        <V testID="build-close-chip" className={L.closeChip}>
+          {kind.lock ? <Ic as={Lock} className={L.closeLock} /> : null}
+          <T className={L.closeChipText}>{chipWord}</T>
+        </V>
+      ) : null}
+    </V>
+  );
+}
+
+export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE, closing = null }: BuildAnimationProps) {
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
   // task-572: the window's size class and text scale (the bubble's sizes, the list's rows); the word plan; the starter's address, latched once non-empty
   const win = useWindowDimensions();
@@ -195,6 +234,11 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const room = reduceMotion ? roomOf(slotH, box?.y ?? null) : bandRoomOf(roomOf(slotH, box?.y ?? null)); // task-572: less the band's row
   const size = listSizeOf(box?.w ?? null);
   const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW) : null), [reduceMotion, sceneW]);
+  // task-572 C5: the closing runs only with the screen ready and motion on; its clock starts at its first drawn frame (D6)
+  const closingOn = !reduceMotion && closing?.ready === true;
+  const closeStart = React.useRef<number | null>(null);
+  const closeKind = closing?.kind ?? 'locked';
+  const closeTo = slotH, rootY = box?.y ?? null, winW = win.width;
 
   React.useEffect(() => {
     if (reduceMotion || failed) return undefined;
@@ -205,11 +249,18 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         const t = elapsedAt(Date.now(), startAt);
         const frame = frameOf(heldAt(t), undefined, sizeRef.current, room);
         const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
+        let close: CloseView | null = null;
+        if (closingOn && storyOver(t)) {
+          const now = Date.now();
+          if (closeStart.current === null) closeStart.current = now;
+          const H0 = sizeRef.current?.h ?? 0;
+          close = closeFrameOf(closeTimeOf(now, closeStart.current), closeHOf(closeTo, rootY, H0), winW, H0, closeKind);
+        }
         setDrawn({
           frame, alert, list: listN > 0 ? listAt(t, words, false, listN) : [],
-          word: wordAt(t, plan), starter: frame.label ? null : starterOf(t), intro: introOf(t), introH: introHOf(sizeRef.current?.h ?? 0), band: bandOf(t, CLOSE_AT, bandWords),
+          word: wordAt(t, plan), starter: frame.label ? null : starterOf(t), intro: introOf(t), introH: introHOf(sizeRef.current?.h ?? 0), band: bandOf(t, CLOSE_AT, bandWords), close,
         });
-        if (!storyOver(t)) raf = requestAnimationFrame(tick);
+        if (!storyOver(t) || (close !== null && !close.done)) raf = requestAnimationFrame(tick);
       } catch (err) {
         logFrameError(err);
         setFailed(true);
@@ -222,9 +273,10 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords]);
+  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords, closingOn, closeTo, rootY, winW, closeKind]);
 
   if (failed) return null;
+  const close = reduceMotion ? null : drawn?.close ?? null;
   const f = stillFrame ?? drawn?.frame ?? null;
   const label = f?.label ?? null;
   const shown = label ? options[label.index] : undefined;
@@ -262,7 +314,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
           </V>
         ) : null}
         {label && shown ? (
-          <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
+          <V testID="build-label" className={L.label} style={{ opacity: close ? close.bubble : label.opacity, transform: [{ translateY: label.y }] }}>
             <V testID="build-label-box" className={L[bubble.key]}>
               <V className={L.labelMove} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
                 <V testID="build-label-row1" className={L.labelRow1}>
@@ -318,9 +370,28 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
       </V>
     </V>
   );
-  const band = reduceMotion ? null : drawn?.band ?? null;
+  const band = reduceMotion ? null : close ? { opacity: close.band.opacity, segs: close.band.segs, label: texts.complete ?? '' } : drawn?.band ?? null;
+  const cs = closeSizeOf(win.height, win.width);
+  const closingNode = close && closing ? (
+    <V testID="build-closing" className={L.closeLayer} style={{ height: close.grow.h }}>
+      <V testID="build-close-brand" className={L.closeBrand} style={{ opacity: close.grow.share }}>
+        <V className={L.closeMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
+        <T className={L.closeWord}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
+        <T className={L.closeName} numberOfLines={1}>{texts.title}</T>
+      </V>
+      <T testID="build-close-ready" className={L.closeReady} style={{ opacity: close.grow.share }}>{closing.summary}</T>
+      <T testID="build-close-headline" className={L.closeHead} style={{ ...cs.head, opacity: close.grow.share }}>{texts.headline ?? ''}</T>
+      {closing.counts && closing.counts.length > 0 ? (
+        <V testID="build-close-counts" className={L.closeCounts} style={{ opacity: close.grow.share }}>
+          {closing.counts.map((c, i) => countNode(c, i, close.kind, texts, closing.lockReason, cs.num, big))}
+        </V>
+      ) : null}
+      <Btn testID="report-open" className={L.closeOpen} onPress={closing.onOpen}><T className={L.closeOpenText}>{closing.open}</T></Btn>
+      {closing.dates ? <T testID="build-close-dates" className={L.closeDates}>{closing.dates}</T> : null}
+    </V>
+  ) : null;
   return (
-    <V testID="build-animation" className={L.root} accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
+    <V testID="build-animation" className={L.root} accessible={!closingNode} accessibilityRole={closingNode ? undefined : 'image'} accessibilityLabel={closingNode ? undefined : a11yLabel} onLayout={onRoot}>
       {band ? (
         <V testID="build-band" className={L.bandRow} style={{ opacity: band.opacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <V className={L.bandSegs}>
@@ -340,10 +411,11 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         </Scroll>
       ) : stage}
       {!reduceMotion && f && listN > 0 && f.grow.listH > 0 ? (
-        <V testID="build-list" className={L.listWin} style={{ height: listWinHOf(listN, f.grow.share), opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <V testID="build-list" className={L.listWin} style={{ height: listWinHOf(listN, f.grow.share), opacity: close ? close.list : f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <V testID="build-list-clip" className={L.listClip} style={{ height: listClipHOf(listN) }}>{list.map((r) => listRowOf(r, false, size))}</V>
         </V>
       ) : null}
+      {closingNode}
     </V>
   );
 }

@@ -77,12 +77,15 @@ const WORDS: ListWords = {
 const rowAt = (t: number, key: string) => listAt(t, WORDS).find((r) => r.key === key);
 
 describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
-  it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
+  // task-572 C5 re-pin (PLAN-572-v2 2.13): the story ends at the closing mark CLOSE_AT (prior: STORY_MS, 39,790)
+  it('F1 elapsedAt is now - mark, never below 0 and never past the closing mark', () => {
+    const END = frameLib572.CLOSE_AT;
+    expect(frameLib572.STORY_END_MS).toBe(END);
     expect(elapsedAt(1_000_500, 1_000_000)).toBe(500);
     expect(elapsedAt(999_000, 1_000_000)).toBe(0);
-    expect(elapsedAt(1_000_000 + STORY_MS + 300_000, 1_000_000)).toBe(STORY_MS);
-    expect(storyOver(STORY_MS)).toBe(true);
-    expect(storyOver(STORY_MS - 1)).toBe(false);
+    expect(elapsedAt(1_000_000 + STORY_MS + 300_000, 1_000_000)).toBe(END);
+    expect(storyOver(END)).toBe(true);
+    expect(storyOver(END - 1)).toBe(false);
   });
 
   it('F2 the option up at the middle of each turn is optionAt, for the eight options in order', () => {

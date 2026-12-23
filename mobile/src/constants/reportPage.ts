@@ -522,4 +522,25 @@ export const BUILD_STAGE_LAYOUT = {
   stillRow: 'relative h-[28px] flex-row items-center pl-[26px]',
   stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
   readyMark: 'h-[16px] w-[16px] mr-[4.8px]',
+  // task-572 C5 (PLAN-572-v2 2.11; mock v34 closing :8409-8424, .v16-cl): the closing layer over the stage, the page box's class by reference (so the
+  // written card shadow count stays 7), its brand line, ready line, headline (size by style, closeSizeOf), the count row (the number by style, dimmed
+  // in closeNumOff; the word under it; the chip under the word in report-sky, an existing token), View report and the dates line (the end area's keys)
+  closeLayer: `absolute left-[16px] right-[16px] top-[4px] overflow-hidden ${REPORT_PAGE_LAYOUT.box}`,
+  closeBrand: 'flex-row items-center gap-[6px]',
+  closeMark: 'h-[18px] w-[18px]',
+  closeWord: 'text-[14.5px] leading-[17px] font-extrabold tracking-[-0.29px] text-report-ink',
+  closeName: 'flex-1 text-[13px] leading-[16px] font-bold text-report-amber-ink',
+  closeReady: REPORT_PAGE_LAYOUT.checkReady,
+  closeHead: 'font-extrabold tracking-[-0.5px] text-report-ink',
+  closeCounts: 'flex-row items-start gap-[12px]',
+  closeCol: 'flex-1 items-start gap-[2px]',
+  closeNum: 'font-extrabold text-report-ink tabular-nums',
+  closeNumOff: 'font-extrabold text-report-ink tabular-nums opacity-45',
+  closeCountWord: 'text-[13px] leading-[17px] font-semibold text-report-muted',
+  closeChip: 'mt-[4px] flex-row items-center gap-[4px] rounded-full bg-report-sky px-[8px] py-[2px]',
+  closeChipText: 'text-[11.5px] leading-[15px] font-semibold text-report-muted',
+  closeLock: 'h-[12px] w-[12px] text-report-muted',
+  closeOpen: REPORT_PAGE_LAYOUT.open,
+  closeOpenText: REPORT_PAGE_LAYOUT.openText,
+  closeDates: REPORT_PAGE_LAYOUT.checkDates,
 } as const;

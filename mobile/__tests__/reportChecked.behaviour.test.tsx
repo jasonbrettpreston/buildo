@@ -13,7 +13,7 @@ import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AccessibilityInfo, View } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
@@ -410,7 +410,8 @@ describe('C13 an answered lot reopened from the phone\'s memory', () => {
 // task-550 (MF-137; light path, Spec 137 7.1; RR-1132, operator, verbatim: "Goes in both.. for some reason we have the title of the report at the bottom
 // but forgot the logo"): W1 also pins the small Lot Intelligence mark (markXmlOf, hidden from the screen reader) drawn before the report name in the
 // ready line of the animated last screen; the plain ready line of a lot with no story (C2) draws no mark.
-const STORY_MS = marks().STORY_MS;
+// task-572 C5 re-pin (T25; PLAN-572-v2 2.13): the story's end the W cases wait for is the closing mark, CLOSE_AT 35,300 (prior: marks().STORY_MS, 39,790)
+const STORY_MS = frameLib.CLOSE_AT;
 const DETACHED = { detected: 'detached', basis: 'o4_not_met', unsure: false };
 const FAST_STORY = answer({ whatWeChecked: CHECKED, lotForm: DETACHED });
 const NAME = OWN['build.report_name']!;
@@ -426,7 +427,7 @@ describe('task-499 W the story on the report screen', () => {
     jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => setTimeout(() => cb(Date.now()), STEP) as unknown as number);
     jest.spyOn(global, 'cancelAnimationFrame').mockImplementation((h) => clearTimeout(h as unknown as ReturnType<typeof setTimeout>));
   });
-  it('W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 39.79 s with the branded ready line (W11)', async () => {
+  it('W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 35.3 s in the closing with its brand line (task-572 C5; prior: 39.79 s, the end area\'s branded ready line)', async () => {
     report = () => after(5000, PAGE);
     mount();
     await tick(500);
@@ -439,29 +440,28 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.queryByTestId('report-open')).toBeNull();
     await tick(1000);
     expect(screen.getByTestId('report-open')).toBeTruthy();
-    expect(screen.getByText(NAME)).toBeTruthy(); // the branded name, nested in the ready line
-    // task-550 (RR-1132): the mark before the report name, the first child of the ready line, the loading cover's drawing, hidden from assistive tech
-    const mark = screen.getByTestId('report-ready-mark', { includeHiddenElements: true });
-    expect(mark.props['aria-hidden']).toBe(true);
-    expect(String(mark.props.className)).toBe(BUILD_STAGE_LAYOUT.readyMark);
+    // task-572 C5 re-pin (D7): the closing's brand line carries the mark and the report name; its ready line is the checked summary; the end area (with
+    // report-ready-mark, kept in BUILD_STAGE_LAYOUT) is not drawn while the closing shows. Prior: the end area's ready line led by report-ready-mark.
+    expect(screen.getAllByTestId('report-open')).toHaveLength(1);
+    const brand = screen.getByTestId('build-close-brand');
+    expect(brand.findAll((n) => n.props.xml === frameLib.markXmlOf()).length).toBeGreaterThan(0);
+    expect(within(brand).getByText(OWN['build.report_name']!)).toBeTruthy();
+    expect(screen.getByTestId('build-close-ready').props.children).toBe(CHECKED.summary);
+    expect(screen.queryByTestId('report-ready-mark', { includeHiddenElements: true })).toBeNull();
     expect(BUILD_STAGE_LAYOUT.readyMark).toBe('h-[16px] w-[16px] mr-[4.8px]');
-    expect(mark.findAll((n) => n.props.xml === frameLib.markXmlOf()).length).toBeGreaterThan(0);
-    const ready = screen.getByText(CHECKED.ready.text);
-    const first = ready.children[0];
-    expect(typeof first === 'object' && first !== null ? first.props.testID : first).toBe('report-ready-mark');
-    expect(screen.getByText(CHECKED.ready.text)).toBeTruthy(); // the whole line reads the server sentence
     expect(NAME + REST).toBe(CHECKED.ready.text);
     fireEvent.press(screen.getByTestId('report-open'));
     await tick(0);
     expect(screen.getByTestId('report-page')).toBeTruthy();
     expect(screen.queryByTestId('build-animation')).toBeNull();
   });
-  it('W2 page during the cover (37 s): View report at 39.79 s and not before', async () => {
+  // task-572 C5 re-pin: the story ends at 35.3 s, so a page at 37 s opens the closing on arrival (prior: page during the cover, View report at 39.79 s)
+  it('W2 page after the closing mark (37 s): View report when the page arrives and not before', async () => {
     report = () => after(37000, PAGE);
     mount();
-    await tick(38000);
+    await tick(36500);
     expect(screen.queryByTestId('report-open')).toBeNull();
-    await tick(STORY_MS - 38000 + 500);
+    await tick(1000);
     expect(screen.getByTestId('report-open')).toBeTruthy();
   });
   it('W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival', async () => {
@@ -610,6 +610,29 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.queryByTestId('report-open')).toBeNull();
     await tick(1500);
     expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  // task-572 C5 (PLAN-572-v2 T14; written here, not in reportPage.behaviour, because the story host with the closing mounts only in this file's route
+  // harness; NEXT.md note): exactly one View report, in the closing, outside the stage's hidden drawing; the dates line under it; the brand line.
+  it('T14 exactly one View report in the closing: its press opens the page; the dates line under it; no ancestor is one image or hides its children', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(STORY_MS + 500);
+    const open = screen.getAllByTestId('report-open');
+    expect(open).toHaveLength(1);
+    const closing = screen.getByTestId('build-closing');
+    expect(within(closing).getByTestId('report-open')).toBeTruthy();
+    expect(within(closing).getByTestId('build-close-dates').props.children).toBe(DATES.text);
+    const kids = closing.children.map((c) => (typeof c === 'object' ? c.props.testID : c));
+    expect(kids.indexOf('build-close-dates')).toBeGreaterThan(kids.indexOf('report-open'));
+    for (let n = open[0]!.parent; n; n = n.parent) {
+      expect(n.props.accessibilityRole).not.toBe('image');
+      expect(n.props.accessibilityElementsHidden).not.toBe(true);
+      expect(n.props.importantForAccessibility).not.toBe('no-hide-descendants');
+    }
+    expect(screen.getByTestId('build-stage', { includeHiddenElements: true }).findAll((n) => n.props.testID === 'report-open')).toHaveLength(0);
+    fireEvent.press(open[0]!);
+    await tick(0);
+    expect(screen.getByTestId('report-page')).toBeTruthy();
   });
   it('W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story', async () => {
     let flip: ((on: boolean) => void) | null = null;

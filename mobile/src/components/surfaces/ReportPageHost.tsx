@@ -26,6 +26,9 @@
 // draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
 // state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
 // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
+// task-572 C5 (MF-159; PLAN-572-v2 2.8, D7, D9): the stage draws the closing once the screen is ready (the page in, the story done), with the checked
+// view's ready line, View report and dates texts, the server's counts (story.page?.counts, so a page with none never throws), the locked kind and the
+// lock reason (house.form_h); while the closing shows the end area is not drawn, so there is exactly one View report. Reduce Motion draws the end area.
 // task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere; PLAN-532-v3 section C): every sheet's backdrop is the report-scrim colour at full opacity (H.scrim,
 // the hand twin of the tailwind key; prior: the library's default black veil, the page's one dark element); See details is a full-height page (one 100 %
 // snap, no handle) whose bar (trees.detailBar) sits above the scrolling body (BottomSheetScrollView, already on this host's list); the page tree reads the
@@ -241,18 +244,23 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     const failed = story?.stageFailed === true;
     const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
+    const closingShown = staged && story !== null && !story.reduceMotion && screen === 'ready';
+    const closing = staged && checked ? {
+      ready: closingShown, summary: checked.summary, open: checked.open.text, dates: checked.dates?.text ?? null, counts: story?.page?.counts ?? null,
+      kind: 'locked' as const, lockReason: content['house.form_h'] ?? '', onOpen,
+    } : null;
     return (
       <Box className={L.host} testID="report-host" onLayout={onSlot}>
         {top}
         {staged && story ? (
           <Stage
             key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
-            texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH} trade={storyWords.trade}
+            texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH} trade={storyWords.trade} closing={closing}
           />
         ) : null}
         {wall ? (
           <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
-        ) : (
+        ) : closingShown ? null : (
           <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
         )}
       </Box>

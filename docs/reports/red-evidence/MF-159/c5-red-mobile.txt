@@ -1,0 +1,48 @@
+# task-572 C5 red at the parent: the code files at HEAD fba736982 (buildFrame.ts, BuildAnimation.tsx, ReportPageHost.tsx, useParcelLookup.ts, reportPage.ts, buildAnimation.ts, ReportBinding.tsx), the C5 tests applied.
+# Command: TMPDIR=<lane>/tmp npm --prefix mobile run test:ci -- --coverage=false buildFrame.logic buildAnimation.behaviour reportChecked.behaviour useParcelLookup
+# Trimmed to the failing names, each first assertion line and the totals (full output 255,913 bytes, fiber dumps).
+  ● task-499 W the story gate › storyDone: not a story is done; a story is done at CLOSE_AT from the mark, not before; resume reads the same mark
+        Expected: true
+        Received: false
+  ● task-499 W the story gate › task-563 (P5) and task-572: the hook reads the closing mark (35,300 ms, the hold's end); marks().STORY_MS stays 39,790
+        Expected: true
+        Received: false
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F1 elapsedAt is now - mark, never below 0 and never past the closing mark
+        Expected: 35300
+        Received: 39790
+  ● task-492 C2 and task-499 F BuildAnimation › BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)
+        Expected length: 5
+        Received length: 4
+  ● task-492 C2 and task-499 F BuildAnimation › BA8 no frame after the story ends at the closing mark with no closing; the house holds (task-572 C4/C5; prior: the cover with the page's values at STORY_MS)
+        Expected: 22
+        Received: 1022
+  ● task-492 C2 and task-499 F BuildAnimation › BA10 the stage draws no press without the closing; in the closing exactly one, View report
+        Unable to find an element with role: button
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T15 counts 0, 9 and 15 drawn as their text with no grouping; counts null draws no number row, the headline and View report still drawn
+        Unable to find an element with testID: build-close-num
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T16 and T37 the locked kind (default): a locked count above 0 dimmed with Lock and Locked, spoken with the reason; 0 dimmed with no chip; Unlocked nowhere
+        Unable to find an element with testID: build-close-count
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T38 the unlocked kind: Unlocked once, no Lock icon, numbers not dimmed, spoken number, word, Unlocked
+        Unable to find an element with text: Unlocked
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T28 a throw in the closing frame calls onFailed once and draws nothing
+        Expected number of calls: 1
+        Received number of calls: 0
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T39 the closing clock starts at its first drawn frame: a page at 45 s plays the 360 and 900 ms motions from then; a clock set back gives tc 0; unmount sto
+        Unable to find an element with testID: build-closing
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T41 the count word: two lines at text scale 1, one line cut at 1.3 and 2; the headline and numbers x0.92 under 375 points; the root no longer one image
+        Unable to find an element with testID: build-close-count
+  ● task-499 W the story on the report screen › W1 page at 5 s: the stage plays, no server lines beside it, no View report at min_ms; View report at 35.3 s in the closing with its brand line (task-572 C5; prior: 39.79 s,
+        Unable to find an element with testID: report-open
+  ● task-499 W the story on the report screen › W2 page after the closing mark (37 s): View report when the page arrives and not before
+        Unable to find an element with testID: report-open
+  ● task-499 W the story on the report screen › W3 page late (45 s): after the story the holding end area shows under the still stage; View report on arrival
+        Unable to find an element with testID: report-holding
+  ● task-499 W the story on the report screen › T14 exactly one View report in the closing: its press opens the page; the dates line under it; no ancestor is one image or hides its children
+        Unable to find an element with testID: report-open
+  ● task-499 W the story on the report screen › W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story
+        Unable to find an element with testID: report-open
+  ● task-499 W the story on the report screen › W18 the ready sentence is announced once at ready for a story lot (RR-0771 A); the drawing carries the one label build.a11y
+        - Expected  - 5
+        + Received  + 1
+Test Suites: 4 failed, 4 total
+Tests:       18 failed, 143 passed, 161 total

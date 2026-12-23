@@ -181,14 +181,15 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     // task-572 C4 re-pin: thumbXmls leaves the allowed set with the cover (prior: + thumbXmls(f.cover.thumbScale)[i] ?? '')
     const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML)$/;
     const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
-    expect([...src.matchAll(/xml=\{/g)]).toHaveLength(4); // task-572 C3a re-pin: + the intro's brand mark (prior 5); C4: the cover's mark and pictures go (prior 6)
+    expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5); // task-572 C3a re-pin: + the intro's brand mark (prior 5); C4: the cover's mark and pictures go (prior 6); C5: + the closing's brand mark (prior 4)
     expect(bad(src)).toEqual([]);
     expect(bad(src.replace('xml={TICK_XML}', 'xml={texts.title}'))).toEqual(['texts.title']);
   });
 
-  it('BA8 no frame after the story ends; the house holds as at the closing mark (task-572 C4; prior: the cover with the page\'s values)', () => {
+  // task-572 C5 re-pin: the story ends at CLOSE_AT (prior: STORY_MS); with no closing given the stage asks for no frame after it
+  it('BA8 no frame after the story ends at the closing mark with no closing; the house holds (task-572 C4/C5; prior: the cover with the page\'s values at STORY_MS)', () => {
     render(<BuildAnimation {...props()} />);
-    at(STORY_MS + 10);
+    at(frameLib.CLOSE_AT + 10);
     const calls = raf.mock.calls.length;
     act(() => { jest.advanceTimersByTime(1000); });
     expect(raf.mock.calls.length).toBe(calls);
@@ -209,10 +210,15 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     expect(screen.getByTestId('build-model')).toBeTruthy();
   });
 
-  it('BA10 the stage never draws a press: View report is the host\'s', () => {
-    render(<BuildAnimation {...props()} />);
-    at(STORY_MS);
+  // task-572 C5 re-pin (D7): the stage draws one press, View report, and only in the closing (prior: never a press; View report was the host\'s end area)
+  it('BA10 the stage draws no press without the closing; in the closing exactly one, View report', () => {
+    const r = render(<BuildAnimation {...props()} />);
+    at(frameLib.CLOSE_AT + 20);
     expect(screen.queryByRole('button')).toBeNull();
+    r.rerender(<BuildAnimation {...props({ closing: { ready: true, summary: 's', open: 'View report', dates: null, counts: null, lockReason: '' } })} />);
+    at(frameLib.CLOSE_AT + 40);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
   });
 
   it('BA11 the list window under the stage shows section one at 5 s from the fixed words only (RR-0770)', () => {
@@ -590,5 +596,115 @@ describe('task-572 C4 the cover deleted, Reduce Motion the house at rest (T26, T
     expect(flat(scroll).maxHeight).toBe(695 - 103 - BUILD_STAGE.listWin.gap - BUILD_STAGE.endH);
     expect(within(scroll).getAllByTestId('build-list-row')).toHaveLength(19);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+// task-572 C5 (MF-159; PLAN-572-v2 section 5 T15, T16, T28, T37, T38, T39, T41; D4, D6, D9, D12, D13; mock v34 closing :8392-8424, a reference never copied).
+describe('task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41)', () => {
+  const { Lock } = jest.requireActual('lucide-react-native') as { Lock: unknown };
+  const WD = jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions') as { default: () => unknown };
+  const win = (height: number, width = 390, fontScale = 1): void => { jest.spyOn(WD, 'default').mockReturnValue({ height, width, fontScale, scale: 3 }); };
+  const TX = { ...TEXTS, headline: 'Now it’s yours to explore.', locked: 'Locked', unlocked: 'Unlocked', complete: 'Complete' };
+  const COUNTS = [
+    { category: 'build', word: 'Build New', count: 9, locked: false },
+    { category: 'add', word: 'Add On', count: 0, locked: true },
+    { category: 'ren', word: 'Renovate Existing', count: 15, locked: true },
+  ];
+  const onOpen = jest.fn();
+  const closing = (over: Record<string, unknown> = {}) => ({ ready: true, summary: 'Your report is ready.', open: 'View report', dates: 'Checked 2026-12-23', counts: COUNTS, lockReason: 'Add house details to unlock', onOpen, ...over });
+  const C = frameLib.CLOSE_AT;
+  const count = (i: number) => screen.getAllByTestId('build-close-count')[i]!;
+
+  it('T15 counts 0, 9 and 15 drawn as their text with no grouping; counts null draws no number row, the headline and View report still drawn', () => {
+    win(800);
+    const r = render(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
+    at(C + 20);
+    expect(screen.getAllByTestId('build-close-num').map((n) => n.props.children)).toEqual(['9', '0', '15']);
+    r.unmount();
+    render(<BuildAnimation {...props({ texts: TX, closing: closing({ counts: null }) as never })} />);
+    at(C + 20);
+    expect(screen.queryByTestId('build-close-counts')).toBeNull();
+    expect(screen.getByTestId('build-close-headline').props.children).toBe(TX.headline);
+    expect(screen.getAllByTestId('report-open')).toHaveLength(1);
+    expect(screen.getByTestId('build-close-dates').props.children).toBe('Checked 2026-12-23');
+  });
+
+  it('T16 and T37 the locked kind (default): a locked count above 0 dimmed with Lock and Locked, spoken with the reason; 0 dimmed with no chip; Unlocked nowhere', () => {
+    win(800);
+    render(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
+    at(C + 20);
+    expect(cls(within(count(2)).getByTestId('build-close-num'))).toContain(L550.closeNumOff); // the Text part adds its base size class
+    expect(within(count(2)).UNSAFE_getAllByProps({ as: Lock }).length).toBeGreaterThan(0);
+    expect(within(count(2)).getByText('Locked')).toBeTruthy();
+    expect(count(2).props.accessibilityLabel).toBe('15 Renovate Existing, Locked: Add house details to unlock');
+    expect(cls(within(count(1)).getByTestId('build-close-num'))).toContain(L550.closeNumOff);
+    expect(within(count(1)).queryByTestId('build-close-chip')).toBeNull();
+    expect(count(1).props.accessibilityLabel).toBe('0 Add On');
+    expect(cls(within(count(0)).getByTestId('build-close-num'))).not.toContain('opacity-45');
+    expect(screen.getAllByText('Locked')).toHaveLength(1);
+    expect(screen.queryByText('Unlocked')).toBeNull();
+  });
+
+  it('T38 the unlocked kind: Unlocked once, no Lock icon, numbers not dimmed, spoken number, word, Unlocked', () => {
+    win(800);
+    render(<BuildAnimation {...props({ texts: TX, closing: closing({ kind: 'unlocked' }) as never })} />);
+    at(C + 20);
+    expect(screen.getAllByText('Unlocked')).toHaveLength(1);
+    expect(screen.queryByText('Locked')).toBeNull();
+    expect(screen.UNSAFE_queryAllByProps({ as: Lock })).toHaveLength(0);
+    expect(cls(within(count(2)).getByTestId('build-close-num'))).not.toContain('opacity-45');
+    expect(count(2).props.accessibilityLabel).toBe('15 Renovate Existing, Unlocked');
+  });
+
+  it('T28 a throw in the closing frame calls onFailed once and draws nothing', () => {
+    win(800);
+    const err = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest.spyOn(frameLib, 'closeFrameOf').mockImplementation(() => { throw new Error('planted close'); });
+    const onFailed = jest.fn();
+    render(<BuildAnimation {...props({ texts: TX, closing: closing() as never, onFailed })} />);
+    at(C + 20);
+    at(C + 60);
+    expect(onFailed).toHaveBeenCalledTimes(1);
+    expect(err).toHaveBeenCalledWith('[BuildAnimation]', 'planted close');
+    expect(screen.queryByTestId('build-animation')).toBeNull();
+  });
+
+  it('T39 the closing clock starts at its first drawn frame: a page at 45 s plays the 360 and 900 ms motions from then; a clock set back gives tc 0; unmount stops it', () => {
+    win(800);
+    const r = render(<BuildAnimation {...props({ texts: TX, closing: closing({ ready: false }) as never })} />);
+    at(45000);
+    expect(screen.queryByTestId('build-closing')).toBeNull();
+    expect(screen.getByTestId('build-label')).toBeTruthy(); // the end frame holds
+    r.rerender(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
+    at(45000);
+    expect(screen.getByTestId('build-closing')).toBeTruthy();
+    expect(flat(screen.getByTestId('build-label')).opacity).toBeGreaterThan(0.5); // the bubble starts whole at the closing's first frame
+    at(45000 + BUILD_TIMING.close.bubbleOut + 40);
+    expect(flat(screen.getByTestId('build-label')).opacity).toBe(0);
+    expect(screen.getByTestId('build-band-label').props.children).toBe('Complete');
+    act(() => { jest.setSystemTime(START + 40000); jest.advanceTimersByTime(20); });
+    expect(flat(screen.getByTestId('build-label')).opacity).toBeGreaterThan(0.5); // set back: tc 0, the first frame
+    r.unmount();
+    expect(caf).toHaveBeenCalled();
+  });
+
+  it('T41 the count word: two lines at text scale 1, one line cut at 1.3 and 2; the headline and numbers x0.92 under 375 points; the root no longer one image', () => {
+    for (const [fsc, lines] of [[1, 2], [1.3, 1], [2, 1]] as const) {
+      win(800, 320, fsc);
+      const r = render(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
+      at(C + 20);
+      const w = within(count(2)).getByTestId('build-close-word');
+      expect([fsc, w.props.numberOfLines, w.props.ellipsizeMode]).toEqual([fsc, lines, 'tail']);
+      expect(screen.getByTestId('build-animation').props.accessible).toBe(false);
+      expect(screen.getByTestId('build-animation').props.accessibilityRole).toBeUndefined();
+      r.unmount();
+    }
+    win(800, 360);
+    render(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
+    at(C + 20);
+    const want = frameLib.closeSizeOf(800, 360);
+    expect(flat(screen.getByTestId('build-close-headline')).fontSize).toBe(want.head.fontSize);
+    expect(want.head.fontSize).toBeLessThan(frameLib.closeSizeOf(800, 390).head.fontSize);
+    expect(flat(screen.getAllByTestId('build-close-num')[0]!).fontSize).toBe(want.num.fontSize);
   });
 });

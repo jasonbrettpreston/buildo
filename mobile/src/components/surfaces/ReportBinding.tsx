@@ -52,7 +52,8 @@ export type PageBlueprint = { asset_id: string; alt: string; src: string; expire
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
 // task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
 // task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
-// leniently, a bad item drops the whole value). The phone draws the word and the lock from it, never the number.
+// leniently, a bad item drops the whole value). The chip row draws the word and the lock from it, never the number; task-572 C5: the loading closing
+// (BuildAnimation) draws each count's integer as its text, with no grouping or sum (FE-05: the server's figure as sent).
 export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
 /** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
 export type PageCount = { category: string; word: string; count: number; locked: boolean };

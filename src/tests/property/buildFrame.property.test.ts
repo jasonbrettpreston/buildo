@@ -52,7 +52,8 @@ const { BUILD_TIMING } = rows;
 const { stops: BUILD_STOPS, scales: REST_SCALES } = rows.ENGINE_NUMBERS.BUILD_CAMERA_V4;
 
 describe('task-492 F18 and task-499 F the stage frame, property', () => {
-  it('elapsedAt is never below 0 and never above STORY_MS, for any now and mark', () => {
+  // task-572 C5 re-pin (title words only): the story end is the closing mark, STORY_END_MS = CLOSE_AT 35,300 (prior title: never above STORY_MS)
+  it('elapsedAt is never below 0 and never above STORY_END_MS (the closing mark), for any now and mark', () => {
     fc.assert(fc.property(fc.integer({ min: -1e12, max: 1e12 }), fc.integer({ min: -1e12, max: 1e12 }), (now, mark) => {
       const t = elapsedAt(now, mark);
       return t >= 0 && t <= STORY_END_MS;
