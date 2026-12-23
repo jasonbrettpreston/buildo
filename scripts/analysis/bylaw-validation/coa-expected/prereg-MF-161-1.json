@@ -1,0 +1,124 @@
+{
+ "$comment": "Pre-registration, task MF-161 (task-574, McAdopt card ADOPT.LOTSET: the lot's corner, lane and storeys from one source for the loaders, the pictures and the main viewer; the fast read's checked view carries {corner, lane}; the main loader drawn as the mock's LE on interior and corner lots with lane by flag; the corner scene ported as engine data with a keyed engine getter; per-option scene facts on the page; six sample lots, the compare pairing, the mirror test and a dev-only lot override on the harness route; regular path; lane mclotset574; plan v2 of the card), prereg 1, round 304 (claimed in ~/Buildo-scratch/ids/round-304 for this lane), committed alone with the panel record and the review context (commit 0) before any frontend path of task-574 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-161-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card reads two existing parcels columns through the centreline stamp and writes nothing. Every CoA total is copied by script from prereg-MF-158-2.json (round 301, the newest prereg round on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-02, FE-05, FE-06, FE-18, FE-34, FE-42, FE-54, FE-69, FE-71), each read RULED at the commit 0 parent 488059648 by cite-parse.mjs isRuled. The engine-input binding row FE-39 and the rows FE-47 (tunables as data) and FE-48 (no mock page text in the repo) read OWED and are named in words only.",
+ "schema": "coa-round-prereg-v1",
+ "round": 304,
+ "task": "MF-161",
+ "rules": [
+  "FE-02",
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-34",
+  "FE-42",
+  "FE-54",
+  "FE-69",
+  "FE-71"
+ ],
+ "rulings": [
+  "RR-1346 (\"the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup\"): one resolver gives corner, lane and storeys to the loader, the pictures and the scene facts",
+  "RR-1344 (\"we just don't know the max buidl size and best fit until the report is ready\"): the loader stays at 2 storeys until the page; new builds clamp to 2 to 4, renovations 1 to 3",
+  "RR-1347 (\"the app should mirror the mock 100%\"): the loader is the mock's LE, proved by parity hashes at four lot keys",
+  "RR-1040 (\"if no corner lot designation or unknow - run the interior lot\"): a null corner reads interior everywhere",
+  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): makeEngine, the setters, clampStoreys, the harness route and the compare tool are reused",
+  "RR-1352 (\"it is a physical representation of exactly what is needs and we test against it\"): every mock behaviour of the area is a row of the A22 table with its test",
+  "RR-1358 and RR-1359: the planner's choices (a) to (f) and the size line, each reversible",
+  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F"
+ ],
+ "plan_ref": "backlog task-574 Implementation Plan (plan v2), plan review round 1 ruled by docs/reports/reviews/task-574/GROUNDER-PLAN.md with TRIAGE-PLAN.md, fold checked by FOLD-CHECK.md, FOLD-CHECK-2.md and GROUNDER-PLAN-2.md, GROUNDER-PLAN-3.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T1 T2 T29 src/tests/report-checked-producer.logic.test.ts the checked lot, the paced lines unchanged, the stamp CASE texts equal",
+  "T3 T4 T33 src/tests/parcel-lookup-gate.infra.test.ts fast=1 sends whatWeChecked.lot, a stray key inside lot is refused, a refused open carries no lot and no scenes",
+  "T5 src/tests/fix-tune.logic.test.ts descriptor whitelist 115 to 118 to 120 with the slice(-3) pins",
+  "T6 mobile/__tests__/schemas.test.ts the checked view with and without lot; scenes optional",
+  "T7 T8 T9 T10 T28 T36 src/tests/report-pictures.logic.test.ts null corner reads interior, newBuildStoreys and sceneFactsOf, the lane read, the per-option table, the lane column",
+  "T11 T35 src/tests/surfaces/build-animation-content.logic.test.ts the slice scene_facts and its bounds",
+  "T12 T13 T14 mobile/__tests__/engineParity.logic.test.ts engineFor equals the mock LE at four keys, timing key-independent, the port record roles",
+  "T15 T16 T17 T30 T31 mobile/__tests__/buildFrame.logic.test.ts corner and lane frames, storeys-independent frames, engine isolation, two lots in one module",
+  "T18 T32 mobile/__tests__/buildAnimation.behaviour.test.tsx the stage passes its lot; a 375 wide mount",
+  "T19 T20 mobile/__tests__/reportChecked.behaviour.test.tsx the host hands checked.lot to the stage",
+  "T21 T22 T23 src/tests/report-lotset-mirror.logic.test.ts the six-lot mirror, unknown reads interior, ready and o5, o6, lot.laneway unchanged",
+  "T24 T25 T26 T37 src/tests/surfaces/report-compare.logic.test.ts the pairing re-pin, six-lots hash and map, the harness override text test, set lots and set triples",
+  "T27 src/tests/report-pictures.property.test.ts the storeys bounds and the o10 plus-one property",
+  "T34 src/tests/surfaces/report-gallery.logic.test.ts validScenes drops a bad entry",
+  "T38 the export-bundle gate at close, recorded in the lane report"
+ ],
+ "expected_repin": [
+  "fix-tune 115 to 118 (C1) and 120 (C2) with the slice(-3) pins; report-pictures.logic.test.ts:100-103 null corner reads false (C2); report-compare.logic.test.ts:145 not-paired pins (C5); parcels-lookup-page.logic.test.ts FACTS literals and page.scenes cases (C2); each with a prior-pin comment"
+ ],
+ "expected_other_moves": [
+  "no engine value and no stored row moves; report-page.json gains the scene_facts member, so the page goldens, the props fingerprints and the web landing sample move in fingerprint lines only; the mobile slice gains scene_facts; the SQL ledger fingerprints move for what-we-checked.ts and read-stored.ts; the descriptor gains five names"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
