@@ -1,0 +1,32 @@
+# c3 green: the hook tail of the landed commit 8d4cfa8b9
+
+./src/tests/write-set-null-unless.logic.test.ts
+68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/report-page-expiry-floor.logic.test.ts
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
+
+ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 64ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:46:40
+   Duration  220ms (transform 26ms, setup 6ms, collect 2ms, tests 64ms, environment 0ms, prepare 18ms)
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
+
+ ✓ src/tests/parcels-lookup-page.logic.test.ts (35 tests) 184ms
+ ✓ src/tests/surfaces/report-page.logic.test.ts (206 tests) 1352ms
+
+ Test Files  2 passed (2)
+      Tests  241 passed (241)
+   Start at  03:46:40
+   Duration  4.46s (transform 5ms, setup 10ms, collect 229ms, tests 1.54s, environment 0ms, prepare 36ms)
+
+GATE OK
+POLICY CHECKS OK (commit-msg): 2 file(s)

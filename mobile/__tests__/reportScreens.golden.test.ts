@@ -15,7 +15,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { backProps, checkedProps, houseSectionProps, HOUSE_STATES, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
-import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
+import { ICONS, resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer'; // task-564 C4: + ICONS (T20)
+import { categoryChipsProps, type PageCount } from '@/components/surfaces/ReportBinding'; // task-564 C4 (T20)
 import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 
 type Json = Record<string, unknown>;
@@ -910,5 +911,46 @@ describe('task-556 report_house_details_entry mobile goldens (the house details 
   it('RED: a state with no house form state throws; a view with no house details section throws', () => {
     expect(() => houseSectionProps(hv, 'rate_limited')).toThrow('no house form state rate_limited');
     expect(() => houseSectionProps(viewOf('page_v21'), 'static')).toThrow('draws no house details section');
+  });
+});
+
+// task-564 (MF-152 C4; PLAN-564-v2 section 5 T20): the category chip row (categoryChipsProps) in every state: for each of the 8 page props views with counts
+// absent, the sample (4, 6 locked, 2), a zero chip, the vacant reading (Renovate 0, locked) and the unlocked reading (Renovate 5), nothing throws, every
+// derived ref resolves to a server word, every Icon name is in the closed ICONS table, and the T3 and T4 rules hold (no literal display text, keyed
+// children, exactly one min-h token on each Button, sized and report-coloured Text).
+describe('task-564 T20 the category chips in every state', () => {
+  const item = (category: string, word: string, count: number, locked: boolean): PageCount => ({ category, word, count, locked });
+  // The press data { action, option, category } is action data, not display text: the select_chip argument category is not in bindings.json
+  // non_display_keys (the By-laws chips carry it too, and no committed golden draws a pressed chip), so T3's text rule reads each tree with onPress
+  // removed; the press data itself is pinned by the behaviour test (T14).
+  const noPress = (t: PropsNode): PropsNode => ({ ...t, props: Object.fromEntries(Object.entries(t.props).filter(([k]) => k !== 'onPress')), children: t.children.map((c) => (isNode(c) ? noPress(c) : c)) });
+  const nb = item('nb', 'New Build', 4, false);
+  const rent = item('rent', 'Rental Build', 2, false);
+  const CASES: Array<[string, PageCount[] | undefined]> = [
+    ['absent', undefined],
+    ['sample', [nb, item('ren', 'Renovate Existing', 6, true), rent]],
+    ['zero', [nb, item('ren', 'Renovate Existing', 6, true), item('rent', 'Rental Build', 0, false)]],
+    ['vacant', [nb, item('ren', 'Renovate Existing', 0, true), rent]],
+    ['unlocked', [nb, item('ren', 'Renovate Existing', 5, false), rent]],
+  ];
+  it('T20 every state draws the chips without a throw; refs resolve, icons are in ICONS, the layout rules hold, no literal text', () => {
+    for (const n of PAGE_STATES) for (const [label, counts] of CASES) {
+      const v = { ...viewOf(n), ...(counts === undefined ? {} : { counts }) } as PageView;
+      let tree: PropsNode | null = null;
+      expect(() => { tree = categoryChipsProps(v, REPORT_UI_CLOSED); }).not.toThrow();
+      if (counts === undefined) { expect([n, label, tree]).toEqual([n, label, null]); continue; }
+      const t = tree as unknown as PropsNode;
+      const ctx = { content: {}, data: { contract: {}, derived: { counts }, page: v }, actions: noActions };
+      for (const r of refs(t, 'derived')) expect([n, label, typeof resolveValue({ derived: r }, ctx)]).toEqual([n, label, 'string']);
+      expect(refs(t, 'derived').map((r) => resolveValue({ derived: r }, ctx))).toEqual(counts.map((c) => c.word));
+      for (const i of nodes(t).filter((x) => x.component === 'Icon')) expect(Object.keys(ICONS)).toContain(String(i.props.icon));
+      expect([n, label, reportLayoutProblems(t), textProblems(noPress(t), label)]).toEqual([n, label, [], []]);
+    }
+  });
+  it('T20 planted: a chip Text with a literal string fails the no-literal rule', () => {
+    const t = clone(categoryChipsProps({ ...viewOf('page_v21'), counts: CASES[1]![1] } as PageView, REPORT_UI_CLOSED)) as unknown as PropsNode;
+    const text = nodes(t).find((x) => x.component === 'Text')!;
+    text.children = ['New Build' as unknown as PropsNode];
+    expect(textProblems(noPress(t), 'p')).toEqual(['raw string at p/children/0/children/0/children/0/children/0']);
   });
 });

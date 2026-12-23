@@ -1,0 +1,28 @@
+# c4 red: the C4 phone tests (T3, T12-T20) on the code at 8d4cfa8b9 with only the test files edited (no binding, host, layout or content change). jest from mobile/ (the hook runs no jest; the MF-145 and MF-131 precedent):
+#   npx jest __tests__/reportPage.behaviour.test.tsx __tests__/buildAnimation.behaviour.test.tsx __tests__/reportScreens.golden.test.ts -t 'task-564 (T18|T20|the three category)'
+# Each failing case and its reason (no chip functions, no house.form_h key, no chip row in the host):
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T3 the slice and the screen keys carry house.form_h, the page text copied into the content (Add house details to unlock)
+    Expected value: "house.form_h"
+    Received array: ["retry.text", "back.text", "back_to_search.text", "checks.label", "track.text", "tracked.text", "track.failed", "miss.note", "heart.mark", "heart.marked", …]
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint and the Lock icon, nb and rent neither; all enabled
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T13 a zero chip is dimmed and disabled: rent {0, unlocked} takes the off look, onPress null, and a press changes nothing
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T14 a locked chip is pressable, draws the lock and selects; an unlocked ren {5} with o7 hidden draws neither icon nor hint
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon); the default pressed chip skips it
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T16 no counts, no chip row: counts absent, counts [] and a parsed response with one bad item each draw no report-cats
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T17 interim, the press selects only: chipSelected defaults to the first chip with a count, a stored zero or absent category falls back, all zero is null; selectChip stores the category; no sheet or scroll opens
+    TypeError: (0 , _ReportBinding.chipSelected) is not a function
+  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T19 Reduce Motion: the row has no motion; its components are within ScrollView, View, Button, Text and Icon, and a press re-renders the selected look at once
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+  ● task-564 T18 no chip tree while the loading branch shows › view null with story.page carrying counts (checking, ready, holding, error) gives no report-cats; with view given it is present
+  ● task-564 T20 the category chips in every state › T20 every state draws the chips without a throw; refs resolve, icons are in ICONS, the layout rules hold, no literal text
+    Error name:    "TypeError"
+    Error message: "(0 , _ReportBinding.categoryChipsProps) is not a function"
+  ● task-564 T20 the category chips in every state › T20 planted: a chip Text with a literal string fails the no-literal rule
+    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
+Test Suites: 3 failed, 3 total
+Tests:       11 failed, 203 skipped, 214 total

@@ -51,7 +51,11 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
 export type PageBlueprint = { asset_id: string; alt: string; src: string; expires_at: string; failed?: boolean };
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
 // task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse };
+// task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
+// leniently, a bad item drops the whole value). The phone draws the word and the lock from it, never the number.
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
+/** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
+export type PageCount = { category: string; word: string; count: number; locked: boolean };
 /** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value
  *  the hook compares; this binding reads none of them as numbers). */
 export type PageHouse = { storeys: { value: number; label: string }[]; start: number; footprint_min_sqft: number };
@@ -1236,7 +1240,46 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back'];
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
+
+/** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
+export const CATEGORY_CHIP = 'report';
+/** task-564 (MF-152 C4; D1, interim until task-565): the one place the pressed category chip is decided. The stored choice (ui.chip.report) counts only when
+ *  that category's chip is there with a count above 0; otherwise the first chip in the server's order with a count above 0, so one chip is always pressed
+ *  (at first view New Build, as the mock presses the shown Option 1's category). Comparisons only (FE-05); null only when every count is 0 or there is none. */
+export function chipSelected(counts: readonly PageCount[] | undefined, ui: ReportUi): string | null {
+  const live = (counts ?? []).filter((c) => c.count > 0);
+  const stored = ui.chip?.[CATEGORY_CHIP];
+  return live.find((c) => c.category === stored)?.category ?? live[0]?.category ?? null;
+}
+/** task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 and 13; RR-1254 "6 with a lock like the mock", RR-1326, RR-1327, RR-1329): the three category chips as
+ *  their own tree, from the server's counts only (no counts, or an empty list: no row, null). The row is the By-laws chip row's form (a horizontal
+ *  ScrollView and a View row); each chip a Button in the server's order holding the word (counts.<i>.word, never the number). A zero chip (count 0, whatever
+ *  its lock: zero wins over locked, D3) is dimmed and disabled with no hint and no icon (the trackButton disabled form); a locked chip with a count draws the
+ *  Lock icon beside the word (the closed Icon kind, the Back chevron's node form) and the hint house.form_h (the options button's hint form). A press is the
+ *  select_chip action under CATEGORY_CHIP: it selects, it opens nothing (task-565 owns the opening). */
+export function categoryChipsProps(view: PageView, ui: ReportUi): PropsNode | null {
+  const counts = view.counts ?? [];
+  if (counts.length === 0) return null;
+  const selected = chipSelected(counts, ui);
+  const chips = counts.map((c, i) => {
+    const zero = c.count === 0;
+    const on = !zero && c.category === selected;
+    const lock = c.locked && !zero;
+    return node('Button', {
+      key: `report-cat-${c.category}`, testID: `report-cat-${c.category}`, className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
+      accessibilityRole: 'button', accessibilityState: { selected: on, disabled: zero }, disabled: zero,
+      ...(lock ? { accessibilityHint: { content: 'house.form_h' } } : {}),
+      onPress: zero ? null : { action: 'select_chip', option: CATEGORY_CHIP, category: c.category },
+    }, [
+      node('Text', { key: `report-cat-${c.category}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `counts.${i}.word` }]),
+      ...(lock ? [node('Icon', { key: `report-cat-${c.category}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
+    ]);
+  });
+  return node('ScrollView', { key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip }, [
+    node('View', { key: 'report-cats-row', className: L.catRow }, chips),
+  ]);
+}
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

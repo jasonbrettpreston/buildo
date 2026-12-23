@@ -1,0 +1,5 @@
+# c4 mobile green: jest from mobile/ after the C4 code (reportPage.behaviour T3 T12-T17 T19, buildAnimation.behaviour T18, reportScreens.golden T20, and the screens that mount the host)
+Test Suites: 9 passed, 9 total
+Tests:       408 passed, 408 total
+## phone typecheck: npx tsc --noEmit -p mobile exit 0; npm run typecheck exit 0 (c4-generators.txt)
+## departure: T20 reads the text rule with the press data removed (the select_chip argument category is not in bindings.json non_display_keys; bindings.json is not on the Files line); first green attempt failed on exactly that (3 category lines), see c4-red.txt for the pre-code red.

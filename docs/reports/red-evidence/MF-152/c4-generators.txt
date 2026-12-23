@@ -1,0 +1,16 @@
+# c4 generators (PLAN-564-v2 section 8: the slice gains house.form_h only)
+$ node scripts/surfaces/emit-mobile-surfaces.mjs --write
+wrote 17 files
+$ node scripts/surfaces/emit-mobile-surfaces.mjs
+surfaces ok (9 surfaces, 61 goldens)
+$ npx tsx scripts/surfaces/report-page-capture.ts --check
+page goldens current (56 and the landing sample)
+$ npx tsx scripts/surfaces/report-capture.ts --check
+report-capture checked 72 goldens; 0 stale
+$ node scripts/analysis/report-schema.mjs --check
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+$ npx tsc --noEmit -p mobile
+exit 
+$ npm run typecheck
+> tsc --noEmit
+
