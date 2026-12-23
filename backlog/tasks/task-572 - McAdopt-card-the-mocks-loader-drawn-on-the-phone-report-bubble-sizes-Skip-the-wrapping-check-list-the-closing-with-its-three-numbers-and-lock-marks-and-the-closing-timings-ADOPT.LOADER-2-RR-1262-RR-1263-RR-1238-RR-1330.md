@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the mock's loader drawn on the phone report: bubble sizes, Skip,
   the wrapping check list, the closing with its three numbers and lock marks,
   and the closing timings (ADOPT.LOADER-2; RR-1262, RR-1263, RR-1238, RR-1330)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T11:20:00Z'
+updated_date: '2026-12-23T11:23:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -23,6 +24,16 @@ references:
   - docs/reports/reviews/task-572/TRIAGE-PLAN.md
   - docs/reports/reviews/task-572/FOLD-CHECK.md
   - docs/reports/reviews/task-572/GROUNDER-PLAN-2.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 243210
@@ -663,4 +674,6 @@ Dated note 2026-12-23 (PLAN-572-v2, the one planner fold after Plan-Grounder-R4;
 Card text readings ruled by the plan grounder:
 - Acceptance 18: the words and at text scale above 1 on its own line, right-aligned, cut at 200 percent read and at text scale above 1 stays on the size line and is cut with an ellipsis where it does not fit (mock handling 1, RR-1198). The words The plan review rules on this reading read ruled by the plan grounder, see CONFLICTS. Undo: draw the word on its own full-width line.
 - Description item 5: the words the ported MOTION rules govern the closing reframe only read the ported MOTION rules govern the closing reframe and the layer's grow, as the mock's govT does. Undo: a fixed grow of 700 ms.
+
+2026-12-23 taken on the board at lane launch (lane mcloader572, worktree /Users/brettpreston_macmini/Buildo-wt-mcloader572, branch wf2/mcloader572), RR-0240
 <!-- SECTION:NOTES:END -->
