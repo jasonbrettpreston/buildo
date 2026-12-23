@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T16:31:00Z'
+updated_date: '2026-12-23T16:33:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -549,4 +549,6 @@ Dated note 2026-12-23 (orchestrator decisions under RR-1292 and RR-1311, Plan-Gr
 2026-12-23 taken on the board at lane launch (lane mcbylaw570, worktree /Users/brettpreston_macmini/Buildo-wt-mcbylaw570, branch wf2/mcbylaw570), RR-0240
 
 Dated note 2026-12-23 (M-246, prior text kept; RR-1340 · task-570 · Backlog; operator, verbatim: "2. definitely b")
+
+Dated note 2026-12-23 (lane mcbylaw570, session note): C0a landed at 2213b5e5e (prereg-MB-122-1.json round 303, decision-371 RR-1340); C0b lands prereg-MF-160-1.json round 302 and docs/reports/panels/MF-160.json, every CoA total copied by script from prereg-MF-158-2.json (round 301).
 <!-- SECTION:NOTES:END -->

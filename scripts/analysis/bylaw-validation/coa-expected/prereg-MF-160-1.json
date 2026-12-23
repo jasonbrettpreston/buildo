@@ -1,0 +1,101 @@
+{
+  "$comment": "Pre-registration, task MF-160 (task-570, the houseplex pitched-roof height when the main wall limit does not apply; lane mcbylaw570), prereg 1, round 302 (claimed in ~/Buildo-scratch/ids/round-302), committed in the MF-160 records commit before any surface path of task-570 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-160-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No page part is bound or changed: the surface paths of the build commit move only as their writers rewrite them (report-v2.decl.json provenance.inputs_sha256_16, the report golden fingerprints, the page goldens and web_landing.sample.json, one seed-hash line each). Every CoA total is copied by script from prereg-MF-158-2.json (round 301, the newest prereg on this tip), not typed. rules[] holds RULED Spec 135 rows only: FE-05, FE-06, FE-18, FE-24, FE-30 (the generated declaration moving with the catalogue, as prereg-MF-134-1.json). No FE id is taken.",
+  "schema": "coa-round-prereg-v1",
+  "round": 302,
+  "task": "MF-160",
+  "rules": [
+    "FE-05",
+    "FE-06",
+    "FE-18",
+    "FE-24",
+    "FE-30"
+  ],
+  "rulings": [
+    "RR-1340 (MD:7290, \"2. definitely b\"): reading (b), the pitched peak is the overall height limit less any dropped storey, on the houseplex lots where the by-law sets an overall height limit and no main wall height limit; asked at MD:7291 with (a) keep the wall-plus-rise formula and (c) no pitched option",
+    "RR-1326 (MD:7206, \"Why doesn't a real lot have both roof types - they can build either in all cases.\")",
+    "RR-1324 (MD, \"can we add a card for this as part of the adoption process\") and RR-1325 (\"ensure they are listed as Mcadoption cards so they dont get lost with a different lane name\")",
+    "RR-1221 (\"we need to work all this work\"): nothing is cut; RR-1238 (\"seperating a card after the plan\"): sized at registration, no split",
+    "RR-1329 (\"re-use existing components\"): no new operator, evaluator edit, refuse word, guard or component",
+    "RR-1292 and RR-1311: the orchestrator decisions of the plan (the Spec 133 cap, the size line, item P1: reading (b) on all three types), each reversible"
+  ],
+  "plan_ref": "backlog task-570 Implementation Plan (PLAN-570-v3), plan review round 1 ruled by docs/reports/reviews/task-570/GROUNDER-PLAN.md with TRIAGE-PLAN.md",
+  "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+  "expected_tests": [
+    "the build commit (carries McFrontend-Task: MF-160): seed-report-v2 --write then --check clean (one provenance line); report-schema --check clean (M3: ids, units and bindings do not move); report-capture.ts and report-page-capture.ts re-capture, moving by the seed-hash line only, --check clean (FE-24, FE-30)"
+  ],
+  "expected_other_moves": [
+    "no page part binds a new field; no value on any golden lot moves on any report target; the new peak and wall reach the page only after the recompute of task-571"
+  ],
+  "expected_moves": [],
+  "expected_totals": {
+    "ANSWERED": 7,
+    "BY-LAW CHANGED": 4,
+    "DATA": 24,
+    "DIFFER": 30,
+    "MATCH": 407,
+    "NO ANSWER": 40,
+    "NOT MODELLED": 94,
+    "NOT SCORABLE": 25,
+    "OWED": 67
+  },
+  "expected_figure_changes": [],
+  "expected_moves_4d": [],
+  "expected_totals_4d": {
+    "ANSWERED": 2,
+    "BY-LAW CHANGED": 4,
+    "DATA": 22,
+    "DIFFER": 23,
+    "MATCH": 283,
+    "NO ANSWER": 28,
+    "NOT MODELLED": 73,
+    "NOT SCORABLE": 12,
+    "OWED": 49
+  },
+  "expected_figure_changes_4d": [],
+  "expected_moves_cumulative": [],
+  "expected_totals_cumulative": {
+    "ANSWERED": 9,
+    "BY-LAW CHANGED": 4,
+    "DATA": 24,
+    "DIFFER": 34,
+    "MATCH": 459,
+    "NO ANSWER": 56,
+    "NOT MODELLED": 129,
+    "NOT SCORABLE": 34,
+    "OWED": 72
+  },
+  "expected_figure_changes_cumulative": [],
+  "expected_before_totals": {
+    "ANSWERED": 7,
+    "BY-LAW CHANGED": 4,
+    "DATA": 24,
+    "DIFFER": 30,
+    "MATCH": 407,
+    "NO ANSWER": 40,
+    "NOT MODELLED": 94,
+    "NOT SCORABLE": 25,
+    "OWED": 67
+  },
+  "expected_before_totals_4d": {
+    "ANSWERED": 2,
+    "BY-LAW CHANGED": 4,
+    "DATA": 22,
+    "DIFFER": 23,
+    "MATCH": 283,
+    "NO ANSWER": 28,
+    "NOT MODELLED": 73,
+    "NOT SCORABLE": 12,
+    "OWED": 49
+  },
+  "expected_before_totals_cumulative": {
+    "ANSWERED": 9,
+    "BY-LAW CHANGED": 4,
+    "DATA": 24,
+    "DIFFER": 34,
+    "MATCH": 459,
+    "NO ANSWER": 56,
+    "NOT MODELLED": 129,
+    "NOT SCORABLE": 34,
+    "OWED": 72
+  }
+}
