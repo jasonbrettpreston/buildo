@@ -8,7 +8,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T02:06:00Z'
+updated_date: '2026-12-23T02:18:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -18,6 +18,12 @@ labels:
 milestone: m-3
 dependencies:
   - TASK-556
+references:
+  - docs/reports/reviews/task-557/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-557/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-557/seat-integration-1.md
+  - docs/reports/reviews/task-557/seat-reality-check-1.md
+  - docs/reports/reviews/task-557/seat-regression-1.md
 priority: high
 type: build
 ordinal: 228210
@@ -925,6 +931,49 @@ Unverified until the lane runs:
 - the exact Spec 135 line 17 byte count after the rewrite;
 - the seat cohort figures in section 2.3 (seat SELECTs, not re-run by the grounder or the planner);
 - the name of the presentation hidden state for vacant_lot rows (read by the lane for T30; the grounder cites renovation.js:130 and presentation states.hidden).
+
+Plan review round 1: 73 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-557/GROUNDER-PLAN.md; triage docs/reports/reviews/task-557/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded The ruling is the sc
+plan-compliance-agents-s5-1to3#2 MED folded Field table: ~/Build
+plan-compliance-agents-s5-1to3#3 MED folded The counts declarati
+plan-compliance-agents-s5-1to3#7 MED folded The after-details no
+plan-compliance-agents-s7-s11#1 MED folded Undo: make the phone
+plan-compliance-agents-s7-s11#2 MED folded entering the details
+plan-compliance-agents-s7-s11#3 MED folded A member hidden by a
+plan-compliance-inc-1#1 MED folded It would break an in
+plan-compliance-inc-1#2 MED folded The no-rows state ar
+plan-compliance-inc-1#3 MED folded The exception is nam
+plan-compliance-mobile-90#1 MED folded Spec 90 section 4 dr
+plan-compliance-mobile-90#2 MED folded The card note senten
+plan-compliance-mobile-90#3 MED folded Mock: ~/Buildo-scrat
+plan-compliance-mobile-90#4 MED folded Instruments: T23, T2
+plan-compliance-mobile-90#5 MED folded RS-16, T12 and T31 a
+plan-compliance-mobile-98#1 MED folded Instruments: T18, T3
+plan-compliance-mobile-98#2 MED folded It cannot be built,
+plan-compliance-mobile-98#3 MED folded The mock sentence th
+plan-compliance-mobile-99#1 MED folded Plain and lenient. T
+plan-compliance-mobile-99#2 MED folded The v28 file is no l
+plan-compliance-mobile-99#3 MED folded Before details, ren
+plan-compliance-mobile-99#4 MED folded The closed response
+plan-compliance-ms-1#1 MED folded The server side stay
+plan-compliance-ms-1#3 MED folded After details, locke
+plan-compliance-ms-1#4 MED folded In a locked category
+plan-compliance-ms-1#5 MED folded It is replaced by th
+plan-compliance-plan-protocol#1 MED folded Parse tests in both
+plan-compliance-plan-protocol#2 MED folded 24. C2. report-categ
+plan-compliance-surface-136#1 MED folded which the grounder c
+plan-engineering-eng-all#1 MED folded Engineering standard
+plan-engineering-eng-all#2 MED folded (fast-check, the hou
+plan-ux#1 MED folded T28 pins it as the d
+plan-ux#2 MED folded RR-1254 (6 with a lo
+integration#1 MED folded report-v2-seed/catal
+integration#2 MED folded a mocked stored resp
+integration#4 MED folded task-564 is asked to
+reality-check#1 MED folded The numbers count fo
+reality-check#2 MED folded rent reads 0 on 7 lo
+reality-check#3 MED folded On dev today every c
+regression#1 MED folded An authored response
+regression#2 MED folded After C1, every exis
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
