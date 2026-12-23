@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the option lists moved from code into page-table data and the
   three category chips drawn from the server counts (ADOPT.LOADER part 1;
   RR-1262, RR-1263, RR-1267, RR-1330)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:23:00Z'
+updated_date: '2026-12-23T08:24:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -25,6 +26,18 @@ references:
   - docs/reports/reviews/task-564/TRIAGE-PLAN.md
   - docs/reports/reviews/task-564/FOLD-CHECK.md
   - docs/reports/reviews/task-564/GROUNDER-PLAN-2.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 235210
@@ -698,4 +711,6 @@ Update 2026-12-22 (RR-1327, operator, verbatim: 1 yes 2 yes 3 yes): the two item
 Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; corrected by the task-126 planner, PLAN-126-v3): task-126 changes mobile/src/hooks/useParcelLookup.ts at lines 164, 194 and 298 (the fast page is stored stale and the report read always follows), with comment changes at 153-154, in the useReportScreen header and in the storeAnsweredLookup header, and adds tests in mobile/__tests__/reportChecked.behaviour.test.tsx, reportPage.behaviour.test.tsx and useParcelLookup.test.ts. task-126 folds before this card is planned or launched. The planner re-reads those lines and those tests on the folded tree (trap 4) and does not move them. Added: task-126 adds the six renovation From the side keys (o7/renovation_addition/back/side, o7/renovation_addition/back_and_up/side, o7/renovation_expand/side, o7/renovation_interior/side, o7/renovation_basement_underpinned/side, o7/renovation_basement_finish/side), but the six VIEW-S owed entries tagged task-126 in scripts/surfaces/_schema/report-page.json (about :317-341, "draws nothing until task-126 adds the key") sit on task-557's path, so task-126 cannot close them. This card closes them once 557 and 126 have folded: it removes or re-words the six entries, re-pins TG4's owed count (38) in src/tests/surfaces/report-page.logic.test.ts, the owed VIEW-S pins in src/tests/surfaces/report-gallery.logic.test.ts:182-206 and the report-schema gap pin (re-generated with report-schema.mjs --write), and only then may task-126 move from WAITS to BUILT without turning TG3 (report-page.logic.test.ts:233-262) red.
 
 Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrator's design rulings D1 to D6 and the lock ruling, RR-1018 and RR-1292, each reversible). Acceptance 9 now reads as follows: proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts, in its own code commit, because task-267 landed the failure page; this replaces the repoint to task-267, and the undo is to repoint to task-267. The lock is drawn on the chip: a locked chip with count above 0 shows the existing Icon Lock beside the word and keeps the spoken hint house.form_h, while the mock's chip shows the word only and its lock mark sits in the closing row of task-572; the plan records this difference as an M6 line, and the undo is to delete the one Icon node. The chip press is an interim selection until task-565: one function, chipSelected, presses the stored category when its chip has a count above 0 and otherwise the first chip in server order with a count above 0, so one chip is always pressed; closing See details returns it to that default, and closeDetail is not edited. A press is a selection, not an opening. Zero wins over locked: a chip with a count of 0 is dimmed and disabled with no hint and no lock icon, so a vacant lot reads a dimmed Renovate Existing chip; this replaces the scope ruling sentence that said the lock wins on a vacant lot, and the undo is to restore the lock-wins term. M2 does not cover the chip row, because the compare harness view carries no counts and the compare maps no chips group; the task-565 note names that as its first step, and no chips golden is added here.
+
+2026-12-23 taken on the board at lane launch (lane mcchips564, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips564, branch wf2/mcchips564), RR-0240
 <!-- SECTION:NOTES:END -->
