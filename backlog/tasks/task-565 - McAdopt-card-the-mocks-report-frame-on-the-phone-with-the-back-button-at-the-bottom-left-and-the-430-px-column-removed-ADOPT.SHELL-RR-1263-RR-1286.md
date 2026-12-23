@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T14:52:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -65,6 +65,8 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #10 The checklist stages A to F are in the plan (RR-1242).
 - [ ] #11 The picture slot holds the height the viewer needs on every phone height and width, and the swipe-up panel covers it and returns it at rest (the mock's panelTo).
 - [ ] #12 The opening's governed camera lands on the viewer's resting model (ADOPT.VIEWER-1, task-575).
+- [ ] #13 The settings button sits in the top bar as the mock draws it (the 44 pt round button at the right, label key shell.preferences) and opens the settings sheet with the mock's contents and motion; it is hidden where the mock hides it; its page-text keys are bound, none written in code.
+- [ ] #14 The three category chips (New Build, Rental Build, Renovate Existing) behave as the mock's: a press opens the category's first option and the viewer makes its move to it (ADOPT.VIEWER-2, task-576, draws the move), the locked Renovate chip opens the renovation question, the chips are hidden where the mock hides them, and each is proven at the mock's settings.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -81,4 +83,6 @@ Dated note 2026-12-23 (Plan-Grounder-K6 for task-564, RR-1018, decision RR-1336,
 Dated note 2026-12-23 (Scope-Grounder-H5, RR-1018, RR-1221): the opening's governed camera (the mock's lStateG and LGOV, the camera track governed by the ported MOTION rules and returned to the report picture at rest, mock :7836-7856) is this card's with task-568, because it lands the opening on the report's own picture, which exists once the slot moves there; task-572 builds only the closing reframe on MOTION. Undo: delete this note.
 
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): two acceptance lines added before this card's plan: the picture slot's height for the live viewer and the opening camera landing on the resting model. It follows ADOPT.LOTSET (task-574) and comes before ADOPT.VIEWER-1 (task-575). Undo: remove the two lines.
+
+Dated note 2026-12-23 (orchestrator; RR-1349, operator, verbatim: "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing"; orchestrator's reading, not a ruling): two acceptance lines added before this card's plan, for the top bar's settings button with its sheet and for the three category chips' behaviour. task-564 (built) draws the chips and their counts; the chip press was already this card's; holding a chip to light its part and the first-visit hint are on task-576. This card's scope grounder re-prices the size before the plan (RR-1238). Undo: remove the two lines.
 <!-- SECTION:NOTES:END -->
