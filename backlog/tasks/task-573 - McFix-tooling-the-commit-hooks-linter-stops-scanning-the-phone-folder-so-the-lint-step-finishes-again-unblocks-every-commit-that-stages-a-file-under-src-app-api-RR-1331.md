@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:32:00Z'
+updated_date: '2026-12-23T04:33:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -54,11 +54,11 @@ Files: biome.json, src/tests/biome-config.logic.test.ts
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 biome.json files.includes ends with the entry !!mobile/** and no other key differs (the diff of biome.json is that one entry).
-- [ ] #2 src/tests/biome-config.logic.test.ts reads biome.json, asserts the entry is present, asserts includes still lists src/features/leads/**, src/lib/observability/** and src/app/api/**, and carries the reason in a comment (the type scan hangs on the phone engine file; remove the entry when that file is fixed). The test is red before the entry and green after.
-- [ ] #3 With the fix, biome check --no-errors-on-unmatched on a tracked file under src/app/api finishes within 15 seconds with exit 0 in the lane worktree, and the finish line (Checked 1 file) is saved as evidence; a stopped run is never counted as a pass.
-- [ ] #4 Lint cover of the three listed folders is unchanged: the same files are checked before and after for src/app/api (evidence saved).
-- [ ] #5 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+- [x] #1 biome.json files.includes ends with the entry !!mobile/** and no other key differs (the diff of biome.json is that one entry).
+- [x] #2 src/tests/biome-config.logic.test.ts reads biome.json, asserts the entry is present, asserts includes still lists src/features/leads/**, src/lib/observability/** and src/app/api/**, and carries the reason in a comment (the type scan hangs on the phone engine file; remove the entry when that file is fixed). The test is red before the entry and green after.
+- [x] #3 With the fix, biome check --no-errors-on-unmatched on a tracked file under src/app/api finishes within 15 seconds with exit 0 in the lane worktree, and the finish line (Checked 1 file) is saved as evidence; a stopped run is never counted as a pass.
+- [x] #4 Lint cover of the three listed folders is unchanged: the same files are checked before and after for src/app/api (evidence saved).
+- [x] #5 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
@@ -308,4 +308,6 @@ regression#1 MED folded A later hang from an
 2026-12-23 T1 red: a commit attempt with only src/tests/biome-config.logic.test.ts and this task file staged, before the biome.json edit; the pre-commit related run refuses it on T1 (evidence T1-RED.out).
 
 2026-12-23 C1 (lane mcfix573): biome.json files.includes gains the last entry !!mobile/** (git diff: 1 file, 2 insertions, 1 deletion; no other key). AFTER: the probe command finished in 0.23 s, error empty, signal null, status 0, Checked 1 file in 151ms (docs/reports/lanes/2026-12-23/mcfix573/AFTER.md). b2: npx lint-staged --allow-empty in a scratch export of the post-edit tree with the probe file staged: exit 0 in 0.61 s, signal null; with --verbose the biome line prints Checked 1 file in 138ms (B2.md). COVER: Checked 86 files in both the old tree b3058156e and the lane tree, zero diagnostics both, the file lists and both git lists identical (COVER.md). T1 red: T1 failed (expected 1, received 0), T2 passed (T1-RED.out); green is this commit's hook run.
+
+2026-12-23 T1 green: the landed commit 89f81af47; its pre-commit related run passed src/tests/biome-config.logic.test.ts (2 tests) (docs/reports/lanes/2026-12-23/mcfix573/T1-GREEN.out). Acceptance 1 to 5 met: 1 git diff biome.json (COVER.md); 2 T1-RED.out then T1-GREEN.out; 3 AFTER.md; 4 COVER.md; 5 the plan's checklist A to F section.
 <!-- SECTION:NOTES:END -->
