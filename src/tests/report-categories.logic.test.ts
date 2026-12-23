@@ -118,6 +118,21 @@ describe('T21 roof forms count together (RR-1312, RR-1326)', () => {
   });
 });
 
+// task-557 output review round 1 review#1 (LOW, Output-Grounder-T4; dated 2026-12-23): the fallback arm of unitsOf (counts.ts: a roof_forms that is not a
+// whole number of 1 or more counts as 1) had no pin; RS-16 refuses such a table at commit time, so this plants it in memory only.
+describe('T21b review#1 a roof_forms that is 0, 1.5 or missing counts the section as 1', () => {
+  const plantO1 = (rf: unknown): CountsArgs['page'] => {
+    const page = JSON.parse(JSON.stringify(TABLE)) as Json;
+    const o1 = (page.sections as Json[]).find((s) => s.id === 'o1') as Json;
+    if (rf === undefined) delete o1.roof_forms;
+    else o1.roof_forms = rf;
+    return page as CountsArgs['page'];
+  };
+  it('New Build reads o1 1 + o2 1 + o4 2 = 4 with o1 roof_forms 0, then 1.5, then missing', () => {
+    for (const rf of [0, 1.5, undefined]) expect(nums(run({ page: plantO1(rf) }))[0], String(rf)).toBe(4);
+  });
+});
+
 describe('T22 a section outside ready is in no count', () => {
   it('o4 out of ready and not hidden: nb 2; o5, o6 and o8 (outside ready today) count nothing', () => {
     expect(nums(run({ page: withReady(READY.filter((x) => x !== 'o4')) }))[0]).toBe(2);

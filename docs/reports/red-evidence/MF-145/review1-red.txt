@@ -1,0 +1,7 @@
+# review#1 (output review round 1, Output-Grounder-T4, LOW): the new case T21b in src/tests/report-categories.logic.test.ts pins the fallback arm of unitsOf (counts.ts:29).
+# Red by a planted change: the working tree's counts.ts fallback changed from `: 1;` to `: 0;` (not staged), the test file alone staged, a commit attempt refused by the related run (exit 1):
+   × T21b review#1 a roof_forms that is 0, 1.5 or missing counts the section as 1 > New Build reads o1 1 + o2 1 + o4 2 = 4 with o1 roof_forms 0, then 1.5, then missing
+AssertionError: 0: expected 3 to be 4 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+# Restored: counts.ts written back from HEAD (git show HEAD:src/lib/report-projection/counts.ts), git diff empty for src/lib; no non-test file changes in the fix commit. Green: the fix commit itself (its hook run).

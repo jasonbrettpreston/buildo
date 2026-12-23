@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T06:02:00Z'
+updated_date: '2026-12-23T06:05:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1007,4 +1007,6 @@ Dated note 2026-12-23 (lane mcchips557, task-557 C2; orchestrator decision RR-13
 2026-12-23 output review round 1 inputs (lane mcchips557): STATION PASS 1c74c33f9; the single-form review diff docs/reports/lanes/2026-12-23/mcchips557/in-out-single.txt (check-lane-close.mjs --review-diff task-557 at 1c74c33f9, 180,593 bytes, under the 245,000 stop) and the TASK file. For the output-review grounder: src/tests/customer-report-read.logic.test.ts is a plan miss (plan line 537 said not changed), declared on the Files line by the dated note above.
 
 2026-12-23 output review round 1 (single form, reviewer Output-Grounder-T4, reviewed 8e12131ed): 1 finding (review#1 LOW, the fallback arm of unitsOf pinned by no test), 3 dropped after verifying; the reviewer file saved unchanged by save-report as GROUNDER.md (dry run first; 6447 bytes, byte-identical).
+
+2026-12-23 review#1 fixed, test only: T21b in src/tests/report-categories.logic.test.ts plants o1 roof_forms 0, 1.5 and missing in memory and expects New Build 4 each time; red by a planted fallback change in counts.ts, restored (docs/reports/red-evidence/MF-145/review1-red.txt). No non-test file changes.
 <!-- SECTION:NOTES:END -->
