@@ -4,10 +4,11 @@ title: >-
   McFix tooling: the commit hook's linter stops scanning the phone folder, so
   the lint step finishes again (unblocks every commit that stages a file under
   src/app/api; RR-1331)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:19:00Z'
+updated_date: '2026-12-23T04:23:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -20,6 +21,12 @@ references:
   - docs/reports/reviews/task-573/GROUNDER-PLAN.md
   - docs/reports/reviews/task-573/TRIAGE-PLAN.md
   - docs/reports/reviews/task-573/FOLD-CHECK.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: fix
 ordinal: 244210
@@ -290,3 +297,9 @@ plan-error-paths#1 MED folded One lint-staged pari
 plan-error-paths#2 MED folded stays unguarded on p
 regression#1 MED folded A later hang from an
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-23 taken on the board at lane launch (lane mcfix573, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix573, branch wf2/mcfix573), RR-0240
+<!-- SECTION:NOTES:END -->
