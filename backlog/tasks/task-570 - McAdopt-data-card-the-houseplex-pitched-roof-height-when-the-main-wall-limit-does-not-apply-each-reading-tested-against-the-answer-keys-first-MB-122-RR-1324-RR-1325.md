@@ -4,10 +4,11 @@ title: >-
   McAdopt data card: the houseplex pitched-roof height when the main wall limit
   does not apply, each reading tested against the answer keys first (MB-122;
   RR-1324, RR-1325)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T16:23:00Z'
+updated_date: '2026-12-23T16:27:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -20,6 +21,17 @@ references:
   - docs/reports/reviews/task-570/seat-reality-check-1.md
   - docs/reports/reviews/task-570/seat-regression-1.md
   - docs/reports/reviews/task-570/TRIAGE-PLAN.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 241210
 ---
@@ -533,4 +545,6 @@ Dated note 2026-12-23 (orchestrator decision under RR-1292 and RR-1311, Plan-Gro
 Dated note 2026-12-23 (orchestrator decision under RR-1292 and RR-1311, Plan-Grounder-H4 D8; reversible): the size line is re-priced to expected about 212,000, high about 234,000, stop 240,000, from R 55,200, D 46,100, G 34,600 and F 44,000 (plain sum 179,900). Undo: restore 192,000 / 212,000 / 215,000.
 
 Dated note 2026-12-23 (orchestrator decisions under RR-1292 and RR-1311, Plan-Grounder-H4 D2, D6, D7; each reversible): (1) reading (b) stays on all three building types. The operator is told the count of non-houseplex rows that move as one item (P1). Undo: one data edit, a type guard or houseplex-only row copies, each needing his word under RR-1329. (2) The Spec 133 cap is 142,000 bytes. Undo: revert the value and its why. (3) The two dated-note rows sit after M-521. Undo: move them under :610 and :648.
+
+2026-12-23 taken on the board at lane launch (lane mcbylaw570, worktree /Users/brettpreston_macmini/Buildo-wt-mcbylaw570, branch wf2/mcbylaw570), RR-0240
 <!-- SECTION:NOTES:END -->
