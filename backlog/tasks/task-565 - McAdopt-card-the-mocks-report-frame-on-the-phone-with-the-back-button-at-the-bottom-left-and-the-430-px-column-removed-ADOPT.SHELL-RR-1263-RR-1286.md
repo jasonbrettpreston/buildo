@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:32:00Z'
+updated_date: '2026-12-23T23:35:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -702,4 +702,6 @@ Dated note 2026-12-23 (Spec 90 exceptions, pending the operator): the lot heart 
 Dated note 2026-12-23: UNVERIFIED items carried into the lane: the HTTP body of the track route already answer, LayoutAnimation on a device, the server cost format (until task-277), renovation options on live data.
 
 2026-12-23 taken on the board at lane launch (lane mcshell565, worktree /Users/brettpreston_macmini/Buildo-wt-mcshell565, branch wf2/mcshell565), RR-0240
+
+2026-12-23 commit 0 (lane mcshell565): prereg-MF-153-1.json (round 294) with the panel record MF-153.json, the lane TASK and NEXT.md and the review context, before any frontend path moves. First step done: mobile/node_modules points at the full phone install; report-schema --check green (RS-13 WARN 12, no accepted option, so strict holds).
 <!-- SECTION:NOTES:END -->

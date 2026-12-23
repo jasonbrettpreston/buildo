@@ -1,0 +1,116 @@
+{
+ "$comment": "Pre-registration, task MF-153 (task-565, McAdopt card ADOPT.SHELL: the mock report frame on the phone; the top bar with the back circle, the address pill holding the lot heart and the gear; the Tracked toast with Undo; the settings sheet with Units (FE-44, the app switches which server unit is shown, with no maths); the picture card sized by the new pure reportSizing.ts; the top bubble with its cost note; the wordmark; the not-found and error screens placed as the mock places them; the 430 px column removed for the derived column width; the comparison harness inputs and the shell set; regular path; lane mcshell565; plan v3 of the card), prereg 1, round 294 (claimed in ~/Buildo-scratch/ids/round-294 for this card), committed alone with the panel record, the card file and the lane records (commit 0) before any frontend path of task-565 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-153-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves and no page table key moves: the shell reads the page the server already sends and stores only the Units choice on the phone. Every CoA total is copied by script from prereg-MF-161-1.json (round 304, the newest prereg round on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-02, FE-05, FE-06, FE-18, FE-63, FE-75), each read RULED at the commit 0 parent 673076fdd by cite-parse.mjs isRuled. The rows FE-44 (units, both sent, client switches), FE-45 (client is glass, the deviations rows), FE-47 (tunables as data) and FE-48 (no mock page text in the repo) read OWED at this parent and are named in words only; the new row FE-76 (the shell sizing) is added at C1.",
+ "schema": "coa-round-prereg-v1",
+ "round": 294,
+ "task": "MF-153",
+ "rules": [
+  "FE-02",
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-63",
+  "FE-75"
+ ],
+ "rulings": [
+  "RR-1352 (\"it is a physical representation of exactly what is needs and we test against it\"): every mock behaviour of the shell area is a row of the M8 table with its test",
+  "RR-1354 (\"its an incredibly easy guide to getting this right the first time\"): the comparison harness gains the shell set and the shell elements",
+  "RR-1347 (\"the app should mirror the mock 100%\"): the frame sizes are the mock numbers in one pure function, proved against the mock capture",
+  "RR-1329 (\"yes re-use existing components and never build any component from scratch unless no alternatives exist\"): BottomSheet, Button, Icon, REPORT_SHEET, H.scrim, REPORT_HEART are reused; one icon entry is added, no component file",
+  "RR-1355 (\"you need to create the mock itself\"): the plan starts from a full walk of the mock code",
+  "RR-1221 (\"all the tasks need to be done\") and RR-1238: nothing cut, no split",
+  "RR-1357, RR-1363, RR-1364 and RR-1365: the card rewrite to the mock, the pre-plan texts, acceptance #27 and the plan fold decisions D1 to D8, each reversible",
+  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F"
+ ],
+ "plan_ref": "backlog task-565 Implementation Plan (PLAN-565-v3), plan review round 1 ruled by docs/reports/reviews/task-565/GROUNDER-PLAN.md with TRIAGE-PLAN.md and the integration, reality-check and regression seat files",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "T-S1 T-S2 T-S3 T-S4 T-S5 T-S6 mobile/__tests__/reportSizing.logic.test.ts the mock capture grid within 1 px, purity, the tablet column, the 667 floor, bubble k, motion zero under Reduce Motion",
+  "T-F1 T-F2 T-F3 T-F4 T-F5 T-F6 T-N1 mobile/__tests__/reportShell.behaviour.test.tsx the frame equals reportSizing, resize with no remount, no ease under Reduce Motion, the first-draw slot, the picture survives a failed slide, maxWidth colW, the state screens placed",
+  "T-B1 T-B2 T-B3 T-B3b T-B4 T-B5 T-B6 T-B7 T-B8 T-B9 T-B10 T-K1 mobile/__tests__/reportShell.behaviour.test.tsx the bar, the lot heart, the toast and Undo, the failure lines, the in-flight set, two lots in one process",
+  "T-U1 T-U2 T-U3 T-U4 T-H6 mobile/__tests__/reportShell.behaviour.test.tsx the gear, the settings sheet, Back, Skip and gear never together, no slide under Reduce Motion, the harness fallback",
+  "unitsStore cases mobile/__tests__/unitsStore.test.ts default, persist, stored metric on the first render, an unknown value reads imperial, no notify on the same value, reset twice",
+  "report-units src/tests/surfaces/report-units.logic.test.ts the FE-44 lock: the client switches only, the sign-out reset",
+  "T-R1 T-R2 T-R3 mobile/__tests__/buildFrame.logic.test.ts areaSplitOf, rollFrame, costParse and costFormat",
+  "T-W1 T-W2 T-W2b T-W3 T-W4 T-W5 T-W6 T-W7 T-W8 T-W9 mobile/__tests__/reportShell.behaviour.test.tsx the bubble, the cost note, Existing house, the option heart, no bubble with no shown option, the title rule",
+  "surfaceRenderer smoke and RED pairs mobile/__tests__/surfaceRenderer.smoke.test.tsx open_settings, close_settings, set_units, toggle_cost_note, undo_track and the Settings icon",
+  "T-H1 T-H2 T-H3 T-H4 T-H5 src/tests/surfaces/report-compare.logic.test.ts viewportOf 768, the long page, set shell, the ruled-open loader and chips rows"
+ ],
+ "expected_repin": [
+  "reportScreens.golden.test.ts:589-590 the column classes with no max-w (C2), :305-320, :324 Skip hit 48, :638-644 (C3); reportChecked.behaviour P4 and reportPage.behaviour P10 the card height persists (C2); reportPage.behaviour :299-320, :898-940, :1090-1120 (C2, C3); reportScreen.mount.behaviour :314-345 with :319 the in-flight set (C3); report-compare.logic :129-131, :140-141, :152 and the property test (C6); each with a dated prior-pin comment"
+ ],
+ "expected_other_moves": [
+  "no engine value, no stored row and no page table key moves; the eight page props goldens move by REPORT_PROPS_WRITE=1 (G2); the mobile slice gains the shell keys (G1); the handbook and rule map gain FE-76 (G6); the system map (G7); the surface registry and two descriptors gain dated notes and the FE-45 deviations rows (G8)"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ }
+}
