@@ -1,0 +1,5 @@
+# Grounder ruling 2 (sonnet, read-only Explore), 2026-12-23, lane mclotset574: src/tests/customer-report-read.logic.test.ts
+RULING: yes on both cases; no contradiction with the plan; no code change. Add the file to the card's Files line; re-pin test-only with dated prior-pin comments.
+Case 1 (:662, and :689 if it fails the same way): the page gains scenes by plan A14 (lookup-flow.ts sets page.scenes whenever page and pictureFacts exist); re-pin to { ...mobilePageView(EXPECTED_CURRENT), counts: COUNTS_LOCKED, scenes: <literal from the failing diff> } (a literal, not sceneFactsOf, to avoid a circular check).
+Case 2 (:848 "(b) control", assertion :862): lot.columns gains abuts_laneway by plan A13 (LANE_COLUMNS, not a page binding); re-pin to [...parcelsColumns(), ...resolutionColumns, 'neighbourhoods.name', 'abuts_laneway'].
+The 15-statement pin is unaffected (PARCEL_SQL stays one statement). No other columns pin over readLotFacts; parcels-lookup-page.logic.test.ts is the only other whole-page pin and is on the Files line.
