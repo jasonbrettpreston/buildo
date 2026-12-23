@@ -1,0 +1,25 @@
+C6 red (task-126, --side): a commit attempt with R1 to R8, R10 and the card staged; report-pictures.ts as at the head plus uncommitted throwing stubs of the side exports (so the tests compile), media-import.ts as at the head; the hook refused it.
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: 7e617028afea8809a7ebe75bc8c8c15a4355de29
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 294ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ❯ src/tests/surfaces/report-pictures-render.logic.test.ts (35 tests | 9 failed) 9ms
+   × task-126 --side: the From the side pictures > R1 a saved side line (the :2327 form) is read 2ms
+   × task-126 --side: the From the side pictures > R2 an unclean or unreadable values file stops 1ms
+   × task-126 --side: the From the side pictures > R3 with no values file every row is at zoom 1.00, move 0.0, 0.0, and row r3 carries the sideDEF gut picture 0ms
+   × task-126 --side: the From the side pictures > R4 one still gives four uploads with the /side key, role main, at 1600 x 824 0ms
+   × task-126 --side: the From the side pictures > R5 a row with no side key, and a suite row, are listed "not made" 0ms
+   × task-126 --side: the From the side pictures > R6 an unknown roof stops 0ms
+   × task-126 --side: the From the side pictures > R7 storeys outside 2, 3, 4 stop 0ms
+   × task-126 --side: the From the side pictures > R8 the manifest gains side rows (side: true, all four naming the one still), and the import reads them as four main rows 0ms
+   × task-126 --side: the From the side pictures > R10 a run without --side keeps its required args, stops and manifest keys; the side branch never reads --set 0ms
+AssertionError: expected [Function] to throw error including 'side 1: zoom "big" is not a number' but got 'task-126 C6 red stub: --side not built'
+AssertionError: expected [Function] to throw error including 'side 3: the roof "mansard" is not pit…' but got 'task-126 C6 red stub: --side not built'
+AssertionError: expected [Function] to throw error including 'side 1: 5 storeys is outside the stor…' but got 'task-126 C6 red stub: --side not built'
+AssertionError: expected '' to contain 'arg(argv, \'--tuner\')'
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  9 failed | 26 passed (35)

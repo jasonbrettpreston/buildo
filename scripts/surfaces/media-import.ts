@@ -121,7 +121,7 @@ export function parseName(file: string, keys: readonly PictureKey[] = KEYS): Nam
 
 /* ------------------------------------------------------------------ the plan --------------------------------------------------------------- */
 export type InputFile = { file: string; bytes: Buffer | null; manifest?: ManifestRow | undefined };
-export type ManifestRow = { file: string; upload: { kind: 'report_image'; role: 'main'; scenario_key: string; corner: boolean; storeys: number; frame: string; alt: string } };
+export type ManifestRow = { file: string; side?: boolean; upload: { kind: 'report_image'; role: 'main'; scenario_key: string; corner: boolean; storeys: number; frame: string; alt: string } };
 export type PlanRow = {
   file: string; group: 'main' | 'concept' | 'blueprint'; body: MediaUploadBody; decoded: { mime: MediaMime; bytes: Buffer }; sha: string;
   place: string; notes: string[]; concept?: ConceptName; conceptStem?: string; style?: string; words: string;
@@ -140,7 +140,9 @@ export const styleOfAlt = (alt: string): string => alt.split(' · ').at(-1) ?? '
 export function planFiles(inputs: readonly InputFile[], limit: number, keys: readonly PictureKey[] = KEYS): Plan {
   const refused: Refusal[] = [];
   const shaOf = new Map<string, string>();
-  for (const f of inputs) if (f.bytes) shaOf.set(f.file, sha256(f.bytes));
+  // task-126 C6: manifest rows are the picture tool's own files, placed by their upload (a side still serves four places), so only named files are
+  // compared by sha256.
+  for (const f of inputs) if (f.bytes && !f.manifest) shaOf.set(f.file, sha256(f.bytes));
   const byName = [...inputs].sort((a, b) => a.file.localeCompare(b.file));
   const plainOf = new Map<string, string>();
   for (const f of byName) {
@@ -193,7 +195,7 @@ export function planFiles(inputs: readonly InputFile[], limit: number, keys: rea
       continue;
     }
     if (decoded.bytes.length > limit) { refuse(`${fmt(decoded.bytes.length)} bytes is over the limit of ${fmt(limit)}`); continue; }
-    rows.push({ ...row, body: parsed.data, decoded, sha: shaOf.get(f.file) as string }); // set for every readable file above
+    rows.push({ ...row, body: parsed.data, decoded, sha: shaOf.get(f.file) ?? sha256(f.bytes) }); // a manifest row is not in shaOf (C6)
   }
   const seen = new Map<string, PlanRow[]>();
   for (const r of rows) seen.set(r.place, [...(seen.get(r.place) ?? []), r]);
@@ -417,11 +419,13 @@ export function listInputs(dir: string): InputFile[] {
   const read = (p: string): Buffer | null => { try { return fs.readFileSync(p); } catch { return null; } };
   const manifestPath = path.join(dir, 'manifest.json');
   const manifest = fs.existsSync(manifestPath) ? (JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { files?: ManifestRow[] }).files ?? [] : [];
-  const fromManifest = new Map(manifest.map((m) => [m.file, m]));
-  return fs.readdirSync(dir)
-    .filter((n) => !n.startsWith('.') && !N.ignored.includes(n) && !n.startsWith(N.run_record_prefix) && fs.statSync(path.join(dir, n)).isFile())
-    .sort()
-    .map((file) => ({ file, bytes: read(path.join(dir, file)), manifest: fromManifest.get(file) }));
+  const inManifest = new Set(manifest.map((m) => m.file));
+  // task-126 C6: one input per manifest row; a side still (side: true) is named by its file and its place, so its four rows stay apart.
+  const rows: InputFile[] = manifest.map((m) => ({ file: m.side ? `${m.file} (${m.upload.corner ? 'corner' : 'interior'}, ${m.upload.frame})` : m.file, bytes: read(path.join(dir, m.file)), manifest: m }));
+  const named = fs.readdirSync(dir)
+    .filter((n) => !n.startsWith('.') && !N.ignored.includes(n) && !n.startsWith(N.run_record_prefix) && !inManifest.has(n) && fs.statSync(path.join(dir, n)).isFile())
+    .map((file) => ({ file, bytes: read(path.join(dir, file)) }));
+  return [...rows, ...named].sort((a, b) => a.file.localeCompare(b.file));
 }
 
 /** The seed default of media_upload_max_bytes (the dry run's limit; the stored value is read at write). */

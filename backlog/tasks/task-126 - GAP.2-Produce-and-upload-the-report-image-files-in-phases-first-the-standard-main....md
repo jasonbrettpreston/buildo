@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T05:18:00Z'
+updated_date: '2026-12-23T05:25:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -876,4 +876,6 @@ C3 departures (named to the output review): buildMediaRow(body, decoded) in plac
 C4: scripts/surfaces/media-import.ts (dry run, --export, --write, --skip-taken) with media-import-rules.json, I1, I2b and I3 to I18; report-pictures.ts exports sha256. C4 departures (named to the output review): the rename table is not written in media-import-rules.json but derived from report-images.json picture_keys at run time (card lines 270 and 446, I16 'the rename rule data in media-import-rules.json matches picture_keys'): I16 checks the derived table (detached_house plus pitched gives o1; detached_houseplex plus pitched gives o3 and o8); the concept grid calls a cell short when it holds fewer pictures than the fullest cell of the same picture place (card line 330, the 3f example, which gives no number): this reproduces the example's 3 and 2. Quality 85 from the two local originals (927,280 and 920,670 bytes).
 
 C5: findStoredConcept and its exported SQL in write.ts; a blueprint whose concept is not in the run links to the stored concept at its place (style word checked against the stored alt, the concept check, a taken place refused or SKIP); D1 to D10, DB1 (arm (i), run by the orchestrator under the database suite); ledger regenerated. D1, D4, D6 and D8 already held on the C4 import and are locks; the red run shows D2, D5, D7, D9 and D10.
+
+C6: report-pictures.ts --side (sideMain after main, called before the --set read; parseSideLine, sideDefault, sideValuesOf, sideRowToUploads, sideManifestFiles), R1 to R8 and R10; the import reads a side manifest as one row per upload (a side still serves four places, so manifest rows are not compared by sha256). Smoke run on the tuner (sha256 405fb8d9…): 24 stills, 96 uploads, the import dry run 96 to load, 0 refused. C6 departure (named to the output review): suite side rows are listed not made (plan section 3e says rows map by side_row; the suite rows share the option id with the house rows and their storeys 1 and 2 are outside the sets).
 <!-- SECTION:NOTES:END -->

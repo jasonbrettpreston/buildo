@@ -1,0 +1,15 @@
+C5 green (task-126, the stored-concept link): the hook run of the landed commit 7e617028a (head below is that commit); DB1 is skipped here (database suite).
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: 7e617028afea8809a7ebe75bc8c8c15a4355de29
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 284ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 12158ms
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+ ✓ src/tests/admin-media.security.test.ts (22 tests) 9ms
+ ✓ src/tests/admin-media.infra.test.ts (53 tests) 16ms
+ ✓ src/tests/surfaces/media-import.logic.test.ts (28 tests) 155ms
+ Test Files  3 passed | 1 skipped (4)
+      Tests  103 passed | 9 skipped (112)

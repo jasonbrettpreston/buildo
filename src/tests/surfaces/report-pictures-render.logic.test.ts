@@ -20,7 +20,10 @@ import { describe, expect, it } from 'vitest';
 import cfg from '../../../scripts/surfaces/_schema/report-images.json';
 import {
   PIXELS, diffPaths, drawnRoofs, gutVariants, option3Problems, optionState, outsideRepo, parseSet, rowToUpload, type Mapped, type PictureKey,
+  SIDE_PIXELS, parseSideLine, sideDefault, sideManifestFiles, sideRowToUploads, sideValuesOf, type SideKey, type SideMapped, type SideRow,
 } from '../../../scripts/surfaces/report-pictures';
+import os from 'node:os';
+import { listInputs, planFiles } from '../../../scripts/surfaces/media-import';
 
 const KEYS = cfg.picture_keys as PictureKey[];
 const WORDS = cfg.admin_words as Record<string, string>;
@@ -241,5 +244,98 @@ describe('(h) no browser import at module load', () => {
     expect(statics).toEqual(['node:crypto', 'node:fs', 'node:path', 'node:url']);
     expect(src).toContain("await import(spec('playwright'))");
     expect(src.indexOf("await import(spec('playwright'))")).toBeGreaterThan(src.indexOf('async function main('));
+  });
+});
+
+// task-126 (C6; plan section 3e): the --side pure functions. The side lines are tiny inline strings in the tuner's sideLine form
+// (MaxBLD-Picture-Tuner.html :2327); the rows are the shape sideMain reads from the tuner's SIDE_ROWS (:2025); no tuner file is read here.
+describe('task-126 --side: the From the side pictures', () => {
+  const SKEYS = cfg.picture_keys as SideKey[];
+  const SETS = cfg.storey_sets;
+  const row = (id: string, st: number, roof: string | null = 'pitched', building = 'house', key = `${id}|${building}|${st}`): SideRow =>
+    ({ key, id, building, roof, roofText: roof === 'flat' ? 'flat' : 'pitched (roof over the top storey)', storeysText: `${st} storeys`, st, name: `Option ${id}` });
+  const LINE = 'side 1 | Detached House (Pitched Roof) | house | pitched (roof over the top storey) | 3 storeys | level | 1.10 | 0.5 | -0.3 | report From the side box 400:206 | saved 2026-12-20T10:00:00.000Z';
+  const R3 = 'side r3 | Gut job (envelope unchanged) (picture: Roof off) | house | pitched (roof over the top storey) | 2 storeys | level | 1.00 | 0.0 | 0.0 | report From the side box 400:206 | saved 2026-12-20T10:00:00.000Z';
+
+  it('R1 a saved side line (the :2327 form) is read', () => {
+    expect(parseSideLine(LINE)).toEqual({ id: '1', name: 'Detached House (Pitched Roof)', variantLabel: null, building: 'house', roofText: 'pitched (roof over the top storey)', storeysText: '3 storeys', zoom: 1.1, dx: 0.5, dy: -0.3 });
+    expect(parseSideLine(R3).variantLabel).toBe('Roof off');
+  });
+
+  it('R2 an unclean or unreadable values file stops', () => {
+    expect(() => parseSideLine(LINE.replace('| 1.10 |', '| big |'))).toThrow('side 1: zoom "big" is not a number');
+    expect(() => parseSideLine(LINE.replace(' | level', ' | tilted'))).toThrow('side 1: tilt "tilted" is not level');
+    expect(() => parseSideLine('side 1 | too few')).toThrow("is not the tuner's sideLine form (11 cells)");
+    const rows = [row('1', 3), row('r3', 2)];
+    expect(() => sideValuesOf(rows, [parseSideLine(R3.replace('Roof off', 'Glass box'))], GUT)).toThrow('side r3: the gut job picture "Glass box" is not one of the tuner\'s (Outline, Roof off, See-through)');
+    expect(() => sideValuesOf(rows, [parseSideLine(LINE.replace('3 storeys', '4 storeys'))], GUT)).toThrow('side 1: no side row of the tuner is house, pitched (roof over the top storey), 4 storeys');
+    expect(() => sideValuesOf(rows, [parseSideLine(LINE), parseSideLine(LINE)], GUT)).toThrow('side 1: 3 storeys is saved twice');
+    const src = fs.readFileSync(path.resolve(__dirname, '../../../scripts/surfaces/report-pictures.ts'), 'utf8');
+    expect(src).toContain('fail(`the side values file ${valuesPath} cannot be read`)');
+  });
+
+  it('R3 with no values file every row is at zoom 1.00, move 0.0, 0.0, and row r3 carries the sideDEF gut picture', () => {
+    const v = sideValuesOf([row('1', 3), row('4', 2, 'flat', 'house', '4|house|2|flat'), row('r3', 2)], [], GUT);
+    expect(v).toEqual({ '1|house|3': { zoom: 1, dx: 0, dy: 0 }, '4|house|2|flat': { zoom: 1, dx: 0, dy: 0 }, 'r3|house|2': { zoom: 1, dx: 0, dy: 0, variant: 'outline' } });
+    expect(sideDefault({ id: 'r3' }, GUT).variant).toBe(Object.values(GUT)[0]);
+    expect(sideValuesOf([row('1', 3), row('r3', 2)], [parseSideLine(LINE), parseSideLine(R3)], GUT)).toEqual({ '1|house|3': { zoom: 1.1, dx: 0.5, dy: -0.3 }, 'r3|house|2': { zoom: 1, dx: 0, dy: 0, variant: 'roof' } });
+  });
+
+  it('R4 one still gives four uploads with the /side key, role main, at 1600 x 824', () => {
+    const m = sideRowToUploads(row('1', 3), SKEYS, SETS);
+    expect(m.ok && m.file).toBe('o1__detached_house__pitched__side__3storey.png');
+    expect(m.ok && m.uploads.map((u) => [u.scenario_key, u.role, u.corner, u.frame, u.storeys])).toEqual([
+      ['o1/detached_house/pitched/side', 'main', true, 'phone', 3], ['o1/detached_house/pitched/side', 'main', true, 'desktop', 3],
+      ['o1/detached_house/pitched/side', 'main', false, 'phone', 3], ['o1/detached_house/pitched/side', 'main', false, 'desktop', 3],
+    ]);
+    expect(SIDE_PIXELS).toEqual({ w: 1600, h: 824 });
+    const flat = sideRowToUploads(row('3', 2, 'flat', 'house', '3|house|2'), SKEYS, SETS);
+    expect(flat.ok && flat.key.key).toBe('o3/detached_houseplex/flat_or_shallow_roof/side');
+  });
+
+  it('R5 a row with no side key, and a suite row, are listed "not made"', () => {
+    const m = sideRowToUploads(row('6', 2), SKEYS, SETS);
+    expect(m.ok ? null : m.reason).toBe('side 6: no picture key names this side row');
+    const su = sideRowToUploads(row('5', 1, null, 'garden suite', '5|suite|1'), SKEYS, SETS);
+    expect(su.ok ? null : su.reason).toBe('side 5 garden suite: a suite side row is not a report picture place');
+  });
+
+  it('R6 an unknown roof stops', () => {
+    expect(() => sideRowToUploads(row('3', 2, 'mansard'), SKEYS, SETS)).toThrow('side 3: the roof "mansard" is not pitched or flat');
+  });
+
+  it('R7 storeys outside 2, 3, 4 stop', () => {
+    expect(() => sideRowToUploads(row('1', 5), SKEYS, SETS)).toThrow('side 1: 5 storeys is outside the storey sets 2, 3, 4');
+  });
+
+  it('R8 the manifest gains side rows (side: true, all four naming the one still), and the import reads them as four main rows', () => {
+    const made = [sideRowToUploads(row('1', 3), SKEYS, SETS)].filter((m): m is Extract<SideMapped, { ok: true }> => m.ok);
+    const files = sideManifestFiles(made, { 'o1__detached_house__pitched__side__3storey.png': { sha256: 'ab', bytes: 9 } });
+    expect(files.map((f) => [f.file, f.side, f.side_row, f.upload.corner, f.upload.frame, f.sha256])).toEqual([
+      ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'phone', 'ab'], ['o1__detached_house__pitched__side__3storey.png', true, '1', true, 'desktop', 'ab'],
+      ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'phone', 'ab'], ['o1__detached_house__pitched__side__3storey.png', true, '1', false, 'desktop', 'ab'],
+    ]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'side-manifest-'));
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ side: true, files }));
+    fs.writeFileSync(path.join(dir, 'o1__detached_house__pitched__side__3storey.png'), Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
+    const plan = planFiles(listInputs(dir), 2_000_000);
+    expect(plan.refused).toEqual([]);
+    expect(plan.rows.map((r) => [r.file, r.group, r.body.scenario_key, r.body.position])).toEqual([
+      ['o1__detached_house__pitched__side__3storey.png (corner, desktop)', 'main', 'o1/detached_house/pitched/side', 0],
+      ['o1__detached_house__pitched__side__3storey.png (corner, phone)', 'main', 'o1/detached_house/pitched/side', 0],
+      ['o1__detached_house__pitched__side__3storey.png (interior, desktop)', 'main', 'o1/detached_house/pitched/side', 0],
+      ['o1__detached_house__pitched__side__3storey.png (interior, phone)', 'main', 'o1/detached_house/pitched/side', 0],
+    ]);
+  });
+
+  it('R10 a run without --side keeps its required args, stops and manifest keys; the side branch never reads --set', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../../../scripts/surfaces/report-pictures.ts'), 'utf8');
+    const main = src.slice(src.indexOf('async function main('), src.indexOf('async function sideMain('));
+    expect(main.indexOf("if (argv.includes('--side')) return sideMain(argv);")).toBeLessThan(main.indexOf("arg(argv, '--set')"));
+    for (const a of ["arg(argv, '--tuner')", "arg(argv, '--set')", "arg(argv, '--out')"]) expect(main, a).toContain(a);
+    expect(main).toContain("files.push({ file: m.file, sha256: sha256(png), bytes: png.length, upload: m.upload, words: m.words, tuner_row: m.id });");
+    const side = src.slice(src.indexOf('async function sideMain('), src.indexOf('if (process.argv[1]'));
+    expect(side).not.toContain("'--set'");
+    expect(side).toContain("arg(argv, '--tuner')");
   });
 });
