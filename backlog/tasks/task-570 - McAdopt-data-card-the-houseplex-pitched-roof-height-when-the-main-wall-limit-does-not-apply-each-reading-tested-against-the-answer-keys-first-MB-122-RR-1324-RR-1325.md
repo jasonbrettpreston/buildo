@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T16:15:00Z'
+updated_date: '2026-12-23T16:23:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -486,6 +486,31 @@ Not built: the design-option and front-yard resolver cells; the 6 RM not buildab
 - N1 changes the stored switches lists of two rows on every lot; acceptance #5 is read as values, statuses, reasons, flags and clauses, and a card dated note says so.
 - The query shapes are parse-tested by the lane at C1 on the test stack, not by the planner before the plan lock (no database here); the fold check rules whether that meets agents-s7-s11#2.
 - q6's stop names A0226/26EYK (9.5 required against 10 stored on dev); if the test stack holds the same rows, the card stops at C1 for a grounder, as D4 says.
+
+Plan review round 1: 55 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-570/GROUNDER-PLAN.md; triage docs/reports/reviews/task-570/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 MED folded the stored switches
+plan-compliance-agents-s5-1to3#3 MED folded q6 reads coa_notice_
+plan-compliance-agents-s7-s11#2 MED folded Each shape is parse-
+plan-compliance-agents-s7-s11#3 MED folded 330 at the height li
+plan-compliance-bylaw-133-p1#1 MED folded in place of reading:
+plan-compliance-bylaw-133-p1#3 MED folded T1 reads n and w fro
+plan-compliance-ms-1#1 MED folded (T6, widened to comp
+plan-compliance-ms-1#3 MED folded The cap is raised fr
+plan-compliance-plan-protocol#1 MED folded The shown confidence
+plan-compliance-plan-protocol#3 MED folded (2.512 only as the p
+plan-compliance-step-132#1 MED folded a required height un
+plan-engineering-eng-all#1 MED folded T18 src/tests/proper
+plan-error-paths#1 MED folded Stop rule, relative,
+plan-error-paths#2 MED folded by the first-open po
+integration#1 MED folded to 24 lines on 15 go
+reality-check#1 MED folded carry 24 and 15, nev
+reality-check#2 MED folded taken in run 1 (C1 t
+reality-check#3 MED folded T5 gains E1d and E1s
+reality-check#4 MED folded unlabelled means the
+regression#1 HIGH folded Decided (pending ope
+regression#2 MED folded A0179 is already in
+regression#4 MED folded The words no pitched
+regression#5 MED folded on A0175 detached_ho
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
