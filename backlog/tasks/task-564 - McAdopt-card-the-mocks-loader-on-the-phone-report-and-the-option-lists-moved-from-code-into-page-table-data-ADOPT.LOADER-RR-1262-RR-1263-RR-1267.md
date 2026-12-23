@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:24:00Z'
+updated_date: '2026-12-23T08:28:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -713,4 +713,6 @@ Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; corrected by the task-126
 Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrator's design rulings D1 to D6 and the lock ruling, RR-1018 and RR-1292, each reversible). Acceptance 9 now reads as follows: proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts, in its own code commit, because task-267 landed the failure page; this replaces the repoint to task-267, and the undo is to repoint to task-267. The lock is drawn on the chip: a locked chip with count above 0 shows the existing Icon Lock beside the word and keeps the spoken hint house.form_h, while the mock's chip shows the word only and its lock mark sits in the closing row of task-572; the plan records this difference as an M6 line, and the undo is to delete the one Icon node. The chip press is an interim selection until task-565: one function, chipSelected, presses the stored category when its chip has a count above 0 and otherwise the first chip in server order with a count above 0, so one chip is always pressed; closing See details returns it to that default, and closeDetail is not edited. A press is a selection, not an opening. Zero wins over locked: a chip with a count of 0 is dimmed and disabled with no hint and no lock icon, so a vacant lot reads a dimmed Renovate Existing chip; this replaces the scope ruling sentence that said the lock wins on a vacant lot, and the undo is to restore the lock-wins term. M2 does not cover the chip row, because the compare harness view carries no counts and the compare maps no chips group; the task-565 note names that as its first step, and no chips golden is added here.
 
 2026-12-23 taken on the board at lane launch (lane mcchips564, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips564, branch wf2/mcchips564), RR-0240
+
+2026-12-23 commit 0 (lane mcchips564): prereg-MF-152-1.json (round 293; totals copied by script from prereg-MF-158-2.json, round 301, the newest prereg on this tip; rules FE-02, FE-05, FE-15, FE-18, FE-31, FE-74, FE-75 each read RULED by cite-parse isRuled at the parent ca17d434c, B9 result; FE-45 and FE-48 read OWED and are named in words), docs/reports/panels/MF-152.json and the launch review context context-r3.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at this commit and match the plan. First step: report-schema.mjs --check current, RS-14 PASS, RS-15 PASS (M3); the tree starts red on the five TG3 tests (task-126 folded BUILT), the expected red-before of C1.
 <!-- SECTION:NOTES:END -->
