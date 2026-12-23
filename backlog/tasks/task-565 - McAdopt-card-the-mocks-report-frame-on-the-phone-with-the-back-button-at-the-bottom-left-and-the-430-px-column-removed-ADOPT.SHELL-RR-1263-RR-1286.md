@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T22:04:00Z'
+updated_date: '2026-12-23T22:05:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -729,6 +729,86 @@ This is under the expected figure. There is no split (RR-1238).
 - C7: the cover card stays until task-578.
 - C8: the Scope-Grounder-S5 decision (2) said summary twins; section 2 reads the option parts instead.
 - C9: #9 says chevron 44; the mock draws 44 inside a 48 hit box.
+
+READER CHECK (the planner's section, placed in the plan by the orchestrator unchanged so the tool reads it)
+Command: node scripts/analysis/plan-readers.mjs --files "<the Files line above without Files:>", at HEAD 56c67db7b.
+Result line: READERS at HEAD of 39 Files path(s): importer 48, test 63, snapshot or golden 2432, count or pin 143, generated output 16.
+- Absent at HEAD (new files): reportSizing.ts, unitsStore.ts, reportSizing.logic.test.ts, report-sizing.mock.json, unitsStore.test.ts, reportShell.behaviour.test.tsx, prereg-MF-153-1.json, NEXT.md.
+- Generated outputs: the props goldens (writer report-page-capture.ts, member written by G2), and docs/reference/maxbld-report-v2-schema.md (writer report-schema.mjs; not on the Files line and not changed).
+- unexplainedReaders was computed in memory with the lines below: unexplained 0.
+
+Each not-changed reader test that reads a changed file, opened, with the value it reads (S2):
+mobile/__tests__/buildAnimation.behaviour.test.tsx: not changed, it reads the REPORT constants, buildFrame engine exports and ReportPageHost, asserting report-cats absent on loading screens and present on a page (:389-394), which the card and wrapper keep; S1 run
+mobile/__tests__/buildScene.logic.test.ts: not changed, it reads the buildFrame engine exports ENGINE_MOTION and ENGINE_SIZES, which stay byte-identical while new helpers are only added
+mobile/__tests__/engineParity.logic.test.ts: not changed, it compares the buildFrame engine frames with the parity fixtures, and no existing buildFrame export changes
+mobile/__tests__/useParcelLookup.test.ts: not changed, it reads buildFrame CLOSE_AT and the page_v21 view member, which G2 leaves alone because it writes only the props member
+mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx: not changed, it mounts the route with the page_v21 view and asserts no remount; K1 keys local state without a remount; S1 run
+mobile/__tests__/schemas.test.ts: not changed, it parses the page_v21 view and calls reportProps with one argument (:434-439), which stays valid because the shown argument is optional
+mobile/__tests__/semiQuestionPage.behaviour.test.tsx: not changed, it mocks ReportPageHost whole (:49-52) and imports the route only for the semi screen, which reads no shell value
+mobile/__tests__/surfaceRenderer.smoke.test.tsx: not changed, it asserts that the action track is unknown (:238); the new actions use other names, so it is a guard
+mobile/__tests__/lotMapPage.behaviour.test.tsx: not changed, it renders the lot map tree through SurfaceRenderer, whose icons and actions only gain optional entries
+mobile/__tests__/trackedScreens.golden.test.ts: not changed, it renders the tracked goldens through SurfaceRenderer, and the icon table only gains Settings
+mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx: not changed, it renders tracked rows with SurfaceRenderer and reads the authStore user, neither of which changes shape
+mobile/__tests__/useTrackedLots.test.ts: not changed, it tests the remove and track hooks that the route calls unchanged, reading only the authStore token
+mobile/__tests__/useAuth.test.ts: not changed, it asserts the signOut resets of filterStore and notificationStore (:175-190); the added unitsStore reset leaves those asserts true; S1 run
+mobile/__tests__/spec99.mandates.lint.test.ts: not changed, it reads the Spec 99 mandates and the authStore Sentry calls; the new 3.4c row and the reset call keep every mandate; S1 run
+mobile/__tests__/lotMapScreens.golden.test.ts: not changed, it reads the route path string of the detail surface (:169), and the path does not move
+src/tests/property/report-compare.property.test.ts: not changed, it reads SWITCHES and fullSet and asserts pairwise cover (:30-36); fullSet is built pairwise from SWITCHES, so 768 stays covered; S1 run
+src/tests/report-schema.logic.test.ts: not changed, it imports report-compare.mjs drawnSha and DEFAULT_SHA_EXCLUDES (:490-494), which this card does not touch
+src/tests/surfaces/report-failure.logic.test.ts: not changed, it reads the error and miss constants of reportPage.ts through a mock of the real module; those keys stay and new keys are only added
+src/tests/surfaces/report-colours.logic.test.ts: not changed, it reads the amber, inner and buttonBorder hex values of reportPage.ts (:50-53); no new key may end with those names, so it is a guard
+src/tests/surfaces/nav-by-route.logic.test.ts: not changed, it asserts that the ReportBinding source contains action select_slide (:541), which the card keeps
+src/tests/surfaces/surface-conformance.logic.test.ts: not changed, it reads the renderer archetypes in bindings.json and the host list (:1007-1022); no host component is added, so it is a guard
+src/tests/semi-question-design.logic.test.ts: not changed, it asserts that the ICONS line keeps its names, with ChevronLeft before Info in the import (:136-141); Settings is added after Info, so it is a guard
+src/tests/non-null-assertion-comment.logic.test.ts: not changed, it pins 5 non-null assertions in ReportBinding (:37); the card adds none, so it is a guard
+src/tests/report-fields.infra.test.ts: not changed, it asserts that the route source has no Headline or CostCard (:73), which stays true
+src/tests/surfaces/report-gallery.logic.test.ts: not changed, it asserts ReportPageHost source strings for broken pictures and cacheKey (:173-176), all kept
+src/tests/surfaces/build-animation-content.logic.test.ts: not changed, it reads the story word keys of the content JSON (:30), which stay while new shell keys are added
+src/tests/surfaces/report-favourite.logic.test.ts: not changed, it reads the heart.* content keys (:29), which this card does not edit
+src/tests/surfaces/report-page.ui.test.tsx: not changed, it reads the heart content keys (:295) for the web page, unchanged by the phone shell
+src/tests/parcels-lookup-page.logic.test.ts: not changed, it reads the response_fixture and view members of page_v21 (:73), which G2 does not write
+src/tests/mctest/sweep.logic.test.ts: not changed, it names the page_v21 props file as a sweep input (:35); only its props member moves through G2; S1 run
+src/tests/report-page-expiry-floor.logic.test.ts: not changed, it reads the expires_at values in the fixtures (:63), and the view members it reads are not written
+src/tests/surfaces/register-locks-resolve.infra.test.ts: not changed, it reads every Spec 135 row Lock; the FE-76 row names T-S1 in reportSizing.logic.test.ts, which exists from C1; S1 run
+src/tests/mcbylaws-frontend.logic.test.ts: not changed, it reads Spec 135 rows and the opening list (:279, :347); the FE-76 row uses the existing row form; S1 run
+src/tests/mcbylaws-gate.logic.test.ts: not changed, it reads the Spec 135 register (:566) for gate rows; the FE-76 row and the header bump keep the form; S1 run
+src/tests/surfaces/mcfrontend-status.infra.test.ts: not changed, it reads the Spec 126 status line and the register; this card adds only dated notes and one row; S1 run
+src/tests/hooks-composition.infra.test.ts: not changed, it reads the Spec 98 hook text (:628); the Spec 98 dated note is appended and does not touch the hook lines
+Folder lines, only for readers that read no changed value:
+src/tests/backlog/: not changed, these tool tests name repo paths as strings in their own fixtures and read no value of the changed files
+mobile/__tests__/fixtures/: not changed, these golden and situation files are read by their own tests and are not written by this card except report-sizing.mock.json, which is on the Files line
+src/tests/surfaces/: not changed, the remaining files here (contract-binding, render-smoke, report-page.logic, rules-acc-notes, screen-fixture, spec-paths, surface-goldens, surface-validate) cite spec paths in headers or stub paths and read no changed value
+src/tests/: not changed, the remaining readers here cite spec paths in SPEC LINK headers only, and no changed value is read
+mobile/__tests__/: not changed, the remaining readers here (account, apiClient, appGate, notification, parcelSearch, trackedScreen.mount, the hook tests) read only the authStore token or user, which keep their shape
+Importers named one by one (unchanged from v1, re-checked at 56c67db7b):
+mobile/app/_layout.tsx: not changed, it imports authStore for the session listener only and the reset fan-out does not change its use
+mobile/app/(app)/_layout.tsx: not changed, it imports authStore for the signed-in gate and no store shape changes
+mobile/app/(app)/index.tsx: not changed, it imports authStore for the user read and nothing it reads is altered
+mobile/app/(app)/map.tsx: not changed, it imports authStore for the user read and nothing it reads is altered
+mobile/app/(app)/parcel-tool/account.tsx: not changed, it uses SurfaceRenderer and authStore and passes no report action the card adds
+mobile/app/(app)/parcel-tool/delete-account.tsx: not changed, it uses SurfaceRenderer actions that stay; the new members are optional
+mobile/app/(app)/parcel-tool/disambiguate.tsx: not changed, it renders its own tree; the new optional actions and the Settings icon do not affect it
+mobile/app/(app)/parcel-tool/index.tsx: not changed, it renders the search tree and reads authStore; no shape it reads changes
+mobile/app/(app)/parcel-tool/semi-question.tsx: not changed, it renders the question tree with SurfaceRenderer; optional actions only
+mobile/app/(app)/parcel-tool/tracked.tsx: not changed, it keeps its own remove_lot flow; the report's untrack uses the same hook
+mobile/app/(app)/settings.tsx: not changed, it reads authStore for sign out, and the reset gains one store call inside
+mobile/scripts/check-spec99-matrix.mjs: not changed, it checks only the section 3.1 profile table; the new row goes in section 3.4c
+mobile/src/components/onboarding/IncompleteBanner.tsx: not changed, it reads authStore user fields, which are unchanged by this card
+mobile/src/components/parcel/MaxbldAppGate.tsx: not changed, it uses SurfaceRenderer and authStore for the gate only, with no report action
+mobile/src/components/surfaces/BuildAnimation.tsx: not changed, it reads reportPage constants and buildFrame helpers that stay; new helpers are additive
+mobile/src/components/surfaces/SearchBinding.tsx: not changed, it reads reportPage constants for search styles that this card leaves as they are
+mobile/src/hooks/useFlightJobDetail.ts: not changed, it reads the authStore token only, and the store shape is unchanged
+mobile/src/hooks/useLeadDetail.ts: not changed, it reads the authStore token only, and the store shape is unchanged
+mobile/src/hooks/useParcelLookup.ts: not changed, the shell calls its exported useReduceMotionRead; the buildFrame imports stay
+mobile/src/hooks/useTrackedLots.ts: not changed, the route calls its existing remove; its ReportBinding type import is unchanged
+mobile/src/hooks/useUserProfile.ts: not changed, it reads the authStore token only, and the store shape is unchanged
+mobile/src/hooks/useWallState.ts: not changed, it imports SurfaceRenderer types that only gain optional members
+mobile/src/lib/apiClient.ts: not changed, it reads the authStore token, and clearLocalSessionState keeps its signature
+mobile/src/lib/debug/stateDebug.ts: not changed, it dumps authStore state for debug only; there is no new field on that store
+scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs: not changed, it reads register rows as text, and the FE-76 row is in the existing row form
+scripts/surfaces/generate-surface-handbook.mjs: not changed, it reads register rows to build the handbook; the run is checked at close
+scripts/surfaces/house-details-golden-capture.ts: not changed, it draws houseSectionProps, which this card does not touch; G4 --check proves it
+scripts/violations/generate-surface-registry.mjs: not changed, it reads Spec 126 section headers, and only a dated note is added
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
