@@ -4,11 +4,11 @@ title: >-
   McFix tooling: the commit hook's linter stops scanning the phone folder, so
   the lint step finishes again (unblocks every commit that stages a file under
   src/app/api; RR-1331)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T05:01:00Z'
+updated_date: '2026-12-23T05:05:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -27,6 +27,8 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcfix573/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcfix573/GROUNDER.md
 priority: high
 type: fix
 ordinal: 244210
@@ -63,16 +65,16 @@ Files: biome.json, src/tests/biome-config.logic.test.ts
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -313,3 +315,11 @@ regression#1 MED folded A later hang from an
 
 2026-12-23 STATION PASS on db8b66620 (the merge of board commit d2eab431e, MF-158 moved under convert-on-touch): suite 31346 passed, 4 skipped, 0 failed. Output review inputs: the single-form review diff (check-lane-close.mjs --review-diff task-573 at db8b66620, 3,005 bytes over 2 files, within the 40,000-byte stop, exempt paths not counted, nothing cut) saved once as docs/reports/lanes/2026-12-23/mcfix573/in-out-single.txt beside the TASK file.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-573, lane mcfix573: biome.json files.includes gains the last entry !!mobile/** so the biome type scan (needed by noFloatingPromises) no longer hangs on the phone engine file and the commit hook's lint step finishes; new pin test src/tests/biome-config.logic.test.ts. Commits: C0 8007188a2; C1 89f81af47 (biome.json, the test, evidence); 8f7436e39 (T1 green evidence); merge db8b66620 of the named board commit d2eab431e; review inputs 7d74eaa5e (in-out-single.txt, 3,005 bytes over 2 files, stop 40,000); grounder file 1d7e919f6. Evidence: BEFORE not finished at 60.02 s; AFTER Checked 1 file in 151ms in 0.23 s; b2 lint-staged exit 0 in 0.61 s (with --verbose Checked 1 file in 138ms); COVER Checked 86 files before and after, identical lists; T1 red then green. STATION PASS on db8b66620 (STATION.pass), suite 31346 passed, 0 failed.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcfix573/GROUNDER.md; triage none (no CONFIRMED or CONFLICT id; check-lane-close --outcomes: checked 0 ids (single form))
+<!-- SECTION:FINAL_SUMMARY:END -->
