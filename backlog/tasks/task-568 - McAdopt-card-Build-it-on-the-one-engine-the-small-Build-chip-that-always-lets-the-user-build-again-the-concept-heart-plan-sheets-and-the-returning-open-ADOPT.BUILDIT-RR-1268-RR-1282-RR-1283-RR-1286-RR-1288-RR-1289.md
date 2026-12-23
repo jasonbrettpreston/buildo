@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T03:41:00Z'
+updated_date: '2026-12-23T10:08:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -103,4 +103,6 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): From task-561: the manifest has no per-option concept, model or plan-sheet rows; the pitched roof's concepts shown on other options are the stand-in (RR-1295, RR-1296). The concept-window words (v32.build, v30.count, v30.design_concepts, v27.build_this, v23.test_one_plan) are mock_only rows under concepts. To adopt one, add the page-text key exactly as the table's key and change its row from mock_only to table (owner null, source naming the table row) in the same commit as the key and the binding; do not invent another key. RS-14 refuses a binding to a mock_only row and a binding with no row. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
 
 Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1323, operator, verbatim: "No it does not - just when it has build prints associated with it"; RR-1321; RR-1315; RR-1317 to RR-1320): the Build chip is drawn for a 3D concept only when build prints are associated with it; "always lets the user build again" (RR-1282, RR-1286) means the chip stays after a build, not that it shows on every concept. Read the association as blueprints.length > 0 on the concept in the concepts key (pictures.ts conceptsOf; core.ts ConceptView); no page field is added and task-126 changes no response or schema. The signed mock v34 shows the same (labOf: no chip when the concept has no plan; the Blueprints mark only on a built concept). Engine-made build prints from the stored CoA plans (RR-1317, RR-1318, RR-1320) are later: whether a build print the engine makes counts as "associated" is for this card's sized proposal; until then only stored blueprint rows do. Only Option 1 has concepts and none has blueprints yet. Undo: the operator names another association.
+
+Dated note 2026-12-23 (Scope-Grounder-H5): with task-565 it owns the governed opening camera and the stage height gap; task-572 leaves camAt4's constant 440 as it is. Undo: delete this note.
 <!-- SECTION:NOTES:END -->

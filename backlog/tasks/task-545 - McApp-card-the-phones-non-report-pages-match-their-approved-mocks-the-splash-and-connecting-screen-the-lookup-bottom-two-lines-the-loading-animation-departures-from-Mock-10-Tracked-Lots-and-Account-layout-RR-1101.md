@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:47:00Z'
-updated_date: '2026-12-23T02:28:00Z'
+updated_date: '2026-12-23T10:08:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -92,4 +92,6 @@ Dated note 2026-12-11 (orchestrator, records only; RR-1104, operator, verbatim: 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1265, operator, verbatim: "we need to eliminate all tasks designed to do the same thing"; RR-1267, operator, verbatim: "2. yes"; RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; adoption plan revision 9, Part 2): item 3 (the loading animation departures from Mock 10) is DROPPED from this card, superseded by task-564 (ADOPT.LOADER), which builds the approved phone report mock's loader. Its acceptance lines #5 to #11 stay in the text and are answered not applicable at close, citing this note. The other items stay on this card.
 
 Dated note 2026-12-22 (Scope-Grounder-N8, RR-1238): item 3's supersession by task-564 now reads ADOPT.LOADER-2 (task-572; the loader draw, split from task-564 at registration); task-564 no longer meets it.
+
+Dated note 2026-12-23 (Scope-Grounder-H5): item 3 is superseded by task-572 (ADOPT.LOADER-2), which draws the approved mock's loader and deletes Mock 10's last screen; its acceptance lines 5 to 11 are not applicable at this card's close, citing task-572. Undo: delete this note.
 <!-- SECTION:NOTES:END -->
