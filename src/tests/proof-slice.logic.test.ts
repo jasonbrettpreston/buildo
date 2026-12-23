@@ -279,6 +279,16 @@ describe('T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out 
     expect(byId('design-fit')?.notbuilt.blockedBy).toEqual([]);
     expect(byId('design-fit')?.notbuilt.reason).toMatch(/generated gap table of task-345/);
   });
+  // T22 task-564 (MF-152 C5, dated 2026-12-23; PLAN-564-v2 section 2.10, decision RR-1336 D4): the load-failure page landed with task-267
+  // (src/tests/surfaces/report-failure.logic.test.ts), so its row is a suite row naming that test, the suite-on-tip form; prior pointer: notbuilt
+  // blockedBy task-317 (DROPPED).
+  it('T22 the committed load-failure-page row is a suite row naming the report-failure test, with no notbuilt', () => {
+    const data = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/analysis/proof-slices.json'), 'utf8')) as Record<string, { rows: Array<Record<string, any>> }>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON rows
+    const row = (data.S?.rows ?? []).find((r) => r.id === 'load-failure-page');
+    expect(row?.suite?.suite_files).toEqual(['src/tests/surfaces/report-failure.logic.test.ts']);
+    expect(row?.notbuilt).toBeUndefined();
+    expect(row?.proof).toBe("Load-failure page when a lot's report or See details fails to load");
+  });
 });
 
 // task-375 FIX.TOOLS D10 (Spec 132 core.8, 132_step_standard_handbook.md:154 "Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables"):

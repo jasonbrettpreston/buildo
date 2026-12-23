@@ -1,0 +1,6 @@
+# c5 red: commit attempt at parent 4efd17f15 with only src/tests/proof-slice.logic.test.ts staged (T22) and no data change, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T22.
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out (RR-0306 keeps the design-fit row as is) > T22 the committed load-failure-page row is a suite row naming the report-failure test, with no notbuilt 2ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 46 passed (47)

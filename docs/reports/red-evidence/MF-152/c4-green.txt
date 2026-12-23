@@ -1,0 +1,32 @@
+# c4 green: the hook tail of the landed commit 4efd17f15
+348:11  Warning: 'txEnd' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/tests/write-class-disposition.infra.test.ts
+88:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+331:78  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/tests/write-set-null-unless.logic.test.ts
+68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/surfaces/report-colours.logic.test.ts src/tests/surfaces/surface-validate.logic.test.ts
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
+
+ ✓ src/tests/surfaces/report-colours.logic.test.ts (9 tests) 5ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 11963ms
+   ✓ FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting 509ms
+   ✓ S-gen: the committed generators' --check > MF-35: a missing mobile theme generator is a finding, and a failing one is relayed 382ms
+   ✓ usage, output and read-only > no flag is the same run as --check 400ms
+   ✓ usage, output and read-only > the real tree twice from two cwd: byte-identical output, and no input file changes 1003ms
+   ✓ usage, output and read-only > a two-defect tree twice (fresh copy each time): identical findings in a fixed order 408ms
+
+ Test Files  2 passed (2)
+      Tests  60 passed (60)
+   Start at  03:58:11
+   Duration  12.14s (transform 40ms, setup 14ms, collect 31ms, tests 11.97s, environment 0ms, prepare 38ms)
+
+pre-commit: no staged src/ or scripts/ source files — skipping the related-tests run
+GATE OK
+POLICY CHECKS OK (commit-msg): 6 file(s)

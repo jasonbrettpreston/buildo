@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:57:00Z'
+updated_date: '2026-12-23T08:59:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -723,4 +723,6 @@ Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrato
 2026-12-23 C3 (lane mcchips564): the 8 v21 and entered response fixtures gain counts (nb 4, ren 6 locked, rent 2, computed by categoryCounts); the capture moved the 8 page goldens and the 7 props page goldens built from v21 (counts block and fingerprint only). T10 pins the 8 against categoryCounts; parcels-lookup-page re-pins five route cases to the golden view plus counts and serves the fixture without counts in the counts-absent case (departure: the plan named four lines; the no-concepts case at :312 and the T33 counts-absent case at :356 also read the fixture and are re-pinned the same way); T11 added. Evidence: c3-red.txt, c3-generators.txt, c3-changed-lines.txt, c3-mobile.txt.
 
 2026-12-23 C4 (lane mcchips564): the three category chips: categoryChipsProps and chipSelected in ReportBinding.tsx (counts on PageView, CATEGORY_CHIP, house.form_h in SCREEN_CONTENT_KEYS), the third Renderer in the host's view branch only, six chip class strings in REPORT_PAGE_LAYOUT, house.form_h in the content file and the slice. T3, T12-T20. Departures: the lock Icon colour follows the chip text (ink, white on the pressed chip) so the mark stays visible when pressed; T20 reads the text rule with the press data removed (category is action data not in bindings.json non_display_keys, which is off the Files line). Also from C3: the T31 closed-counts test in report-page.logic was re-pinned to the fixture with counts deleted. Evidence: c4-red.txt, c4-generators.txt, c4-changed-lines.txt, c4-mobile.txt.
+
+2026-12-23 C5 (lane mcchips564): proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts (D4, RR-1336; prior pointer notbuilt task-317, DROPPED), in its own code commit; T22 in proof-slice.logic. Evidence: c5-red.txt; c4-green.txt.
 <!-- SECTION:NOTES:END -->
