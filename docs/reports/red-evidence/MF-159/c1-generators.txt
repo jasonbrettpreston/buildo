@@ -1,0 +1,37 @@
+# C1 generator and changed-line check (PLAN-572-v2 section 8): node scripts/surfaces/emit-mobile-surfaces.mjs --write, then --check, then git diff over the generated slice and the golden copies
+$ node scripts/surfaces/emit-mobile-surfaces.mjs --check
+surfaces ok (9 surfaces, 61 goldens)
+$ git diff --stat -- mobile/src/generated/surfaces/ mobile/__tests__/fixtures/surfaces/
+ .../generated/surfaces/mobile_parcel_detail.json   | 29 ++++++++++++++++++++--
+ 1 file changed, 27 insertions(+), 2 deletions(-)
+# changed lines (added keys; the input_sha line and the detail.back comma are the two removed lines):
+- $comment
++ $comment
++ build.now_s_yours_explore
++ build.close.locked
++ build.close.unlocked
++ build.lot
++ build.laws
++ build.complete
++ build.watch_lot_become_options
++ build.then_tap_explore
++ build.bar.options
++ build.bubble.start.unit
++ build.finding_lot
++ build.reading_laws_2
++ build.measuring_lot
++ build.measuring_house
++ build.checking_permits
++ build.checking_zoning
++ build.checking_height
++ build.checking_setbacks
++ build.checking_coverage
++ build.checking_depth
++ build.fitting_best_build
++ build.drawing_house
++ build.drawing_blueprints
++ build.finishing_model
+- detail.back
++ detail.back
++ shell.skip_loading_animation
+# result: only this slice moved: the input_sha line, detail.back (its trailing comma) and 25 added content keys; no golden copy moved.

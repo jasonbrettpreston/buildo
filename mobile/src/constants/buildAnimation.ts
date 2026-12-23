@@ -41,6 +41,15 @@ export const BUILD_TIMING = {
   sheet: 560,
   // task-499 F3: the list's last tick (RR-0750 (2) "List ends at 35s") and the beat after it before the list window starts to leave
   list: { end: 35000, beat: 300 },
+  // task-572 (MF-159; PLAN-572-v2 section 2.1; the approved phone report mock v34, a reference never copied, fe.48): the working word (:7708-7712: it
+  // changes every `each` ms, never under min nor over max, with a fade-ms cross-fade; minPx the smallest type it may shrink to at text scale 1, :8024);
+  // the closing (close: the house reframe :3322, the beat after the last landing :3344, the frame fade of a jump to the end :3343, the bubble leaving and
+  // the layer's grow :3372, the check list leaving as the Box comes in :8421); the opening's intro (step between its lines, in, out and its length,
+  // :8126-8146; labelLead before its end the band label and the starter count show, countLead before Option 1's name the count lands, :8040) and band.
+  word: { fade: 150, each: 1500, min: 1000, max: 2000, minPx: 10 },
+  close: { closeReframe: 900, settleBeat: 300, fade: 250, bubbleOut: 360, grow: 700, listOut: 300 },
+  intro: { step: 140, in: 380, out: 2900, outDur: 480, end: 3400, labelLead: 400, countLead: 200 },
+  band: { fade: 300 },
 } as const;
 
 /** The counter under each option (task-499 R1, the approved Mock 10, RR-0757): it rises from BUILD_STAGE.roll.lead after the option's name to its
@@ -152,7 +161,20 @@ export const BUILD_STAGE = {
   listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
     /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :46 .pmain gap 16, :8683 pslot - 4 - 16 - END_H; :167, :303): the window's gap under the
        stage (BUILD_STAGE_LAYOUT.listWin mt-[16px]), which roomOf takes off the slot; the rows take the 13 pt twins at a root of narrowAt points or less */
-    gap: 16, narrowAt: 380 },
+    gap: 16, narrowAt: 380,
+    /* task-572 (MF-159; mock v34 :3441, :7594 listRowsOf, :7598 listHOf): no window on a phone shorter than noListBelowH; 2 rows when the text scale is
+       bigText or more on a phone shorter than shortAt, else 3; the window is the rows plus pad points */
+    noListBelowH: 700, shortAt: 770, bigText: 1.45, pad: 18 },
+  /* task-572 (MF-159; mock v34 wordsOpen :7724-7745): each option's two words start at its check steps pick[k] and pick[k] + 4; before Option 1 the word
+     names the running list row's step, by BUILD_LIST key, as an index into the five opening words (finding the lot, reading the by-laws, measuring the
+     lot, measuring the house, checking permits; WSETS.a.pre :7714) */
+  word: { pick: [3, 3, 2, 2, 1, 1, 0, 0] as const, pre: { lots: 0, regulations: 1, buildings: 3, builds: 4, mapAreas: 4, ravine: 4, heritage: 4, decisions: 4, lotArea: 2, limits: 1 } as Readonly<Record<string, number>> },
+  /* task-572 (mock v34 :8128-8133): the intro's two lines' line heights (times their size), its share of the stage height and its lines' slide in and out */
+  intro: { lh1: 1.25, lh2: 1.3, share: 0.62, inShift: 16, outShift: 28 },
+  /* task-572 (mock v34 :8152 SEG): the band's third segment is w times the width of each of the first two */
+  band: { w: 4 },
+  /* task-572 (D10): a second's ms, read by the governed grow (MOTION.needT gives seconds) */
+  units: { msPerS: 1000 },
   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
   stageGrow: { dur: 600 },
   /* task-510 (MF-133; PLAN-510-v3b section B; Mock 10 loading-animation-mock-v10.html:8672 END_H = 120, typed there from its end area): the end area
@@ -182,6 +204,15 @@ export const BUILD_STAGE = {
        meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
     fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
 } as const;
+
+/** task-572 (MF-159; PLAN-572-v2 D9; mock v34 lockedLi :8392-8393, unlockedLi :8394): the closing's two kinds. chip names the stage text the count chip
+ *  draws (BuildAnimationTexts), lock whether the Lock icon is drawn, dim whether a count above 0 is drawn dimmed. The main report passes locked; task-537's
+ *  renovation closing passes unlocked. */
+export const CLOSE_KINDS = {
+  locked: { chip: 'locked', lock: true, dim: true },
+  unlocked: { chip: 'unlocked', lock: false, dim: false },
+} as const;
+export type CloseKind = keyof typeof CLOSE_KINDS;
 
 // ===== ENGINE NUMBERS (task-562 C1; MF-150; PLAN-562-v4 section 3.2; RR-1278, RR-1281, RR-1289) =====
 // The tables of the approved phone report mock's engine core (v29-engine.js :57-135, :210-399, :838, :927, :945, :1051-1059; the motion grow and PV of

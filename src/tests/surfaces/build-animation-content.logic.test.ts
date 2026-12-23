@@ -38,6 +38,12 @@ const pageText = (k: string): string | undefined => {
 const BUILD = Object.fromEntries(Object.entries(CONTENT).filter(([k]) => k.startsWith('build.')));
 const OPT = rows.BUILD_OPTION_KEYS;
 const NAMED = new Set(OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]));
+// task-572 (MF-159): the 24 build keys the loader and the closing add (the 25th word, shell.skip_loading_animation, is not a build key)
+const TASK572_BUILD_KEYS = ['build.now_s_yours_explore', 'build.close.locked', 'build.close.unlocked', 'build.lot', 'build.laws', 'build.complete',
+  'build.watch_lot_become_options', 'build.then_tap_explore', 'build.bar.options', 'build.bubble.start.unit',
+  'build.finding_lot', 'build.reading_laws_2', 'build.measuring_lot', 'build.measuring_house', 'build.checking_permits',
+  'build.checking_zoning', 'build.checking_height', 'build.checking_setbacks', 'build.checking_coverage', 'build.checking_depth',
+  'build.fitting_best_build', 'build.drawing_house', 'build.drawing_blueprints', 'build.finishing_model'];
 const CHECKS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'];
 
 describe('task-499 W the story content (BC1-BC9)', () => {
@@ -50,7 +56,10 @@ describe('task-499 W the story content (BC1-BC9)', () => {
       'build.count', 'build.option_done', 'build.check_on', 'build.check_done',
       ...CHECKS.map((c) => `build.check.${c}`),
       ...OPT.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
-      ...rows.BUILD_LIST.flatMap((r) => [`build.list.${r.key}.load`, `build.list.${r.key}.done`])];
+      ...rows.BUILD_LIST.flatMap((r) => [`build.list.${r.key}.load`, `build.list.${r.key}.done`]),
+      // task-572 (MF-159; PLAN-572-v2 T19; prior pin: the list above ended at the BUILD_LIST rows, 57 keys): + the 24 build words of the loader and the
+      // closing under the mock's keys (scope ruling Q4 and re-ruling H2): ten texts and the fourteen Trade working words
+      ...TASK572_BUILD_KEYS];
     expect(want.filter((k) => typeof CONTENT[k] !== 'string' || CONTENT[k] === '')).toEqual([]);
     expect(Object.keys(BUILD).sort()).toEqual([...want].sort());
     expect(want.filter((k) => SLICE.content[k] !== CONTENT[k])).toEqual([]);
@@ -142,5 +151,22 @@ describe('task-564 the page table loader rows (BC10)', () => {
     const rowsC = [...(c.loader as LoaderRow[]), { key: 'houseplex_6', option: 'o9' }];
     c.loader = rowsC;
     expect(loaderProblems(c, { ...S, loader: rowsC }, scene.MODEL_ROWS)).toEqual(['keys differ from BUILD_OPTION_KEYS', 'options differ from the prior ids', 'length differs from MODEL_ROWS less the existing house']);
+  });
+});
+
+// task-572 (MF-159; PLAN-572-v2 section 2.3 and T20; RR-1018 note of 2026-12-23): the emit step checks the loader rows' shape before it writes the slice:
+// each row an object with a non-empty string key and option, exactly LOADER_ROWS rows; a planted bad row throws with its index, the real rows pass.
+describe('task-572 the emit step checks the loader rows (T20)', () => {
+  it('T20 the real rows pass; a row {key: 7}, a bare 7, an empty option and seven rows each throw, naming the row', async () => {
+    const emit = (await import(`${process.cwd()}/scripts/surfaces/emit-mobile-surfaces.mjs`)) as { checkLoader: (id: string, l: unknown) => void; LOADER_ROWS: number };
+    const real = rj('scripts/surfaces/_schema/report-page.json').loader as LoaderRow[];
+    expect(emit.LOADER_ROWS).toBe(OPT.length);
+    expect(() => emit.checkLoader('mobile_parcel_detail', real)).not.toThrow();
+    const at = (i: number, r: unknown): unknown[] => real.map((x, k) => (k === i ? r : x));
+    expect(() => emit.checkLoader('s', at(2, { key: 7, option: 'o3' }))).toThrow('loader row 2 is not an object with a string key and option');
+    expect(() => emit.checkLoader('s', at(0, 7))).toThrow('loader row 0 is not');
+    expect(() => emit.checkLoader('s', at(5, { key: 'laneway_suite', option: '' }))).toThrow('loader row 5 is not');
+    expect(() => emit.checkLoader('s', real.slice(0, 7))).toThrow('has 7 loader rows, not 8');
+    expect(() => emit.checkLoader('s', { rows: real })).toThrow('has no loader list');
   });
 });
