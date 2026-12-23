@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-11T16:17:00Z'
-updated_date: '2026-12-22T15:00:00Z'
+updated_date: '2026-12-23T03:41:00Z'
 labels:
   - LANE-REPORT
   - McAdopt
@@ -85,4 +85,6 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 Dated 2026-12-11 (orchestrator; GROUNDER-PLAN task-546, integration#1 CONFIRMED): migration number 345 is task-546's (ids/mig-345). This card takes 346 (ids/mig-346 claimed today). The Files line and the GUESS 345 sentence are corrected by this card's own planner in its hand-back, not by hand. Its Files line also needs docs/reference/maxbld-report-field-inventory.json and .md, because any seed edit moves their seed sha. Whichever of task-546 and this card folds second regenerates the registry doc and the inventory on the merged tree (Spec 137 section 7.4).
 
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1269, operator, verbatim: "2. this will be the nomenclature for the saved iamge file names", read as list B item 2 and confirmed by RR-1270, operator, verbatim: "1-4 yes"; RR-1272, operator, verbatim: "the lot size doesnt make sense - but the current max build size for the option does"; RR-1274; RR-1267, operator, verbatim: "4. yes" (the label McAdopt); adoption plan revision 9, Part 2): this card is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line in its Description and the acceptance lines M1 to M7, each answered for this card. The concept-detail fields that revision 7 of the adoption plan proposed to add in this card's migration are DROPPED and are not added here: a concept's name and details come from the saved image file names (RR-1269 item 2), and the size the bubble shows is the engine's fit to the option's max build (RR-1272, RR-1274). Correction to revision 8 of the plan: this card already holds mig-346 (~/Buildo-scratch/ids/mig-346/owner), as the note of 2026-12-11 says. Whether it still needs a migration is settled at its plan.
+
+Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1315, RR-1316): task-126's --export mode makes every picture a WebP under 2,000,000 bytes, so this card is not on the picture load's path. It stays registered (RR-1221) and is done only if files over 2,000,000 bytes are wanted. It shares src/tests/media-contract.logic.test.ts with task-126 and must not run beside it.
 <!-- SECTION:NOTES:END -->

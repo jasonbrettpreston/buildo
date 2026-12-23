@@ -1,0 +1,31 @@
+Seat: integration
+Task: task-573
+
+### integration#1 LOW: Acceptance 4 (same files checked before and after) is settled by a config argument, not by a before/after run
+Cite: docs/specs/00_engineering_standards.md:311 "Biome MUST pass on all files in"
+Why: Card acceptance 4 says the same files are checked before and after for src/app/api, with evidence saved. Plan section 5 (COVER.md) admits the before run hangs and records it as NOT FINISHED. It then substitutes git diff biome.json plus a match of the after-run file list against git ls-files src/app/api (86 files). That after-versus-tracked match is real evidence of cover after the fix. The before side is only an argument. The argument holds, because the includes globs and the override are byte-identical and no src/app/api path matches mobile/**. It is still less than the card's wording, so the plan should say so openly. A cheap real before run exists: in the scratch copy, run the original config on a tree without buildScene.ts (it finishes in 1 s, as the card measured) and compare its Checked N with the after run.
+Fix: Add to COVER.md a before list taken from the base tree minus mobile/src/lib/buildScene.ts (a scratch export, 15 s limit, never in the lane tree). Or state in the plan that acceptance 4 is met by config identity plus the after list, and mark the before side as proven by config only.
+
+### integration#2 LOW: The plan says the entry only keeps the folder out of the scan. A double-bang entry is force-ignore, so it also removes the folder from checking
+Cite: .husky/pre-commit-checks.sh:43 "npx lint-staged --allow-empty && \"
+Why: The installed schema (node_modules/@biomejs/biome/configuration_schema.json, biome 2.4.12) does not document the double bang in the files.includes description. That description says only "Biome will handle only those files/folders that will match these patterns". The only mention is at line 1607, the deprecated scanner ignore list, which points to the force-ignore syntax in files.includes. So the plan's claim (scanner or index only, checked files unchanged) rests on the orchestrator's measurements, not on the installed docs. Upstream, a double bang means force-ignore: the files are neither indexed nor handled. That costs nothing today, because includes lists no mobile path and no lint-staged glob reaches mobile. It also means no mobile file could ever be linted by this config while the entry stays. The pin test comment and plan section 3 should say force-ignore, not scan-only. Where does mobile get linted? Mobile has no biome config (no mobile/biome.json), mobile/package.json has no biome or lint script, .github/workflows/mobile-ci.yml has no biome line, and test.yml runs npm run lint, which is next lint (package.json:34 biome:check is not in CI). So root biome never covered mobile through any path: answer NO to the cover question.
+Fix: In the test comment and plan section 3, call the entry a force-ignore (not indexed, not checked) and cite upstream Biome docs (filesincludes). Mark the measured behaviour as the evidence, since the installed schema is silent on it.
+
+### integration#3 NIT: Plan line cites for biome.json are off by one
+Cite: docs/specs/00_engineering_standards.md:312 "Critical rules (never disable):"
+Why: Plan sections 2 and 5 say noFloatingPromises is at biome.json:33 and the src/app/api override is at :37. At this head the rule is at biome.json:32 and :52. The overrides key is at :36 and its first object at :37, and the override includes line is :38. Harmless, but the plan claims every cite was read at 2b890d09a. The rule text the plan quotes from section 12.1 is correct (:311 and :312).
+Fix: Correct the line numbers to :32 and :36-38 when the plan is next edited.
+
+Clean:
+- File-list check, repo-wide grep outside node_modules, backlog and the lane report folders (RR-0570).
+  - Readers of biome.json or biome: package.json lint-staged block (:62-72, three globs, no mobile); package.json:34 biome:check, a bare biome check; .husky/pre-commit-checks.sh:43; scripts/analysis/rule-lists.json:123 (glob match on the path only); src/tests/backlog/rule-lists.logic.test.ts:382 (passes the string only); src/tests/non-null-assertion-comment.logic.test.ts:10 (comment only); src/tests/hooks-composition.infra.test.ts (reads package.json and the hook, not biome.json); scripts/analysis/precommit-budget.mjs (the lint-staged name only).
+  - biome:check only walks the three include folders, so the new entry changes nothing except that it now finishes instead of hanging.
+  - No .github workflow runs biome (test.yml runs next lint; mobile-ci.yml and pipeline-lint.yml have no biome).
+  - biome.json is the only biome config in git (no mobile/biome.json).
+- Question 3: no file under src/app/api, src/features/leads or src/lib/observability imports from mobile/. The grep hits are SPEC LINK comments and one comment in src/app/api/parcels/tracked/types.ts:12. The only src imports of mobile/ are in src/tests, which are outside the includes. Type-aware results for src/app/api cannot change.
+- Question 4: the merges work as stated.
+  - Spec 137 section 7.4 (docs/specs/00-architecture/137_mcqueue.md:219) is the Fold section, and the ruling file reads it correctly. The fold touches biome.json, one new test, the card and records. Neither running lane's covered path (src/app/api/parcels/lookup/types.ts, src/app/api/admin/media/route.ts) is touched.
+  - No lane Files line names biome.json. check-task-files skips while MERGE_HEAD exists. The merge stages no file under the lint-staged globs, so the hook's lint step is not hit.
+  - Only a --dry-run of the fold, run before the real one, is left to do; not run by me (UNVERIFIED).
+- Question 2: I ran no biome command, and the scratch copy was not touched. The behaviour of the double bang comes from the orchestrator's measurements, not from the installed docs (see integration#2).
+- Question 5: acceptance 1, 2, 3 and 5 are covered by the plan. Acceptance 3 uses a 15 s limit, an exit 0 check and a Checked 1 file line; a stopped run is not counted. Only acceptance 4 is thinner than the card (integration#1).

@@ -1,0 +1,36 @@
+# T1-RED (task-573): the refused commit attempt with only the test file and the task file staged, before the biome.json edit; the tail of the pre-commit related run
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 ~/Buildo-wt-mcfix573
+
+ ❯ src/tests/biome-config.logic.test.ts (2 tests | 1 failed) 3ms
+   × biome.json files.includes (task-573) > T1: holds the phone force-ignore entry exactly once, as the last entry 2ms
+     → !!mobile/**: remove this entry and T1 together when mobile/src/lib/buildScene.ts no longer hangs the biome type scan (task-573, RR-1331): expected +0 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tests/biome-config.logic.test.ts > biome.json files.includes (task-573) > T1: holds the phone force-ignore entry exactly once, as the last entry
+AssertionError: !!mobile/**: remove this entry and T1 together when mobile/src/lib/buildScene.ts no longer hangs the biome type scan (task-573, RR-1331): expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/tests/biome-config.logic.test.ts:32:96
+     30|   it('T1: holds the phone force-ignore entry exactly once, as the last…
+     31|     const includes = readIncludes();
+     32|     expect(includes.filter((e) => e === PHONE_ENTRY).length, `${PHONE_…
+       |                                                                                                ^
+     33|     expect(includes[includes.length - 1], `${PHONE_ENTRY}: ${REMOVE_WH…
+     34|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:31:13
+   Duration  2.98s (transform 2ms, setup 4ms, collect 1ms, tests 3ms, environment 0ms, prepare 17ms)
+
