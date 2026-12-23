@@ -8,6 +8,7 @@
 // Order (plan section 7): P1 the answer key; P2 the independent bounds first, then the identity; P3 uncapped lots and A0166; P4 the
 // kept slope; P5 the floor above the walls; P6a the count of the ridge refusal, then P6 the audit counts; refusal plants; P7.
 import { beforeAll, describe, expect, it } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { goldenLots, parcelInput, seeds, META, req, ROOT, readJson, type Json } from './golden25-harness';
@@ -91,10 +92,10 @@ beforeAll(() => {
   RES = new Map(cases().map(([lot, type]) => [`${lot}|${type}`, rowsOf(lot, type, undefined, s)]));
 });
 
-describe('P1: the McProof answer key (fitted-pitched.json, 18 lines on 10 golden lots)', () => {
-  it('the key holds 18 lines on 10 lots', () => {
-    expect((FIX.rows as Json[]).length).toBe(18);
-    expect(new Set((FIX.rows as Json[]).map((r) => r.lot)).size).toBe(10);
+describe('P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots)', () => { // MB-122 (task-570, RR-1340, named re-pin): +6 RM houseplex lines of reading (b); was 18 lines on 10 golden lots
+  it('the key holds 24 lines on 15 lots', () => {
+    expect((FIX.rows as Json[]).length).toBe(24);
+    expect(new Set((FIX.rows as Json[]).map((r) => r.lot)).size).toBe(15);
   });
   const lines = (FIX.rows as Json[]).map((r) => [`${r.lot} ${r.type}`, r] as [string, Json]);
   it.each(lines)('%s', (_name, want) => {
@@ -145,14 +146,14 @@ describe('P2: the independent bounds first, then the identity, then the counts',
       expect([lot, type, identityHolds(num(r.wall_storeys_fit_pitched)!, num(r.footprint_fit_pitched_m2)!, num(r.floor_above_walls_fit_m2)!, num(r.gfa_pitched_m2)!)]).toEqual([lot, type, true]);
     }
   });
-  it('the counts: 69 computed, 6 refused; floor above walls 35; above 3 storeys 19; pitch above 1 9; height not evaluated 6', () => {
+  it('the counts: 69 computed, 6 refused; floor above walls 35; above 3 storeys 19; pitch above 1 9; height not evaluated 0', () => {
     const all = [...RES.values()];
     const comp = all.filter(computed);
     expect([comp.length, all.length - comp.length]).toEqual([69, 6]);
     expect(comp.filter((r) => num(r.floor_above_walls_fit_m2)! > 0).length).toBe(35);
     expect(comp.filter((r) => num(r.storeys_fit_pitched)! > 3).length).toBe(19);
     expect(comp.filter((r) => num(r.roof_pitch_a)! > 1).length).toBe(9);
-    expect(comp.filter((r) => num(r.height_fit_pitched_m) === null).length).toBe(6);
+    expect(comp.filter((r) => num(r.height_fit_pitched_m) === null).length).toBe(0); // MB-122 (task-570, RR-1340, named re-pin): the six RM houseplex peaks are computed by reading (b); was 6
   });
   it('the rafter-span case: all ten rows refuse no_cited_rafter_span, each row not evaluated', () => {
     const hit = [...RES.entries()].filter(([, r]) => r.gfa_pitched_a_m2?.reason === 'no_cited_rafter_span' && r.footprint_max_m2?.status === 'computed');
@@ -219,6 +220,8 @@ describe('P4: the kept slope (RR-0708 ruling 1)', () => {
     let n = 0;
     for (const [k, r] of RES.entries()) {
       if (num(r.height_fit_pitched_m) === null || num(r.main_wall_height_fit_pitched_m) === null) continue;
+      const [lot, type] = k.split('|');
+      if (cellOf(inputOf(lot!, type!), 'main_wall_height_m') === null) continue; // MB-122 (task-570, named re-pin): the kept slope holds where a main wall limit applies; reading (b) elsewhere
       n++;
       expect([k, Math.abs(num(r.height_fit_pitched_m)! - num(r.main_wall_height_fit_pitched_m)! - rise(r)) <= E]).toEqual([k, true]);
     }
@@ -383,6 +386,161 @@ describe('P8: reading (b), RR-1340 (MB-122)', () => {
     expect(same9(B3.map((f) => cell9(r[f])), want)).toBe(false);
   });
 });
+
+// MB-122 (task-570) P8, the build: the catalogue carries reading (b) (plan section 3). RED FIRST on the result-table commit: T1, T2, T3,
+// T4, T5 (E1, E1d, E1s, E2, E5, E7), T8, T10b and T17 fail there; T6, T7, T9, T11 and the once-each count are locks.
+const LVS = readJson('scripts/seeds/logic_variables.json');
+const C_PLUS_F = (LVS.s1_ceiling_min_m.default as number) + (LVS.s1_floor_assembly_m.default as number); // 2.512, pinned below
+const SIX: Record<string, { n: number; w: number; H: number }> = {
+  A0179: { n: 4, w: 4, H: 12 }, A0399: { n: 4, w: 4, H: 12 }, A0289: { n: 4, w: 4, H: 11 }, A0457: { n: 4, w: 4, H: 11 }, A0461: { n: 4, w: 4, H: 11 }, A0562: { n: 4, w: 4, H: 11 },
+};
+const NEW_READING = 'reading:pitched_peak_at_overall_height_limit';
+const KEPT = 'reading:pitched_fit_kept_slope';
+const near = (a: number | null, b: number) => a !== null && Math.abs(a - b) <= 1e-9;
+const switchIds = (r: Json | undefined): string[] => ((r?.switches ?? []) as Json[]).map((x) => x.id);
+const e5 = (s: Json = seeds()) => edgeRows((FIX.b_edges as Json[]).find((e) => e.id === 'E5')!, s);
+/** Every case and edge with a peak and a height limit: peak <= height_max_m; with a wall too: wall <= peak and 0 <= peak - wall <= H. */
+function boundsHold(r: Json): boolean {
+  const p = num(r.height_fit_pitched_m); const h = num(r.height_max_m); const w = num(r.main_wall_height_fit_pitched_m);
+  if (p === null || h === null) return true;
+  if (p > h + 1e-9) return false;
+  return w === null || (w <= p + 1e-9 && p - w >= -1e-9 && p - w <= h + 1e-9);
+}
+const allRows = (s?: Json): Json[] => [...cases().map(([l, t]) => (s ? rowsOf(l, t, undefined, s) : RES.get(`${l}|${t}`) as Json)), ...(FIX.b_edges as Json[]).map((e) => edgeRows(e, s ?? seeds()))];
+
+describe('P8 (build): reading (b) in the catalogue, RR-1340 (MB-122)', () => {
+  it('T1 the six RM houseplex peaks equal H - (n - w) x (c + f) from the cells alone (n, w pinned; H from the height_m cell), and E5 drops one storey', () => {
+    expect(near(C_PLUS_F, 2.512)).toBe(true);
+    for (const [lot, k] of Object.entries(SIX)) {
+      const input = inputOf(lot, 'detached_houseplex');
+      const H = cellOf(input, 'height_m') as number;
+      expect([lot, H]).toEqual([lot, k.H]);
+      expect([lot, near(num(RES.get(`${lot}|detached_houseplex`)!.height_fit_pitched_m), H - (k.n - k.w) * C_PLUS_F)]).toEqual([lot, true]);
+    }
+    expect(near(num(e5().height_fit_pitched_m), 11 - (4 - 3) * C_PLUS_F)).toBe(true);
+  });
+  it('T1 the bound: on all 75 cases and every edge the peak is at most height_max_m (acceptance #3); planted: the parapet added on the (b) branch breaks it (red)', () => {
+    expect(allRows().filter((r) => !boundsHold(r)).length).toBe(0);
+    const bad = { ...B_ROWS, roof_allowance_pitched_m: B_ROWS.roof_allowance_pitched_m!.replace('− lv(s2_first_floor_above_grade_m)))', '− lv(s2_first_floor_above_grade_m) + lv(s1_parapet_m)))') };
+    const r = rowsOf('A0289', 'detached_houseplex', undefined, seedsWith(bad));
+    // the plant lifts the peak above height_max_m; the asserted bound of the peak row refuses it (pitched_fitted_height_above_max), never clips
+    expect([r.height_fit_pitched_m.status, r.height_fit_pitched_m.reason, num(r.roof_allowance_pitched_m)! > 0.74 + 1e-9]).toEqual(["not_evaluated", "fitted_height_above_max", true]);
+  });
+  it('T2 the walls: the six are 10.26; wall <= peak and 0 <= peak - wall <= H on every case and edge; planted: the (b) wall stacking min(wall_storeys; storeys_max) on E5 (red)', () => {
+    for (const lot of Object.keys(SIX)) expect([lot, near(num(RES.get(`${lot}|detached_houseplex`)!.main_wall_height_fit_pitched_m), 4 * C_PLUS_F + 0.212)]).toEqual([lot, true]);
+    expect(near(num(e5().main_wall_height_fit_pitched_m), 3 * C_PLUS_F + 0.212)).toBe(true);
+    const bad = { ...B_ROWS, main_wall_height_fit_pitched_m: B_ROWS.main_wall_height_fit_pitched_m!.replace('lv(s2_first_floor_above_grade_m) + wall_storeys_fit_pitched ×', 'lv(s2_first_floor_above_grade_m) + min(wall_storeys; storeys_max) ×') };
+    expect(near(num(e5(seedsWith(bad)).main_wall_height_fit_pitched_m), 3 * C_PLUS_F + 0.212)).toBe(false);
+  });
+  it.each((FIX.b_edges as Json[]).map((e) => [e.id, e] as [string, Json]))('T5 edge %s: the catalogue gives the b column of the result table', (_id, e) => {
+    const r = edgeRows(e, seeds());
+    expect([e.id, same9(B3.map((f) => cell9(r[f])), e.b)]).toEqual([e.id, true]);
+  });
+  it('T5 the named words: E3 keeps no_candidate, E4 and E10 missing_input:absent_target, E7 an unlimited peak and allowance with no value, E8 terminal_not_allowed', () => {
+    const at = (id: string) => edgeRows((FIX.b_edges as Json[]).find((e) => e.id === id)!, seeds());
+    for (const f of B3) {
+      expect([f, at('E3')[f].reason]).toEqual([f, 'no_candidate']);
+      expect([f, at('E4')[f].reason, at('E10')[f].reason]).toEqual([f, 'missing_input:absent_target', 'missing_input:absent_target']);
+      expect([f, at('E8')[f].reason]).toEqual([f, 'terminal_not_allowed']);
+    }
+    for (const f of ['roof_allowance_pitched_m', 'height_fit_pitched_m']) expect([f, at('E7')[f].status, at('E7')[f].value]).toEqual([f, 'unlimited', null]);
+  });
+  it('T5 planted: main_wall_height_m optional on the three rows takes (b) on E4; E3 turned not applicable takes (b); E7 with a numeric height limit gives a number (each red)', () => {
+    const s = seeds();
+    // every row that reads main_wall_height_m (wall_storeys and the fitted rows above the three, not only the three) must take it as optional for E4 to reach (b)
+    for (const row of s.catalogue.rows as Json[]) if (String(row.expression ?? '').includes('main_wall_height_m)')) row.optional_targets = [...(row.optional_targets ?? []), 'main_wall_height_m'];
+    const e4 = (FIX.b_edges as Json[]).find((e) => e.id === 'E4')!;
+    expect(num(edgeRows(e4, s).height_fit_pitched_m)).not.toBeNull();
+    const e3 = { ...(FIX.b_edges as Json[]).find((e) => e.id === 'E3')!, cells: { main_wall_height_m: { s: 'not_applicable', kind: null, value: null, clause: null, reason: '10.80.40.10(2)' } } };
+    expect(num(edgeRows(e3, seeds()).height_fit_pitched_m)).not.toBeNull();
+    const e7 = (FIX.b_edges as Json[]).find((e) => e.id === 'E7')!;
+    const e7n = { ...e7, cells: { ...e7.cells, height_m: { s: 'applies', kind: 'number', value: 11, clause: '10.80.40.10(1)#(1)(C)', reason: null, layer: 'base' } } };
+    expect(num(edgeRows(e7n, seeds()).height_fit_pitched_m)).not.toBeNull();
+  });
+  it('T6 the differential: where the wall cell is a number (69 cases), on E9 and the INC5-P lots, the three rows equal today\'s texts in status, value, reason and flags; every gfa_* row and roof_pitch_a on all 75 cases', () => {
+    const so = seedsWith(OLD_ROWS);
+    const sig = (r: Json | undefined) => JSON.stringify([r?.status, r?.value, r?.reason, r?.flags]);
+    let regulated = 0;
+    for (const [lot, type] of cases()) {
+      const now = RES.get(`${lot}|${type}`) as Json; const old = rowsOf(lot, type, undefined, so);
+      for (const f of Object.keys(now).filter((k) => k.startsWith('gfa_') || k === 'roof_pitch_a')) expect([lot, type, f, sig(now[f])]).toEqual([lot, type, f, sig(old[f])]);
+      if (cellOf(inputOf(lot, type), 'main_wall_height_m') === null) continue;
+      regulated++;
+      for (const f of B3) expect([lot, type, f, sig(now[f])]).toEqual([lot, type, f, sig(old[f])]);
+    }
+    expect(regulated).toBe(69);
+    const e9 = (FIX.b_edges as Json[]).find((e) => e.id === 'E9')!;
+    for (const f of B3) expect([f, sig(edgeRows(e9, seeds())[f])]).toEqual([f, sig(edgeRows(e9, so)[f])]);
+  });
+  it('T6 planted: the wall row\'s inner branches swapped, or roof_pitch_a given height_max_m / half_span_a_m, moves a regulated value (red)', () => {
+    const wall = B_ROWS.main_wall_height_fit_pitched_m!;
+    const inner = 'if(regulated(main_wall_height_m); ';
+    const i = wall.lastIndexOf(inner); const body = wall.slice(i + inner.length, wall.length - 3);
+    const [x, y] = [body.slice(0, body.indexOf('; lv(s2')), body.slice(body.indexOf('; lv(s2') + 2)];
+    const swapped = { ...B_ROWS, main_wall_height_fit_pitched_m: `${wall.slice(0, i + inner.length)}${y}; ${x}${wall.slice(wall.length - 3)}` };
+    const a = RES.get('A0175|detached_house') as Json; const b = rowsOf('A0175', 'detached_house', undefined, seedsWith(swapped));
+    expect(num(a.main_wall_height_fit_pitched_m) === num(b.main_wall_height_fit_pitched_m)).toBe(false);
+    const s = seeds();
+    for (const row of s.catalogue.rows as Json[]) if (row.id === 'roof_pitch_a') { row.form = 'expr'; row.expression = 'height_max_m ÷ half_span_a_m'; delete row.status; }
+    const p = rowsOf('A0175', 'detached_house', undefined, s);
+    expect(num(p.roof_pitch_a) === num(a.roof_pitch_a)).toBe(false);
+  });
+  it('T8 the reading row and the stored switches lists (N1): the allowance and wall rows list the new reading, the peak row on a (b) case lists both; the weakest confidence word does not move', () => {
+    const rd = (readJson('scripts/seeds/bylaw/switchboard.json').rows as Json[]).find((x) => x.id === NEW_READING) as Json;
+    expect([rd?.kind, rd?.state, rd?.confidence]).toEqual(['reading', 'on', 'medium']);
+    for (const id of ['RR-1340', 'M-521']) expect([id, String(rd.ruling).includes(id)]).toEqual([id, true]);
+    for (const id of ['RR-1340', 'M-190', 'M-186', 'M-478', 'M-461', 'M-477']) expect([id, String(rd.evidence).includes(id)]).toEqual([id, true]);
+    expect(/\bC(?:[89]|1\d)\b/.test(String(rd.evidence))).toBe(false);
+    const reg = RES.get('A0175|detached_house') as Json; const b = RES.get('A0289|detached_houseplex') as Json;
+    for (const f of ['roof_allowance_pitched_m', 'main_wall_height_fit_pitched_m']) for (const r of [reg, b]) expect([f, switchIds(r[f]).includes(NEW_READING), switchIds(r[f]).includes(KEPT)]).toEqual([f, true, false]);
+    expect([switchIds(b.height_fit_pitched_m).includes(NEW_READING), switchIds(b.height_fit_pitched_m).includes(KEPT)]).toEqual([true, true]);
+    const ORDER = ['low', 'medium-low', 'medium', 'medium-high', 'high'];
+    const weakest = (r: Json | undefined) => ((r?.switches ?? []) as Json[]).filter((x) => x.confidence && x.state === 'on').map((x) => ORDER.indexOf(x.confidence)).reduce((m, v) => Math.min(m, v), 99);
+    const so = seedsWith(OLD_ROWS);
+    for (const [lot, type] of cases()) {
+      const now = RES.get(`${lot}|${type}`) as Json; const old = rowsOf(lot, type, undefined, so);
+      for (const f of ['height_fit_pitched_m', 'main_wall_height_fit_pitched_m']) expect([lot, type, f, weakest(now[f])]).toEqual([lot, type, f, weakest(old[f])]);
+    }
+  });
+  it('T9 the two non-changes on the six cases: gfa_pitched_m2 = gfa_flat_m2 = gfa_pitched_a_m2 and roof_pitch_a not applicable; on E1 roof_pitch_a unregulated (acceptance #8)', () => {
+    for (const lot of Object.keys(SIX)) {
+      const r = RES.get(`${lot}|detached_houseplex`) as Json;
+      expect([lot, near(num(r.gfa_pitched_m2), num(r.gfa_flat_m2)!), near(num(r.gfa_pitched_m2), num(r.gfa_pitched_a_m2)!), r.roof_pitch_a.status]).toEqual([lot, true, true, 'not_applicable']);
+    }
+    expect(edgeRows((FIX.b_edges as Json[]).find((e) => e.id === 'E1')!, seeds()).roof_pitch_a.status).toBe('unregulated');
+  });
+  it('T10b the three catalogue rows carry the plan texts: the allowance and wall expressions equal B_ROWS, the peak row is unchanged and lists kept_slope', () => {
+    const rows = readJson('scripts/seeds/bylaw/layer3-catalogue.json').rows as Json[];
+    for (const id of Object.keys(B_ROWS)) {
+      const r = rows.find((x) => x.id === id) as Json;
+      expect([id, r.expression, r.reading]).toEqual([id, B_ROWS[id], NEW_READING]);
+      for (const k of ['M-190', 'M-186', 'RR-1340', 'M-521']) expect([id, k, (r.rules as string[]).includes(k)]).toEqual([id, k, true]);
+    }
+    expect((rows.find((x) => x.id === 'roof_allowance_pitched_m') as Json).clauses).toEqual(expect.arrayContaining(['10.80.40.10(1)', '10.60.40.10(1)']));
+    expect((rows.find((x) => x.id === 'height_fit_pitched_m') as Json).reading).toBe(KEPT);
+  });
+  it('T11 reading (a) has no pitch source: roof_pitch_a holds no number on A0289 houseplex and on E1; planted: a numeric roof_slope_max gives one (red)', () => {
+    expect(num(RES.get('A0289|detached_houseplex')!.roof_pitch_a)).toBeNull();
+    expect(num(edgeRows((FIX.b_edges as Json[]).find((e) => e.id === 'E1')!, seeds()).roof_pitch_a)).toBeNull();
+    const e = { id: 'plant', lot: 'A0289', type: 'detached_houseplex', rows: null, cells: { main_wall_height_m: { s: 'applies', kind: 'number', value: 10.26, clause: '10.80.40.10(2)', reason: null, layer: 'base' }, roof_slope_max: { s: 'applies', kind: 'number', value: 1, clause: '10.80.40.10(1)', reason: null, layer: 'base' } } };
+    expect(num(edgeRows(e, seeds()).roof_pitch_a)).not.toBeNull();
+  });
+  it('T17 the fitted-family own texts of the peak and the wall are true on the (b) lots; the other three own texts keep their parent sha', () => {
+    const own = readJson('scripts/seeds/bylaw/layer3-catalogue.json').fitted_family.pitched.own as Record<string, string>;
+    expect([own.height_fit_m!.includes('RR-1340'), own.height_fit_m!.includes('where none does')]).toEqual([true, true]);
+    expect([own.main_wall_height_fit_m!.includes('RR-1340'), own.main_wall_height_fit_m!.includes('where no main wall limit applies')]).toEqual([true, true]);
+    expect(sha([own.storeys_fit, own.footprint_fit_m2, own.wall_storeys_fit])).toBe(OWN_SHA);
+  });
+  it('the register row of reading (b) and its two dated-note rows appear exactly once each in Spec 69a', () => {
+    const text = fs.readFileSync(path.join(ROOT, 'docs/specs/01-pipeline/69a_mcbylaw_register.md'), 'utf8');
+    const count = (re: RegExp) => (text.match(re) ?? []).length;
+    expect(count(/^\| \*\*M-521\*\* \|/gm)).toBe(1);
+    expect(count(/^\| \| \*Dated note 2026-12-23 \(M-246, prior text kept; M-499 · MB-122/gm)).toBe(1);
+    expect(count(/^\| \| \*Dated note 2026-12-23 \(M-246, prior text kept; M-461 · MB-122/gm)).toBe(1);
+  });
+});
+// T17: the parent sha of the three own texts the card does not edit (storeys_fit, footprint_fit_m2, wall_storeys_fit)
+const OWN_SHA = '8711ebedcf26ae659bd8e2c8183e68c59eeaf7dabf5a35807fddd92e9a5bc6fd';
 
 // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
 // named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)

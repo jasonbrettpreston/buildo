@@ -1,0 +1,54 @@
+Grounder: Sonnet-Reviewer-570
+Lane: mcbylaw570
+Form: single
+Reviewed: 5ad4d3a47f2075a6176d06380cd61b53ae257f67
+Diff-sha256: 54537c0f023158f74b3cd2021409bc8861b58504322d629dee5e5f60f4e577f1
+Findings: 13
+Dropped after verifying: 3
+
+Ruled: every finding below is ruled by its own verdict line. None is left open for the operator and none stops the card.
+
+Round 2 note: I confirmed the sha256 of in-out-single-2.txt equals the header value. Compared with in-out-single.txt, the only change is one hunk (lines 457-469) in docs/specs/00-architecture/00_system_map.md, the Spec 69a row, which gains two paths. I read the hunk and ran no test or generator, so I could not run the generator or the drift lock. Findings review#1 to review#12 are unchanged; review#9 uses the corrected quote.
+
+## Findings
+
+review#1 CONFIRMED src/tests/property/pitched-peak-height-limit.property.test.ts:42 "expect(peak.value <= H + 1e-9).toBe(true);" [NIT because acceptance #3 is met: the peak-at-most-height_max_m proof is independent of the catalogue. It draws random H, n and w from the logic-variable seed (lines 36-41) and checks peak <= H, wall <= peak and peak - wall = H - n(c + f) - f. Red evidence at docs/reports/red-evidence/MB-122/red-run.txt:6 shows T18 failing on the parent and passing after the build. Fold: none.]
+
+review#2 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:422 "on all 75 cases and every edge the peak is at most height_max_m" [NIT because acceptance #3 and #17 are met. The T1 bound runs over all 75 golden cases plus every b_edges entry, and the planted parapet on the (b) branch is refused with fitted_height_above_max, not clipped. The test stack agrees: q4 and q3 are 0 before and after (teststack-counts.md). Fold: none.]
+
+review#3 CONFIRMED scripts/seeds/bylaw/layer3-catalogue.json:379 "height_max_m − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m))" [NIT because acceptance #5 and #16 are met on this row. The allowance gains an if(regulated(main_wall_height_m); ...) branch. The numeric-wall text is the old text word for word, so regulated lots keep their value, and the ridge guard still runs first. The row text equals B_ROWS in the pitched test, and T10b locks it. Fold: none.]
+
+review#4 CONFIRMED scripts/seeds/bylaw/layer3-catalogue.json:387 "lv(s2_first_floor_above_grade_m) + wall_storeys_fit_pitched × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m))))" [NIT because the open-wall branch stacks the built storeys, so the wall is 4 x 2.512 + 0.212 = 10.26 on the six RM lots. The numeric-wall branch and the fitted_main_wall_above_max refusal are unchanged. The refusal is evaluated before the branch, so the asserted bound is kept. Fold: none.]
+
+review#5 CONFIRMED scripts/seeds/bylaw/switchboard.json:223 "no roof pitch is read or stored" [NIT because acceptance #4 is met. The row reading:pitched_peak_at_overall_height_limit carries ruling RR-1340 with M-521, confidence medium and evidence citing MORNING-DECISIONS.md:7290. The confidence test is re-pinned to +23 readings, and the switchboard and best-fit tests to 219 rows. Fold: none.]
+
+review#6 CONFIRMED docs/specs/01-pipeline/69a_mcbylaw_register.md:705 "the stored switches lists are the one named exception" [LOW because acceptance #5 says every regulated lot is byte-unchanged. The allowance and wall rows now list the new reading in place of the kept-slope reading on every lot, including regulated ones. T6 compares status, value, reason and flags only, and T8 shows the new reading on regulated A0175. The M-521 row names this as a decision under RR-1311, with the undo given, so it is disclosed. The stored values and flags are unchanged. Fold: wontfix with the reason that the exception is stated in M-521 and the task-571 recompute rewrites those rows anyway.]
+
+review#7 CONFIRMED docs/specs/01-pipeline/69a_mcbylaw_register.md:706 "The words no pitched RM option describe the Layer 2 option cell only" [NIT because acceptance #7 is met for M-499. It is a separate dated-note row below the table in the M-246 form, with RR-1340 verbatim, and neither the M-499 row nor any other long row is rewritten. The test counts it once. Fold: none.]
+
+review#8 CONFIRMED docs/specs/01-pipeline/69a_mcbylaw_register.md:707 "Where a numeric threshold is stored the form still refuses" [NIT because acceptance #7 is met for M-461: a separate dated-note row, text unchanged, and the flat-or-shallow threshold is stated as not read by reading (b). Edge E12 (a numeric pitched_roof_slope_min, expecting the three rows not evaluated) pins the claim. Fold: none.]
+
+review#9 CONFIRMED src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts:460 "where the wall cell is a number (69 cases), on E9 and the INC5-P lots" [NIT because acceptance #5 and #8 are met. The T6 differential compares the three rows against the parent texts (OLD_ROWS) on the 69 regulated cases, and the gfa rows and roof_pitch_a on all 75. T9 pins roof_pitch_a as not applicable on the six cases and unregulated on E1. The test-stack q7 diff shows 4,116 rows changed, all on the three pitched fields. Fold: none.]
+
+review#10 CONFIRMED docs/reports/red-evidence/MB-122/teststack-counts.md:124 "the flat-or-shallow threshold is a count and a stated note" [LOW because q8 goes from 0 to 5 on the test stack. Five RM houseplex lots, parcels 105495, 128258, 370720, 370721 and 373411, get a peak above a wall with rise over half span of 0.0573 to 0.0925, under the 0.1 flat-or-shallow threshold of M-461. It is reported and counted, and plan D3 allows no guard under RR-1329 and M-461's dated note. It is not one of the acceptance #17 stop counts (unlimited peak, wall above peak). Fold: none beyond the existing note; raise it at the CoA-wide examiner question named in the switchboard evidence.]
+
+review#11 CONFIRMED docs/reports/red-evidence/MB-122/result-table.md:49 "7 unlabelled RM houseplex lots, all store height_max_m 12" [NIT because acceptance #18 is met. The M-201 gap is counted and not fixed, and it is 0 on the test stack: all 7 store 12, which is M-201's value. The q6 pair (A0166/26EYK and A0399/24EYK) is reported with the reason that neither contradicts (b). Fold: none.]
+
+review#12 CONFIRMED docs/specs/01-pipeline/78_optimal_lot_configuration.md:1238 "1,368 stored lots, 1,366 RM and 2 RT" [LOW because the sentence says the 1,368 count holds on the test stack and dev. This card ran no dev read (acceptance #6 allows the test stack only), and the task's own data check at the Reviewed commit calls its dev rows stale (not re-run by the grounder). The test-stack run confirms 1,366 RM + 2 RT = 1,368 houseplex lots (teststack-counts.md q1, After); the dev half of the sentence is carried forward from the plan's earlier stale read. Fold: drop the words and dev at the next edit of this note, or pile with the reason that task-571 re-counts dev on the typed GO.]
+
+review#13 CONFIRMED docs/specs/00-architecture/00_system_map.md:79 "src/tests/property/pitched-peak-height-limit.property.test.ts" [NIT because the new hunk adds exactly two paths to the Spec 69a test list: increment5-fitted-pitched.logic.test.ts and pitched-peak-height-limit.property.test.ts. Both files exist and are the two locks named in the M-521 row (69a_mcbylaw_register.md:705). The old and new list differ by those two paths only (compared item by item against the parent of 580595f8f), so no other row moves and the hunk is in the form the generator writes. I did not run the system-map generator or the drift lock, so I read the form and not the lock's verdict. It changes none of review#1 to review#12 and is the declared file (f7387bfc3). Fold: none.]
+
+## Dropped
+
+.cursor/MCBYLAWS-QUEUE.md:107 Could not verify from the diff that the task file status line and queue row change in the same commit (acceptance #6, standard #6): the review diff holds neither file, and the task shows status RUNNING at the earlier reviewed commit, so this is left to the close check.
+docs/reports/red-evidence/MB-122/red-run.txt:193 T10a and T6 show as passing in the red run (a lock, not a red). I verified they are described as locks in the pitched test comment, so this is not a defect and is dropped.
+scripts/surfaces/_schema/report-v2.decl.json:14 Acceptance #10 and #12 claim the generated surface files move by one seed-hash line only. The decl and web_landing sample each show one changed hash line, but I did not read the panel goldens as separate files, so I cannot confirm every golden moved by one line only.
+
+## Validation
+
+- plan: the Implementation Plan at the earlier reviewed commit (task-570 file lines 100-543, via git show e5f304b96), read for the 15: line (:123), Known traps (:108), the checklist A1 to F1 (:432-459) and the D4 dated note (:543). The diff matches plan sections 3, 5 and 7. Acceptance #1 line cites were checked against evaluate-l3.mjs (:77-78, :115-116, :202-204, :331, :349-354, :494-500) and layer3-catalogue.json (:236, :379, :385, :387); all hold. Round 2 adds the system map hunk (in-out-single-2.txt:457-469), read and ruled at review#13.
+- findings: review#1 to review#13 above, each checked against the cited line (the quote was found once on its line). The acceptance lines for the plan, the red-first tests, the bounds, the result table, the non-changes, the family texts, the no-guard rule and the M-201 gap are met, with the LOW notes at review#6, review#10 and review#12.
+- descriptors: none changed (no scripts/**/*.descriptor.json, *.notes.json or scripts/surfaces file with a census row). The generated files in the diff (report-v2.decl.json, web_landing.sample.json, bylaw-layer2-input.json, maxbld-amendment-index.json, MB-27L2-G-STOR.json, bylaw-rule-map.json, 133_bylaw_handbook.md, 00_system_map.md) carry only hash, count, rule-row or test-list changes. The system map row of Spec 69a was read at docs/specs/00-architecture/00_system_map.md:79.
+- milestone: the task's milestone objectives were not separately read; the diff is checked against acceptance lines #1 to #18 only, with no contradiction found.
+- exploit: no API route, library, money, sign-in, personal-data or admin path is in the diff. It holds seed JSON, specs, tests and read-only SQL: affected-lots.sql opens with SET default_transaction_read_only = on and has no write statement, and the test-stack job states it wrote nothing to dev. No exploit path found.
+- red-green: docs/reports/red-evidence/MB-122/red-run.txt:1-32 (23 tests failed on the result-table tree b398cfabd: T18, the six P1 lines, the P2 counts, T1, T2, T5 edges, T8, T10b, T17 and the register-row count; T10a and T6 pass as locks). Green is shown by teststack-counts.md (run 2 PASS at tree 0fe0227f4, 4,116 rows moved on the three pitched fields only, a rerun writes 0). I ran no suite myself, so the green side rests on the lane's evidence.

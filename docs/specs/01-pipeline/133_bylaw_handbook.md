@@ -21,7 +21,7 @@ On a policy question the register governs; on the standard and behaviour, Spec 6
 
 **What is generated.** Everything below, from the two registers by `scripts/generate-bylaw-handbook.mjs` (reader: `scripts/analysis/bylaw/bylaw-register.mjs`). The rule map `scripts/analysis/bylaw/_schema/bylaw-rule-map.json` is generated from the same rows, not hand-written; `src/tests/spec133-bylaw-handbook.logic.test.ts` locks that every register row has exactly one line and every line cites exactly one row. Size: a measured cap in `docs/specs/01-pipeline/122_split_manifest.json` `generated_size_caps["133"]` (`spec-split-check` arm iv-b), raised only by a reviewed hand-edit.
 
-**Rules rendered: 547** (478 M-rows, 69 LC-rows): 544 in force (223 with an OWED marker), 3 history. Rules are grouped by provision family, derived from the first clause a row cites (a zone-chapter clause 10.20.40.10 and 10.80.40.10 are both family 40.10; 10.5, 150, 800 and 900 keep their chapter; a row citing no clause is general / cross-cutting), so the mirrored zone chapters read together. Line ids do not depend on the grouping. Each line: its line id, which names the rule (m.N is M-N in Spec 69a, lc.N is LC-N in Spec 131), the reading headline, then the register's status, its "Enforced by" cell and the number of dated notes under the row.
+**Rules rendered: 548** (479 M-rows, 69 LC-rows): 545 in force (223 with an OWED marker), 3 history. Rules are grouped by provision family, derived from the first clause a row cites (a zone-chapter clause 10.20.40.10 and 10.80.40.10 are both family 40.10; 10.5, 150, 800 and 900 keep their chapter; a row citing no clause is general / cross-cutting), so the mirrored zone chapters read together. Line ids do not depend on the grouping. Each line: its line id, which names the rule (m.N is M-N in Spec 69a, lc.N is LC-N in Spec 131), the reading headline, then the register's status, its "Enforced by" cell and the number of dated notes under the row.
 
 **Contents.** 1 Standard and policy pairs · 2 Rules by provision family · 3 Rows with an OWED marker · 4 History
 
@@ -1652,6 +1652,9 @@ Rows that cite no by-law clause: process, method and cross-cutting rulings.
 
 - **m.520** The fitted house has seven catalogue rows, not four: the rear distance, the fitted storeys under the main walls and their height join the four of FD-6 (a). Text home: Spec 78 P5 dated note 2026-12-01.
   Status: RULED 2026-12-01 · OWED · Enforced by: OWED -> MB-113: the three rows, the increment-5 fixture fitted-walls-rear.json and the increment-5… · +1 dated note
+
+- **m.521** Where the by-law sets an overall height limit and no main wall height limit, the pitched peak is that limit less one storey height for each wall storey not built, and the pitched main wall is the stack of the built storeys (reading b).
+  Status: RULED 2026-12-23 · Enforced by: Locks: src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts (P8, T1 to T11, T17)… · +2 dated notes
 
 - **lc.15** The step is born V3, with McBylaws Airtight inputs.
   Status: RULED · OWED · Enforced by: Spec 78 P5.11 V3 plan: step-validate V3, admin-step-registration.logic, step-validate-net-new.logic

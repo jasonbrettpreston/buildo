@@ -4,11 +4,11 @@ title: >-
   McAdopt data card: the houseplex pitched-roof height when the main wall limit
   does not apply, each reading tested against the answer keys first (MB-122;
   RR-1324, RR-1325)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T17:05:00Z'
+updated_date: '2026-12-23T21:05:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -32,6 +32,11 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcbylaw570/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcbylaw570/TRIAGE.md
+  - docs/reports/red-evidence/MB-122/teststack-counts.md
+  - docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER-2.md
 type: build
 ordinal: 241210
 ---
@@ -55,43 +60,43 @@ Ids (claimed in ~/Buildo-scratch/ids): MB-122, MF-160, M-521; at launch round-30
 
 Source: the field check and the trace of 2026-12-22 (~/Buildo-scratch/lanes-20261222/field-db-check/FIELD-DB-CHECK.txt, GAP-TRACE.txt) and the ruling of Gap-Grounder-R7 (~/Buildo-scratch/lanes-20261222/gapcards/GAP-GROUNDER-RULING.txt). Database counts below are the trace's and were not re-run by the grounder.
 
-Files: scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts, src/tests/fixtures/layer3/increment-5/fitted-pitched.json, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts, src/tests/bylaw-switchboard-confidence.logic.test.ts, src/tests/property/pitched-peak-height-limit.property.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, docs/specs/01-pipeline/133_bylaw_handbook.md, docs/specs/01-pipeline/122_split_manifest.json, scripts/analysis/bylaw/_schema/bylaw-rule-map.json, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, docs/reports/storage-gates/MB-27L2-G-STOR.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-2.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-160-1.json, docs/reports/panels/MB-122.json, docs/reports/panels/MF-160.json, docs/reports/red-evidence/MB-122/, docs/reports/loop-records/1/round-96.json, docs/reports/reviews/task-570/, backlog/decisions/decision-371 - RR-1340-*
+Files: scripts/seeds/bylaw/layer3-catalogue.json, scripts/seeds/bylaw/switchboard.json, src/tests/steps/compute_maxbld_scenarios/increment5-fitted-pitched.logic.test.ts, src/tests/fixtures/layer3/increment-5/fitted-pitched.json, src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/switchboard.logic.test.ts, src/tests/steps/compute_maxbld_scenarios/increment6c-best-fit.logic.test.ts, src/tests/bylaw-switchboard-confidence.logic.test.ts, src/tests/property/pitched-peak-height-limit.property.test.ts, src/tests/mcbylaws-conflicts.logic.test.ts, docs/specs/01-pipeline/69a_mcbylaw_register.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, docs/specs/01-pipeline/133_bylaw_handbook.md, docs/specs/01-pipeline/122_split_manifest.json, docs/specs/00-architecture/00_system_map.md, scripts/analysis/bylaw/_schema/bylaw-rule-map.json, docs/reference/bylaw-layer2-input.json, docs/reference/maxbld-amendment-index.json, scripts/analysis/bylaw-validation/coa-expected/expected-172.json, scripts/analysis/bylaw-validation/coa-expected/expected-4d.json, docs/reports/storage-gates/MB-27L2-G-STOR.json, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-2.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-160-1.json, docs/reports/panels/MB-122.json, docs/reports/panels/MF-160.json, docs/reports/red-evidence/MB-122/, docs/reports/loop-records/1/round-96.json, docs/reports/reviews/task-570/, backlog/decisions/decision-371 - RR-1340-*
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The rule is quoted with file:line in the plan: RR-1340 (MORNING-DECISIONS.md:7290, the verbatim line; :7289 is its heading), Spec 69a M-190 (:315), M-186 (:305), M-183 (:300), M-461 (:610), M-478 (:627), M-481 (:630), M-499 (:648), M-475 (:624), M-201 (:343) and the dated-note row form of section 1a (:136-141, precedent :697-704); evaluate-l3.mjs:77-78 (arith passes an open operand), :115-116 (min passes an unlimited or unregulated operand), :202-204 (compare refuses a non-number; the refusal is :204), :331 (not applicable reads as unregulated), :349-354 (an absent target is a refusal unless optional), :494-500 (readRegulated; :498-499 return false for unlimited, unregulated and an optional absent); the three catalogue rows (layer3-catalogue.json:379, :385, :387) and the fitted-family texts (:236); and the McBylaws queue :107 (Process 1; the plan names it by its words, standard B8).
-- [ ] #2 Before any edit, reading (b) is run on every answer key: the golden-25 lots (the six RM lots first), the five example lots, fitted-pitched.json, the CoA expected sets and the real CoA decisions on the affected lots, and the edge inputs (not applicable, unregulated, unlimited, undecided, absent, no overall limit, a dropped storey, 4-storey lots). Reading (c) is the red run on the parent and reading (a) is shown once as open (no pitch source). The result table is committed with the query that finds the affected lots.
-- [ ] #3 The pitched peak is never above height_max_m, proven by a test independent of the catalogue (H - dropped x 2.512), and (b) contradicts no answer-key lot. If a key contradicts it, the card stops and the operator is asked in his terms; it does not fall back to (c).
-- [ ] #4 The switchboard reading row reading:pitched_peak_at_overall_height_limit has id, ruling (RR-1340), reason, confidence (medium) and evidence, and the switchboard confidence test is green with the new reading count.
-- [ ] #5 The changed rows are proven by tests that are red before the edit and green after, on the real hooks; every existing key line and every regulated lot is byte-unchanged; the regulated-lot differential test reproduces the stored peak; gfa_* rows and roof_pitch_a do not move.
-- [ ] #6 The affected lots are counted by reason before and after on the test stack, read-only, with one test-stack-only run in a job folder outside the repo; no dev write. Predicted: 1,368 lots move to computed on height_fit_pitched_m, roof_allowance_pitched_m and main_wall_height_fit_pitched_m, with peak = height_max_m on each; the other houseplex rows do not move.
-- [ ] #7 RR-1340 is recorded verbatim in the new register row M-521, a decision-log entry (backlog/decisions) and the switchboard evidence; M-461 and M-499 each carry a dated note as a separate dated-note row below the table (Spec 69a section 1a, M-246 form, 69a:136-141), their own text unchanged and no long row rewritten.
-- [ ] #8 The two named non-changes are tested and reported: the stored pitched floor area equals the flat floor area by the formula, and roof_pitch_a stays not applicable (RM) or unregulated (RT).
-- [ ] #9 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
-- [ ] #10 M2: not applicable on this card, with the reason: its commits change no stored value, golden value, binding, part or text of the page (the goldens move by one seed-hash line). The report draws the new peak and wall only after the recompute of task-571, which carries M2 (its acceptance #8).
-- [ ] #11 M3: report-schema.mjs --check stays green; strict (RS-13) not applicable, the card accepts no option.
-- [ ] #12 M4: not applicable, no report binding is added or changed by this card.
-- [ ] #13 M5: the card reports lines added and removed in mobile/src, src/lib and src/components (none expected) and what it reused.
-- [ ] #14 M6: the integration seat and the reality-check seat answers are on record as finding lines, each ruled by the grounder.
-- [ ] #15 M7: no mock page file, mock-only text or trial data is in the diff.
-- [ ] #16 The fitted-family own texts for height_fit_m and main_wall_height_fit_m (layer3-catalogue.json:236) are edited so they are true on the (b) lots; the family test F4 and the catalogue pin stay green.
-- [ ] #17 No guard is added for an unlimited pitched peak (no overall limit with a numeric storeys cell) or for a wall above the peak (no new word, RR-1329). Both are tested (E7; wall is at most the peak and the peak at most height_max_m on every computed case) and counted on the test stack. A count above 0 for either stops the card for the operator, one item, in his terms.
-- [ ] #18 The M-201 gap is reported, not fixed: the test-stack run counts unlabelled RM houseplex lots by stored height_m (M-201, 69a:343, RATIFIED, lock src/tests/bylaw-m201-rm-houseplex-height.logic.test.ts, is already ruled, so no new ruling is needed).
+- [x] #1 The rule is quoted with file:line in the plan: RR-1340 (MORNING-DECISIONS.md:7290, the verbatim line; :7289 is its heading), Spec 69a M-190 (:315), M-186 (:305), M-183 (:300), M-461 (:610), M-478 (:627), M-481 (:630), M-499 (:648), M-475 (:624), M-201 (:343) and the dated-note row form of section 1a (:136-141, precedent :697-704); evaluate-l3.mjs:77-78 (arith passes an open operand), :115-116 (min passes an unlimited or unregulated operand), :202-204 (compare refuses a non-number; the refusal is :204), :331 (not applicable reads as unregulated), :349-354 (an absent target is a refusal unless optional), :494-500 (readRegulated; :498-499 return false for unlimited, unregulated and an optional absent); the three catalogue rows (layer3-catalogue.json:379, :385, :387) and the fitted-family texts (:236); and the McBylaws queue :107 (Process 1; the plan names it by its words, standard B8).
+- [x] #2 Before any edit, reading (b) is run on every answer key: the golden-25 lots (the six RM lots first), the five example lots, fitted-pitched.json, the CoA expected sets and the real CoA decisions on the affected lots, and the edge inputs (not applicable, unregulated, unlimited, undecided, absent, no overall limit, a dropped storey, 4-storey lots). Reading (c) is the red run on the parent and reading (a) is shown once as open (no pitch source). The result table is committed with the query that finds the affected lots.
+- [x] #3 The pitched peak is never above height_max_m, proven by a test independent of the catalogue (H - dropped x 2.512), and (b) contradicts no answer-key lot. If a key contradicts it, the card stops and the operator is asked in his terms; it does not fall back to (c).
+- [x] #4 The switchboard reading row reading:pitched_peak_at_overall_height_limit has id, ruling (RR-1340), reason, confidence (medium) and evidence, and the switchboard confidence test is green with the new reading count.
+- [x] #5 The changed rows are proven by tests that are red before the edit and green after, on the real hooks; every existing key line and every regulated lot is byte-unchanged; the regulated-lot differential test reproduces the stored peak; gfa_* rows and roof_pitch_a do not move.
+- [x] #6 The affected lots are counted by reason before and after on the test stack, read-only, with one test-stack-only run in a job folder outside the repo; no dev write. Predicted: 1,368 lots move to computed on height_fit_pitched_m, roof_allowance_pitched_m and main_wall_height_fit_pitched_m, with peak = height_max_m on each; the other houseplex rows do not move.
+- [x] #7 RR-1340 is recorded verbatim in the new register row M-521, a decision-log entry (backlog/decisions) and the switchboard evidence; M-461 and M-499 each carry a dated note as a separate dated-note row below the table (Spec 69a section 1a, M-246 form, 69a:136-141), their own text unchanged and no long row rewritten.
+- [x] #8 The two named non-changes are tested and reported: the stored pitched floor area equals the flat floor area by the formula, and roof_pitch_a stays not applicable (RM) or unregulated (RT).
+- [x] #9 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [x] #10 M2: not applicable on this card, with the reason: its commits change no stored value, golden value, binding, part or text of the page (the goldens move by one seed-hash line). The report draws the new peak and wall only after the recompute of task-571, which carries M2 (its acceptance #8).
+- [x] #11 M3: report-schema.mjs --check stays green; strict (RS-13) not applicable, the card accepts no option.
+- [x] #12 M4: not applicable, no report binding is added or changed by this card.
+- [x] #13 M5: the card reports lines added and removed in mobile/src, src/lib and src/components (none expected) and what it reused.
+- [x] #14 M6: the integration seat and the reality-check seat answers are on record as finding lines, each ruled by the grounder.
+- [x] #15 M7: no mock page file, mock-only text or trial data is in the diff.
+- [x] #16 The fitted-family own texts for height_fit_m and main_wall_height_fit_m (layer3-catalogue.json:236) are edited so they are true on the (b) lots; the family test F4 and the catalogue pin stay green.
+- [x] #17 No guard is added for an unlimited pitched peak (no overall limit with a numeric storeys cell) or for a wall above the peak (no new word, RR-1329). Both are tested (E7; wall is at most the peak and the peak at most height_max_m on every computed case) and counted on the test stack. A count above 0 for either stops the card for the operator, one item, in his terms.
+- [x] #18 The M-201 gap is reported, not fixed: the test-stack run counts unlabelled RM houseplex lots by stored height_m (M-201, 69a:343, RATIFIED, lock src/tests/bylaw-m201-rm-houseplex-height.logic.test.ts, is already ruled, so no new ruling is needed).
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -563,4 +568,44 @@ Dated note 2026-12-23 (lane mcbylaw570): the first build attempt was refused by 
 Dated note 2026-12-23 (lane mcbylaw570; grounder Sonnet-Grounder-C2-570, STOP: yes): the build is staged, not committed. The loop gate needs a new MB-122 prereg added by the commit directly below the build (loop-gate-context.mjs findPreregFor, head-prereg) listing the re-pinned confidence-test line; prereg-MB-122-2.json (round 313, claimed) is written but is not on the Files line, and the lane may not edit the Description. Round-96 moves into the build commit and C4 drops (ruled). The system map went alone in 580595f8f. Ruling: ~/Buildo-scratch/lanes-20261223/mcbylaw570/GROUNDER-C2.md.
 
 Dated note 2026-12-23 (lane mcbylaw570): stop lifted. Orchestrator answer: the lane widens the Files line on its own card copy (the RR-0570 route; precedent ae587ec1e), as Sonnet-Grounder-C2-570's first ruling ruled the prereg in; the Files line now names scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-2.json, nothing else in the Description changed. The grounder's lift is in GROUNDER-C2.md (third answer). Order: prereg 2 with this file, then the loop round record written last, then the build commit; the C4 record commit drops (ruled).
+
+Dated note 2026-12-23 (lane mcbylaw570): the build commit carries the loop round record round-96 (increment 1, revert), written last by the loop tool after the index was final, as task-191's round-95 was.
+
+Dated note 2026-12-23 (lane mcbylaw570): the build attempt with the round record was refused by the decision-log arm K (FAIL:K:no-conflict-check:M-521): the new register row used a plain 'Conflict check' sentence, not the bold marker register-conflicts.mjs reads, and its type search (houseplex, exception, detached) returns 15 rows. Remedy as the refusal names: the row's conflict paragraph now carries the marker and names each of the 15 rows and every applied rule with its own verdict (all no conflict); arm K passes on the row; no other text changed.
+
+Dated note 2026-12-23 (lane mcbylaw570): the build attempt's related run failed three new P8 tests, each a test fault: the T1 plant expected a peak value above the limit, but the peak row's asserted bound refuses it (fitted_height_above_max), which the test now asserts; the T5 E4 plant made main_wall_height_m optional on the three rows only, but wall_storeys and the other rows reading it also report absent_target, so the plant now marks every row reading it; the once-each count looked for '| M-521 |' but the register row is '| **M-521** |'. Test-only fixes before any review.
+
+Dated note 2026-12-23 (lane mcbylaw570): MB122-RECAP run 2 PASSED on the test stack (2026-12-23 15:00:09, start state restored). The C3 commit lands docs/reports/red-evidence/MB-122/teststack-counts.md (before and after counts for the three types, the q7 diff by key, the four RT lots of the two other types by address, the five q8 lots with the plan D3 note, the rerun-zero proof, the golden compare note) and the output strings of the two panel records.
+
+Dated note 2026-12-23 (lane mcbylaw570; grounder Sonnet-Grounder-C3-570, STOP: no): the station suite on 960b4380c failed one test, src/tests/mcbylaws-conflicts.logic.test.ts '--text prints one candidate id per line': the CLI searches the live register and the new reading (b) row holds the three type words, so it joins the candidate list. Fix: the test-only one-line re-pin adding M-521, in the form of 88cf52112; the Files line on this card copy gains that test path by the standing route (ae587ec1e). Ruling saved in the lane dir as GROUNDER-C3.md.
+
+Dated note 2026-12-23 (lane mcbylaw570): STATION PASS on 56f97c948. Output review round 1 inputs committed: the single-form review diff (check-lane-close.mjs --review-diff task-570, 223,478 bytes, under the 240,000 stop), the TASK file and the lane report.
+
+Dated note 2026-12-23 (lane mcbylaw570): output review round 1 ruled (GROUNDER.md, 12 CONFIRMED, none above LOW); TRIAGE.md outcomes checked by check-lane-close --outcomes (12 ids); no fix after the review; closing.
+
+Dated note 2026-12-23 (lane mcbylaw570): the close check refused one path off the Files line, the regenerated system map of 580595f8f (landed alone, grounder-ruled); remedy as the refusal names: the Files line of this card copy declares it (the standing route, as for prereg 2 and the conflicts test). The Final Summary gains the review round block line the close check names.
+
+Dated note 2026-12-23 (lane mcbylaw570): the close check then refused GROUNDER.md's Diff-sha256: the review diff is cut by the Files line, and declaring the system map widens it, so the reviewed diff no longer equals the task range. Remedy in the review-form rule: a re-review on in-out-single-2.txt (never over the first) at the new tip, its text saved as GROUNDER-2.md; round 1's TRIAGE outcomes carry over. Status back to RUNNING until that close.
+
+Dated note 2026-12-23 (lane mcbylaw570): GROUNDER-2.md (13 CONFIRMED, none above LOW) on input 2; TRIAGE.md adds review#13 (piled); outcomes checked (13 ids); closing BUILT.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcbylaw570, MB-122 with MF-160, reading (b) of RR-1340): where the pitched-run main wall cell is not a number (the RM houseplex, no main-wall cap; RT, no main-wall rule), roof_allowance_pitched_m is the overall height limit less the wall storeys at the storey rule, one floor assembly and the first floor above grade, so the unchanged peak row gives the height limit less 2.512 m per storey not built, and main_wall_height_fit_pitched_m is the built storeys stacked; reading row reading:pitched_peak_at_overall_height_limit (medium); two own texts and two audit whys; register row M-521 with the M-499 and M-461 dated-note rows; Spec 78 P5 note; Spec 133 regenerated (cap 142,000).
+
+Work commits: C0a 2213b5e5e, C0b 03badce6b, C1 b398cfabd (result table), 580595f8f (system map), 8b7047cdd (prereg 2, round 313), C2 0fe0227f4 (build, round-96 inside), C3 960b4380c (test-stack counts, panel output strings), 56f97c948 (conflicts CLI re-pin, station fix); review records e5f304b96, f25dcb442, f7387bfc3 (Files line declares the system map), 5ad4d3a47 (input 2), GROUNDER-2.md.
+Plan review round line: round 1 at the plan (lens set and three seats, every finding ruled in GROUNDER-PLAN.md and TRIAGE-PLAN.md); output review round 1 (single form, Sonnet-Reviewer-570; round 1 on in-out-single.txt, GROUNDER.md; round 2 re-read on in-out-single-2.txt at 5ad4d3a47 after the Files line declared the system map, GROUNDER-2.md): 13 findings CONFIRMED, 0 CRITICAL, 0 HIGH, 0 MED, 3 LOW (review#6 wontfix, review#10 and review#12 piled), 10 NIT piled; 3 dropped. No fix after the review.
+Size: 232,331 bytes (check-lane-close --review-diff at 5ad4d3a47; 223,478 before the system map was declared), under the 240,000 stop.
+Station: FAIL 960b4380c (mcbylaws-conflicts --text candidate list, fixed by the test re-pin 56f97c948), PASS 56f97c948.
+Red then green: red-run.txt (23 failed on the result-table tree, T10a and T6 green as locks); green at 0fe0227f4 (pre-commit related run 293 of 293) and the station.
+Test stack (MB122-RECAP run 2, PASS 2026-12-23 15:00:09, start state restored; no dev write): 4,116 rows of 1,372 lots move on the three pitched rows only (detached_houseplex RM 1,366 and RT 2, detached_house RT 2, house_with_secondary_suite RT 2) to computed; q1b, q2, q3, q4 = 0 for the three types; q8 0 to 5 (plan D3, the five lots in teststack-counts.md); no computed value moved; rerun writes zero.
+M3 (#11): report-schema.mjs --check current at close; RS-13 WARN (12). M5 (#13): mobile/src +0 -0, src/lib +0 -0, src/components +0 -0; reused: the evaluator, the fitted family, the existing logic variables and the MB121-RECAP job form.
+Pending operator item P1 (default built, a decision under RR-1311): the RT lots of the detached house and the house with a secondary suite move with the houseplex; a no reverts them by one data edit under RR-1329.
+Departures (each grounder-ruled, card notes): the loop round record lands in the build commit and C4 drops; prereg 2, the conflicts test and the system map join the Files line of this card copy; the system map lands alone.
+Hand-overs: task-571 runs the dev recompute on the operator typed GO, carries M2, and re-counts dev (review#12 wording).
+Validation (the reviewer's, GROUNDER.md "## Validation"): plan, findings, descriptors (none), milestone (acceptance lines only), exploit (none), red-green (red-run.txt and the test-stack run).
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 1 wontfix, 12 pile; grounder docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcbylaw570/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
