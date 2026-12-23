@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T02:41:00Z'
+updated_date: '2026-12-23T02:42:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -26,6 +26,11 @@ references:
     ~/Buildo-scratch/mcfrontend/phase1/open-questions.md#L1150
     sha256=932a3124c51d
   - ~/Buildo-scratch/lanes-20261117/inc-plan/gaps/MBQ.md#L89 sha256=231be0ea41ef
+  - docs/reports/reviews/task-126/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-126/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-126/seat-integration-1.md
+  - docs/reports/reviews/task-126/seat-reality-check-1.md
+  - docs/reports/reviews/task-126/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -757,6 +762,25 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - The RR-1081 item 4 re-saves: operator, open.
 - Server-side resizing: never.
 - A reference-only store: RR-1067 item 4, not ruled.
+
+Plan review round 1: 20 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-126/GROUNDER-PLAN.md; triage docs/reports/reviews/task-126/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 MED folded The card is over abo
+plan-compliance-inc-1#2 MED folded The default run is c
+plan-compliance-mobile-90#1 MED folded Files over 2,000,000
+plan-compliance-mobile-99-p2#7 MED folded The side view: defau
+plan-compliance-surface-136#8 MED folded A lot whose corner,
+plan-error-paths#1 HIGH folded --skip-taken turns a
+plan-error-paths#2 MED folded Otherwise it takes t
+seat-integration#1 HIGH folded C1 re-pins the six c
+seat-integration#2 HIGH folded docs/reports/generat
+seat-integration#3 MED folded The media sentence a
+seat-integration#4 MED folded The side mode adds n
+seat-reality-check#1 MED folded The proof lot is che
+seat-reality-check#2 MED folded The corner fact is t
+seat-regression#2 MED folded P11 R (reportChecked
+seat-regression#5 HIGH folded A blueprint takes th
+seat-regression#6 MED folded storeMediaAsset({ db
+seat-regression#8 MED folded Main and side rows f
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
