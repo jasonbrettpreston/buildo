@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T11:16:00Z'
+updated_date: '2026-12-23T11:20:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -590,6 +590,43 @@ src/tests/fixtures/report-page/: not changed, report-page.json is not edited and
 15. NOTES (the dated notes on the card and what stays unverified)
 - Dated notes on the card: the scope ruling and re-ruling (Scope-Grounder-H5), the size and Achieved ruling, and this fold's note (acceptance 18 reading, item 5 reading, Skip, the late size row, Reduce Motion, the dates line, the pill, the kinds, the vacant 0, the count words, the address, the 4,356 figure).
 - Unverified: no test was run; reds are asserted from code reading. adjustsFontSizeToFit in a flex row on iOS and Android is unrun (T18; undo in section 14). The post-fold F10 value is read from the final text at C4. Whether a vacant lot's owner row sets house_details_entered (T16 covers both values).
+
+Plan review round 1: 55 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-572/GROUNDER-PLAN.md; triage docs/reports/reviews/task-572/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded The Unlocked chip is
+plan-compliance-inc-1#4 MED folded 14. CONFLICTS (each
+plan-compliance-mobile-90#2 HIGH folded The closing node and
+plan-compliance-mobile-90#3 MED folded MOTION governs the c
+plan-compliance-mobile-98#2 HIGH folded CLOSE_KINDS (D9): lo
+plan-compliance-mobile-98#3 MED folded 15. NOTES (the dated
+plan-compliance-mobile-99#2 HIGH folded the unlocked kind dr
+plan-compliance-ms-1#2 HIGH folded the main closing (ki
+plan-compliance-plan-protocol#1 MED folded stays on the size li
+plan-compliance-plan-protocol#2 HIGH folded The kind parameter a
+plan-compliance-surface-136#2 HIGH folded task-537 passes the
+plan-engineering-eng-all#4 MED folded listRowsOf in {0, 2,
+plan-error-paths#2 MED folded counts as story.page
+plan-error-paths#3 MED folded it returns [] unless
+plan-ux#2 MED folded showSkip is staged &
+integration#1 HIGH folded The locked kind: a c
+integration#2 MED folded F10 is re-pinned at
+integration#3 MED folded New pure functions s
+integration#4 MED folded W4 and W4b lose only
+integration#5 MED folded cover parts: BA2, BA
+integration#6 MED folded reportChecked W17 (:
+integration#7 MED folded build.cover_max, bui
+reality-check#1 HIGH folded passes linesFull: r.
+reality-check#2 MED folded that hold ends only
+reality-check#3 MED folded The stage latches th
+reality-check#4 MED folded each word is numberO
+reality-check#6 MED folded A count of 0 is draw
+regression#1 HIGH folded at elapsedMs 12,000
+regression#2 HIGH folded listAt(t, words, sti
+regression#3 HIGH folded and a row not yet in
+regression#4 HIGH folded the root's accessibl
+regression#5 MED folded stillFrameOf(w) retu
+regression#6 MED folded closeStart is set th
+regression#7 MED folded under the button the
+regression#8 MED folded No fade on the Skip
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
