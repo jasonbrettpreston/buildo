@@ -14,6 +14,7 @@ Design and wording are fixed by the approved phone report mock, the fields by th
 1. A card that changes what the report draws proves the app against the mock on its seven switches (text size, storeys, lot, lane, phone width, phone height, state) once ADOPT.COMPARE has folded; before that its plan says so (RR-1266).
 2. Text at 130% works as on the mock; at 200% cut text is accepted and no line is added (RR-1263 item 2, RR-1198).
 3. One standard element set for every option, in the existing report schema and its generator; no second structure (RR-1260, RR-1261, RR-1262).
+Dated note 2026-12-23 (M-246, prior text kept; MF-145 · McFrontend queue · lane mcchips557, task-557 C2; RR-1312, RR-1326; the plan grounder Plan-Grounder-T4 under RR-1292 and RR-1311, reversible): an option's chip category is a key of its page-table section (`category`, with its roof-form count `roof_forms`) and the closed `categories` list (id, page-text key, unlock flag) is a page-table list; neither is a 13th standard element (the element set stays exactly 12, RS-13 unchanged), and the category gate RS-16 checks both. Undo: delete the key and the list.
 4. Existing components, bindings and patterns only; say what is deleted and reused (Spec 126 section 0b item 4; RR-1267).
 5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
 6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).

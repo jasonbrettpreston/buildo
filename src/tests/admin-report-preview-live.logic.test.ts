@@ -554,7 +554,9 @@ describe('L4 and ST: the payload contract and the option states', () => {
   it('never sends synthetic; only page keys; only the page response keys; buildPage passes', () => {
     for (const rows of [base(), [], null]) {
       const { response } = run(rows);
-      expect(Object.keys(response).sort()).toEqual(['flags', 'hidden', 'not_evaluated', 'page', 'values']); // task-484: + the Most space flags
+      // task-557 (MF-145 C2, dated 2026-12-23; PLAN-557-v2 section 12 row 36): + counts, the chip counts projectStoredPage always sends.
+      // Prior pin: ['flags', 'hidden', 'not_evaluated', 'page', 'values'] (task-484: + the Most space flags).
+      expect(Object.keys(response).sort()).toEqual(['counts', 'flags', 'hidden', 'not_evaluated', 'page', 'values']);
       // task-556 (MF-144, dated 2026-12-21; PLAN-556-v5 section 5 TC2): the admin preview passes no house input, so both house flags are false and no house key is sent.
       expect([response.flags.house_details_open, response.flags.house_details_entered]).toEqual([false, false]);
       expect('synthetic' in response).toBe(false);

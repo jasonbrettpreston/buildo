@@ -1,0 +1,20 @@
+# c2 generators and records, after the C2 code (PLAN-557-v2 section 8): every check run on the working tree before the green capture.
+mtsc 0
+seed-report-v2 current (decl, presentation, rulings, catalogue fields reproduce from report-v2-seed/)
+seed 0
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
+rs 0
+report-capture checked 72 goldens; 0 stale
+rc 0
+page goldens current (56 and the landing sample)
+rpc 0
+surfaces ok (9 surfaces, 61 goldens)
+ems 0
+house details goldens ok (6)   (node_modules/.bin/tsx --tsconfig mobile/tsconfig.json, the form its header names; the first run without the mobile aliases could not load the phone binding)
+RS-16 PASS
+# generate-surface-handbook --write: Spec 136 gains the fe.75 line and the count 74 -> 75; scripts/surfaces/_schema/surface-rule-map.json gains the FE-75 entry (15 lines; the plan names Spec 136 only, see the lane report).
+2	1	docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+5	2	docs/specs/02-web-admin/136_mcfrontend_handbook.md
+1	0	docs/specs/02-web-admin/mcadopt-standard.md
+15	0	scripts/surfaces/_schema/surface-rule-map.json
+# Spec 135 line 17: git diff --word-diff shows [-`FE-75`.-] -> {+`FE-76`. Dated note 2026-12-23 ...+}; the five prior dated notes on the line kept.

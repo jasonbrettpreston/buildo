@@ -2445,3 +2445,41 @@ describe('T14 and T15 task-557 the category on the built page tree (MF-145)', ()
     expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.startsWith('RR-SCHEMA') && p.includes('/category'))).toBe(true);
   });
 });
+
+// task-557 (MF-145 C2; PLAN-557-v2 sections 2.5 and 12 row 31): the counts response key is closed: checked only when sent and only against the table's
+// categories list (ids and order), each item exactly { category, word, count, locked }; an authored response with no counts passes unchanged.
+describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
+  const COUNTS = [
+    { category: 'nb', word: 'New Build', count: 4, locked: false },
+    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+  ];
+  const withCounts = (counts: unknown): Json => ({ ...clone(response()), counts });
+  const COUNTS_DEFECT = 'RR-PAGE response: counts is not the closed counts value';
+  it('a valid counts and an authored response with no counts both pass', () => {
+    expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx))).toEqual([]);
+    expect('counts' in response()).toBe(false);
+    expect(problemsOf(() => buildPage(clone(response()), reportCtx))).toEqual([]);
+  });
+  it('a ctx with no categories: no counts passes, and a sent counts raises no counts defect', () => {
+    const ctx = { ...reportCtx, page: { ...(reportCtx.page as Json) } } as typeof reportCtx;
+    delete (ctx.page as Json).categories;
+    expect(problemsOf(() => buildPage(clone(response()), ctx))).toEqual([]);
+    expect(problemsOf(() => buildPage(withCounts([{ anything: 1 }]), ctx))).not.toContain(COUNTS_DEFECT);
+  });
+  it('refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item', () => {
+    const [nb, ren, rent] = COUNTS as unknown as [Json, Json, Json];
+    const bad: Array<[string, unknown]> = [
+      ['not an array', { nb: 4 }],
+      ['wrong order', [ren, nb, rent]],
+      ['unknown category', [nb, ren, { ...rent, category: 'garden' }]],
+      ['count -1', [{ ...nb, count: -1 }, ren, rent]],
+      ['count 1.5', [{ ...nb, count: 1.5 }, ren, rent]],
+      ['locked not a boolean', [nb, { ...ren, locked: 'yes' }, rent]],
+      ['empty word', [nb, ren, { ...rent, word: '' }]],
+      ['stray item key', [nb, { ...ren, extra: 1 }, rent]],
+      ['missing item', [nb, ren]],
+    ];
+    for (const [label, counts] of bad) expect(problemsOf(() => buildPage(withCounts(counts), reportCtx)), label).toContain(COUNTS_DEFECT);
+  });
+});

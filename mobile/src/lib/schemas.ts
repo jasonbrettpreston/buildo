@@ -444,6 +444,15 @@ const ReportHouseLenientSchema = z.unknown().optional().transform((v): ReportHou
 // task-557 (MF-145, PLAN-557-v2 section 2.6; scope ruling point 5): the option section's chip category, plain and lenient in the house form above: a value
 // that is not a string reads undefined and the section is kept.
 const ReportCategoryLenientSchema = z.unknown().optional().transform((v): string | undefined => (typeof v === 'string' ? v : undefined));
+// task-557 (MF-145, PLAN-557-v2 section 2.6; scope ruling point 5): the chip counts the server made, plain (an extra item key is stripped); the whole value
+// parses or reads undefined (one bad item drops it) and the lookup is kept. The phone counts nothing and does not check the length or order (the server does).
+export const ReportCountsSchema = z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }));
+export type ReportCounts = z.infer<typeof ReportCountsSchema>;
+const ReportCountsLenientSchema = z.unknown().optional().transform((v): ReportCounts | undefined => {
+  if (v === undefined) return undefined;
+  const p = ReportCountsSchema.safeParse(v);
+  return p.success ? p.data : undefined;
+});
 /** task-556: the 200 of POST /api/parcels/house-details (route.ts HouseDetailsEntryResponseSchema, the stored entry view), plain. */
 export const HouseDetailsEntryResponseSchema = z.object({
   house_details: z.object({ footprint_m2: z.number(), footprint_display: z.string(), storeys: z.number(), basement: z.enum(['none', 'unfinished', 'finished']), entered_at: z.string(), entered_at_display: z.string(), source: z.literal('user') }),
@@ -465,6 +474,7 @@ export const ReportPageViewSchema = z.object({
   concepts: ReportConceptsSchema.optional(), // task-525 (MF-135)
   sides: ReportSidesSchema.optional(), // task-525 (MF-135; plan C7): the From the side pictures, parsed leniently in the images form (phone frame only), with their labels
   house: ReportHouseLenientSchema, // task-556 (MF-144): the house details form's value, sent only while the form is open; a bad one is dropped (no form), the lookup kept
+  counts: ReportCountsLenientSchema, // task-557 (MF-145): the chip counts the server made; a bad value is dropped whole, the lookup kept
 });
 
 // SEMI-B (Spec 78 O-4 + the doubt rule; operator "semi all y" / "semi ask a", 2026-11-13): mirrors src/app/api/parcels/lookup/types.ts

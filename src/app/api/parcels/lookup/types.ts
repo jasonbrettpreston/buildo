@@ -220,6 +220,8 @@ export const ReportPageViewSchema = z
     sides: z.record(z.string(), PageSideSchema).optional(),
     // task-556 (MF-144, PLAN-556-v5 sections 3.2 and 3.3): the house details form's value, sent only while the form is open (core validHouse, closed).
     house: z.object({ storeys: z.array(z.object({ value: z.number(), label: z.string() }).strict()).min(1), start: z.number().int().nonnegative(), footprint_min_sqft: z.number() }).strict().optional(),
+    // task-557 (MF-145, PLAN-557-v2 section 2.6): the three chip counts the server made (core validCounts closes the ids and order), strict at every level.
+    counts: z.array(z.object({ category: z.string(), word: z.string(), count: z.number().int().nonnegative(), locked: z.boolean() }).strict()).optional(),
   })
   .strict();
 export type ReportPageView = z.infer<typeof ReportPageViewSchema>;

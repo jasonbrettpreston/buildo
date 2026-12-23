@@ -333,3 +333,27 @@ describe('task-525 the concepts ride the page', () => {
 });
 
 // task-485 C3 part A red proof redone 2026-12-10 (departure ruling 8, grounder Sonnet-Depart-G485): run against signature-only stubs; docs/reports/red-evidence/MF-130/c3a-red.txt.
+
+// task-557 (MF-145 C2; PLAN-557-v2 sections 2.6 and 12 row 33; integration#2): the counts the server made ride the page through the real route handler and
+// lookup-flow, beside house, validated by buildPage inside mobilePageView; with no counts the page is the golden view unchanged.
+describe('T33 task-557 the counts on the page through the lookup route (MF-145)', () => {
+  const COUNTS = [
+    { category: 'nb', word: 'New Build', count: 4, locked: false },
+    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+  ];
+  it('a stored response with a valid counts: page.counts equals it and the rest of the page equals the golden view', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, counts: COUNTS }));
+    const r = await call();
+    expect(r.status).toBe(200);
+    const { counts, ...rest } = r.body.data?.page as Json;
+    expect(counts).toEqual(COUNTS);
+    expect(rest).toEqual(GOLDEN.view);
+  });
+  it('with counts absent the page equals the golden view', async () => {
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+    const r = await call();
+    expect(r.body.data?.page).toEqual(GOLDEN.view);
+    expect('counts' in (r.body.data?.page as Json)).toBe(false);
+  });
+});

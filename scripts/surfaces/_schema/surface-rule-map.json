@@ -323,6 +323,10 @@
     {
       "id": "fe.74",
       "section": "rules"
+    },
+    {
+      "id": "fe.75",
+      "section": "rules"
     }
   ],
   "rules": [
@@ -1138,6 +1142,17 @@
         "register": true,
         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
         "anchor": "FE-74"
+      }
+    },
+    {
+      "id": "FE-75",
+      "kind": "fe-row",
+      "status": "active",
+      "handbook_line": "fe.75",
+      "source": {
+        "register": true,
+        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+        "anchor": "FE-75"
       }
     }
   ]
