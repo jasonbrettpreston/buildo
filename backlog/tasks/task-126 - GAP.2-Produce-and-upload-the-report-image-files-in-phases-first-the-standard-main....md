@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T05:31:00Z'
+updated_date: '2026-12-23T05:33:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -882,4 +882,6 @@ C6: report-pictures.ts --side (sideMain after main, called before the --set read
 C7: the six renovation side twins in report-images.json (drawn_by task-554, side rows 7, r5, r4, r3, r2, r1), the media contract enum and report-side-labels.json keys; the admin help line rewritten whole from picture_keys (32 keys); the 10 admin goldens re-stamped by buildGoldens; K1 to K6 and R9. KEPT_O7 gains the five twins whose option is not o7 (the twin of o7's addition leads with its own o7, so the startsWith check names five, not six). report-page-capture.ts --check and report-capture.ts --check: no change.
 
 C7 red: the planned refused attempt landed as e2e99447a (tests and card note only) because the data files were not set back first; the red is a direct run against C6 data, recorded in C7-red.txt (8 red). The data lands in the C7 commit after it.
+
+C8: the Spec 126 11a.7 dated note of 2026-12-22 (export pass, rename rule, later blueprint link, side render, storey enum with the prior range 1 to 9), after the last 11a.7 note and before the 11a.8 heading. C7's green evidence lands here.
 <!-- SECTION:NOTES:END -->
