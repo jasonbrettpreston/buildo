@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-22T19:33:00Z'
+updated_date: '2026-12-23T02:09:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -110,4 +110,6 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator; RR-1267, operator, verbatim: "3. yes" (each later option's switch-on card in its own increment) and "4. yes" (the label McAdopt); RR-1270, operator, verbatim: "1-4 yes" (item 4: laneway and six-plex hidden until each has a switch-on card); RR-1018, operator, verbatim: "When you say not in this card you ned to find an existing card and add"; RR-0544; adoption plan revision 9, Part 2): this card is the switch-on card for Options 1 and 2 (o1, o2) at m-3: it proves them and then flips them. It is now a McAdopt card and applies docs/specs/02-web-admin/mcadopt-standard.md whole; it carries the Standard line and the acceptance lines M1 to M7, each answered for this card. Criteria (a) to (e) stay; (f) to (h) are added as acceptance lines, and (h) is the accepted entry. The line landingPush: none (evidence files; no repo change beyond the tool in PROOF.TOOL) now reads: one repo change, the accepted entry. Lane label LANE-REPORT added. It gains the eleven adoption cards task-559 to task-569 as dependencies. The laneway option o6 has no switch-on card and stays hidden. Not a light card: report-page.json is on the refused list (src/tests/backlog/rule-lists-table.logic.test.ts:563).
 
 Dated note 2026-12-22 (plan grounder of task-560, MF-148): From task-560: the mcfront-proof gate copy has no docs/reports/lanes (src/tests/surfaces/mcfront-proof.infra.test.ts:50). The card that first adds an id to accepted adds the lanes evidence path to that copy list. Each accepted edit restamps page goldens and the landing sample sha lines.
+
+Dated note 2026-12-22 (the task-557 planner fold PLAN-557-v2, plan grounder Plan-Grounder-T4, regression#2, reversible): task-557 C1 adds `categories` to report-page.json, and `category` and `roof_forms` to every option section. These keys are outside DEFAULT_SHA_EXCLUDES (report-schema.mjs:192), so the drawn sha moves and every existing compare subset table reads stale (report-schema.mjs:372-373). The ten ready options read RS-15 green at 23f9e6f48 and stale after C1; o5, o6 and o8 read stub. RS-15 stays PASS while accepted is empty. Before this card puts an option into accepted, re-run the compare for it on the post-557 table.
 <!-- SECTION:NOTES:END -->

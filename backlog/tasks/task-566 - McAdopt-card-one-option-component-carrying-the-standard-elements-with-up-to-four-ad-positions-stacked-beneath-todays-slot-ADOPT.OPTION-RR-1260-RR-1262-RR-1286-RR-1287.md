@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:57:00Z'
+updated_date: '2026-12-23T02:09:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -79,4 +79,18 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling Part 3, docs/reports/reviews/task-561/GROUNDER-PLAN.md): bound by the ad section ad_reno", see CONFLICTS 3): "From task-561: the manifest holds ad rows for ad_position_1 to ad_position_4 and the keys sponsored_label (a table row) and ad.opens_advertiser_s_site (a mock_only row). It holds no kind words and no sponsor values; the six v33.ad.* keys have no rows (RR-1287). It also holds a legacy ad row for the field renovation_section (bound by the ad section ad_reno) and the legacy rows for lot_size and lot_details, each owned by this card. To adopt a mock_only key, add the page-text key exactly as the table's key and change its row from mock_only to table in the same commit; add no key the signed table does not list. RS-14 does not read the ad section naming ad_oN_pK, which stays fixed only by the standard.$comment comment; when this card draws those sections it adds the lock. Its Files line gains the manifest, its test and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies.
 
 Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the comparison at the task-563 head leaves between 122 and 221 open rows per ready option, all in report page groups this card owns (above_side, bylaw_specs, size, title, variances, cost, lot_details, lot_size, ad). The plan for this card clears each or names it again.
+
+Dated note 2026-12-22 (the task-557 planner fold PLAN-557-v2, on the plan grounder Plan-Grounder-T4's rulings under RR-1292 and RR-1311, reversible; RR-1326, operator, verbatim: they can build either in all cases).
+
+The manifest rows:
+- The title manifest rows title/report.new_build, report.renovate_existing and report.rental_build stay owned by this card.
+- task-557 adds those three page-text keys (page-text.json, and report-presentation.json page) but binds none of them under any standard element. It reads them through the page table's `categories` list into the response key `counts`, and counts.word is their only reader.
+- So the three rows must end as mock_only or table, never legacy. A legacy row bound by no part fails RS-14 (report-schema.mjs:360); a table row is closed by the extract entries at field-table-v34.keys.json:282-285.
+- Do not add a title binding to them.
+- The page-text keys are now in the repo. FE-48 stays OWED and is named in words only.
+
+The titles:
+- The short bubble titles are the existing option.oN.title keys (pinned by task-557).
+- The roof-form rows the chips count (`roof_forms` on each option section) are count data, not titles. The roof word in a title stays with this card's and task-564's roof-arm logic.
+- Whether each roof form is drawn as its own card, as in the mock, is put to this card and task-564 (RR-1326 reading).
 <!-- SECTION:NOTES:END -->

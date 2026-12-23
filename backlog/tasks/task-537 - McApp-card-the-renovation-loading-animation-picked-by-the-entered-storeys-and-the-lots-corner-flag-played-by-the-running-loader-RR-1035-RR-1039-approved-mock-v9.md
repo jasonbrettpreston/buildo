@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-22T21:30:00Z'
+updated_date: '2026-12-23T02:09:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -66,4 +66,24 @@ Dated note 2026-12-22 (task-562 plan PLAN-562-v2): the engine factory carries re
 Dated note 2026-12-22 (from task-562's plan): task-562 frames corner true and no lane on the default and garden-back instances only; reno storeys and rows frames and the reno hook frames are this card's.
 
 Dated note 2026-12-22 (from the plan grounder for task-563, PLAN-563-v2): ADOPT.ENGINE-2 builds one default engine, loaderEngine(), with no reno hook; the renovation loader of mock v34 (:3672, :4005) needs a second instance built with EngineReno (buildScene.ts:546-557) selected per lot, so loaderEngine() and the module constant E in buildFrame.ts must become a keyed getter; o9 to o13 draw the existing house until then.
+
+Dated note 2026-12-22 (the task-557 planner fold PLAN-557-v2, on the plan grounder Plan-Grounder-T4's rulings under RR-1292 and RR-1311, reversible; RR-1312, operator, verbatim: 1. count roof forms; RR-1326, operator, verbatim: we assume if its not a vacant lot that an existing house has 6 removation options).
+
+The closing's three numbers and the Renovate lock are the page response key `counts` that task-557 adds: three items {category, word, count, locked} in the order nb, ren, rent.
+
+The Renovate count:
+- Renovation is locked while the flag house_details_entered is not true.
+- Its count is then the lot's ready renovation count: 6 on every lot not known to be vacant, which is every dev lot today.
+- A lot with empty_lot stored reads 0, locked. This is the grounder default, pending the operator.
+- After details it is unlocked, and the count is unchanged when no stored row hides one.
+- The only after-details 0 is a failed record store, which is logged.
+
+The other two numbers:
+- Counts are roof-form rows, not cards: 6 / 6 / 4 with every option ready, 4 / 6 / 2 today.
+- On real lots nb reads 4 against 3 cards and rent reads 2 against 1 card, or 0 where the engine hides the houseplex.
+- The not-evaluated and plain-title cards count 2 each.
+
+This card draws the numbers and the locked and unlocked words, computes nothing, and decides with task-564 how a zero is shown.
+
+Update 2026-12-22 (RR-1327, operator, verbatim: 1 yes 2 yes 3 yes): the two items this note calls pending are ruled. A not yet evaluated card counts on its chip; a lot marked vacant reads Renovate 0, locked.
 <!-- SECTION:NOTES:END -->
