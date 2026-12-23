@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-23T15:43:00Z'
+updated_date: '2026-12-23T16:14:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -35,6 +35,10 @@ Build rule (RR-1039, operator, verbatim: "We should have standardized approach t
 
 Rulings: RR-0948 (renovation loader for users who enter house details), RR-1030, RR-1032, RR-1035, RR-1039 in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Depends on the entry sheet (task-138) for the storeys input. Not planned yet; not before the push (RR-1033).
 Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Known failure points: the plan goes stale after the previous fold, so every cite is re-read on the folded tree (trap 4). A removed pin is re-pinned with its prior value kept in a dated comment. The first step runs node scripts/analysis/report-schema.mjs --check green. Shared failure points: readers in the plan-readers form, one path per line with a reason of 30 or more characters (scripts/analysis/plan-readers.mjs:286-295); triage quotes hold no asterisk, backtick or double quote; posting the plan review moves the plan hash, so the grounder re-issues after the post; a path under src/tests/surfaces needs a prereg file, a panel record and the McFrontend-Task trailer; the output review is one separate reviewer.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -51,6 +55,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 - [ ] #10 The mirror test of ADOPT.LOTSET includes the renovation loader's version and the renovation picture storeys.
 - [ ] #11 #11 The renovation loader hides chips, rail and panel and slides the panel off in 300 ms, the question screen gives way by one cross-fade, the opening 'Watch your house become options.' then the band The house / Ideas, the 4-row list with the head row pinned, Skip, the closing 'Six ideas. Tap to explore.' with the Unlocked chip and 'View ideas', landing on option-r1; it plays whole on the first Add details of a session and later answers do a short move (startReno M:8236-8343, answer M:6973-6982, sumHTML('reno') M:8398-8402).
 - [ ] #12 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #13 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -99,4 +104,6 @@ Dated note 2026-12-23 (Scope-Grounder-H5): the closing task-572 builds takes a k
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): three acceptance lines added before this card's plan. The renovation data port moves to ADOPT.VIEWER-3 (task-577), so this card's size is re-registered before its plan (RR-1238): expected about 192,000 (was 269,000), stop unchanged at 325,000 until the scope grounder of its own plan stage rules it. It runs last, after task-577. Open for the operator, not ruled: a 1 or 0.5 storey house plays the 1-storey loader while the saved pictures start at 2 storeys. Undo: remove the three lines and restore the size.
 
 Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the renovation loader run is stated as the mock plays it (opening, band, 4-row list, Skip, closing Six ideas, lands on option-r1, whole once per session); size about 223,000 expected, stop 275,000, re-priced before the plan (RR-1238). Undo: restore the earlier lines from the board history before this card is planned.
+
+Dated note 2026-12-23 (orchestrator, RR-1357; learnings of the task-570 and task-574 plan reviews and of RR-1352, to be met in this card's plan, each with a result line): (1) the planner reads the mock's own code for every behaviour of this card's area, including what the mock sets on every frame and not only at set-up, and cites its lines (the task-574 plan ported the wrong loader neighbours from the set-up lines); (2) the integration seat is given the whole-mock lists in ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/ (INVENTORY-S1-shell.txt, INVENTORY-P2-option-page.txt, SCOPE-GROUNDER-V7.txt, PLACEMENT-GROUNDER-Q9.txt) and asked whether every mock behaviour of the area is built here or owned by a named later card line; (3) a list or type the plan adds to is traced to how it is built first (a list derived from the page bindings cannot be added to by hand), and every test and fixture that builds or compares a changed type is on the Files line; (4) every cache or module-level value that depends on the lot or the option is keyed by it, with a test that draws two different lots in one process; (5) each generator's write and check commands are read from its own argument code, and every file it writes is on the Files line; (6) every new test is shown red before the change for the right reason, and a guard that is green before is named a guard with no red evidence claimed; (7) when the comparison's pairing changes, the set of settings it runs changes with it, and every pair that cannot be green on this card is ruled open with the card that closes it; (8) the size carries the standard's x1.08 and is re-priced at the plan fold by the grounder, never by a split; (9) quotes for review and triage files are copied from between backticks, never across them; (10) after the fold the operator is told what is newly visible on the phone and the mock setting to compare it with.
 <!-- SECTION:NOTES:END -->
