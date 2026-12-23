@@ -336,11 +336,13 @@ describe('E-GAP the Report gaps by section table', () => {
     // (task-138): '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.', 173 rows.
     // task-556 (MF-144 C2 second follow-up, dated 2026-12-21; station run on 15c5a3324; precedent 490e1f3e8): the Option 7 Add house details row closes
     // (this card builds the form), re-pinned from the regenerated table. Prior pin (task-554): '165 gaps, 143 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 214 rows.', 214 rows.
-    expect(text).toContain('164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.');
+    // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7): the six VIEW-S owed entries (task-126) close, re-pinned from the regenerated table.
+    // Prior pin (task-556): '164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.', 213 rows.
+    expect(text).toContain('158 gaps, 136 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 207 rows.');
     const rows = gapRows(text);
     // pin 12 twin: the table with one waiting row deleted is one row short
-    expect(rows.slice(1)).not.toHaveLength(213); // task-556: prior pin 214
-    expect(rows).toHaveLength(213); // task-556: prior pin 214; task-554: prior pin 173; // task-138: prior pin 118; task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
+    expect(rows.slice(1)).not.toHaveLength(207); // task-564 C1: prior pin 213; task-556: prior pin 214
+    expect(rows).toHaveLength(207); // task-564 C1: prior pin 213; task-556: prior pin 214; task-554: prior pin 173; // task-138: prior pin 118; task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);

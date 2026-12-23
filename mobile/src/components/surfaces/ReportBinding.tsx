@@ -51,7 +51,11 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
 export type PageBlueprint = { asset_id: string; alt: string; src: string; expires_at: string; failed?: boolean };
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
 // task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse };
+// task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
+// leniently, a bad item drops the whole value). The phone draws the word and the lock from it, never the number.
+export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
+/** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
+export type PageCount = { category: string; word: string; count: number; locked: boolean };
 /** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value
  *  the hook compares; this binding reads none of them as numbers). */
 export type PageHouse = { storeys: { value: number; label: string }[]; start: number; footprint_min_sqft: number };
@@ -1164,12 +1168,18 @@ export function backProps(title = false, track: TrackState | null = null, option
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
  *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
  *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
-// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
-// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
-const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
-// task-138 (MF-141, dated 2026-12-20; route ruling Sonnet-Route-138-C3; RR-0609 eight animated models, RR-1228): the page's option id of each loader slot,
-// in STORY_OPTION_KEYS' order, written here as data (no maths in this module). Prior: the stage's rows were the summary's items in the summary's order.
-const STORY_OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'] as const;
+// The list keys are buildAnimation.ts's BUILD_LIST keys, written here as data (the binding imports no phone module value); BC2 pins the content keys to
+// those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
+// task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 2.4): the option lists are page-table data: the loader rows of report-page.json ({key, option},
+// one per loader slot, in BUILD_OPTION_KEYS' order; BC10 pins them), emitted into the slice by emit-mobile-surfaces.mjs. Prior text kept: "The option and
+// list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data"; the prior option key and option id literal arrays
+// (task-138: "the page's option id of each loader slot ... written here as data") are deleted.
+type LoaderRow = { key: string; option: string };
+function loaderOf(s: { loader?: unknown }): readonly LoaderRow[] {
+  if (!Array.isArray(s.loader)) throw new Error('ReportBinding: the report slice has no loader rows (run emit-mobile-surfaces.mjs --write)');
+  return s.loader as LoaderRow[];
+}
+const LOADER = loaderOf(slice);
 const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
 // task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
@@ -1177,7 +1187,7 @@ const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 
 const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
 export const STORY_CONTENT_KEYS: string[] = [
   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
-  ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+  ...LOADER.flatMap(({ key }) => [`build.option.${key}.label`, `build.option.${key}.title`]),
   ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
 ];
 export type StoryWords = {
@@ -1186,7 +1196,7 @@ export type StoryWords = {
 /** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
 export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
   const c = (k: string): string => content[k] ?? '';
-  const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
+  const options = LOADER.map(({ key }) => ({ label: c(`build.option.${key}.label`), title: c(`build.option.${key}.title`) }));
   const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
   const words: ListWords = {
     load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
@@ -1197,7 +1207,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
   return { options, texts, a11y: c('build.a11y'), words };
 }
 /** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items. task-138 (MF-141, dated 2026-12-20;
- *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (STORY_OPTION_IDS), never by the item's place in the
+ *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (the loader rows; task-564: prior the option id literal array), never by the item's place in the
  *  summary: the page draws no item for an option it hides (Option 7 with no stored row, an option the server hides), and that option's slot is a pending row,
  *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
  *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
@@ -1205,7 +1215,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
 export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
   const s = page?.sections.find((x) => x.kind === 'summary');
   if (!s) return null;
-  return STORY_OPTION_IDS.map((o): StoryRow => {
+  return LOADER.map(({ option: o }): StoryRow => {
     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
     const pending = v === undefined || isPending(v);
@@ -1230,7 +1240,46 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
 const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back'];
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
+
+/** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
+export const CATEGORY_CHIP = 'report';
+/** task-564 (MF-152 C4; D1, interim until task-565): the one place the pressed category chip is decided. The stored choice (ui.chip.report) counts only when
+ *  that category's chip is there with a count above 0; otherwise the first chip in the server's order with a count above 0, so one chip is always pressed
+ *  (at first view New Build, as the mock presses the shown Option 1's category). Comparisons only (FE-05); null only when every count is 0 or there is none. */
+export function chipSelected(counts: readonly PageCount[] | undefined, ui: ReportUi): string | null {
+  const live = (counts ?? []).filter((c) => c.count > 0);
+  const stored = ui.chip?.[CATEGORY_CHIP];
+  return live.find((c) => c.category === stored)?.category ?? live[0]?.category ?? null;
+}
+/** task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 and 13; RR-1254 "6 with a lock like the mock", RR-1326, RR-1327, RR-1329): the three category chips as
+ *  their own tree, from the server's counts only (no counts, or an empty list: no row, null). The row is the By-laws chip row's form (a horizontal
+ *  ScrollView and a View row); each chip a Button in the server's order holding the word (counts.<i>.word, never the number). A zero chip (count 0, whatever
+ *  its lock: zero wins over locked, D3) is dimmed and disabled with no hint and no icon (the trackButton disabled form); a locked chip with a count draws the
+ *  Lock icon beside the word (the closed Icon kind, the Back chevron's node form) and the hint house.form_h (the options button's hint form). A press is the
+ *  select_chip action under CATEGORY_CHIP: it selects, it opens nothing (task-565 owns the opening). */
+export function categoryChipsProps(view: PageView, ui: ReportUi): PropsNode | null {
+  const counts = view.counts ?? [];
+  if (counts.length === 0) return null;
+  const selected = chipSelected(counts, ui);
+  const chips = counts.map((c, i) => {
+    const zero = c.count === 0;
+    const on = !zero && c.category === selected;
+    const lock = c.locked && !zero;
+    return node('Button', {
+      key: `report-cat-${c.category}`, testID: `report-cat-${c.category}`, className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
+      accessibilityRole: 'button', accessibilityState: { selected: on, disabled: zero }, disabled: zero,
+      ...(lock ? { accessibilityHint: { content: 'house.form_h' } } : {}),
+      onPress: zero ? null : { action: 'select_chip', option: CATEGORY_CHIP, category: c.category },
+    }, [
+      node('Text', { key: `report-cat-${c.category}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `counts.${i}.word` }]),
+      ...(lock ? [node('Icon', { key: `report-cat-${c.category}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
+    ]);
+  });
+  return node('ScrollView', { key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip }, [
+    node('View', { key: 'report-cats-row', className: L.catRow }, chips),
+  ]);
+}
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

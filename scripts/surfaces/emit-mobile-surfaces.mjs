@@ -19,6 +19,7 @@ export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const MANIFEST = 'scripts/surfaces/_schema/converted-surfaces.json';
 const PAGE_TABLE = 'scripts/surfaces/_schema/static-page.json'; // PAGE.TABLE (task-390): `screens`, the rows of an interactive page
 const PRESENTATION = 'scripts/surfaces/_schema/report-presentation.json'; // MF-48 Stage B: the REPORT lifecycle texts
+const REPORT_TABLE = 'scripts/surfaces/_schema/report-page.json'; // task-564 (MF-152 C2): the report page table, its loader rows
 const GOLDEN_ROOT = 'src/tests/fixtures/surfaces';
 export const SLICE_DIR = 'mobile/src/generated/surfaces';
 export const GOLDEN_COPY_DIR = 'mobile/__tests__/fixtures/surfaces';
@@ -123,7 +124,11 @@ export function buildOutputs(root = REPO) {
     const life = rj(root, PRESENTATION).states.lifecycle;
     const own = rj(root, path.posix.join(path.posix.dirname(file), `${id}.content.json`));
     const content = { ...Object.fromEntries(Object.entries(life).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...own };
-    const slice = { surface: id, config: {}, content };
+    // task-564 (MF-152 C2; PLAN-564-v2 section 2.2): the story's option lists are the page table's loader rows ({key, option}, one per loader slot), read
+    // once and carried in the slice (so input_sha covers them), the PAGE.TABLE member form above; the binding reads them, no list in code.
+    const loader = rj(root, REPORT_TABLE).loader;
+    if (!Array.isArray(loader)) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has no loader list`);
+    const slice = { surface: id, config: {}, content, loader };
     out.set(`${SLICE_DIR}/${id}.json`, text({ $comment: `${COMMENT} (input_sha ${sha(slice)})`, ...slice }));
   }
   return out;

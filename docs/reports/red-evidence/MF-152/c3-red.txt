@@ -1,0 +1,8 @@
+# c3 red: commit attempt at parent 1230a2fbd with only the C3 test files staged (src/tests/surfaces/report-page.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts) and no fixture change, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T10, T11.
+# The five re-pinned route cases (toEqual(PAGE)) pass before the fixture change because toEqual ignores an undefined counts member; T11 holds the red half (page.counts is defined and equal).
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × task-564 T11 the fixture counts on the served page > page.counts deep-equals the fixture counts, and the page is the golden view plus counts 6ms
+   × task-564 T10 the page goldens carry the server counts > T10 exactly the 8 v21 and entered page goldens carry counts, each equal to categoryCounts over its response and the table; the renovation golden carries none; planted: ren 6 read as 5 21ms
+ Test Files  2 failed (2)
+      Tests  2 failed | 239 passed (241)

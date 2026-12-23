@@ -775,6 +775,26 @@
       "o12",
       "o13"
     ],
+    "counts": [
+      {
+        "category": "nb",
+        "word": "New Build",
+        "count": 4,
+        "locked": false
+      },
+      {
+        "category": "ren",
+        "word": "Renovate Existing",
+        "count": 6,
+        "locked": true
+      },
+      {
+        "category": "rent",
+        "word": "Rental Build",
+        "count": 2,
+        "locked": false
+      }
+    ],
     "not_evaluated": [
       "o2"
     ]

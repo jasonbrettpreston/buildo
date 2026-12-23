@@ -312,42 +312,6 @@
       "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
     },
     {
-      "brief": "VIEW-S",
-      "section": "o7",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
-      "brief": "VIEW-S",
-      "section": "o9",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
-      "brief": "VIEW-S",
-      "section": "o10",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
-      "brief": "VIEW-S",
-      "section": "o11",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
-      "brief": "VIEW-S",
-      "section": "o12",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
-      "brief": "VIEW-S",
-      "section": "o13",
-      "task": "task-126",
-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
-    },
-    {
       "brief": "R+31",
       "section": "o8",
       "task": "NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8)",
@@ -731,6 +695,40 @@
     {
       "id": "rent",
       "text": "report.rental_build"
+    }
+  ],
+  "loader": [
+    {
+      "key": "detached_pitched",
+      "option": "o1"
+    },
+    {
+      "key": "detached_flat",
+      "option": "o2"
+    },
+    {
+      "key": "houseplex_4",
+      "option": "o3"
+    },
+    {
+      "key": "secondary_suite",
+      "option": "o4"
+    },
+    {
+      "key": "garden_suite",
+      "option": "o5"
+    },
+    {
+      "key": "laneway_suite",
+      "option": "o6"
+    },
+    {
+      "key": "renovation",
+      "option": "o7"
+    },
+    {
+      "key": "houseplex_6",
+      "option": "o8"
     }
   ],
   "sections": [

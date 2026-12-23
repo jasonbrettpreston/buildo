@@ -20,6 +20,8 @@ const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
   BUILD_ROLLER: { sampleSqftPerM2: number }; BUILD_CARD_PAIRS: { roll: readonly { id: string; title: string }[]; settled: readonly { id: string; title: string }[] };
   BUILD_LI_MARK: { viewBox: string; d: string; strokeWidth: number };
 };
+// task-564 (MF-152 C2): MODEL_ROWS, the engine's model count (the existing house plus the eight options), read for the loader length pin (T1).
+const scene = (await import(`${PHONE}lib/buildScene.ts`)) as { MODEL_ROWS: number };
 const card = (await import(`${process.cwd()}/src/lib/parcels/build-card.ts`)) as { BUILD_CARD_ROLL: unknown; BUILD_CARD_SETTLED: unknown };
 
 const REPO = process.cwd();
@@ -102,5 +104,43 @@ describe('task-499 W the story content (BC1-BC9)', () => {
     expect(from).toBeGreaterThan(0);
     const code = src.slice(from, to).split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n'); // the code lines, not the doc comment that names what it does not read
     expect(code).not.toMatch(/checked|CheckedView|StoryRow|address/);
+  });
+});
+
+// task-564 (MF-152 C2; PLAN-564-v2 section 5 T1): the option lists of the story are page-table data: the loader list of eight rows {key, option} in
+// report-page.json, emitted into the phone slice, replaces STORY_OPTION_KEYS and STORY_OPTION_IDS in ReportBinding.tsx.
+type LoaderRow = { key: string; option: string };
+const PRIOR_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']; // the prior STORY_OPTION_IDS literal (ReportBinding.tsx:1172 at the C2 parent)
+const loaderProblems = (table: Record<string, unknown>, slice: Record<string, unknown>, models: number): string[] => {
+  const loader = table.loader as LoaderRow[] | undefined;
+  if (!Array.isArray(loader)) return ['no loader list'];
+  const sections = (table.sections as { id: string; kind: string }[]).filter((x) => x.kind === 'option').map((x) => x.id);
+  return [
+    ...(JSON.stringify(loader.map((r) => r.key)) === JSON.stringify(OPT) ? [] : ['keys differ from BUILD_OPTION_KEYS']),
+    ...(JSON.stringify(loader.map((r) => r.option)) === JSON.stringify(PRIOR_IDS) ? [] : ['options differ from the prior ids']),
+    ...loader.filter((r) => !sections.includes(r.option)).map((r) => `${r.option} is not an option section`),
+    ...(JSON.stringify(slice.loader) === JSON.stringify(loader) ? [] : ['slice loader differs']),
+    ...(loader.length === models - 1 ? [] : ['length differs from MODEL_ROWS less the existing house']),
+  ];
+};
+describe('task-564 the page table loader rows (BC10)', () => {
+  const TABLE = rj('scripts/surfaces/_schema/report-page.json');
+  const S = SLICE as unknown as Record<string, unknown>;
+  it('BC10 the loader keys equal BUILD_OPTION_KEYS in order, the options are o1 to o8 and each an option section, the slice copies the rows, eight rows for MODEL_ROWS less the existing house', () => {
+    expect(loaderProblems(TABLE, S, scene.MODEL_ROWS)).toEqual([]);
+  });
+  it('BC10 planted: rows 3 and 4 swapped, a slice with no loader, a ninth row each fail', () => {
+    const clone = (): Record<string, unknown> => JSON.parse(JSON.stringify(TABLE)) as Record<string, unknown>;
+    const a = clone();
+    const rowsA = a.loader as LoaderRow[];
+    [rowsA[2], rowsA[3]] = [rowsA[3]!, rowsA[2]!];
+    expect(loaderProblems(a, { ...S, loader: rowsA }, scene.MODEL_ROWS)).toEqual(['keys differ from BUILD_OPTION_KEYS', 'options differ from the prior ids']);
+    const noLoader = { ...S };
+    delete noLoader.loader;
+    expect(loaderProblems(TABLE, noLoader, scene.MODEL_ROWS)).toEqual(['slice loader differs']);
+    const c = clone();
+    const rowsC = [...(c.loader as LoaderRow[]), { key: 'houseplex_6', option: 'o9' }];
+    c.loader = rowsC;
+    expect(loaderProblems(c, { ...S, loader: rowsC }, scene.MODEL_ROWS)).toEqual(['keys differ from BUILD_OPTION_KEYS', 'options differ from the prior ids', 'length differs from MODEL_ROWS less the existing house']);
   });
 });

@@ -572,3 +572,26 @@ describe('task-550 the loading stage to Mock 10 (BA23-BA28)', () => {
     }
   });
 });
+
+// task-564 (MF-152 C4; PLAN-564-v2 section 5 T18, durable: task-565 inherits it): no chip tree is mounted while the loading branch shows. The host returns
+// the loading or ending tree before the chip mount, so a story page carrying counts in the checking, ready, holding or error screen draws no report-cats;
+// with the view given, the row is present.
+describe('task-564 T18 no chip tree while the loading branch shows', () => {
+  const COUNTS = [
+    { category: 'nb', word: 'New Build', count: 4, locked: false },
+    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
+    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
+  ];
+  it('view null with story.page carrying counts (checking, ready, holding, error) gives no report-cats; with view given it is present', () => {
+    const checked = fixture('ready').checked as CheckedView;
+    const page = { ...(fixture('page_v21').view as PageView), counts: COUNTS } as PageView;
+    for (const scr of ['checking', 'ready', 'holding', 'error'] as const) {
+      const st: StoryStage = { key: 'k', startAt: START, reduceMotion: true, stage: true, stageFailed: false, page, address: 'Stored Match Address', onFailed: () => undefined };
+      const r = render(<ReportPageHost view={null} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} screen={scr} checked={checked} story={st} />);
+      expect([scr, screen.queryByTestId('report-cats')]).toEqual([scr, null]);
+      r.unmount();
+    }
+    render(<ReportPageHost view={page} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} />);
+    expect(screen.getByTestId('report-cats')).toBeTruthy();
+  });
+});

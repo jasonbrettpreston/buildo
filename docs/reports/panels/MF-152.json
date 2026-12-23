@@ -1,0 +1,30 @@
+{
+  "task": "MF-152",
+  "item": "task-564: McAdopt card 6, ADOPT.LOADER part 1: the option lists STORY_OPTION_KEYS and STORY_OPTION_IDS moved from ReportBinding.tsx into a loader list of eight rows in report-page.json, emitted into the report slice; the three category chips drawn on the phone report from the server counts (word, order and lock, no number; a zero chip dimmed and disabled; a press selects); the response fixtures gain counts; the six VIEW-S owed entries tagged task-126 closed with their pins; the proof-slices load-failure-page row made a suite row.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-152-1 (round 293), this record, the review context and the card (records only); C1 the VIEW-S closure; C2 the option lists to data; C3 counts on the fixtures; C4 the chips; C5 the proof-slices suite row; a fix commit only if the output review finds one",
+  "cards": [
+    "Operator, verbatim (RR-1329): \"re-use existing components\"",
+    "Operator, verbatim (RR-1254): \"6 with a lock like the mock\"",
+    "Operator, verbatim (RR-1326): \"it should read what the lot can deliver\"",
+    "Operator, verbatim (RR-1327): \"1 yes 2 yes 3 yes\"",
+    "Operator, verbatim (RR-1238): \"seperating a card\"",
+    "Operator, verbatim (RR-1242): \"are A thru F in the plan\"",
+    "Operator, verbatim (RR-1330): \"can you also run 564\""
+  ],
+  "plan": "The task-564 Implementation Plan (PLAN-564-v2), reviewed by the repo review tool on docs/reports/reviews/task-564/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-564/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold checked in FOLD-CHECK.md and GROUNDER-PLAN-2.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcchips564/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mcchips564/",
+  "notes": []
+}

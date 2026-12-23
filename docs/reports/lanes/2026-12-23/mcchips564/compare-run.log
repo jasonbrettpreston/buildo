@@ -1,0 +1,38 @@
+[cmp-run] start 2026-12-23T09:01:23.720Z cwd /Users/brettpreston_macmini/Buildo-wt-mcchips564
+[cmp-run] node scripts/analysis/report-compare.mjs run --mock /Users/brettpreston_macmini/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html --sha 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076 --out docs/reports/lanes/2026-12-23/mcchips564/compare --set subset --options o1,o3,o7 --card task-564
+
+Running 18 tests using 1 worker
+
+  ✘   1 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/390/s (2.0m)
+  ✘   2 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/360/s (2.0m)
+
+[cmp-run] exit code null signal SIGTERM after 357 s
+[cmp-run] start 2026-12-23T09:08:07.735Z cwd /Users/brettpreston_macmini/Buildo-wt-mcchips564
+[cmp-run] node scripts/analysis/report-compare.mjs run --mock /Users/brettpreston_macmini/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html --sha 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076 --out docs/reports/lanes/2026-12-23/mcchips564/compare --set subset --options o1,o3,o7 --card task-564
+[cmp-run] attempt 2: TMPDIR /Users/brettpreston_macmini/Buildo-scratch/lanes-20261223/mcchips564/m2-tmp/ (a fresh Metro cache: attempt 1 served the Expo starter page because the shared Metro cache in the system temp folder held the expo-router app root of the removed Buildo-wt-mcadoptmotion tree)
+
+Running 18 tests using 1 worker
+
+  ✓   1 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/390/s (6.4s)
+  ✓   2 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/360/s (2.3s)
+  ✓   3 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/390/m (2.3s)
+  ✓   4 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/390/s (2.7s)
+  ✓   5 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/360/s (2.7s)
+  ✓   6 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/390/m (2.6s)
+  ✓   7 tests/e2e/report-compare.measure.ts:137:7 › o3 100/2/i/0/0/390/s (2.3s)
+  ✓   8 tests/e2e/report-compare.measure.ts:137:7 › o3 100/2/i/0/0/360/s (2.3s)
+  ✓   9 tests/e2e/report-compare.measure.ts:137:7 › o3 100/2/i/0/0/390/m (2.3s)
+  ✓  10 tests/e2e/report-compare.measure.ts:137:7 › o3 130/2/i/0/0/390/s (2.6s)
+  ✓  11 tests/e2e/report-compare.measure.ts:137:7 › o3 130/2/i/0/0/360/s (2.6s)
+  ✓  12 tests/e2e/report-compare.measure.ts:137:7 › o3 130/2/i/0/0/390/m (2.6s)
+  ✓  13 tests/e2e/report-compare.measure.ts:137:7 › o7 100/2/i/0/0/390/s (2.3s)
+  ✓  14 tests/e2e/report-compare.measure.ts:137:7 › o7 100/2/i/0/0/360/s (2.3s)
+  ✓  15 tests/e2e/report-compare.measure.ts:137:7 › o7 100/2/i/0/0/390/m (2.3s)
+  ✓  16 tests/e2e/report-compare.measure.ts:137:7 › o7 130/2/i/0/0/390/s (2.7s)
+  ✓  17 tests/e2e/report-compare.measure.ts:137:7 › o7 130/2/i/0/0/360/s (2.6s)
+  ✓  18 tests/e2e/report-compare.measure.ts:137:7 › o7 130/2/i/0/0/390/m (2.6s)
+
+  18 passed (50.0s)
+report-compare: 3 tables written (subset, 3 options, 6 layouts)
+
+[cmp-run] exit code 0 signal null after 50 s

@@ -49,10 +49,11 @@ const walk = (dir: string): string[] => {
 const repoFiles = (): Record<string, string> => Object.fromEntries(TREES.flatMap(walk).map((rel) => [rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')]));
 
 // The baseline at task-560 (each entry is one line's literals). task-564 shrinks it as the lists move into page-table data.
+// task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 7): the ReportBinding.tsx entry leaves (STORY_OPTION_IDS moved into the page table's loader
+// rows); prior pin 'mobile/src/components/surfaces/ReportBinding.tsx': ['o1,o2,o3,o4,o5,o6,o7,o8'].
 const BASELINE: Record<string, string[]> = {
   'src/lib/report-projection/pictures.ts': ['o10', 'o9,o10,o11,o12,o13'],
   'src/app/api/parcels/tracked/types.ts': ['o1'],
-  'mobile/src/components/surfaces/ReportBinding.tsx': ['o1,o2,o3,o4,o5,o6,o7,o8'],
   'mobile/src/lib/trackedLots.ts': ['o1'],
 };
 

@@ -1,0 +1,4 @@
+# c2 mobile green: jest from mobile/ on reportPage.behaviour (T2), reportChecked.behaviour (T4 W4c, W4, W4b), buildAnimation.behaviour, reportScreens.golden after the C2 code
+Test Suites: 4 passed, 4 total
+Tests:       248 passed, 248 total
+## phone typecheck: npx tsc --noEmit -p mobile exit 0 (c2-generators.txt)

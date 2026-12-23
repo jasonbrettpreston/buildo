@@ -1,0 +1,13 @@
+# C3 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
+# files changed:
+ 15 files changed, 308 insertions(+), 8 deletions(-)
+# every changed line, with the key it carries, counted (a value is masked to its key):
+   8 - "response_fixture"
+ 105 + 
+  45 + "category"
+  45 + "count"
+  15 + "counts"
+  45 + "locked"
+   8 + "response_fixture"
+  45 + "word"
+# result: the 8 v21 and entered page goldens move only their response_fixture fingerprint line (8 '-' and 8 '+') and gain the counts block in response_fixture; the 7 props page goldens built from v21 (page_all_null, page_gallery, page_house_details_open, page_no_ad, page_not_evaluated, page_option_hidden, page_v21) gain the counts block in response_fixture only (their view and props do not move); the unlabelled lines are the braces and brackets of the counts block; the renovation goldens, the landing sample, the slice and src/tests/fixtures/surfaces/report/ did not move. As predicted by the plan (section 2.8).

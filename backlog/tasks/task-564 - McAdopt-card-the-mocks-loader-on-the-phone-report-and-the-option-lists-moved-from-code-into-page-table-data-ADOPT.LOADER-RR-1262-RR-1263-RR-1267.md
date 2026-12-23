@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the option lists moved from code into page-table data and the
   three category chips drawn from the server counts (ADOPT.LOADER part 1;
   RR-1262, RR-1263, RR-1267, RR-1330)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:24:00Z'
+updated_date: '2026-12-23T09:33:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -38,6 +38,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcchips564/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcchips564/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcchips564/TRIAGE.md
 priority: high
 type: build
 ordinal: 235210
@@ -81,19 +84,19 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-152-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: not applicable: the compare maps no chips group (report-compare.mjs:97) and accepted is empty.
-- [ ] #3 M3: met when the schema check is green at the first step and at close; RS-13 strict is vacuous while accepted is empty.
-- [ ] #4 M4: every field the chips and the slots show traces to the signed field table or a page-text key; the option lists are data, not literals in code.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the two option lists named as deleted from code and the existing components named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock); no mock page file, mock-only text or trial data is in the diff.
-- [ ] #8 STORY_OPTION_KEYS and STORY_OPTION_IDS are gone from ReportBinding.tsx and the lists are read from page-table data.
-- [ ] #9 proof-slices.json:14 is repointed in its own code commit.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: not applicable: the compare maps no chips group (report-compare.mjs:97) and accepted is empty.
+- [x] #3 M3: met when the schema check is green at the first step and at close; RS-13 strict is vacuous while accepted is empty.
+- [x] #4 M4: every field the chips and the slots show traces to the signed field table or a page-text key; the option lists are data, not literals in code.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the two option lists named as deleted from code and the existing components named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock); no mock page file, mock-only text or trial data is in the diff.
+- [x] #8 STORY_OPTION_KEYS and STORY_OPTION_IDS are gone from ReportBinding.tsx and the lists are read from page-table data.
+- [x] #9 proof-slices.json:14 is repointed in its own code commit.
 - [ ] #10 Moved 2026-12-22 to ADOPT.LOADER-2 (RR-1238): item 3 of task-545; not met by this card.
-- [ ] #11 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #12 The six VIEW-S owed entries tagged task-126 are removed and TG3's PINNED_OWNERS, TG4's count, the report-gallery owed pins and the gap pin are re-pinned with prior-pin comments.
-- [ ] #13 The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable; with no counts no chip row is drawn; no chip tree is mounted while the loading branch shows.
+- [x] #11 The checklist stages A to F are in the plan (RR-1242).
+- [x] #12 The six VIEW-S owed entries tagged task-126 are removed and TG3's PINNED_OWNERS, TG4's count, the report-gallery owed pins and the gap pin are re-pinned with prior-pin comments.
+- [x] #13 The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable; with no counts no chip row is drawn; no chip tree is mounted while the loading branch shows.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -713,4 +716,45 @@ Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; corrected by the task-126
 Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrator's design rulings D1 to D6 and the lock ruling, RR-1018 and RR-1292, each reversible). Acceptance 9 now reads as follows: proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts, in its own code commit, because task-267 landed the failure page; this replaces the repoint to task-267, and the undo is to repoint to task-267. The lock is drawn on the chip: a locked chip with count above 0 shows the existing Icon Lock beside the word and keeps the spoken hint house.form_h, while the mock's chip shows the word only and its lock mark sits in the closing row of task-572; the plan records this difference as an M6 line, and the undo is to delete the one Icon node. The chip press is an interim selection until task-565: one function, chipSelected, presses the stored category when its chip has a count above 0 and otherwise the first chip in server order with a count above 0, so one chip is always pressed; closing See details returns it to that default, and closeDetail is not edited. A press is a selection, not an opening. Zero wins over locked: a chip with a count of 0 is dimmed and disabled with no hint and no lock icon, so a vacant lot reads a dimmed Renovate Existing chip; this replaces the scope ruling sentence that said the lock wins on a vacant lot, and the undo is to restore the lock-wins term. M2 does not cover the chip row, because the compare harness view carries no counts and the compare maps no chips group; the task-565 note names that as its first step, and no chips golden is added here.
 
 2026-12-23 taken on the board at lane launch (lane mcchips564, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips564, branch wf2/mcchips564), RR-0240
+
+2026-12-23 commit 0 (lane mcchips564): prereg-MF-152-1.json (round 293; totals copied by script from prereg-MF-158-2.json, round 301, the newest prereg on this tip; rules FE-02, FE-05, FE-15, FE-18, FE-31, FE-74, FE-75 each read RULED by cite-parse isRuled at the parent ca17d434c, B9 result; FE-45 and FE-48 read OWED and are named in words), docs/reports/panels/MF-152.json and the launch review context context-r3.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at this commit and match the plan. First step: report-schema.mjs --check current, RS-14 PASS, RS-15 PASS (M3); the tree starts red on the five TG3 tests (task-126 folded BUILT), the expected red-before of C1.
+
+2026-12-23 C1 (lane mcchips564): the six VIEW-S owed entries tagged task-126 are deleted from report-page.json (owed 38 -> 32); TG3 (pinned 5), TG4 (32), T6 with T6b, the gallery sideProblems and E-GAP (158 gaps, 136 with a task, 22 NO TASK, 49 not a gap, over 207 rows, copied from the regenerated schema page) re-pinned with dated prior-pin comments. Red: docs/reports/red-evidence/MF-152/c1-red.txt (9 failed); generators and changed-line check: c1-generators.txt, c1-changed-lines.txt (fingerprint lines only).
+
+2026-12-23 C2 (lane mcchips564): the option lists are page-table data: report-page.json gains the loader list of eight rows {key, option} after categories; emit-mobile-surfaces.mjs carries it into the report slice (named throw when absent); ReportBinding.tsx loses the two literal arrays and reads the loader rows in STORY_CONTENT_KEYS, storyWordsOf and storyRowsOf (named throw when absent). T1 BC10, T5 baseline, T2 and T4 survive pins. Evidence: c2-red.txt, c2-survive-green.txt, c2-generators.txt, c2-changed-lines.txt, c2-mobile.txt.
+
+2026-12-23 C3 (lane mcchips564): the 8 v21 and entered response fixtures gain counts (nb 4, ren 6 locked, rent 2, computed by categoryCounts); the capture moved the 8 page goldens and the 7 props page goldens built from v21 (counts block and fingerprint only). T10 pins the 8 against categoryCounts; parcels-lookup-page re-pins five route cases to the golden view plus counts and serves the fixture without counts in the counts-absent case (departure: the plan named four lines; the no-concepts case at :312 and the T33 counts-absent case at :356 also read the fixture and are re-pinned the same way); T11 added. Evidence: c3-red.txt, c3-generators.txt, c3-changed-lines.txt, c3-mobile.txt.
+
+2026-12-23 C4 (lane mcchips564): the three category chips: categoryChipsProps and chipSelected in ReportBinding.tsx (counts on PageView, CATEGORY_CHIP, house.form_h in SCREEN_CONTENT_KEYS), the third Renderer in the host's view branch only, six chip class strings in REPORT_PAGE_LAYOUT, house.form_h in the content file and the slice. T3, T12-T20. Departures: the lock Icon colour follows the chip text (ink, white on the pressed chip) so the mark stays visible when pressed; T20 reads the text rule with the press data removed (category is action data not in bindings.json non_display_keys, which is off the Files line). Also from C3: the T31 closed-counts test in report-page.logic was re-pinned to the fixture with counts deleted. Evidence: c4-red.txt, c4-generators.txt, c4-changed-lines.txt, c4-mobile.txt.
+
+2026-12-23 C5 (lane mcchips564): proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts (D4, RR-1336; prior pointer notbuilt task-317, DROPPED), in its own code commit; T22 in proof-slice.logic. Evidence: c5-red.txt; c4-green.txt.
+
+2026-12-23 STATION PASS 7cbfee73b; M2 compare at 26093eb75 ran (o1 open 209, o3 open 203, o7 open 186; none ruled; the chips are not in the drawn compare pages); review inputs: in-out-single.txt (151044 bytes, 47 files), TASK, REPORT.md (seven differences from the plan) in docs/reports/lanes/2026-12-23/mcchips564/; waiting for the output review.
+
+2026-12-23 output review (Output-Grounder-V3, reviewed 344125012): 1 finding, review#1 CONFIRMED LOW (emit-mobile-surfaces.mjs:130, the emit step checks only that loader is a list), 4 dropped after verifying; departures 2, 4 and 5 judged and accepted; GROUNDER.md saved by save-report (dry run first), byte-identical.
+
+2026-12-23 output review round 1 records: review#1 LOW piled (TRIAGE.md, one pile line; the orchestrator records it on task-572, the next card that edits the loader rows and the emit step). No code change, so no fix commit, no second station run and no fix check. check-lane-close.mjs --outcomes: checked 1 ids (single form), exit 0.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcchips564, MF-152, ADOPT.LOADER part 1): the story's option lists (STORY_OPTION_KEYS, STORY_OPTION_IDS) deleted from ReportBinding.tsx and read from the page table's loader rows, emitted into the phone slice; the six VIEW-S owed entries tagged task-126 removed with their pins; the server's chip counts on the eight response fixtures; the three category chips drawn from the server counts (word and lock only, a zero chip dimmed and disabled, a locked chip pressable with the Lock icon and the house.form_h hint, no row without counts, no chip tree while the loading branch shows; the press selects only, the opening is task-565); the proof slice's load-failure row repointed to the landed failure-page test in its own code commit (decision RR-1336 D4).
+
+M5: mobile/src/components/surfaces/ReportBinding.tsx +61 -12 (the two option lists deleted; categoryChipsProps and chipSelected reuse node, the Button/Text/Icon kinds, select_chip and chipOn); mobile/src/components/surfaces/ReportPageHost.tsx +5 -1 (a third Renderer); mobile/src/constants/reportPage.ts +9 -0 (six chip classes in the existing table); mobile/src/generated/surfaces/mobile_parcel_detail.json +37 -2 (generated); src/lib 0; src/components 0 (git diff --numstat ca17d434c 26093eb75 -- mobile/src src/lib src/components).
+M3 (#3): report-schema.mjs --check current at the first step and at close (RS-13 WARN 12, RS-14 PASS, RS-15 PASS; docs/reports/red-evidence/MF-152/close-generators.txt).
+M2: the comparison ran to a result on the second attempt with a private temp folder (the first served the Expo starter page from the shared Metro cache; docs/reports/lanes/2026-12-23/mcchips564/M2.md): o1 open 209, o3 open 203, o7 open 186, none ruled, no green claimed; the chips were not measured (the drawn props pages carry no counts), owner task-565.
+Size: in-out-single.txt 151,044 bytes over 47 files against the 185,000 report line, nothing cut.
+Not met at the close: #10 (moved to ADOPT.LOADER-2, RR-1238). Not proven: the chip row on a device and at 375 px (the three chips may be wider than the screen, so the third is reached by scroll, as plan 2.6 states); counts on a real lot; both for the operator's walk, task-544.
+Departures (the reviewer judged and accepted 2, 4 and 5): (1) parcels-lookup-page needed two re-pins the plan did not list (no-concepts, counts-absent) plus T11; (2) T31 in report-page.logic pinned counts absent, a reader the plan missed, re-pinned to the fixture with counts deleted (c3-refused-t31.txt); (3) T6b is a planted assertion inside the test; (4) the lock icon colour follows the chip text (ink, white when pressed); (5) T20 reads the text rule with onPress removed (category is action data, bindings.json off the Files line); (6) each commit's green hook tail is committed with the following commit; (7) M2 needed a second attempt with a fresh Metro cache.
+Decisions: RR-1336 (the plan decisions D1 to D6, D4 the proof-slice row).
+Validation (the reviewer's, GROUNDER.md "## Validation"):
+- plan: read the card, plan v2 sections 0 to 2.7, and in-out-single.txt lines 1 to 1878 whole.
+- findings: scripts/surfaces/emit-mobile-surfaces.mjs:130, mobile/src/components/surfaces/ReportBinding.tsx:1179, build-animation-content.logic.test.ts diff lines 1624 to 1660.
+- descriptors: none (no descriptor file in the diff; the generated slice read at diff lines 1143 to 1202).
+- milestone: the card Milestone m-3 line; acceptance lines 1 to 13 checked against the diff.
+- exploit: none found; the planted cases T1, T2, T4, T6b, TG3 twin, gallery plant c, T10, T20, T22 read for ability to fail.
+- red-green: docs/reports/red-evidence/MF-152/c1-red.txt, c2-red.txt, c2-survive-green.txt, c3-red.txt, c3-refused-t31.txt, c4-red.txt, c5-red.txt.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-23/mcchips564/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcchips564/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
