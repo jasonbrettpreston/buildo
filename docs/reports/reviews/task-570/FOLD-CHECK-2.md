@@ -1,0 +1,8 @@
+Grounder: Plan-Grounder-H4
+Lane: mcbylaw570
+Checked by: Plan-Grounder-H4
+Read: git diff 2c81b0b2d 6d4db70e5 -- backlog/tasks (one file, the task-570 card: 26 insertions and 1 deletion, board head 6d4db70e5); the card's plan section compared line by line with PLAN-570-v3.txt; docs/reports/reviews/task-572/FOLD-CHECK-2.md (the form); my FOLD-CHECK.md and GROUNDER-PLAN-2.md.
+Compared: the only changes to the task-570 card are the updated_date line (2026-12-23T16:15:00Z to 2026-12-23T16:23:00Z) and the plan review outcome block the tool appended after the last plan line, inside the plan section and before its end marker (a blank line, the summary line "Plan review round 1: 55 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-570/GROUNDER-PLAN.md; triage docs/reports/reviews/task-570/TRIAGE-PLAN.md", and 23 lines of id, severity, the word folded and the first 20 characters of the folded quote; the 23 are the CRITICAL, HIGH and MED ids, one HIGH, regression#1, and 22 MED, as the Final Summary form asks). The plan text above the block, from line 1 to line 401, equals PLAN-570-v3.txt exactly (diff empty apart from the missing final newline in the scratch file). The Description, Files line (with the T18 property test path), size line, acceptance lines and dated notes did not change. No other file in backlog/tasks changed.
+Not blocking, noted: the block quotes are cut at 20 characters, so they identify a line only with TRIAGE-PLAN.md beside them. The card's section 18 still says the fold check rules whether the parse-test conflict is met; FOLD-CHECK.md ruled it (accepted, parse test at C1), and the plan text is not changed after the lock.
+Verdict: PASS
+Plan: task-570 sha256:d5ffa8be61fb
