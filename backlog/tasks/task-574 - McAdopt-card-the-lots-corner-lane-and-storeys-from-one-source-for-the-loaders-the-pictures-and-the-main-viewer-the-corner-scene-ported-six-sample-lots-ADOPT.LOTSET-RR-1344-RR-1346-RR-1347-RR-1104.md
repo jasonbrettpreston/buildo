@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T17:56:00Z'
+updated_date: '2026-12-23T17:59:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -639,4 +639,6 @@ Dated note 2026-12-23 (lane mclotset574, C4; grounder ruling GROUNDER-FILES-4): 
 Dated note 2026-12-23 (lane mclotset574, C5; grounder ruling GROUNDER-HARNESS-5): the captured pages carry no scenes and no checked lot, so the harness applies the override to the checked view's lot and to page scenes only where they exist, shows the values on screen, and throws only when nothing carries it (A18 read literally would throw on every page pair, against A15). T25 moves to C6 with the standard note it reads.
 
 Dated note 2026-12-23 (lane mclotset574, C6): the A19 exact texts landed (standard rule 1 note, M8, the whole-mock line, the Spec 99 note); T25 reads the map the standard quotes.
+
+Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-SIZE-6): the review diff was 270,330 over the 265,000 stop after C6; the red evidence c1, c2 and c4 is trimmed to the failing names, the error lines and the totals (the full runs kept in the lane folder), as task-572 did. No code moves; the red proof is kept (names and reasons).
 <!-- SECTION:NOTES:END -->

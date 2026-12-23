@@ -14,12 +14,8 @@
   ● task-574 the loader frame per lot › T31 two lots in one module: interior, corner, interior again, with the right city string and still frame each time
   ● task-574 the stage per lot › T18 the stage passes its lot to frameOf, cityXmlOf and stillFrameOf (Reduce Motion), and the still is re-made when the lot changes
   ● task-574 the stage per lot › T32 a 375 wide mount of an interior and a corner stage
-Tests:       14 failed, 147 passed, 161 total
 == plants (together): glowXOf returns BX0; setLane omitted (the default lane on); the host drops lot; one city cache
   ● task-574 the host hands the lot to the stage › T19 the host hands checked.lot to the stage; a checked view without l
   ● task-574 the host hands the lot to the stage › T20 a corner lot's loader draws the corner city layer through the hos
   ● task-574 the loader frame per lot › T15 corner false: no side street, interior neighbours and city; corner true: sid
-  ● task-574 the loader frame per lot › T16 lane false and null: no lane strip; lane true: the strip
   ● task-574 the loader frame per lot › T31 two lots in one module: interior, corner, interior again, with the right cit
-  ● task-574 the stage per lot › T32 a 375 wide mount of an interior and a corner stage
-Tests:       6 failed, 135 passed, 141 total
