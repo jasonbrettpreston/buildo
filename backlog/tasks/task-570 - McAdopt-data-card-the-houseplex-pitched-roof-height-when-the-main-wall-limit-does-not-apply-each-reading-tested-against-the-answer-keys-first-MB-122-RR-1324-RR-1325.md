@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T20:28:00Z'
+updated_date: '2026-12-23T20:52:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -573,4 +573,6 @@ Dated note 2026-12-23 (lane mcbylaw570): the build attempt's related run failed 
 Dated note 2026-12-23 (lane mcbylaw570): MB122-RECAP run 2 PASSED on the test stack (2026-12-23 15:00:09, start state restored). The C3 commit lands docs/reports/red-evidence/MB-122/teststack-counts.md (before and after counts for the three types, the q7 diff by key, the four RT lots of the two other types by address, the five q8 lots with the plan D3 note, the rerun-zero proof, the golden compare note) and the output strings of the two panel records.
 
 Dated note 2026-12-23 (lane mcbylaw570; grounder Sonnet-Grounder-C3-570, STOP: no): the station suite on 960b4380c failed one test, src/tests/mcbylaws-conflicts.logic.test.ts '--text prints one candidate id per line': the CLI searches the live register and the new reading (b) row holds the three type words, so it joins the candidate list. Fix: the test-only one-line re-pin adding M-521, in the form of 88cf52112; the Files line on this card copy gains that test path by the standing route (ae587ec1e). Ruling saved in the lane dir as GROUNDER-C3.md.
+
+Dated note 2026-12-23 (lane mcbylaw570): STATION PASS on 56f97c948. Output review round 1 inputs committed: the single-form review diff (check-lane-close.mjs --review-diff task-570, 223,478 bytes, under the 240,000 stop), the TASK file and the lane report.
 <!-- SECTION:NOTES:END -->
