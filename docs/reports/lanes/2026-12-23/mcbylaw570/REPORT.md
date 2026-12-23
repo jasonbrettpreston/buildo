@@ -25,3 +25,10 @@
 - The dev database is not touched: the recompute of the stored lots is task-571 on the operator's typed GO.
 - The step's committed standalone golden post is not re-captured (its compare lists the migration count and the table content hash; plan C3 carries only the counts).
 - Operator item P1: the two RT lots of the detached house and of the house with a secondary suite move with the houseplex (default built; a no reverts by one data edit under RR-1329).
+
+## Close (2026-12-23)
+- Station: FAIL 960b4380c (the conflicts CLI candidate list; fixed by the test re-pin 56f97c948, grounder Sonnet-Grounder-C3-570), PASS 56f97c948.
+- Output review round 1, single form (Sonnet-Reviewer-570): 12 findings CONFIRMED, then re-read on in-out-single-2.txt (GROUNDER-2.md, after the Files line declared the system map): 13 CONFIRMED (0 CRITICAL, 0 HIGH, 0 MED, 3 LOW, 10 NIT), 3 dropped; TRIAGE.md: review#6 wontfix, the rest piled; no fix after the review.
+- Size: 232,331 bytes (check-lane-close --review-diff, input 2), under the 240,000 stop.
+- Test stack (MB122-RECAP run 2, PASS 2026-12-23 15:00:09, start state restored): 4,116 rows of 1,372 lots move on the three pitched rows only; q1b, q2, q3, q4 = 0; q8 0 to 5 (plan D3); no computed value moved; rerun writes zero.
+- Open for the operator: item P1 (the four RT lots of the two other types, 235-239 and 251-257 Roywood Dr, peak 10.5 and wall 7.748 after, not evaluated and unregulated before); task-571 (dev recompute on the typed GO).

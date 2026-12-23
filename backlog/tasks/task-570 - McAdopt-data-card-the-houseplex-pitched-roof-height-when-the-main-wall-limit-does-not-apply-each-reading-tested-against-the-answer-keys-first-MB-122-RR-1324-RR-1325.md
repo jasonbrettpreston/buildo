@@ -4,11 +4,11 @@ title: >-
   McAdopt data card: the houseplex pitched-roof height when the main wall limit
   does not apply, each reading tested against the answer keys first (MB-122;
   RR-1324, RR-1325)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T21:01:00Z'
+updated_date: '2026-12-23T21:05:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -36,6 +36,7 @@ references:
   - docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER.md
   - docs/reports/lanes/2026-12-23/mcbylaw570/TRIAGE.md
   - docs/reports/red-evidence/MB-122/teststack-counts.md
+  - docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER-2.md
 type: build
 ordinal: 241210
 ---
@@ -585,6 +586,8 @@ Dated note 2026-12-23 (lane mcbylaw570): output review round 1 ruled (GROUNDER.m
 Dated note 2026-12-23 (lane mcbylaw570): the close check refused one path off the Files line, the regenerated system map of 580595f8f (landed alone, grounder-ruled); remedy as the refusal names: the Files line of this card copy declares it (the standing route, as for prereg 2 and the conflicts test). The Final Summary gains the review round block line the close check names.
 
 Dated note 2026-12-23 (lane mcbylaw570): the close check then refused GROUNDER.md's Diff-sha256: the review diff is cut by the Files line, and declaring the system map widens it, so the reviewed diff no longer equals the task range. Remedy in the review-form rule: a re-review on in-out-single-2.txt (never over the first) at the new tip, its text saved as GROUNDER-2.md; round 1's TRIAGE outcomes carry over. Status back to RUNNING until that close.
+
+Dated note 2026-12-23 (lane mcbylaw570): GROUNDER-2.md (13 CONFIRMED, none above LOW) on input 2; TRIAGE.md adds review#13 (piled); outcomes checked (13 ids); closing BUILT.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -592,17 +595,17 @@ Dated note 2026-12-23 (lane mcbylaw570): the close check then refused GROUNDER.m
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Built (lane mcbylaw570, MB-122 with MF-160, reading (b) of RR-1340): where the pitched-run main wall cell is not a number (the RM houseplex, no main-wall cap; RT, no main-wall rule), roof_allowance_pitched_m is the overall height limit less the wall storeys at the storey rule, one floor assembly and the first floor above grade, so the unchanged peak row gives the height limit less 2.512 m per storey not built, and main_wall_height_fit_pitched_m is the built storeys stacked; reading row reading:pitched_peak_at_overall_height_limit (medium); two own texts and two audit whys; register row M-521 with the M-499 and M-461 dated-note rows; Spec 78 P5 note; Spec 133 regenerated (cap 142,000).
 
-Work commits: C0a 2213b5e5e, C0b 03badce6b, C1 b398cfabd (result table), 580595f8f (system map), 8b7047cdd (prereg 2, round 313), C2 0fe0227f4 (build, round-96 inside), C3 960b4380c (test-stack counts, panel output strings), 56f97c948 (conflicts CLI re-pin, station fix); review records e5f304b96, f25dcb442.
-Plan review round line: round 1 at the plan (lens set and three seats, every finding ruled in GROUNDER-PLAN.md and TRIAGE-PLAN.md); output review round 1 (single form, Sonnet-Reviewer-570): 12 findings CONFIRMED, 0 CRITICAL, 0 HIGH, 0 MED, 3 LOW (review#6 wontfix, review#10 and review#12 piled), 9 NIT piled; 3 dropped. No fix after the review.
-Size: 223,478 bytes (check-lane-close --review-diff at 56f97c948), under the 240,000 stop.
+Work commits: C0a 2213b5e5e, C0b 03badce6b, C1 b398cfabd (result table), 580595f8f (system map), 8b7047cdd (prereg 2, round 313), C2 0fe0227f4 (build, round-96 inside), C3 960b4380c (test-stack counts, panel output strings), 56f97c948 (conflicts CLI re-pin, station fix); review records e5f304b96, f25dcb442, f7387bfc3 (Files line declares the system map), 5ad4d3a47 (input 2), GROUNDER-2.md.
+Plan review round line: round 1 at the plan (lens set and three seats, every finding ruled in GROUNDER-PLAN.md and TRIAGE-PLAN.md); output review round 1 (single form, Sonnet-Reviewer-570; round 1 on in-out-single.txt, GROUNDER.md; round 2 re-read on in-out-single-2.txt at 5ad4d3a47 after the Files line declared the system map, GROUNDER-2.md): 13 findings CONFIRMED, 0 CRITICAL, 0 HIGH, 0 MED, 3 LOW (review#6 wontfix, review#10 and review#12 piled), 10 NIT piled; 3 dropped. No fix after the review.
+Size: 232,331 bytes (check-lane-close --review-diff at 5ad4d3a47; 223,478 before the system map was declared), under the 240,000 stop.
 Station: FAIL 960b4380c (mcbylaws-conflicts --text candidate list, fixed by the test re-pin 56f97c948), PASS 56f97c948.
 Red then green: red-run.txt (23 failed on the result-table tree, T10a and T6 green as locks); green at 0fe0227f4 (pre-commit related run 293 of 293) and the station.
 Test stack (MB122-RECAP run 2, PASS 2026-12-23 15:00:09, start state restored; no dev write): 4,116 rows of 1,372 lots move on the three pitched rows only (detached_houseplex RM 1,366 and RT 2, detached_house RT 2, house_with_secondary_suite RT 2) to computed; q1b, q2, q3, q4 = 0 for the three types; q8 0 to 5 (plan D3, the five lots in teststack-counts.md); no computed value moved; rerun writes zero.
 M3 (#11): report-schema.mjs --check current at close; RS-13 WARN (12). M5 (#13): mobile/src +0 -0, src/lib +0 -0, src/components +0 -0; reused: the evaluator, the fitted family, the existing logic variables and the MB121-RECAP job form.
 Pending operator item P1 (default built, a decision under RR-1311): the RT lots of the detached house and the house with a secondary suite move with the houseplex; a no reverts them by one data edit under RR-1329.
-Departures (each grounder-ruled, card notes): the loop round record lands in the build commit and C4 drops; prereg 2 and the conflicts test join the Files line of this card copy; the system map lands alone.
+Departures (each grounder-ruled, card notes): the loop round record lands in the build commit and C4 drops; prereg 2, the conflicts test and the system map join the Files line of this card copy; the system map lands alone.
 Hand-overs: task-571 runs the dev recompute on the operator typed GO, carries M2, and re-counts dev (review#12 wording).
 Validation (the reviewer's, GROUNDER.md "## Validation"): plan, findings, descriptors (none), milestone (acceptance lines only), exploit (none), red-green (red-run.txt and the test-stack run).
 
-Review round 1: 0 fixed, 0 task, 0 ruling, 1 wontfix, 11 pile; grounder docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcbylaw570/TRIAGE.md
+Review round 2: 0 fixed, 0 task, 0 ruling, 1 wontfix, 12 pile; grounder docs/reports/lanes/2026-12-23/mcbylaw570/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcbylaw570/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
