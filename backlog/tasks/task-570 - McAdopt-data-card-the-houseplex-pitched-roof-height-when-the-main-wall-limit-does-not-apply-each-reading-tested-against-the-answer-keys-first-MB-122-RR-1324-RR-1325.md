@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T17:05:00Z'
+updated_date: '2026-12-23T17:11:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -563,4 +563,10 @@ Dated note 2026-12-23 (lane mcbylaw570): the first build attempt was refused by 
 Dated note 2026-12-23 (lane mcbylaw570; grounder Sonnet-Grounder-C2-570, STOP: yes): the build is staged, not committed. The loop gate needs a new MB-122 prereg added by the commit directly below the build (loop-gate-context.mjs findPreregFor, head-prereg) listing the re-pinned confidence-test line; prereg-MB-122-2.json (round 313, claimed) is written but is not on the Files line, and the lane may not edit the Description. Round-96 moves into the build commit and C4 drops (ruled). The system map went alone in 580595f8f. Ruling: ~/Buildo-scratch/lanes-20261223/mcbylaw570/GROUNDER-C2.md.
 
 Dated note 2026-12-23 (lane mcbylaw570): stop lifted. Orchestrator answer: the lane widens the Files line on its own card copy (the RR-0570 route; precedent ae587ec1e), as Sonnet-Grounder-C2-570's first ruling ruled the prereg in; the Files line now names scripts/analysis/bylaw-validation/coa-expected/prereg-MB-122-2.json, nothing else in the Description changed. The grounder's lift is in GROUNDER-C2.md (third answer). Order: prereg 2 with this file, then the loop round record written last, then the build commit; the C4 record commit drops (ruled).
+
+Dated note 2026-12-23 (lane mcbylaw570): the build commit carries the loop round record round-96 (increment 1, revert), written last by the loop tool after the index was final, as task-191's round-95 was.
+
+Dated note 2026-12-23 (lane mcbylaw570): the build attempt with the round record was refused by the decision-log arm K (FAIL:K:no-conflict-check:M-521): the new register row used a plain 'Conflict check' sentence, not the bold marker register-conflicts.mjs reads, and its type search (houseplex, exception, detached) returns 15 rows. Remedy as the refusal names: the row's conflict paragraph now carries the marker and names each of the 15 rows and every applied rule with its own verdict (all no conflict); arm K passes on the row; no other text changed.
+
+Dated note 2026-12-23 (lane mcbylaw570): the build attempt's related run failed three new P8 tests, each a test fault: the T1 plant expected a peak value above the limit, but the peak row's asserted bound refuses it (fitted_height_above_max), which the test now asserts; the T5 E4 plant made main_wall_height_m optional on the three rows only, but wall_storeys and the other rows reading it also report absent_target, so the plant now marks every row reading it; the once-each count looked for '| M-521 |' but the register row is '| **M-521** |'. Test-only fixes before any review.
 <!-- SECTION:NOTES:END -->

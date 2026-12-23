@@ -146,11 +146,12 @@ describe('T1: the static locks (catalogue, switchboard, building types, words an
     }
   });
 
-  it('218 switches: the 208 kept in place, then the nine row switches and the 6b revision switch, all ON', () => {
-    expect(SWB.rows).toHaveLength(218);
+  it('219 switches: the 208 kept in place, then the nine row switches and the 6b revision switch, all ON, then the reading (b) row', () => { // MB-122 (task-570, RR-1340, named re-pin): was 218 switches
+    expect(SWB.rows).toHaveLength(219);
     const ids = (SWB.rows as Json[]).map((r) => r.id);
-    expect(ids.slice(208)).toEqual([...FIT_IDS.map((id) => `formula:${id}`), REVISION_SWITCH]);
-    expect((SWB.rows as Json[]).slice(208).every((r) => r.state === 'on' && r.kind === 'formula')).toBe(true);
+    expect(ids.slice(208, 218)).toEqual([...FIT_IDS.map((id) => `formula:${id}`), REVISION_SWITCH]);
+    expect([ids[218], (SWB.rows as Json[])[218]!.kind, (SWB.rows as Json[])[218]!.state]).toEqual(['reading:pitched_peak_at_overall_height_limit', 'reading', 'on']);
+    expect((SWB.rows as Json[]).slice(208, 218).every((r) => r.state === 'on' && r.kind === 'formula')).toBe(true);
     const rev = (SWB.rows as Json[]).find((r) => r.id === REVISION_SWITCH) as Json;
     expect(rev.reason).toContain('6b is the ordering slot after 6');
     expect(rev.reason).toContain('RR-1022 Q4');

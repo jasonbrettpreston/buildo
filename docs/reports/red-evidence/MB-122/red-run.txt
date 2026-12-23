@@ -1,0 +1,32 @@
+# MB-122 red run (task-570): commit attempt on the result-table tree b398cfabd with only the test, fixture and task files staged; the pre-commit related run refused it (exit 1). Test lines only, from the hook output.
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcbylaw570
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcbylaw570
+   × T18 reading (b): the pitched peak never exceeds the height limit (MB-122, RR-1340) > peak <= H, wall <= peak, peak - wall = H - n(c + f) - f, no NaN, over random H, n and w <= n 15ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0179 detached_houseplex 3ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0289 detached_houseplex 0ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0399 detached_houseplex 0ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0457 detached_houseplex 0ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0461 detached_houseplex 0ms
+   × P1: the McProof answer key (fitted-pitched.json, 24 lines on 15 golden lots) > A0562 detached_houseplex 0ms
+   × P2: the independent bounds first, then the identity, then the counts > the counts: 69 computed, 6 refused; floor above walls 35; above 3 storeys 19; pitch above 1 9; height not evaluated 0 0ms
+   ✓ P8: reading (b), RR-1340 (MB-122) > T10a the result table: B_ROWS reproduce b of b_table and b_edges and OLD_ROWS reproduce c, on all 75 cases and every edge 1066ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T1 the six RM houseplex peaks equal H - (n - w) x (c + f) from the cells alone (n, w pinned; H from the height_m cell), and E5 drops one storey 3ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T1 the bound: on all 75 cases and every edge the peak is at most height_max_m (acceptance #3); planted: the parapet added on the (b) branch breaks it (red) 112ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T2 the walls: the six are 10.26; wall <= peak and 0 <= peak - wall <= H on every case and edge; planted: the (b) wall stacking min(wall_storeys; storeys_max) on E5 (red) 0ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E1: the catalogue gives the b column of the result table 7ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E1d: the catalogue gives the b column of the result table 6ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E1s: the catalogue gives the b column of the result table 7ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E2: the catalogue gives the b column of the result table 7ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E5: the catalogue gives the b column of the result table 5ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 edge E7: the catalogue gives the b column of the result table 7ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 the named words: E3 keeps no_candidate, E4 and E10 missing_input:absent_target, E7 an unlimited peak and allowance with no value, E8 terminal_not_allowed 99ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T5 planted: main_wall_height_m optional on the three rows takes (b) on E4; E3 turned not applicable takes (b); E7 with a numeric height limit gives a number (each red) 7ms
+   ✓ P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T6 the differential: where the wall cell is a number (69 cases), on E9 and the INC5-P lots, the three rows equal today's texts in status, value, reason and flags; every gfa_* row and roof_pitch_a on all 75 cases 599ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T8 the reading row and the stored switches lists (N1): the allowance and wall rows list the new reading, the peak row on a (b) case lists both; the weakest confidence word does not move 0ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T10b the three catalogue rows carry the plan texts: the allowance and wall expressions equal B_ROWS, the peak row is unchanged and lists kept_slope 1ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > T17 the fitted-family own texts of the peak and the wall are true on the (b) lots; the other three own texts keep their parent sha 1ms
+   × P8 (build): reading (b) in the catalogue, RR-1340 (MB-122) > the register row of reading (b) and its two dated-note rows appear exactly once each in Spec 69a 2ms
+ Test Files  2 failed (2)
+      Tests  23 failed | 56 passed (79)
