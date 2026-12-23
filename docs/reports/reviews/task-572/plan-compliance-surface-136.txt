@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.837Z file_sha256=9bab65747454e7d0c72df49952275bcf75561c70fa29164f8e0fe854c2ce3cba prompt_sha256=cc587bd185a6c5a829ba3644023b162062986db59fede6985f7ead2212540232
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — PLAN-572-v1 §2.9 "At scale > 1 it returns base, and the row cuts with an ellipsis (V21_RF false)" — the plan draws the working word on the size line at large text, the opposite of the accepted clause, resting only on a planner note whose own status is "The plan review rules on this reading" (no grounder ruling pasted) — record the grounder's written ruling on the reading at plan review, or implement line 18 as written.
+
+BUG severity=HIGH — acceptance #12 "the three numbers from counts with the Locked or Unlocked mark and the View report button, in one closing with a kind parameter" — PLAN-572-v1 §2.10 "no Unlocked chip, which is the renovation closing's, task-537" — the plan draws the locked mark only and never names the locked or unlocked parameter the card requires ("one closing with a locked or unlocked parameter so task-537 reuses it"), so task-537 cannot reuse the closing — add the kind parameter to the closing node with the closed branch that would draw the Unlocked chip, the main page passing locked.
+
+DEFER severity=MED — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — PLAN-572-v1 §0.2 "rules[] = FE-02, FE-05, FE-06, FE-15, FE-18, FE-31, FE-35, FE-54, FE-74, FE-75" — the plan lists fe.15 as binding yet no canary a to f appears in its acceptance lines, checklist A to F or M1 to M7 — add the six canary exit lines to the plan or cite the McFront proof plan and acceptance that carry them.
+
+DEFER severity=LOW — acceptance #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card" — PLAN-572-v1 §13 "Open items, with owners" — task-545 is never mentioned in the plan, so the close action of the superseded card is unowned — add a close step that has task-545 lines 5 to 11 answered not applicable, citing task-572.
+
+DEFER severity=LOW — acceptance #13 "a test proves the last piece lands settleBeat before the closing" — PLAN-572-v1 T35 "If red: stop and report (lSettleFix not ported)" — the plan asserts the settleBeat gap but gives no in-scope path to make the assertion true if it is red at the lane head — name lSettleFix in scope or record the stop and report as the ruled outcome before plan-lock.
+
+MET — fe.05 — PLAN-572-v1 §9 "report-no-maths: not changed. It scans BuildAnimation, the host and ReportBinding as binding modules (bindings.json); every number stays in buildFrame" — the new numbers and roll stay in the pure frame module, no maths added to the bindings.
+
+MET — fe.06 — PLAN-572-v1 §2.10 "In the no-number form the digits roll to the sample and then read build.not_evaluated (standard rule 6)" — a pending option or unreadable figure reads not evaluated, never 0.
+
+MET — fe.18 — PLAN-572-v1 §11 M4 table "count word | counts[].word, page-text key the server fills" and "Skip text | checked.skip.text, server checked view" — every shown field traced to the server response or a content key.
+
+MET — fe.31 — PLAN-572-v1 §2.10 "built only from COMPONENTS (View, T, Button, Icon, SvgXml), with no new component" and M7 "Every node is an existing component (RR-1329)" — no new component kind, library or binding, every string from content.
+
+MET — fe.48 — PLAN-572-v1 §11 M7 "No mock page file, scene, trial data or sample value (Q11, RR-1287)" — the mock stays a design input, not copied into the repo.
+
+MET — fe.54 — PLAN-572-v1 T28 "closeFrameOf throwing calls onFailed once" — a failure in the closing shows the existing error state, not a blank stage.
+
+MET — fe.75 — PLAN-572-v1 §2.8 "The stage gets onOpen and counts (story.page.counts) and screen" — the phone draws the server's counts and counts nothing itself.
+
+REJECT — fe.05 — the starter by-laws count 4,356 is a literal in a table, not from McBylaws — RR-0770 (pasted) rules the animation check list fixed content, listAt already shows the same constant and no component types it.
+
+REJECT — fe.36 — the Skip press swaps the view by local state (skipped) — the story stage is one screen, Skip does not change the route, and the end-area View report still opens the report through the existing onOpen path.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 3
+Rules met: fe.02, fe.05, fe.06, fe.18, fe.24, fe.31, fe.36, fe.48, fe.54, fe.75
+
+---
+⏱  171649ms (171.6s)
+📊 Tokens — total: 63768, input: 37264, output: 26504, reasoning: 25297

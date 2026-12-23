@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.830Z file_sha256=a277c61267e36d82d95d54f10f3a7ae692b5d189083706430089366039768114 prompt_sha256=f79eb8cc338f991f9747d3da1f94583e5176754e97f33c818b9d73b57331729e
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — PLAN 2.10 "numberOfLines 1 with an ellipsis at scale > 1" and PLAN 2.9 "At scale > 1 it returns base, and the row cuts with an ellipsis (V21_RF false)" — the plan draws the working word on the size line above scale 1 and rests the departure only on a planner dated note ("The plan review rules on this reading") that carries no operator or grounder ruling, and no test names the cut at 200 percent — either draw the word on its own line, right-aligned, when fontScale > 1 with a 200 percent assertion, or obtain the ruling on the V21_RF reading and record it in CONFLICTS with its undo before plan-lock
+BUG severity=HIGH — AC #12 "in one closing with a kind parameter" (and card item 4 "one closing with a locked or unlocked parameter so task-537 reuses it") — PLAN 2.10 "the locked one dimmed in L.closeNumOff with a chip of Icon Lock + build.close.locked ... no Unlocked chip, which is the renovation closing's, task-537" with T37 "the main closing draws Locked once and Unlocked nowhere" — the closing is described with the lock mark hardcoded and no kind or locked-unlocked parameter appears in 2.9 closeFrameOf(tc, h, w, H0) or 2.10, so the reuse contract the clause requires is not built here and task-537 would have to reopen the closing — add the kind parameter to the closing inputs and node in 2.9 and 2.10, with a test that the unlocked kind draws the Unlocked chip
+DEFER severity=MED — AC #13 "The closing timings are rows of BUILD_TIMING (a close group) and BUILD_STAGE.listWin, equal to the mock's values (:3322, :3343, :3344, :3372, :3441)" — PLAN 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" — two rows, skipOut 220 and listOut 300, lie outside the five mock lines the clause names and carry no mock cite anywhere in the plan, and the card's row name closeReframe is renamed reframe — cite the mock lines for skipOut and listOut or drop them to the five named rows, and use the card's key name closeReframe
+DEFER severity=LOW — AC #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card." — PLAN 0.1 "RR-1221: nothing is cut or deferred. Every acceptance line is built here or named in CONFLICTS with its owner." and PLAN 0.1 "Each is kept with its undo (NOTES)" — no CONFLICTS section and no NOTES section appear in the plan text under review, and the task-545 supersession is recorded in none of sections 10, 11 or 13 — add the CONFLICTS and NOTES sections the plan cites, listing the task-545 item 3 supersession and each ruled difference with its undo
+MET — AC #16 — PLAN 2.2 — the 14 Trade keys plus 11 build and shell keys make the 25 words under the mock's keys, and T19 and T22 re-pin 57 to 82 with prior-pin comments
+MET — AC #17 — PLAN 2.3 — the emit step grows a per-row object, string key and option and pinned-length check that throws with the row index, with the planted bad row in T20 and the loaderOf test in T21
+MET — AC #14 — PLAN section 10 — stages A1-A5, B1-B10, C1-C6, D1-D5, E1-E6 and F1 each carry a result line
+MET — AC #10 — PLAN 2.8 "showSkip is staged && !reduceMotion && !skipped && elapsed ≥ checked.skip.after_ms && the closing is not over" with T13, T12 and T27 covering after_ms, the page not in and Reduce Motion
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 4
+Rules met: none
+
+---
+⏱  92880ms (92.9s)
+📊 Tokens — total: 39116, input: 24110, output: 15006, reasoning: 14022

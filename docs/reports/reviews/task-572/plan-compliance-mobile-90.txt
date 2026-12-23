@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.823Z file_sha256=d5c415e0917fdf06062bc557b27adc1ff65b712ad874dc4d711ba1c035336bdb prompt_sha256=04cc69b09d4781b0df4141fb01e0fa65819623e0a473b0515f4682632484517d
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — PLAN-572-v1 §2.10 "at large text the working word stays on the size line and is cut, it does not take a line of its own" — clause unmet: the working word is kept on the size line at text scale above 1 — implement the own-line right-aligned word at scale above 1 with the 200 percent cut and update T18
+BUG severity=HIGH — #12 "in one closing with a kind parameter" and "with the Locked or Unlocked mark" — PLAN-572-v1 §2.10 "no Unlocked chip, which is the renovation closing's, task-537" — clause unmet: the closing has no kind/locked parameter and no Unlocked mark; task-537 reuse is deferred — add the kind/locked parameter and Unlocked mark to this closing or record a grounder amendment to #12
+BUG severity=HIGH — Description 5 "the ported MOTION rules govern the closing reframe only" — PLAN-572-v1 §2.9 "grow y over govT = max(700, 1000*MOTION.needT(px, MOTION.lims(w).P))" — clause unmet: MOTION governs the grow as well as the reframe, and T3 requires governed grow — use the fixed grow value or record a grounder ruling that widens the MOTION scope
+DEFER severity=MED — #4 M4 "every field the loader and the closing show traces to the signed field table or a page-text key" — PLAN-572-v1 §11 "starter figure 4,356 and unit | BUILD_LIST regulations n (constants/buildAnimation.ts:120), a TABLE CONSTANT, not a stored value; unit build.bubble.start.unit (page text)" — shown 4,356 count is not traced to the signed field table or a page-text key — trace it to the signed table or page-text key, or record a grounder ruling
+DEFER severity=LOW — #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card" — NONE — the plan contains no close action answering task-545 acceptance lines 5 to 11 — add a close step citing this card
+MET — #9 — PLAN-572-v1 §5 T6 — T6 proves label1/2/3 at heights 700, 800, 950 and width 360 narrow x0.92
+MET — #10 — PLAN-572-v1 §2.8 and §5 T10-T13, T27 — Skip after_ms in top bar, page-ready gating, Reduce Motion no Skip/closing
+MET — #11 — PLAN-572-v1 §2.9 and §5 T8-T9 — listRowsOf/noListBelowH 700 and one-line rows
+MET — #13 — PLAN-572-v1 §2.1 and §5 T35 — close timings in BUILD_TIMING/BUILD_STAGE and settleBeat test
+MET — #16 — PLAN-572-v1 §2.2 and §5 T19 — 25 keys added under mock keys with re-pins
+MET — #17 — PLAN-572-v1 §2.3 and §5 T20 — emit checks objects, string key/option, 8 rows, bad-row test
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 5
+Rules met: none
+
+---
+⏱  142879ms (142.9s)
+📊 Tokens — total: 51794, input: 28331, output: 23463, reasoning: 22689

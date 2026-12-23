@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-23T10:35:57.834Z file_sha256=7f9432e4305c1a315d0b1008353a1cc3d74fa50a91391d73eff21de82e166869 prompt_sha256=90d604d9cd353128e6759bb110d19881977fff7716b95317a2e266ac14ac81ea
+🔍 Lens review of docs/reports/reviews/task-572/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 5 T18 "two word T nodes in the alert line, numberOfLines 1; at fontScale 2 no second line" and plan 2.9 "At scale > 1 it returns base, and the row cuts with an ellipsis (V21_RF false)." vs design acceptance #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — the person who set large text gets the working word squeezed onto the size line beside the digits and unit and cut to an ellipsis, so the only sign the app is still working is unreadable, while the approved line gave it its own full-width line — draw the working word on its own line, right-aligned, cut at 200 percent when text scale is above 1 as acceptance line 18 states, and let the operator rule the conflicting reading before the other one is built.
+
+DEFER severity=MED — plan 2.8 "showSkip is staged && !reduceMotion && !skipped && elapsed ≥ checked.skip.after_ms && the closing is not over" vs plan 2.9 "skip 1 - prog(tc/220);" — the top-bar Skip pill stays visible and pressable through the closing's reframe (900 ms) and grow, while the stage's own skip fade ends at 220 ms, so a press during the closing changes nothing the person can see — end the top-bar Skip on the closing's first frame with the same 220 ms fade so the pill and the press agree.
+
+DEFER severity=MED — plan 2.10 "Word row: two stacked T nodes (cur at q, prev at 1-q), a sibling at the right of line 2." — the outgoing and incoming working word sit at the same spot in the node tree, so a screen reader reads both words over each other about every 1.5 seconds for the length of the story — hide the outgoing node from accessibility or give the pair one accessible label.
+
+BUG severity=MED — plan 11 M4 "headline | checked.summary (server) and build.now_s_yours_explore (page text, Q4) | empty server text: no node" vs design acceptance #12 "The closing draws the brand line, Your report is ready, the headline, the three numbers" — the plan names no page-text key for the "Your report is ready" line and drops the node when the server's summary is empty, so the person can reach a closing that is missing that approved line — name the key for "Your report is ready" as page text and draw it whether or not the server sends a summary.
+
+DEFER severity=LOW — plan 11 M4 "4,356 is an illustrative count, the same for every lot" vs design card item 1 "the starter state before Option 1 (the pin, the address and the by-laws count)" — the person reads 4,356 as the by-law count of their own lot although every lot shows the same figure — ruled fixed content (RR-0770) and the same figure already shows in the list today, so leave it for the operator's phone walk.
+
+REJECT — plan 2.10 "no Unlocked chip, which is the renovation closing's, task-537" — an unlocked count shows number and word with no Unlocked mark although acceptance #12 says "with the Locked or Unlocked mark" — matches the pinned mock, where only the locked count is dimmed and chipped, and the difference is recorded and ruled (M6, RR-1191 (11)).
+
+VERDICT: FAIL on the person's experience
+States checked: first view (intro, band, starter bubble before Option 1), loading (three bubble classes, size row, working word, 3/2/0 list rows), Skip (after after_ms, mid-story, before first frame), closing (three counts, zero count, missing counts, lock marks, View report), page-not-in hold after Skip, error (request fails, draw throws), Reduce Motion still state, large text, narrow width and tablet, empty address; cannot see: offline, the text of checked.summary and house.form_h   Dead ends found: 1 (Skip press during the closing changes nothing visible; no trapped state)
+
+---
+⏱  149236ms (149.2s)
+📊 Tokens — total: 65859, input: 43408, output: 22451, reasoning: 21546

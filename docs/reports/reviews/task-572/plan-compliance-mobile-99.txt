@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.827Z file_sha256=b57d9fe7778af214c90780706692dfb0c00359112661aec6ca0ccccfb17e9e8d prompt_sha256=5212ff0711fa534928dd955320ff4c4fccfad4ddb5d43ab8d0f4b20687b1e23a
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — plan 2.9 "At scale > 1 it returns base, and the row cuts with an ellipsis (V21_RF false)" and T18 "at fontScale 2 no second line" — the clause's own-line, right-aligned word at scale above 1 is not built; the plan implements the opposite (same size line, cut) and rests only on a planner dated note "acceptance line 18 is read as the mock draws it ... The plan review rules on this reading", which is not an operator ruling or a grounder ruling — either build the own-line right-aligned word at scale above 1 or have acceptance line 18 re-issued by the grounder/operator before plan-lock, and cite that re-issue in section 11.
+
+BUG severity=HIGH — Acceptance #12 "in one closing with a kind parameter" and card item 4 "one closing with a locked or unlocked parameter so task-537 reuses it" — plan 2.10 "no Unlocked chip, which is the renovation closing's, task-537" and T37 "the main closing draws Locked once and Unlocked nowhere" — the single closing is built with no kind/locked-unlocked parameter anywhere in the plan (2.9 closeFrameOf and 2.10 closing node take none), so task-537 cannot reuse it as the clause requires — add the kind (locked/unlocked) parameter to closeFrameOf and the closing node, default locked, with T37 asserting the locked default draws Locked and no Unlocked chip, and name task-537 as its consumer.
+
+DEFER severity=LOW — Acceptance #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card" — plan sections 10, 11 and 12 name no task-545 obligation (NONE) — the supersession duty is never carried into the plan's checklist, M lines or lane process — add a checklist line and a close-record step that answers task-545 lines 5 to 11 not applicable, citing task-572.
+
+DEFER severity=LOW — Acceptance #13 "a close group: closeReframe 900, settleBeat 300, fade 250, bubbleOut 360, grow 700" — plan 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" — the clause's row is renamed reframe and two rows the clause does not name (skipOut 220, listOut 300, driving the Skip fade and list fade) are added — name the row closeReframe as the clause and the mock key do, and record skipOut/listOut as mock-derived under a ruling line or drop the extra fades.
+
+MET — Spec 99 §6.5 "A render gate condition ... MUST evaluate to the same value across consecutive renders unless an intentional state transition occurred" — plan 2.8 "While the closing shows (staged && screen === 'ready' && !reduceMotion) the end-area Renderer :256 is not drawn" — no new gate reads isFetching; the new conditions are screen, skipped and reduceMotion, and the gate-stability test is left unchanged.
+MET — Spec 99 §2.1 and §3 "Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror" — plan 2.6 "useReportScreen gains `skipped` state and skip()" — skipped lives in the hook, no Zustand store, no MMKV blob and no persisted field, so §8.5 enumeration and the Layer 4a PII boundary are untouched.
+MET — Acceptance #13 "buildFrame.ts types none of them; no second timing table exists; a test proves the last piece lands settleBeat before the closing" — plan 2.1 "Every timing lives here because F10 refuses typed numbers of 100 or more" and T35 "turnStart(8)+landAt(8)+close.settleBeat ≤ CLOSE_AT" — all timings sit in BUILD_TIMING, T34 keeps the F10 pin, T35 proves the settle.
+MET — Acceptance #17 "the emit step checks each loader row is an object with a string key and option and the pinned length, with a test that plants a bad row" — plan 2.3 "each loader row is an object, key and option are non-empty strings, and there are exactly 8 rows" with T20 "emit shape planted bad row".
+MET — Acceptance #11 "a row is one line and a long row is cut; none wraps" — plan 2.9 "listRowsOf(h, scale) ports mock :7594: 0 when h < 700, 2 when scale ≥ 1.45 and h < 770, else 3" with T8/T9 and the kept numberOfLines 1 at listRowOf.
+MET — Acceptance #10 "Skip ... shows from the loader's first frame by the server's after_ms ... under Reduce Motion no loader plays, so no Skip and no closing" — plan 2.8 "showSkip is staged && !reduceMotion && !skipped && elapsed ≥ checked.skip.after_ms" with T13 and T27.
+MET — Ruling RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist" — plan 2.10 "It is built only from COMPONENTS (View, T, Button, Icon, SvgXml), with no new component" — T26 keeps markXmlOf and wordmarkParts.
+MET — Ruling RR-0770 "The checklist on the animation no longer pulls" — plan M4 "4,356 is an illustrative count, the same for every lot (RR-0601 to RR-0603; RR-0770, the check list pulls no live information)".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 2
+Rules met: none
+
+---
+⏱  70471ms (70.5s)
+📊 Tokens — total: 61432, input: 50321, output: 11111, reasoning: 9779

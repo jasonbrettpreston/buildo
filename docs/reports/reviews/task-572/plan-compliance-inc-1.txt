@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.823Z file_sha256=293c429ef096fc6f0371a9db798b078441e7910549225a2ddd1ffafdbcbd75f1 prompt_sha256=a1a5c778915fca10e68a3fd205f83506f12e23006330c0ae4863c8e028a1a440
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #12 "the three numbers from counts with the Locked or Unlocked mark and the View report button, in one closing with a kind parameter", card item 4 "one closing with a locked or unlocked parameter so task-537 reuses it" — plan section 5 T37 "the main closing draws Locked once and Unlocked nowhere", and 2.10 "The closing node is new because no closing exists. It is built only from COMPONENTS (View, T, Button, Icon, SvgXml), with no new component." — the plan names no kind or locked parameter on the closing node anywhere in 2.9, 2.10 or section 5, so task-537 cannot reuse one closing as the clause requires — add the kind (locked/unlocked) parameter to the closing node and a test that renders both kinds.
+
+BUG severity=HIGH — acceptance #18 "and at text scale above 1 on its own line, right-aligned, cut at 200 percent" — plan 2.9 "At scale > 1 it returns base, and the row cuts with an ellipsis (V21_RF false)." and T18 "at fontScale 2 no second line" — the plan draws the working word on the size line at text scale above 1, the opposite of the pasted line; the dated planner note "acceptance line 18 is read as the mock draws it: at large text the working word stays on the size line and is cut ... The plan review rules on this reading" is a note still awaiting a ruling, not a ruling that amends the clause — draw the word on its own line, right-aligned, above scale 1, or obtain the grounder's ruling amending #18 before plan-lock.
+
+DEFER severity=LOW — acceptance #16 "the content-key pins are re-pinned with prior-pin comments" — plan T19 "the want list gains the 24 build keys (prior-pin comment)" against T22 "STORY_CONTENT_KEYS = the PRIOR 57 + 25 (82)" and 2.4 "STORY_TEXT_KEYS gains the 11 non-Trade build keys." (one of which, shell.skip_loading_animation, is not a build key) — the pin growth is stated as 24 in one place and 25 in another, so one committed re-pin will be off by one — state once, per file, which keys are build.* versus shell.* and the exact before and after count.
+
+DEFER severity=LOW — RR-1221 "nothing is cut or deferred. Every acceptance line is built here or named in CONFLICTS with its owner", acceptance #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card" — plan 0.1 "Every acceptance line is built here or named in CONFLICTS with its owner." with no CONFLICTS or NOTES section in the pasted plan (cannot see), and acceptance line 8 named nowhere in sections 0 to 13 — line 8 is neither built nor named with its owner, and the cited CONFLICTS and NOTES cannot be verified — add the CONFLICTS and NOTES sections to the plan text and list acceptance line 8 there with task-545 as owner.
+
+MET — acceptance #10 — plan 2.8 "showSkip is staged && !reduceMotion && !skipped && elapsed ≥ checked.skip.after_ms && the closing is not over", T10 to T14 and T27 — Skip in the top bar from after_ms, one View report in the closing, page-not-in hold, no Skip or closing under Reduce Motion.
+MET — acceptance #11 — plan 2.9 "listRowsOf(h, scale) ports mock :7594: 0 when h < 700, 2 when scale ≥ 1.45 and h < 770, else 3", section 1 "listRowOf :115-125, numberOfLines 1 :122", T8 and T9 — 3/2/0 rows, noListBelowH 700, rows stay one line.
+MET — acceptance #13 — plan 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" and "listWin.noListBelowH 700", T34 and T35 — timings live in BUILD_TIMING and BUILD_STAGE, F10 pin kept, settleBeat test present.
+MET — acceptance #14 — plan section 10 "A1 Size at registration ... F1 Counts from the file" — checklist stages A to F are in the plan text.
+MET — acceptance #17 — plan 2.3 "each loader row is an object, key and option are non-empty strings, and there are exactly 8 rows." and T20 — emit shape check with a planted bad row.
+MET — acceptance #9 — plan T6 "heights 700, 800, 950 give classes label1, label2, label3 and word fonts 12.5/13/13.5; width 360 gives head and closeNum ×0.92" — three size classes from SIZE.of at each height band and a width under 375.
+MET — operator RR-1198 "We don't want more lines" — plan 2.12 "Large text never adds lines (RR-1198): the word cuts, and the list goes to 2 rows on short phones" and T18 — no added line at large text.
+MET — operator RR-1329 "yes re-use existing components and never build any component from scratch unless no alternatives exist" — plan M7 "Every node is an existing component (RR-1329)." — all new nodes are drawn from COMPONENTS.
+
+REJECT — doc-4 F-CHECKED "the mobile binding maps lifecycle loading to its approved text only (no checked lines in ReportBinding)" — that adding checked.skip.text to ReportBinding breaks this — doc-4 records built state, not a prohibition, and it lists Skip inside F-CHECKED as the unbuilt part.
+REJECT — acceptance #7 "no mock page file, mock-only text or trial data is in the diff" — that the 25 added words are mock-only text — #16 and the pasted ruling "the mock's words are added under the mock's keys (standard section 1)" require those keys as page text.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 2
+Rules met: none
+
+---
+⏱  163947ms (163.9s)
+📊 Tokens — total: 54467, input: 27860, output: 26607, reasoning: 25190

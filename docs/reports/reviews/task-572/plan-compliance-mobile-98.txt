@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.833Z file_sha256=18d7859f5a5a27042217da3361c95b9eafc92a015df25ad18f5587396bee342c prompt_sha256=eccd93e369202b8426acd84e8478b42c271959ae3133c4501842f558093f4ece
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #18 "at text scale above 1 on its own line, right-aligned, cut at 200 percent" — plan 2.10 "numberOfLines 1 with an ellipsis at scale > 1" and T18 "at fontScale 2 no second line" — the plan keeps the working word on the size line at large text, the opposite of the pasted clause, resting only on a planner note that says "The plan review rules on this reading" — get the grounder ruling and update acceptance line 18, or draw the word on its own line, right-aligned, at scale above 1.
+BUG severity=HIGH — acceptance #12 "the three numbers from counts with the Locked or Unlocked mark ... in one closing with a kind parameter" — plan 2.10 "no Unlocked chip, which is the renovation closing's, task-537" and T37 "the main closing draws Locked once and Unlocked nowhere" — closeFrameOf(tc, h, w, H0) and the closing node carry no kind or locked/unlocked parameter, so task-537 cannot reuse the closing and the Unlocked mark is absent, justified only by RR-1191 which is not pasted — add the locked/unlocked kind parameter and the Unlocked mark path the clause names, or record a grounder ruling against acceptance #12.
+BUG severity=HIGH — RR-1221 "nothing is cut or deferred. Every acceptance line is built here or named in CONFLICTS with its owner." — plan A4 "Remaining departures are in CONFLICTS with undos" with no CONFLICTS section anywhere in the plan, and acceptance #8 "Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card" is named nowhere, section 13 omits task-545 — acceptance line 8 is neither built nor given an owner, and a section the plan cites four times is missing — add a CONFLICTS section naming acceptance #8 with its owner and each departure with its undo.
+DEFER severity=MED — acceptance #13 "a test proves the last piece lands settleBeat before the closing" — plan T35 "If red: stop and report (lSettleFix not ported)" — the plan has no path to make the property hold if T35 is red — state the fix or the clause can close unmet.
+DEFER severity=LOW — acceptance #11 "The check list draws 3, 2 or 0 rows by phone height as the mock does (listRowsOf, noListBelowH 700)" — plan 2.9 "2 when scale ≥ 1.45 and h < 770" and T8 "listRowsOf(760,1.5)=2" — the 2-row branch turns on text scale, not phone height alone, and the mock at :7594 is not pasted so this cannot be confirmed — verify the branch against the mock at plan review.
+DEFER severity=LOW — acceptance #13 "equal to the mock's values (:3322, :3343, :3344, :3372, :3441)" — plan 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" — skipOut 220 and listOut 300 sit in the close group with no pasted value or cite, and the card names the key closeReframe where the plan writes reframe — cite the mock lines for the two extra rows and match the ruled key name.
+MET — acceptance #10 — plan 2.8 "showSkip is staged && !reduceMotion && !skipped && elapsed ≥ checked.skip.after_ms" — Skip appears by after_ms, ends the story to the closing, one View report, page-not-in holds, Reduce Motion plays no Skip or closing (T10-T14, T27).
+MET — acceptance #16 — plan 2.2 "25 keys with the mock LABELS text" — the 10 Q4 keys, 14 Trade keys and build.bubble.start.unit added under the mock's keys with BC2 re-pinned and prior-pin comments (T19, T22).
+MET — acceptance #17 — plan 2.3 "each loader row is an object, key and option are non-empty strings, and there are exactly 8 rows" — emit shape check with a planted bad row (T20).
+MET — RR-1329 — plan 2.10 "It is built only from COMPONENTS (View, T, Button, Icon, SvgXml), with no new component." — existing components reused throughout, no new file.
+MET — acceptance #13 — plan 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" with T34 "typedIn pin unchanged after the new tables" — timings live in BUILD_TIMING and buildFrame types none of them.
+MET — Spec 98 §4 dated note 2026-11-10 "a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots" — the plan adds only behaviour and logic tests in existing mobile/__tests__ files, no snapshot.
+MET — acceptance #15 — plan T17 "intro kids fade in at i*140; hidden at 3400; band segments The lot / The by-laws / Options · pct% complete" — intro and band drawn as the mock does, no caption.
+MET — RR-1175 — plan 2.10 "the working word at the right" and T4 "gaps in [1000, 2000] except the held last; no word equals the previous" — Trade working word added with the ruled cadence.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 3
+Rules met: none
+
+---
+⏱  127407ms (127.4s)
+📊 Tokens — total: 47218, input: 27312, output: 19906, reasoning: 18607

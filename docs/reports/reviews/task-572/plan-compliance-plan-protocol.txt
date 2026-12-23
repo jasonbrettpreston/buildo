@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T10:35:57.833Z file_sha256=9b44005098aee4b388a684a5340584397db6c6b530bd0e6b9f5ecf6ffb8be3b3 prompt_sha256=51e9dec85f7d50e5034f9d8ed411d51d80b96181db920583093267c126df2ee7
+🔍 Lens review of docs/reports/reviews/task-572/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #18 "and at text scale above 1 on its own line, right-aligned, cut at 200 percent" — PLAN-572-v1 2.10 "numberOfLines 1 with an ellipsis at scale > 1" and 2.9 "the row cuts with an ellipsis (V21_RF false)" — the acceptance line requires the working word to take its own line at text scale above 1, the plan instead keeps it on the size line with a cut, so the clause is unmet as written and rests only on the planner note "The plan review rules on this reading" — record the plan-review ruling (amend #18 to the mock's V21_RF false reading with its undo, or change the plan to a second line) before plan-lock.
+
+DEFER severity=MED — acceptance #12 "in one closing with a kind parameter" and Description point 4 "one closing with a locked or unlocked parameter so task-537 reuses it" — PLAN-572-v1 2.10 "no Unlocked chip, which is the renovation closing's, task-537" — the plan builds a locked-only closing and never describes the kind/locked parameter, so task-537 cannot "reuse this card's closing" without editing it — add the kind parameter to the closing node in C5 (exercised locked today) or record the ruling that task-537 owns the parameter.
+
+DEFER severity=LOW — acceptance #13 "equal to the mock's values (:3322, :3343, :3344, :3372, :3441)" — PLAN-572-v1 2.1 "close {bubbleOut 360, grow 700, reframe 900, skipOut 220, listOut 300, fade 250, settleBeat 300}" — skipOut 220 and listOut 300 are close-group timings not among the five pinned mock lines and carry no mock cite, adding named values none of the pasted clauses pins — cite the mock lines for 220 and 300 or drop them.
+
+MET — acceptance #14 "the checklist stages A to F are in the plan (RR-1242)" — section 10 "10. CHECKLIST A TO F (RR-1242" — checklist A to F present with a result line each.
+
+MET — acceptance #17 "The emit step checks each loader row is an object with a string key and option and the pinned length" — 2.3 "each loader row is an object, key and option are non-empty strings, and there are exactly 8 rows" with T20 planted bad row.
+
+MET — acceptance #11 "The check list draws 3, 2 or 0 rows by phone height" — 2.9 "listRowsOf(h, scale) ports mock :7594: 0 when h < 700, 2 when scale ≥ 1.45 and h < 770, else 3" and existing listRowOf numberOfLines 1 (:122).
+
+MET — RR-0770 "The checklist on the animation no longer pulls" — 11 M4 "BUILD_LIST regulations n (constants/buildAnimation.ts:120), a TABLE CONSTANT" — check list stays fixed content 4356, not live data.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 2
+Rules met: none
+
+---
+⏱  137825ms (137.8s)
+📊 Tokens — total: 48512, input: 25876, output: 22636, reasoning: 21916
