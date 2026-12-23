@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T06:54:00Z'
+updated_date: '2026-12-23T06:57:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -892,4 +892,6 @@ Dated note 2026-12-23 (lane mcreport126; orchestrator decision RR-1334 of 2026-1
 2026-12-23 output review round 1 (Output-Grounder-M8, reviewed 71161cc0a): 4 findings, all LOW, all FIXED in one fix commit by the orchestrator's outcome (RR-1221, nothing deferred). review#1: listInputs refuses by name a manifest name that is not a plain file name and any file whose real path (a link followed) leaves the folder; nothing is read (I20). review#2: ManifestRow carries the sha256 and bytes the picture tool writes (report-pictures.ts main and --side both write them); planFiles refuses a file that differs; one still serving four rows still loads (I21; I3, I15 and R8 fixtures carry the real sha256 and bytes). review#3: I4 gains an unknown house-form, an unknown option and a legacy stem with no place. review#4: the audit body pin reads code with every comment and string blanked, needs statement-start await writeAdminAudit(..., client) and await storage.upload inside the withTx callback; new inverse arms (trailing comment, string, template, not a statement, after the callback, SQL in a comment). Also I19, the refused sign-in of --write (exit 2, nothing written). Red: docs/reports/red-evidence/MF-158/FIX-red.txt (nine planted runs, each restored). The fix changes non-test code (scripts/surfaces/media-import.ts), so the close needs FIX-CHECK.md signed by the reviewer.
 
 2026-12-23 output review round 1 records: review#1 to review#4 fixed in bbea316de (TRIAGE.md, one line each naming a path the commit touches). STATION PASS on bbea316de (~/Buildo-scratch/push-station/pass/bbea316deaac378a2d93777e0526a790038a3be1.pass), copied as STATION.pass. check-lane-close.mjs --outcomes: checked 4 ids (single form), no outcome error; it also prints that the quotes of review#1, review#2 and review#4 are not on their cited lines at the tip, because the fix moved those lines; the close re-reads a fixed id's quote at the Reviewed commit (check-lane-close.mjs:965, task-540 E), which --outcomes does not. FIX-CHECK.md (the reviewer's signature on the non-test fix of scripts/surfaces/media-import.ts) is still to come from the orchestrator.
+
+2026-12-23 FIX-CHECK.md (Output-Grounder-M8; five Fixed lines at bbea316de: media-import.ts:441 and :163, media-import.logic.test.ts:208, api.infra.test.ts:1060, FIX-red.txt:43) saved by save-report, dry run first, byte-identical: the reviewer checked the fix commit and signed it (all four fixes and I19 sound, no new defect). STATION.pass now writes the home folder as ~, as the precedent 9aaf87ae6 does (same sha and RESULT lines).
 <!-- SECTION:NOTES:END -->
