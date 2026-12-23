@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:57:00Z'
+updated_date: '2026-12-23T00:06:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -501,4 +501,6 @@ Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Outp
 2026-12-22 C2 (lane mcadoptmanifest): built BEFORE the task-563 fold, a difference from the plan grounder's D7 item 2 (C2 after task-563 folds, rebased), under the orchestrator's order ruling ~/Buildo-scratch/lanes-20261222/adopt561/ORDER-RULING-C2.txt (Order-Grounder-Q4): no board merge and no rebase before this lane's close (Spec 137 section 7.4, the standard is a covered path); the two inserts are anchored on the rule 7 text and the M3 line, separate hunks from task-563's one dated note in section 1, which this lane did not touch. Files: mcadopt-standard.md (two dated lines), Spec 135 FE-34 in-cell note, Spec 136 by generate-surface-handbook.mjs --write (only the fe.34 Status line, +2 to +3 dated notes; surface-rule-map.json rewritten byte-equal). Review inputs wait until the orchestrator says task-563 has folded (fold rule R5). For the output reviewer.
 
 2026-12-22 review inputs (lane mcadoptmanifest): after task-563 folded into the board (912f1bfa0), with no merge into this lane, the single-form review diff (check-lane-close.mjs --review-diff task-561 at 90b938788, 178,075 bytes over 17 files) is saved once as docs/reports/lanes/2026-12-22/mcadoptmanifest/in-out-single.txt beside the TASK file. STATION PASS 90b938788 came first. For the reviewer, the differences from the plan: 381 rows (mock_only 78 above the plan's 57 to 67), the key extract 21,698 B, the C2 spec diff 32,958 B (the FE-34 row rewritten whole), C2 built before the task-563 fold under ORDER-RULING-C2.txt, and the logged choices in the lane REPORT.md.
+
+2026-12-22 output review round 1 (lane mcadoptmanifest): the one separate reviewer's file (Output-Reviewer-P9) saved by save-report (dry run, save, cmp equal; 9961 bytes) as docs/reports/lanes/2026-12-22/mcadoptmanifest/GROUNDER.md: 7 findings CONFIRMED (review#1 MED; review#2, #3, #4, #6 LOW; review#5, #7 NIT), 3 dropped after verifying, 0 CONFLICT. Committed before any fix; all seven are fixed in one fix commit.
 <!-- SECTION:NOTES:END -->
