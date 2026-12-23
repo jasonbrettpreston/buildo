@@ -1,0 +1,16 @@
+C2 green (task-126, the storey enum): the hook run of the landed commit b32c11d25 (head below is that commit).
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: b32c11d259ada87d74603ba11d14cef93aeda379
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 404ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 771ms
+ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 457ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 21367ms
+ Test Files  3 passed (3)
+      Tests  79 passed (79)
+ ✓ src/tests/media-contract.logic.test.ts (36 tests) 19ms
+ ✓ src/tests/admin-media.infra.test.ts (50 tests) 27ms
+ Test Files  2 passed (2)
+      Tests  86 passed (86)

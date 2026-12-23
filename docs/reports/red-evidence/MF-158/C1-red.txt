@@ -1,0 +1,18 @@
+C1 red (task-126, the phone fix): the new tests P1 to P12 run on the base hook (mobile/src/hooks/useParcelLookup.ts as at the head below), the test files of this commit in place.
+
+command: cd mobile && npx jest __tests__/useParcelLookup.test.ts __tests__/reportChecked.behaviour.test.tsx __tests__/reportPage.behaviour.test.tsx -t task-126|P10
+head: 63da91662b71c976abc75b6c8bf180da7536dcc5 (working tree: the commit's staged change)
+
+  ● task-126 the found page is stored stale › P1 a fast read that returns a page writes the report entry with dataUpdatedAt 0
+  ● task-126 the found page is stored stale › P2 storeAnsweredLookup with a page: the report entry has dataUpdatedAt 0; the checking entry is written as before
+  ● task-126 the pictures on the first open of a stored lot › P3 the fast read returns a stored page with no images: the report read is sent and the page gains its pictures
+  ● task-126 the pictures on the first open of a stored lot › P4 the stored fast page is drawn before the report read lands
+  ● task-126 the pictures on the first open of a stored lot › P5 the report read fails (500) after a stored fast page: the page stays, no wall and no error screen
+  ● task-126 the pictures on the first open of a stored lot › P5b a 429 on the report read after a stored fast page: the page stays drawn and the read is not retried
+  ● task-126 the pictures on the first open of a stored lot › P7 a seeded answered lot sends no second fast read and exactly one report read; the seed page draws first, with no check lines
+  ● task-126 the pictures on the first open of a stored lot › P9 the stored fast page carries a lapsed picture link: after the report read lands the picture carries the fresh link
+  ● task-126 the pictures on the first open of a stored lot › P11 a fast read returns a page and the report read then answers page null: the screen ends on the miss screen
+  ● task-126 the pictures on the first open of a stored lot › P11 with the page on screen (opened true): the report read answering page null still ends on the miss screen
+  ● task-126 the pictures on the first open of a stored lot › P12 the lot of C12 stored, seeded through storeAnsweredLookup (stale): one report read, with semi=answered
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       11 failed, 182 skipped, 3 passed, 196 total

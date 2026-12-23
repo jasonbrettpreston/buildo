@@ -514,7 +514,8 @@ const sidesOf = (x: unknown): Record<string, { asset_id?: string; desktop?: { as
 describe('task-525 C7 readOptionPictureSet: the From the side pictures', () => {
   it('a side key is never a main key: every option and roof reads its main key without /side', () => {
     for (const o of ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) for (const roof of [null, 'pitched', 'flat_or_shallow_roof']) expect(mainKeyOf(o, F({ roof })) ?? '').not.toMatch(/\/side$/);
-    expect((cfg.picture_keys as Array<{ view?: string }>).filter((k) => k.view === 'side')).toHaveLength(8);
+    // task-126 (C7, dated 2026-12-22; K1): + the six renovation side twins (o7's addition and o9 to o13); prior pin 8.
+    expect((cfg.picture_keys as Array<{ view?: string }>).filter((k) => k.view === 'side')).toHaveLength(14);
   });
   it('the side picture is chosen at the best-fit storeys, the nearest set: 5 storeys takes the 4-storey side set; the main picture is untouched', async () => {
     const m = main(O1, { corner: false, storeys: 4, frame: 'phone' });
@@ -555,7 +556,8 @@ const LABEL_FILE = path.join(process.cwd(), 'scripts/surfaces/_schema/report-sid
 type LabelsOut = Record<string, Record<string, string>>;
 const labelsOf = (x: unknown, o: string): LabelsOut | undefined => (x as { sides?: Record<string, { labels?: LabelsOut }> }).sides?.[o]?.labels;
 describe('task-525 C7 the From the side labels', () => {
-  it('the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 only', () => {
+  // task-126 (C7, dated 2026-12-22; K1): the label file names the six renovation side twins too; prior title "... names keys of Options 1 to 4 only", prior list ['o1', 'o2', 'o3', 'o4'].
+  it('the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 and 7', () => {
     expect(fs.existsSync(LABEL_FILE)).toBe(true);
     const f = JSON.parse(fs.readFileSync(LABEL_FILE, 'utf8'));
     expect(f.rows).toHaveLength(60);
@@ -563,7 +565,7 @@ describe('task-525 C7 the From the side labels', () => {
     expect([marks('placed').length, marks('start').length, marks('estimated').length]).toEqual([57, 1, 2]);
     expect(marks('estimated').map((r: { side: string; storeys: number }) => `${r.side}/${r.storeys}`)).toEqual(['r3/2', 'r4/2']);
     expect(f.sources.map((s: { sha256: string }) => s.sha256.slice(0, 8))).toEqual(['0268278f', '31d2289d']);
-    expect(Object.keys(f.keys).map((k) => k.split('/')[0]).filter((o, i, a) => a.indexOf(o) === i)).toEqual(['o1', 'o2', 'o3', 'o4']);
+    expect(Object.keys(f.keys).map((k) => k.split('/')[0]).filter((o, i, a) => a.indexOf(o) === i)).toEqual(['o1', 'o2', 'o3', 'o4', 'o7']);
     expect(f.anchors).toEqual({ storeys: 'left middle', height: 'centre', wall_right: 'left middle', wall_left: 'right middle' });
   });
   it('o1 (pitched) at 2 storeys sends all three labels with the saved places, anchors and leader lines as strings', async () => {
@@ -700,5 +702,27 @@ describe('MF-157 T2 servedConceptIds: the concept selection without signing', ()
     const db = conceptDb([concept('o3/detached_houseplex/pitched', { corner: false, storeys: 3 })]);
     expect(await served()(db, { o5: F(), o3: F({ roof: null }) })).toEqual({});
     expect(db.seen.filter((x) => x.sql === PICTURES_SQL)).toHaveLength(0);
+  });
+});
+
+// task-126 (C7; plan section 3e, K4 and K6): the six renovation side twins. pictures.ts is not changed: sideKeyOf is generic over the side keys.
+describe('task-126 C7 the renovation From the side keys', () => {
+  const TWINS: Record<string, string> = { o7: 'o7/renovation_addition/back', o9: 'o7/renovation_addition/back_and_up', o10: 'o7/renovation_expand', o11: 'o7/renovation_interior', o12: 'o7/renovation_basement_underpinned', o13: 'o7/renovation_basement_finish' };
+  it('K4 sideKeyOf gives <o7 key>/side for each renovation option; a renovation side key with no stored row draws nothing', async () => {
+    const sideKeyOf = (P as unknown as { sideKeyOf: (o: string, f: PictureFacts) => string | null }).sideKeyOf;
+    for (const [o, k] of Object.entries(TWINS)) expect(sideKeyOf(o, F()), o).toBe(`${k}/side`);
+    const db = conceptDb([]);
+    const out = await readOptionPictureSet(db, { o9: F() }, signer(), OPTS);
+    expect(sidesOf(out)).toEqual({});
+    expect(db.seen.filter((x) => x.sql === PICTURES_SQL).map((x) => x.params?.[0] as string[])).toEqual([[TWINS.o9, `${TWINS.o9}/side`]]);
+  });
+  it('K6 report-side-labels.json keys include the six twins, each naming a side, building and roof its rows hold', () => {
+    const f = JSON.parse(fs.readFileSync(LABEL_FILE, 'utf8')) as { keys: Record<string, { side: string; building: string; roof: string }>; rows: Array<{ side: string; building: string; roof: string }> };
+    for (const k of Object.values(TWINS)) {
+      const e = f.keys[`${k}/side`];
+      expect(e, k).toBeDefined();
+      expect(f.rows.some((r) => r.side === e?.side && r.building === e?.building && r.roof === e?.roof), k).toBe(true);
+    }
+    expect(Object.values(TWINS).map((k) => f.keys[`${k}/side`]?.side)).toEqual(['7', 'r5', 'r4', 'r3', 'r2', 'r1']);
   });
 });

@@ -14,7 +14,8 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const MIGRATION = 'migrations/341_media_assets_picture_role_blueprint.sql';
-const ROUTE = 'src/app/api/admin/media/route.ts';
+// task-126 (C3, dated 2026-12-22): ROUTE re-pointed to src/lib/media/write.ts, the one owner of the upload INSERT; prior target src/app/api/admin/media/route.ts.
+const ROUTE = 'src/lib/media/write.ts';
 const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p: string): boolean => fs.existsSync(path.join(ROOT, p));
 const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');

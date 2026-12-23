@@ -1,0 +1,27 @@
+C9 red (task-126, the admin audit lock reads the one shared media write; grounder Prereg-Remedy-Grounder-D2 step 2).
+
+Red for the unchanged lock: the station suite at f6fa4ddde (run ~/Buildo-scratch/push-station/runs/f6fa4ddde-20261223-003447, fail file f6fa4dddef9154071f0fa75bc5a891bfd2eebaaf.fail):
+FILE /Users/brettpreston_macmini/Buildo-wt-mcreport126/src/tests/api.infra.test.ts failed=1
+  - Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) every mutating /api/admin/** export writes an admin_audit_log row: AssertionError: expected [ 'media/route.ts POST', …(1) ] to deeply equal [ 'security/mfa/route.ts POST' ]
+
+Red for the new rule: two planted runs on the C9 tree, each applied, run through the guarded web test helper and restored (write.ts and the route are unchanged in the commit):
+
+Planted red 1 (a helper not listed: the closed list names saveMediaAsset, so the route's storeMediaAsset call is unlisted), at head f6fa4dddef9154071f0fa75bc5a891bfd2eebaaf plus this commit's tree
+  mutation: src/tests/api.infra.test.ts: "[{ name: 'storeMediaAsset', file: 'src/lib/media/write.ts' }]" -> "[{ name: 'saveMediaAsset', file: 'src/lib/media/write.ts' }]"
+  command: the web test runner on src/tests/api.infra.test.ts (two forks)
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > every mutating /api/admin/** export writes an admin_audit_log row 11ms
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9: each listed audited helper writes its audit row inside its transaction, after the INSERT and before the upload 4ms
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails 1ms
+   Test Files  1 failed (1)
+        Tests  3 failed | 122 passed (125)
+  restored: true
+
+Planted red 2 (a stand-in write.ts whose storeMediaAsset has no audit call: the audit call renamed in place), at head f6fa4dddef9154071f0fa75bc5a891bfd2eebaaf plus this commit's tree
+  mutation: src/lib/media/write.ts: "      await writeAdminAudit(\n        {\n          adminUid: p.adminUid," -> "      await noAuditHere(\n        {\n          adminUid: p.adminUid,"
+  command: the web test runner on src/tests/api.infra.test.ts (two forks)
+     × Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1) > task-126 C9: each listed audited helper writes its audit row inside its transaction, after the INSERT and before the upload 6ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 124 passed (125)
+  restored: true
+
+The same tree unplanted: src/tests/api.infra.test.ts 125 passed (125).

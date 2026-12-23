@@ -1046,20 +1046,145 @@ describe('Admin mutations are audited (Spec 128 R-12 / Spec 33 §8.1)', () => {
     'users/[uid]/subscription/retry-cancel/route.ts POST',
   ];
 
+  // task-126 (C9, dated 2026-12-23; orchestrator decision RR-1334 on grounder Prereg-Remedy-Grounder-D2, basis RR-0570; RR-1329): the one shared
+  // media write. C3 moved the media upload's INSERT, writeAdminAudit and storage.upload, whole and in one transaction, from the route into
+  // storeMediaAsset (src/lib/media/write.ts), which scripts/surfaces/media-import.ts also writes through. A handler is audited if its body calls
+  // writeAdminAudit( OR calls a helper of this CLOSED list that its own file imports from the listed module; the next test pins each listed
+  // helper's body (INSERT, then writeAdminAudit(..., client), then storage.upload, inside its transaction callback), so the delegation cannot hide
+  // a missing audit (the house shape of the sentinel-gate delegation below). Prior lock text, kept:
+  //   if (!/writeAdminAudit\s*\(/.test(h.body)) offenders.push(`${rel} ${h.method}`);
+  const AUDITED_HELPERS: ReadonlyArray<{ name: string; file: string }> = [{ name: 'storeMediaAsset', file: 'src/lib/media/write.ts' }];
+  // task-126 fix review#4 (dated 2026-12-23; Output-Grounder-M8): the scans below read code only. One pass blanks every comment (block, whole-line
+  // and trailing) to spaces, keeping each index; `code` also blanks every string and template literal, `kept` keeps them (the import specifier and
+  // the SQL text are strings). A call in a trailing comment or a string is no call.
+  const blankSource = (src: string): { code: string; kept: string } => {
+    let code = '', kept = '';
+    let i = 0;
+    const put = (c: string, inCode: boolean, inKept: boolean) => { const sp = c === '\n' ? '\n' : ' '; code += inCode ? c : sp; kept += inKept ? c : sp; };
+    while (i < src.length) {
+      const c = src[i]!, n = src[i + 1];
+      if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') put(src[i++]!, false, false); continue; }
+      if (c === '/' && n === '*') { const end = src.indexOf('*/', i + 2); const stop = end === -1 ? src.length : end + 2; while (i < stop) put(src[i++]!, false, false); continue; }
+      if (c === "'" || c === '"' || c === '`') {
+        put(c, true, true); i++;
+        while (i < src.length && src[i] !== c) { if (src[i] === '\\') { put(src[i++]!, false, true); } if (i < src.length) put(src[i++]!, false, true); }
+        if (i < src.length) { put(src[i]!, true, true); i++; }
+        continue;
+      }
+      put(c, true, true); i++;
+    }
+    return { code, kept };
+  };
+  /** The index just past the bracket that closes the one at `open` (`{` or `(`), counted on blanked code; -1 when it never closes. */
+  const closeOf = (code: string, open: number): number => {
+    const o = code[open], c = o === '{' ? '}' : ')';
+    let depth = 0;
+    for (let i = open; i < code.length; i++) { if (code[i] === o) depth++; else if (code[i] === c && --depth === 0) return i + 1; }
+    return -1;
+  };
+  const auditOffenders = (rel: string, src: string, helpers: ReadonlyArray<{ name: string; file: string }> = AUDITED_HELPERS): string[] => {
+    const { kept } = blankSource(src); // task-126 fix review#4: prior `const code = stripComments(src);`
+    const imported = (h: { name: string; file: string }): boolean => {
+      const spec = `@/${h.file.replace(/^src\//, '').replace(/\.ts$/, '')}`;
+      return [...kept.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)].some((m) => m[2] === spec && m[1]!.split(',').map((x) => x.trim()).includes(h.name));
+    };
+    const out: string[] = [];
+    for (const h of adminHandlerBodies(src)) {
+      if (h.method === 'GET') continue;
+      const viaHelper = helpers.some((x) => imported(x) && new RegExp(`\\b${x.name}\\s*\\(`).test(blankSource(h.body).code));
+      if (!/writeAdminAudit\s*\(/.test(h.body) && !viaHelper) out.push(`${rel} ${h.method}`);
+    }
+    return out;
+  };
+  /** task-126 fix review#4 (dated 2026-12-23): in the body of `export async function <name>(`, read on code with comments and strings blanked, the
+   *  transaction callback `withTx(async (client) => { ... })` must hold, in order: a `client.query(` whose SQL text starts INSERT INTO media_assets;
+   *  a statement `await writeAdminAudit(...)` whose last argument is `client`; a statement `await storage.upload(`. Each must sit before the
+   *  callback's closing brace. Prior form (C9): first regex matches on comment-stripped text (whole-line and block comments only), in order. */
+  const helperAuditProblems = (src: string, name: string): string[] => {
+    const { code, kept } = blankSource(src);
+    const start = code.indexOf(`export async function ${name}(`);
+    if (start === -1) return [`${name} is not declared`];
+    const next = code.indexOf('\nexport ', start + 1);
+    const end = next === -1 ? code.length : next;
+    const body = code.slice(start, end), text = kept.slice(start, end);
+    const cb = /withTx\(\s*async\s*\(\s*client\s*\)\s*=>\s*\{/.exec(body);
+    if (!cb) return [`${name} has no the transaction callback`];
+    const cbOpen = cb.index + cb[0].length - 1;
+    const cbEnd = closeOf(body, cbOpen);
+    const insert = [...body.matchAll(/client\.query\(\s*/g)].find((m) => /^\`\s*INSERT INTO media_assets\b/.test(text.slice(m.index + m[0].length)))?.index ?? -1;
+    const stmt = (call: string): number => { const m = new RegExp(`(?:^|[;{}])\\s*await\\s+${call}\\(`, 'm').exec(body); return m ? m.index + m[0].indexOf('await') : -1; };
+    const auditAt = stmt('writeAdminAudit');
+    let audit = -1;
+    if (auditAt !== -1) {
+      const open = body.indexOf('(', auditAt);
+      const close = closeOf(body, open);
+      if (close !== -1 && /,\s*client\s*,?\s*\)$/.test(body.slice(open, close))) audit = auditAt;
+    }
+    const steps: Array<[string, number]> = [
+      ['the INSERT INTO media_assets', insert],
+      ['writeAdminAudit(..., client)', audit],
+      ['storage.upload(', stmt('storage\\.upload')],
+    ];
+    const problems = steps.filter(([, i]) => i === -1).map(([w]) => `${name} has no ${w}`);
+    for (const [w, i] of steps) if (i !== -1 && (i < cbOpen || cbEnd === -1 || i >= cbEnd)) problems.push(`${name}: ${w} is outside the transaction callback`);
+    for (let i = 1; i < steps.length; i++) if (steps[i - 1]![1] !== -1 && steps[i]![1] !== -1 && steps[i]![1] < steps[i - 1]![1]) problems.push(`${name}: ${steps[i]![0]} comes before ${steps[i - 1]![0]}`);
+    return problems;
+  };
+
   it('every mutating /api/admin/** export writes an admin_audit_log row', () => {
     const offenders: string[] = [];
     for (const file of findRouteFiles(adminApiDir)) {
       const rel = path.relative(adminApiDir, file).replace(/\\/g, '/');
-      const src = fs.readFileSync(file, 'utf-8');
-      for (const h of adminHandlerBodies(src)) {
-        if (h.method === 'GET') continue;
-        if (!/writeAdminAudit\s*\(/.test(h.body)) offenders.push(`${rel} ${h.method}`);
-      }
+      offenders.push(...auditOffenders(rel, fs.readFileSync(file, 'utf-8')));
     }
     // An unaudited admin mutation is a compliance hole (admin-audit.ts:56-58)
     // and blocks Spec 126 surface conversion (Spec 128 R-12).
     // Membership is the lock; order is filesystem noise.
     expect([...offenders].sort()).toEqual([...AUDIT_GAPS_FILED].sort());
+  });
+
+  it('task-126 C9: each listed audited helper writes its audit row inside its transaction, after the INSERT and before the upload', () => {
+    expect(AUDITED_HELPERS.map((h) => h.name)).toEqual(['storeMediaAsset']);
+    for (const h of AUDITED_HELPERS) expect(helperAuditProblems(fs.readFileSync(path.join(__dirname, '../..', h.file), 'utf-8'), h.name), h.file).toEqual([]);
+  });
+
+  it('task-126 C9 INVERSE ARM: an unlisted or unimported helper is an offender; a helper body with no audit, or an audit only in a comment, fails', () => {
+    const route = (imp: string, call: string) => `${imp}
+      export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+        const r = await ${call}({ withTx, storage, adminUid, row, reason, tag });
+        return NextResponse.json({ data: r, error: null, meta: null });
+      });`;
+    expect(auditOffenders('fixture/route.ts', route("import { storeMediaAsset } from '@/lib/media/write';", 'storeMediaAsset'))).toEqual([]);
+    expect(auditOffenders('fixture/route.ts', route("import { saveMediaAsset } from '@/lib/media/write';", 'saveMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    expect(auditOffenders('fixture/route.ts', route("import { storeMediaAsset } from '@/lib/media/elsewhere';", 'storeMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    expect(auditOffenders('fixture/route.ts', route("// import { storeMediaAsset } from '@/lib/media/write';", 'storeMediaAsset'))).toEqual(['fixture/route.ts POST']);
+    const helper = (audit: string) => `export async function storeMediaAsset(p: P): Promise<R> {
+      await p.withTx(async (client) => {
+        await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);
+        ${audit}
+        await storage.upload(path, row.bytes, row.mime);
+      });
+    }
+    export function other() {}`;
+    expect(helperAuditProblems(helper('await writeAdminAudit({ adminUid, action: "media_upload", newValue: { a: 1 } }, client);'), 'storeMediaAsset')).toEqual([]);
+    expect(helperAuditProblems(helper(''), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('// await writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('await writeAdminAudit({ adminUid }, pool);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    // task-126 fix review#4 (dated 2026-12-23): a trailing comment, a string literal, a call that is not a statement start, and an audit after the callback closed.
+    expect(helperAuditProblems(helper('await other(); // await writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('const s = "await writeAdminAudit({ adminUid }, client)";'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('const t = \`; await writeAdminAudit({ adminUid }, client)\`;'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    expect(helperAuditProblems(helper('void maybe && writeAdminAudit({ adminUid }, client);'), 'storeMediaAsset')).toEqual(['storeMediaAsset has no writeAdminAudit(..., client)']);
+    const after = `export async function storeMediaAsset(p: P): Promise<R> {
+      await p.withTx(async (client) => {
+        await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);
+        await storage.upload(path, row.bytes, row.mime);
+      });
+      await writeAdminAudit({ adminUid }, client);
+    }`;
+    expect(helperAuditProblems(after, 'storeMediaAsset')).toEqual(['storeMediaAsset: writeAdminAudit(..., client) is outside the transaction callback', 'storeMediaAsset: storage.upload( comes before writeAdminAudit(..., client)']);
+    const sqlInComment = helper('await writeAdminAudit({ adminUid }, client);').replace('await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);', '// await client.query(\`INSERT INTO media_assets (asset_id) VALUES ($1)\`, [id]);');
+    expect(helperAuditProblems(sqlInComment, 'storeMediaAsset')).toEqual(['storeMediaAsset has no the INSERT INTO media_assets']);
   });
 
   it('every mutating /api/admin/** export refuses the shared non-session sentinels', () => {

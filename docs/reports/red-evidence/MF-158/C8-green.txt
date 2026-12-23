@@ -1,0 +1,7 @@
+C8 green (task-126, the Spec 126 note; docs only): the hook run of the landed commit f6fa4ddde.
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: f6fa4dddef9154071f0fa75bc5a891bfd2eebaaf (the commit the hook ran for; written at 51bed226d)
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 278ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)

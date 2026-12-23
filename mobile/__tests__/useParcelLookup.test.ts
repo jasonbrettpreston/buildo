@@ -458,3 +458,33 @@ describe('task-525 C7 the side labels at the boundary', () => {
     expect(sides.o1?.labels).toEqual(labels);
   });
 });
+
+// task-126 (C1, plan section 5 P1 and P2; dated 2026-12-22): a page the fast read finds, and a page the semi page stores, is written under the report key
+// with dataUpdatedAt 0 (stale), so the report read always follows and fills the pictures the fast read skips. The checking entry is written as before.
+describe('task-126 the found page is stored stale', () => {
+  const PAGE_VIEW = { target: 'mobile', layout: { details: 'collapsed' }, sections: [] };
+  it('P1 a fast read that returns a page writes the report entry with dataUpdatedAt 0', async () => {
+    const qc = new QueryClient();
+    let opts: { queryFn: () => Promise<unknown> } | undefined;
+    jest.isolateModules(() => {
+      jest.doMock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => qc, useQuery: (o: typeof opts) => { opts = o; return {}; } }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require('@/hooks/useParcelLookup') as typeof import('@/hooks/useParcelLookup')).useParcelChecking('PIN-777', true);
+    });
+    mockFetch.mockResolvedValueOnce({ data: { ...hitResponse, page: PAGE_VIEW } });
+    // the hook body above ran with the mocked useQuery, which captured the options it was given
+    await opts!.queryFn();
+    expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBeDefined();
+    expect(qc.getQueryState(['parcel-lookup', 'PIN-777'])?.dataUpdatedAt).toBe(0);
+  });
+  it('P2 storeAnsweredLookup with a page: the report entry has dataUpdatedAt 0; the checking entry is written as before', () => {
+    useSemiAnswersStore.getState().reset();
+    const qc = new QueryClient();
+    const r = { ...ConsumerParcelLookupResultSchema.parse(hitResponse), page: PAGE_VIEW } as never;
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    expect(qc.getQueryState(['parcel-lookup', 'PIN-777'])?.dataUpdatedAt).toBe(0);
+    expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
+    expect(qc.getQueryState(['parcel-checking', 'PIN-777'])?.dataUpdatedAt).toBeGreaterThan(0);
+    useSemiAnswersStore.getState().reset();
+  });
+});

@@ -1,0 +1,28 @@
+C4 red (task-126, media-import): a commit attempt with I1, I2b, I3 to I18 and the card staged; scripts/surfaces/media-import.ts an uncommitted stub whose exported functions throw (so the tests compile); the hook refused it.
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: eff02a2adb568522f39cbd417462aaf45a871284
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 302ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ❯ src/tests/surfaces/media-import.logic.test.ts (18 tests | 18 failed) 45ms
+   × task-126 media-import: names > I1 a current-form concept name parses to option, house, form, corner, storeys, band, position and style 2ms
+   × task-126 media-import: names > I2b a legacy name gains o1__; a detached_houseplex-pitched stem (o3 and o8) is refused; .jpg.jpeg is normalised 0ms
+   × task-126 media-import: names > I16 the rename rule data matches picture_keys: one option for detached_house plus pitched 0ms
+   × task-126 media-import: the plan and the dry run > I3 manifest main and side rows become main rows at position 0 with their rule; a stored main at 0 for the same place is refused as taken 13ms
+   × task-126 media-import: the plan and the dry run > I4 each refusal by name with zero writes 4ms
+   × task-126 media-import: the plan and the dry run > I5 the dry-run text: a LOAD line per file, the concept grid with empty and short cells, the Blueprints and Not checked lines, exit 0 and 1 1ms
+   × task-126 media-import --write > I6 the real POST handler and the import give the same row, audit row and storage call, field by field (AC #14) 0ms
+   × task-126 media-import --write > I7 the --write pre-pass refuses the whole run on one bad file: the db and storage record zero calls 1ms
+   × task-126 media-import --write > I8 storage fails on file 3 of 5: files 1 and 2 stand, file 3 rolls back, the run stops and prints the re-run line 1ms
+   × task-126 media-import --write > I12 no credential value in the output: a planted key, password, token and connection string are never printed 1ms
+   × task-126 media-import --write > I14 a non-admin sign-in is refused before any write: zero rows, zero uploads 0ms
+   × task-126 media-import --write > I15 --skip-taken prints SKIP for a taken place and writes the rest; without it the run is refused 1ms
+   × task-126 media-import --write > I17 a run-record write error exits 2 after printing the rows written 0ms
+   × task-126 media-import --write > I18 with neither POSTGRES_URL nor DATABASE_URL set, --write refuses before sign-in, naming both; exit 2 0ms
+   × task-126 media-import --export > I9 a 3000x1500 JPEG with EXIF orientation 6 becomes a 1000x2000 WebP; an 800x600 input is not enlarged; the source is unchanged 17ms
+   × task-126 media-import --export > I10 export refusals: the rest export, the refusals are listed, exit 1; sharp missing exits 2; a re-run lists present outputs (h) 2ms
+   × task-126 media-import --export > I11 export-report.json is written once, last; the --write run record once, after the last row 1ms
+   × task-126 media-import --export > I13 --out inside the repo is refused and nothing is made 0ms
+ Test Files  1 failed (1)
+      Tests  18 failed (18)

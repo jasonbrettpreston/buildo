@@ -210,14 +210,91 @@ export function outsideRepo(out: string, repo: string): boolean {
   return rel.startsWith('..') || path.isAbsolute(rel);
 }
 
+/* ------------------------------------------------------------------ --side (task-126 C6) ---------------------------------------------------------- */
+// task-126 (C6; plan section 3e; RR-1264): the From the side pictures, made with the tuner's own side still (stillFile with state.pic 'side',
+// MaxBLD-Picture-Tuner.html :1946-1950, SIDE_FRAME 400:206 at 1600 px across) at the default view (sideDEF :2030) or the saved values of a
+// --side-values file in the tuner's sideLine form (:2327), checked the sideClean way (:2160). Pure functions here; the browser part is sideMain.
+export type SideRow = { key: string; id: string; building: string; roof: string | null; roofText: string; storeysText: string; st: number; name: string };
+export type SideValues = { zoom: number; dx: number; dy: number; variant?: string };
+export type SideLine = { id: string; name: string; variantLabel: string | null; building: string; roofText: string; storeysText: string; zoom: number; dx: number; dy: number };
+export type SideKey = { key: string; option: string; form: string | null; view?: string; side_row?: string; words: string };
+export type SideMapped = { ok: true; row: SideRow; key: SideKey; uploads: Upload[]; file: string } | { ok: false; row: SideRow; reason: string };
+
+/** The side still's file size: SIDE_FRAME 400 x 206 drawn 1600 px across (stillFile: PH = round(1600 * 206 / 400)). */
+export const SIDE_PIXELS = { w: 1600, h: 824 } as const;
+/** The tuner's side roof words (SIDE_ROOFS) and the picture key form each is. */
+export const SIDE_FORM: Readonly<Record<string, string>> = { pitched: 'pitched', flat: 'flat_or_shallow_roof' };
+
+/** One saved side line (the tuner's sideLine, :2327): "side <id> | <name>[ (picture: <gut label>)] | <building> | <roof text> | <storeys text> |
+ *  level | <zoom> | <move across> | <move up/down> | report From the side box 400:206 | saved <at>". */
+export function parseSideLine(line: string): SideLine {
+  const c = line.split(' | ').map((x) => x.trim());
+  const id = /^side (\S+)$/.exec(c[0] ?? '')?.[1];
+  if (!id || c.length !== 11) throw new Error(`side line "${line.slice(0, 60)}" is not the tuner's sideLine form (11 cells)`);
+  if (c[5] !== 'level') throw new Error(`side ${id}: tilt "${c[5]}" is not level`);
+  const vm = /^(.*) \(picture: ([^()]+)\)$/.exec(c[1] as string); // 11 cells checked above
+  const n = (cell: string, what: string): number => { if (!NUM.test(cell)) throw new Error(`side ${id}: ${what} "${cell}" is not a number`); return Number(cell); };
+  return { id, name: vm ? (vm[1] as string) : (c[1] as string), variantLabel: vm ? (vm[2] as string) : null, building: c[2] as string, roofText: c[3] as string, storeysText: c[4] as string,
+    zoom: n(c[6] as string, 'zoom'), dx: n(c[7] as string, 'move across'), dy: n(c[8] as string, 'move up/down') }; // vm groups exist when vm matched; c has 11 cells
+}
+
+/** The default side view of a row (the tuner's sideDEF, :2030): zoom 1, no move; row r3 takes the first gut job picture. */
+export function sideDefault(row: Pick<SideRow, 'id'>, gut: Record<string, string>): SideValues {
+  const first = Object.values(gut)[0];
+  return row.id === 'r3' && first !== undefined ? { zoom: 1, dx: 0, dy: 0, variant: first } : { zoom: 1, dx: 0, dy: 0 };
+}
+
+/** The values of every row: a saved line where one names the row (by option, building, roof text and storeys text), else the default. A line naming
+ *  no row, a row named twice, or a gut picture label the tuner does not have stops (the sideClean rules). */
+export function sideValuesOf(rows: readonly SideRow[], lines: readonly SideLine[], gut: Record<string, string>): Record<string, SideValues> {
+  const out: Record<string, SideValues> = Object.fromEntries(rows.map((r) => [r.key, sideDefault(r, gut)]));
+  const seen = new Set<string>();
+  for (const l of lines) {
+    const row = rows.find((r) => r.id === l.id && r.building === l.building && r.roofText === l.roofText && r.storeysText === l.storeysText);
+    if (!row) throw new Error(`side ${l.id}: no side row of the tuner is ${l.building}, ${l.roofText}, ${l.storeysText}`);
+    if (seen.has(row.key)) throw new Error(`side ${l.id}: ${l.storeysText} is saved twice`);
+    seen.add(row.key);
+    const v: SideValues = { zoom: l.zoom, dx: l.dx, dy: l.dy };
+    if (row.id === 'r3') {
+      const key = l.variantLabel === null ? undefined : gut[l.variantLabel];
+      if (key === undefined) throw new Error(`side r3: the gut job picture "${l.variantLabel ?? '(none)'}" is not one of the tuner's (${Object.keys(gut).join(', ')})`);
+      v.variant = key;
+    }
+    out[row.key] = v;
+  }
+  return out;
+}
+
+/** One side row to its four uploads (corner and interior, phone and desktop; role main, the /side key, the row's storeys) or the reason it is not
+ *  made. A suite row and a row no side key names are not made; a roof word outside SIDE_FORM and storeys outside the sets stop. */
+export function sideRowToUploads(row: SideRow, keys: readonly SideKey[], storeySets: readonly number[]): SideMapped {
+  if (row.roof !== null && !(row.roof in SIDE_FORM)) throw new Error(`side ${row.id}: the roof "${row.roof}" is not ${Object.keys(SIDE_FORM).join(' or ')}`);
+  if (row.building !== 'house') return { ok: false, row, reason: `side ${row.id} ${row.building}: a suite side row is not a report picture place` };
+  let cand = keys.filter((k) => k.view === 'side' && k.side_row === row.id);
+  if (!cand.length) return { ok: false, row, reason: `side ${row.id}: no picture key names this side row` };
+  if (cand.length > 1) cand = cand.filter((k) => k.form === SIDE_FORM[row.roof ?? '']);
+  if (cand.length !== 1) throw new Error(`side ${row.id}: ${cand.length} side picture keys fit the roof ${row.roof ?? 'none'}`);
+  if (!storeySets.includes(row.st)) throw new Error(`side ${row.id}: ${row.st} storeys is outside the storey sets ${storeySets.join(', ')}`);
+  const key = cand[0] as SideKey; // length 1 checked just above
+  const uploads: Upload[] = [];
+  for (const corner of [true, false]) for (const frame of ['phone', 'desktop'] as const) uploads.push({ kind: 'report_image', role: 'main', scenario_key: key.key, corner, storeys: row.st, frame, alt: `${key.words} · ${row.storeysText}` });
+  return { ok: true, row, key, uploads, file: `${key.key.replace(/\//g, '__')}__${row.st}storey.png` };
+}
+
+/** The manifest rows of the made side stills: one row per upload, all four naming the one still file, each with side: true and its side_row. */
+export function sideManifestFiles(made: ReadonlyArray<Extract<SideMapped, { ok: true }>>, info: Record<string, { sha256: string; bytes: number }>): Array<{ file: string; sha256: string; bytes: number; upload: Upload; words: string; side_row: string; side: true }> {
+  return made.flatMap((m) => m.uploads.map((u) => ({ file: m.file, sha256: info[m.file]?.sha256 ?? '', bytes: info[m.file]?.bytes ?? 0, upload: u, words: `${m.key.words} · ${u.corner ? 'Corner lot' : 'Interior lot'} · ${u.storeys} storeys · ${u.frame}`, side_row: m.row.id, side: true as const })));
+}
+
 /* ------------------------------------------------------------------ main (only when executed) ------------------------------------------------------ */
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex');
+export const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex');
 const spec = (name: string): string => name;
 const fail = (msg: string): never => { console.error(`report-pictures: STOP: ${msg}`); process.exit(1); };
 const arg = (argv: string[], name: string): string => { const i = argv.indexOf(name); const v = i >= 0 ? argv[i + 1] : undefined; return v ?? fail(`usage: --tuner <page> --set <saved set file> --out <dir>; ${name} missing`); };
 
 async function main(argv: string[]): Promise<void> {
+  if (argv.includes('--side')) return sideMain(argv); // task-126 C6: the side pictures, before the --set read; without --side nothing below changes
   const tuner = path.resolve(arg(argv, '--tuner')), setFile = path.resolve(arg(argv, '--set')), out = path.resolve(arg(argv, '--out'));
   if (!outsideRepo(out, REPO)) fail(`--out ${out} lies inside the repo; the tool writes nothing to the repo`);
   const tunerText = fs.readFileSync(tuner, 'utf8'), setText = fs.readFileSync(setFile, 'utf8');
@@ -272,6 +349,57 @@ async function main(argv: string[]): Promise<void> {
     fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     console.log(`tuner sha256 ${manifest.tuner.sha256}; set ${parsed.head.name}, ${frame}, sha256 ${manifest.set.sha256}`);
     for (const f of files) console.log(`${f.file}  ${f.bytes} bytes  load as: ${f.words}  (alt "${f.upload.alt}")`);
+  } finally {
+    await browser.close();
+  }
+}
+
+/** task-126 C6: --side --tuner <page> --out <dir> [--side-values <saved side lines>]; never reads --set. Writes one PNG per made side still and
+ *  manifest.json (side: true) into --out. Stops: an unreadable or unclean values file, an unknown roof, storeys outside the sets, a value sideClean
+ *  changes. A row with no side key is listed "not made". */
+async function sideMain(argv: string[]): Promise<void> {
+  const tuner = path.resolve(arg(argv, '--tuner')), out = path.resolve(arg(argv, '--out'));
+  if (!outsideRepo(out, REPO)) fail(`--out ${out} lies inside the repo; the tool writes nothing to the repo`);
+  const valuesPath = argv.includes('--side-values') ? path.resolve(arg(argv, '--side-values')) : null;
+  let valuesText = '';
+  if (valuesPath) { try { valuesText = fs.readFileSync(valuesPath, 'utf8'); } catch { fail(`the side values file ${valuesPath} cannot be read`); } }
+  const lines = valuesText.split(/\r?\n/).filter((l) => /^side \S+ \| /.test(l)).map(parseSideLine);
+  const tunerText = fs.readFileSync(tuner, 'utf8');
+  const cfg = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/surfaces/_schema/report-images.json'), 'utf8')) as { picture_keys: SideKey[]; storey_sets: number[] };
+  const gut = gutVariants(tunerText);
+  const { chromium } = (await import(spec('playwright'))) as { chromium: { launch: () => Promise<any> } }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(`file://${tuner}`);
+    // In the tuner page: its own SIDE_ROWS, buildingOf, roofText, sideStoreysText and optOf (index.html :2025-2050); nothing is copied here.
+    const rows = (await page.evaluate(`SIDE_ROWS.map((r) => ({ key: r.key, id: String(r.id), building: buildingOf(r), roof: r.roof, roofText: roofText(r), storeysText: sideStoreysText(r), st: r.st, name: optOf(r.id).name }))`)) as SideRow[];
+    const values = sideValuesOf(rows, lines, gut);
+    const mapped = rows.map((r) => sideRowToUploads(r, cfg.picture_keys, cfg.storey_sets));
+    const made = mapped.filter((m): m is Extract<SideMapped, { ok: true }> => m.ok);
+    const got = (await page.evaluate(`(() => {
+      const args = ${JSON.stringify({ keys: made.map((m) => m.row.key), values })};
+      const clean = {}, stills = {};
+      for (const k of args.keys) { clean[k] = sideClean(k, args.values[k]); side.rows[k] = { ...args.values[k], saved: null }; state.pic = 'side'; state.sideSel = k; stills[k] = stillFile(0).text; }
+      state.pic = 'main';
+      return { clean: JSON.parse(JSON.stringify(clean)), stills };
+    })()`)) as { clean: Record<string, SideValues>; stills: Record<string, string> };
+    const changed = made.flatMap((m) => diffPaths(values[m.row.key], got.clean[m.row.key]).map((d) => `side ${m.row.key} ${d}`));
+    if (changed.length) fail(`the tuner's sideClean changes side values: ${changed.join('; ')}`);
+    const raster = await browser.newPage({ viewport: { width: SIDE_PIXELS.w, height: SIDE_PIXELS.h }, deviceScaleFactor: 1 });
+    const pngs: Array<[string, Buffer]> = [];
+    for (const m of made) {
+      await raster.setContent(`<!doctype html><html><head><style>html,body{margin:0;background:#f4f1eb}svg{display:block;width:${SIDE_PIXELS.w}px;height:${SIDE_PIXELS.h}px}</style></head><body>${got.stills[m.row.key]}</body></html>`);
+      pngs.push([m.file, await raster.screenshot({ clip: { x: 0, y: 0, width: SIDE_PIXELS.w, height: SIDE_PIXELS.h } })]);
+    }
+    fs.mkdirSync(out, { recursive: true });
+    for (const [f, b] of pngs) fs.writeFileSync(path.join(out, f), b);
+    const files = sideManifestFiles(made, Object.fromEntries(pngs.map(([f, b]) => [f, { sha256: sha256(b), bytes: b.length }])));
+    const manifest = { tool: 'scripts/surfaces/report-pictures.ts', side: true, tuner: { path: tuner, sha256: sha256(tunerText) }, side_values: valuesPath ? { path: valuesPath, sha256: sha256(valuesText) } : null, chromium: browser.version(), files };
+    fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    console.log(`tuner sha256 ${manifest.tuner.sha256}; side pictures, ${valuesPath ? `values ${valuesPath}` : 'the default view'}`);
+    for (const m of made) console.log(`${m.file}  ${m.uploads.length} uploads  load as: ${m.key.words} · ${m.row.storeysText}`);
+    for (const m of mapped) if (!m.ok) console.log(`not made: ${m.reason}`);
   } finally {
     await browser.close();
   }

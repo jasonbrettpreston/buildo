@@ -1,0 +1,26 @@
+C5 red (task-126, the stored-concept link): a commit attempt with D1 to D10, DB1 and the card staged; write.ts with findStoredConcept in the tree, scripts/surfaces/media-import.ts as at the head (C4, no stored link); the hook refused it. D1, D4, D6 and D8 already hold on the C4 import (locks); DB1 is skipped here (database suite).
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: 1579f4bdaa0cdd94c9d84857cf4263baf679e00b
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 292ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ❯ src/tests/surfaces/media-import.logic.test.ts (28 tests | 5 failed) 193ms
+   × task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D) > D2 a blueprint-only run resolves the stored concept and its INSERT carries that asset_id 4ms
+   × task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D) > D5 a stored row of role main is refused (NOT_A_CONCEPT) 2ms
+   × task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D) > D7 a taken blueprint place is refused; --skip-taken prints SKIP 1ms
+   × task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D) > D9 a stem whose style word differs from the stored alt is refused 1ms
+   × task-126 media-import: a later blueprint links to a stored concept (C5, scope ruling D) > D10 a legacy-named blueprint stem resolves through the rename rule 1ms
+AssertionError: expected 1 to be +0 // Object.is equality
+- Expected
++ Received
+AssertionError: expected [ …(2) ] to include 'REFUSE blueprint__o1__detached_house-…'
+AssertionError: expected [ …(2) ] to include 'REFUSE blueprint__o1__detached_house-…'
+AssertionError: expected 'REFUSE blueprint__o1__detached_house-…' to match /its style modern differs from the sto…/
+- Expected: 
++ Received: 
+AssertionError: expected 1 to be +0 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed | 1 skipped (2)
+      Tests  5 failed | 23 passed | 9 skipped (37)

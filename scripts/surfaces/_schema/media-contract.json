@@ -103,7 +103,13 @@
           "o4/house_with_secondary_suite/pitched/side",
           "o4/house_with_secondary_suite/flat_or_shallow_roof/side",
           "o5/detached_house_garden_suite/suite_2/side",
-          "o5/detached_house_garden_suite/suite_1/side"
+          "o5/detached_house_garden_suite/suite_1/side",
+          "o7/renovation_addition/back/side",
+          "o7/renovation_addition/back_and_up/side",
+          "o7/renovation_expand/side",
+          "o7/renovation_interior/side",
+          "o7/renovation_basement_underpinned/side",
+          "o7/renovation_basement_finish/side"
         ]
       },
       "corner": {
@@ -111,8 +117,13 @@
       },
       "storeys": {
         "type": "integer",
-        "minimum": 1,
-        "maximum": 9
+        "enum": [
+          2,
+          3,
+          4
+        ],
+        "minimum": 2,
+        "maximum": 4
       },
       "frame": {
         "type": "string",

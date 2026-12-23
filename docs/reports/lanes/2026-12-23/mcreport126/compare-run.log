@@ -1,0 +1,14 @@
+
+Running 12 tests using 1 worker
+
+  ✘   1 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/390/s (2.0m)
+  ✘   2 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/360/s (2.0m)
+  ✘   3 tests/e2e/report-compare.measure.ts:137:7 › o1 100/2/i/0/0/390/m (2.0m)
+  ✘   4 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/390/s (2.0m)
+  ✘   5 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/360/s (2.0m)
+  ✘   6 tests/e2e/report-compare.measure.ts:137:7 › o1 130/2/i/0/0/390/m (2.0m)
+  ✘   7 tests/e2e/report-compare.measure.ts:137:7 › o2 100/2/i/0/0/390/s (2.0m)
+
+[cmp-run] TIME LIMIT 15 min reached at 2026-12-23T07:17:52.963Z: killing process group 64343
+
+[cmp-run] exit code null signal SIGTERM after 900 s

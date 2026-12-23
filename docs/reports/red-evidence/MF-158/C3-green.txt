@@ -1,0 +1,18 @@
+C3 green (task-126, write.ts): the hook run of the landed commit eff02a2ad (head below is that commit); W3 is skipped here and runs under the database suite.
+command: git commit (the pre-commit related run of the staged files: npx vitest related --run, four forks)
+head: eff02a2adb568522f39cbd417462aaf45a871284
+
+ ✓ src/tests/system-map.infra.test.ts (13 tests) 295ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 384ms
+ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 248ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 13281ms
+ Test Files  3 passed (3)
+      Tests  79 passed (79)
+ ✓ src/tests/admin-media.infra.test.ts (53 tests) 16ms
+ ✓ src/tests/admin-media.security.test.ts (22 tests) 10ms
+ ✓ src/tests/migration-341-media-assets-picture-role.infra.test.ts (6 tests) 5ms
+ ✓ src/tests/surfaces/media-import.logic.test.ts (18 tests) 155ms
+ Test Files  4 passed | 1 skipped (5)
+      Tests  99 passed | 8 skipped (107)

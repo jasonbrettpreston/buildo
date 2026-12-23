@@ -171,7 +171,11 @@ describe('media contract — request_schema and delete_schema', () => {
     expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
   });
 
-  const KEPT_O7: Record<string, string> = { 'o7/renovation_addition/back_and_up': 'o9', 'o7/renovation_expand': 'o10', 'o7/renovation_interior': 'o11', 'o7/renovation_basement_underpinned': 'o12', 'o7/renovation_basement_finish': 'o13' };
+  // task-126 (C7, dated 2026-12-22; K3): + the /side twins of the five kept places (the twin of o7's addition leads with its own o7); prior five entries.
+  const KEPT_O7: Record<string, string> = {
+    'o7/renovation_addition/back_and_up': 'o9', 'o7/renovation_expand': 'o10', 'o7/renovation_interior': 'o11', 'o7/renovation_basement_underpinned': 'o12', 'o7/renovation_basement_finish': 'o13',
+    'o7/renovation_addition/back_and_up/side': 'o9', 'o7/renovation_expand/side': 'o10', 'o7/renovation_interior/side': 'o11', 'o7/renovation_basement_underpinned/side': 'o12', 'o7/renovation_basement_finish/side': 'o13',
+  };
   const placeProblems = (p: (typeof PICTURE_KEYS)[number]): string[] => {
     const kept = p.key in KEPT_O7;
     const lead = kept ? 'o7' : p.option;
@@ -210,11 +214,12 @@ describe('media contract — request_schema and delete_schema', () => {
   });
 
   // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b); grounder Sonnet-C7-G525 ruling B): the From the side keys. Old-red: no key had a view before C7.
-  it('the From the side keys: one per main key of Options 1 to 5, view side, the main pick, a side_row of the tuner side and no tuner_row', () => {
+  // task-126 (C7, dated 2026-12-22; K2): + the six renovation mains (the o7/ keys); prior title "one per main key of Options 1 to 5", prior side_row list ending '5b'.
+  it('the From the side keys: one per main key of Options 1 to 5 and of the six renovation places, view side, the main pick, a side_row of the tuner side and no tuner_row', () => {
     const side = PICTURE_KEYS.filter((p) => p.view === 'side');
-    const mains = PICTURE_KEYS.filter((p) => p.view === undefined && ['o1', 'o2', 'o3', 'o4', 'o5'].includes(p.option));
+    const mains = PICTURE_KEYS.filter((p) => p.view === undefined && (['o1', 'o2', 'o3', 'o4', 'o5'].includes(p.option) || p.key.startsWith('o7/')));
     expect(side.map((p) => p.key)).toEqual(mains.map((p) => `${p.key}/side`));
-    expect(side.map((p) => p.side_row)).toEqual(['1', '2', '3', '3', '4', '4', '5', '5b']);
+    expect(side.map((p) => p.side_row)).toEqual(['1', '2', '3', '3', '4', '4', '5', '5b', '7', 'r5', 'r4', 'r3', 'r2', 'r1']);
     expect(side.map((p) => p.pick)).toEqual(mains.map((p) => p.pick));
     expect(side.filter((p) => p.tuner_row !== undefined)).toEqual([]);
     expect(side.every((p, i) => p.words === `${mains[i]!.words} · From the side`)).toBe(true);
@@ -233,6 +238,28 @@ describe('media contract — request_schema and delete_schema', () => {
     expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, lot_size_band: '1000_2000' }).success).toBe(true);
     expect(requestValidator.safeParse({ ...main, role: 'concept', corner: false, storeys: 2, frame: 'phone' }).success).toBe(false);
     expect(requestValidator.safeParse({ ...main, lot_size_band: '1000_2000', corner: true, storeys: 2, frame: 'phone' }).success).toBe(false);
+  });
+
+  // task-126 (C2, plan section 5 S1; dated 2026-12-22): storeys is the contract enum [2, 3, 4], the storey sets the report selects from (report-images.json
+  // storey_sets); 1, 5 and 9 are refused for a main key, a side key and a concept key. Prior: the range 1 to 9.
+  it('S1 storeys outside 2, 3, 4 is refused for a main, a side and a concept key; 2, 3 and 4 pass', () => {
+    const file = url('image/png', PNG);
+    const side = PICTURE_KEYS.find((p) => p.view === 'side')!.key; // the side keys exist (the side key test above pins them)
+    const bodies = [
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 0, role: 'main', corner: true, storeys: n, frame: 'phone' }),
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: side, position: 0, role: 'main', corner: false, storeys: n, frame: 'desktop' }),
+      (n: number) => ({ kind: 'report_image', alt: 'a', file, scenario_key: SCENARIO, position: 1, role: 'concept', corner: false, storeys: n }),
+    ];
+    for (const body of bodies) {
+      for (const n of [1, 5, 9]) {
+        const r = requestValidator.safeParse(body(n));
+        expect(r.success, String(n)).toBe(false);
+        expect(JSON.stringify(r.error?.issues), String(n)).toContain('storeys');
+      }
+      for (const n of [2, 3, 4]) expect(requestValidator.safeParse(body(n)).success, String(n)).toBe(true);
+    }
+    // the enum is the storey sets; minimum and maximum stay at its ends so the admin form keeps its bound errors.maximum sentence (Use a smaller number.)
+    expect(props(CONTRACT.request_schema).storeys).toEqual({ type: 'integer', enum: IMAGES.storey_sets, minimum: IMAGES.storey_sets[0], maximum: IMAGES.storey_sets.at(-1) });
   });
 
   it('task-485 blueprints and ads: their own fields only, named when refused; an alt with braces is refused', () => {
@@ -352,7 +379,8 @@ const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
 describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
   it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
     // task-525 (MF-135 C7, dated 2026-12-11; grounder Sonnet-Admin-G525 ruling B 1): + the eight From the side keys, so the help lists them last; prior pin 18.
-    expect(PICTURE_KEYS.length).toBe(26);
+    // task-126 (C7, dated 2026-12-22; K5): + the six renovation side twins; prior pin 26.
+    expect(PICTURE_KEYS.length).toBe(32);
     expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
   });
   it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {

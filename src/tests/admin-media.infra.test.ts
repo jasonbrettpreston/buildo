@@ -70,6 +70,9 @@ import { writeAdminAudit } from '@/lib/admin/admin-audit';
 import { MediaStorageError } from '@/lib/media/storage';
 import { GET, POST } from '@/app/api/admin/media/route';
 import { DELETE } from '@/app/api/admin/media/[asset_id]/route';
+import { withTransaction } from '@/lib/db/client';
+import { buildMediaRow, checkPlace, storeMediaAsset, takenBlueprintPlace } from '@/lib/media/write';
+import { decodeDataUrl, type MediaUploadBody } from '@/lib/media/contract';
 
 const UID = '11111111-2222-4333-8444-555555555555';
 const ASSET = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
@@ -393,6 +396,19 @@ describe('task-485 POST: roles, rules and blueprints', () => {
     expect(h.log).not.toContain('BEGIN');
   });
 
+  // task-126 (C2, plan section 5 S2; dated 2026-12-22): storeys outside the contract enum [2, 3, 4] answers 400 validation with no INSERT, no audit and no
+  // storage call.
+  it('S2 storeys 1, 5 and 9 each answer 400 validation with no write, no audit and no upload', async () => {
+    for (const n of [1, 5, 9]) {
+      const res = await upload({ ...mainBody, role: 'main', corner: true, storeys: n, frame: 'phone' });
+      expect([n, res.status, JSON.stringify(await res.json()).includes('storeys')]).toEqual([n, 400, true]);
+    }
+    expect(insertCall()).toBeUndefined();
+    expect(vi.mocked(writeAdminAudit)).not.toHaveBeenCalled();
+    expect(h.upload).not.toHaveBeenCalled();
+    expect(h.log).not.toContain('BEGIN');
+  });
+
   it('rule fields on ad_creative or blueprint, or a scenario_key on a blueprint, give 400 naming the field', async () => {
     for (const [body, field] of [
       [{ ...adBody, storeys: 3 }, 'storeys'],
@@ -579,5 +595,57 @@ describe('task-485: the auth line stays first in both admin handlers', () => {
       expect(handlers.length, file).toBeGreaterThan(0);
       for (const m of handlers) expect(m[3], `${file} ${m[1]}`).toBe('const adminCtx = await verifyAdminAuth(request);');
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// task-126 (C3; RR-1329): src/lib/media/write.ts called directly, not through the route; the route cases above stay unchanged (W1).
+// ---------------------------------------------------------------------------------------------------------------------------------------
+describe('task-126 write.ts: the upload row, its place checks and its one transaction', () => {
+  const rowOf = (body: Record<string, unknown>) => buildMediaRow(body as unknown as MediaUploadBody, decodeDataUrl(PNG_URL));
+  const store = (body: Record<string, unknown>) =>
+    storeMediaAsset({ withTx: withTransaction, storage: { upload: h.upload, remove: h.remove, signMany: h.signMany }, adminUid: UID, row: rowOf(body), reason: 'admin media batch import', tag: '[test]' });
+
+  it('W2 a failing storage upload rolls back, logs media_upload_storage and returns storage_upload_failed', async () => {
+    h.upload.mockRejectedValue(new MediaStorageError('upload', 500));
+    const r = await store(mainBody);
+    expect(r.ok ? null : r.kind).toBe('storage_upload_failed');
+    expect(h.log).toEqual(['BEGIN', 'INSERT', 'audit:media_upload', 'ROLLBACK', 'logError:media_upload_storage']);
+    expect(h.remove).not.toHaveBeenCalled();
+  });
+
+  it('W4 checkPlace answers the range, NOT_A_CONCEPT and POSITION_TAKEN with the route bodies; takenBlueprintPlace reads the concept place', async () => {
+    const db = { query: h.poolQuery };
+    conceptRole('concept');
+    expect(await checkPlace(db, rowOf({ ...bpBody, position: 6 }))).toEqual({ status: 400, code: 'VALIDATION_FAILED', message: 'Place must be 1 to 5' });
+    expect(await checkPlace(db, rowOf(bpBody))).toBeNull();
+    conceptRole('main');
+    expect(await checkPlace(db, rowOf(bpBody))).toEqual({ status: 409, code: 'NOT_A_CONCEPT', message: 'That picture is not a 3D concept, so a blueprint cannot be linked to it' });
+    dupRows = [{ '?column?': 1 }];
+    expect(await checkPlace(db, rowOf(mainBody))).toEqual({ status: 409, code: 'POSITION_TAKEN', message: 'That position is already taken for this scenario' });
+    expect(await takenBlueprintPlace(db, rowOf(bpBody))).toBe(true);
+    expect(h.poolQuery.mock.calls.at(-1)?.[1]).toEqual([CONCEPT, 1]);
+    dupRows = [];
+    expect(await takenBlueprintPlace(db, rowOf(bpBody))).toBe(false);
+    expect(await takenBlueprintPlace(db, rowOf(mainBody))).toBe(false);
+  });
+
+  it('W5 a COMMIT failing after the upload removes the object and returns commit_failed; a failure before the upload is the rollback answer', async () => {
+    h.commitFails = true;
+    const r = await store(mainBody);
+    expect(r.ok ? null : r.kind).toBe('commit_failed');
+    expect(h.remove).toHaveBeenCalledTimes(1);
+    expect(h.remove.mock.calls[0]?.[0]).toMatch(/^report_image\/.+\.png$/);
+    expect(stages()).toEqual(['media_upload_commit']);
+    h.commitFails = false;
+    h.log.length = 0;
+    h.remove.mockClear();
+    h.upload.mockClear();
+    h.clientQuery.mockImplementationOnce(async () => { throw Object.assign(new Error('duplicate key'), { code: '23505' }); });
+    const before = await store(mainBody);
+    expect(before.ok ? null : before.kind).toBe('position_taken');
+    expect(h.log).toEqual(['BEGIN', 'ROLLBACK']);
+    expect(h.upload).not.toHaveBeenCalled();
+    expect(h.remove).not.toHaveBeenCalled();
   });
 });

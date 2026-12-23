@@ -150,8 +150,8 @@ export const reportClock = {
   reset(): void { PICK_MARKS.clear(); REPORT_GAVE_UP.clear(); },
 };
 
-/** The fast read (fast=1): the stored page or the checked view, never a compute. A page it finds is stored under the report's own key, so no report read
- *  is sent for it. No retry (it is optional and shares the parcels-lookup bucket with the report read). */
+/** The fast read (fast=1): the stored page or the checked view, never a compute. A page it finds is stored under the report's own key, written stale
+ *  (dataUpdatedAt 0), so the report read follows and fills the pictures the fast read skips (dated 2026-12-22, task-126; prior: so no report read is sent for it). No retry (it is optional and shares the parcels-lookup bucket with the report read). */
 export function useParcelChecking(parcelId: string | undefined, send: boolean, semi?: string) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const queryClient = useQueryClient();
@@ -161,7 +161,7 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
       // enabled below holds the query until parcelId is set, so the query function never runs without it
       // task-480 commit 3 (item 10): an answered lot (the route or this phone's memory) sends the fast read with semi=answered (legal since commit 1).
       const r = await fetchParcelLookup({ parcelId: parcelId!, ...(semi === 'answered' ? { semi: 'answered' as const } : {}), fast: '1' });
-      if (r.page) queryClient.setQueryData(['parcel-lookup', parcelId], r);
+      if (r.page) queryClient.setQueryData(['parcel-lookup', parcelId], r, { updatedAt: 0 });
       return r;
     },
     enabled: !!parcelId && !!accessToken && send,
@@ -171,8 +171,8 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
 
 /**
  * task-267 LOAD.2 + task-317 LOAD.4: the report screen's reads and clock. The fast read is sent first unless the lot's page is already in the cache
- * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read only after the fast read settles
- * with no page (or fails). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
+ * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read after the fast read settles
+ * (it always follows a stored fast page, which is written stale; dated 2026-12-22, task-126; prior: only after the fast read settles with no page (or fails)). A stored page the report read then answers with page null ends on the miss screen: this visit's answer decides (RR-0494; ruled default Plan-Grounder-Q9, reversible: the queryFn would return the held page). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
  * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this
  * phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later
@@ -191,7 +191,7 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   const [seeded] = useState(() => queryClient.getQueryData(['parcel-checking', parcelId]) !== undefined);
   const sendFast = !cachedPage && !(semi !== undefined && seeded);
   const checking = useParcelChecking(parcelId, sendFast, semi);
-  const fastDone = !sendFast || checking.isError || (checking.data !== undefined && !checking.data.page);
+  const fastDone = !sendFast || checking.isError || checking.data !== undefined;
   const report = useParcelLookup(parcelId, semi, fastDone);
   const [mark] = useState(() => reportClock.mark(id, mountAt));
   const [tryAt, setTryAt] = useState(mountAt);
@@ -291,11 +291,11 @@ export function storyDoneOf(q: { story: boolean; linesFull: boolean; ended: bool
  * task-480 commit 2 (item 14; PLAN-v2 item 14, "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)"): store the
  * semi page's fast answered read for the report screen. The checking entry always holds it: the report screen sends no second fast read when the route
  * carries semi, and its disabled checking query returns this entry, so the lines play from it. The report entry is written only with a page (a stored
- * lot opens at once); with no page the held answer the semi page read stays there and the report screen's kick effect reads it again once.
+ * lot opens at once), stale (dataUpdatedAt 0), so the report read follows and fills the pictures (dated 2026-12-22, task-126; prior: no report read followed); with no page the held answer the semi page read stays there and the report screen's kick effect reads it again once.
  */
 export function storeAnsweredLookup(queryClient: QueryClient, parcelId: string, result: ConsumerParcelLookupResult, answer: SemiAnswer): void {
   queryClient.setQueryData(['parcel-checking', parcelId], result);
-  if (result.page) queryClient.setQueryData(['parcel-lookup', parcelId], result);
+  if (result.page) queryClient.setQueryData(['parcel-lookup', parcelId], result, { updatedAt: 0 });
   // task-480 commit 3 (item 10; RR-0532 W1 A): the one writer of semiAnswersStore, on the success path only (a failed tap never reaches here).
   useSemiAnswersStore.getState().set(parcelId, answer);
 }

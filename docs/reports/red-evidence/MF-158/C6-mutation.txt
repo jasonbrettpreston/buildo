@@ -1,0 +1,8 @@
+
+Mutation proof R10 L (the side branch reads --set), at head 7e617028afea8809a7ebe75bc8c8c15a4355de29 plus this commit's tree
+  mutation: scripts/surfaces/report-pictures.ts: "  const tuner = path.resolve(arg(argv, '--tuner')), out = path.resolve(arg(argv, '--out'));\n  if (!outsideRepo(out, REPO)) fail(`--out ${out} lies inside the repo; the tool writes nothing to the repo`);\n  const valuesPath" -> "  const tuner = path.resolve(arg(argv, '--tuner')), out = path.resolve(arg(argv, '--out')); arg(argv, '--set');\n  if (!outsideRepo(out, REPO)) fail(`--out ${out} lies inside the repo; the tool writes nothing to the repo`);\n  const valuesPath"
+  command: the web test runner on src/tests/surfaces/report-pictures-render.logic.test.ts (two forks)
+     × task-126 --side: the From the side pictures > R10 a run without --side keeps its required args, stops and manifest keys; the side branch never reads --set 4ms
+   Test Files  1 failed (1)
+        Tests  1 failed | 34 passed (35)
+  restored: true
