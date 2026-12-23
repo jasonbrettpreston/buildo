@@ -338,4 +338,13 @@ describe('task-126 --side: the From the side pictures', () => {
     expect(side).not.toContain("'--set'");
     expect(side).toContain("arg(argv, '--tuner')");
   });
+
+  it('R9 rows 7 and r1 to r5 map to the six renovation side keys at storeys 2, 3 and 4, with r3 carrying its gut picture', () => {
+    const want: Record<string, string> = { '7': 'o7/renovation_addition/back/side', r5: 'o7/renovation_addition/back_and_up/side', r4: 'o7/renovation_expand/side', r3: 'o7/renovation_interior/side', r2: 'o7/renovation_basement_underpinned/side', r1: 'o7/renovation_basement_finish/side' };
+    for (const [id, key] of Object.entries(want)) for (const st of [2, 3, 4]) {
+      const m = sideRowToUploads(row(id, st), SKEYS, SETS);
+      expect(m.ok && [m.key.key, m.uploads.length, m.uploads[0]?.storeys], `${id} ${st}`).toEqual([key, 4, st]);
+    }
+    expect(sideValuesOf([row('r3', 3)], [], GUT)['r3|house|3']).toEqual({ zoom: 1, dx: 0, dy: 0, variant: 'outline' });
+  });
 });

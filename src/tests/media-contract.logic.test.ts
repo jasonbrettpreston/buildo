@@ -171,7 +171,11 @@ describe('media contract — request_schema and delete_schema', () => {
     expect(pictureKeys.filter((k) => !enumKeys.includes(k))).toEqual([]);
   });
 
-  const KEPT_O7: Record<string, string> = { 'o7/renovation_addition/back_and_up': 'o9', 'o7/renovation_expand': 'o10', 'o7/renovation_interior': 'o11', 'o7/renovation_basement_underpinned': 'o12', 'o7/renovation_basement_finish': 'o13' };
+  // task-126 (C7, dated 2026-12-22; K3): + the /side twins of the five kept places (the twin of o7's addition leads with its own o7); prior five entries.
+  const KEPT_O7: Record<string, string> = {
+    'o7/renovation_addition/back_and_up': 'o9', 'o7/renovation_expand': 'o10', 'o7/renovation_interior': 'o11', 'o7/renovation_basement_underpinned': 'o12', 'o7/renovation_basement_finish': 'o13',
+    'o7/renovation_addition/back_and_up/side': 'o9', 'o7/renovation_expand/side': 'o10', 'o7/renovation_interior/side': 'o11', 'o7/renovation_basement_underpinned/side': 'o12', 'o7/renovation_basement_finish/side': 'o13',
+  };
   const placeProblems = (p: (typeof PICTURE_KEYS)[number]): string[] => {
     const kept = p.key in KEPT_O7;
     const lead = kept ? 'o7' : p.option;
@@ -210,11 +214,12 @@ describe('media contract — request_schema and delete_schema', () => {
   });
 
   // task-525 (MF-135 C7, dated 2026-12-11; plan C7 (b); grounder Sonnet-C7-G525 ruling B): the From the side keys. Old-red: no key had a view before C7.
-  it('the From the side keys: one per main key of Options 1 to 5, view side, the main pick, a side_row of the tuner side and no tuner_row', () => {
+  // task-126 (C7, dated 2026-12-22; K2): + the six renovation mains (the o7/ keys); prior title "one per main key of Options 1 to 5", prior side_row list ending '5b'.
+  it('the From the side keys: one per main key of Options 1 to 5 and of the six renovation places, view side, the main pick, a side_row of the tuner side and no tuner_row', () => {
     const side = PICTURE_KEYS.filter((p) => p.view === 'side');
-    const mains = PICTURE_KEYS.filter((p) => p.view === undefined && ['o1', 'o2', 'o3', 'o4', 'o5'].includes(p.option));
+    const mains = PICTURE_KEYS.filter((p) => p.view === undefined && (['o1', 'o2', 'o3', 'o4', 'o5'].includes(p.option) || p.key.startsWith('o7/')));
     expect(side.map((p) => p.key)).toEqual(mains.map((p) => `${p.key}/side`));
-    expect(side.map((p) => p.side_row)).toEqual(['1', '2', '3', '3', '4', '4', '5', '5b']);
+    expect(side.map((p) => p.side_row)).toEqual(['1', '2', '3', '3', '4', '4', '5', '5b', '7', 'r5', 'r4', 'r3', 'r2', 'r1']);
     expect(side.map((p) => p.pick)).toEqual(mains.map((p) => p.pick));
     expect(side.filter((p) => p.tuner_row !== undefined)).toEqual([]);
     expect(side.every((p, i) => p.words === `${mains[i]!.words} · From the side`)).toBe(true);
@@ -374,7 +379,8 @@ const placeHelpProblems = (help: string, keys: PictureKey[]): string[] =>
 describe('task-485 the admin help words (departure rulings 1 and 2)', () => {
   it('the picture place help lists every picture place key with its words, built from picture_keys in list order', () => {
     // task-525 (MF-135 C7, dated 2026-12-11; grounder Sonnet-Admin-G525 ruling B 1): + the eight From the side keys, so the help lists them last; prior pin 18.
-    expect(PICTURE_KEYS.length).toBe(26);
+    // task-126 (C7, dated 2026-12-22; K5): + the six renovation side twins; prior pin 26.
+    expect(PICTURE_KEYS.length).toBe(32);
     expect(placeHelpProblems(UPLOAD_TEXT['admin_media_upload.help.scenario_key'] as string, PICTURE_KEYS)).toEqual([]);
   });
   it('RED (planted): a picture_keys entry missing from the help, or a list entry the help does not carry, is caught', () => {
