@@ -1,0 +1,1727 @@
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index c2ac2682266cd499d1d1333226c4f5cab96ee77c..c88d353c778271cecd0f26e9178128ff6e968e48 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -38,6 +38,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | RS-9 | PASS | every catalogue row is declared in the report or listed not_in_report with a reason | — | 0 |
+ | RS-11 | PASS | every decided ruling that pins registry values (Q-1/Q-2/Q-3 semi_half rules) still holds them | — | 0 |
+ | RS-13 | WARN | every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape | — | 12 |
++| RS-14 | PASS | every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json) | — | 0 |
+ | RS-15 | PASS | every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0) | — | 0 |
+ 
+ ## Report gaps by section
+diff --git a/docs/reports/panels/MF-149.json b/docs/reports/panels/MF-149.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ca190f7ba55822bd9fca21956cca254f98c78fb
+--- /dev/null
++++ b/docs/reports/panels/MF-149.json
+@@ -0,0 +1,27 @@
++{
++  "task": "MF-149",
++  "item": "task-561: McAdopt card 3, ADOPT.GEN-2: the mock manifest scripts/surfaces/_schema/report-mock-manifest.json, keyed by standard element and key, pinning the signed field table sha256 and the mock version v34, with its key extract field-table-v34.keys.json built by the lane-folder builder after a sha check; gate RS-14 in report-schema.mjs refusing a binding of the 12 standard elements with no manifest row or to a mock_only row, a pin mismatch and a shape breach; the RS-14 schema page row; dated notes on the adoption standard and the FE-34 register row, the handbook regenerated. No table copy, mock text or sample value is committed.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-22",
++  "head": "C0 prereg-MF-149-1 (round 290), this record and the card (records only); C1 the manifest, the key extract, RS-14, tests, typed factories, schema page and evidence; C2 the standard and register notes and the regenerated handbook, after task-563 folds; C3 only if the output review finds a fix",
++  "cards": [
++    "Operator, verbatim (RR-1303): \"Let's sign off on the mock\"",
++    "Operator, verbatim (RR-1276): \"I agree with this no matter what the outcome of the review of similar cards - there is much less mabiguity to review\"",
++    "Operator, verbatim (RR-1287): \"when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option.\"",
++    "Operator, verbatim (RR-1292): \"move forward on a grounded recommendation - that we can reverse later if I disagree\""
++  ],
++  "plan": "The task-561 Implementation Plan (PLAN-561-v3), reviewed by the repo review tool on docs/reports/reviews/task-561/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-561/GROUNDER-PLAN-3.md and TRIAGE-PLAN.md.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptmanifest/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN-3.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [],
++  "evidence": "docs/reports/lanes/2026-12-22/mcadoptmanifest/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-149/c1-manifest-green.txt b/docs/reports/red-evidence/MF-149/c1-manifest-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..705338aa262b40149b0970ea69140871cbef7a9e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-149/c1-manifest-green.txt
+@@ -0,0 +1,5 @@
++# c1 manifest green: the pre-commit run of the green capture at parent b5964dc2c: the whole C1 set staged less the evidence files, message with no Task trailer; the pre-commit hook passed and then the commit-msg hook (.husky/commit-msg step 5, check-backlog-task.mjs) refused the message, as PLAN-561-v3 section 6 rules
++ ✓ src/tests/report-mock-manifest.logic.test.ts (7 tests) 14ms
++ Test Files  31 passed | 4 skipped (35)
++      Tests  1762 passed | 36 skipped (1798)
++check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v
+diff --git a/docs/reports/red-evidence/MF-149/c1-manifest-red.txt b/docs/reports/red-evidence/MF-149/c1-manifest-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..cee6d77d9a75925a1184ad4ba6b5293d4912fd98
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-149/c1-manifest-red.txt
+@@ -0,0 +1,24 @@
++# c1 manifest red: commit attempt with only src/tests/report-mock-manifest.logic.test.ts, src/tests/report-schema.logic.test.ts, src/tests/factories.ts and the card staged (no manifest and no key extract on disk), refused by the pre-commit related run at parent b5964dc2c
++   × the mock manifest and its key extract (MF-149 C1) > M1 shape: six closed fields, keyed by element and key, sorted, no option field; red on an extra field, an unknown element, a duplicate 2ms
++   × the mock manifest and its key extract (MF-149 C1) > M2 pins: the mock sha, the table sha (the RR-1303 Reading) and the built extract sha; red on a planted pin 0ms
++   × the mock manifest and its key extract (MF-149 C1) > M3 closure against the extract: table rows name an entry under their element; every in-scope entry has a row; red on an unlisted table row 0ms
++   × the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source 0ms
++   × the mock manifest and its key extract (MF-149 C1) > M5 ad: position rows equal caller_resolved_slots on the ruled ad row; no v33.ad row; red on a missing position and a planted v33.ad row 0ms
++   × the mock manifest and its key extract (MF-149 C1) > M6 closed grammar (standard M7): keys and pins only; red on a planted space and a source outside the pattern 0ms
++   × the mock manifest and its key extract (MF-149 C1) > M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group 0ms
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M1 shape: six closed fields, keyed by element and key, sorted, no option field; red on an extra field, an unknown element, a duplicate
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M2 pins: the mock sha, the table sha (the RR-1303 Reading) and the built extract sha; red on a planted pin
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M3 closure against the extract: table rows name an entry under their element; every in-scope entry has a row; red on an unlisted table row
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M5 ad: position rows equal caller_resolved_slots on the ruled ad row; no v33.ad row; red on a missing position and a planted v33.ad row
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M6 closed grammar (standard M7): keys and pins only; red on a planted space and a source outside the pattern
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group
++Error: ENOENT: no such file or directory, open 'scripts/surfaces/_schema/report-mock-manifest.json'
++ Test Files  2 failed | 28 passed | 4 skipped (34)
++      Tests  18 failed | 1706 passed | 36 skipped (1760)
+diff --git a/docs/reports/red-evidence/MF-149/c1-rs14-green.txt b/docs/reports/red-evidence/MF-149/c1-rs14-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c4134e06b3eb2bde41d46e58b3cd0796de0e5ce
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-149/c1-rs14-green.txt
+@@ -0,0 +1,7 @@
++# c1 rs14 green: the pre-commit run of the green capture at parent b5964dc2c: the whole C1 set staged less the evidence files, message with no Task trailer; the pre-commit hook passed and then the commit-msg hook (.husky/commit-msg step 5, check-backlog-task.mjs) refused the message, as PLAN-561-v3 section 6 rules
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS
++ ✓ src/tests/report-schema.logic.test.ts (56 tests) 4129ms
++   ✓ RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 567ms
++ Test Files  31 passed | 4 skipped (35)
++      Tests  1762 passed | 36 skipped (1798)
++check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/field-table-v
+diff --git a/docs/reports/red-evidence/MF-149/c1-rs14-planted.txt b/docs/reports/red-evidence/MF-149/c1-rs14-planted.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bf8b44e35659f941306e11012e96729a43cfcfb
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-149/c1-rs14-planted.txt
+@@ -0,0 +1,7 @@
++# c1 rs14 planted: node scripts/analysis/report-schema.mjs --check run over a copy of its inputs in a temp tree outside the repo, one planted defect per tree (D9 item 15; supplementary to the refused commit attempts)
++## a planted o1 part with no manifest row: exit 1; RS-14 FAIL
++RS-14 FAIL: o1: size content binding zz.planted has no manifest row (scripts/surfaces/_schema/report-mock-manifest.json)
++## a manifest table pin of 64 zeros: exit 1; RS-14 FAIL
++RS-14 FAIL: manifest field_table.sha256 0000000000000000000000000000000000000000000000000000000000000000 differs from the extract's recorded table sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f
++## a binding to a mock_only row: exit 1; RS-14 FAIL
++RS-14 FAIL: o1: concepts binding v32.build names a mock_only row
+diff --git a/docs/reports/red-evidence/MF-149/c1-rs14-red.txt b/docs/reports/red-evidence/MF-149/c1-rs14-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e037a77f960b5dd93f5482ebdb9d0e4dd32f0524
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-149/c1-rs14-red.txt
+@@ -0,0 +1,36 @@
++# c1 rs14 red: commit attempt with only src/tests/report-schema.logic.test.ts, src/tests/factories.ts and the card staged (no gate RS-14 and no manifest on disk), refused by the pre-commit related run at parent b5964dc2c
++   × RS-14 the mock manifest (MF-149 C1) > T1 the committed tree: RS-14 PASS with nothing failing 65ms
++   × RS-14 the mock manifest (MF-149 C1) > T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path 59ms
++   × RS-14 the mock manifest (MF-149 C1) > T3 a planted o1 field binding with no manifest row FAILs 67ms
++   × RS-14 the mock manifest (MF-149 C1) > T4 a manifest table pin that differs from the extract recorded table sha256 FAILs 52ms
++   × RS-14 the mock manifest (MF-149 C1) > T5 an extract whose sha256 differs from the manifest pin FAILs 45ms
++   × RS-14 the mock manifest (MF-149 C1) > T6 a binding to a mock_only row FAILs 65ms
++   × RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 49ms
++   × RS-14 the mock manifest (MF-149 C1) > T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row 59ms
++   × RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs 51ms
++   × RS-14 the mock manifest (MF-149 C1) > T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw 78ms
++   × RS-14 the mock manifest (MF-149 C1) > the planted manifest factory alone fails closed: its pins do not match the real extract 66ms
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T1 the committed tree: RS-14 PASS with nothing failing
++Error: no gate RS-14
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path
++Error: no gate RS-14
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T3 a planted o1 field binding with no manifest row FAILs
++Error: no gate RS-14
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T4 a manifest table pin that differs from the extract recorded table sha256 FAILs
++TypeError: Cannot read properties of undefined (reading 'field_table')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T5 an extract whose sha256 differs from the manifest pin FAILs
++TypeError: Cannot read properties of undefined (reading 'field_table')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T6 a binding to a mock_only row FAILs
++TypeError: Cannot read properties of undefined (reading 'rows')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL
++TypeError: Cannot read properties of undefined (reading 'rows')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row
++TypeError: Cannot read properties of undefined (reading 'rows')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs
++TypeError: Cannot read properties of undefined (reading 'rows')
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw
++Error: no gate RS-14
++ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > the planted manifest factory alone fails closed: its pins do not match the real extract
++Error: no gate RS-14
++ Test Files  2 failed | 28 passed | 4 skipped (34)
++      Tests  18 failed | 1706 passed | 36 skipped (1760)
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index e6163672423f996b49f3d13a3c3e38a2e6ebc99d..53aa2b12f3533f8ca28142375efc27e8ce1a302f 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -53,7 +53,7 @@
+ | FE-31 | Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no `UNRESEARCHED` and no `golden: "none"`; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each `covers` a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass `--check`/manifest. | 126 §0a principle 1, 126 §3.1, 126 §11b; 127 §3.2a (non-REPORT counterpart); 128 rules 1, 4, 19, 20 | D pass, P pass, F n/a (performance budget is REPORT-only until other archetypes convert, 126 §11a.8), S pass, H pass (every state visible), E pass (parity when more than one target) | Operator, verbatim (OP-1/OP-2): "MAxbld stays a seperate app - unless we can share some of the components with buildo than we build our own. We actually dont want to build anything - use existing standard components - we dont build any standard stuff ourselves - no code standardized approach". Expansion direction, verbatim: "Let's lock it down with a standard approach, the right rules, the same decision making mechanism and enforcement." Operator, verbatim, Part B incl. D-7 (FE-31, FE-32; MF-35 plan D-11 a): "1. confirmed 2. approved 4. D-7 yes Mb-86 yes if complaint and grounded 3. explain in more detail". Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`; card `~/Buildo-scratch/mcfrontend/PROGRAMME/CARD-mcfrontend-expansion.md` §3.3. | RULED 2026-11-09, lock lands with this flip in the MF-42 code commit (McFrontend-Task: MF-42). Lock: `src/tests/surfaces/surface-conformance.logic.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-31 flip, MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions" and "Operator ruling 2026-11-09: Wave 1 decision batch"; Spec 135 rule 3): FE-31 reads RULED 2026-11-09; prior status: owed, same lock path; same-commit flip as FE-03 (same reason). Dated note 2026-11-09 (M-246, prior text kept; MF-42; P42-D1 a, D2 a, D3 a, D5 a, D9 a): (1) the render-smoke clause "one render smoke per archetype per platform" is its own row, FE-33 (MF-37 web, MF-35 mobile), with the error-keyword and library default-string checks; this row's lock does not check it. (2) The Spec 128 section 4 escalation is recorded here (the Amends cell is unchanged): `surface.schema.json` gains `render.form` (a contract schema reference plus a closed field list; the binding generates the uiSchema) and `render.list.columns`, required once a FORM or LIST is `status: generated`; the closed render vocabulary grows only by this escalation, and case C-7 of the lock is its lock; `render.wizard.steps` is deferred. (3) The data: the manifest `scripts/surfaces/_schema/converted-surfaces.json` (declared parked and report lists; an empty manifest is a finding except while `waits` names an open queue row, checked by case C-1), `bindings.json` (one library tier; modules are exact .tsx files under the R-13 roots owned by promoted platform_shared entries) and `vendor-rnr.manifest.json`. (4) "library imports only in binding modules": a UI library or the vendor dir is imported only by a listed binding module, provider, test or the vendor dir; a converted page's mount file imports only framework packages, binding modules and project-internal paths, never a third-party package or a hand-built component under the R-13 roots outside the surfaces dirs, by any path form (coordinator input 2026-11-09, pending operator confirmation; the ruled plan.min cut 5 listed framework packages and binding modules only). The form contract may use only the closed keyword subset, plus `additionalProperties: false` and `$comment`. (5) The closed-mapping and 44 px cases land as edits of this lock with new red evidence in MF-37 (web) and MF-35 (mobile) (batch C-11). (6) The Six cell read "F OWED per archetype (126 §11a.8 "other archetypes on conversion"; measured then ruled, the MF-08/MF-36 pattern)" before this note; it reads n/a with its reason because a RULED row's Six cell answers pass, n/a (reason) or FAIL (Spec 128 §4.9; Spec 135 rule 4) and FAIL would block this flip (batch section 2, "MF-41 leftovers", approved in the Wave 1 decision batch). Dated note 2026-11-09 (M-246, prior text kept; MF-42, push 15 stacking; operator, verbatim: "2. yes but this only applies for the front end"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator answers 2026-11-09 (push 14/15 items)"): the mount-file import rule in item (4), marked "pending operator confirmation" above, is confirmed, scoped to the front end: it governs UI page, screen and mount files only (web, admin and mobile pages); server code, API routes, scripts, migrations and tests are outside it. The lock is unchanged: case C-2 already judges only the mount files declared in `bindings.json`. Dated note 2026-11-10 (M-246, prior text kept; the binding standard, McFrontend MF-40 plan delta 1, option C; operator, verbatim: "y recommendation: C, with the four trims. approved"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-10: the shared binding standard (MF-40 plan delta 1, also unblocks MF-35)"; plan `~/Buildo-scratch/mcfrontend/MF-40/plan.delta-1.md` §3 with the §8 folds; Spec 126 §11b.2 dated note 2026-11-10): the Spec 128 §4 escalation of note (2) above, recorded here: `surface.schema.json` grows by `render.list.id_field`, `rows`, `row_actions[]` (delete, edit, toggle_active), the column `display: "image"` with `alt_field` and the enum `values` list, `render.form` field `options_from`, and `errors.classes[].fields`; the validator and types regenerate. The lock's C-6 plant follows the column display union (one string), with red evidence. Dated note 2026-11-11 (M-246, prior text kept; rulings landing · McFrontend queue · lane R; operator, verbatim: "also we should be building anything just using existing components" and "dont worry about things in the stitch screen that have no source - dont add them - its just an example - not law"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 entries): every MaxBLD build reuses the existing components, bindings and patterns; a new library, component kind or binding beyond the Spec 126 §11b.5 first-use costs is an operator ruling first. Anything in a Stitch export or scratch mock with no source (ruling, spec, setting or DB field) is left out, not raised as a decision (Spec 126 §0b items 4 and 8). The lock path is unchanged. The cell text above is kept. Dated note 2026-11-20 (M-246, prior text kept; FIX.SPECS · task-376, defect D3 extension of the grounder verdicts `docs/reports/lanes/2026-11-20/BL-GROUND/VERDICTS-SUMMARY-2.md`; the footer queue row MF-91 in `.cursor/MCFRONTEND-QUEUE.md`, task-332 SRCH.FOOTER; Spec 126 section 0b item 6; operator, verbatim, 2026-11-19: "1. once  -approved" (RR-0270, task-324, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1061`) and "this is a shared component" (RR-0273, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1066`)): the footer of the web pages is one shared component, `src/components/surfaces/web/footerNode.ts` (the footer tree builder, built by task-332): the static pages, the web search page and the web report page use it, so the legal sentence shows once on the web search page, in the footer, and the duplicate under the input is gone from the web page; the report page footer lines G3 to G5 bind to it; G2 (sources and data date) stays GAP.4 (task-127). This is a component of this row's standard (every MaxBLD page is standard components configured by schema), not a new FE row and not a new lock. The mobile report keeps its own binding until a mobile footer is ruled. The lock path above is unchanged. Dated note 2026-11-22 (M-246, prior text kept; FE-31 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-09, 2026-11-11, 2026-11-20 of this row, not an operator word and not a ruling): Current reading: The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts. (from notes dated 2026-11-09, 2026-11-11, 2026-11-20). The cell text above is kept. |
+ | FE-32 | `contract` is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails. | 126 §11a.1 binding set, `scripts/surfaces/_schema/binding-sources.json` (protected); 128 rule 20 | D pass, P pass, F n/a (no payload change), S pass (one source: the contract), H n/a (no status words), E pass | Operator, verbatim (OP-1/OP-2): "MAxbld stays a seperate app - unless we can share some of the components with buildo than we build our own. We actually dont want to build anything - use existing standard components - we dont build any standard stuff ourselves - no code standardized approach". The binding rule (FE-18). Operator, verbatim, Part B incl. D-7: "1. confirmed 2. approved 4. D-7 yes Mb-86 yes if complaint and grounded 3. explain in more detail". Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`; card §2.1, §3.3. The card's v1 FE-32 (archetype registry) was withdrawn before ruling; this FE-32 is a different rule. | RULED 2026-11-09, lock landed 7ad4ec42c (MF-37). Lock: `src/tests/surfaces/contract-binding.logic.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-32 flip, MF-37; operator, verbatim: "a, 1-3 approved"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-37 blocker and owed items", item 2; Spec 135 rule 3; pre-approved form D-08, gate path D-19): FE-32 reads RULED 2026-11-09; prior status: owed (the cell read: OWED, with the lock at the same path); the lock landed in 7ad4ec42c (MF-37); the flip commit adds one assertion to it: Spec 135 shows FE-32 RULED naming exactly this lock. Dated note 2026-11-10 (M-246, prior text kept; the binding standard, McFrontend MF-40 plan delta 1, option C; operator, verbatim: "y recommendation: C, with the four trims. approved"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-10: the shared binding standard (MF-40 plan delta 1, also unblocks MF-35)"; plan `~/Buildo-scratch/mcfrontend/MF-40/plan.delta-1.md` §3 with the §8 folds; Spec 126 §11b.2 dated note 2026-11-10): the member is now a PATH `<contract_id>.<name|index>...` (name segments are wire keys as sent, camelCase and a leading underscore kept, on the whitelist; an index only after a name, `0` or a number without a leading zero; checked by name only, the whitelist is flat); the two-part form and its finding messages are unchanged. The second segment `errors` is reserved for `<contract_id>.errors.<class>.<field>`, the field in that error class's new optional `fields` list; a field whitelist naming `errors` is an SV-DESC finding. A FORM select may take its options from a contract array (`options_from`), and a LIST may read its rows from one (`rows`); both resolve through the same path check. No new row: the rule and its status are unchanged; the lock gains the path and error-detail cases, with red evidence `docs/reports/red-evidence/MF-40/binding-standard-red.txt`. `binding-sources.json` is not edited: its `contract` entry is a fingerprint input of the REPORT goldens and RS-1 still refuses the kind for REPORT fields, so this note is the record of the wider grammar. |
+ | FE-33 | One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web `renderToStaticMarkup` in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content. | 126 §11b.2 (Goldens row); FE-31 (the clause moved here) | D pass, P pass, F n/a (no payload; the budget is REPORT-only, 126 §11a.8), S pass, H pass (every state renders), E pass (one smoke per platform) | Operator, verbatim: "P42 decisions approved" (P42-D5 a: the render-smoke clause of FE-31 becomes a new OWED row, owned by MF-37 for web and extended by MF-35 for mobile, so FE-03 and FE-31 flip RULED in the same push) and "approved except for 9 ..." (Wave 1 decision batch, conflict C-4: MF-37 owns this row; the error-keyword and default-string checks join it, plan.min cut 10). Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions" and "Operator ruling 2026-11-09: Wave 1 decision batch"; batch `~/Buildo-scratch/mcfrontend/PROGRAMME/BATCH-W1-20261109.md` section 4. | RULED 2026-11-09, lock landed 7ad4ec42c (MF-37). Lock: `src/tests/surfaces/render-smoke.logic.test.ts` (web, MF-37). Dated note 2026-11-09 (M-246; MF-42; batch C-4): the mobile render smoke (MF-35) runs in mobile jest, outside the root suite, so it is prose-only here until MF-25 (one lock per row, 128 §4.10). Dated note 2026-11-09 (M-246, prior text kept; FE-33 flip, MF-37; operator, verbatim: "a, 1-3 approved"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-37 blocker and owed items", item 2; Spec 135 rule 3; pre-approved form D-08, gate path D-19): FE-33 reads RULED 2026-11-09; prior status: owed (the cell read: OWED, with the lock at the same path); the lock landed in 7ad4ec42c (MF-37); the flip commit adds one assertion to it: Spec 135 shows FE-33 RULED naming exactly this lock; the web smoke renders every declared state of the three admin media surfaces (17 goldens). |
+-| FE-34 | The v21 report PAGE tree has ONE contract, `scripts/surfaces/_schema/report-page.schema.json`, beside the node contract (FE-29; an ad section reuses its `$defs/slot`): the sections of the page table `scripts/surfaces/_schema/report-page.json` in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a `content:page` text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names `details` is drawn only on layout rows with that `details` value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only). | 126 11a.7 (dated note 2026-11-11, MF-57); FE-29 (the node contract stays its own home) | D pass (parts bind declared fields only), P pass (capture, parity and planted-defect locks), F pass (server-formatted strings, no maths on screen), S pass (one contract, one page table, one layout table), H pass (a pending part shows only a ruled pending text), E pass (one tree for every target; the layout row decides what is drawn) | Operator, verbatim: "y to all as built" (2026-11-11), answering the MF-57 decision list: D-A (a) the page contract file with this row and the Spec 126 11a.7 dated note, D-B the value rule, D-J the unit as its own part, D-K no lot-size box or sheet on details: expanded rows. Record `~/Buildo-scratch/mcfrontend/MF-57/decisions.md` and `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator 2026-11-11 (verbatim): y to all as built". | RULED 2026-11-11, lock landed def519325 (MF-57; D-J and D-K added by the MF-57 follow-up). Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the page table grows to the eight options of the round 4 mock (RR-0634): sections o4 to o8 (o4 bound to house_with_secondary_suite; o5 to o8 drawn with pending parts until their option cards), the address section bound to parcels columns, the closed `pending` list gains `available` (FE-06 note), and the page flags gain `most_space_o1` to `most_space_o8` (the tag on every option with the most space, a tie to the lowest option number; decided by the producer at read time from the stored sizes, RR-0661 Q5). The `soon` section is retired (RR-0604 item 4, "no coming soo section", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3106; RR-0605 item 7, :3110): all eight options are drawn. Dated note 2026-12-07 (M-246, prior text kept; MF-127 · McFrontend queue · lane mcreport522, task-522 commit 2; card Scope 3; RR-0794 and RR-0867 item 3, cited as a Reading): the page check (assertPage) gains the table check that a part with a `fill` is a content part, its fill is one of count, details or notes, and its page text holds {count}; the filled text of the Options 1 and 2 size sheet (the count chip and the Notes heading) is the build's (the summary's fill widened, FE-41 dated note 2026-12-07). No new id. |
++| FE-34 | The v21 report PAGE tree has ONE contract, `scripts/surfaces/_schema/report-page.schema.json`, beside the node contract (FE-29; an ad section reuses its `$defs/slot`): the sections of the page table `scripts/surfaces/_schema/report-page.json` in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a `content:page` text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names `details` is drawn only on layout rows with that `details` value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only). | 126 11a.7 (dated note 2026-11-11, MF-57); FE-29 (the node contract stays its own home) | D pass (parts bind declared fields only), P pass (capture, parity and planted-defect locks), F pass (server-formatted strings, no maths on screen), S pass (one contract, one page table, one layout table), H pass (a pending part shows only a ruled pending text), E pass (one tree for every target; the layout row decides what is drawn) | Operator, verbatim: "y to all as built" (2026-11-11), answering the MF-57 decision list: D-A (a) the page contract file with this row and the Spec 126 11a.7 dated note, D-B the value rule, D-J the unit as its own part, D-K no lot-size box or sheet on details: expanded rows. Record `~/Buildo-scratch/mcfrontend/MF-57/decisions.md` and `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator 2026-11-11 (verbatim): y to all as built". | RULED 2026-11-11, lock landed def519325 (MF-57; D-J and D-K added by the MF-57 follow-up). Lock: `src/tests/surfaces/report-page.logic.test.ts` Dated note 2026-12-01 (M-246, prior text kept; MF-106 · McFrontend queue · lane mcreport484, task-484 commit 1; RR-0661, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376)): the page table grows to the eight options of the round 4 mock (RR-0634): sections o4 to o8 (o4 bound to house_with_secondary_suite; o5 to o8 drawn with pending parts until their option cards), the address section bound to parcels columns, the closed `pending` list gains `available` (FE-06 note), and the page flags gain `most_space_o1` to `most_space_o8` (the tag on every option with the most space, a tie to the lowest option number; decided by the producer at read time from the stored sizes, RR-0661 Q5). The `soon` section is retired (RR-0604 item 4, "no coming soo section", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3106; RR-0605 item 7, :3110): all eight options are drawn. Dated note 2026-12-07 (M-246, prior text kept; MF-127 · McFrontend queue · lane mcreport522, task-522 commit 2; card Scope 3; RR-0794 and RR-0867 item 3, cited as a Reading): the page check (assertPage) gains the table check that a part with a `fill` is a content part, its fill is one of count, details or notes, and its page text holds {count}; the filled text of the Options 1 and 2 size sheet (the count chip and the Notes heading) is the build's (the summary's fill widened, FE-41 dated note 2026-12-07). No new id. Dated note 2026-12-22 (M-246, prior text kept; MF-149 · McFrontend queue · lane mcadoptmanifest, task-561; RR-1303, operator, verbatim: "Let's sign off on the mock", the signed field table FIELD-TABLE-v34.md at sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f being the orchestrator's Reading of that sign-off, an operator confirm owed; RR-1276): the page table's bindings of the 12 standard elements are checked against `scripts/surfaces/_schema/report-mock-manifest.json` by gate RS-14 of report-schema.mjs. The manifest is keyed by standard element and key, never per option; each row has exactly element, key, kind (content, field or position), status (table, legacy or mock_only), source and owner; it pins the mock v34 sha256, the table sha256 and the key extract `scripts/surfaces/_schema/field-table-v34.keys.json` (keys and sha pins only, no table copy). RS-14 refuses a binding with no row of its kind, a binding to a mock_only row, a stale legacy row, legacy rows over the shrink-only legacy_max, and a pin that differs from the extract. No new id; status unchanged. |
+ | FE-35 | The REPORT loading state "What we checked" (MF-62): a `lifecycle: loading` tree may carry ONE root-only `checked` object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (`report-presentation.json` `states.checked`, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing `refresh_snapshot` step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an `exception_not_authored` lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked". | 126 11a.7 (dated note 2026-11-11, MF-62); 60 Refresh Snapshot (dated note 2026-11-11); FE-29 (the node contract unchanged) | D pass (every line binds a stored field or a content label), P pass (goldens, claims lock with planted faults, producer source tests), F pass (server-formatted values and server pace), S pass (one contract, one content home, one stored row), H pass (gated and unknown lots never read "checked"), E pass (one tree for every target; the app with MF-48) | Operator, verbatim: "Mf-62 - yes" (2026-11-11: D-1 a, D-2 a, D-3 a, D-4 a) and "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook" (2026-11-11: X-1 a the stored row via refresh_snapshot, X-2 a "Heritage designated" / "Not heritage designated", X-3 a "By-law limits not yet evaluated", X-4 a the lookup wiring with MF-48). Record `~/Buildo-scratch/mcfrontend/MF-62/plan.md` and `build-plan.md`; `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`. | RULED 2026-11-11, lock lands with the MF-62 build. Lock: `src/tests/surfaces/report-checked.logic.test.ts` Dated note 2026-12-04 (M-246, prior text kept; MF-114 · McFrontend queue · lane mcapp499, task-499 commit N; RR-0770, operator, verbatim: "The checklist on the animation no longer pulls any live infromation or search specific"; RR-0757 (1) "these four lines as plain check marks"; RR-0769 (5)): a dated deviation. On a lot that plays the loading story, the list under the drawing is not the server's checked lines: it is fixed content, the same for every lot, and it ticks checks that may not have run for this lot. The server's lines still show for a lot with no story, after Try again, and at an error or a give-up (RR-0492 item 2). |
+ | FE-36 | Navigation is a route: a control that moves the user uses the platform router (web `<Link>`, `redirect()`, `router.push/replace` after an action; mobile expo-router with `canGoBack()` before `back()`); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses `window.location`. | 126 §0b item 11; 126 §5.3 item 5 | D pass, P pass, F n/a (no payload), S pass (one mechanism per platform), H n/a, E pass (web and mobile) | Operator, verbatim (2026-11-11): "with impeccable review - can we ensuring all novaigation buttons use actual components or router pushes rather than local state toggles" and "yes". Record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`. | RULED 2026-11-11, lock landed (MF-75). Lock: `src/tests/surfaces/nav-by-route.logic.test.ts` |
+ | FE-37 | A STATIC page may read declared stored values on the server: its values are content templates with one `{value}` slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently. | 128 §4 (STATIC "no data fetch"); 126 §11b.2; FE-05; FE-35 | D pass (page table + content + declared reads), P pass (server formats, FE-05), F pass (each read named once), S pass (one template mechanism, the FE-35 pattern), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-11): "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y" (D-2 a, the MF-46 plan v3 decision list: "the static page contract ... filled on the server, with one Spec 128 §4 escalation"). Record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md`. | RULED 2026-11-11, lock lands with the MF-76 feature commit. Lock: `src/tests/surfaces/web-landing.logic.test.ts` |
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index edc9424951f11587eeda2b36de158e26370ea542..14c78edcc1fad626cce56b791bdd6927883e7ca1 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -131,7 +131,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+ 
+ - **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+-  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +2 dated notes
++  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts · +3 dated notes
+ 
+ - **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+   Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts · +1 dated note
+diff --git a/docs/specs/02-web-admin/mcadopt-standard.md b/docs/specs/02-web-admin/mcadopt-standard.md
+index 0e5cac1fcb5adf20257d1c998bb31bf33d596478..1f9f7d015b79355172f1ddca9632080f1db57aee 100644
+--- a/docs/specs/02-web-admin/mcadopt-standard.md
++++ b/docs/specs/02-web-admin/mcadopt-standard.md
+@@ -18,6 +18,7 @@ Design and wording are fixed by the approved phone report mock, the fields by th
+ 5. The server formats every value; the UI does no maths; every field binds to a closed source (fe.05, fe.18, fe.34).
+ 6. An empty value reads "Not yet evaluated", never 0; disclosures always show (fe.06, fe.39, RR-1198).
+ 7. An option shows only when its switch-on card adds it to the accepted list; the laneway option (o6) has no switch-on card and stays hidden (RR-1262, RR-1270 item 4).
++Dated note 2026-12-22 (M-246, prior text kept; MF-149 · McFrontend queue · lane mcadoptmanifest, task-561; carried from task-560 (MF-148), whose plan grounder wrote on the task-561 card the proposed wording for the owner of this standard, verbatim: "7. An option shows only when it is in the ready list; its switch-on card proves it and adds it to accepted (RS-13, RS-15); the laneway option (o6) has no switch-on card and stays outside ready (RR-1262, RR-1270 item 4)."; RR-1270 item 4, operator, verbatim: "1-4 yes", answering the orchestrator's list A, whose item 4 reads, verbatim: "4 laneway and six-plex hidden until each has a switch-on card"): task-560 built ready (report-page.json) as the display switch and accepted as the gate list of RS-13 and RS-15, so rule 7 above is prior text, kept, and reads against the ready list until its owner amends it: an option shows only when it is in ready, and only its switch-on card adds it to accepted.
+ 8. 3D concept images ship and open at best fit; the City trial plan never ships (RR-1264, RR-1251).
+ 9. The engine fits a concept to the option's max build by declared rules; the bubble shows style, fitted size and max build, never bedrooms or lot size; names come from the saved image file names (RR-1268, RR-1269, RR-1272, RR-1274).
+ 10. Navigation is a route, tunables are data, every failure has a visible state (fe.36, fe.47, fe.54).
+@@ -70,6 +71,7 @@ A card carries the ids M1 to M7, each with its answer; it does not copy the text
+ M1. The plan answers trap 15 and applies this file whole.
+ M2. Where the card changes what the report draws, once ADOPT.COMPARE (card 1) has folded: its switch subset's evidence is generated, current to the page-table sha and green; each failed pair is fixed or ruled (RR-1266).
+ M3. report-schema.mjs --check is green; once ADOPT.GEN-1 has landed gate RS-13, strict (RS-13) for every option the card touches (RR-1262).
++Dated note 2026-12-22 (M-246, prior text kept; MF-149 · McFrontend queue · lane mcadoptmanifest, task-561; RR-1276, operator, verbatim: "I agree with this no matter what the outcome of the review of similar cards - there is much less mabiguity to review"): M3: report-schema.mjs --check is green; once ADOPT.GEN-2 has landed, RS-14 holds for the 12 standard elements' bindings (every binding has a row of its kind in scripts/surfaces/_schema/report-mock-manifest.json that is not mock_only, and the manifest pins the key extract of the signed field table).
+ M4. Every shown field traces to the signed field table or a page-text key; no literal text or number in a binding (fe.05, fe.34).
+ M5. The card reports lines added and removed in mobile/src, src/lib and src/components, and what it deleted and reused (RR-1267).
+ M6. Both seat answers are on record as finding lines and ruled.
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-149-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-149-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9177b781708133322b2e5f9cadf46e04ec322819
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-149-1.json
+@@ -0,0 +1,104 @@
++{
++ "$comment": "Pre-registration, task MF-149 (task-561, McAdopt card 3, ADOPT.GEN-2: the mock manifest scripts/surfaces/_schema/report-mock-manifest.json and its key extract scripts/surfaces/_schema/field-table-v34.keys.json, built by the lane-folder builder from the signed field table FIELD-TABLE-v34.md after a sha256 check, keyed by standard element and key with no option field; gate RS-14 in report-schema.mjs refusing a binding of the 12 standard elements with no manifest row, a binding to a mock_only row, a pin mismatch and a shape breach; the RS-14 row of the schema page; dated notes on the adoption standard and the decisions register row, the handbook regenerated; regular path; lane mcadoptmanifest; plan PLAN-561-v3), prereg 1, round 290 (claimed in ~/Buildo-scratch/ids/round-290 for this lane), committed alone with the card file and the panel record (commit 0) before any frontend path of task-561 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-149-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card adds schema data and a gate; it computes nothing. Every CoA total is copied by script from prereg-MF-157-1.json (round 298, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-05, FE-18, FE-34), each read RULED at the commit 0 parent fde7fef9d by cite-parse.mjs isRuled.",
++ "schema": "coa-round-prereg-v1",
++ "round": 290,
++ "task": "MF-149",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-34"
++ ],
++ "rulings": [
++  "RR-1303 (\"Let's sign off on the mock\"): the signed mock is phone report mock v34; the field table sha256 cf2a3c8c is the orchestrator's Reading of that sign-off, pinned in the manifest; an operator confirm is owed and does not block",
++  "RR-1276 (\"I agree with this no matter what the outcome of the review of similar cards\"): on an adoption card the fields come from the signed field table, so the manifest rows rest on the signed table through the key extract",
++  "RR-1287 (\"each slot's sponsor should come from data per user, not per option.\"): the manifest holds ad position rows only, no sponsor values and no rows for the v33.ad keys",
++  "RR-1292 (\"move forward on a grounded recommendation - that we can reverse later if I disagree\"): the open choices of the plan are grounded in GROUNDER-PLAN.md and logged with their undo",
++  "RR-1238: no split after the plan; the review-diff stop 230,000 bytes"
++ ],
++ "plan_ref": "backlog task-561 Implementation Plan PLAN-561-v3, plan review round 1 ruled by docs/reports/reviews/task-561/GROUNDER-PLAN-3.md with TRIAGE-PLAN.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "T1 src/tests/report-schema.logic.test.ts RS-14 the mock manifest (red: a planted o1 binding with no manifest row and a planted mismatched table pin pass, no gate RS-14 exists)",
++  "T2 src/tests/report-mock-manifest.logic.test.ts the manifest shape, pins, closure, legacy ratchet, ad rows and closed grammar (red: no manifest file)",
++  "T3 src/tests/report-schema.logic.test.ts RS-14 a fix after the output review, if any (C3)",
++  "T4 src/tests/report-mock-manifest.logic.test.ts a fix after the output review, if any (C3)"
++ ],
++ "expected_repin": [
++  "none: the report-schema.logic gap-row pin holds because report-page.json does not move"
++ ],
++ "expected_other_moves": [
++  "no engine value and no page-table key moves; report-page.json, the response fixtures, the page goldens and the landing sample are untouched; the schema page gains one RS-14 row from its writer; the handbook gains one dated-note count on the fe.34 Status line"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/analysis/report-schema.mjs b/scripts/analysis/report-schema.mjs
+index fd1a8912179309623cff345838da1e4b5030c228..df06283f0beead07feff0f2d6858c0276e910a14 100644
+--- a/scripts/analysis/report-schema.mjs
++++ b/scripts/analysis/report-schema.mjs
+@@ -28,7 +28,9 @@
+ // consumer whitelist · RS-3 parcels columns · RS-4 content both ways · RS-5 no pending source ·
+ // RS-6 disclosure codes ⊆ P5.12 · RS-7 §6.6 + decided lot-form rules hold in the samples · RS-8 sponsored slots ·
+ // RS-9 every catalogue row declared or listed not_in_report · RS-11 every decided ruling's pinned registry values hold ·
+-// RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-15 the comparison evidence of
++// RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-14 the mock manifest (MF-149:
++// FAIL for a binding of the 12 standard elements with no manifest row of its kind or naming a mock_only row, a pin that differs from the key extract
++// of the signed field table, or a manifest shape breach) · RS-15 the comparison evidence of
+ // every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs). Deterministic; no DB, no network, executes no repo code.
+ //   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
+ //                                                           values and the RS-15 state; writes nothing
+@@ -171,6 +173,9 @@ export function loadInputs(root) {
+     page: readPage(root),
+     // MF-148 (task-560 plan 3.3): the headers of the ADOPT.COMPARE subset tables RS-15 reads (rows dropped); an absent lanes folder is no evidence.
+     evidence: readEvidence(root),
++    // MF-149 (task-561 plan 5.2): the mock manifest and the key extract of the signed field table, both in _schema; a sentinel, never a throw.
++    manifest: readManifest(root),
++    keyExtract: readKeyExtract(root),
+   };
+ }
+ 
+@@ -244,6 +249,106 @@ export function standardCells(page, positions) {
+   });
+ }
+ 
++// ------------------------------------------------------------------ the mock manifest (MF-149, task-561)
++
++export const MANIFEST_PATH = 'scripts/surfaces/_schema/report-mock-manifest.json';
++export const KEY_EXTRACT_PATH = 'scripts/surfaces/_schema/field-table-v34.keys.json';
++const MANIFEST_TOP = Object.freeze(['$comment', 'version', 'mock', 'field_table', 'table_groups', 'legacy_max', 'rows']);
++const MANIFEST_ROW_FIELDS = Object.freeze(['element', 'key', 'kind', 'status', 'source', 'owner']);
++const MANIFEST_STATUSES = Object.freeze(['table', 'legacy', 'mock_only']);
++const MANIFEST_KINDS = Object.freeze(['content', 'field', 'position']);
++/** The cards that own legacy and mock_only rows (GROUNDER-PLAN-3 D7 items 1 and 3): the adoption cards task-564 to task-568. */
++const MANIFEST_OWNERS = Object.freeze(['task-564', 'task-565', 'task-566', 'task-567', 'task-568']);
++
++/** The manifest as parsed JSON, or the sentinel { absent: true } or { unparsable: true } (plan 5.2; D9 item 18). Never throws. */
++export function readManifest(root) {
++  const abs = path.join(root, MANIFEST_PATH);
++  if (!fs.existsSync(abs)) return { absent: true };
++  try { return JSON.parse(fs.readFileSync(abs, 'utf8')); } catch { return { unparsable: true }; }
++}
++
++/** The key extract as { data, sha256 } (the sha of its raw bytes), or the sentinel { absent: true } or { unparsable: true }. Never throws. */
++export function readKeyExtract(root) {
++  const abs = path.join(root, KEY_EXTRACT_PATH);
++  if (!fs.existsSync(abs)) return { absent: true };
++  try {
++    const raw = fs.readFileSync(abs);
++    return { data: JSON.parse(raw.toString('utf8')), sha256: crypto.createHash('sha256').update(raw).digest('hex') };
++  } catch { return { unparsable: true }; }
++}
++
++/**
++ * Every binding of the 12 standard elements (plan 5.2): { element, kind, key, section }. A role element is read over the option sections only,
++ * through roleMatches, as standardCells does; a page-section element from its section's parts; the ad element from the ad sections' field
++ * (kind position for one of its positions, else field). Content and field of a part are read; the part attribute key is not a page-text key.
++ */
++export function elementBindings(page, elements) {
++  const out = [];
++  const sections = page?.sections ?? [];
++  for (const name of STANDARD_ELEMENTS) {
++    const e = elements?.[name];
++    if (!e) continue;
++    const take = (s, p) => {
++      if (typeof p.content === 'string') out.push({ element: name, kind: 'content', key: p.content, section: s.id });
++      if (typeof p.field === 'string') out.push({ element: name, kind: 'field', key: p.field, section: s.id });
++    };
++    if (Array.isArray(e.roles)) { for (const s of sections) if (s.kind === 'option') for (const p of s.parts ?? []) if (e.roles.some((r) => roleMatches(p.role, r))) take(s, p); }
++    else if (typeof e.section === 'string') { for (const s of sections) if (s.id === e.section) for (const p of s.parts ?? []) take(s, p); }
++    else if (Array.isArray(e.positions)) { for (const s of sections) if (s.kind === 'ad' && typeof s.field === 'string') out.push({ element: name, kind: e.positions.includes(s.field) ? 'position' : 'field', key: s.field, section: s.id }); }
++  }
++  return out;
++}
++
++/** The RS-14 failing lines (plan 5.2; GROUNDER-PLAN-3 D1, D3, D7, D9 items 14 and 18): empty when the manifest holds. Pure. */
++export function manifestProblems(manifest, keyExtract, page) {
++  const bad = [];
++  if (!keyExtract || keyExtract.absent) bad.push(`extract missing (${KEY_EXTRACT_PATH})`);
++  else if (keyExtract.unparsable) bad.push(`extract unparsable (${KEY_EXTRACT_PATH})`);
++  if (!manifest || manifest.absent) { bad.push(`manifest missing (${MANIFEST_PATH})`); return bad; }
++  if (manifest.unparsable) { bad.push(`manifest unparsable (${MANIFEST_PATH})`); return bad; }
++  const top = Object.keys(manifest);
++  const missing = MANIFEST_TOP.filter((k) => !top.includes(k)); const extra = top.filter((k) => !MANIFEST_TOP.includes(k));
++  if (missing.length || extra.length) bad.push(`manifest top keys must be exactly ${MANIFEST_TOP.join(', ')} (${[missing.length ? `missing ${missing.join(', ')}` : '', extra.length ? `extra ${extra.join(', ')}` : ''].filter(Boolean).join('; ')})`);
++  if (!Array.isArray(manifest.rows)) { bad.push('manifest rows must be a list'); return bad; }
++  if (keyExtract?.data) {
++    const recorded = keyExtract.data.table?.sha256;
++    if (manifest.field_table?.sha256 !== recorded) bad.push(`manifest field_table.sha256 ${manifest.field_table?.sha256} differs from the extract's recorded table sha256 ${recorded}`);
++    if (keyExtract.sha256 !== manifest.field_table?.extract_sha256) bad.push(`extract sha256 ${keyExtract.sha256} differs from the manifest pin field_table.extract_sha256 ${manifest.field_table?.extract_sha256}`);
++  }
++  const rows = new Map();
++  let legacy = 0;
++  for (const r of manifest.rows) {
++    const id = `${r?.element}/${r?.key}`;
++    if (!r || typeof r !== 'object' || JSON.stringify(Object.keys(r).sort(cmp)) !== JSON.stringify([...MANIFEST_ROW_FIELDS].sort(cmp))) bad.push(`manifest row ${id} must have exactly the fields ${MANIFEST_ROW_FIELDS.join(', ')}`);
++    if (!r || typeof r !== 'object') continue;
++    if (!STANDARD_ELEMENTS.includes(r.element)) bad.push(`manifest row ${id} element ${r.element} is not a standard element`);
++    if (!MANIFEST_STATUSES.includes(r.status)) bad.push(`manifest row ${id} status ${r.status} is not one of ${MANIFEST_STATUSES.join(', ')}`);
++    if (!MANIFEST_KINDS.includes(r.kind)) bad.push(`manifest row ${id} kind ${r.kind} is not one of ${MANIFEST_KINDS.join(', ')}`);
++    if (rows.has(`${r.element}|${r.key}`)) bad.push(`manifest row ${id} is listed twice`);
++    rows.set(`${r.element}|${r.key}`, r);
++    if (r.status === 'table' && r.owner !== null) bad.push(`table row ${id} has owner ${r.owner}; a table row's owner is null`);
++    if ((r.status === 'legacy' || r.status === 'mock_only') && !MANIFEST_OWNERS.includes(r.owner)) bad.push(`${r.status} row ${id} owner ${r.owner} is not one of task-564 to task-568`);
++    if (r.status === 'legacy') legacy += 1;
++  }
++  if (!Number.isInteger(manifest.legacy_max)) bad.push('manifest legacy_max must be an integer');
++  else if (legacy > manifest.legacy_max) bad.push(`legacy rows ${legacy} exceed legacy_max ${manifest.legacy_max}`);
++  const bindings = elementBindings(page, page?.standard?.elements);
++  const kinds = new Map();
++  const used = new Set();
++  for (const b of bindings) {
++    const k = `${b.element}|${b.key}`;
++    if (!kinds.has(k)) kinds.set(k, new Set());
++    kinds.get(k).add(b.kind);
++    const r = rows.get(k);
++    if (!r || r.kind !== b.kind) { bad.push(`${b.section}: ${b.element} ${b.kind} binding ${b.key} has no manifest row (${MANIFEST_PATH})`); continue; }
++    used.add(k);
++    if (r.status === 'mock_only') bad.push(`${b.section}: ${b.element} binding ${b.key} names a mock_only row`);
++  }
++  for (const [k, set] of kinds) if (set.has('content') && set.has('field')) { const [el, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; bad.push(`${el}: ${key} is bound as both content and field`); }
++  for (const [k, r] of rows) if (r.status === 'legacy' && !used.has(k)) bad.push(`legacy row ${r.element}/${r.key} is bound by no page part`);
++  return bad;
++}
++
+ /** The RS-15 state of one option (plan 3.3): missing, stub, stale, red, conflict or green, from the newest table (startedAt, then the higher -rN). */
+ export function evidenceState(option, evidence, page) {
+   const mine = (evidence ?? []).filter((e) => e.option === option);
+@@ -597,6 +702,11 @@ export function evaluate(inputs) {
+   }
+   gate('RS-13', 'every accepted option fills every standard element cell (FAIL); a ready option with an empty cell is listed (WARN); ready, accepted and standard have their shape', bad13, warn13);
+ 
++  // RS-14 the mock manifest (MF-149, task-561 plan 5.2; RR-1276, RR-1303 with the table sha as a Reading; GROUNDER-PLAN-3 D1 to D9): every binding
++  // of the 12 standard elements has a manifest row of the same kind that is not mock_only; the manifest pins the key extract of the signed field table
++  // and has its closed shape. It reads only scripts/surfaces/_schema, so its row is the same in every tree; failing only, no warnings.
++  gate('RS-14', 'every binding of the 12 standard elements has a manifest row of its kind that is not mock_only; the manifest pins the key extract of the signed field table and has its closed shape (report-mock-manifest.json)', manifestProblems(inputs.manifest, inputs.keyExtract, page));
++
+   // RS-15 the comparison evidence (MF-148, task-560 plan 3.3): every accepted option has a newest ADOPT.COMPARE subset table at the current drawn sha
+   // with the verdict "green: open 0". Failing only, no warnings, so the rendered page does not depend on which evidence files exist.
+   const bad15 = [];
+diff --git a/scripts/surfaces/_schema/field-table-v34.keys.json b/scripts/surfaces/_schema/field-table-v34.keys.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0a88a3a8c43e6b45c5050fface82cb34d1a4675
+--- /dev/null
++++ b/scripts/surfaces/_schema/field-table-v34.keys.json
+@@ -0,0 +1,329 @@
++{
++ "$comment": "MF-149 · task-561 (ADOPT.GEN-2; GROUNDER-PLAN-3 D1): the key extract of the signed field table FIELD-TABLE-v34.md, written by the lane builder docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs after it checked the table's sha256. It holds keys, fields, option row ids, group tags, the printed (+N) hidden totals and the sha pins only: no on-screen text, no sample value, no sponsor name. entries: one per (group, kind, key) printed in the option rows, with the first option row that shows it. mock_only: the table's mock-only keys with their list group and tags (group other and the v33.ad keys kept with their tag; the manifest gives them no row). ad_ruled_rows: the option rows the table marks ruled (ad). The table itself stays outside the repo (FE-48, standard section 1).",
++ "version": 1,
++ "table": {
++  "name": "FIELD-TABLE-v34.md",
++  "sha256": "cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f",
++  "bytes": 46812
++ },
++ "mock": {
++  "version": "v34"
++ },
++ "entries": [
++  {"group":"above_side","kind":"content","key":"above.depth","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"above.front","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"above.rear","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"above.sides","row":"option-5"},
++  {"group":"above_side","kind":"content","key":"above.width","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"build.not_evaluated","row":"option-8"},
++  {"group":"above_side","kind":"content","key":"lotview.above.label","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"lotview.side.label","row":"option-r1"},
++  {"group":"above_side","kind":"content","key":"lotview.street","row":"option-1"},
++  {"group":"above_side","kind":"content","key":"row.footprint","row":"option-r1"},
++  {"group":"above_side","kind":"field","key":"bylaw_side_setback_m","row":"option-5"},
++  {"group":"above_side","kind":"field","key":"depth_fit_m","row":"option-1"},
++  {"group":"above_side","kind":"field","key":"footprint_fit_m2","row":"option-r1"},
++  {"group":"above_side","kind":"field","key":"front_rear_wall_width_m","row":"option-1"},
++  {"group":"above_side","kind":"field","key":"front_setback_used_m","row":"option-1"},
++  {"group":"above_side","kind":"field","key":"height_fit_m","row":"option-r1"},
++  {"group":"above_side","kind":"field","key":"rear_yard_fit_m","row":"option-1"},
++  {"group":"ad","kind":"content","key":"ad.opens_advertiser_s_site","row":"option-1"},
++  {"group":"ad","kind":"content","key":"sponsored_label","row":"option-1"},
++  {"group":"ad","kind":"content","key":"v33.ad.ar.cta","row":"option-1"},
++  {"group":"ad","kind":"content","key":"v33.ad.ar.name","row":"option-1"},
++  {"group":"ad","kind":"content","key":"v33.ad.dv.cta","row":"option-1"},
++  {"group":"ad","kind":"content","key":"v33.ad.dv.name","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"build.option.detached_flat.title","row":"option-2"},
++  {"group":"bigger_projects","kind":"content","key":"build.option.detached_pitched.title","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"build.option.garden_suite.title","row":"option-5"},
++  {"group":"bigger_projects","kind":"content","key":"build.option.laneway_suite.title","row":"option-6"},
++  {"group":"bigger_projects","kind":"content","key":"option.o7.title","row":"option-7"},
++  {"group":"bigger_projects","kind":"content","key":"panel.approval_not_guaranteed","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"panel.building_bigger","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"panel.committee_decides_decision_can","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"panel.neighbours_notified_can_comment","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"panel.you_apply_city_s","row":"option-1"},
++  {"group":"bigger_projects","kind":"content","key":"report.house_secondary_suite_pitched","row":"option-4"},
++  {"group":"bigger_projects","kind":"content","key":"report.houseplex_2_4_units_2","row":"option-3"},
++  {"group":"bigger_projects","kind":"content","key":"report.houseplex_6_units_flat","row":"option-8"},
++  {"group":"bylaw_specs","kind":"content","key":"btn.see_details","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"build.not_evaluated","row":"option-5"},
++  {"group":"bylaw_specs","kind":"content","key":"build.unit","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"option.o6.number","row":"option-8"},
++  {"group":"bylaw_specs","kind":"content","key":"spec.label","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.back","row":"option-r1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.back_up","row":"option-r2"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.basement_renovation_no_underpinning","row":"option-r6"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.basement_underpinning","row":"option-r5"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.cost.label","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.expand_full_envelope","row":"option-r3"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.garden_suite","row":"option-5"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.garden_suite_max_build","row":"option-5"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.gut_job_envelope_unchanged","row":"option-r4"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.laneway_suite","row":"option-6"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.laneway_suite_max_build","row":"option-6"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.max_build_size","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.size","row":"option-r1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.size.label","row":"option-1"},
++  {"group":"bylaw_specs","kind":"content","key":"tile.up","row":"option-r1"},
++  {"group":"concepts","kind":"content","key":"v23.test_one_plan","row":"option-1"},
++  {"group":"concepts","kind":"content","key":"v27.build_this","row":"option-1"},
++  {"group":"concepts","kind":"content","key":"v30.count","row":"option-1"},
++  {"group":"concepts","kind":"content","key":"v30.design_concepts","row":"option-1"},
++  {"group":"concepts","kind":"content","key":"v32.build","row":"option-1"},
++  {"group":"cost","kind":"content","key":"build.not_evaluated","row":"option-7"},
++  {"group":"cost","kind":"content","key":"build.option.detached_flat.title","row":"option-2"},
++  {"group":"cost","kind":"content","key":"build.option.detached_pitched.title","row":"option-1"},
++  {"group":"cost","kind":"content","key":"build.option.garden_suite.title","row":"option-5"},
++  {"group":"cost","kind":"content","key":"build.option.laneway_suite.title","row":"option-6"},
++  {"group":"cost","kind":"content","key":"option.o7.title","row":"option-7"},
++  {"group":"cost","kind":"content","key":"panel.cost.h","row":"option-1"},
++  {"group":"cost","kind":"content","key":"panel.settings_note","row":"option-1"},
++  {"group":"cost","kind":"content","key":"report.house_secondary_suite_pitched","row":"option-4"},
++  {"group":"cost","kind":"content","key":"report.houseplex_2_4_units_2","row":"option-3"},
++  {"group":"cost","kind":"content","key":"report.houseplex_6_units_flat","row":"option-8"},
++  {"group":"cost","kind":"content","key":"row.cost_rate","row":"option-1"},
++  {"group":"cost","kind":"content","key":"row.cost_total","row":"option-1"},
++  {"group":"cost","kind":"content","key":"states.null_value","row":"option-5"},
++  {"group":"cost","kind":"content","key":"tile.cost.label","row":"option-1"},
++  {"group":"cost","kind":"field","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].area","row":"option-1"},
++  {"group":"cost","kind":"field","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].per_sqm","row":"option-1"},
++  {"group":"cost","kind":"field","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].total","row":"option-1"},
++  {"group":"lot_details","kind":"content","key":"lot.fd","row":"option-1"},
++  {"group":"lot_details","kind":"content","key":"lot.h","row":"option-1"},
++  {"group":"lot_details","kind":"content","key":"lot.size","row":"option-1"},
++  {"group":"lot_details","kind":"content","key":"lot.zone","row":"option-1"},
++  {"group":"lot_size","kind":"content","key":"ls.body","row":"option-1"},
++  {"group":"lot_size","kind":"content","key":"ls.button","row":"option-1"},
++  {"group":"lot_size","kind":"content","key":"ls.title","row":"option-1"},
++  {"group":"size","kind":"content","key":"build.list.heritage.done","row":"option-1"},
++  {"group":"size","kind":"content","key":"build.list.ravine.done","row":"option-7"},
++  {"group":"size","kind":"content","key":"build.option.detached_flat.title","row":"option-2"},
++  {"group":"size","kind":"content","key":"build.option.detached_pitched.title","row":"option-1"},
++  {"group":"size","kind":"content","key":"build.option.garden_suite.title","row":"option-5"},
++  {"group":"size","kind":"content","key":"build.option.laneway_suite.title","row":"option-6"},
++  {"group":"size","kind":"content","key":"build.unit","row":"option-1"},
++  {"group":"size","kind":"content","key":"lot.corner","row":"option-7"},
++  {"group":"size","kind":"content","key":"option.o7.title","row":"option-7"},
++  {"group":"size","kind":"content","key":"panel.settings_note","row":"option-1"},
++  {"group":"size","kind":"content","key":"panel.size.h","row":"option-1"},
++  {"group":"size","kind":"content","key":"report.house_secondary_suite_pitched","row":"option-4"},
++  {"group":"size","kind":"content","key":"report.houseplex_2_4_units_2","row":"option-3"},
++  {"group":"size","kind":"content","key":"report.houseplex_6_units_flat","row":"option-8"},
++  {"group":"size","kind":"content","key":"row.max_build_size","row":"option-1"},
++  {"group":"size","kind":"content","key":"states.null_value","row":"option-5"},
++  {"group":"size","kind":"field","key":"bylaw_list","row":"option-5"},
++  {"group":"size","kind":"field","key":"footprint_fit_m2","row":"option-2"},
++  {"group":"size","kind":"field","key":"footprint_fit_pitched_m2","row":"option-1"},
++  {"group":"size","kind":"field","key":"footprint_max_m2","row":"option-3"},
++  {"group":"size","kind":"field","key":"front_rear_wall_width_m","row":"option-1"},
++  {"group":"size","kind":"field","key":"gfa_flat_m2","row":"option-2"},
++  {"group":"size","kind":"field","key":"gfa_max_m2","row":"option-3"},
++  {"group":"size","kind":"field","key":"gfa_pitched_m2","row":"option-1"},
++  {"group":"size","kind":"field","key":"height_fit_m","row":"option-2"},
++  {"group":"size","kind":"field","key":"height_fit_pitched_m","row":"option-1"},
++  {"group":"size","kind":"field","key":"height_max_m","row":"option-3"},
++  {"group":"title","kind":"content","key":"build.option.detached_flat.title","row":"option-2"},
++  {"group":"title","kind":"content","key":"build.option.detached_pitched.title","row":"option-1"},
++  {"group":"title","kind":"content","key":"build.option.garden_suite.title","row":"option-5"},
++  {"group":"title","kind":"content","key":"build.option.laneway_suite.title","row":"option-6"},
++  {"group":"title","kind":"content","key":"option.o7.title","row":"option-r1"},
++  {"group":"title","kind":"content","key":"report.addition_back_up","row":"option-r2"},
++  {"group":"title","kind":"content","key":"report.basement_reno_no_underpinning","row":"option-r6"},
++  {"group":"title","kind":"content","key":"report.basement_reno_underpinning","row":"option-r5"},
++  {"group":"title","kind":"content","key":"report.expand_envelope_full","row":"option-r3"},
++  {"group":"title","kind":"content","key":"report.full_gut_job","row":"option-r4"},
++  {"group":"title","kind":"content","key":"report.house_secondary_suite_pitched","row":"option-4"},
++  {"group":"title","kind":"content","key":"report.houseplex_2_4_units_2","row":"option-3"},
++  {"group":"title","kind":"content","key":"report.houseplex_6_units_flat","row":"option-8"},
++  {"group":"variances","kind":"content","key":"btn.how","row":"option-1"},
++  {"group":"variances","kind":"content","key":"build.not_evaluated","row":"option-1"},
++  {"group":"variances","kind":"content","key":"option.o3.number","row":"option-1"},
++  {"group":"variances","kind":"content","key":"pending.available","row":"option-4"},
++  {"group":"variances","kind":"content","key":"q.bigger","row":"option-1"},
++  {"group":"variances","kind":"content","key":"q.neighbours","row":"option-1"},
++  {"group":"variances","kind":"content","key":"var.label","row":"option-1"}
++ ],
++ "hidden_totals": {
++  "option-1/above_side/fields": 4,
++  "option-1/above_side/keys": 7,
++  "option-1/ad/keys": 2,
++  "option-1/bigger_projects/keys": 1,
++  "option-1/bylaw_specs/keys": 2,
++  "option-1/cost/keys": 7,
++  "option-1/size/fields": 3,
++  "option-1/size/keys": 60,
++  "option-1/variances/keys": 11,
++  "option-2/above_side/fields": 4,
++  "option-2/above_side/keys": 7,
++  "option-2/ad/keys": 2,
++  "option-2/bigger_projects/keys": 1,
++  "option-2/bylaw_specs/keys": 2,
++  "option-2/cost/keys": 7,
++  "option-2/size/fields": 3,
++  "option-2/size/keys": 60,
++  "option-2/variances/keys": 11,
++  "option-3/above_side/fields": 4,
++  "option-3/above_side/keys": 7,
++  "option-3/ad/keys": 2,
++  "option-3/bigger_projects/keys": 1,
++  "option-3/bylaw_specs/keys": 4,
++  "option-3/cost/keys": 7,
++  "option-3/size/fields": 3,
++  "option-3/size/keys": 58,
++  "option-3/variances/keys": 10,
++  "option-4/above_side/fields": 4,
++  "option-4/above_side/keys": 7,
++  "option-4/ad/keys": 2,
++  "option-4/bigger_projects/keys": 1,
++  "option-4/bylaw_specs/keys": 5,
++  "option-4/cost/keys": 7,
++  "option-4/size/fields": 3,
++  "option-4/size/keys": 59,
++  "option-4/variances/keys": 10,
++  "option-5/above_side/fields": 3,
++  "option-5/above_side/keys": 6,
++  "option-5/ad/keys": 2,
++  "option-5/bigger_projects/keys": 1,
++  "option-5/bylaw_specs/keys": 6,
++  "option-5/cost/keys": 7,
++  "option-5/size/keys": 36,
++  "option-6/above_side/fields": 3,
++  "option-6/above_side/keys": 6,
++  "option-6/ad/keys": 2,
++  "option-6/bigger_projects/keys": 1,
++  "option-6/bylaw_specs/keys": 7,
++  "option-6/cost/keys": 7,
++  "option-6/size/keys": 35,
++  "option-7/bigger_projects/keys": 1,
++  "option-7/cost/keys": 5,
++  "option-7/size/keys": 50,
++  "option-8/above_side/keys": 6,
++  "option-8/ad/keys": 2,
++  "option-8/bigger_projects/keys": 1,
++  "option-8/bylaw_specs/keys": 3,
++  "option-8/cost/keys": 7,
++  "option-8/size/keys": 6,
++  "option-r1/above_side/fields": 1,
++  "option-r1/above_side/keys": 4,
++  "option-r1/ad/keys": 2,
++  "option-r1/bylaw_specs/keys": 2,
++  "option-r2/ad/keys": 2,
++  "option-r2/bylaw_specs/keys": 2,
++  "option-r3/above_side/fields": 1,
++  "option-r3/above_side/keys": 4,
++  "option-r3/ad/keys": 2,
++  "option-r3/bylaw_specs/keys": 2,
++  "option-r4/above_side/fields": 4,
++  "option-r4/above_side/keys": 7,
++  "option-r4/ad/keys": 2,
++  "option-r4/bylaw_specs/keys": 2,
++  "option-r5/above_side/fields": 4,
++  "option-r5/above_side/keys": 7,
++  "option-r5/ad/keys": 2,
++  "option-r5/bylaw_specs/keys": 2,
++  "option-r6/above_side/fields": 4,
++  "option-r6/above_side/keys": 7,
++  "option-r6/ad/keys": 2,
++  "option-r6/bylaw_specs/keys": 2
++ },
++ "hidden_total_sum": 658,
++ "ad_ruled_rows": [
++  "option-1",
++  "option-2",
++  "option-3",
++  "option-4",
++  "option-5",
++  "option-6",
++  "option-8",
++  "option-r1",
++  "option-r2",
++  "option-r3",
++  "option-r4",
++  "option-r5",
++  "option-r6"
++ ],
++ "mock_only": [
++  {"key":"ad.opens_advertiser_s_site","list_group":"ad","tags":["ad"]},
++  {"key":"lotview.street","list_group":"lotview","tags":["above_side"]},
++  {"key":"panel.adds_home_x_m","list_group":"panel","tags":["size"]},
++  {"key":"panel.approval_not_guaranteed","list_group":"panel","tags":["bigger_projects"]},
++  {"key":"panel.building_bigger","list_group":"panel","tags":["bigger_projects"]},
++  {"key":"panel.committee_decides_decision_can","list_group":"panel","tags":["bigger_projects"]},
++  {"key":"panel.from_house","list_group":"panel","tags":["size"]},
++  {"key":"panel.from_recent_toronto_building_costs","list_group":"panel","tags":["cost"]},
++  {"key":"panel.interior_floor_area","list_group":"panel","tags":["size"]},
++  {"key":"panel.laws_that_apply","list_group":"panel","tags":["size"]},
++  {"key":"panel.neighbours_notified_can_comment","list_group":"panel","tags":["bigger_projects"]},
++  {"key":"panel.not_included_land_permits","list_group":"panel","tags":["cost"]},
++  {"key":"panel.not_yet_calculated_lot","list_group":"panel","tags":["cost"]},
++  {"key":"panel.rear_yard_soft_landscaping","list_group":"panel","tags":["size"]},
++  {"key":"panel.sheds_garages_suites_lot","list_group":"panel","tags":["size"]},
++  {"key":"panel.upper_side_setback","list_group":"panel","tags":["size"]},
++  {"key":"panel.you_apply_city_s","list_group":"panel","tags":["bigger_projects"]},
++  {"key":"report.6_units","list_group":"report","tags":["chips"]},
++  {"key":"report.add","list_group":"report","tags":["other"]},
++  {"key":"report.addition_back_up","list_group":"report","tags":["bubble","title"]},
++  {"key":"report.back_up","list_group":"report","tags":["chips"]},
++  {"key":"report.basement_reno_no_underpinning","list_group":"report","tags":["bubble","title"]},
++  {"key":"report.basement_reno_underpinning","list_group":"report","tags":["bubble","title"]},
++  {"key":"report.drawings_best_fit","list_group":"report","tags":["size"]},
++  {"key":"report.envelope","list_group":"report","tags":["chips"]},
++  {"key":"report.expand_envelope_full","list_group":"report","tags":["bubble","title"]},
++  {"key":"report.flat_roof","list_group":"report","tags":["chips"]},
++  {"key":"report.full_gut_job","list_group":"report","tags":["bubble","title"]},
++  {"key":"report.garden_suite","list_group":"report","tags":["chips"]},
++  {"key":"report.gut_job","list_group":"report","tags":["chips"]},
++  {"key":"report.house_secondary_suite_pitched","list_group":"report","tags":["title","size","cost","bigger_projects"]},
++  {"key":"report.houseplex_2_4_units_2","list_group":"report","tags":["title","size","cost","bigger_projects"]},
++  {"key":"report.houseplex_6_units_flat","list_group":"report","tags":["title","size","cost","bigger_projects"]},
++  {"key":"report.inside","list_group":"report","tags":["other"]},
++  {"key":"report.m","list_group":"report","tags":["other"]},
++  {"key":"report.new_build","list_group":"report","tags":["chips"]},
++  {"key":"report.possible_where_lot_backs","list_group":"report","tags":["bylaw_specs"]},
++  {"key":"report.renovate_existing","list_group":"report","tags":["chips"]},
++  {"key":"report.rental_build","list_group":"report","tags":["chips"]},
++  {"key":"report.secondary_suite","list_group":"report","tags":["chips"]},
++  {"key":"report.underpinning","list_group":"report","tags":["chips"]},
++  {"key":"shell.add_house_details_calculate","list_group":"shell","tags":["other"]},
++  {"key":"shell.cost_estimate_from_sample","list_group":"shell","tags":["other"]},
++  {"key":"shell.more_preferences_go_here","list_group":"shell","tags":["other"]},
++  {"key":"shell.preferences","list_group":"shell","tags":["other"]},
++  {"key":"shell.undo","list_group":"shell","tags":["other"]},
++  {"key":"tile.av_size_per_unit","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.back","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.back_up","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.basement_renovation_no_underpinning","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.basement_underpinning","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.cost_build","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.detached_house","list_group":"tile","tags":["bubble","blueprints","bylaw_specs"]},
++  {"key":"tile.expand_full_envelope","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.garden_suite","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.garden_suite_cost_build","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.garden_suite_max_build","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.gut_job_envelope_unchanged","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.incl_basement","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.laneway_suite","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.laneway_suite_cost_build","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.laneway_suite_max_build","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.max_build_size","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.size","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.suite_size","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.suite_size_2","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"tile.up","list_group":"tile","tags":["bylaw_specs"]},
++  {"key":"v23.test_one_plan","list_group":"v23","tags":["concepts","blueprints"]},
++  {"key":"v27.build_this","list_group":"v27","tags":["concepts"]},
++  {"key":"v30.count","list_group":"v30","tags":["concepts"]},
++  {"key":"v30.design_concepts","list_group":"v30","tags":["concepts"]},
++  {"key":"v30.fig.storeys","list_group":"v30","tags":["size"]},
++  {"key":"v30.storeys","list_group":"v30","tags":["above_side"]},
++  {"key":"v32.blueprints","list_group":"v32","tags":["blueprints"]},
++  {"key":"v32.build","list_group":"v32","tags":["concepts"]},
++  {"key":"v33.ad.ar.cta","list_group":"v33","tags":["ad"]},
++  {"key":"v33.ad.ar.name","list_group":"v33","tags":["ad"]},
++  {"key":"v33.ad.dv.cta","list_group":"v33","tags":["ad"]},
++  {"key":"v33.ad.dv.name","list_group":"v33","tags":["ad"]},
++  {"key":"v33.ad.re.cta","list_group":"v33","tags":["ad"]},
++  {"key":"v33.ad.re.name","list_group":"v33","tags":["ad"]}
++ ]
++}
+diff --git a/scripts/surfaces/_schema/report-mock-manifest.json b/scripts/surfaces/_schema/report-mock-manifest.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0a4b9b96767926e8b8f4755e2bde25218da4b5b
+--- /dev/null
++++ b/scripts/surfaces/_schema/report-mock-manifest.json
+@@ -0,0 +1,487 @@
++{
++ "$comment": "MF-149 · task-561 (ADOPT.GEN-2; RR-1303 \"Let's sign off on the mock\", the table sha256 being the orchestrator's Reading of that sign-off, an operator confirm owed; RR-1276; RR-1287; RR-1292; ruled by docs/reports/reviews/task-561/GROUNDER-PLAN-3.md D1 to D9 and the A4 scope ruling): the mock manifest, built by docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs from the signed field table through its key extract, keyed by standard element and key, never per option. Each row has exactly element, key, kind (content, field or position), status, source and owner. table: the signed table shows the key or field under a group mapped to that element (table_groups), source names the first option row that shows it, owner null. legacy: bound on the page with no table row under that element, source page-text:<key> or decl:<path>, owner one of task-564 to task-568; legacy_max is a shrink-only ratchet. mock_only: a mock-only key of the table, no text and no sample value, owner one of task-564 to task-568; a binding to it is refused until its adopting card adds the page-text key exactly as the table's key and flips the row to table in the same commit. Printed-key rule: the table prints the first six keys of each list; a key behind (+N) is legacy even where the mock shows it, because only a printed key can name a signed table row. Group other and the v33.ad keys get no rows. Gate RS-14 in scripts/analysis/report-schema.mjs reads this file and the extract.",
++ "version": 1,
++ "mock": {
++  "version": "v34",
++  "file": "report-phone-v34.html",
++  "sha256": "156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076"
++ },
++ "field_table": {
++  "name": "FIELD-TABLE-v34.md",
++  "sha256": "cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f",
++  "extract": "scripts/surfaces/_schema/field-table-v34.keys.json",
++  "extract_sha256": "390dc849971df454c956ab75de96e8f0389c8c7cbb6b7cbf3fdd918924520eeb"
++ },
++ "table_groups": {
++  "concepts": {
++   "elements": [
++    "concepts"
++   ],
++   "basis": "standard_comment"
++  },
++  "title": {
++   "elements": [
++    "title"
++   ],
++   "basis": "standard_comment"
++  },
++  "bylaw_specs": {
++   "elements": [
++    "bylaw_specs"
++   ],
++   "basis": "standard_comment"
++  },
++  "cost": {
++   "elements": [
++    "cost"
++   ],
++   "basis": "standard_comment"
++  },
++  "size": {
++   "elements": [
++    "size"
++   ],
++   "basis": "standard_comment"
++  },
++  "above_side": {
++   "elements": [
++    "above",
++    "side"
++   ],
++   "basis": "standard_comment",
++   "split": "bound_element_else_side_if_key_holds_side_else_above"
++  },
++  "variances": {
++   "elements": [
++    "variances"
++   ],
++   "basis": "standard_comment"
++  },
++  "bigger_projects": {
++   "elements": [
++    "bigger"
++   ],
++   "basis": "standard_comment"
++  },
++  "ad": {
++   "elements": [
++    "ad"
++   ],
++   "basis": "standard_comment"
++  },
++  "lot_size": {
++   "elements": [
++    "lot_size"
++   ],
++   "basis": "standard_comment"
++  },
++  "lot_details": {
++   "elements": [
++    "lot_details"
++   ],
++   "basis": "standard_comment"
++  },
++  "bubble": {
++   "elements": [
++    "title"
++   ],
++   "basis": "a4_label_data"
++  },
++  "chips": {
++   "elements": [
++    "title"
++   ],
++   "basis": "a4_label_data"
++  },
++  "blueprints": {
++   "elements": [
++    "concepts"
++   ],
++   "basis": "a4_label_data"
++  }
++ },
++ "legacy_max": 212,
++ "rows": [
++  {"element":"concepts","key":"bp.button","kind":"content","status":"legacy","source":"page-text:bp.button","owner":"task-567"},
++  {"element":"concepts","key":"btn.hide_details","kind":"content","status":"legacy","source":"page-text:btn.hide_details","owner":"task-567"},
++  {"element":"concepts","key":"gal.concepts","kind":"content","status":"legacy","source":"page-text:gal.concepts","owner":"task-567"},
++  {"element":"concepts","key":"gal.dock","kind":"content","status":"legacy","source":"page-text:gal.dock","owner":"task-567"},
++  {"element":"concepts","key":"gal.next","kind":"content","status":"legacy","source":"page-text:gal.next","owner":"task-567"},
++  {"element":"concepts","key":"gal.prev","kind":"content","status":"legacy","source":"page-text:gal.prev","owner":"task-567"},
++  {"element":"concepts","key":"gal.region","kind":"content","status":"legacy","source":"page-text:gal.region","owner":"task-567"},
++  {"element":"concepts","key":"gal.slide","kind":"content","status":"legacy","source":"page-text:gal.slide","owner":"task-567"},
++  {"element":"concepts","key":"height_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].height_fit_m","owner":"task-567"},
++  {"element":"concepts","key":"height_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].height_fit_pitched_m","owner":"task-567"},
++  {"element":"concepts","key":"lotview.side.label","kind":"content","status":"legacy","source":"page-text:lotview.side.label","owner":"task-567"},
++  {"element":"concepts","key":"main_wall_height_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_m","owner":"task-567"},
++  {"element":"concepts","key":"main_wall_height_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_pitched_m","owner":"task-567"},
++  {"element":"concepts","key":"row.height","kind":"content","status":"legacy","source":"page-text:row.height","owner":"task-567"},
++  {"element":"concepts","key":"side.walls","kind":"content","status":"legacy","source":"page-text:side.walls","owner":"task-567"},
++  {"element":"concepts","key":"storeys_fit","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit","owner":"task-567"},
++  {"element":"concepts","key":"storeys_fit_pitched","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit_pitched","owner":"task-567"},
++  {"element":"concepts","key":"tile.detached_house","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-567"},
++  {"element":"concepts","key":"v23.test_one_plan","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v23","owner":"task-567"},
++  {"element":"concepts","key":"v27.build_this","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v27","owner":"task-567"},
++  {"element":"concepts","key":"v30.count","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v30","owner":"task-567"},
++  {"element":"concepts","key":"v30.design_concepts","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v30","owner":"task-567"},
++  {"element":"concepts","key":"v32.blueprints","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v32","owner":"task-567"},
++  {"element":"concepts","key":"v32.build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v32","owner":"task-567"},
++  {"element":"concepts","key":"view.storeys","kind":"content","status":"legacy","source":"page-text:view.storeys","owner":"task-567"},
++  {"element":"title","key":"build.option.detached_flat.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-2 · title","owner":null},
++  {"element":"title","key":"build.option.detached_pitched.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · title","owner":null},
++  {"element":"title","key":"build.option.garden_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · title","owner":null},
++  {"element":"title","key":"build.option.laneway_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-6 · title","owner":null},
++  {"element":"title","key":"option.o1.label","kind":"content","status":"legacy","source":"page-text:option.o1.label","owner":"task-566"},
++  {"element":"title","key":"option.o1.number","kind":"content","status":"legacy","source":"page-text:option.o1.number","owner":"task-566"},
++  {"element":"title","key":"option.o1.title","kind":"content","status":"legacy","source":"page-text:option.o1.title","owner":"task-566"},
++  {"element":"title","key":"option.o10.title","kind":"content","status":"legacy","source":"page-text:option.o10.title","owner":"task-566"},
++  {"element":"title","key":"option.o11.title","kind":"content","status":"legacy","source":"page-text:option.o11.title","owner":"task-566"},
++  {"element":"title","key":"option.o12.title","kind":"content","status":"legacy","source":"page-text:option.o12.title","owner":"task-566"},
++  {"element":"title","key":"option.o13.title","kind":"content","status":"legacy","source":"page-text:option.o13.title","owner":"task-566"},
++  {"element":"title","key":"option.o2.label","kind":"content","status":"legacy","source":"page-text:option.o2.label","owner":"task-566"},
++  {"element":"title","key":"option.o2.number","kind":"content","status":"legacy","source":"page-text:option.o2.number","owner":"task-566"},
++  {"element":"title","key":"option.o2.title","kind":"content","status":"legacy","source":"page-text:option.o2.title","owner":"task-566"},
++  {"element":"title","key":"option.o3.label","kind":"content","status":"legacy","source":"page-text:option.o3.label","owner":"task-566"},
++  {"element":"title","key":"option.o3.number","kind":"content","status":"legacy","source":"page-text:option.o3.number","owner":"task-566"},
++  {"element":"title","key":"option.o3.title","kind":"content","status":"legacy","source":"page-text:option.o3.title","owner":"task-566"},
++  {"element":"title","key":"option.o3.title_flat","kind":"content","status":"legacy","source":"page-text:option.o3.title_flat","owner":"task-566"},
++  {"element":"title","key":"option.o3.title_pitched","kind":"content","status":"legacy","source":"page-text:option.o3.title_pitched","owner":"task-566"},
++  {"element":"title","key":"option.o4.label","kind":"content","status":"legacy","source":"page-text:option.o4.label","owner":"task-566"},
++  {"element":"title","key":"option.o4.number","kind":"content","status":"legacy","source":"page-text:option.o4.number","owner":"task-566"},
++  {"element":"title","key":"option.o4.title","kind":"content","status":"legacy","source":"page-text:option.o4.title","owner":"task-566"},
++  {"element":"title","key":"option.o4.title_flat","kind":"content","status":"legacy","source":"page-text:option.o4.title_flat","owner":"task-566"},
++  {"element":"title","key":"option.o4.title_pitched","kind":"content","status":"legacy","source":"page-text:option.o4.title_pitched","owner":"task-566"},
++  {"element":"title","key":"option.o5.label","kind":"content","status":"legacy","source":"page-text:option.o5.label","owner":"task-566"},
++  {"element":"title","key":"option.o5.number","kind":"content","status":"legacy","source":"page-text:option.o5.number","owner":"task-566"},
++  {"element":"title","key":"option.o5.title","kind":"content","status":"legacy","source":"page-text:option.o5.title","owner":"task-566"},
++  {"element":"title","key":"option.o6.label","kind":"content","status":"legacy","source":"page-text:option.o6.label","owner":"task-566"},
++  {"element":"title","key":"option.o6.number","kind":"content","status":"legacy","source":"page-text:option.o6.number","owner":"task-566"},
++  {"element":"title","key":"option.o6.title","kind":"content","status":"legacy","source":"page-text:option.o6.title","owner":"task-566"},
++  {"element":"title","key":"option.o7.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-r1 · title","owner":null},
++  {"element":"title","key":"option.o8.label","kind":"content","status":"legacy","source":"page-text:option.o8.label","owner":"task-566"},
++  {"element":"title","key":"option.o8.number","kind":"content","status":"legacy","source":"page-text:option.o8.number","owner":"task-566"},
++  {"element":"title","key":"option.o8.title","kind":"content","status":"legacy","source":"page-text:option.o8.title","owner":"task-566"},
++  {"element":"title","key":"option.o9.title","kind":"content","status":"legacy","source":"page-text:option.o9.title","owner":"task-566"},
++  {"element":"title","key":"report.6_units","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.addition_back_up","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.back_up","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.basement_reno_no_underpinning","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.basement_reno_underpinning","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.envelope","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.expand_envelope_full","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.flat_roof","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.full_gut_job","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.garden_suite","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.gut_job","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.house_secondary_suite_pitched","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.houseplex_2_4_units_2","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.houseplex_6_units_flat","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.new_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.renovate_existing","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.rental_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.secondary_suite","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"report.underpinning","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"title","key":"tag.most_space","kind":"content","status":"legacy","source":"page-text:tag.most_space","owner":"task-566"},
++  {"element":"title","key":"tile.detached_house","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"btn.see_details","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"build.not_evaluated","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"build.unit","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"bylaw_list","kind":"field","status":"legacy","source":"decl:scenarios.cards[].bylaws.bylaw_list","owner":"task-566"},
++  {"element":"bylaw_specs","key":"option.o6.number","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-8 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"report.possible_where_lot_backs","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"bylaw_specs","key":"spec.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"tile.av_size_per_unit","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.back","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.back_up","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.basement_renovation_no_underpinning","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.basement_underpinning","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.cost.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"tile.cost_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.detached_house","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.expand_full_envelope","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.garden_suite","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.garden_suite_cost_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.garden_suite_max_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.gut_job_envelope_unchanged","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.incl_basement","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.laneway_suite","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.laneway_suite_cost_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.laneway_suite_max_build","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.max_build_size","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.size","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.size.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bylaw_specs","owner":null},
++  {"element":"bylaw_specs","key":"tile.suite_size","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.suite_size_2","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"bylaw_specs","key":"tile.up","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · tile","owner":"task-566"},
++  {"element":"size","key":"above.addition","kind":"content","status":"legacy","source":"page-text:above.addition","owner":"task-566"},
++  {"element":"size","key":"above.rear","kind":"content","status":"legacy","source":"page-text:above.rear","owner":"task-566"},
++  {"element":"size","key":"above.width","kind":"content","status":"legacy","source":"page-text:above.width","owner":"task-566"},
++  {"element":"size","key":"btn.hide_details","kind":"content","status":"legacy","source":"page-text:btn.hide_details","owner":"task-566"},
++  {"element":"size","key":"btn.see_details","kind":"content","status":"legacy","source":"page-text:btn.see_details","owner":"task-566"},
++  {"element":"size","key":"build.list.heritage.done","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"build.list.ravine.done","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · size","owner":null},
++  {"element":"size","key":"build.option.detached_flat.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-2 · size","owner":null},
++  {"element":"size","key":"build.option.detached_pitched.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"build.option.garden_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · size","owner":null},
++  {"element":"size","key":"build.option.laneway_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-6 · size","owner":null},
++  {"element":"size","key":"build.unit","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"bylaw_list","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-5 · size","owner":null},
++  {"element":"size","key":"bylaw_version","kind":"field","status":"legacy","source":"decl:parcel.bylaw_results.bylaw_version","owner":"task-566"},
++  {"element":"size","key":"depth_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].depth_fit_m","owner":"task-566"},
++  {"element":"size","key":"depth_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].depth_fit_pitched_m","owner":"task-566"},
++  {"element":"size","key":"exception_number","kind":"field","status":"legacy","source":"decl:parcel.lot.exception_number","owner":"task-566"},
++  {"element":"size","key":"footprint_fit_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-2 · size","owner":null},
++  {"element":"size","key":"footprint_fit_pitched_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"footprint_max_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-3 · size","owner":null},
++  {"element":"size","key":"front_rear_wall_width_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"front_setback_used_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].front_setback_used_m","owner":"task-566"},
++  {"element":"size","key":"gfa_flat_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-2 · size","owner":null},
++  {"element":"size","key":"gfa_max_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-3 · size","owner":null},
++  {"element":"size","key":"gfa_pitched_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"height_fit_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-2 · size","owner":null},
++  {"element":"size","key":"height_fit_pitched_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"height_max_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-3 · size","owner":null},
++  {"element":"size","key":"is_corner_lot","kind":"field","status":"legacy","source":"decl:parcel.lot.is_corner_lot","owner":"task-566"},
++  {"element":"size","key":"is_heritage_designated","kind":"field","status":"legacy","source":"decl:parcel.lot.is_heritage_designated","owner":"task-566"},
++  {"element":"size","key":"is_in_ravine_protection_area","kind":"field","status":"legacy","source":"decl:parcel.lot.is_in_ravine_protection_area","owner":"task-566"},
++  {"element":"size","key":"lot.corner","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · size","owner":null},
++  {"element":"size","key":"lot.heritage","kind":"content","status":"legacy","source":"page-text:lot.heritage","owner":"task-566"},
++  {"element":"size","key":"lot.ravine","kind":"content","status":"legacy","source":"page-text:lot.ravine","owner":"task-566"},
++  {"element":"size","key":"main_wall_height_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_m","owner":"task-566"},
++  {"element":"size","key":"main_wall_height_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_pitched_m","owner":"task-566"},
++  {"element":"size","key":"option.o7.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · size","owner":null},
++  {"element":"size","key":"panel.adds_home_x_m","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.all_numbers","kind":"content","status":"legacy","source":"page-text:panel.all_numbers","owner":"task-566"},
++  {"element":"size","key":"panel.from_house","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.interior_floor_area","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.laws_that_apply","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.note.best_fit","kind":"content","status":"legacy","source":"page-text:panel.note.best_fit","owner":"task-566"},
++  {"element":"size","key":"panel.note.front_estimated","kind":"content","status":"legacy","source":"page-text:panel.note.front_estimated","owner":"task-566"},
++  {"element":"size","key":"panel.note.narrowest","kind":"content","status":"legacy","source":"page-text:panel.note.narrowest","owner":"task-566"},
++  {"element":"size","key":"panel.note.simple_box","kind":"content","status":"legacy","source":"page-text:panel.note.simple_box","owner":"task-566"},
++  {"element":"size","key":"panel.note.storeys","kind":"content","status":"legacy","source":"page-text:panel.note.storeys","owner":"task-566"},
++  {"element":"size","key":"panel.notes_h","kind":"content","status":"legacy","source":"page-text:panel.notes_h","owner":"task-566"},
++  {"element":"size","key":"panel.rear_yard_soft_landscaping","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.settings_note","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"panel.sheds_garages_suites_lot","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"panel.size.h","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"panel.upper_side_setback","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"size","key":"permitted","kind":"field","status":"legacy","source":"decl:scenarios.cards[].permitted","owner":"task-566"},
++  {"element":"size","key":"rear_yard_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].rear_yard_fit_m","owner":"task-566"},
++  {"element":"size","key":"rear_yard_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].rear_yard_fit_pitched_m","owner":"task-566"},
++  {"element":"size","key":"reno_addition_gfa_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_addition_gfa_m2","owner":"task-566"},
++  {"element":"size","key":"reno_back_depth_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_depth_fit_m","owner":"task-566"},
++  {"element":"size","key":"reno_back_footprint_fit_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_footprint_fit_m2","owner":"task-566"},
++  {"element":"size","key":"reno_back_gfa_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_gfa_m2","owner":"task-566"},
++  {"element":"size","key":"reno_back_height_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_height_m","owner":"task-566"},
++  {"element":"size","key":"reno_back_main_wall_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_main_wall_m","owner":"task-566"},
++  {"element":"size","key":"reno_back_rear_yard_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_rear_yard_m","owner":"task-566"},
++  {"element":"size","key":"reno_back_storeys","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_storeys","owner":"task-566"},
++  {"element":"size","key":"reno_back_width_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_width_m","owner":"task-566"},
++  {"element":"size","key":"reno_basement_finish_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_basement_finish_m2","owner":"task-566"},
++  {"element":"size","key":"reno_basement_underpinned_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_basement_underpinned_m2","owner":"task-566"},
++  {"element":"size","key":"reno_existing_gfa_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_existing_gfa_m2","owner":"task-566"},
++  {"element":"size","key":"reno_expand_gain_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_expand_gain_m2","owner":"task-566"},
++  {"element":"size","key":"report.drawings_best_fit","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"size","key":"report.house_secondary_suite_pitched","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"size","key":"report.houseplex_2_4_units_2","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"size","key":"report.houseplex_6_units_flat","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"size","key":"row.buildable_width","kind":"content","status":"legacy","source":"page-text:row.buildable_width","owner":"task-566"},
++  {"element":"size","key":"row.coverage","kind":"content","status":"legacy","source":"page-text:row.coverage","owner":"task-566"},
++  {"element":"size","key":"row.depth","kind":"content","status":"legacy","source":"page-text:row.depth","owner":"task-566"},
++  {"element":"size","key":"row.estimated","kind":"content","status":"legacy","source":"page-text:row.estimated","owner":"task-566"},
++  {"element":"size","key":"row.footprint","kind":"content","status":"legacy","source":"page-text:row.footprint","owner":"task-566"},
++  {"element":"size","key":"row.front_yard","kind":"content","status":"legacy","source":"page-text:row.front_yard","owner":"task-566"},
++  {"element":"size","key":"row.fsi","kind":"content","status":"legacy","source":"page-text:row.fsi","owner":"task-566"},
++  {"element":"size","key":"row.height","kind":"content","status":"legacy","source":"page-text:row.height","owner":"task-566"},
++  {"element":"size","key":"row.homes","kind":"content","status":"legacy","source":"page-text:row.homes","owner":"task-566"},
++  {"element":"size","key":"row.main_wall","kind":"content","status":"legacy","source":"page-text:row.main_wall","owner":"task-566"},
++  {"element":"size","key":"row.max_build_size","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · size","owner":null},
++  {"element":"size","key":"row.rear_setback","kind":"content","status":"legacy","source":"page-text:row.rear_setback","owner":"task-566"},
++  {"element":"size","key":"row.side_setbacks","kind":"content","status":"legacy","source":"page-text:row.side_setbacks","owner":"task-566"},
++  {"element":"size","key":"row.storeys","kind":"content","status":"legacy","source":"page-text:row.storeys","owner":"task-566"},
++  {"element":"size","key":"row.unit_size","kind":"content","status":"legacy","source":"page-text:row.unit_size","owner":"task-566"},
++  {"element":"size","key":"row.unit_size_basis","kind":"content","status":"legacy","source":"page-text:row.unit_size_basis","owner":"task-566"},
++  {"element":"size","key":"row.unit_size_basis_value","kind":"content","status":"legacy","source":"page-text:row.unit_size_basis_value","owner":"task-566"},
++  {"element":"size","key":"row.units","kind":"content","status":"legacy","source":"page-text:row.units","owner":"task-566"},
++  {"element":"size","key":"row.wall_storeys","kind":"content","status":"legacy","source":"page-text:row.wall_storeys","owner":"task-566"},
++  {"element":"size","key":"side.walls","kind":"content","status":"legacy","source":"page-text:side.walls","owner":"task-566"},
++  {"element":"size","key":"states.null_value","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · size","owner":null},
++  {"element":"size","key":"storeys_fit","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit","owner":"task-566"},
++  {"element":"size","key":"storeys_fit_pitched","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit_pitched","owner":"task-566"},
++  {"element":"size","key":"suite_interior_pitched_sqm","kind":"field","status":"legacy","source":"decl:scenarios.cards[].suite_interior_pitched_sqm","owner":"task-566"},
++  {"element":"size","key":"suite_interior_sqm","kind":"field","status":"legacy","source":"decl:scenarios.cards[].suite_interior_sqm","owner":"task-566"},
++  {"element":"size","key":"tile.reno.size.label","kind":"content","status":"legacy","source":"page-text:tile.reno.size.label","owner":"task-566"},
++  {"element":"size","key":"tile.reno.size.sub","kind":"content","status":"legacy","source":"page-text:tile.reno.size.sub","owner":"task-566"},
++  {"element":"size","key":"tile.size.count","kind":"content","status":"legacy","source":"page-text:tile.size.count","owner":"task-566"},
++  {"element":"size","key":"tile.size.label","kind":"content","status":"legacy","source":"page-text:tile.size.label","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o10","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o10","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o11","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o11","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o12","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o12","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o13","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o13","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o7","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o7","owner":"task-566"},
++  {"element":"size","key":"tile.size.suffix.o9","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o9","owner":"task-566"},
++  {"element":"size","key":"tile.suite.label","kind":"content","status":"legacy","source":"page-text:tile.suite.label","owner":"task-566"},
++  {"element":"size","key":"tile.suite.sub","kind":"content","status":"legacy","source":"page-text:tile.suite.sub","owner":"task-566"},
++  {"element":"size","key":"tile.unit.label","kind":"content","status":"legacy","source":"page-text:tile.unit.label","owner":"task-566"},
++  {"element":"size","key":"tile.unit.sub","kind":"content","status":"legacy","source":"page-text:tile.unit.sub","owner":"task-566"},
++  {"element":"size","key":"unit_area_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].unit_area_m2","owner":"task-566"},
++  {"element":"size","key":"unit_count","kind":"field","status":"legacy","source":"decl:scenarios.cards[].unit_count","owner":"task-566"},
++  {"element":"size","key":"units_max","kind":"field","status":"legacy","source":"decl:scenarios.cards[].units_max","owner":"task-566"},
++  {"element":"size","key":"v30.fig.storeys","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v30","owner":"task-566"},
++  {"element":"size","key":"wall_storeys_fit","kind":"field","status":"legacy","source":"decl:scenarios.cards[].wall_storeys_fit","owner":"task-566"},
++  {"element":"size","key":"wall_storeys_fit_pitched","kind":"field","status":"legacy","source":"decl:scenarios.cards[].wall_storeys_fit_pitched","owner":"task-566"},
++  {"element":"cost","key":"btn.hide_details","kind":"content","status":"legacy","source":"page-text:btn.hide_details","owner":"task-566"},
++  {"element":"cost","key":"btn.see_details","kind":"content","status":"legacy","source":"page-text:btn.see_details","owner":"task-566"},
++  {"element":"cost","key":"build.not_evaluated","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · cost","owner":null},
++  {"element":"cost","key":"build.option.detached_flat.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-2 · cost","owner":null},
++  {"element":"cost","key":"build.option.detached_pitched.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"build.option.garden_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · cost","owner":null},
++  {"element":"cost","key":"build.option.laneway_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-6 · cost","owner":null},
++  {"element":"cost","key":"option.o7.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · cost","owner":null},
++  {"element":"cost","key":"panel.cost.h","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"panel.from_recent_toronto_building_costs","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"cost","key":"panel.not_included_land_permits","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"cost","key":"panel.not_yet_calculated_lot","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"cost","key":"panel.settings_note","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].area","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].per_sqm","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"parcel_cost_menu['scenario:<building_type>/<size field>'].total","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"report.house_secondary_suite_pitched","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"cost","key":"report.houseplex_2_4_units_2","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"cost","key":"report.houseplex_6_units_flat","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"cost","key":"row.cost_area","kind":"content","status":"legacy","source":"page-text:row.cost_area","owner":"task-566"},
++  {"element":"cost","key":"row.cost_basis","kind":"content","status":"legacy","source":"page-text:row.cost_basis","owner":"task-566"},
++  {"element":"cost","key":"row.cost_excl","kind":"content","status":"legacy","source":"page-text:row.cost_excl","owner":"task-566"},
++  {"element":"cost","key":"row.cost_rate","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"row.cost_total","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"states.null_value","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · cost","owner":null},
++  {"element":"cost","key":"tile.cost.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · cost","owner":null},
++  {"element":"cost","key":"tile.cost.sub","kind":"content","status":"legacy","source":"page-text:tile.cost.sub","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o10","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o10","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o11","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o11","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o12","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o12","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o13","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o13","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o7","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o7","owner":"task-566"},
++  {"element":"cost","key":"tile.size.suffix.o9","kind":"content","status":"legacy","source":"page-text:tile.size.suffix.o9","owner":"task-566"},
++  {"element":"above","key":"above.addition","kind":"content","status":"legacy","source":"page-text:above.addition","owner":"task-566"},
++  {"element":"above","key":"above.depth","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"above.front","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"above.rear","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"above.sides","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · above_side","owner":null},
++  {"element":"above","key":"above.width","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"build.not_evaluated","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-8 · above_side","owner":null},
++  {"element":"above","key":"bylaw_side_setback_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-5 · above_side","owner":null},
++  {"element":"above","key":"depth_fit_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"depth_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].depth_fit_pitched_m","owner":"task-566"},
++  {"element":"above","key":"footprint_fit_m2","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-r1 · above_side","owner":null},
++  {"element":"above","key":"footprint_fit_pitched_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].footprint_fit_pitched_m2","owner":"task-566"},
++  {"element":"above","key":"front_rear_wall_width_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"front_setback_used_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"lotview.above.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"lotview.caption","kind":"content","status":"legacy","source":"page-text:lotview.caption","owner":"task-566"},
++  {"element":"above","key":"lotview.note.edges","kind":"content","status":"legacy","source":"page-text:lotview.note.edges","owner":"task-566"},
++  {"element":"above","key":"lotview.note.shape","kind":"content","status":"legacy","source":"page-text:lotview.note.shape","owner":"task-566"},
++  {"element":"above","key":"lotview.note.unevaluated","kind":"content","status":"legacy","source":"page-text:lotview.note.unevaluated","owner":"task-566"},
++  {"element":"above","key":"lotview.street","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · lotview","owner":"task-566"},
++  {"element":"above","key":"rear_yard_fit_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-1 · above_side","owner":null},
++  {"element":"above","key":"rear_yard_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].rear_yard_fit_pitched_m","owner":"task-566"},
++  {"element":"above","key":"reno_back_depth_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_depth_fit_m","owner":"task-566"},
++  {"element":"above","key":"reno_back_footprint_fit_m2","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_footprint_fit_m2","owner":"task-566"},
++  {"element":"above","key":"reno_back_rear_yard_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_rear_yard_m","owner":"task-566"},
++  {"element":"above","key":"reno_back_width_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_width_m","owner":"task-566"},
++  {"element":"above","key":"row.footprint","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-r1 · above_side","owner":null},
++  {"element":"above","key":"v30.storeys","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · v30","owner":"task-566"},
++  {"element":"side","key":"height_fit_m","kind":"field","status":"table","source":"FIELD-TABLE-v34.md option-r1 · above_side","owner":null},
++  {"element":"side","key":"height_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].height_fit_pitched_m","owner":"task-566"},
++  {"element":"side","key":"lotview.side.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-r1 · above_side","owner":null},
++  {"element":"side","key":"main_wall_height_fit_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_m","owner":"task-566"},
++  {"element":"side","key":"main_wall_height_fit_pitched_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].main_wall_height_fit_pitched_m","owner":"task-566"},
++  {"element":"side","key":"reno_back_height_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_height_m","owner":"task-566"},
++  {"element":"side","key":"reno_back_main_wall_m","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_main_wall_m","owner":"task-566"},
++  {"element":"side","key":"reno_back_storeys","kind":"field","status":"legacy","source":"decl:scenarios.cards[].reno_back_storeys","owner":"task-566"},
++  {"element":"side","key":"row.height","kind":"content","status":"legacy","source":"page-text:row.height","owner":"task-566"},
++  {"element":"side","key":"row.storeys","kind":"content","status":"legacy","source":"page-text:row.storeys","owner":"task-566"},
++  {"element":"side","key":"row.wall_storeys","kind":"content","status":"legacy","source":"page-text:row.wall_storeys","owner":"task-566"},
++  {"element":"side","key":"side.walls","kind":"content","status":"legacy","source":"page-text:side.walls","owner":"task-566"},
++  {"element":"side","key":"storeys_fit","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit","owner":"task-566"},
++  {"element":"side","key":"storeys_fit_pitched","kind":"field","status":"legacy","source":"decl:scenarios.cards[].storeys_fit_pitched","owner":"task-566"},
++  {"element":"side","key":"wall_storeys_fit","kind":"field","status":"legacy","source":"decl:scenarios.cards[].wall_storeys_fit","owner":"task-566"},
++  {"element":"side","key":"wall_storeys_fit_pitched","kind":"field","status":"legacy","source":"decl:scenarios.cards[].wall_storeys_fit_pitched","owner":"task-566"},
++  {"element":"variances","key":"btn.how","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"variances","key":"build.not_evaluated","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"variances","key":"nbr.swipe_pointer","kind":"content","status":"legacy","source":"page-text:nbr.swipe_pointer","owner":"task-566"},
++  {"element":"variances","key":"nbr.swipe_touch","kind":"content","status":"legacy","source":"page-text:nbr.swipe_touch","owner":"task-566"},
++  {"element":"variances","key":"nbr_answer","kind":"field","status":"legacy","source":"decl:scenarios.cards[].coa.nbr_answer","owner":"task-566"},
++  {"element":"variances","key":"nbr_projects","kind":"field","status":"legacy","source":"decl:scenarios.cards[].coa.nbr_projects","owner":"task-566"},
++  {"element":"variances","key":"option.o3.number","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"variances","key":"pending.available","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-4 · variances","owner":null},
++  {"element":"variances","key":"q.bigger","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"variances","key":"q.neighbours","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"variances","key":"row.most_recent","kind":"content","status":"legacy","source":"page-text:row.most_recent","owner":"task-566"},
++  {"element":"variances","key":"var.label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · variances","owner":null},
++  {"element":"bigger","key":"btn.how","kind":"content","status":"legacy","source":"page-text:btn.how","owner":"task-566"},
++  {"element":"bigger","key":"build.option.detached_flat.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-2 · bigger_projects","owner":null},
++  {"element":"bigger","key":"build.option.detached_pitched.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · bigger_projects","owner":null},
++  {"element":"bigger","key":"build.option.garden_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-5 · bigger_projects","owner":null},
++  {"element":"bigger","key":"build.option.laneway_suite.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-6 · bigger_projects","owner":null},
++  {"element":"bigger","key":"how.h","kind":"content","status":"legacy","source":"page-text:how.h","owner":"task-566"},
++  {"element":"bigger","key":"how.note","kind":"content","status":"legacy","source":"page-text:how.note","owner":"task-566"},
++  {"element":"bigger","key":"how.step.1","kind":"content","status":"legacy","source":"page-text:how.step.1","owner":"task-566"},
++  {"element":"bigger","key":"how.step.2","kind":"content","status":"legacy","source":"page-text:how.step.2","owner":"task-566"},
++  {"element":"bigger","key":"how.step.3","kind":"content","status":"legacy","source":"page-text:how.step.3","owner":"task-566"},
++  {"element":"bigger","key":"option.o7.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-7 · bigger_projects","owner":null},
++  {"element":"bigger","key":"panel.approval_not_guaranteed","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"bigger","key":"panel.building_bigger","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"bigger","key":"panel.committee_decides_decision_can","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"bigger","key":"panel.neighbours_notified_can_comment","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"bigger","key":"panel.you_apply_city_s","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · panel","owner":"task-566"},
++  {"element":"bigger","key":"q.bigger","kind":"content","status":"legacy","source":"page-text:q.bigger","owner":"task-566"},
++  {"element":"bigger","key":"report.house_secondary_suite_pitched","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"bigger","key":"report.houseplex_2_4_units_2","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"bigger","key":"report.houseplex_6_units_flat","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · report","owner":"task-566"},
++  {"element":"ad","key":"ad.opens_advertiser_s_site","kind":"content","status":"mock_only","source":"FIELD-TABLE-v34.md mock-only keys · ad","owner":"task-566"},
++  {"element":"ad","key":"ad_position_1","kind":"position","status":"table","source":"FIELD-TABLE-v34.md option-1 · ad","owner":null},
++  {"element":"ad","key":"ad_position_2","kind":"position","status":"table","source":"FIELD-TABLE-v34.md option-1 · ad","owner":null},
++  {"element":"ad","key":"ad_position_3","kind":"position","status":"table","source":"FIELD-TABLE-v34.md option-1 · ad","owner":null},
++  {"element":"ad","key":"ad_position_4","kind":"position","status":"table","source":"FIELD-TABLE-v34.md option-1 · ad","owner":null},
++  {"element":"ad","key":"renovation_section","kind":"field","status":"legacy","source":"decl:ui.ad_slots.renovation_section","owner":"task-566"},
++  {"element":"ad","key":"sponsored_label","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · ad","owner":null},
++  {"element":"lot_size","key":"ls.body","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_size","owner":null},
++  {"element":"lot_size","key":"ls.button","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_size","owner":null},
++  {"element":"lot_size","key":"ls.title","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_size","owner":null},
++  {"element":"lot_details","key":"depth_m","kind":"field","status":"legacy","source":"decl:parcel.lot.depth_m","owner":"task-566"},
++  {"element":"lot_details","key":"exception_number","kind":"field","status":"legacy","source":"decl:parcel.lot.exception_number","owner":"task-566"},
++  {"element":"lot_details","key":"frontage_m","kind":"field","status":"legacy","source":"decl:parcel.lot.frontage_m","owner":"task-566"},
++  {"element":"lot_details","key":"in_sixplex_area","kind":"field","status":"legacy","source":"decl:parcel.lot.in_sixplex_area","owner":"task-566"},
++  {"element":"lot_details","key":"is_corner_lot","kind":"field","status":"legacy","source":"decl:parcel.lot.is_corner_lot","owner":"task-566"},
++  {"element":"lot_details","key":"is_heritage_designated","kind":"field","status":"legacy","source":"decl:parcel.lot.is_heritage_designated","owner":"task-566"},
++  {"element":"lot_details","key":"is_in_ravine_protection_area","kind":"field","status":"legacy","source":"decl:parcel.lot.is_in_ravine_protection_area","owner":"task-566"},
++  {"element":"lot_details","key":"is_irregular","kind":"field","status":"legacy","source":"decl:parcel.lot.is_irregular","owner":"task-566"},
++  {"element":"lot_details","key":"is_through_lot","kind":"field","status":"legacy","source":"decl:parcel.lot.is_through_lot","owner":"task-566"},
++  {"element":"lot_details","key":"lot.ambiguous","kind":"content","status":"legacy","source":"page-text:lot.ambiguous","owner":"task-566"},
++  {"element":"lot_details","key":"lot.corner","kind":"content","status":"legacy","source":"page-text:lot.corner","owner":"task-566"},
++  {"element":"lot_details","key":"lot.exception","kind":"content","status":"legacy","source":"page-text:lot.exception","owner":"task-566"},
++  {"element":"lot_details","key":"lot.fd","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_details","owner":null},
++  {"element":"lot_details","key":"lot.fd.sep","kind":"content","status":"legacy","source":"page-text:lot.fd.sep","owner":"task-566"},
++  {"element":"lot_details","key":"lot.h","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_details","owner":null},
++  {"element":"lot_details","key":"lot.heritage","kind":"content","status":"legacy","source":"page-text:lot.heritage","owner":"task-566"},
++  {"element":"lot_details","key":"lot.holding","kind":"content","status":"legacy","source":"page-text:lot.holding","owner":"task-566"},
++  {"element":"lot_details","key":"lot.irregular","kind":"content","status":"legacy","source":"page-text:lot.irregular","owner":"task-566"},
++  {"element":"lot_details","key":"lot.laneway","kind":"content","status":"legacy","source":"page-text:lot.laneway","owner":"task-566"},
++  {"element":"lot_details","key":"lot.major_street","kind":"content","status":"legacy","source":"page-text:lot.major_street","owner":"task-566"},
++  {"element":"lot_details","key":"lot.neighbourhood","kind":"content","status":"legacy","source":"page-text:lot.neighbourhood","owner":"task-566"},
++  {"element":"lot_details","key":"lot.ravine","kind":"content","status":"legacy","source":"page-text:lot.ravine","owner":"task-566"},
++  {"element":"lot_details","key":"lot.sixplex","kind":"content","status":"legacy","source":"page-text:lot.sixplex","owner":"task-566"},
++  {"element":"lot_details","key":"lot.size","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_details","owner":null},
++  {"element":"lot_details","key":"lot.through","kind":"content","status":"legacy","source":"page-text:lot.through","owner":"task-566"},
++  {"element":"lot_details","key":"lot.zone","kind":"content","status":"table","source":"FIELD-TABLE-v34.md option-1 · lot_details","owner":null},
++  {"element":"lot_details","key":"lot_size_sqm","kind":"field","status":"legacy","source":"decl:parcel.areas.lot_size_sqm","owner":"task-566"},
++  {"element":"lot_details","key":"neighbourhood_name","kind":"field","status":"legacy","source":"decl:parcel.neighbourhood.neighbourhood_name","owner":"task-566"},
++  {"element":"lot_details","key":"on_policy_road","kind":"field","status":"legacy","source":"decl:parcel.lot.on_policy_road","owner":"task-566"},
++  {"element":"lot_details","key":"sheet.now","kind":"content","status":"legacy","source":"page-text:sheet.now","owner":"task-566"},
++  {"element":"lot_details","key":"zone_label","kind":"field","status":"legacy","source":"decl:parcel.lot.zone_label","owner":"task-566"},
++  {"element":"lot_details","key":"zoning_holding","kind":"field","status":"legacy","source":"decl:parcel.lot.zoning_holding","owner":"task-566"},
++  {"element":"lot_details","key":"zoning_is_ambiguous","kind":"field","status":"legacy","source":"decl:parcel.lot.zoning_is_ambiguous","owner":"task-566"}
++ ]
++}
+diff --git a/src/tests/factories.ts b/src/tests/factories.ts
+index c8a576a11de2757efcbac522a36a735b4bebb999..918fc5765baf9a2647f3ec5020261b513e53781a 100644
+--- a/src/tests/factories.ts
++++ b/src/tests/factories.ts
+@@ -1045,3 +1045,79 @@ export function makeRecordInputs(o: Partial<RecordInputs> = {}): RecordInputs {
+ export function makeOwnerInput(o: Partial<OwnerInput> = {}): OwnerInput {
+   return { footprint_m2: 72.68, storeys: 2, basement: 'unfinished', empty_lot: false, ...o };
+ }
++
++// ---- task-561 (MF-149, PLAN-561-v3 section 5.3; GROUNDER-PLAN-3 D9 item 16): the mock manifest, its key extract and one page part, typed so a
++// planted RS-14 input is built through one named factory call (scripts/surfaces/_schema/report-mock-manifest.json, field-table-v34.keys.json) ----
++
++/** One manifest row: exactly the six closed fields (GROUNDER-PLAN-3 D7 item 4). */
++export interface ManifestRow {
++  element: string;
++  key: string;
++  kind: 'content' | 'field' | 'position' | string;
++  status: 'table' | 'legacy' | 'mock_only' | string;
++  source: string;
++  owner: string | null;
++}
++/** The manifest's top level (PLAN-561-v3 section 5.1). */
++export interface Manifest {
++  $comment: string;
++  version: number;
++  mock: { version: string; file: string; sha256: string };
++  field_table: { name: string; sha256: string; extract: string; extract_sha256: string };
++  table_groups: Record<string, { elements: string[]; basis: string; split?: string }>;
++  legacy_max: number;
++  rows: ManifestRow[];
++}
++/** One printed (group, kind, key) of the signed table with the first option row that shows it. */
++export interface KeyExtractEntry { group: string; kind: 'content' | 'field' | string; key: string; row: string }
++/** The key extract: keys, row ids, group tags and sha pins only. */
++export interface KeyExtract {
++  $comment: string;
++  version: number;
++  table: { name: string; sha256: string; bytes: number };
++  mock: { version: string };
++  entries: KeyExtractEntry[];
++  hidden_totals: Record<string, number>;
++  hidden_total_sum: number;
++  ad_ruled_rows: string[];
++  mock_only: { key: string; list_group: string; tags: string[] }[];
++}
++/** One page-table part, as report-page.json sections[].parts[] holds it (the members RS-14 reads). */
++export interface PagePart { role: string; brief?: string; content?: string; field?: string; why?: string }
++
++/** A legacy size row for the planted key zz.planted, owned by the option card. */
++export function createMockManifestRow(o: Partial<ManifestRow> = {}): ManifestRow {
++  return { element: 'size', key: 'zz.planted', kind: 'content', status: 'legacy', source: 'page-text:zz.planted', owner: 'task-566', ...o };
++}
++/** A manifest with no rows and planted pins (64 zeros); a test fills rows and pins it needs. */
++export function createMockManifest(o: Partial<Manifest> = {}): Manifest {
++  return {
++    $comment: 'planted',
++    version: 1,
++    mock: { version: 'v0', file: 'planted.html', sha256: '0'.repeat(64) },
++    field_table: { name: 'planted.md', sha256: '0'.repeat(64), extract: 'scripts/surfaces/_schema/planted.keys.json', extract_sha256: '0'.repeat(64) },
++    table_groups: { size: { elements: ['size'], basis: 'standard_comment' } },
++    legacy_max: 0,
++    rows: [],
++    ...o,
++  };
++}
++/** A key extract with no entries, recording the planted table sha (64 zeros). */
++export function createMockKeyExtract(o: Partial<KeyExtract> = {}): KeyExtract {
++  return {
++    $comment: 'planted',
++    version: 1,
++    table: { name: 'planted.md', sha256: '0'.repeat(64), bytes: 0 },
++    mock: { version: 'v0' },
++    entries: [],
++    hidden_totals: {},
++    hidden_total_sum: 0,
++    ad_ruled_rows: [],
++    mock_only: [],
++    ...o,
++  };
++}
++/** A size label part with no binding; a test adds content or field. */
++export function createMockPagePart(o: Partial<PagePart> = {}): PagePart {
++  return { role: 'size.label', brief: 'ZZ', ...o };
++}
+diff --git a/src/tests/report-mock-manifest.logic.test.ts b/src/tests/report-mock-manifest.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..290b6e0b783bf516ac11ca4211d85230031ed012
+--- /dev/null
++++ b/src/tests/report-mock-manifest.logic.test.ts
+@@ -0,0 +1,191 @@
++// SPEC LINK: docs/specs/02-web-admin/mcadopt-standard.md (section 1, the mock is the standard; M4, every row names its field-table row or
++//            page-text key; M7, field keys and sha pins only, no mock label or sample value) and docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++//            FE-34 (the one page contract); task-561 (MF-149, ADOPT.GEN-2) PLAN-561-v3 section 5.3, ruled by
++//            docs/reports/reviews/task-561/GROUNDER-PLAN-3.md D1 to D9.
++//
++// Logic locks for scripts/surfaces/_schema/report-mock-manifest.json and its key extract field-table-v34.keys.json (both written by the lane
++// builder docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs from the signed field table). Each lock M1 to M7 is a pure check that
++// is green on the committed files and red on a planted copy. No mock text is quoted here; the keys named are schema data.
++import { describe, expect, it } from 'vitest';
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createMockManifestRow, type KeyExtract, type Manifest, type ManifestRow } from './factories';
++
++const ROOT = process.cwd();
++const MAN = 'scripts/surfaces/_schema/report-mock-manifest.json';
++const EXT = 'scripts/surfaces/_schema/field-table-v34.keys.json';
++const STANDARD_ELEMENTS = ['concepts', 'title', 'bylaw_specs', 'size', 'cost', 'above', 'side', 'variances', 'bigger', 'ad', 'lot_size', 'lot_details'];
++const ROW_FIELDS = ['element', 'key', 'kind', 'status', 'source', 'owner'];
++// Pins (M2): the approved phone report mock v34 (RR-1303) and the signed field table (the RR-1303 Reading value); the extract sha is the built value.
++const MOCK_SHA = '156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076';
++const TABLE_SHA = 'cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f';
++const EXTRACT_SHA = '390dc849971df454c956ab75de96e8f0389c8c7cbb6b7cbf3fdd918924520eeb';
++// M4: the legacy count, shrink-only. Prior pin: none (first build, task-561 C1). A change lowers it and names the prior pin here.
++const LEGACY_PIN = 212;
++const COST_RE = /^parcel_cost_menu\['scenario:<building_type>\/<size field>'\]\.(total|per_sqm|area)$/;
++const KEY_RE = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
++const SOURCE_RE = /^(FIELD-TABLE-v34\.md (option-[a-z0-9]+ · [a-z_]+|mock-only keys · [a-z0-9_]+)|page-text:[a-z0-9_.]+|decl:[a-z0-9_.[\]]+)$/;
++const EXCLUDED_GROUPS = ['other'];
++const EXCLUDED_KEY = /^v33\.ad\./;
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- parsed JSON
++const readJson = (rel: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
++const manifest = (): Manifest => readJson(MAN) as Manifest;
++const extract = (): KeyExtract => readJson(EXT) as KeyExtract;
++const page = readJson('scripts/surfaces/_schema/report-page.json');
++const texts = readJson('scripts/surfaces/_schema/report-v2-seed/page-text.json').texts;
++const declPaths = new Set<string>(readJson('scripts/surfaces/_schema/report-v2.decl.json').sections.flatMap((s: Json) => s.fields.map((f: Json) => f.path)));
++const slots: string[] = readJson('scripts/surfaces/_schema/ad-contract.json').caller_resolved_slots;
++const id = (r: ManifestRow): string => `${r.element}/${r.key}`;
++
++/** M1: exactly the six closed fields, known elements, one row per (element, key), sorted by element then key; no option field anywhere. */
++function m1(m: Manifest): string[] {
++  const out: string[] = [];
++  const seen = new Set<string>();
++  m.rows.forEach((r, i) => {
++    if (JSON.stringify(Object.keys(r)) !== JSON.stringify(ROW_FIELDS)) out.push(`${id(r)}: fields ${Object.keys(r).join(',')}`);
++    if (!STANDARD_ELEMENTS.includes(r.element)) out.push(`${id(r)}: unknown element`);
++    if (seen.has(id(r))) out.push(`${id(r)}: twice`);
++    seen.add(id(r));
++    const p = m.rows[i - 1];
++    if (p && STANDARD_ELEMENTS.includes(r.element) && (STANDARD_ELEMENTS.indexOf(p.element) > STANDARD_ELEMENTS.indexOf(r.element) || (p.element === r.element && p.key > r.key))) out.push(`${id(r)}: out of order`);
++  });
++  if (JSON.stringify(m).includes('"option"')) out.push('an option field');
++  return out;
++}
++/** M2: the mock and table pins equal the literals; the extract pin equals the built value and the extract's own bytes. */
++function m2(m: Manifest, x: KeyExtract, extractBytes: Buffer): string[] {
++  const out: string[] = [];
++  if (m.mock.version !== 'v34' || m.mock.sha256 !== MOCK_SHA) out.push('mock pin');
++  if (m.field_table.sha256 !== TABLE_SHA || x.table.sha256 !== TABLE_SHA) out.push('table pin');
++  if (m.field_table.extract !== EXT) out.push('extract path');
++  if (m.field_table.extract_sha256 !== EXTRACT_SHA || crypto.createHash('sha256').update(extractBytes).digest('hex') !== EXTRACT_SHA) out.push('extract pin');
++  return out;
++}
++const groupsOf = (m: Manifest, element: string): string[] => Object.entries(m.table_groups).filter(([, g]) => g.elements.includes(element)).map(([t]) => t);
++/** M3: table rows close over the extract, the extract's in-scope entries all have a row, every mock_only key is in the extract's mock-only list. */
++function m3(m: Manifest, x: KeyExtract): string[] {
++  const out: string[] = [];
++  const mo = new Set(x.mock_only.map((e) => e.key));
++  for (const r of m.rows.filter((q) => q.status === 'table' && q.kind !== 'position')) {
++    const en = x.entries.find((e) => e.kind === r.kind && e.key === r.key && groupsOf(m, r.element).includes(e.group));
++    if (!en) out.push(`${id(r)}: table row with no extract entry under its element`);
++    else if (r.source !== `FIELD-TABLE-v34.md ${en.row} · ${en.group}`) out.push(`${id(r)}: source does not name the entry's row`);
++  }
++  for (const e of x.entries) {
++    const tg = m.table_groups[e.group];
++    if (EXCLUDED_GROUPS.includes(e.group) || EXCLUDED_KEY.test(e.key) || !tg) continue;
++    const els = tg.elements;
++    if (!m.rows.some((r) => r.key === e.key && els.includes(r.element))) out.push(`${e.group}/${e.key}: extract entry with no row`);
++  }
++  for (const r of m.rows.filter((q) => q.status === 'mock_only')) if (!mo.has(r.key)) out.push(`${id(r)}: mock_only key not in the extract list`);
++  return out;
++}
++/** M4: the legacy count equals the shrink-only pin and legacy_max; each legacy source resolves in page-text.json or the declaration. */
++function m4(m: Manifest): string[] {
++  const out: string[] = [];
++  const legacy = m.rows.filter((r) => r.status === 'legacy');
++  if (legacy.length !== LEGACY_PIN || m.legacy_max !== LEGACY_PIN) out.push(`legacy ${legacy.length}, legacy_max ${m.legacy_max}, pin ${LEGACY_PIN}`);
++  for (const r of legacy) {
++    const ok = r.kind === 'content' ? r.source === `page-text:${r.key}` && r.key in texts : r.source.startsWith('decl:') && declPaths.has(r.source.slice(5));
++    if (!ok) out.push(`${id(r)}: source does not resolve`);
++  }
++  return out;
++}
++/** M5: the position rows equal the ad contract's caller_resolved_slots, as table rows naming a row the table marks ruled (ad); no v33.ad row. */
++function m5(m: Manifest, x: KeyExtract): string[] {
++  const out: string[] = [];
++  const pos = m.rows.filter((r) => r.kind === 'position');
++  if (JSON.stringify(pos.map((r) => r.key)) !== JSON.stringify(slots)) out.push(`positions ${pos.map((r) => r.key).join(',')}`);
++  for (const r of pos) if (r.element !== 'ad' || r.status !== 'table' || r.source !== `FIELD-TABLE-v34.md ${x.ad_ruled_rows[0]} · ad`) out.push(`${id(r)}: not a table row on the ruled ad row`);
++  if (m.rows.some((r) => EXCLUDED_KEY.test(r.key))) out.push('a v33.ad row');
++  return out;
++}
++/** M6 (standard M7): every string, $comment aside, is a key, a fixed source or a pinned value; spaces only in $comment, source and the cost fields. */
++function m6(m: Manifest, x: KeyExtract): string[] {
++  const out: string[] = [];
++  const walk = (v: unknown, at: string): void => {
++    if (typeof v === 'string') {
++      if (at.endsWith('.$comment')) return;
++      if (at.endsWith('.source')) { if (!SOURCE_RE.test(v)) out.push(`${at}: source outside the fixed pattern`); return; }
++      if (v.includes(' ') && !COST_RE.test(v)) out.push(`${at}: a space outside source and the cost fields`);
++      if (at.endsWith('.key') && !KEY_RE.test(v) && !COST_RE.test(v)) out.push(`${at}: key outside the grammar`);
++      return;
++    }
++    if (Array.isArray(v)) v.forEach((e, i) => walk(e, `${at}[${i}]`));
++    else if (v && typeof v === 'object') for (const [k, e] of Object.entries(v)) walk(e, `${at}.${k}`);
++  };
++  walk(m, 'manifest');
++  walk(x, 'extract');
++  return out;
++}
++/** M7: each table_groups pair is stated in report-page.json standard.$comment, or is one of the three A4 label-data groups. */
++function m7(m: Manifest): string[] {
++  const out: string[] = [];
++  const comment: string = page.standard.$comment;
++  const LABEL_DATA: Record<string, string> = { bubble: 'title', chips: 'title', blueprints: 'concepts' };
++  for (const [tag, g] of Object.entries(m.table_groups)) {
++    if (g.basis === 'a4_label_data') { if (LABEL_DATA[tag] !== g.elements.join()) out.push(`${tag}: not an A4 label-data group`); continue; }
++    if (g.basis !== 'standard_comment' || !new RegExp(` to ${g.elements.join(' plus ')}(?![a-z_])`).test(comment)) out.push(`${tag}: not in standard.$comment`);
++  }
++  return out;
++}
++
++describe('the mock manifest and its key extract (MF-149 C1)', () => {
++  const bytes = (): Buffer => fs.readFileSync(path.join(ROOT, EXT));
++  it('M1 shape: six closed fields, keyed by element and key, sorted, no option field; red on an extra field, an unknown element, a duplicate', () => {
++    expect(m1(manifest())).toEqual([]);
++    const a = manifest(); (a.rows[0] as Json).option = 'o1';
++    expect(m1(a).join('\n')).toMatch(/fields .*option/);
++    const b = manifest(); b.rows.push(createMockManifestRow({ element: 'gallery', key: 'zz.z' }));
++    expect(m1(b).join('\n')).toContain('gallery/zz.z: unknown element');
++    const c = manifest(); c.rows.push({ ...(c.rows.at(-1) as ManifestRow) });
++    expect(m1(c).join('\n')).toContain('twice');
++  });
++  it('M2 pins: the mock sha, the table sha (the RR-1303 Reading) and the built extract sha; red on a planted pin', () => {
++    expect(m2(manifest(), extract(), bytes())).toEqual([]);
++    const a = manifest(); a.field_table.sha256 = '0'.repeat(64);
++    expect(m2(a, extract(), bytes())).toContain('table pin');
++    expect(m2(manifest(), extract(), Buffer.from('{}'))).toContain('extract pin');
++  });
++  it('M3 closure against the extract: table rows name an entry under their element; every in-scope entry has a row; red on an unlisted table row', () => {
++    expect(m3(manifest(), extract())).toEqual([]);
++    const a = manifest(); a.rows.push(createMockManifestRow({ element: 'concepts', key: 'zz.unlisted', status: 'table', source: 'FIELD-TABLE-v34.md option-1 · concepts', owner: null }));
++    expect(m3(a, extract())).toContain('concepts/zz.unlisted: table row with no extract entry under its element');
++    const b = manifest(); b.rows = b.rows.filter((r) => !(r.element === 'concepts' && r.key === 'v32.build'));
++    expect(m3(b, extract())).toContain('concepts/v32.build: extract entry with no row');
++    const c = manifest(); c.rows.push(createMockManifestRow({ element: 'size', key: 'zz.mo', status: 'mock_only', source: 'FIELD-TABLE-v34.md mock-only keys · panel' }));
++    expect(m3(c, extract())).toContain('size/zz.mo: mock_only key not in the extract list');
++  });
++  it('M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source', () => {
++    expect(m4(manifest())).toEqual([]);
++    const a = manifest(); a.rows.push(createMockManifestRow()); a.legacy_max += 1;
++    expect(m4(a).join('\n')).toContain(`pin ${LEGACY_PIN}`);
++    const b = manifest();
++    const f = b.rows.find((r) => r.status === 'legacy' && r.kind === 'field');
++    if (f) f.source = 'decl:zz.none';
++    expect(m4(b).join('\n')).toContain('source does not resolve');
++  });
++  it('M5 ad: position rows equal caller_resolved_slots on the ruled ad row; no v33.ad row; red on a missing position and a planted v33.ad row', () => {
++    expect(m5(manifest(), extract())).toEqual([]);
++    const a = manifest(); a.rows = a.rows.filter((r) => r.key !== 'ad_position_4');
++    expect(m5(a, extract()).join('\n')).toContain('positions');
++    const b = manifest(); b.rows.push(createMockManifestRow({ element: 'ad', key: 'v33.ad.zz', status: 'mock_only' }));
++    expect(m5(b, extract())).toContain('a v33.ad row');
++  });
++  it('M6 closed grammar (standard M7): keys and pins only; red on a planted space and a source outside the pattern', () => {
++    expect(m6(manifest(), extract())).toEqual([]);
++    const a = extract(); (a.entries[0] as Json).key = 'zz key';
++    expect(m6(manifest(), a).join('\n')).toContain('a space outside source and the cost fields');
++    const b = manifest(); (b.rows[0] as Json).source = 'free words';
++    expect(m6(b, extract()).join('\n')).toContain('source outside the fixed pattern');
++  });
++  it('M7 table_groups: each pair is in standard.$comment or an A4 label-data group; red on a planted group', () => {
++    expect(m7(manifest())).toEqual([]);
++    const a = manifest(); a.table_groups.zz = { elements: ['ad'], basis: 'a4_label_data' };
++    expect(m7(a)).toContain('zz: not an A4 label-data group');
++    const c = manifest(); c.table_groups.size = { elements: ['lot'], basis: 'standard_comment' };
++    expect(m7(c)).toContain('size: not in standard.$comment');
++  });
++});
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 5570b3ecd5200c149631d00638b2dbf0f809c22b..3beee58848cdc09dd9c92ff9ae49e7ac32fc8b99 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -7,7 +7,8 @@
+ //            binding set every field binds to; MF-10, operator D-6 a and D-6+ a name the changed gates and tests here);
+ //            docs/specs/02-web-admin/126_maxbld_surface_standard.md 5.0 (one source, everything else emitted from it) and
+ //            scripts/surfaces/_schema/report-page.json (task-345, MF-120: the Report gaps by section table is printed from the page table);
+-//            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15).
++//            docs/specs/02-web-admin/mcadopt-standard.md (MF-148, task-560: the standard element set, ready, accepted, RS-13 and RS-15;
++//            MF-149, task-561: RS-14 the mock manifest, scripts/surfaces/_schema/report-mock-manifest.json).
+ //
+ // Logic locks for scripts/analysis/report-schema.mjs — the generator that checks the v2 lot report's field names so the
+ // prototype, the API and the app cannot drift. Every gate is proven red on a mutated copy of the real inputs, and
+@@ -18,6 +19,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { spawnSync } from 'node:child_process';
+ import { pathToFileURL } from 'node:url';
++import { createMockManifest, createMockManifestRow, createMockPagePart } from './factories'; // MF-149 (task-561): the planted RS-14 inputs
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped .mjs module surface
+ const ROOT = process.cwd();
+@@ -515,6 +517,141 @@ describe('RS-15 the comparison evidence of every accepted option (MF-148 C2)', (
+   });
+ });
+ 
++describe('RS-14 the mock manifest (MF-149 C1)', () => {
++  // task-561 (PLAN-561-v3 section 5.3; GROUNDER-PLAN-3 D3, D7, D9): every planted input is structuredClone(loadInputs(ROOT)) with one named patch.
++  const MAN = 'scripts/surfaces/_schema/report-mock-manifest.json';
++  const o1 = (inp: Json): Json => inp.page.sections.find((s: Json) => s.id === 'o1');
++  const rowOf = (inp: Json, element: string, key: string): Json => inp.manifest.rows.find((r: Json) => r.element === element && r.key === key);
++  const failing = (inp: Json): string[] => gate(inp, 'RS-14').failing;
++
++  it('T1 the committed tree: RS-14 PASS with nothing failing', () => {
++    const g = gate(fresh(), 'RS-14');
++    expect(g.failing).toEqual([]);
++    expect(g.state).toBe('PASS');
++  });
++  it('T2 a planted o1 content binding with no manifest row FAILs, naming the manifest path', () => {
++    const inp = fresh();
++    o1(inp).parts.push(createMockPagePart({ role: 'size.label', content: 'zz.planted' }));
++    expect(failing(inp)).toContain(`o1: size content binding zz.planted has no manifest row (${MAN})`);
++  });
++  it('T3 a planted o1 field binding with no manifest row FAILs', () => {
++    const inp = fresh();
++    o1(inp).parts.push(createMockPagePart({ role: 'size.label', field: 'zz_field' }));
++    expect(failing(inp)).toContain(`o1: size field binding zz_field has no manifest row (${MAN})`);
++  });
++  it('T4 a manifest table pin that differs from the extract recorded table sha256 FAILs', () => {
++    const inp = fresh();
++    inp.manifest.field_table.sha256 = '0'.repeat(64);
++    expect(failing(inp).join('\n')).toContain("differs from the extract's recorded table sha256");
++  });
++  it('T5 an extract whose sha256 differs from the manifest pin FAILs', () => {
++    const inp = fresh();
++    inp.manifest.field_table.extract_sha256 = 'f'.repeat(64);
++    expect(failing(inp).join('\n')).toContain('differs from the manifest pin field_table.extract_sha256');
++  });
++  it('T6 a binding to a mock_only row FAILs', () => {
++    const inp = fresh();
++    expect(rowOf(inp, 'concepts', 'v32.build').status).toBe('mock_only');
++    o1(inp).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
++    expect(failing(inp)).toContain('o1: concepts binding v32.build names a mock_only row');
++  });
++  it('T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL', () => {
++    const stale = fresh();
++    stale.manifest.rows.push(createMockManifestRow({ key: 'zz.stale' }));
++    stale.manifest.legacy_max += 1;
++    expect(failing(stale)).toContain('legacy row size/zz.stale is bound by no page part');
++    const over = fresh();
++    over.manifest.legacy_max -= 1;
++    expect(failing(over).join('\n')).toMatch(/legacy rows \d+ exceed legacy_max \d+/);
++    const ownerless = fresh();
++    ownerless.manifest.rows.find((r: Json) => r.status === 'legacy').owner = null;
++    expect(failing(ownerless).join('\n')).toMatch(/legacy row \S+ owner null is not one of task-564 to task-568/);
++    const moNull = fresh();
++    rowOf(moNull, 'concepts', 'v32.build').owner = null;
++    expect(failing(moNull)).toContain('mock_only row concepts/v32.build owner null is not one of task-564 to task-568');
++    const moOut = fresh();
++    rowOf(moOut, 'concepts', 'v32.build').owner = 'task-999';
++    expect(failing(moOut)).toContain('mock_only row concepts/v32.build owner task-999 is not one of task-564 to task-568');
++    const tableOwned = fresh();
++    rowOf(tableOwned, 'ad', 'ad_position_1').owner = 'task-566';
++    expect(failing(tableOwned)).toContain("table row ad/ad_position_1 has owner task-566; a table row's owner is null");
++    const status = fresh();
++    rowOf(status, 'ad', 'ad_position_2').status = 'draft';
++    expect(failing(status)).toContain('manifest row ad/ad_position_2 status draft is not one of table, legacy, mock_only');
++    const kind = fresh();
++    rowOf(kind, 'ad', 'ad_position_2').kind = 'slot';
++    expect(failing(kind)).toContain('manifest row ad/ad_position_2 kind slot is not one of content, field, position');
++    const extra = fresh();
++    rowOf(extra, 'ad', 'ad_position_2').option = 'o1';
++    expect(failing(extra)).toContain('manifest row ad/ad_position_2 must have exactly the fields element, key, kind, status, source, owner');
++    const element = fresh();
++    element.manifest.rows.push(createMockManifestRow({ element: 'gallery', key: 'zz.el', status: 'table', source: 'x', owner: null }));
++    expect(failing(element)).toContain('manifest row gallery/zz.el element gallery is not a standard element');
++    const dup = fresh();
++    dup.manifest.rows.push({ ...rowOf(dup, 'ad', 'ad_position_2') });
++    expect(failing(dup)).toContain('manifest row ad/ad_position_2 is listed twice');
++    const top = fresh();
++    top.manifest.extra = 1;
++    expect(failing(top).join('\n')).toContain('manifest top keys must be exactly');
++  });
++  it('T8 a key bound as both content and field under one element FAILs, and a content binding does not satisfy a field row', () => {
++    const inp = fresh();
++    o1(inp).parts.push(createMockPagePart({ content: 'zz.both' }), createMockPagePart({ field: 'zz.both' }));
++    inp.manifest.rows.push(createMockManifestRow({ key: 'zz.both', kind: 'field', source: 'decl:zz.both' }));
++    inp.manifest.legacy_max += 1;
++    const f = failing(inp);
++    expect(f).toContain('size: zz.both is bound as both content and field');
++    expect(f).toContain(`o1: size content binding zz.both has no manifest row (${MAN})`);
++  });
++  it('T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs', () => {
++    const flip = (inp: Json): void => {
++      o1(inp).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
++      Object.assign(rowOf(inp, 'concepts', 'v32.build'), { status: 'table', source: 'FIELD-TABLE-v34.md option-1 · concepts', owner: null });
++    };
++    const green = fresh(); flip(green);
++    expect(gate(green, 'RS-14').state).toBe('PASS');
++    const left = fresh();
++    o1(left).parts.push(createMockPagePart({ role: 'gal.build', content: 'v32.build' }));
++    expect(failing(left)).toContain('o1: concepts binding v32.build names a mock_only row');
++    const unlisted = fresh();
++    o1(unlisted).parts.push(createMockPagePart({ role: 'gal.build', content: 'zz.unlisted' }));
++    expect(failing(unlisted)).toContain(`o1: concepts content binding zz.unlisted has no manifest row (${MAN})`);
++    const owned = fresh(); flip(owned);
++    rowOf(owned, 'concepts', 'v32.build').owner = 'task-567';
++    expect(failing(owned)).toContain("table row concepts/v32.build has owner task-567; a table row's owner is null");
++    const grown = fresh(); flip(grown);
++    grown.manifest.rows.push(createMockManifestRow({ key: 'zz.grown' }));
++    o1(grown).parts.push(createMockPagePart({ content: 'zz.grown' }));
++    expect(failing(grown).join('\n')).toMatch(/legacy rows \d+ exceed legacy_max \d+/);
++  });
++  it('T10 sentinels: a missing or unparsable manifest or extract is one named FAIL line, never a throw', () => {
++    const a = fresh(); a.manifest = { absent: true };
++    expect(failing(a).join('\n')).toContain('manifest missing');
++    const b = fresh(); b.manifest = { unparsable: true };
++    expect(failing(b).join('\n')).toContain('manifest unparsable');
++    const c = fresh(); c.keyExtract = { absent: true };
++    expect(failing(c).join('\n')).toContain('extract missing');
++    const d = fresh(); d.keyExtract = { unparsable: true };
++    expect(failing(d).join('\n')).toContain('extract unparsable');
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs14-'));
++    try {
++      expect(RS.readManifest(dir)).toEqual({ absent: true });
++      expect(RS.readKeyExtract(dir)).toEqual({ absent: true });
++      fs.mkdirSync(path.join(dir, path.dirname(MAN)), { recursive: true });
++      fs.writeFileSync(path.join(dir, MAN), '{ "rows": ');
++      fs.writeFileSync(path.join(dir, RS.KEY_EXTRACT_PATH), '{');
++      expect(RS.readManifest(dir)).toEqual({ unparsable: true });
++      expect(RS.readKeyExtract(dir)).toEqual({ unparsable: true });
++    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
++    expect(RS.MANIFEST_PATH).toBe(MAN);
++  });
++  it('the planted manifest factory alone fails closed: its pins do not match the real extract', () => {
++    const inp = fresh();
++    inp.manifest = createMockManifest();
++    expect(failing(inp).join('\n')).toContain('has no manifest row');
++  });
++});
++
+ describe('CLI', () => {
+   it('exits 2 on an unknown flag and on no mode flag', () => {
+     expect(spawnSync('node', [GEN, '--chek'], { cwd: ROOT }).status).toBe(2);

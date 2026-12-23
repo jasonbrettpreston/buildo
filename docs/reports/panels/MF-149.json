@@ -1,0 +1,27 @@
+{
+  "task": "MF-149",
+  "item": "task-561: McAdopt card 3, ADOPT.GEN-2: the mock manifest scripts/surfaces/_schema/report-mock-manifest.json, keyed by standard element and key, pinning the signed field table sha256 and the mock version v34, with its key extract field-table-v34.keys.json built by the lane-folder builder after a sha check; gate RS-14 in report-schema.mjs refusing a binding of the 12 standard elements with no manifest row or to a mock_only row, a pin mismatch and a shape breach; the RS-14 schema page row; dated notes on the adoption standard and the FE-34 register row, the handbook regenerated. No table copy, mock text or sample value is committed.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-22",
+  "head": "C0 prereg-MF-149-1 (round 290), this record and the card (records only); C1 the manifest, the key extract, RS-14, tests, typed factories, schema page and evidence; C2 the standard and register notes and the regenerated handbook, after task-563 folds; C3 only if the output review finds a fix",
+  "cards": [
+    "Operator, verbatim (RR-1303): \"Let's sign off on the mock\"",
+    "Operator, verbatim (RR-1276): \"I agree with this no matter what the outcome of the review of similar cards - there is much less mabiguity to review\"",
+    "Operator, verbatim (RR-1287): \"when the ad slots are declared in the standard element set, each slot's sponsor should come from data per user, not per option.\"",
+    "Operator, verbatim (RR-1292): \"move forward on a grounded recommendation - that we can reverse later if I disagree\""
+  ],
+  "plan": "The task-561 Implementation Plan (PLAN-561-v3), reviewed by the repo review tool on docs/reports/reviews/task-561/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-561/GROUNDER-PLAN-3.md and TRIAGE-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-22/mcadoptmanifest/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN-3.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-22/mcadoptmanifest/",
+  "notes": []
+}

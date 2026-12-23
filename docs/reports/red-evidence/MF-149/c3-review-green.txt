@@ -1,0 +1,7 @@
+# c3 review green: the pre-commit run of the green capture at parent 63b573d23: the whole fix set staged less the evidence files, message with no Task trailer; the pre-commit hook passed and then the commit-msg hook (.husky/commit-msg step 5, check-backlog-task.mjs) refused the message (review#1 to review#7)
+report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS
+ ✓ src/tests/report-mock-manifest.logic.test.ts (7 tests) 15ms
+ ✓ src/tests/report-schema.logic.test.ts (58 tests) 3352ms
+ Test Files  3 passed (3)
+      Tests  103 passed (103)
+check-backlog-task: this commit changes code (scripts/analysis/report-schema.mjs, scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts, ...) but its message has no trailer. Add a line "Task: task-N" naming the Backlog task (Spec 137 rule 3), and stage that task file in the same commit.

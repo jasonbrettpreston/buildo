@@ -3,11 +3,11 @@ id: TASK-561
 title: >-
   McAdopt card: the mock manifest built from the signed field table, with gate
   RS-14 (ADOPT.GEN-2; RR-1263, RR-1269, RR-1276)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcadoptmanifest'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-22T23:10:00Z'
+updated_date: '2026-12-23T00:27:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -30,6 +30,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-22/mcadoptmanifest/REPORT.md
+  - docs/reports/lanes/2026-12-22/mcadoptmanifest/GROUNDER.md
+  - docs/reports/lanes/2026-12-22/mcadoptmanifest/TRIAGE.md
 priority: high
 type: build
 ordinal: 232210
@@ -73,18 +76,18 @@ Files: scripts/surfaces/_schema/report-mock-manifest.json, scripts/surfaces/_sch
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: not applicable; the manifest and RS-14 change nothing the report draws.
-- [ ] #3 M3: the schema check is green with RS-14 added, and RS-13 runs strict for every accepted option.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: not applicable; the manifest and RS-14 change nothing the report draws.
+- [x] #3 M3: the schema check is green with RS-14 added, and RS-13 runs strict for every accepted option.
 - [ ] #4 M4: the manifest is the trace itself: every manifest row names its field-table row or page-text key.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported (expected none), with the generator named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the manifest holds field keys and sha pins only; no mock label, sample value, page file or trial data is in the diff.
-- [ ] #8 The operator's sign-off RR id is quoted in a dated note on this card before the manifest is written.
-- [ ] #9 The manifest is keyed by standard element and key, not per option, and pins the field table's sha256 and the mock version.
-- [ ] #10 RS-14 refuses a planted binding with no manifest row and a planted mismatched sha, proven red then green.
-- [ ] #11 The ad rows ruled (ad) take manifest rows for ad positions 1 to 4.
-- [ ] #12 The checklist stages A to F are in the plan (RR-1242).
+- [x] #5 M5: lines added and removed in the three named source trees are reported (expected none), with the generator named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the manifest holds field keys and sha pins only; no mock label, sample value, page file or trial data is in the diff.
+- [x] #8 The operator's sign-off RR id is quoted in a dated note on this card before the manifest is written.
+- [x] #9 The manifest is keyed by standard element and key, not per option, and pins the field table's sha256 and the mock version.
+- [x] #10 RS-14 refuses a planted binding with no manifest row and a planted mismatched sha, proven red then green.
+- [x] #11 The ad rows ruled (ad) take manifest rows for ad positions 1 to 4.
+- [x] #12 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -491,4 +494,35 @@ Dated note 2026-12-22 (RR-1303, operator, verbatim: "Mock Review (1) concepts ti
 Dated note 2026-12-22 (from task-560, folded at aae87bd62; output review by Output-Reviewer-R7; ruled list docs/reports/red-evidence/MF-148 and the lane report docs/reports/lanes/2026-12-22/mcadoptgen/REPORT.md): review finding 4 carried here: the evidence file pattern is not read by gate RS-15, and the ad position naming (ad_oN_pK) is fixed only by a comment. The plan for this card says whether RS-14 or the manifest reads either.
 
 2026-12-22 taken on the board at lane launch (lane mcadoptmanifest, worktree /Users/brettpreston_macmini/Buildo-wt-mcadoptmanifest, branch wf2/mcadoptmanifest), RR-0240
+
+2026-12-22 commit 0 (lane mcadoptmanifest): prereg-MF-149-1.json (round 290; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-34 each read RULED by cite-parse isRuled at the parent fde7fef9d, B9 result), docs/reports/panels/MF-149.json and the launch review context context-r2.md. The signed field table FIELD-TABLE-v34.md was re-hashed at launch: sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f, equal to the Reading. No table copy is committed.
+
+2026-12-22 C1 (lane mcadoptmanifest): builder docs/reports/lanes/2026-12-22/mcadoptmanifest/build-manifest.mjs read the signed table (sha256 checked equal to cf2a3c8c) and wrote the key extract and the manifest; red evidence first (tests-only commit attempts refused), then RS-14 in report-schema.mjs, the schema page by report-schema.mjs --write, and green.
+
+2026-12-22 C1 green capture (E1 result line): the whole C1 set staged less the evidence files with a message lacking the Task trailer; the pre-commit hook passed (31 files, 1762 tests passed, RS-14 PASS) and then the commit-msg hook (check-backlog-task.mjs, .husky/commit-msg step 5) refused the message, so the hook order is confirmed and the D6 fallback is not needed. Builder counts: 381 rows (table 91, legacy 212, mock_only 78; content 279, field 98, position 4); table pairs by the same-element rule 27 content, 15 field, 1 position; legacy pairs 135 content, 77 field; legacy_max 212; 73 parts outside the 12 elements; hidden (+N) total 658 over 81 lists. mock_only rows 78 against the plan's 57 to 67 (above the plan's high; the builder counts govern).
+
+2026-12-22 C2 (lane mcadoptmanifest): built BEFORE the task-563 fold, a difference from the plan grounder's D7 item 2 (C2 after task-563 folds, rebased), under the orchestrator's order ruling ~/Buildo-scratch/lanes-20261222/adopt561/ORDER-RULING-C2.txt (Order-Grounder-Q4): no board merge and no rebase before this lane's close (Spec 137 section 7.4, the standard is a covered path); the two inserts are anchored on the rule 7 text and the M3 line, separate hunks from task-563's one dated note in section 1, which this lane did not touch. Files: mcadopt-standard.md (two dated lines), Spec 135 FE-34 in-cell note, Spec 136 by generate-surface-handbook.mjs --write (only the fe.34 Status line, +2 to +3 dated notes; surface-rule-map.json rewritten byte-equal). Review inputs wait until the orchestrator says task-563 has folded (fold rule R5). For the output reviewer.
+
+2026-12-22 review inputs (lane mcadoptmanifest): after task-563 folded into the board (912f1bfa0), with no merge into this lane, the single-form review diff (check-lane-close.mjs --review-diff task-561 at 90b938788, 178,075 bytes over 17 files) is saved once as docs/reports/lanes/2026-12-22/mcadoptmanifest/in-out-single.txt beside the TASK file. STATION PASS 90b938788 came first. For the reviewer, the differences from the plan: 381 rows (mock_only 78 above the plan's 57 to 67), the key extract 21,698 B, the C2 spec diff 32,958 B (the FE-34 row rewritten whole), C2 built before the task-563 fold under ORDER-RULING-C2.txt, and the logged choices in the lane REPORT.md.
+
+2026-12-22 output review round 1 (lane mcadoptmanifest): the one separate reviewer's file (Output-Reviewer-P9) saved by save-report (dry run, save, cmp equal; 9961 bytes) as docs/reports/lanes/2026-12-22/mcadoptmanifest/GROUNDER.md: 7 findings CONFIRMED (review#1 MED; review#2, #3, #4, #6 LOW; review#5, #7 NIT), 3 dropped after verifying, 0 CONFLICT. Committed before any fix; all seven are fixed in one fix commit.
+
+2026-12-22 fix of output review round 1 (lane mcadoptmanifest): one fix commit for review#1 to review#7; red first (tests-only commit attempt refused), then the gate closure rules, the region binding with its legacy row (legacy_max 212 to 213 with the prior-pin comment), the manifest comment sentence on AC 4, the per-field grammar lock, the factory case and the full hook lines in the green files. AC 4 is not met in part: 77 of the 92 field pairs bound in the 12 standard elements are legacy rows naming a declaration path, not a signed table row, because the signed table prints a field only for the size, above and side, and cost elements and only the first six keys of each list.
+
+2026-12-22 output review round 1 records (lane mcadoptmanifest): FIX-CHECK.md (Output-Reviewer-P9, 11 Fixed lines at 0d62e7162) saved by save-report (dry run, save, cmp equal); TRIAGE.md: review#1 to review#7 fixed:0d62e7162; STATION.pass of 0d62e7162; SIZE-C3 191,067. check-lane-close.mjs --outcomes: checked 7 ids (single form); its only lines are the five quote-moved lines of fixed findings whose reviewed line the fix changed (re-read at the Reviewed commit by the close).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+M5: mobile/src 0, src/lib 0, src/components 0 lines added or removed (git diff --numstat fde7fef9d..0d62e7162 -- mobile/src src/lib src/components); generator reused: scripts/analysis/report-schema.mjs (gate RS-14), nothing deleted. Landed: the mock manifest scripts/surfaces/_schema/report-mock-manifest.json (382 rows: table 91, legacy 213, mock_only 78; keyed by standard element and key; pins the mock v34, the signed table sha256 cf2a3c8c as the Reading of RR-1303, and the key extract field-table-v34.keys.json), RS-14 with tests, dated notes on the standard and FE-34, Spec 136 regenerated; work commits b5964dc2c, d92a6af62, 90b938788, fix 0d62e7162; STATION PASS 0d62e7162; hooks green on every commit. AC 4 not met in part: 77 of the 92 field pairs are legacy declaration rows (the signed table prints fields for three elements and six keys a list); AC 3's strict RS-13 half is vacuous (accepted empty). C2 was built before the task-563 fold under ORDER-RULING-C2.txt. The region read (review#6) is the orchestrator's decision under RR-1311, reversible.
+
+Review round 1: 7 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-22/mcadoptmanifest/GROUNDER.md; triage docs/reports/lanes/2026-12-22/mcadoptmanifest/TRIAGE.md
+review#1 MED fixed 0d62e71
+review#2 LOW fixed 0d62e71
+review#3 LOW fixed 0d62e71
+review#4 LOW fixed 0d62e71
+review#5 NIT fixed 0d62e71
+review#6 LOW fixed 0d62e71
+review#7 NIT fixed 0d62e71
+<!-- SECTION:FINAL_SUMMARY:END -->

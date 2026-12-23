@@ -1,0 +1,15 @@
+# c3 review red: commit attempt with only src/tests/report-schema.logic.test.ts, src/tests/report-mock-manifest.logic.test.ts and the card staged, before the fix existed on disk (no closure rules in RS-14, no region binding, no nbr.region row), refused by the pre-commit related run at parent 63b573d23; review#1 (T9 closure case), review#2 (T11), review#6 (T12, M4 pin 213). review#4 and review#5 are test-only locks and pass before and after
+   × the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source 3ms
+   × RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs 210ms
+   × RS-14 the mock manifest (MF-149 C1) > T11 review#2: a legacy row whose key the extract prints under that element, or lists as mock-only, FAILs (the D3 route is the only route) 35ms
+   × RS-14 the mock manifest (MF-149 C1) > T12 review#6: the part attribute region is read as a content binding; the committed nbr.region rows are legacy; a planted region with no row FAILs 37ms
+ FAIL  src/tests/report-mock-manifest.logic.test.ts > the mock manifest and its key extract (MF-149 C1) > M4 legacy: the count is pinned shrink-only and every source resolves; red on a grown count and an unresolved source
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T9 adoption of a mock_only key (D3): a flip to table passes; left mock_only, unlisted, owned or over legacy_max it FAILs
+AssertionError: expected [] to include 'table row concepts/zz.unprinted has n…'
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T11 review#2: a legacy row whose key the extract prints under that element, or lists as mock-only, FAILs (the D3 route is the only route)
+AssertionError: expected [] to include 'legacy row lot_size/ls.title names a …'
+ FAIL  src/tests/report-schema.logic.test.ts > RS-14 the mock manifest (MF-149 C1) > T12 review#6: the part attribute region is read as a content binding; the committed nbr.region rows are legacy; a planted region with no row FAILs
+AssertionError: expected [ …(1013) ] to deep equally contain { element: 'variances', …(3) }
+ Test Files  2 failed (2)
+      Tests  4 failed | 61 passed (65)
