@@ -1041,7 +1041,8 @@ const retryButton = (): PropsNode => node('Button', { key: 'retry', testID: 'rep
  * mark (the host passes a number past every delay under Reduce Motion or after Try again: all lines at once). A line shows its verb from delay_ms and its
  * finding from done_ms; the dates line from its delay_ms. The end area is the screen's: none while checking; the ready line and View report (submit) when
  * the lines are done and the report is in; the centred spinner and the loading words while the report is still building; the failure sentence and Try again;
- * the no-report sentence and Back to search. On an ending the host stops the clock, so the lines stay as far as they got (RR-0492 item 2). No Skip (RR-0176).
+ * the no-report sentence and Back to search. On an ending the host stops the clock, so the lines stay as far as they got (RR-0492 item 2). No Skip (RR-0176)
+ * for a lot with no story; on the story stage RR-0176 is superseded by RR-1163 and RR-1166 (task-572 C6: the Skip pill in the bar, backProps).
  */
 /** The approved mock's done-line tick (MOCK-LOADING-ENDINGS-v3 .tick: path M5 12.5 l4.5 4.5 L19 7.5), drawn with the existing Svg kinds of the REPORT table (no Icon,
  *  no new component); the stroke is the report-ok green. strokeLinecap is not passed: it is not a declared non-display key (bindings.json). */
@@ -1144,7 +1145,9 @@ const trackButton = (state: TrackState): PropsNode[] => {
 /** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
  *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
  *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
-export function backProps(title = false, track: TrackState | null = null, options = false): PropsNode {
+/** task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip true adds the loading story's Skip pill at the bar's end: the server's checked.skip.text,
+ *  spoken as shell.skip_loading_animation, pressing the closed skip action. The default false gives the same tree as before (T30). */
+export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
   const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
   const titleNodes = !title ? [] : options
     ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
@@ -1161,6 +1164,9 @@ export function backProps(title = false, track: TrackState | null = null, option
       // address of the answer); with no address there is no title node at all.
       ...titleNodes,
       ...(track === null ? [] : trackButton(track)),
+      ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
+        node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }]),
+      ])] : []),
     ]),
     ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
   ]);

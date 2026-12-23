@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T12:40:00Z'
+updated_date: '2026-12-23T12:57:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -692,4 +692,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 C4 (lane mcloader572): the cover deleted (coverCellsOf, thumbXmls, coverOf, flipOf, coverWOf, coverMeasureOf, coverPlaceOf, stillStageHOf, the cover part of frameOf, the cover tree, the cover layout keys and table members); the stage draws the frame held at the closing mark (heldAt); Reduce Motion draws the house at rest (stillFrameOf(w) = frameOf(HOLD_AT) with no label and no card). F10 re-pinned from the final text to [0.5, 0.7]. Departures (standard E2, NEXT.md): listSizeOf is kept (it sizes the list rows, BA27 and F32 read it; the plan's deletion line names it with the cover); BA8 and BA9's cover lines re-pointed here (BA8's closing lines stay for C5); BUILD_STAGE.alert's pulse members removed here with the F10 re-pin.
 
 2026-12-23 lane mcloader572 C5: the closing drawn in the stage once the screen is ready (brand line, ready line, headline, three server counts with the locked kind, View report, dates); the story ends at CLOSE_AT 35,300 in buildFrame and useParcelLookup; the host hides the end area while the closing shows. T14 written in reportChecked.behaviour (the story host harness), not reportPage.behaviour: E2, intent kept. Re-pin BA7 xml 4 to 5 (the closing's mark).
+
+2026-12-23 lane mcloader572 C6: the Skip pill in the top bar (backProps 4th parameter, default off; the closed skip action), from checked.skip.after_ms until the story ends; Skip ends the story at once, passes the lines minimum (route linesFull or skipped), and the stage jumps to the closing mark's frame with a 250 ms fade; Skip is kept per lot in reportClock so reopening on the same mark starts skipped. T10-T13 and the T40 remount written in reportChecked.behaviour (the route harness): E2, intent kept. useParcelLookup.ts and the route keep their line counts so the cited entitlement call site (:354) and route lines do not move.
 <!-- SECTION:NOTES:END -->

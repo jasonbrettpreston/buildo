@@ -84,6 +84,9 @@ export const REPORT_PAGE_LAYOUT = {
   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
   track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
   trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  // task-572 C6 (PLAN-572-v2 2.11; mock v34 skip pill): the loading story's Skip pill at the bar's end, a 44 px target, the Track button's border and fill
+  skip: 'min-h-[44px] min-w-[64px] ml-auto items-center justify-center rounded-full border border-report-button-border bg-report-button px-[14px] h-auto shadow-none opacity-100 active:bg-report-line',
+  skipText: 'text-[14px] leading-[18px] font-semibold text-report-ink',
   tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
   trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',

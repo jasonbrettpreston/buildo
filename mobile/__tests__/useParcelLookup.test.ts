@@ -38,6 +38,7 @@ import {
   ParcelLookupSchemaError,
   storyDoneOf,
   storyLatchOf,
+  reportClock,
   dropExpiredImages,
   dropExpiredConcepts,
 } from '@/hooks/useParcelLookup';
@@ -390,6 +391,26 @@ describe('task-499 W the story gate', () => {
     expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
     expect(storyDoneOf({ ...q, ended: true })).toBe(true);
     expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
+  });
+  // task-572 C6 (T24 Skip half; PLAN-572-v2 2.6): Skip ends the story at once
+  it('T24 storyDone at once on Skip (skipped), whatever the time; absent skipped reads as not skipped', () => {
+    const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
+    expect(storyDoneOf({ ...q, skipped: true })).toBe(true);
+    expect(storyDoneOf({ ...q, skipped: false })).toBe(false);
+    expect(storyDoneOf(q)).toBe(false);
+  });
+  // task-572 C6 (T40; D8): Skip is kept per lot outside the component, so reopening the lot on the same mark starts skipped; end(id) and reset() clear it
+  it('T40 reportClock.skip(id) is read by skipped(id) for that lot only; end(id) and reset() clear it', () => {
+    reportClock.reset();
+    expect(reportClock.skipped('a')).toBe(false);
+    reportClock.skip('a');
+    expect([reportClock.skipped('a'), reportClock.skipped('b')]).toEqual([true, false]);
+    reportClock.end('a');
+    expect(reportClock.skipped('a')).toBe(false);
+    reportClock.skip('a');
+    reportClock.skip('b');
+    reportClock.reset();
+    expect([reportClock.skipped('a'), reportClock.skipped('b')]).toEqual([false, false]);
   });
 });
 

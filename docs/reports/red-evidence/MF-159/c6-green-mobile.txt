@@ -1,0 +1,3 @@
+# task-572 C6 green: the wide phone run after the C6 code (9 suites).
+Test Suites: 9 passed, 9 total
+Tests:       423 passed, 423 total

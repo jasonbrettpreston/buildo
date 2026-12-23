@@ -202,6 +202,18 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(a.heart.mock.calls).toEqual([['o3']]);
     expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'heart', option: 'o1' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "heart"');
   });
+  // task-572 C6 (T29; PLAN-572-v2 2.5): skip joins the closed action switch, optional like heart: a host that draws no Skip need not pass it (a tree
+  // without the pill renders with no skip action), and a tree naming it with no host function throws (the `in` guard).
+  it('T29 skip calls its host function once; a tree without it renders with no skip action; naming it without the host function throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const data = searchData(S.static as SearchSituation);
+    const a = { ...actions(), skip: jest.fn() };
+    render(<SurfaceRenderer tree={{ component: 'Button', props: { key: 's', testID: 's', onPress: { action: 'skip' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    fireEvent.press(screen.getByTestId('s'));
+    expect(a.skip).toHaveBeenCalledTimes(1);
+    expect(() => render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).not.toThrow();
+    expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'skip' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "skip"');
+  });
   it('task-492 SR1: an SvgXml node renders through COMPONENTS (the REPORT list gains react-native-svg\'s xml part, RR-0708 reading)', () => {
     const data = searchData(S.static as SearchSituation);
     render(<SurfaceRenderer tree={{ component: 'SvgXml', props: { key: 'x', testID: 'sr1-xml', xml: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>', width: '100%', height: '100%' }, children: [] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={actions()} />);

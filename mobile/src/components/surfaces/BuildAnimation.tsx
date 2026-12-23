@@ -57,7 +57,7 @@ import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE, CLOSE_KINDS, type CloseKind } from '@/constants/buildAnimation';
 import { BUILD_STAGE_LAYOUT as L } from '@/constants/reportPage';
 import {
-  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, closeFrameOf, closeHOf, closeSizeOf, closeTimeOf, cityXmlOf, elapsedAt, type CloseView, frameOf, heldAt, introHOf, introOf, listAt,
+  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, closeFrameOf, closeHOf, closeSizeOf, closeTimeOf, skipFadeOf, skippedAt, cityXmlOf, elapsedAt, type CloseView, frameOf, heldAt, introHOf, introOf, listAt,
   listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, TICK_XML, wordAt,
   wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type IntroView, type ListRow, type ListWords, type StageFrame,
   type StoryRow, type Trade, type WordView,
@@ -115,11 +115,13 @@ export type BuildAnimationProps = {
   trade?: Trade;
   /** task-572 C5: the closing (null or absent: none; the stage holds its end frame). */
   closing?: ClosingInput | null;
+  /** task-572 C6: Skip was pressed (the hook's skipped): the stage draws the closing mark's frame, fading in from the press, even before any frame. */
+  skipped?: boolean;
 };
 
 type Drawn = {
   frame: StageFrame; alert: AlertView | null; list: ListRow[];
-  word: WordView; starter: { digits: string; opacity: number } | null; intro: IntroView | null; introH: number; band: BandView; close: CloseView | null;
+  word: WordView; starter: { digits: string; opacity: number } | null; intro: IntroView | null; introH: number; band: BandView; close: CloseView | null; fade: number;
 };
 const logFrameError = (err: unknown): void => {
   // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
@@ -194,7 +196,7 @@ function countNode(c: CloseCount, i: number, kind: (typeof CLOSE_KINDS)[CloseKin
   );
 }
 
-export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE, closing = null }: BuildAnimationProps) {
+export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE, closing = null, skipped = false }: BuildAnimationProps) {
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
   // task-572: the window's size class and text scale (the bubble's sizes, the list's rows); the word plan; the starter's address, latched once non-empty
   const win = useWindowDimensions();
@@ -237,6 +239,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   // task-572 C5: the closing runs only with the screen ready and motion on; its clock starts at its first drawn frame (D6)
   const closingOn = !reduceMotion && closing?.ready === true;
   const closeStart = React.useRef<number | null>(null);
+  const skipAt = React.useRef<number | null>(null);
   const closeKind = closing?.kind ?? 'locked';
   const closeTo = slotH, rootY = box?.y ?? null, winW = win.width;
 
@@ -246,7 +249,8 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     const tick = (): void => {
       raf = 0;
       try {
-        const t = elapsedAt(Date.now(), startAt);
+        const t = skippedAt(elapsedAt(Date.now(), startAt), skipped && !reduceMotion);
+        if (skipped && skipAt.current === null) skipAt.current = Date.now();
         const frame = frameOf(heldAt(t), undefined, sizeRef.current, room);
         const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
         let close: CloseView | null = null;
@@ -259,8 +263,9 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         setDrawn({
           frame, alert, list: listN > 0 ? listAt(t, words, false, listN) : [],
           word: wordAt(t, plan), starter: frame.label ? null : starterOf(t), intro: introOf(t), introH: introHOf(sizeRef.current?.h ?? 0), band: bandOf(t, CLOSE_AT, bandWords), close,
+          fade: skipAt.current === null ? 1 : skipFadeOf(closeTimeOf(Date.now(), skipAt.current)),
         });
-        if (!storyOver(t) || (close !== null && !close.done)) raf = requestAnimationFrame(tick);
+        if (!storyOver(t) || (close !== null && !close.done) || (skipAt.current !== null && skipFadeOf(closeTimeOf(Date.now(), skipAt.current)) < 1)) raf = requestAnimationFrame(tick);
       } catch (err) {
         logFrameError(err);
         setFailed(true);
@@ -273,7 +278,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords, closingOn, closeTo, rootY, winW, closeKind]);
+  }, [reduceMotion, failed, startAt, words, room, listN, plan, bandWords, closingOn, closeTo, rootY, winW, closeKind, skipped]);
 
   if (failed) return null;
   const close = reduceMotion ? null : drawn?.close ?? null;
@@ -285,7 +290,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   const stageStyle = f && f.grow.share > 0 ? { height: f.grow.stageH } : { aspectRatio: STAGE_ASPECT };
   const stage = (
     <V testID="build-stage" className={L.stage} style={stageStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <V testID="build-scene" className={L.scene} style={{ aspectRatio: STAGE_ASPECT }} onLayout={onScene}>
+      <V testID="build-scene" className={L.scene} style={{ aspectRatio: STAGE_ASPECT, opacity: drawn?.fade ?? 1 }} onLayout={onScene}>
         {f && f.city.opacity > 0 ? <X testID="build-city" xml={cityXmlOf()} viewBox={f.city.viewBox} opacity={f.city.opacity} strokeWidth={f.city.stroke} width="100%" height="100%" style={{ position: 'absolute' }} /> : null}
         {f && f.model.opacity > 0 ? (
           <X testID="build-model" xml={f.model.xml} viewBox={f.viewBox} opacity={f.model.opacity} width="100%" height="100%"

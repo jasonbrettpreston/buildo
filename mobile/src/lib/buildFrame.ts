@@ -631,3 +631,7 @@ export const closeHOf = (slotH: number | null, rootY: number | null, H0: number)
 export const closeSizeOf = (h: number, w: number): { head: { fontSize: number }; num: { fontSize: number } } => { const z = SIZE.of(h, w); return { head: { fontSize: z.head }, num: { fontSize: z.closeNum } }; };
 /** task-572 C5 (T39): the closing's clock: ms since its first drawn frame, never negative (a clock set back draws the first frame). */
 export const closeTimeOf = (now: number, start: number): number => Math.max(0, now - start);
+/** task-572 C6 (PLAN-572-v2 2.10; mock :3343): Skip jumps to the end: the stage's drawn time is the closing mark and the scene fades in over close.fade
+ *  from the press (0 at the press, 1 after). */
+export const skippedAt = (t: number, skipped: boolean): number => (skipped ? CLOSE_AT : t);
+export const skipFadeOf = (ms: number): number => cl(ms / TM.close.fade, 0, 1);

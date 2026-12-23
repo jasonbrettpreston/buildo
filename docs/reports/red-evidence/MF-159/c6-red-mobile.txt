@@ -1,0 +1,24 @@
+# task-572 C6 red at the parent: the code files at HEAD c917784bb (SurfaceRenderer.tsx, ReportBinding.tsx, reportPage.ts, useParcelLookup.ts, [parcelId].tsx, ReportPageHost.tsx, buildFrame.ts, BuildAnimation.tsx), the C6 tests applied.
+# Command: TMPDIR=<lane>/tmp npm --prefix mobile run test:ci -- --coverage=false reportChecked.behaviour useParcelLookup surfaceRenderer.smoke reportScreens.golden
+# Trimmed to the failing names, each first assertion line and the totals (full output with fiber dumps not kept).
+  ● task-499 W the story gate › T24 storyDone at once on Skip (skipped), whatever the time; absent skipped reads as not skipped
+        Expected: true
+        Received: false
+  ● task-499 W the story gate › T40 reportClock.skip(id) is read by skipped(id) for that lot only; end(id) and reset() clear it
+        TypeError: _useParcelLookup.reportClock.skipped is not a function
+  ● mobile render smoke (FE-33 mobile case) › T29 skip calls its host function once; a tree without it renders with no skip action; naming it without the host function throws
+  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+        Expected length: 1
+        Received length: 0
+  ● task-499 W the story on the report screen › T13 and T10 Skip shows from after_ms (0 here) in the top bar; pressed before the first frame it ends the story at once with no throw
+        Unable to find an element with testID: report-skip
+  ● task-499 W the story on the report screen › T11 Skip passes the lines minimum: at 12 s with min_ms 23 s the page in gives the closing and View report at once; with no Skip, still checking
+        Unable to find an element with testID: report-skip
+  ● task-499 W the story on the report screen › T12 Skip with the page not in: the end frame holds with the holding end area, no closing, no View report, no throw; the closing starts when the page arrives
+        Unable to find an element with testID: report-skip
+  ● task-499 W the story on the report screen › T13 the pill leaves at the closing mark with no press
+        Unable to find an element with testID: report-skip
+  ● task-499 W the story on the report screen › T40 Skip survives reopening the lot on the same mark: the remount starts skipped (no pill, the end frame), and takes the closing when the page is in
+        Unable to find an element with testID: report-skip
+Test Suites: 4 failed, 4 total
+Tests:       9 failed, 177 passed, 186 total

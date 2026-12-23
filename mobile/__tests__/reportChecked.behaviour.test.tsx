@@ -77,6 +77,7 @@ let client: QueryClient;
 const mount = () => render(<QueryClientProvider client={client}><Screen /></QueryClientProvider>);
 // task-480 commit 7 (dated 2026-12-01): the new cases render the screen inside a 375 px wide View (the plan's phone width, as flightCardSwipe.ui.test.tsx does).
 const mount375 = () => render(<QueryClientProvider client={client}><View style={{ width: 375 }}><Screen /></View></QueryClientProvider>);
+const SKIP = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { skip: { text: string; after_ms: number } }).skip; // task-572 C6
 const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;
 /** True when the node of testID `inner` sits inside the node of testID `outer`. */
 const inside = (inner: string, outer: string): boolean => {
@@ -606,6 +607,7 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.queryByTestId('build-cover', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('build-still-list', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId(serverLine(0, 0))).toBeNull();
+    expect(screen.queryByTestId('report-skip')).toBeNull(); // task-572 C6 (T27, D5): no Skip under Reduce Motion
     await tick(CHECKED.min_ms - 500 - 1000);
     expect(screen.queryByTestId('report-open')).toBeNull();
     await tick(1500);
@@ -633,6 +635,73 @@ describe('task-499 W the story on the report screen', () => {
     fireEvent.press(open[0]!);
     await tick(0);
     expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+  // task-572 C6 (PLAN-572-v2 T10-T13, T40; D1, D8; written here: the route harness holds the real hook, host and stage): Skip in the top bar.
+  it('T13 and T10 Skip shows from after_ms (0 here) in the top bar; pressed before the first frame it ends the story at once with no throw', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(0);
+    expect(SKIP.after_ms).toBe(0);
+    const pill = screen.getByTestId('report-skip');
+    expect(pill.props.accessibilityLabel).toBe(OWN['shell.skip_loading_animation']);
+    expect(screen.getByText(SKIP.text)).toBeTruthy();
+    fireEvent.press(pill);
+    await tick(0);
+    expect(screen.queryByTestId('report-skip')).toBeNull(); // gone at once (no fade, D8)
+    await tick(STEP); // the first frame (this harness draws one per 250 ms): the jump, the scene at the fade's start
+    const scene = () => screen.getByTestId('build-scene', { includeHiddenElements: true }).props.style.opacity as number;
+    expect(scene()).toBeLessThan(1);
+    await tick(STEP);
+    expect(scene()).toBe(1); // faded in over close.fade (250 ms)
+    expect(screen.getByTestId('build-model', { includeHiddenElements: true })).toBeTruthy(); // the end frame (frameOf at the closing mark)
+    expect(screen.queryByTestId('report-open')).toBeNull(); // the page is not in yet
+  });
+  it('T11 Skip passes the lines minimum: at 12 s with min_ms 23 s the page in gives the closing and View report at once; with no Skip, still checking', async () => {
+    report = () => after(1000, PAGE);
+    mount();
+    await tick(12000);
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    expect(screen.queryByTestId('build-closing')).toBeNull();
+    fireEvent.press(screen.getByTestId('report-skip'));
+    await tick(STEP * 2);
+    expect(screen.queryByTestId('report-skip')).toBeNull();
+    expect(screen.getByTestId('build-closing')).toBeTruthy();
+    expect(screen.getAllByTestId('report-open')).toHaveLength(1);
+  });
+  it('T12 Skip with the page not in: the end frame holds with the holding end area, no closing, no View report, no throw; the closing starts when the page arrives', async () => {
+    report = () => after(20000, PAGE);
+    mount();
+    await tick(3000);
+    fireEvent.press(screen.getByTestId('report-skip'));
+    await tick(STEP * 2);
+    expect(screen.getByTestId('build-model', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('report-holding')).toBeTruthy();
+    expect(screen.queryByTestId('build-closing')).toBeNull();
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    await tick(17500);
+    expect(screen.getByTestId('build-closing')).toBeTruthy();
+    expect(screen.getAllByTestId('report-open')).toHaveLength(1);
+  });
+  it('T13 the pill leaves at the closing mark with no press', async () => {
+    report = () => after(5000, PAGE);
+    mount();
+    await tick(STORY_MS - 1000);
+    expect(screen.getByTestId('report-skip')).toBeTruthy();
+    await tick(1500);
+    expect(screen.queryByTestId('report-skip')).toBeNull();
+  });
+  it('T40 Skip survives reopening the lot on the same mark: the remount starts skipped (no pill, the end frame), and takes the closing when the page is in', async () => {
+    report = () => after(20000, PAGE);
+    const first = mount();
+    await tick(2000);
+    fireEvent.press(screen.getByTestId('report-skip'));
+    await tick(STEP);
+    first.unmount();
+    mount();
+    await tick(STEP);
+    expect(screen.queryByTestId('report-skip')).toBeNull();
+    expect(screen.getByTestId('build-model', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('report-holding')).toBeTruthy();
   });
   it('W17b a Reduce Motion flip mid-story keeps the latched gate: View report still waits for the story', async () => {
     let flip: ((on: boolean) => void) | null = null;

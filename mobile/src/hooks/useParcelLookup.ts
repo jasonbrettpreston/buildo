@@ -136,6 +136,7 @@ const REPORT_GAVE_UP = new Set<string>();
 /** The pick mark per lot (the screen's first mount, milliseconds after the push), kept outside the component so a remount or a second push for the
  *  same lot does not restart the lines; a mark older than the give-up is stale and replaced. Removed once the screen ends (a page shown or an ending). */
 const PICK_MARKS = new Map<string, number>();
+const SKIPPED = new Set<string>(); // task-572 C6 (D8): the lots skipped on this mark, so reopening the lot starts skipped; cleared by end and reset
 const TICK_MS = 250; // the redraw tick of the line reveal (animation timing, Spec 128 §2.1 exception 4), not a business value
 export const reportClock = {
   mark(id: string, now: number): number {
@@ -144,10 +145,11 @@ export const reportClock = {
     PICK_MARKS.set(id, now);
     return now;
   },
-  end(id: string): void { PICK_MARKS.delete(id); },
+  end(id: string): void { PICK_MARKS.delete(id); SKIPPED.delete(id); },
   gaveUp: (id: string): boolean => REPORT_GAVE_UP.has(id),
-  /** Test seam: forget every mark and every give-up. */
-  reset(): void { PICK_MARKS.clear(); REPORT_GAVE_UP.clear(); },
+  skip(id: string): void { SKIPPED.add(id); }, skipped: (id: string): boolean => SKIPPED.has(id),
+  /** Test seam: forget every mark, every give-up and every Skip. */
+  reset(): void { PICK_MARKS.clear(); REPORT_GAVE_UP.clear(); SKIPPED.clear(); },
 };
 
 /** The fast read (fast=1): the stored page or the checked view, never a compute. A page it finds is stored under the report's own key, written stale
@@ -174,12 +176,8 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
  * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read after the fast read settles
  * (it always follows a stored fast page, which is written stale; dated 2026-12-22, task-126; prior: only after the fast read settles with no page (or fails)). A stored page the report read then answers with page null ends on the miss screen: this visit's answer decides (RR-0494; ruled default Plan-Grounder-Q9, reversible: the queryFn would return the held page). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
- * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this
- * phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later
- * flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at CLOSE_AT from the pick mark (a remount
- * resumes on the same mark), on Try again (linesFull), an ending or a failed stage. View report needs storyDone as well as the lines (RR-0176), and the
- * clock runs until both are done; the ready summary is announced for every story lot (RR-0771 A). stage: the host draws the stage while it plays,
- * not after Try again and not after it failed (markStageFailed, reset by Try again). REPORT_GIVE_UP_MS is unchanged (task-572: CLOSE_AT 35,300; prior 39,790).
+ * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at CLOSE_AT from the pick mark (a remount resumes on the same mark), on Try again (linesFull), an ending, a failed stage or Skip.
+ * View report needs storyDone as well as the lines (RR-0176; task-572 C6: Skip passes both, RR-1163, RR-1166), and the clock runs until both are done; the ready summary is announced for every story lot (RR-0771 A). stage: the host draws the stage while it plays, not after Try again and not after it failed (markStageFailed, reset by Try again). skip()/skipped: one way for the visit, kept per lot in reportClock (task-572 C6, D8). REPORT_GIVE_UP_MS is unchanged (task-572: CLOSE_AT 35,300; prior 39,790). Long lines: the entitlement call-site line below is cited by its contract.
  */
 export function useReportScreen(parcelId: string | undefined, semi?: string, remembered?: SemiAnswer) {
   const queryClient = useQueryClient();
@@ -203,6 +201,7 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   const [opened, setOpened] = useState(false);
   const [linesFull, setLinesFull] = useState(false);
   const [stageFailed, setStageFailed] = useState(false);
+  const [skipped, setSkipped] = useState(() => reportClock.skipped(id)); // task-572 C6: Skip, one way for the visit
   const { on: reduceMotion, settled: motionSettled } = useReduceMotionRead();
   const checked = checking.data?.whatWeChecked ?? null;
   const plays = checked !== null && playsStory(checking.data?.lotForm, remembered);
@@ -213,9 +212,9 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   const pageIn = Boolean(report.data?.page);
   const answeredThisVisit = report.data !== undefined && report.dataUpdatedAt >= tryAt;
   const errorThisTry = report.isError && report.errorUpdatedAt >= tryAt;
-  const linesDone = checked === null || linesFull || now - mark >= checked.min_ms;
+  const linesDone = checked === null || linesFull || skipped || now - mark >= checked.min_ms;
   const ended = gaveUp || errorThisTry || (answeredThisVisit && !pageIn);
-  const storyDone = storyDoneOf({ story, linesFull, ended, stageFailed, elapsedMs: now - mark });
+  const storyDone = storyDoneOf({ story, linesFull, ended, stageFailed, elapsedMs: now - mark, skipped });
   const running = !opened && !ended && !(pageIn && linesDone && storyDone);
   useEffect(() => {
     if (!running) return undefined;
@@ -248,13 +247,14 @@ export function useReportScreen(parcelId: string | undefined, semi?: string, rem
   }, [id, parcelId, queryClient, refetch]);
   const open = useCallback(() => setOpened(true), []);
   const markStageFailed = useCallback(() => setStageFailed(true), []);
+  const skip = useCallback(() => { reportClock.skip(id); setSkipped(true); }, [id]);
   // The wall reads the report read's refusal, or the fast read's only when it is a 403 (a stored lot at the limit); any other fast error is ignored.
   const fastRefusal = checking.error instanceof ApiError && checking.error.status === 403 ? checking.error : null;
   return {
     data: liveDataOf(report.data, Date.now()), isError: errorThisTry, isFetching: report.isFetching, error: report.error ?? fastRefusal,
     checked, elapsedMs: now - mark, lineElapsedMs: reduceMotion || linesFull ? Number.MAX_SAFE_INTEGER : now - mark,
     gaveUp, answeredThisVisit, opened, linesFull, open, retry,
-    plays, story, storyDone, stageFailed, markStageFailed, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
+    plays, story, storyDone, stageFailed, markStageFailed, skip, skipped, stage: plays && !linesFull && !stageFailed, startAt: mark, reduceMotion,
     address: report.data?.match?.address || checking.data?.match?.address || null,
   };
 }
@@ -283,8 +283,8 @@ export function storyLatchOf(q: { plays: boolean; motionSettled: boolean; reduce
 }
 
 /** task-499 W: the story is done when there is none, at CLOSE_AT from the pick mark (task-572; prior STORY_MS), on Try again, an ending or a failed stage. */
-export function storyDoneOf(q: { story: boolean; linesFull: boolean; ended: boolean; stageFailed: boolean; elapsedMs: number }): boolean {
-  return !q.story || q.linesFull || q.ended || q.stageFailed || q.elapsedMs >= CLOSE_AT;
+export function storyDoneOf(q: { story: boolean; linesFull: boolean; ended: boolean; stageFailed: boolean; elapsedMs: number; skipped?: boolean }): boolean {
+  return !q.story || q.linesFull || q.ended || q.stageFailed || q.skipped === true || q.elapsedMs >= CLOSE_AT;
 }
 
 /**

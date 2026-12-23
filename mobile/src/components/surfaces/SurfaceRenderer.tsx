@@ -71,6 +71,9 @@ export type SurfaceActions = {
   /** MF-106 (task-484 commit 5, fold 10): the report's favourite heart, with the option section id. Optional like save_lot: a host that draws no heart need not
    *  pass it; a tree naming it there throws (the `in` guard). */
   heart?: (option: string) => void;
+  /** task-572 C6 (MF-159; PLAN-572-v2 2.5): the loading story's Skip pill (ends the story at once and goes to the closing). Optional like heart: a host
+   *  that draws no Skip need not pass it; a tree naming it there throws (the `in` guard). No existing action means end the story here. */
+  skip?: () => void;
 };
 /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
 export type ReportActions = {
@@ -196,6 +199,8 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.save_lot?.();
     case 'heart':
       return () => act.heart?.(String(a.option));
+    case 'skip':
+      return () => act.skip?.();
     case 'toggle_panel':
       if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel "${String(a.panel)}"`);
       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');

@@ -54,7 +54,7 @@ export default function ParcelReportScreen() {
   // state, never the miss text, on the settled render before the redirect above fires.
   const { view, lifecycle, screen } = reportScreenState({
     data: data && !ask ? { page: data.page ?? null } : undefined, checked: ask ? null : r.checked, isError: r.isError, elapsedMs: r.elapsedMs,
-    gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
+    gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull || (r.skipped ?? false), // task-572 C6 (D1; RR-1163, RR-1166): Skip passes the lines minimum, the page still needed
     storyDone: r.storyDone ?? true, stageFailed: r.stageFailed ?? false,
   });
   const onBack = useGoBack();
@@ -81,7 +81,7 @@ export default function ParcelReportScreen() {
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
       track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }} heart={heart} house={{ submit: houseSubmit }}
-      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed } : null}
+      story={r.plays && !ask && parcelId ? { key: `${parcelId}:${r.startAt}`, startAt: r.startAt, reduceMotion: r.reduceMotion || !r.story, stage: r.stage, stageFailed: r.stageFailed, page: data?.page ?? null, address: r.address, onFailed: r.markStageFailed, skip: r.skip, skipped: r.skipped, storyDone: r.storyDone, elapsedMs: r.elapsedMs } : null}
     />
   );
 }
