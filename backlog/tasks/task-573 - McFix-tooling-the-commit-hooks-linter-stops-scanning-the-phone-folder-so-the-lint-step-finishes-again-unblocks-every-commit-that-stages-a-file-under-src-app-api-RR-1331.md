@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:18:00Z'
+updated_date: '2026-12-23T04:19:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -284,4 +284,9 @@ Ids claimed: none
 - E5: close, fold dry run, fold by the tool.
 - E6: no board write after the push line until the operator pushes.
 - F1: each result line comes from the saved evidence. Anything not measured is marked unverified.
+
+Plan review round 1: 13 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-573/GROUNDER-PLAN.md; triage docs/reports/reviews/task-573/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded One lint-staged pari
+plan-error-paths#2 MED folded stays unguarded on p
+regression#1 MED folded A later hang from an
 <!-- SECTION:PLAN:END -->
