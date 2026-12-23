@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T17:11:00Z'
+updated_date: '2026-12-23T20:03:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -569,4 +569,6 @@ Dated note 2026-12-23 (lane mcbylaw570): the build commit carries the loop round
 Dated note 2026-12-23 (lane mcbylaw570): the build attempt with the round record was refused by the decision-log arm K (FAIL:K:no-conflict-check:M-521): the new register row used a plain 'Conflict check' sentence, not the bold marker register-conflicts.mjs reads, and its type search (houseplex, exception, detached) returns 15 rows. Remedy as the refusal names: the row's conflict paragraph now carries the marker and names each of the 15 rows and every applied rule with its own verdict (all no conflict); arm K passes on the row; no other text changed.
 
 Dated note 2026-12-23 (lane mcbylaw570): the build attempt's related run failed three new P8 tests, each a test fault: the T1 plant expected a peak value above the limit, but the peak row's asserted bound refuses it (fitted_height_above_max), which the test now asserts; the T5 E4 plant made main_wall_height_m optional on the three rows only, but wall_storeys and the other rows reading it also report absent_target, so the plant now marks every row reading it; the once-each count looked for '| M-521 |' but the register row is '| **M-521** |'. Test-only fixes before any review.
+
+Dated note 2026-12-23 (lane mcbylaw570): MB122-RECAP run 2 PASSED on the test stack (2026-12-23 15:00:09, start state restored). The C3 commit lands docs/reports/red-evidence/MB-122/teststack-counts.md (before and after counts for the three types, the q7 diff by key, the four RT lots of the two other types by address, the five q8 lots with the plan D3 note, the rerun-zero proof, the golden compare note) and the output strings of the two panel records.
 <!-- SECTION:NOTES:END -->
