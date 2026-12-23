@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T06:05:00Z'
+updated_date: '2026-12-23T06:21:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -1009,4 +1009,6 @@ Dated note 2026-12-23 (lane mcchips557, task-557 C2; orchestrator decision RR-13
 2026-12-23 output review round 1 (single form, reviewer Output-Grounder-T4, reviewed 8e12131ed): 1 finding (review#1 LOW, the fallback arm of unitsOf pinned by no test), 3 dropped after verifying; the reviewer file saved unchanged by save-report as GROUNDER.md (dry run first; 6447 bytes, byte-identical).
 
 2026-12-23 review#1 fixed, test only: T21b in src/tests/report-categories.logic.test.ts plants o1 roof_forms 0, 1.5 and missing in memory and expects New Build 4 each time; red by a planted fallback change in counts.ts, restored (docs/reports/red-evidence/MF-145/review1-red.txt). No non-test file changes.
+
+2026-12-23 round 1 records: TRIAGE.md (review#1 fixed in 68c256fa0, the newest commit that touches src/tests/report-categories.logic.test.ts); STATION.pass is the push station pass file of 68c256fa0 (STATION PASS); check-lane-close.mjs --outcomes: checked 1 ids (single form). The fix is test only, so the round-1 review stands by the test-only skip (no FIX-CHECK.md needed).
 <!-- SECTION:NOTES:END -->
