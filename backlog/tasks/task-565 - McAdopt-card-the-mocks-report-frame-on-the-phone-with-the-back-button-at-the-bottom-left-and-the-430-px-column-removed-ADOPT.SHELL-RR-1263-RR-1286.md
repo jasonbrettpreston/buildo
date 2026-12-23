@@ -115,7 +115,8 @@ Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "Math.rou
 Mock: ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html "TOP = 120"
 The quotes above were copied with rule-lists.mjs quote. The RR-1357 D1/D5 and RR-0704 item 2 readings come from the card notes. They were not copied; see NOTES.
 
-Ids claimed:
+Ids claimed: MF-153, FE-76
+Notes on the ids:
 - MF-153 and round-294. Both are in ~/Buildo-scratch/ids, and both owner files read "adoption card 7, ADOPT.SHELL ... (planned)".
 - FE-76, claimed at plan time. It is free in the ledger, and the Spec 135 header at :17 reads "Next free id: FE-76".
 - No migration and no D- id.
