@@ -4,10 +4,11 @@ title: >-
   McAdopt card: the mock report frame on the phone: top bar with heart and
   settings button, settings sheet with Units, top bubble, 430 px column removed
   (ADOPT.SHELL; RR-1263, RR-1349, RR-1352)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcshell565'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:29:00Z'
+updated_date: '2026-12-23T23:32:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -21,6 +22,19 @@ references:
   - docs/reports/reviews/task-565/seat-integration-1.md
   - docs/reports/reviews/task-565/seat-reality-check-1.md
   - docs/reports/reviews/task-565/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 priority: high
 type: build
 ordinal: 236210
@@ -686,4 +700,6 @@ Dated note 2026-12-23 (RR-1365 D3, OPEN FOR THE OPERATOR): an untrack from the l
 Dated note 2026-12-23 (Spec 90 exceptions, pending the operator): the lot heart POST and DELETE are online-only and not queued; the JS-driven roll and card ease run at 30 fps with no stall over 100 ms; no withSpring press scale (undo: wrap the press in Reanimated).
 
 Dated note 2026-12-23: UNVERIFIED items carried into the lane: the HTTP body of the track route already answer, LayoutAnimation on a device, the server cost format (until task-277), renovation options on live data.
+
+2026-12-23 taken on the board at lane launch (lane mcshell565, worktree /Users/brettpreston_macmini/Buildo-wt-mcshell565, branch wf2/mcshell565), RR-0240
 <!-- SECTION:NOTES:END -->
