@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mclotset574'
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T17:59:00Z'
+updated_date: '2026-12-23T19:27:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -641,4 +641,6 @@ Dated note 2026-12-23 (lane mclotset574, C5; grounder ruling GROUNDER-HARNESS-5)
 Dated note 2026-12-23 (lane mclotset574, C6): the A19 exact texts landed (standard rule 1 note, M8, the whole-mock line, the Spec 99 note); T25 reads the map the standard quotes.
 
 Dated note 2026-12-23 (lane mclotset574; grounder ruling GROUNDER-SIZE-6): the review diff was 270,330 over the 265,000 stop after C6; the red evidence c1, c2 and c4 is trimmed to the failing names, the error lines and the totals (the full runs kept in the lane folder), as task-572 did. No code moves; the red proof is kept (names and reasons).
+
+2026-12-23 M2 set triples ran at f8157dc47: 120 pairs passed, every triple pairs, no open row depends on storeys, lot or lane; open rows are report-page groups with owners task-566, task-579, task-567, task-575 (GROUNDER-COMPARE-7); evidence docs/reports/red-evidence/MF-161/m2-compare-after.txt. Set lots running.
 <!-- SECTION:NOTES:END -->
