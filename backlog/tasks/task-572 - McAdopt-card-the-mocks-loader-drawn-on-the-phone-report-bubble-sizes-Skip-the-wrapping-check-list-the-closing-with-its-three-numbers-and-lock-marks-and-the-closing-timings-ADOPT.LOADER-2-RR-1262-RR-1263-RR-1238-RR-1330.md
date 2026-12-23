@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T11:09:00Z'
+updated_date: '2026-12-23T11:16:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -265,7 +265,7 @@ Database: adds no table, the card moves phone drawing code, one content file and
 |---|---|---|
 | buildFrame.ts:54-59 marks() | no; keeps 39,790 | n/a |
 | buildFrame.ts:114, :116, :118 STORY_END_MS, elapsedAt, storyOver | yes, CLOSE_AT | C5 |
-| buildFrame.ts:396 stillFrameOf | yes, frameOf(HOLD_AT) with no cover | C4 |
+| buildFrame.ts:395 stillFrameOf | yes, frameOf(HOLD_AT) with no cover | C4 |
 | buildFrame.ts:405 comment | yes | C5 |
 | BuildAnimation.tsx:11 comment, :143, :169, :173 | yes; the loop runs on through closeFrameOf from closeStart | C5 |
 | useParcelLookup.ts:179, :182, :285 comments, :287 | yes, CLOSE_AT | C5 |
@@ -283,7 +283,7 @@ Database: adds no table, the card moves phone drawing code, one content file and
 | buildAnimation.behaviour BA4, BA6 | re-pointed to the landed state (D3) | C3b |
 | buildAnimation.behaviour BA7 (:173 allowed xml with thumbXmls) | thumbXmls leaves the allowed set | C4 |
 | buildAnimation.behaviour BA8, BA10 | BA8: no frame after the closing ends; BA10: the stage draws one press, the closing's View report | C5 |
-| buildAnimation.behaviour BA9, BA14 | BA9 cover lines removed; BA14 deleted, T26 brand line replaces it | C4 |
+| buildAnimation.behaviour BA9, BA14 | BA9 cover lines removed; BA14 deleted at C4; its brand line assertion moves to T14 at C5 | C4 |
 | buildAnimation.behaviour BA11, BA27 | list window rows | C3a |
 | buildAnimation.behaviour BA16, BA16b, BA17, BA18, BA19, BA20, BA21, BA21b, BA22, BA28 | deleted with the cover (BA20 replaced by T27) | C4 |
 | buildAnimation.behaviour BA25 (:509-515 stillFrameOf spy, build-cover width) | spy re-pointed, cover width line removed | C4 |
@@ -337,7 +337,7 @@ read error: applies, a throw inside frameOf or closeFrameOf calls onFailed once 
 | T3 | buildFrame.logic | closing frame at 1200 ms | grow y between H0 and the top at the govT share, band fading, done false while govT > 1200 | Red: no export. Plant: grow ungoverned |
 | T4 | buildFrame.logic | word plan | wordsOf on the real plan: gaps in [1000, 2000] except the held last; never the previous word; starts S.pre then S.step[0]; S.last holds past the last tick | Red: no wordsOf. Plant: remove the no-repeat swap |
 | T5 | buildFrame.logic | word cross-fade | wordAt at word start q 0, +75 q 0.5, +150 q 1; prev is the previous word | Plant: fade read as each |
-| T6 | buildAnimation.behaviour | bubble sizes | heights 700, 800, 950 give label1, label2, label3 and word fonts 12.5/13/13.5; width 360 gives head and closeNum x0.92 | Red: one class. Plant: 900 changed to 901 |
+| T6 | buildAnimation.behaviour | bubble sizes | heights 700, 800, 950 give label1, label2, label3 and word fonts 12.5/13/13.5; the label and word text sizes x0.92 at width 360 | Red: one class. Plant: 900 changed to 901 |
 | T7 | buildAnimation.behaviour | starter state | before Option 1: MapPin, address, count rolling to 4,356 by-laws; a long address with city at width 320 and fontScale 2 stays one line cut; the address does not swap when the page's address arrives | Red: label null. Plant: drop the latch ref |
 | T8 | buildFrame.logic | list rows | listRowsOf(650,1)=0, (760,1.5)=2, (760,1)=3, (900,1.5)=3; listHOf = rows*28+18 | Red: no export. Plant: 1.45 to 1.5 |
 | T9 | buildAnimation.behaviour | list window 3/2/0 | window height 102/74, no window node and no throw at h 650; at 3 and 2 rows the newest ticking row has y + rowH within the window at every 100 ms from list start to list.end plus beat | Red: 186. Plant: offset counts 6 rows |
@@ -345,7 +345,7 @@ read error: applies, a throw inside frameOf or closeFrameOf calls onFailed once 
 | T11 | reportPage.behaviour | Skip through reportScreenState | at elapsedMs 12,000 with min_ms 23,000: screen ready with the page in, holding with it out; with no Skip, checking until min_ms; the pill is gone at once on press | Plant: drop the linesFull or skipped argument |
 | T12 | reportPage.behaviour | Skip with the page not in | the end frame holds, no closing, no View report, the host does not throw with story.page absent; the closing starts when the page arrives | Plant: read story.page.counts without ?. |
 | T13 | reportPage.behaviour | Skip after after_ms only | no report-skip before checked.skip.after_ms; present after; gone at CLOSE_AT | Plant: after_ms ignored |
-| T14 | reportPage.behaviour | exactly one View report | in the closing, report-open has length 1, its press calls onOpen once; the dates line sits under it; report-open has no ancestor accessible with role image and none that hides elements | Red: 0 in the stage. Plant: closing inside the stage node |
+| T14 | reportPage.behaviour | exactly one View report | in the closing, report-open has length 1, its press calls onOpen once; the dates line sits under it; the brand line draws wordmarkParts and markXmlOf and build.report_name; report-open has no ancestor accessible with role image and none that hides elements | Red: 0 in the stage. Plant: closing inside the stage node |
 | T15 | buildAnimation.behaviour | counts zero, integer and missing | counts 0, 9 and 15 drawn as their text with no grouping; counts null or absent draws no number row, headline and button still drawn | Plant: hide zero counts |
 | T16 | buildAnimation.behaviour | lock marks and vacant lot | a count above 0 locked: closeNumOff, Icon Lock, Locked, spoken house.form_h; vacant 0 locked true and 0 locked false: 0 dimmed, no chip, no spoken reason; Renovate unlocked: no chip in the default kind | Plant: lock without the zero test |
 | T17 | buildAnimation.behaviour | intro and band | intro kids fade in at i*140; hidden at 3400; band segments The lot / The by-laws / Options · pct% complete; Complete at the closing | Red: none. Plant: intro end read as out |
@@ -354,10 +354,10 @@ read error: applies, a throw inside frameOf or closeFrameOf calls onFailed once 
 | T20 | build-animation-content | emit shape planted bad row | buildOutputs over a planted loader row {key: 7} or 7 rows throws with the index | Red: Array.isArray only. Plant: remove the check |
 | T21 | reportPage.behaviour | loaderOf bad row | a planted bad row gives [] and no list | Plant: drop the shape test |
 | T22 | reportPage.behaviour | T2 and slice re-pins | STORY_CONTENT_KEYS = the PRIOR 57 + 24 (81), prior-pin comment; T2's title counts updated; SHELL_CONTENT_KEYS 5; the :212-215 slice pin re-derived | Red: 57 |
-| T23 | buildScene.logic | marks kept, group pin | :71 still 39790; :157-164 number set gains word.pick (prior-pin comment) | Plant: change marks() |
+| T23 | buildScene.logic | marks kept, group pin | :71 still 39790; S9 unchanged and green with the new phone groups (it types no number of BUILD_TIMING outside the port) | Plant: change marks() |
 | T24 | useParcelLookup.test | storyDone at CLOSE_AT | storyDone flips at 35,300 (prior pin STORY_MS 39790 in the comment); skipped makes it true at once | Red: 39790 |
 | T25 | reportChecked.behaviour | story ticks and cover readers | W1, W2, W3, W17b, W18 use CLOSE_AT; W1's ready mark re-pointed to the closing brand line; W4 and W4b lose only their coverCellsOf lines and keep the storyRowsOf pins; W17 reads build-still-list and the stage node; C2 kept (no story, no Skip); prior-pin comments | Plant: storyDoneOf back to STORY_MS |
-| T26 | buildAnimation.behaviour | cover deleted, kept parts | no cover testIDs; cellThumb and readyMark still in BUILD_STAGE_LAYOUT; markXmlOf and wordmarkParts exported and drawn by the closing brand line | Plant: delete wordmarkParts |
+| T26 | buildAnimation.behaviour | cover deleted, kept parts | no cover testIDs; cellThumb and readyMark still in BUILD_STAGE_LAYOUT; markXmlOf and wordmarkParts exported | Plant: delete wordmarkParts |
 | T27 | buildAnimation.behaviour | Reduce Motion | no frame requested, no report-skip, no closing, intro or band; the stage node draws the model (no label, no cover testID); still scroll maxHeight room; 19 rows; end-area View report | Plant: closing drawn under reduceMotion |
 | T28 | buildAnimation.behaviour | throw in the closing | closeFrameOf throwing calls onFailed once | Plant: no try |
 | T29 | surfaceRenderer.smoke | skip action | {action skip} calls actions.skip; with no skip in actions nothing throws | Red: unknown action |
@@ -372,7 +372,7 @@ read error: applies, a throw inside frameOf or closeFrameOf calls onFailed once 
 | T38 | buildAnimation.behaviour | both closing kinds | the unlocked kind draws Unlocked once, no Locked chip, no Lock icon, numbers not dimmed, spoken number, word, Unlocked; the locked kind as T16 | Red: no kind. Plant: CLOSE_KINDS rows swapped |
 | T39 | buildAnimation.behaviour | closing clock | a page at 45 s plays the 360, 700 and 900 ms motions from that moment (tc 0 at first draw); a clock set back gives no negative tc; unmount draws no frame; the hold ends at the 60 s give-up | Plant: tc from the pick mark |
 | T40 | useParcelLookup.test | Skip survives reopening | reportClock.skip(id) then a remount on the same mark starts skipped and takes the closing path; end(id) and reset() clear it | Plant: skipped as plain state |
-| T41 | buildAnimation.behaviour | count word width | Renovate Existing with Locked at 320 for fontScale 1 (2 lines), 1.3 and 2 (1 line, cut): the chip sits under the word and the column never widens | Plant: numberOfLines removed |
+| T41 | buildAnimation.behaviour | count word width | Renovate Existing with Locked at 320 for fontScale 1 (2 lines), 1.3 and 2 (1 line, cut): the chip sits under the word and the column never widens; closeHead and closeNum x0.92 at width 360 | Plant: numberOfLines removed |
 | T42 | buildAnimation.behaviour | Trade keys absent | with the 14 keys absent wordsOf returns [], no word node is drawn and nothing throws | Plant: index empty words |
 
 6. COMMITS (each leaves the phone suite green; sizes are expected review-diff bytes, calibrated)
@@ -399,7 +399,6 @@ read error: applies, a throw inside frameOf or closeFrameOf calls onFailed once 
 | BC2 want list (+24 build keys) | build-animation-content.logic :49-56 | C1 |
 | T2 57 to 81 and its title counts | reportPage.behaviour :1420-1450 | C1 |
 | slice pin (SCREEN_CONTENT_KEYS +25) | reportPage.behaviour :212-215 | C1 |
-| number set (word.pick) | buildScene.logic :157-164 | C1 |
 | list rows: F24, BA11, BA27 | buildFrame.logic, buildAnimation.behaviour | C3a |
 | bubble forms: F4-F8, F12-F14, F20, BA4, BA6 (re-pointed to the one landed state and Not yet evaluated) | buildFrame.logic, buildAnimation.behaviour | C3b |
 | cover parts: BA2, BA2b, BA7, BA9, BA14, BA16-BA22, BA25, BA28; F8 cover lines, F11 :197, F15, F23, F27, F28 twice, F29-F31; property task-510 case | buildAnimation.behaviour, buildFrame.logic, buildFrame.property | C4 |
