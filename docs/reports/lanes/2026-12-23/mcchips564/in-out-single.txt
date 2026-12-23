@@ -1,0 +1,1878 @@
+diff --git a/docs/reference/maxbld-report-v2-schema.md b/docs/reference/maxbld-report-v2-schema.md
+index 3173edc75a6d9e128291b59ab92b93ab3defa6c7..ee3bd10a88251cbdad12ad1c2203f88e656fe91e 100644
+--- a/docs/reference/maxbld-report-v2-schema.md
++++ b/docs/reference/maxbld-report-v2-schema.md
+@@ -46,7 +46,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ 
+ > From `scripts/surfaces/_schema/report-page.json` (Spec 126 5.0: one source, everything else emitted from it; task-345, RR-0866, RR-0868). Every waiting part and every owed entry of the page table, in the order of the page, with the task that owns it or NO TASK. A card that closes a gap removes its tag or owed entry in the same commit. Task ids only, never their status.
+ 
+-164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.
++158 gaps, 136 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 207 rows.
+ 
+ | Section | Element | Waiting on | Task |
+ |---|---|---|---|
+@@ -158,7 +158,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o7 | Did the neighbours build bigger? | task-143: the seven neighbour settings reach dev with migration 338 (operator GO); until then, and for a lot with no centroid, a bad setting or pattern, or a failed or timed-out read, the answer is Not yet available (RR-0661 A2; task-506) | NO TASK (not a gap: fallback text beside a bound value) |
+ | o7 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+ | o7 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o7 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o9 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+ | o9 | Width | Back figure waits for the engine and the v27 look | task-276 |
+ | o9 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+@@ -177,7 +176,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o9 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+ | o9 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+ | o9 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o9 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o10 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+ | o10 | Width | Back figure waits for the engine and the v27 look | task-276 |
+ | o10 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+@@ -196,7 +194,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o10 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+ | o10 | Can you build bigger? | Can you build bigger?: relevant for Back, Back and up and Expand envelope only, built in a future iteration (RR-1222 item 2); the question and its answer are not on this option now | task-276 |
+ | o10 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o10 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o11 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+ | o11 | Width | Back figure waits for the engine and the v27 look | task-276 |
+ | o11 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+@@ -214,7 +211,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o11 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o11 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+ | o11 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o11 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o12 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+ | o12 | Width | Back figure waits for the engine and the v27 look | task-276 |
+ | o12 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+@@ -232,7 +228,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o12 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o12 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+ | o12 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o12 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o13 | Addition | Back figure waits for the engine and the v27 look | task-276 |
+ | o13 | Width | Back figure waits for the engine and the v27 look | task-276 |
+ | o13 | Rear | Back figure waits for the engine and the v27 look | task-276 |
+@@ -250,7 +245,6 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
+ | o13 | Cost to build details | no computed-date field on the cost line; open item 24 | task-277 |
+ | o13 | Did the neighbours build bigger? | The renovation neighbours families are not built: the answer for this renovation option waits for task-276 (its note of 2026-12-20 carries the renovation CoA row; RR-1222 item 2); Not yet evaluated (RR-1198) | task-276 |
+ | o13 | From above drawing | From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225) | task-288 |
+-| o13 | From the side picture | From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225) | task-126 |
+ | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+ | o8 | Max build size | Increment 8 (the sixplex) is not built; the engine card is task-186 and no Option 8 page card exists | NO TASK (owed: no Option 8 page card; the engine card is task-186; Option 8 waits for Increment 8) |
+ | o8 | Total build cost | task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2 | NO TASK (held: RR-0940, Option 8 cost waits) |
+diff --git a/docs/reports/panels/MF-152.json b/docs/reports/panels/MF-152.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6215649a033f2d53801a03b7689b7eac4ffc8f27
+--- /dev/null
++++ b/docs/reports/panels/MF-152.json
+@@ -0,0 +1,30 @@
++{
++  "task": "MF-152",
++  "item": "task-564: McAdopt card 6, ADOPT.LOADER part 1: the option lists STORY_OPTION_KEYS and STORY_OPTION_IDS moved from ReportBinding.tsx into a loader list of eight rows in report-page.json, emitted into the report slice; the three category chips drawn on the phone report from the server counts (word, order and lock, no number; a zero chip dimmed and disabled; a press selects); the response fixtures gain counts; the six VIEW-S owed entries tagged task-126 closed with their pins; the proof-slices load-failure-page row made a suite row.",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-12-23",
++  "head": "C0 prereg-MF-152-1 (round 293), this record, the review context and the card (records only); C1 the VIEW-S closure; C2 the option lists to data; C3 counts on the fixtures; C4 the chips; C5 the proof-slices suite row; a fix commit only if the output review finds one",
++  "cards": [
++    "Operator, verbatim (RR-1329): \"re-use existing components\"",
++    "Operator, verbatim (RR-1254): \"6 with a lock like the mock\"",
++    "Operator, verbatim (RR-1326): \"it should read what the lot can deliver\"",
++    "Operator, verbatim (RR-1327): \"1 yes 2 yes 3 yes\"",
++    "Operator, verbatim (RR-1238): \"seperating a card\"",
++    "Operator, verbatim (RR-1242): \"are A thru F in the plan\"",
++    "Operator, verbatim (RR-1330): \"can you also run 564\""
++  ],
++  "plan": "The task-564 Implementation Plan (PLAN-564-v2), reviewed by the repo review tool on docs/reports/reviews/task-564/ (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-564/GROUNDER-PLAN.md and TRIAGE-PLAN.md, fold checked in FOLD-CHECK.md and GROUNDER-PLAN-2.md.",
++  "output": "OUTPUT review owed at the lane output stage, single form: one separate read-only reviewer on the whole task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcchips564/ before any fix.",
++  "seats": [
++    "DeepSeek plan lens set (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "separate output reviewer, single form (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [],
++  "evidence": "docs/reports/lanes/2026-12-23/mcchips564/",
++  "notes": []
++}
+diff --git a/docs/reports/red-evidence/MF-152/c1-changed-lines.txt b/docs/reports/red-evidence/MF-152/c1-changed-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2353358a120cc3ee8523ab2ac6d2e5209e54f88f
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c1-changed-lines.txt
+@@ -0,0 +1,7 @@
++# C1 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
++# files changed:
++ 41 files changed, 41 insertions(+), 41 deletions(-)
++# every changed line, with the key it carries, counted (a value is masked to its key):
++  41 - "scripts/surfaces/_schema/report-page.json"
++  41 + "scripts/surfaces/_schema/report-page.json"
++# result: every changed line is the report-page.json fingerprint line (b6d828c6861d3998 -> 5e23b0fc17419a02); no other line moved; the props goldens and src/tests/fixtures/surfaces/report/ did not move.
+diff --git a/docs/reports/red-evidence/MF-152/c1-generators.txt b/docs/reports/red-evidence/MF-152/c1-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8be953ca661964810ebec31f4bba208e7fcbff6c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c1-generators.txt
+@@ -0,0 +1,14 @@
++# c1 generators (PLAN-564-v2 section 8 order)
++$ node scripts/analysis/report-schema.mjs --write
++report-schema wrote 4 files; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ npx tsx scripts/surfaces/report-page-capture.ts
++page goldens written (56; 41 changed)
++$ node scripts/analysis/report-schema.mjs --check
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (56 and the landing sample)
++exit 0
++$ npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
++$ node scripts/surfaces/emit-mobile-surfaces.mjs
++surfaces ok (9 surfaces, 61 goldens)
+diff --git a/docs/reports/red-evidence/MF-152/c1-green.txt b/docs/reports/red-evidence/MF-152/c1-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2dadb4acabb8f13f66b4ed14dd61db853815c521
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c1-green.txt
+@@ -0,0 +1,47 @@
++# c1 green: the hook tail of the landed commit d24a8bc2c (pre-commit related run and pin tests)
++
++info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
++pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/report-page-expiry-floor.logic.test.ts src/tests/surfaces/contract-binding.logic.test.ts src/tests/surfaces/render-smoke.logic.test.ts src/tests/surfaces/surface-validate.logic.test.ts
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 80ms
++ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 367ms
++stdout | src/tests/surfaces/render-smoke.logic.test.ts > FE-33 (e) colour and touch targets > every rendered button and input wrapper carries data-size lg or xl; the golden Modal close button is xl
++FE-33 (e): 12 buttons and input wrappers examined
++
++ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 228ms
++ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 12237ms
++   ✓ FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting 618ms
++   ✓ S-gen: the committed generators' --check > MF-35: a missing mobile theme generator is a finding, and a failing one is relayed 387ms
++   ✓ usage, output and read-only > no flag is the same run as --check 415ms
++   ✓ usage, output and read-only > the real tree twice from two cwd: byte-identical output, and no input file changes 1007ms
++   ✓ usage, output and read-only > a two-defect tree twice (fresh copy each time): identical findings in a fixed order 415ms
++
++ Test Files  4 passed (4)
++      Tests  81 passed (81)
++   Start at  03:33:28
++   Duration  12.44s (transform 158ms, setup 34ms, collect 510ms, tests 12.91s, environment 221ms, prepare 84ms)
++
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/surfaces/report-gallery.logic.test.ts (27 tests) 155ms
++ ✓ src/tests/surfaces/report-page.logic.test.ts (205 tests) 1371ms
++ ✓ src/tests/report-schema.logic.test.ts (69 tests) 4047ms
++   ✓ RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 422ms
++
++ Test Files  3 passed (3)
++      Tests  301 passed (301)
++   Start at  03:33:41
++   Duration  7.14s (transform 7ms, setup 18ms, collect 287ms, tests 5.57s, environment 0ms, prepare 57ms)
++
++GATE OK
++POLICY CHECKS OK (commit-msg): 3 file(s)
++[wf2/mcchips564 d24a8bc2c] feat(126_maxbld_surface_standard): MF-152 C1, the six From the side owed entries closed now that the renovation side keys exist, with their pins (task-564)
++ 50 files changed, 119 insertions(+), 102 deletions(-)
++ create mode 100644 docs/reports/red-evidence/MF-152/c1-changed-lines.txt
++ create mode 100644 docs/reports/red-evidence/MF-152/c1-generators.txt
++ create mode 100644 docs/reports/red-evidence/MF-152/c1-red.txt
+diff --git a/docs/reports/red-evidence/MF-152/c1-red.txt b/docs/reports/red-evidence/MF-152/c1-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4887f417bd22f8996c3179644db031407f5a186
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c1-red.txt
+@@ -0,0 +1,17 @@
++# c1 red: commit attempt at parent 4c93cc059 with only the C1 test files staged (src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-gallery.logic.test.ts, src/tests/report-schema.logic.test.ts) and no code, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T6, T6b, T7, T8, T9.
++# The five TG3 tests are also red at head (task-126 folded BUILT while six owed entries still name it); the board station on 90e2a41a5 failed on exactly these five.
++# Each failing case:
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × task-525 C7 the From the side picture part > the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes no VIEW-S entry (task-564 C1); planted: view.picture on o8, side_o8 declared, a VIEW-S owed entry added on o12 3ms
++   × TG3 task-535: a tag names only open cards before its first bracket > every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 5 51ms
++   × TG3 task-535: a tag names only open cards before its first bracket > task-554 (pin 2 twin): an owed entry tagged task-554 breaks the pinned owners; an unknown id fails by name 49ms
++   × TG3 task-535: a tag names only open cards before its first bracket > a BUILT card before a bracket fails, by name 45ms
++   × TG3 task-535: a tag names only open cards before its first bracket > a bracket naming a BUILT card passes (bracket ids are checked for existence only, by TG2) 43ms
++   × TG3 task-535: a tag names only open cards before its first bracket > a dead-labelled card, an absent card file and an unreadable status each fail by name 44ms
++   × TG4 task-345: the owed entries by section (32 after task-564 C1) > the owed list holds 32 entries, pinned by section 1ms
++   × task-138 the six renovation option sections (MF-141) > T6: no owed entry tagged task-554; the six B17 entries tagged task-288; no VIEW-S entry on the six (task-564 C1); the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126, a VIEW-S entry re-added on o9 0ms
++   × E-GAP the Report gaps by section table > the schema page holds the section, its count line and its rows; no face Sides row is left, no row reads task-518, task-519 or task-521, and no Task cell names a dead, finished or merged-away card 74ms
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
++ Test Files  3 failed (3)
++      Tests  9 failed | 292 passed (301)
+diff --git a/docs/reports/red-evidence/MF-152/c2-changed-lines.txt b/docs/reports/red-evidence/MF-152/c2-changed-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f67780177b43a573aa6ebf94b069505fb21c4e4
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-changed-lines.txt
+@@ -0,0 +1,14 @@
++# C2 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
++# files changed:
++ 42 files changed, 77 insertions(+), 43 deletions(-)
++# every changed line, with the key it carries, counted (a value is masked to its key):
++   1 - 
++   1 - "$comment"
++  41 - "scripts/surfaces/_schema/report-page.json"
++  18 + 
++   1 + "$comment"
++   8 + "key"
++   1 + "loader"
++   8 + "option"
++  41 + "scripts/surfaces/_schema/report-page.json"
++# result: 41 fixture/sample lines are the report-page.json fingerprint line; the slice moves only its input_sha comment, the closing brace of content (a comma) and the 34 added loader lines (8 rows {key, option}); no other line moved; src/tests/fixtures/surfaces/report/ did not move.
+diff --git a/docs/reports/red-evidence/MF-152/c2-generators.txt b/docs/reports/red-evidence/MF-152/c2-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9880e91fb6786b37d4b536bd9040ce229ae5a64e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-generators.txt
+@@ -0,0 +1,19 @@
++# c2 generators (PLAN-564-v2 section 8 order)
++$ node scripts/analysis/report-schema.mjs --check (C2: check only)
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ npx tsx scripts/surfaces/report-page-capture.ts
++page goldens written (56; 41 changed)
++$ node scripts/surfaces/emit-mobile-surfaces.mjs --write
++wrote 17 files
++$ npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (56 and the landing sample)
++$ npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
++$ node scripts/surfaces/emit-mobile-surfaces.mjs (T21)
++surfaces ok (9 surfaces, 61 goldens)
++$ npm run typecheck
++> buildo@0.1.0 typecheck
++> tsc --noEmit
++
++$ npx tsc --noEmit -p mobile
++exit 0
+diff --git a/docs/reports/red-evidence/MF-152/c2-green.txt b/docs/reports/red-evidence/MF-152/c2-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..08ea448b30ea8831a18c5fa21a9282f635316986
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-green.txt
+@@ -0,0 +1,67 @@
++# c2 green: the hook tail of the landed commit 1230a2fbd
++
++info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
++pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/report-page-expiry-floor.logic.test.ts src/tests/surfaces/contract-binding.logic.test.ts src/tests/surfaces/render-smoke.logic.test.ts src/tests/surfaces/surface-validate.logic.test.ts
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 81ms
++ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 376ms
++stdout | src/tests/surfaces/render-smoke.logic.test.ts > FE-33 (e) colour and touch targets > every rendered button and input wrapper carries data-size lg or xl; the golden Modal close button is xl
++FE-33 (e): 12 buttons and input wrappers examined
++
++ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 221ms
++ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 12271ms
++   ✓ FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting 624ms
++   ✓ S-gen: the committed generators' --check > MF-35: a missing mobile theme generator is a finding, and a failing one is relayed 387ms
++   ✓ usage, output and read-only > no flag is the same run as --check 405ms
++   ✓ usage, output and read-only > the real tree twice from two cwd: byte-identical output, and no input file changes 1020ms
++   ✓ usage, output and read-only > a two-defect tree twice (fresh copy each time): identical findings in a fixed order 411ms
++
++ Test Files  4 passed (4)
++      Tests  81 passed (81)
++   Start at  03:40:22
++   Duration  12.47s (transform 162ms, setup 33ms, collect 613ms, tests 12.95s, environment 196ms, prepare 81ms)
++
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/surfaces/build-animation-content.logic.test.ts (11 tests) 3ms
++ ✓ src/tests/surfaces/option-literal-scan.logic.test.ts (4 tests) 114ms
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-2 the import boundary (one tier: libraries only in binding modules, providers, tests and the vendor dir) > the real tree: no finding; the pinned D-2/D-3 libraries are listed; the walk examined files
++C-2: examined 2228 files, 7000 import sites, 28 allowed
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-2b no display text in mount files and binding modules (the exempt list: tests, the vendor dir, non_display_keys attributes) > the real tree: the mount files and binding modules bindings.json lists hold no display text (MF-37: 4 mounts, 2 modules)
++C-2b: 53 files
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-3 bindings.json integrity > the real tree: no finding; the MF-37 modules, owners, promoted entries and mounts hold; the shape is valid
++C-3: 19 modules
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-5 the vendored Reusables manifest (unmodified, both directions) > the real tree: the manifest exists and is valid; MF-35 vendored 6 files (5 CLI parts with their registry sha256, the docs cn helper), no waits
++C-5: vendored 6 files
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-8 the web closed mapping (every JSX element of a web binding module is a listed library component) > the real tree: each web module renders only mapping.web names for its archetypes
++C-8: 4 web modules
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-9 the web 44 px case (golden nodes of a sized component carry a 44 px size) > the real tree: every converted web golden passes, with a non-vacuous count per archetype
++C-9: sized nodes per archetype {"LIST":17,"FORM":200,"SEARCH":72,"STATIC":140}
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-8m the mobile closed table (MF-35; every element of a mobile binding module comes through COMPONENTS = mapping.mobile) > the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList
++C-8m: 12 mobile modules
++
++stdout | src/tests/surfaces/surface-conformance.logic.test.ts > C-9m the mobile 44 px case (MF-35; min-h-[44px] or another listed size of at least 44 px, because NativeWind rem is 14 here and min-h-11 is 38.5 px) > the real tree: every Button and Input of every converted mobile golden carries exactly one min-h- token and it is on the touch_targets.mobile list
++C-9m: 192 sized nodes
++
++ ✓ src/tests/surfaces/surface-conformance.logic.test.ts (69 tests) 2156ms
++   ✓ C-2 the import boundary (one tier: libraries only in binding modules, providers, tests and the vendor dir) > the real tree: no finding; the pinned D-2/D-3 libraries are listed; the walk examined files 1126ms
++
++ Test Files  3 passed (3)
++      Tests  84 passed (84)
++   Start at  03:40:34
++   Duration  5.40s (transform 3ms, setup 15ms, collect 283ms, tests 2.27s, environment 0ms, prepare 57ms)
++
++GATE OK
++POLICY CHECKS OK (commit-msg): 6 file(s)
++[wf2/mcchips564 1230a2fbd] feat(126_maxbld_surface_standard): MF-152 C2, the story's option lists moved from code into the page table's loader rows, emitted into the phone slice (task-564)
+diff --git a/docs/reports/red-evidence/MF-152/c2-mobile.txt b/docs/reports/red-evidence/MF-152/c2-mobile.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9da273393242d70ad3686c4cf7103a7f5ab8de5
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-mobile.txt
+@@ -0,0 +1,4 @@
++# c2 mobile green: jest from mobile/ on reportPage.behaviour (T2), reportChecked.behaviour (T4 W4c, W4, W4b), buildAnimation.behaviour, reportScreens.golden after the C2 code
++Test Suites: 4 passed, 4 total
++Tests:       248 passed, 248 total
++## phone typecheck: npx tsc --noEmit -p mobile exit 0 (c2-generators.txt)
+diff --git a/docs/reports/red-evidence/MF-152/c2-red.txt b/docs/reports/red-evidence/MF-152/c2-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..98f4eb244c03ae1a171dd6b532c0b19bd1646849
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-red.txt
+@@ -0,0 +1,13 @@
++# c2 red: commit attempt at parent d24a8bc2c with only the C2 test files staged (src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/option-literal-scan.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx) and no code, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T1, T5.
++# T5: the RED planted cases fail too because the shared GREEN baseline no longer matches the tree (ReportBinding.tsx still holds the id list).
++# T2 and T4 (jest) are survive pins: see c2-survive-green.txt (survive halves green, planted halves red before code).
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × task-564 the page table loader rows (BC10) > BC10 the loader keys equal BUILD_OPTION_KEYS in order, the options are o1 to o8 and each an option section, the slice copies the rows, eight rows for MODEL_ROWS less the existing house 2ms
++   × task-564 the page table loader rows (BC10) > BC10 planted: rows 3 and 4 swapped, a slice with no loader, a ninth row each fail 1ms
++   × the option-literal scan (MF-148, task-560 C5) > GREEN: the source trees hold exactly the baseline literals 33ms
++   × the option-literal scan (MF-148, task-560 C5) > RED (planted): an option literal in a fresh file under src/lib fails 28ms
++   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a swapped literal in a listed file, and an ad section id, fail 26ms
++   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a stale baseline entry fails; a comment line is skipped 25ms
++ Test Files  2 failed (2)
++      Tests  6 failed | 9 passed (15)
+diff --git a/docs/reports/red-evidence/MF-152/c2-survive-green.txt b/docs/reports/red-evidence/MF-152/c2-survive-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb434784265e4b1f02f268526ae45e64fd38ef68
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c2-survive-green.txt
+@@ -0,0 +1,9 @@
++# c2 survive run (PLAN-564-v2 section 12 step 4): T2 and T4 on the UNEDITED tree at d24a8bc2c (ReportBinding.tsx still holds STORY_OPTION_KEYS and STORY_OPTION_IDS; the slice has no loader). jest from mobile/ (the hook runs no jest; MF-145 precedent):
++#   npx jest __tests__/reportPage.behaviour.test.tsx __tests__/reportChecked.behaviour.test.tsx -t 'task-564 T2|W4' --verbose
++# Result: the survive halves are GREEN before the edit: T2 survive (57 keys equal the prior literal list), W4, W4b, and the W4c survive assertion (storyRowsOf(VIEW) equals the rows read by literal ids o1-o8; it ran and passed at line 527 before the plant half).
++# The two planted halves are RED before the edit, as expected: the slice has no loader rows (length 0), so there is nothing the code reads to swap.
++    Expected length: 8
++    Received length: 0
++    Expected length: 8
++    Received length: 0
++Tests:       2 failed, 157 skipped, 3 passed, 162 total
+diff --git a/docs/reports/red-evidence/MF-152/c3-changed-lines.txt b/docs/reports/red-evidence/MF-152/c3-changed-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fe9bb69bb038cb70ddfaab1e94d5ac64c700f14
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-changed-lines.txt
+@@ -0,0 +1,13 @@
++# C3 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
++# files changed:
++ 15 files changed, 308 insertions(+), 8 deletions(-)
++# every changed line, with the key it carries, counted (a value is masked to its key):
++   8 - "response_fixture"
++ 105 + 
++  45 + "category"
++  45 + "count"
++  15 + "counts"
++  45 + "locked"
++   8 + "response_fixture"
++  45 + "word"
++# result: the 8 v21 and entered page goldens move only their response_fixture fingerprint line (8 '-' and 8 '+') and gain the counts block in response_fixture; the 7 props page goldens built from v21 (page_all_null, page_gallery, page_house_details_open, page_no_ad, page_not_evaluated, page_option_hidden, page_v21) gain the counts block in response_fixture only (their view and props do not move); the unlabelled lines are the braces and brackets of the counts block; the renovation goldens, the landing sample, the slice and src/tests/fixtures/surfaces/report/ did not move. As predicted by the plan (section 2.8).
+diff --git a/docs/reports/red-evidence/MF-152/c3-generators.txt b/docs/reports/red-evidence/MF-152/c3-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2b938088725ec8dfb03568e4e53100054f313b0
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-generators.txt
+@@ -0,0 +1,13 @@
++# c3 generators (PLAN-564-v2 section 8 order); the counts values were computed by npx tsx over src/lib/report-projection/counts.ts categoryCounts on each response (lane script counts-of.ts): v21 and entered all read nb 4, ren 6 locked, rent 2
++$ node scripts/analysis/report-schema.mjs --check
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ npx tsx scripts/surfaces/report-page-capture.ts
++page goldens written (56; 15 changed)
++$ node scripts/surfaces/emit-mobile-surfaces.mjs --write
++wrote 17 files
++$ npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (56 and the landing sample)
++$ npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
++$ node scripts/surfaces/emit-mobile-surfaces.mjs
++surfaces ok (9 surfaces, 61 goldens)
+diff --git a/docs/reports/red-evidence/MF-152/c3-green.txt b/docs/reports/red-evidence/MF-152/c3-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5b873f09ffbf42758d8db5e1b315fb7a5e11bc5
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-green.txt
+@@ -0,0 +1,32 @@
++# c3 green: the hook tail of the landed commit 8d4cfa8b9
++
++./src/tests/write-set-null-unless.logic.test.ts
++68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
++pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/report-page-expiry-floor.logic.test.ts
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 64ms
++
++ Test Files  1 passed (1)
++      Tests  2 passed (2)
++   Start at  03:46:40
++   Duration  220ms (transform 26ms, setup 6ms, collect 2ms, tests 64ms, environment 0ms, prepare 18ms)
++
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/parcels-lookup-page.logic.test.ts (35 tests) 184ms
++ ✓ src/tests/surfaces/report-page.logic.test.ts (206 tests) 1352ms
++
++ Test Files  2 passed (2)
++      Tests  241 passed (241)
++   Start at  03:46:40
++   Duration  4.46s (transform 5ms, setup 10ms, collect 229ms, tests 1.54s, environment 0ms, prepare 36ms)
++
++GATE OK
++POLICY CHECKS OK (commit-msg): 2 file(s)
+diff --git a/docs/reports/red-evidence/MF-152/c3-mobile.txt b/docs/reports/red-evidence/MF-152/c3-mobile.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a925ec95babbffed052cc7e491c7ce859e695cc
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-mobile.txt
+@@ -0,0 +1 @@
++# c3 mobile green: jest from mobile/ on reportPage.behaviour, reportChecked.behaviour, buildAnimation.behaviour, reportScreens.golden, schemas, useParcelLookup, reportScreen.mount, reportScreen.gateStability after the C3 fixtures: Test Suites: 8 passed, 8 total; Tests: 373 passed, 373 total
+diff --git a/docs/reports/red-evidence/MF-152/c3-red.txt b/docs/reports/red-evidence/MF-152/c3-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0419a396d41672ef255a3561631e64c28b57d9ee
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-red.txt
+@@ -0,0 +1,8 @@
++# c3 red: commit attempt at parent 1230a2fbd with only the C3 test files staged (src/tests/surfaces/report-page.logic.test.ts, src/tests/parcels-lookup-page.logic.test.ts) and no fixture change, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T10, T11.
++# The five re-pinned route cases (toEqual(PAGE)) pass before the fixture change because toEqual ignores an undefined counts member; T11 holds the red half (page.counts is defined and equal).
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × task-564 T11 the fixture counts on the served page > page.counts deep-equals the fixture counts, and the page is the golden view plus counts 6ms
++   × task-564 T10 the page goldens carry the server counts > T10 exactly the 8 v21 and entered page goldens carry counts, each equal to categoryCounts over its response and the table; the renovation golden carries none; planted: ren 6 read as 5 21ms
++ Test Files  2 failed (2)
++      Tests  2 failed | 239 passed (241)
+diff --git a/docs/reports/red-evidence/MF-152/c3-refused-t31.txt b/docs/reports/red-evidence/MF-152/c3-refused-t31.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..939bc17d51ddd5cd395cd39b3530329e9bf72f5c
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c3-refused-t31.txt
+@@ -0,0 +1,31 @@
++# c3 refused landing attempt (the related run, exit 1): T31 task-557 at report-page.logic.test.ts:2476 pinned 'counts' in the v21 response as false; a reader the plan did not name. Re-pinned to the fixture with counts deleted (bare) before the landed commit.
++
++ ✓ src/tests/parcels-lookup-page.logic.test.ts (35 tests) 177ms
++ ❯ src/tests/surfaces/report-page.logic.test.ts (206 tests | 1 failed) 1468ms
++   ✓ TC11 task-556 the F02 house details states: each page part equals its F02 content line > the platform half: the F02 entry declares web and mobile, and its phone golden test is declared 306ms
++   × T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass 6ms
++     → expected true to be false // Object.is equality
++
++⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++
++ FAIL  src/tests/surfaces/report-page.logic.test.ts > T31 task-557 the closed counts value in buildPage (MF-145) > a valid counts and an authored response with no counts both pass
++AssertionError: expected true to be false // Object.is equality
++
++- Expected
+++ Received
++
++- false
+++ true
++
++ ❯ src/tests/surfaces/report-page.logic.test.ts:2476:36
++    2474|   it('a valid counts and an authored response with no counts both pass…
++    2475|     expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx)))…
++    2476|     expect('counts' in response()).toBe(false);
++       |                                    ^
++    2477|     expect(problemsOf(() => buildPage(clone(response()), reportCtx))).…
++    2478|   });
++
++⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
++
++ Test Files  1 failed | 1 passed (2)
++      Tests  1 failed | 240 passed (241)
+diff --git a/docs/reports/red-evidence/MF-152/c4-changed-lines.txt b/docs/reports/red-evidence/MF-152/c4-changed-lines.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..64e88b60ae7db6d76632fe46d622b6e3e880dd8e
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c4-changed-lines.txt
+@@ -0,0 +1,8 @@
++# C4 changed-line check (PLAN-564-v2 section 8, D6): git diff -U0 over src/tests/fixtures/report-page/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, src/tests/fixtures/surfaces/report/
++# files changed:
++ 1 file changed, 2 insertions(+), 1 deletion(-)
++# every changed line, with the key it carries, counted (a value is masked to its key):
++   1 - "$comment"
++   1 + "$comment"
++   1 + "house.form_h"
++# result: the slice moves its input_sha comment and gains the house.form_h line only; no golden, sample or surface report fixture moved. (The tsc lines above print nothing: exit 0.)
+diff --git a/docs/reports/red-evidence/MF-152/c4-generators.txt b/docs/reports/red-evidence/MF-152/c4-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b75f086cc94853110f88661d0c53b667f0dbe48
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c4-generators.txt
+@@ -0,0 +1,16 @@
++# c4 generators (PLAN-564-v2 section 8: the slice gains house.form_h only)
++$ node scripts/surfaces/emit-mobile-surfaces.mjs --write
++wrote 17 files
++$ node scripts/surfaces/emit-mobile-surfaces.mjs
++surfaces ok (9 surfaces, 61 goldens)
++$ npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (56 and the landing sample)
++$ npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
++$ node scripts/analysis/report-schema.mjs --check
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ npx tsc --noEmit -p mobile
++exit 
++$ npm run typecheck
++> tsc --noEmit
++
+diff --git a/docs/reports/red-evidence/MF-152/c4-green.txt b/docs/reports/red-evidence/MF-152/c4-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..a44e66825f77335fa1c0ce08d04ed78ecd9461f3
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c4-green.txt
+@@ -0,0 +1,32 @@
++# c4 green: the hook tail of the landed commit 4efd17f15
++348:11  Warning: 'txEnd' is assigned a value but never used.  @typescript-eslint/no-unused-vars
++
++./src/tests/write-class-disposition.infra.test.ts
++88:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++331:78  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++./src/tests/write-set-null-unless.logic.test.ts
++68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
++pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/surfaces/report-colours.logic.test.ts src/tests/surfaces/surface-validate.logic.test.ts
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/surfaces/report-colours.logic.test.ts (9 tests) 5ms
++ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 11963ms
++   ✓ FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting 509ms
++   ✓ S-gen: the committed generators' --check > MF-35: a missing mobile theme generator is a finding, and a failing one is relayed 382ms
++   ✓ usage, output and read-only > no flag is the same run as --check 400ms
++   ✓ usage, output and read-only > the real tree twice from two cwd: byte-identical output, and no input file changes 1003ms
++   ✓ usage, output and read-only > a two-defect tree twice (fresh copy each time): identical findings in a fixed order 408ms
++
++ Test Files  2 passed (2)
++      Tests  60 passed (60)
++   Start at  03:58:11
++   Duration  12.14s (transform 40ms, setup 14ms, collect 31ms, tests 11.97s, environment 0ms, prepare 38ms)
++
++pre-commit: no staged src/ or scripts/ source files — skipping the related-tests run
++GATE OK
++POLICY CHECKS OK (commit-msg): 6 file(s)
+diff --git a/docs/reports/red-evidence/MF-152/c4-mobile.txt b/docs/reports/red-evidence/MF-152/c4-mobile.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a79c28f20099136dba6d2deda0e8d7062b539ef
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c4-mobile.txt
+@@ -0,0 +1,5 @@
++# c4 mobile green: jest from mobile/ after the C4 code (reportPage.behaviour T3 T12-T17 T19, buildAnimation.behaviour T18, reportScreens.golden T20, and the screens that mount the host)
++Test Suites: 9 passed, 9 total
++Tests:       408 passed, 408 total
++## phone typecheck: npx tsc --noEmit -p mobile exit 0; npm run typecheck exit 0 (c4-generators.txt)
++## departure: T20 reads the text rule with the press data removed (the select_chip argument category is not in bindings.json non_display_keys; bindings.json is not on the Files line); first green attempt failed on exactly that (3 category lines), see c4-red.txt for the pre-code red.
+diff --git a/docs/reports/red-evidence/MF-152/c4-red.txt b/docs/reports/red-evidence/MF-152/c4-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f6ae208b1421231bf331a99164392e9e534c08d
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c4-red.txt
+@@ -0,0 +1,28 @@
++# c4 red: the C4 phone tests (T3, T12-T20) on the code at 8d4cfa8b9 with only the test files edited (no binding, host, layout or content change). jest from mobile/ (the hook runs no jest; the MF-145 and MF-131 precedent):
++#   npx jest __tests__/reportPage.behaviour.test.tsx __tests__/buildAnimation.behaviour.test.tsx __tests__/reportScreens.golden.test.ts -t 'task-564 (T18|T20|the three category)'
++# Each failing case and its reason (no chip functions, no house.form_h key, no chip row in the host):
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T3 the slice and the screen keys carry house.form_h, the page text copied into the content (Add house details to unlock)
++    Expected value: "house.form_h"
++    Received array: ["retry.text", "back.text", "back_to_search.text", "checks.label", "track.text", "tracked.text", "track.failed", "miss.note", "heart.mark", "heart.marked", …]
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint and the Lock icon, nb and rent neither; all enabled
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T13 a zero chip is dimmed and disabled: rent {0, unlocked} takes the off look, onPress null, and a press changes nothing
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T14 a locked chip is pressable, draws the lock and selects; an unlocked ren {5} with o7 hidden draws neither icon nor hint
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon); the default pressed chip skips it
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T16 no counts, no chip row: counts absent, counts [] and a parsed response with one bad item each draw no report-cats
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T17 interim, the press selects only: chipSelected defaults to the first chip with a count, a stored zero or absent category falls back, all zero is null; selectChip stores the category; no sheet or scroll opens
++    TypeError: (0 , _ReportBinding.chipSelected) is not a function
++  ● task-564 the three category chips from the server counts (T3, T12-T17, T19) › T19 Reduce Motion: the row has no motion; its components are within ScrollView, View, Button, Text and Icon, and a press re-renders the selected look at once
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++  ● task-564 T18 no chip tree while the loading branch shows › view null with story.page carrying counts (checking, ready, holding, error) gives no report-cats; with view given it is present
++  ● task-564 T20 the category chips in every state › T20 every state draws the chips without a throw; refs resolve, icons are in ICONS, the layout rules hold, no literal text
++    Error name:    "TypeError"
++    Error message: "(0 , _ReportBinding.categoryChipsProps) is not a function"
++  ● task-564 T20 the category chips in every state › T20 planted: a chip Text with a literal string fails the no-literal rule
++    TypeError: (0 , _ReportBinding.categoryChipsProps) is not a function
++Test Suites: 3 failed, 3 total
++Tests:       11 failed, 203 skipped, 214 total
+diff --git a/docs/reports/red-evidence/MF-152/c5-green.txt b/docs/reports/red-evidence/MF-152/c5-green.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..366dde74d2728129171618452a625dd98f322923
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c5-green.txt
+@@ -0,0 +1,22 @@
++# c5 green: the hook tail of the landed commit 26093eb75
++./src/tests/write-class-disposition.infra.test.ts
++88:31  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++331:78  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++./src/tests/write-set-null-unless.logic.test.ts
++68:50  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
++
++info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
++[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
++
++ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
++
++ ✓ src/tests/proof-slice.logic.test.ts (47 tests) 47ms
++
++ Test Files  1 passed (1)
++      Tests  47 passed (47)
++   Start at  04:00:07
++   Duration  3.04s (transform 2ms, setup 4ms, collect 3ms, tests 47ms, environment 0ms, prepare 16ms)
++
++GATE OK
++POLICY CHECKS OK (commit-msg): 1 file(s)
+diff --git a/docs/reports/red-evidence/MF-152/c5-red.txt b/docs/reports/red-evidence/MF-152/c5-red.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef26c0a2b47528787ce1d0311b76aa0027acb923
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/c5-red.txt
+@@ -0,0 +1,6 @@
++# c5 red: commit attempt at parent 4efd17f15 with only src/tests/proof-slice.logic.test.ts staged (T22) and no data change, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T22.
++ Test Files  1 passed (1)
++      Tests  13 passed (13)
++   × T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out (RR-0306 keeps the design-fit row as is) > T22 the committed load-failure-page row is a suite row naming the report-failure test, with no notbuilt 2ms
++ Test Files  1 failed (1)
++      Tests  1 failed | 46 passed (47)
+diff --git a/docs/reports/red-evidence/MF-152/close-generators.txt b/docs/reports/red-evidence/MF-152/close-generators.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfa49f5dfecc27d8e9a14ee8729b6a82fac83962
+--- /dev/null
++++ b/docs/reports/red-evidence/MF-152/close-generators.txt
+@@ -0,0 +1,19 @@
++# close-time generator checks (PLAN-564-v2 section 8), at 26093eb75
++$ npm run system-map
++✔ Generated docs/specs/00-architecture/00_system_map.md
++  122 specs across 6 sections
++$ git status --short (expect nothing but untracked node_modules)
++?? docs/reports/red-evidence/MF-152/close-generators.txt
++$ node scripts/surfaces/generate-surface-handbook.mjs --check
++[surface-handbook] docs/specs/02-web-admin/136_mcfrontend_handbook.md is up to date (75 rules)
++exit 
++$ node scripts/violations/generate-surface-registry.mjs --check
++[surface-registry] clean — no drift (184 rows, 184 descriptors)
++$ node scripts/analysis/report-schema.mjs --check (M3 at close)
++report-schema current; RS-0 PASS · RS-1 PASS · RS-2 PASS · RS-3 PASS · RS-4 PASS · RS-5 PASS · RS-6 PASS · RS-7 PASS · RS-8 PASS · RS-9 PASS · RS-11 PASS · RS-13 WARN (12) · RS-14 PASS · RS-15 PASS · RS-16 PASS
++$ node scripts/surfaces/emit-mobile-surfaces.mjs
++surfaces ok (9 surfaces, 61 goldens)
++$ npx tsx scripts/surfaces/report-page-capture.ts --check
++page goldens current (56 and the landing sample)
++$ npx tsx scripts/surfaces/report-capture.ts --check
++report-capture checked 72 goldens; 0 stale
+diff --git a/mobile/__tests__/buildAnimation.behaviour.test.tsx b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+index b0ee6c373e2401c2b30f037cd697c5e37cd0a648..e9f68f9cedaf1556776ea7030f0f997995a9af0f 100644
+--- a/mobile/__tests__/buildAnimation.behaviour.test.tsx
++++ b/mobile/__tests__/buildAnimation.behaviour.test.tsx
+@@ -572,3 +572,26 @@ describe('task-550 the loading stage to Mock 10 (BA23-BA28)', () => {
+     }
+   });
+ });
++
++// task-564 (MF-152 C4; PLAN-564-v2 section 5 T18, durable: task-565 inherits it): no chip tree is mounted while the loading branch shows. The host returns
++// the loading or ending tree before the chip mount, so a story page carrying counts in the checking, ready, holding or error screen draws no report-cats;
++// with the view given, the row is present.
++describe('task-564 T18 no chip tree while the loading branch shows', () => {
++  const COUNTS = [
++    { category: 'nb', word: 'New Build', count: 4, locked: false },
++    { category: 'ren', word: 'Renovate Existing', count: 6, locked: true },
++    { category: 'rent', word: 'Rental Build', count: 2, locked: false },
++  ];
++  it('view null with story.page carrying counts (checking, ready, holding, error) gives no report-cats; with view given it is present', () => {
++    const checked = fixture('ready').checked as CheckedView;
++    const page = { ...(fixture('page_v21').view as PageView), counts: COUNTS } as PageView;
++    for (const scr of ['checking', 'ready', 'holding', 'error'] as const) {
++      const st: StoryStage = { key: 'k', startAt: START, reduceMotion: true, stage: true, stageFailed: false, page, address: 'Stored Match Address', onFailed: () => undefined };
++      const r = render(<ReportPageHost view={null} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} screen={scr} checked={checked} story={st} />);
++      expect([scr, screen.queryByTestId('report-cats')]).toEqual([scr, null]);
++      r.unmount();
++    }
++    render(<ReportPageHost view={page} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} />);
++    expect(screen.getByTestId('report-cats')).toBeTruthy();
++  });
++});
+diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
+index 68bdd103975d5eace76ce4591e2404a688747d7d..d24f661591f853d910b575d5d69cfd03e111cae8 100644
+--- a/mobile/__tests__/reportChecked.behaviour.test.tsx
++++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
+@@ -512,6 +512,30 @@ describe('task-499 W the story on the report screen', () => {
+     expect(c).toHaveLength(8);
+     expect([c?.[6]?.value, c?.[7]?.value]).toEqual([own('o7'), own('o8')]);
+   });
++  // task-564 (MF-152 C2; PLAN-564-v2 section 5 T4): the loader slots' option ids move from code (the prior STORY_OPTION_IDS literal, ReportBinding.tsx:1172)
++  // into the page table's loader rows, emitted into the slice. The rows read by the literal ids o1 to o8 here are the prior behaviour; the plant swaps o7 and o8.
++  it('W4c storyRowsOf survives the move: the rows equal the rows read by the literal ids o1 to o8; a slice with o7 and o8 swapped swaps the two slots', () => {
++    const s = (VIEW.sections as Json[]).find((x) => x.kind === 'summary') as Json;
++    const parts = s.parts as Json[];
++    const pend = (p: Json | undefined): boolean => p === undefined || p.kind === 'pending';
++    const byId = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'].map((o) => {
++      const v = parts.find((p) => p.option === o && p.role === 'item.value');
++      const u = parts.find((p) => p.option === o && p.role === 'item.unit');
++      return { value: pend(v) ? null : v!.text, unit: pend(u) ? null : u!.text, pending: pend(v) };
++    });
++    const rows = storyRowsOf(VIEW as never);
++    expect(rows).toEqual(byId);
++    const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader?: { key: string; option: string }[] };
++    const loader = [...(real.loader ?? [])];
++    expect(loader).toHaveLength(8);
++    [loader[6], loader[7]] = [loader[7]!, loader[6]!];
++    let swapped: unknown = null;
++    jest.isolateModules(() => {
++      jest.doMock('@/generated/surfaces/mobile_parcel_detail.json', () => ({ ...real, loader }));
++      swapped = (require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding')).storyRowsOf(VIEW as never);
++    });
++    expect(swapped).toEqual([...byId.slice(0, 6), byId[7], byId[6]]);
++  });
+   it('W9 a semi lot (and a lot with no lotForm) gets no stage: the server lines play as landed', async () => {
+     fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: false } }));
+     mount();
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 23e86607535dfd8436e2796cfbbe51fe24a9fac0..1a00ca4e940ce75f1af169dab2917ae07a0b6165 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -18,7 +18,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+ import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+-import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, reportProps, type HeartState, type LifecycleState, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
++import { CATEGORY_CHIP, LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, categoryChipsProps, chipSelected, reportProps, type HeartState, type LifecycleState, type PageCount, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding'; // task-564 C4: + CATEGORY_CHIP, categoryChipsProps, chipSelected, PageCount
++import { REPORT_PAGE_LAYOUT as LAYOUT } from '@/constants/reportPage'; // task-564 C4 (T13, T15: the zero chip classes)
+ import { ReportPageViewSchema } from '@/lib/schemas';
+ import { REPORT_HEX } from '@/constants/reportPage';
+ 
+@@ -1412,3 +1413,143 @@ describe('TC5 task-556 the house details form', () => {
+     expect(screen.getByTestId('report-house-line').props.accessibilityLiveRegion).toBe('polite');
+   });
+ });
++
++// task-564 (MF-152 C2; PLAN-564-v2 section 5 T2): the story's option keys move from code (the prior STORY_OPTION_KEYS and STORY_OPTION_IDS literal arrays
++// at ReportBinding.tsx:1169 and :1172) into the page table's loader rows, emitted into the slice. The prior list is built here from literal arrays copied
++// from ReportBinding.tsx:1169-1181 at the C2 parent, so the move keeps every key in its place; the plant swaps two loader rows in the slice.
++describe('task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists into the page table', () => {
++  const PRIOR_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'];
++  const PRIOR_TEXT_KEYS = ['build.report_name', 'build.tm', 'build.wordmark', 'build.max', 'build.cover_max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated'];
++  const PRIOR_WORD_KEYS = ['build.count', 'build.option_done', 'build.check_on', 'build.check_done'];
++  const PRIOR_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'];
++  const PRIOR_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'];
++  const PRIOR = [
++    ...PRIOR_TEXT_KEYS, 'build.a11y', ...PRIOR_WORD_KEYS, ...PRIOR_CHECK_KEYS.map((c) => `build.check.${c}`),
++    ...PRIOR_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
++    ...PRIOR_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
++  ];
++  it('T2 STORY_CONTENT_KEYS equals the prior literal list, 57 keys (9 texts, 1 a11y, 4 words, 7 checks, 16 option, 20 list)', () => {
++    const { STORY_CONTENT_KEYS } = jest.requireActual('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] };
++    expect(PRIOR).toHaveLength(57);
++    expect(STORY_CONTENT_KEYS).toEqual(PRIOR);
++  });
++  it('T2 planted: a slice with loader rows 3 and 4 swapped moves the option keys (the keys are read from the slice, not from code)', () => {
++    const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader?: { key: string; option: string }[] };
++    const loader = [...(real.loader ?? [])];
++    expect(loader).toHaveLength(8);
++    [loader[2], loader[3]] = [loader[3]!, loader[2]!];
++    let keys: string[] = [];
++    jest.isolateModules(() => {
++      jest.doMock('@/generated/surfaces/mobile_parcel_detail.json', () => ({ ...real, loader }));
++      keys = (require('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] }).STORY_CONTENT_KEYS;
++    });
++    expect(keys).not.toEqual(PRIOR);
++    expect(keys.slice(21, 25)).toEqual(['build.option.detached_pitched.label', 'build.option.detached_pitched.title', 'build.option.detached_flat.label', 'build.option.detached_flat.title']);
++    expect(keys.slice(25, 29)).toEqual(['build.option.secondary_suite.label', 'build.option.secondary_suite.title', 'build.option.houseplex_4.label', 'build.option.houseplex_4.title']);
++  });
++});
++
++// task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 to 2.7 and 5 T3, T12 to T17, T19; RR-1254, RR-1326, RR-1327, RR-1329): the three category chips drawn from
++// the server's counts as their own tree (categoryChipsProps): the word (counts[i].word) and the lock only, never the number; a zero chip is dimmed and
++// disabled (zero wins over locked, D3); a locked chip with options draws Icon Lock and the hint house.form_h; with no counts there is no row. The selection
++// half (ui.chip.report, chipSelected's default) is interim until task-565; the Button props, the counts reading, the zero look, the hint and the icon are
++// durable. Inline views: the v21 props view plus a counts value (the server's own form, schemas.ts PageCountSchema).
++describe('task-564 the three category chips from the server counts (T3, T12-T17, T19)', () => {
++  const item = (category: string, word: string, count: number, locked: boolean): PageCount => ({ category, word, count, locked });
++  const SAMPLE = [item('nb', 'New Build', 4, false), item('ren', 'Renovate Existing', 6, true), item('rent', 'Rental Build', 2, false)];
++  const withCounts = (counts: PageCount[] | undefined): PageView => ({ ...view('page_v21'), ...(counts === undefined ? {} : { counts }) });
++  const flat = (n: PropsNode | null): PropsNode[] => (n === null ? [] : [n, ...n.children.flatMap((c) => ('component' in (c as object) ? flat(c as PropsNode) : []))]);
++  const chips = (counts: PageCount[] | undefined, ui = REPORT_UI_CLOSED): PropsNode[] => flat(categoryChipsProps(withCounts(counts), ui)).filter((n) => /^report-cat-[a-z]+$/.test(String(n.props.testID ?? '')));
++  const chip = (cs: PropsNode[], cat: string): PropsNode => cs.find((n) => n.props.testID === `report-cat-${cat}`) as PropsNode;
++  const icons = (n: PropsNode): PropsNode[] => flat(n).filter((x) => x.component === 'Icon');
++  const pageText = (k: string): string => (((rj('scripts/surfaces/_schema/report-presentation.json').page as Json)[k]) as string);
++  const mount = (counts: PageCount[] | undefined) => render(<ReportPageHost view={withCounts(counts)} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} />);
++
++  it('T3 the slice and the screen keys carry house.form_h, the page text copied into the content (Add house details to unlock)', () => {
++    expect(SCREEN_CONTENT_KEYS).toContain('house.form_h');
++    expect(REPORT_SLICE.content['house.form_h' as keyof typeof REPORT_SLICE.content]).toBe(pageText('house.form_h'));
++    expect(CONTENT['house.form_h']).toBe('Add house details to unlock');
++  });
++  it('T12 chips from the server counts 4, 6 locked, 2: three Buttons nb, ren, rent with the server words, no number; ren has the hint and the Lock icon, nb and rent neither; all enabled', () => {
++    const cs = chips(SAMPLE);
++    expect(cs.map((n) => [n.component, n.props.testID])).toEqual([['Button', 'report-cat-nb'], ['Button', 'report-cat-ren'], ['Button', 'report-cat-rent']]);
++    expect(cs.map((n) => flat(n).filter((x) => x.component === 'Text').map((t) => t.children))).toEqual([0, 1, 2].map((i) => [[{ derived: `counts.${i}.word` }]]));
++    expect(JSON.stringify(cs)).not.toMatch(/\.count"/);
++    expect(cs.map((n) => n.props.disabled)).toEqual([false, false, false]);
++    expect(chip(cs, 'ren').props.accessibilityHint).toEqual({ content: 'house.form_h' });
++    expect([chip(cs, 'nb').props.accessibilityHint, chip(cs, 'rent').props.accessibilityHint]).toEqual([undefined, undefined]);
++    expect(icons(chip(cs, 'ren')).map((i) => [i.props.icon, i.props['aria-hidden']])).toEqual([['Lock', true]]);
++    expect([icons(chip(cs, 'nb')), icons(chip(cs, 'rent'))]).toEqual([[], []]);
++    // drawn: the words from counts, no number in the row, the hint read from the content
++    mount(SAMPLE);
++    expect(label('report-cats')).toBe('New Build|Renovate Existing|Rental Build');
++    expect(label('report-cats')).not.toMatch(/\d/);
++    expect(screen.getByTestId('report-cat-ren').props.accessibilityHint).toBe('Add house details to unlock');
++    // interim (task-565 moves it to the shown option): New Build pressed at first view
++    expect(cs.map((n) => (n.props.accessibilityState as Json).selected)).toEqual([true, false, false]);
++  });
++  it('T13 a zero chip is dimmed and disabled: rent {0, unlocked} takes the off look, onPress null, and a press changes nothing', () => {
++    const cs = chips([SAMPLE[0]!, SAMPLE[1]!, item('rent', 'Rental Build', 0, false)]);
++    const z = chip(cs, 'rent');
++    expect([z.props.disabled, (z.props.accessibilityState as Json).disabled, z.props.onPress]).toEqual([true, true, null]);
++    expect(String(z.props.className)).toContain(LAYOUT.catChipOff);
++    expect(icons(z)).toEqual([]);
++    mount([SAMPLE[0]!, SAMPLE[1]!, item('rent', 'Rental Build', 0, false)]);
++    fireEvent.press(screen.getByTestId('report-cat-rent'));
++    expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
++    expect(screen.getByTestId('report-cat-rent').props.accessibilityState).toEqual(expect.objectContaining({ selected: false, disabled: true }));
++  });
++  it('T14 a locked chip is pressable, draws the lock and selects; an unlocked ren {5} with o7 hidden draws neither icon nor hint', () => {
++    const cs = chips(SAMPLE);
++    const r = chip(cs, 'ren');
++    expect([r.props.disabled, r.props.onPress]).toEqual([false, { action: 'select_chip', option: CATEGORY_CHIP, category: 'ren' }]);
++    mount(SAMPLE);
++    fireEvent.press(screen.getByTestId('report-cat-ren'));
++    expect(screen.getByTestId('report-cat-ren').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
++    expect(screen.getByTestId('report-cat-nb').props.accessibilityState).toEqual(expect.objectContaining({ selected: false }));
++    const open = chip(chips([SAMPLE[0]!, item('ren', 'Renovate Existing', 5, false), SAMPLE[2]!]), 'ren');
++    expect([icons(open), open.props.accessibilityHint, open.props.disabled]).toEqual([[], undefined, false]);
++  });
++  it('T15 a vacant lot reads Renovate 0, locked: zero wins over locked (disabled, off look, no hint, no icon); the default pressed chip skips it', () => {
++    const vacant = [SAMPLE[0]!, item('ren', 'Renovate Existing', 0, true), SAMPLE[2]!];
++    const z = chip(chips(vacant), 'ren');
++    expect([z.props.disabled, z.props.onPress, z.props.accessibilityHint, icons(z)]).toEqual([true, null, undefined, []]);
++    expect(String(z.props.className)).toContain(LAYOUT.catChipOff);
++    expect(chipSelected([item('nb', 'New Build', 0, false), item('ren', 'Renovate Existing', 0, true), SAMPLE[2]!], REPORT_UI_CLOSED)).toBe('rent');
++  });
++  it('T16 no counts, no chip row: counts absent, counts [] and a parsed response with one bad item each draw no report-cats', () => {
++    expect(categoryChipsProps(withCounts(undefined), REPORT_UI_CLOSED)).toBeNull();
++    expect(categoryChipsProps(withCounts([]), REPORT_UI_CLOSED)).toBeNull();
++    const parsed = ReportPageViewSchema.parse({ ...view('page_v21'), counts: [SAMPLE[0], { ...SAMPLE[1], count: 'six' }, SAMPLE[2]] }) as unknown as PageView;
++    expect(categoryChipsProps(parsed, REPORT_UI_CLOSED)).toBeNull();
++    mount(undefined);
++    expect(screen.queryByTestId('report-cats')).toBeNull();
++    mount(SAMPLE);
++    expect(screen.getByTestId('report-cats')).toBeTruthy();
++  });
++  it('T17 interim, the press selects only: chipSelected defaults to the first chip with a count, a stored zero or absent category falls back, all zero is null; selectChip stores the category; no sheet or scroll opens', () => {
++    expect(chipSelected(SAMPLE, REPORT_UI_CLOSED)).toBe('nb');
++    expect(chipSelected(SAMPLE, { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'rent' } })).toBe('rent');
++    expect(chipSelected([SAMPLE[0]!, SAMPLE[1]!, item('rent', 'Rental Build', 0, false)], { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'rent' } })).toBe('nb');
++    expect(chipSelected(SAMPLE, { ...REPORT_UI_CLOSED, chip: { [CATEGORY_CHIP]: 'garden' } })).toBe('nb');
++    expect(chipSelected(SAMPLE.map((c) => ({ ...c, count: 0 })), REPORT_UI_CLOSED)).toBeNull();
++    expect(chipSelected(undefined, REPORT_UI_CLOSED)).toBeNull();
++    expect(REPORT_UI.selectChip(REPORT_UI_CLOSED, CATEGORY_CHIP, 'ren').chip?.[CATEGORY_CHIP]).toBe('ren');
++    mount(SAMPLE);
++    fireEvent.press(screen.getByTestId('report-cat-rent'));
++    expect(sheetIndex()).toBe(-1);
++    expect(screen.queryByTestId('report-options-sheet')).toBeNull();
++  });
++  it('T19 Reduce Motion: the row has no motion; its components are within ScrollView, View, Button, Text and Icon, and a press re-renders the selected look at once', () => {
++    const tree = categoryChipsProps(withCounts(SAMPLE), REPORT_UI_CLOSED);
++    expect([...new Set(flat(tree).map((n) => n.component))].filter((c) => !['ScrollView', 'View', 'Button', 'Text', 'Icon'].includes(c))).toEqual([]);
++    for (const reduce of [true, false]) {
++      const spy = jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduce);
++      const r = mount(SAMPLE);
++      fireEvent.press(screen.getByTestId('report-cat-rent'));
++      expect(screen.getByTestId('report-cat-rent').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
++      r.unmount();
++      spy.mockRestore();
++    }
++  });
++});
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 4bad1ed2eb985a53623cd51915c682a3ac661855..1b5c25376ab86223d6221bdf81c4f3ec9160a790 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -15,7 +15,8 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { backProps, checkedProps, houseSectionProps, HOUSE_STATES, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type HeartState, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
+-import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
++import { ICONS, resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer'; // task-564 C4: + ICONS (T20)
++import { categoryChipsProps, type PageCount } from '@/components/surfaces/ReportBinding'; // task-564 C4 (T20)
+ import { REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+ 
+ type Json = Record<string, unknown>;
+@@ -912,3 +913,44 @@ describe('task-556 report_house_details_entry mobile goldens (the house details
+     expect(() => houseSectionProps(viewOf('page_v21'), 'static')).toThrow('draws no house details section');
+   });
+ });
++
++// task-564 (MF-152 C4; PLAN-564-v2 section 5 T20): the category chip row (categoryChipsProps) in every state: for each of the 8 page props views with counts
++// absent, the sample (4, 6 locked, 2), a zero chip, the vacant reading (Renovate 0, locked) and the unlocked reading (Renovate 5), nothing throws, every
++// derived ref resolves to a server word, every Icon name is in the closed ICONS table, and the T3 and T4 rules hold (no literal display text, keyed
++// children, exactly one min-h token on each Button, sized and report-coloured Text).
++describe('task-564 T20 the category chips in every state', () => {
++  const item = (category: string, word: string, count: number, locked: boolean): PageCount => ({ category, word, count, locked });
++  // The press data { action, option, category } is action data, not display text: the select_chip argument category is not in bindings.json
++  // non_display_keys (the By-laws chips carry it too, and no committed golden draws a pressed chip), so T3's text rule reads each tree with onPress
++  // removed; the press data itself is pinned by the behaviour test (T14).
++  const noPress = (t: PropsNode): PropsNode => ({ ...t, props: Object.fromEntries(Object.entries(t.props).filter(([k]) => k !== 'onPress')), children: t.children.map((c) => (isNode(c) ? noPress(c) : c)) });
++  const nb = item('nb', 'New Build', 4, false);
++  const rent = item('rent', 'Rental Build', 2, false);
++  const CASES: Array<[string, PageCount[] | undefined]> = [
++    ['absent', undefined],
++    ['sample', [nb, item('ren', 'Renovate Existing', 6, true), rent]],
++    ['zero', [nb, item('ren', 'Renovate Existing', 6, true), item('rent', 'Rental Build', 0, false)]],
++    ['vacant', [nb, item('ren', 'Renovate Existing', 0, true), rent]],
++    ['unlocked', [nb, item('ren', 'Renovate Existing', 5, false), rent]],
++  ];
++  it('T20 every state draws the chips without a throw; refs resolve, icons are in ICONS, the layout rules hold, no literal text', () => {
++    for (const n of PAGE_STATES) for (const [label, counts] of CASES) {
++      const v = { ...viewOf(n), ...(counts === undefined ? {} : { counts }) } as PageView;
++      let tree: PropsNode | null = null;
++      expect(() => { tree = categoryChipsProps(v, REPORT_UI_CLOSED); }).not.toThrow();
++      if (counts === undefined) { expect([n, label, tree]).toEqual([n, label, null]); continue; }
++      const t = tree as unknown as PropsNode;
++      const ctx = { content: {}, data: { contract: {}, derived: { counts }, page: v }, actions: noActions };
++      for (const r of refs(t, 'derived')) expect([n, label, typeof resolveValue({ derived: r }, ctx)]).toEqual([n, label, 'string']);
++      expect(refs(t, 'derived').map((r) => resolveValue({ derived: r }, ctx))).toEqual(counts.map((c) => c.word));
++      for (const i of nodes(t).filter((x) => x.component === 'Icon')) expect(Object.keys(ICONS)).toContain(String(i.props.icon));
++      expect([n, label, reportLayoutProblems(t), textProblems(noPress(t), label)]).toEqual([n, label, [], []]);
++    }
++  });
++  it('T20 planted: a chip Text with a literal string fails the no-literal rule', () => {
++    const t = clone(categoryChipsProps({ ...viewOf('page_v21'), counts: CASES[1]![1] } as PageView, REPORT_UI_CLOSED)) as unknown as PropsNode;
++    const text = nodes(t).find((x) => x.component === 'Text')!;
++    text.children = ['New Build' as unknown as PropsNode];
++    expect(textProblems(noPress(t), 'p')).toEqual(['raw string at p/children/0/children/0/children/0/children/0']);
++  });
++});
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index 5cb780830516b6f923f7dbf1cee18c1ba7a8a2ed..5227f6bd5aabccdb69f4f673cb048bcbce8c5df4 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -51,7 +51,11 @@ export type PageImage = { asset_id: string; alt: string; caption: string; src: s
+ export type PageBlueprint = { asset_id: string; alt: string; src: string; expires_at: string; failed?: boolean };
+ export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
+ // task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
+-export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse };
++// task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
++// leniently, a bad item drops the whole value). The phone draws the word and the lock from it, never the number.
++export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
++/** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
++export type PageCount = { category: string; word: string; count: number; locked: boolean };
+ /** task-556 (MF-144, PLAN-556-v5 section 3.5): the stepper as a server list (each label the server's own text), the start index, the footprint minimum (a value
+  *  the hook compares; this binding reads none of them as numbers). */
+ export type PageHouse = { storeys: { value: number; label: string }[]; start: number; footprint_min_sqft: number };
+@@ -1164,12 +1168,18 @@ export function backProps(title = false, track: TrackState | null = null, option
+ /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
+  *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
+  *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
+-// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
+-// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
+-const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
+-// task-138 (MF-141, dated 2026-12-20; route ruling Sonnet-Route-138-C3; RR-0609 eight animated models, RR-1228): the page's option id of each loader slot,
+-// in STORY_OPTION_KEYS' order, written here as data (no maths in this module). Prior: the stage's rows were the summary's items in the summary's order.
+-const STORY_OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'] as const;
++// The list keys are buildAnimation.ts's BUILD_LIST keys, written here as data (the binding imports no phone module value); BC2 pins the content keys to
++// those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
++// task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 2.4): the option lists are page-table data: the loader rows of report-page.json ({key, option},
++// one per loader slot, in BUILD_OPTION_KEYS' order; BC10 pins them), emitted into the slice by emit-mobile-surfaces.mjs. Prior text kept: "The option and
++// list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data"; the prior option key and option id literal arrays
++// (task-138: "the page's option id of each loader slot ... written here as data") are deleted.
++type LoaderRow = { key: string; option: string };
++function loaderOf(s: { loader?: unknown }): readonly LoaderRow[] {
++  if (!Array.isArray(s.loader)) throw new Error('ReportBinding: the report slice has no loader rows (run emit-mobile-surfaces.mjs --write)');
++  return s.loader as LoaderRow[];
++}
++const LOADER = loaderOf(slice);
+ const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
+ const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
+ // task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
+@@ -1177,7 +1187,7 @@ const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark:
+ const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
+ export const STORY_CONTENT_KEYS: string[] = [
+   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
+-  ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
++  ...LOADER.flatMap(({ key }) => [`build.option.${key}.label`, `build.option.${key}.title`]),
+   ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
+ ];
+ export type StoryWords = {
+@@ -1186,7 +1196,7 @@ export type StoryWords = {
+ /** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
+ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
+   const c = (k: string): string => content[k] ?? '';
+-  const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
++  const options = LOADER.map(({ key }) => ({ label: c(`build.option.${key}.label`), title: c(`build.option.${key}.title`) }));
+   const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
+   const words: ListWords = {
+     load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
+@@ -1197,7 +1207,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
+   return { options, texts, a11y: c('build.a11y'), words };
+ }
+ /** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items. task-138 (MF-141, dated 2026-12-20;
+- *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (STORY_OPTION_IDS), never by the item's place in the
++ *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (the loader rows; task-564: prior the option id literal array), never by the item's place in the
+  *  summary: the page draws no item for an option it hides (Option 7 with no stored row, an option the server hides), and that option's slot is a pending row,
+  *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
+  *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
+@@ -1205,7 +1215,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
+ export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
+   const s = page?.sections.find((x) => x.kind === 'summary');
+   if (!s) return null;
+-  return STORY_OPTION_IDS.map((o): StoryRow => {
++  return LOADER.map(({ option: o }): StoryRow => {
+     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
+     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
+     const pending = v === undefined || isPending(v);
+@@ -1230,7 +1240,46 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+ /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
+ const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back'];
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS)
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
++
++/** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */
++export const CATEGORY_CHIP = 'report';
++/** task-564 (MF-152 C4; D1, interim until task-565): the one place the pressed category chip is decided. The stored choice (ui.chip.report) counts only when
++ *  that category's chip is there with a count above 0; otherwise the first chip in the server's order with a count above 0, so one chip is always pressed
++ *  (at first view New Build, as the mock presses the shown Option 1's category). Comparisons only (FE-05); null only when every count is 0 or there is none. */
++export function chipSelected(counts: readonly PageCount[] | undefined, ui: ReportUi): string | null {
++  const live = (counts ?? []).filter((c) => c.count > 0);
++  const stored = ui.chip?.[CATEGORY_CHIP];
++  return live.find((c) => c.category === stored)?.category ?? live[0]?.category ?? null;
++}
++/** task-564 (MF-152 C4; PLAN-564-v2 sections 2.4 and 13; RR-1254 "6 with a lock like the mock", RR-1326, RR-1327, RR-1329): the three category chips as
++ *  their own tree, from the server's counts only (no counts, or an empty list: no row, null). The row is the By-laws chip row's form (a horizontal
++ *  ScrollView and a View row); each chip a Button in the server's order holding the word (counts.<i>.word, never the number). A zero chip (count 0, whatever
++ *  its lock: zero wins over locked, D3) is dimmed and disabled with no hint and no icon (the trackButton disabled form); a locked chip with a count draws the
++ *  Lock icon beside the word (the closed Icon kind, the Back chevron's node form) and the hint house.form_h (the options button's hint form). A press is the
++ *  select_chip action under CATEGORY_CHIP: it selects, it opens nothing (task-565 owns the opening). */
++export function categoryChipsProps(view: PageView, ui: ReportUi): PropsNode | null {
++  const counts = view.counts ?? [];
++  if (counts.length === 0) return null;
++  const selected = chipSelected(counts, ui);
++  const chips = counts.map((c, i) => {
++    const zero = c.count === 0;
++    const on = !zero && c.category === selected;
++    const lock = c.locked && !zero;
++    return node('Button', {
++      key: `report-cat-${c.category}`, testID: `report-cat-${c.category}`, className: zero ? L.catChipOff : on ? `${L.catChip} ${L.chipOn}` : L.catChip,
++      accessibilityRole: 'button', accessibilityState: { selected: on, disabled: zero }, disabled: zero,
++      ...(lock ? { accessibilityHint: { content: 'house.form_h' } } : {}),
++      onPress: zero ? null : { action: 'select_chip', option: CATEGORY_CHIP, category: c.category },
++    }, [
++      node('Text', { key: `report-cat-${c.category}-word`, className: zero ? L.catTextOff : on ? L.catTextOn : L.catText }, [{ derived: `counts.${i}.word` }]),
++      ...(lock ? [node('Icon', { key: `report-cat-${c.category}-lock`, icon: 'Lock', size: BACK.size, color: on ? H.card : H.ink, 'aria-hidden': true })] : []),
++    ]);
++  });
++  return node('ScrollView', { key: 'report-cats', testID: 'report-cats', horizontal: true, showsHorizontalScrollIndicator: false, className: L.strip }, [
++    node('View', { key: 'report-cats-row', className: L.catRow }, chips),
++  ]);
++}
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index 507597a5086d042bcd04ff992b041c9cfcec9c06..ac630641b051c139a193f07e52d330ec0127b644 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -42,7 +42,7 @@ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceT
+ import { BuildAnimation } from '@/components/surfaces/BuildAnimation';
+ import { markXmlOf, readyParts } from '@/lib/buildFrame';
+ import { openMaxbldPage } from '@/lib/maxbldHelp';
+-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
++import { backProps, categoryChipsProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, HOUSE_UI_EMPTY, type HouseBasementChoice, type HouseUi, storyAddressOf, storyRowsOf, storyWordsOf, type CheckedView, type LifecycleState, type PageView, type PageSide, type HeartState, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+ import { REPORT_DETAIL as DETAIL, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_SHEET as SHEET } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+@@ -260,9 +260,13 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   }
+   // task-556 (MF-144): + house, the server's stepper list the house details section's shown label refers to (house.storeys.<index>.label)
+   const data = { ...NO_DATA, derived: { mark: markXmlOf(), house: shown?.house ?? null, images: withSources(shown?.images ?? {}), concepts: conceptSources(shown?.concepts), sides: withSources(Object.fromEntries(Object.entries(shown?.sides ?? {}).flatMap(([o, p]) => (p.src !== undefined && p.asset_id !== undefined ? [[o, { ...p, src: p.src, asset_id: p.asset_id, labels: labelStyles(p.labels) }]] : [])))) }, page: shown ?? undefined };
++  // task-564 (MF-152 C4; PLAN-564-v2 section 2.5): the three category chips, a third Renderer between the bar and the page, drawn only here in the view
++  // branch (the loading branch has returned above, so no chip tree mounts while it shows); the words are the server's counts, passed as derived data.
++  const cats = shown === null ? null : categoryChipsProps(shown, ui);
+   return (
+     <Box className={L.host} testID="report-host">
+       {top}
++      {cats ? <Renderer tree={cats as SurfaceTree} content={content} data={{ contract: {}, derived: { counts: shown?.counts ?? [] } }} actions={actions} /> : null}
+       <Renderer tree={trees.page as SurfaceTree} content={content} data={data} actions={actions} />
+       {trees.detail ? (
+         <Sheet
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 7dc54426cfce10d80e17da9eb61a6fb05ab680ab..500f7d07bd268b69a478ab00182edad62055b39b 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -288,6 +288,15 @@ export const REPORT_PAGE_LAYOUT = {
+   chipText: 'text-[14px] leading-[20px] font-semibold text-report-muted',
+   chipTextOn: 'text-[14px] leading-[20px] font-semibold text-report-card',
+   chipCount: 'text-[13px] leading-[18px] font-normal text-report-soft tabular-nums',
++  // task-564 (MF-152 C4; PLAN-564-v2 section 2.6; the approved phone mock v34 .v4-chip: 44 high, padding 0 18px, 600 15px/20px; .v4-chip.soon for the
++  // dimmed zero chip): the three category chips beside the By-laws chip keys above. The row centres three chips that fit and scrolls from the left when
++  // they do not (min-w-full in the horizontal ScrollView); the pressed chip reuses chipOn; the lock Icon sits beside the word (flex-row, gap).
++  catRow: 'min-w-full flex-row items-center justify-center gap-[8px] px-[16px] py-[8px]',
++  catChip: 'min-h-[44px] flex-row items-center justify-center gap-[6px] rounded-full border border-report-tile-border bg-report-card px-[18px]',
++  catText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  catTextOn: 'text-[15px] leading-[20px] font-semibold text-report-card',
++  catChipOff: 'min-h-[44px] flex-row items-center justify-center gap-[6px] rounded-full border border-dashed border-report-tile-border bg-transparent px-[18px]',
++  catTextOff: 'text-[15px] leading-[20px] font-semibold text-report-soft',
+   bylawGroup: 'mt-[12px] rounded-[16px] border border-report-tile-border bg-report-card px-[16px]',
+   bylawGroupHead: 'flex-row items-baseline justify-between gap-[12px] pb-[10px] pt-[14px]',
+   bylawGroupLabel: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 062867065aa900c50fe76fb57eafebe117a6cb1c..3443ce8d08e982c0ace46c69aa43c2fe9b939d24 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha ec12938d0c5606d7)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 458bbfaf640fe8ad)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -19,6 +19,7 @@
+     "heart.failed": "We couldn't save your favourite. Try again.",
+     "heart.unloaded": "Your saved choice could not be loaded.",
+     "options.hint": "Show all options",
++    "house.form_h": "Add house details to unlock",
+     "note.marker.0": "1.",
+     "note.marker.1": "2.",
+     "note.marker.2": "3.",
+@@ -86,5 +87,39 @@
+     "footer.privacy": "Privacy Policy",
+     "footer.help": "Help & Support",
+     "detail.back": "Back to the report"
+-  }
++  },
++  "loader": [
++    {
++      "key": "detached_pitched",
++      "option": "o1"
++    },
++    {
++      "key": "detached_flat",
++      "option": "o2"
++    },
++    {
++      "key": "houseplex_4",
++      "option": "o3"
++    },
++    {
++      "key": "secondary_suite",
++      "option": "o4"
++    },
++    {
++      "key": "garden_suite",
++      "option": "o5"
++    },
++    {
++      "key": "laneway_suite",
++      "option": "o6"
++    },
++    {
++      "key": "renovation",
++      "option": "o7"
++    },
++    {
++      "key": "houseplex_6",
++      "option": "o8"
++    }
++  ]
+ }
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-152-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-152-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7c1ae57b61deda3fb032d77f5ab9c1847776ff6
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-152-1.json
+@@ -0,0 +1,125 @@
++{
++ "$comment": "Pre-registration, task MF-152 (task-564, McAdopt card 6, ADOPT.LOADER part 1: the option lists STORY_OPTION_KEYS and STORY_OPTION_IDS moved out of ReportBinding.tsx into a loader list of eight rows in report-page.json, emitted into the report slice and read by storyWordsOf and storyRowsOf; the three category chips drawn on the phone report as their own tree from the server counts (word, order and lock only, no number; a zero chip dimmed and disabled; a press selects); the response fixtures gaining counts; the six VIEW-S owed entries tagged task-126 closed with their pins; the proof-slices load-failure-page row turned into a suite row; regular path; lane mcchips564; plan PLAN-564-v2), prereg 1, round 293 (claimed in ~/Buildo-scratch/ids/round-293 for this lane), committed alone with the card file, the panel record and the review context (commit 0) before any frontend path of task-564 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task newest prereg-MF-152-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. No engine row moves: the card moves page-table data, one generated slice and phone drawing code; nothing is stored. Every CoA total is copied by script from prereg-MF-158-2.json (round 301, the newest prereg on this tip), not typed. rules[] holds the RULED Spec 135 rows the plan rests on (FE-02, FE-05, FE-15, FE-18, FE-31, FE-74, FE-75), each read RULED at the commit 0 parent ca17d434c by cite-parse.mjs isRuled; FE-45 (device state, here the chip selection) and FE-48 (no mock page text in the repo) read OWED and are named in words only.",
++ "schema": "coa-round-prereg-v1",
++ "round": 293,
++ "task": "MF-152",
++ "rules": [
++  "FE-02",
++  "FE-05",
++  "FE-15",
++  "FE-18",
++  "FE-31",
++  "FE-74",
++  "FE-75"
++ ],
++ "rulings": [
++  "RR-1329 (\"re-use existing components\"): the chips reuse Renderer, the By-laws chip row, select_chip, the trackButton disabled form, the backProps hint form and Icon Lock; no new component file",
++  "RR-1254 (\"6 with a lock like the mock\"): a locked Renovate chip with options draws the lock",
++  "RR-1326 (\"it should read what the lot can deliver\") and RR-1327 (\"1 yes 2 yes 3 yes\"): the chips read the server counts as they are; a vacant lot reads Renovate 0, locked, drawn as a dimmed zero chip",
++  "RR-1238 (\"seperating a card\"): the loader draw moved to ADOPT.LOADER-2 (task-572); this card is part 1",
++  "RR-1242 (\"are A thru F in the plan\"): the plan carries checklist stages A to F",
++  "RR-1330 (\"can you also run 564\"): the card runs now",
++  "RR-1336 (orchestrator decisions, not rulings, each reversible): D1 to D6 and the lock ruling of the task-564 plan review"
++ ],
++ "plan_ref": "backlog task-564 Implementation Plan PLAN-564-v2, plan review round 1 ruled by docs/reports/reviews/task-564/GROUNDER-PLAN.md with TRIAGE-PLAN.md, fold checked by FOLD-CHECK.md and GROUNDER-PLAN-2.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "T1 src/tests/surfaces/build-animation-content.logic.test.ts BC10 the page table loader rows (red: no loader key)",
++  "T2 mobile/__tests__/reportPage.behaviour.test.tsx STORY_CONTENT_KEYS survive the move (survive pin, green before and after)",
++  "T3 mobile/__tests__/reportPage.behaviour.test.tsx the slice content keys with house.form_h",
++  "T4 mobile/__tests__/reportChecked.behaviour.test.tsx W4c storyRowsOf survives the move (survive pin)",
++  "T5 src/tests/surfaces/option-literal-scan.logic.test.ts BASELINE loses the ReportBinding.tsx entry",
++  "T6 T6b T7 src/tests/surfaces/report-page.logic.test.ts TG3, T6 viewProblems and TG4 after the six VIEW-S entries close (red at head: TG3)",
++  "T8 src/tests/surfaces/report-gallery.logic.test.ts sideProblems: the VIEW-S owed list is empty",
++  "T9 src/tests/report-schema.logic.test.ts E-GAP re-pinned from the regenerated schema md",
++  "T10 src/tests/surfaces/report-page.logic.test.ts the 8 v21 and entered page goldens carry the server counts",
++  "T11 src/tests/parcels-lookup-page.logic.test.ts the lookup page carries the fixture counts",
++  "T12-T17 T19 mobile/__tests__/reportPage.behaviour.test.tsx the chips from counts: words, order, zero, lock, vacant, no counts, the interim selection, Reduce Motion (red: no chip tree)",
++  "T18 mobile/__tests__/buildAnimation.behaviour.test.tsx no chip tree while the loading branch shows",
++  "T20 mobile/__tests__/reportScreens.golden.test.ts every state draws the chips without a throw",
++  "T21 node scripts/surfaces/emit-mobile-surfaces.mjs check mode prints surfaces ok",
++  "T22 src/tests/proof-slice.logic.test.ts load-failure-page is a suite row (red: notbuilt task-317)"
++ ],
++ "expected_repin": [
++  "src/tests/surfaces/report-page.logic.test.ts TG3 PINNED_OWNERS 6 to 5, TG4 38 to 32, T6 VIEW-S arm empty (prior pins in dated comments)",
++  "src/tests/surfaces/report-gallery.logic.test.ts sideProblems VIEW-S owed list and plant c",
++  "src/tests/report-schema.logic.test.ts E-GAP sentence from the regenerated md",
++  "src/tests/parcels-lookup-page.logic.test.ts the four page view pins gain counts",
++  "src/tests/surfaces/option-literal-scan.logic.test.ts the BASELINE loses the ReportBinding.tsx entry"
++ ],
++ "expected_other_moves": [
++  "no engine value and no stored row moves; the page goldens and props and the landing sample move by fingerprint; the 8 v21 and entered page goldens and the 7 props page goldens built from v21 gain counts in response_fixture; the mobile slice gains the loader rows and house.form_h; the schema md gap table loses six VIEW-S rows; RS-15 stays PASS with accepted empty"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ }
++}
+diff --git a/scripts/analysis/proof-slices.json b/scripts/analysis/proof-slices.json
+index 28167c338e2a6b5c7c302cd9660cc3dcab8e6b70..5535e0f2fc07d697b6b9dcaccbf39f966d86ec48 100644
+--- a/scripts/analysis/proof-slices.json
++++ b/scripts/analysis/proof-slices.json
+@@ -11,7 +11,7 @@
+       { "id": "suite-on-tip", "proof": "Hooks plus full suite on the current tip (reads the push station pass file; never runs the suite). A landed commit already passed the pre-commit chain (Airtight V3 / Spec 132). The suite also covers the address routing, parser guard, lookup resolution and no-client-maths checks listed here", "suite": { "suite_files": ["src/tests/search-routing.logic.test.ts", "src/tests/parcel-lookup-resolution.logic.test.ts", "src/tests/search-parser-guard.logic.test.ts", "src/tests/surfaces/report-no-maths.logic.test.ts"] } },
+       { "id": "design-fit", "proof": "Design fit (RS-12): every stored value maps to a designed element (RR-0306: printed as not built)", "notbuilt": { "blockedBy": [], "reason": "design fit is the generated gap table of task-345 (RR-0863 item 1); RS-12 is not built" } },
+       { "id": "loading-from-pick", "proof": "Loading screen from the search pick: compute starts at the pick, button only when report and See details are loaded", "notbuilt": { "blockedBy": ["task-266", "task-267"] } },
+-      { "id": "load-failure-page", "proof": "Load-failure page when a lot's report or See details fails to load", "notbuilt": { "blockedBy": ["task-317"] } },
++      { "id": "load-failure-page", "proof": "Load-failure page when a lot's report or See details fails to load", "suite": { "suite_files": ["src/tests/surfaces/report-failure.logic.test.ts"] } },
+       { "id": "report-opens", "proof": "The report opens for the lot (hand-off ends at the report); the customer read returns null today", "notbuilt": { "blockedBy": ["task-287"] } },
+       { "id": "screenshots-25-lots", "proof": "(a) One screenshot per golden lot (25) of the scenario page on the test stack", "notbuilt": { "blockedBy": ["task-123", "task-265"] } },
+       { "id": "elements-number-or-word", "proof": "(b) Every main and See details element shows a number or the exact words 'Not yet evaluated' on a real lot", "notbuilt": { "blockedBy": ["task-123", "task-265"] } },
+diff --git a/scripts/surfaces/_schema/report-page.json b/scripts/surfaces/_schema/report-page.json
+index 0e5fd5c91d4d0ea3437ef2dee466c130e301a71c..7ab26cdb4725010b22ae7da68fdeede4f15b23e5 100644
+--- a/scripts/surfaces/_schema/report-page.json
++++ b/scripts/surfaces/_schema/report-page.json
+@@ -311,42 +311,6 @@
+       "task": "task-288",
+       "why": "From above drawing: the drawing producer is not wired (src/lib/parcels/lot-view.ts:5 NOT WIRED); the lotview.above part of this renovation option is placed (task-554) and draws nothing until task-288 wires it (RR-1018, RR-1225)"
+     },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o7",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o9",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o10",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o11",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o12",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+-    {
+-      "brief": "VIEW-S",
+-      "section": "o13",
+-      "task": "task-126",
+-      "why": "From the side picture: the renovation side picture has no key (src/lib/report-projection/pictures.ts sideKeyOf); the view.picture part of this renovation option is placed (task-554) and draws nothing until task-126 adds the key (RR-1018, RR-1225)"
+-    },
+     {
+       "brief": "R+31",
+       "section": "o8",
+@@ -733,6 +697,40 @@
+       "text": "report.rental_build"
+     }
+   ],
++  "loader": [
++    {
++      "key": "detached_pitched",
++      "option": "o1"
++    },
++    {
++      "key": "detached_flat",
++      "option": "o2"
++    },
++    {
++      "key": "houseplex_4",
++      "option": "o3"
++    },
++    {
++      "key": "secondary_suite",
++      "option": "o4"
++    },
++    {
++      "key": "garden_suite",
++      "option": "o5"
++    },
++    {
++      "key": "laneway_suite",
++      "option": "o6"
++    },
++    {
++      "key": "renovation",
++      "option": "o7"
++    },
++    {
++      "key": "houseplex_6",
++      "option": "o8"
++    }
++  ],
+   "sections": [
+     {
+       "kind": "title",
+diff --git a/scripts/surfaces/emit-mobile-surfaces.mjs b/scripts/surfaces/emit-mobile-surfaces.mjs
+index d4031624cf9948c9b07ccb8d2d3c958e26e90b49..203361d77ed0bedf5a7b2e6f8827f916495893ee 100644
+--- a/scripts/surfaces/emit-mobile-surfaces.mjs
++++ b/scripts/surfaces/emit-mobile-surfaces.mjs
+@@ -19,6 +19,7 @@ export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
+ const MANIFEST = 'scripts/surfaces/_schema/converted-surfaces.json';
+ const PAGE_TABLE = 'scripts/surfaces/_schema/static-page.json'; // PAGE.TABLE (task-390): `screens`, the rows of an interactive page
+ const PRESENTATION = 'scripts/surfaces/_schema/report-presentation.json'; // MF-48 Stage B: the REPORT lifecycle texts
++const REPORT_TABLE = 'scripts/surfaces/_schema/report-page.json'; // task-564 (MF-152 C2): the report page table, its loader rows
+ const GOLDEN_ROOT = 'src/tests/fixtures/surfaces';
+ export const SLICE_DIR = 'mobile/src/generated/surfaces';
+ export const GOLDEN_COPY_DIR = 'mobile/__tests__/fixtures/surfaces';
+@@ -123,7 +124,11 @@ export function buildOutputs(root = REPO) {
+     const life = rj(root, PRESENTATION).states.lifecycle;
+     const own = rj(root, path.posix.join(path.posix.dirname(file), `${id}.content.json`));
+     const content = { ...Object.fromEntries(Object.entries(life).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...own };
+-    const slice = { surface: id, config: {}, content };
++    // task-564 (MF-152 C2; PLAN-564-v2 section 2.2): the story's option lists are the page table's loader rows ({key, option}, one per loader slot), read
++    // once and carried in the slice (so input_sha covers them), the PAGE.TABLE member form above; the binding reads them, no list in code.
++    const loader = rj(root, REPORT_TABLE).loader;
++    if (!Array.isArray(loader)) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has no loader list`);
++    const slice = { surface: id, config: {}, content, loader };
+     out.set(`${SLICE_DIR}/${id}.json`, text({ $comment: `${COMMENT} (input_sha ${sha(slice)})`, ...slice }));
+   }
+   return out;
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 0803dc7cb1b14d7a571b60093c460695b9f324fe..eb860d98c6e123417b562a030b79480dfc51e655 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -12,6 +12,7 @@
+   "heart.failed": "We couldn't save your favourite. Try again.",
+   "heart.unloaded": "Your saved choice could not be loaded.",
+   "options.hint": "Show all options",
++  "house.form_h": "Add house details to unlock",
+   "note.marker.0": "1.",
+   "note.marker.1": "2.",
+   "note.marker.2": "3.",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index 54025a5f34696121c81f304d8da09a917fcdeb5a..bf1226c588f827a107014cd7694ee4d998883237 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -12402,7 +12402,7 @@
+       "scripts/surfaces/_schema/report-presentation.json": "17463218e185e630",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+       "scripts/surfaces/_schema/report-v2.decl.json": "8d6383b9fe51bfe6",
+-      "scripts/surfaces/_schema/report-page.json": "b6d828c6861d3998",
++      "scripts/surfaces/_schema/report-page.json": "c8c9c651ab810fb2",
+       "scripts/surfaces/_schema/report-page.schema.json": "27c33ae5edd79fd6"
+     }
+   }
+diff --git a/src/tests/parcels-lookup-page.logic.test.ts b/src/tests/parcels-lookup-page.logic.test.ts
+index 927f7be5f69ea497b46bd0fa49e35fd05e9297c3..23e0f3168f1b6fe3cd6d820bef3111142223f21b 100644
+--- a/src/tests/parcels-lookup-page.logic.test.ts
++++ b/src/tests/parcels-lookup-page.logic.test.ts
+@@ -71,6 +71,11 @@ const served = (response: Json): LotOutcome => ({ response, source: 'stored', co
+ const ROOT = path.resolve(__dirname, '..', '..');
+ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
+ const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };
++// task-564 (MF-152 C3, dated 2026-12-23; PLAN-564-v2 section 2.9): the v21 response fixture carries the server's counts, and lookup-flow.ts copies counts
++// onto the page, so a page served from GOLDEN.response_fixture is the golden view plus those counts; prior pin: toEqual(GOLDEN.view) at the four route
++// cases (:127, :203, :246, :249) and the no-concepts case. BARE is the fixture without counts, for the counts-absent case.
++const PAGE = { ...GOLDEN.view, counts: GOLDEN.response_fixture.counts };
++const { counts: _counts, ...BARE } = GOLDEN.response_fixture;
+ const UID = '00000000-0000-0000-0000-0000000048b3';
+ const ROW = { parcel_id: 'P-48', lot_size_sqm: 400, neighbourhood_id: null, __display_address: '5 Elm St' };
+ 
+@@ -124,7 +129,7 @@ describe('T-B3 (2) with a producer response: the view is MF-57 pageViewOf(buildP
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     const r = await call();
+     expect(r.status).toBe(200);
+-    expect(r.body.data?.page).toEqual(GOLDEN.view);
++    expect(r.body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+   });
+   it('the log says only that a page was sent, never a page text', async () => {
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+@@ -200,7 +205,7 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     const r = await call();
+     expect(r.status).toBe(200);
+-    expect(r.body.data?.page).toEqual(GOLDEN.view);
++    expect(r.body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+     expect(txQuery).not.toHaveBeenCalled();
+     const log = logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Json;
+     expect([log.access, log.meter, log.page]).toEqual(['parcel_tool', 'not_evaluated', true]);
+@@ -243,10 +248,10 @@ describe('task-485 the main pictures ride the page', () => {
+   });
+   it('without picture facts, or with no picture chosen: no images key and the page is the golden view', async () => {
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+-    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
++    expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+     expect(readOptionPictureSet).not.toHaveBeenCalled();
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+-    expect((await call()).body.data?.page).toEqual(GOLDEN.view);
++    expect((await call()).body.data?.page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+   });
+   it('the fast read and a lookup with no page read no pictures', async () => {
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+@@ -309,7 +314,7 @@ describe('task-525 the concepts ride the page', () => {
+   it('with no concepts the page is the golden view, byte for byte, and has no concepts key', async () => {
+     vi.mocked(readOrComputeLot).mockResolvedValueOnce({ ...served(GOLDEN.response_fixture), picture_facts: FACTS });
+     const page = (await call()).body.data?.page as Json;
+-    expect(page).toEqual(GOLDEN.view);
++    expect(page).toEqual(PAGE); // task-564 C3: prior pin GOLDEN.view
+     expect(Object.keys(page)).not.toContain('concepts');
+     expect(Object.keys(page)).not.toContain('sides'); // task-525 C7
+   });
+@@ -351,9 +356,21 @@ describe('T33 task-557 the counts on the page through the lookup route (MF-145)'
+     expect(rest).toEqual(GOLDEN.view);
+   });
+   it('with counts absent the page equals the golden view', async () => {
+-    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
++    // task-564 C3 (dated 2026-12-23): the fixture now carries counts, so the absent case serves BARE; prior: served(GOLDEN.response_fixture).
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(BARE));
+     const r = await call();
+     expect(r.body.data?.page).toEqual(GOLDEN.view);
+     expect('counts' in (r.body.data?.page as Json)).toBe(false);
+   });
+ });
++
++// task-564 (MF-152 C3; PLAN-564-v2 section 5 T11): the counts of the v21 fixture ride through the real route onto the page, unchanged.
++describe('task-564 T11 the fixture counts on the served page', () => {
++  it('page.counts deep-equals the fixture counts, and the page is the golden view plus counts', async () => {
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
++    const page = (await call()).body.data?.page as Json;
++    expect(GOLDEN.response_fixture.counts).toBeDefined();
++    expect(page.counts).toEqual(GOLDEN.response_fixture.counts);
++    expect(page).toEqual(PAGE);
++  });
++});
+diff --git a/src/tests/proof-slice.logic.test.ts b/src/tests/proof-slice.logic.test.ts
+index 07117113bd58e5ec79d2f12e6330fd1e1bfa1d07..25d50a10106ad748ab1f9a74e3fba45c9a2ee45b 100644
+--- a/src/tests/proof-slice.logic.test.ts
++++ b/src/tests/proof-slice.logic.test.ts
+@@ -279,6 +279,16 @@ describe('T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out
+     expect(byId('design-fit')?.notbuilt.blockedBy).toEqual([]);
+     expect(byId('design-fit')?.notbuilt.reason).toMatch(/generated gap table of task-345/);
+   });
++  // T22 task-564 (MF-152 C5, dated 2026-12-23; PLAN-564-v2 section 2.10, decision RR-1336 D4): the load-failure page landed with task-267
++  // (src/tests/surfaces/report-failure.logic.test.ts), so its row is a suite row naming that test, the suite-on-tip form; prior pointer: notbuilt
++  // blockedBy task-317 (DROPPED).
++  it('T22 the committed load-failure-page row is a suite row naming the report-failure test, with no notbuilt', () => {
++    const data = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/analysis/proof-slices.json'), 'utf8')) as Record<string, { rows: Array<Record<string, any>> }>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON rows
++    const row = (data.S?.rows ?? []).find((r) => r.id === 'load-failure-page');
++    expect(row?.suite?.suite_files).toEqual(['src/tests/surfaces/report-failure.logic.test.ts']);
++    expect(row?.notbuilt).toBeUndefined();
++    expect(row?.proof).toBe("Load-failure page when a lot's report or See details fails to load");
++  });
+ });
+ 
+ // task-375 FIX.TOOLS D10 (Spec 132 core.8, 132_step_standard_handbook.md:154 "Runner and gate numbers are pinned `step_*` / `gate_*` / `tooling_*` variables"):
+diff --git a/src/tests/report-schema.logic.test.ts b/src/tests/report-schema.logic.test.ts
+index 4111b8e3ae0b327e4fcd1e067a3470340803d7f3..a6b9faca077887292b5eb7bc319f818d6d78ad82 100644
+--- a/src/tests/report-schema.logic.test.ts
++++ b/src/tests/report-schema.logic.test.ts
+@@ -336,11 +336,13 @@ describe('E-GAP the Report gaps by section table', () => {
+     // (task-138): '124 gaps, 102 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 173 rows.', 173 rows.
+     // task-556 (MF-144 C2 second follow-up, dated 2026-12-21; station run on 15c5a3324; precedent 490e1f3e8): the Option 7 Add house details row closes
+     // (this card builds the form), re-pinned from the regenerated table. Prior pin (task-554): '165 gaps, 143 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 214 rows.', 214 rows.
+-    expect(text).toContain('164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.');
++    // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7): the six VIEW-S owed entries (task-126) close, re-pinned from the regenerated table.
++    // Prior pin (task-556): '164 gaps, 142 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 213 rows.', 213 rows.
++    expect(text).toContain('158 gaps, 136 with a task, 22 NO TASK, 0 task-132 retirements and 49 not a gap, over 207 rows.');
+     const rows = gapRows(text);
+     // pin 12 twin: the table with one waiting row deleted is one row short
+-    expect(rows.slice(1)).not.toHaveLength(213); // task-556: prior pin 214
+-    expect(rows).toHaveLength(213); // task-556: prior pin 214; task-554: prior pin 173; // task-138: prior pin 118; task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
++    expect(rows.slice(1)).not.toHaveLength(207); // task-564 C1: prior pin 213; task-556: prior pin 214
++    expect(rows).toHaveLength(207); // task-564 C1: prior pin 213; task-556: prior pin 214; task-554: prior pin 173; // task-138: prior pin 118; task-553 C2: prior pin 128; task-132 C3: prior pin 129; task-132 C2: prior pin 116; task-132 C1b: prior pin 124 (C1a stood at 118); task-525 C7: prior pin 129
+     expect(rows.filter((r) => /\| task-520 \|$/.test(r))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-521') || r.includes('| This lot box |') || r.includes('| Phone options sheet |'))).toEqual([]);
+     expect(rows.filter((r) => r.includes('task-519'))).toEqual([]);
+diff --git a/src/tests/surfaces/build-animation-content.logic.test.ts b/src/tests/surfaces/build-animation-content.logic.test.ts
+index a1cdf3e2a182b9efb944f3494cd18a980c8c53ce..5cefa4764fd28c919efa795280ede0440dbc20e4 100644
+--- a/src/tests/surfaces/build-animation-content.logic.test.ts
++++ b/src/tests/surfaces/build-animation-content.logic.test.ts
+@@ -20,6 +20,8 @@ const rows = (await import(`${PHONE}constants/buildAnimation.ts`)) as {
+   BUILD_ROLLER: { sampleSqftPerM2: number }; BUILD_CARD_PAIRS: { roll: readonly { id: string; title: string }[]; settled: readonly { id: string; title: string }[] };
+   BUILD_LI_MARK: { viewBox: string; d: string; strokeWidth: number };
+ };
++// task-564 (MF-152 C2): MODEL_ROWS, the engine's model count (the existing house plus the eight options), read for the loader length pin (T1).
++const scene = (await import(`${PHONE}lib/buildScene.ts`)) as { MODEL_ROWS: number };
+ const card = (await import(`${process.cwd()}/src/lib/parcels/build-card.ts`)) as { BUILD_CARD_ROLL: unknown; BUILD_CARD_SETTLED: unknown };
+ 
+ const REPO = process.cwd();
+@@ -104,3 +106,41 @@ describe('task-499 W the story content (BC1-BC9)', () => {
+     expect(code).not.toMatch(/checked|CheckedView|StoryRow|address/);
+   });
+ });
++
++// task-564 (MF-152 C2; PLAN-564-v2 section 5 T1): the option lists of the story are page-table data: the loader list of eight rows {key, option} in
++// report-page.json, emitted into the phone slice, replaces STORY_OPTION_KEYS and STORY_OPTION_IDS in ReportBinding.tsx.
++type LoaderRow = { key: string; option: string };
++const PRIOR_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']; // the prior STORY_OPTION_IDS literal (ReportBinding.tsx:1172 at the C2 parent)
++const loaderProblems = (table: Record<string, unknown>, slice: Record<string, unknown>, models: number): string[] => {
++  const loader = table.loader as LoaderRow[] | undefined;
++  if (!Array.isArray(loader)) return ['no loader list'];
++  const sections = (table.sections as { id: string; kind: string }[]).filter((x) => x.kind === 'option').map((x) => x.id);
++  return [
++    ...(JSON.stringify(loader.map((r) => r.key)) === JSON.stringify(OPT) ? [] : ['keys differ from BUILD_OPTION_KEYS']),
++    ...(JSON.stringify(loader.map((r) => r.option)) === JSON.stringify(PRIOR_IDS) ? [] : ['options differ from the prior ids']),
++    ...loader.filter((r) => !sections.includes(r.option)).map((r) => `${r.option} is not an option section`),
++    ...(JSON.stringify(slice.loader) === JSON.stringify(loader) ? [] : ['slice loader differs']),
++    ...(loader.length === models - 1 ? [] : ['length differs from MODEL_ROWS less the existing house']),
++  ];
++};
++describe('task-564 the page table loader rows (BC10)', () => {
++  const TABLE = rj('scripts/surfaces/_schema/report-page.json');
++  const S = SLICE as unknown as Record<string, unknown>;
++  it('BC10 the loader keys equal BUILD_OPTION_KEYS in order, the options are o1 to o8 and each an option section, the slice copies the rows, eight rows for MODEL_ROWS less the existing house', () => {
++    expect(loaderProblems(TABLE, S, scene.MODEL_ROWS)).toEqual([]);
++  });
++  it('BC10 planted: rows 3 and 4 swapped, a slice with no loader, a ninth row each fail', () => {
++    const clone = (): Record<string, unknown> => JSON.parse(JSON.stringify(TABLE)) as Record<string, unknown>;
++    const a = clone();
++    const rowsA = a.loader as LoaderRow[];
++    [rowsA[2], rowsA[3]] = [rowsA[3]!, rowsA[2]!];
++    expect(loaderProblems(a, { ...S, loader: rowsA }, scene.MODEL_ROWS)).toEqual(['keys differ from BUILD_OPTION_KEYS', 'options differ from the prior ids']);
++    const noLoader = { ...S };
++    delete noLoader.loader;
++    expect(loaderProblems(TABLE, noLoader, scene.MODEL_ROWS)).toEqual(['slice loader differs']);
++    const c = clone();
++    const rowsC = [...(c.loader as LoaderRow[]), { key: 'houseplex_6', option: 'o9' }];
++    c.loader = rowsC;
++    expect(loaderProblems(c, { ...S, loader: rowsC }, scene.MODEL_ROWS)).toEqual(['keys differ from BUILD_OPTION_KEYS', 'options differ from the prior ids', 'length differs from MODEL_ROWS less the existing house']);
++  });
++});
+diff --git a/src/tests/surfaces/option-literal-scan.logic.test.ts b/src/tests/surfaces/option-literal-scan.logic.test.ts
+index ee548cf4bd19946807ae8c7495a77768d537e020..fda490cc3ca5c723ad2ede86ff9a673e6688472a 100644
+--- a/src/tests/surfaces/option-literal-scan.logic.test.ts
++++ b/src/tests/surfaces/option-literal-scan.logic.test.ts
+@@ -49,10 +49,11 @@ const walk = (dir: string): string[] => {
+ const repoFiles = (): Record<string, string> => Object.fromEntries(TREES.flatMap(walk).map((rel) => [rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')]));
+ 
+ // The baseline at task-560 (each entry is one line's literals). task-564 shrinks it as the lists move into page-table data.
++// task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 7): the ReportBinding.tsx entry leaves (STORY_OPTION_IDS moved into the page table's loader
++// rows); prior pin 'mobile/src/components/surfaces/ReportBinding.tsx': ['o1,o2,o3,o4,o5,o6,o7,o8'].
+ const BASELINE: Record<string, string[]> = {
+   'src/lib/report-projection/pictures.ts': ['o10', 'o9,o10,o11,o12,o13'],
+   'src/app/api/parcels/tracked/types.ts': ['o1'],
+-  'mobile/src/components/surfaces/ReportBinding.tsx': ['o1,o2,o3,o4,o5,o6,o7,o8'],
+   'mobile/src/lib/trackedLots.ts': ['o1'],
+ };
+ 
+diff --git a/src/tests/surfaces/report-gallery.logic.test.ts b/src/tests/surfaces/report-gallery.logic.test.ts
+index 5f3092ea007fb0e9ffa7c5ced12424029239e746..381ec38265e383f1a04186fb7e0a58af1dd64305 100644
+--- a/src/tests/surfaces/report-gallery.logic.test.ts
++++ b/src/tests/surfaces/report-gallery.logic.test.ts
+@@ -188,8 +188,11 @@ describe('task-525 C7 the From the side picture part', () => {
+   // sentence set): the six renovation sections o7, o9 to o13 also place view.picture with their side flags, and each carries one VIEW-S owed entry tagged
+   // task-126 (no renovation side key yet). Prior pin: view.picture on o1 to o5 only, flags side_o1 to side_o5 only, no VIEW-S owed entry; prior title
+   // 'the table places view.picture under VIEW-S on o1 to o5, shown when side_<o>, and declares side_o1 to side_o5 only'.
++  // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7): prior pin RENO tagged task-126; decision RR-1336 (the task-544 note owns the six side
++  // pictures). The six renovation side keys landed with task-126, so the six VIEW-S owed entries close and the VIEW-S owed list is empty; plant c was one
++  // VIEW-S entry missing on o12, now one VIEW-S owed entry added on o12; prior title '... and owes VIEW-S on the six renovation sections to task-126; planted:
++  // view.picture on o8, side_o8 declared, one VIEW-S entry missing'.
+   const SIDED = ['o1', 'o2', 'o3', 'o4', 'o5', 'o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+-  const RENO = ['o7', 'o9', 'o10', 'o11', 'o12', 'o13'];
+   const sideProblems = (t: Json): string[] => {
+     const placed = (t.sections as Json[]).flatMap((x) => (x.parts as Json[]).filter((p) => p.role === 'view.picture').map((p) => [x.id, p.brief, p.when, p.side]));
+     const flags = (t.flags as string[]).filter((x) => x.startsWith('side_'));
+@@ -197,10 +200,10 @@ describe('task-525 C7 the From the side picture part', () => {
+     return [
+       ...(JSON.stringify(placed) === JSON.stringify(SIDED.map((o) => [o, 'VIEW-S', `side_${o}`, true])) ? [] : ['view.picture places']),
+       ...(JSON.stringify(flags) === JSON.stringify(SIDED.map((o) => `side_${o}`)) ? [] : ['side flags']),
+-      ...(JSON.stringify(owed) === JSON.stringify(RENO.map((o) => `${o} task-126`)) ? [] : ['VIEW-S owed']),
++      ...(owed.length === 0 ? [] : ['VIEW-S owed']),
+     ];
+   };
+-  it('the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes VIEW-S on the six renovation sections to task-126; planted: view.picture on o8, side_o8 declared, one VIEW-S entry missing', () => {
++  it('the table places view.picture under VIEW-S on exactly o1 to o5 and o7, o9 to o13, shown when side_<o>, declares exactly those side flags, and owes no VIEW-S entry (task-564 C1); planted: view.picture on o8, side_o8 declared, a VIEW-S owed entry added on o12', () => {
+     expect(sideProblems(table())).toEqual([]);
+     const a = clone(table());
+     ((a.sections as Json[]).find((x) => x.id === 'o8')!.parts as Json[]).push({ role: 'view.picture', brief: 'VIEW-S', content: 'lotview.side.label', side: true, when: 'side_o8' });
+@@ -209,7 +212,7 @@ describe('task-525 C7 the From the side picture part', () => {
+     (b.flags as string[]).push('side_o8');
+     expect(sideProblems(b)).toEqual(['side flags']);
+     const c = clone(table());
+-    c.owed = (c.owed as Json[]).filter((o) => !(o.brief === 'VIEW-S' && o.section === 'o12'));
++    (c.owed as Json[]).push({ brief: 'VIEW-S', section: 'o12', task: 'task-544', why: 'Planted: a side picture entry' });
+     expect(sideProblems(c)).toEqual(['VIEW-S owed']);
+   });
+   it('the gallery fixture (o1 both frames, o2 phone only) builds view.picture on o1 and o2 and on no other option', () => {
+diff --git a/src/tests/surfaces/report-page.logic.test.ts b/src/tests/surfaces/report-page.logic.test.ts
+index 25430a378051b7f590bc113b0fb719bb83322207..c1332fe7937f5dc6dfb38355ac223c66d6a31f9c 100644
+--- a/src/tests/surfaces/report-page.logic.test.ts
++++ b/src/tests/surfaces/report-page.logic.test.ts
+@@ -18,6 +18,7 @@ import { TARGETS } from '../../../scripts/surfaces/report-checks.mjs';
+ import { bylawRowsOf, pageBindings, projectStoredPage, type BylawResultRow, type StoredRow } from '../../lib/report-projection/project';
+ import bylawContract from '../../../scripts/surfaces/_schema/bylaw-results-contract.json';
+ import { CURRENT_SEED_SHAS } from '../../lib/report-projection/seed-shas';
++import { categoryCounts, type CountsPage } from '../../lib/report-projection/counts'; // task-564 C3 (T10)
+ import { makeLotStamp, makeStoredScenarioRow } from '../factories';
+ import { pickFooterText } from '../../components/surfaces/web/footerNode';
+ import { SEARCH_CONTENT } from '../../lib/surfaces/maxbld-web';
+@@ -230,12 +231,15 @@ const openCardProblems = (t: Json, card: (id: string) => Card): string[] => {
+ // WAITS); prior pin ['task-135', 'task-262', 'task-276', 'task-277', 'task-554', 'task-556'], prior title '... exactly the pinned 8'.
+ // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): task-556 leaves (its one owed entry R+24 closes: the house_details section places
+ // it); prior pin [..., 'task-288', 'task-556'], prior title '... exactly the pinned 7'.
+-const PINNED_OWNERS = ['task-126', 'task-135', 'task-262', 'task-276', 'task-277', 'task-288'];
++// task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7; decision RR-1336): task-126 leaves (folded BUILT; its six VIEW-S owed entries close, the
++// six renovation side keys landed at report-images.json and the task-544 note owns making the six pictures); prior pin ['task-126', 'task-135', 'task-262',
++// 'task-276', 'task-277', 'task-288'], prior title '... exactly the pinned 6'; prior twin plant task-126.
++const PINNED_OWNERS = ['task-135', 'task-262', 'task-276', 'task-277', 'task-288'];
+ 
+ describe('TG3 task-535: a tag names only open cards before its first bracket', () => {
+   const dir = path.join(ROOT, 'backlog/tasks');
+   const card = (id: string): Card => readCard(dir, id);
+-  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 6', () => {
++  it('every owner id of the committed table is LATER, WAITS or RUNNING with no dead label, and the owners are exactly the pinned 5', () => {
+     const t = table();
+     expect(openCardProblems(t, card)).toEqual([]);
+     const owners = [...new Set(tagRows(t).flatMap((r) => ownerIds(r.task)))].sort();
+@@ -248,7 +252,7 @@ describe('TG3 task-535: a tag names only open cards before its first bracket', (
+     (t.owed as Json[]).find((o) => o.task === 'task-288')!.task = 'task-554';
+     expect(ownersOf(t)).not.toEqual(PINNED_OWNERS);
+     const u = clone(table());
+-    (u.owed as Json[]).find((o) => o.task === 'task-126')!.task = 'task-99998';
++    (u.owed as Json[]).find((o) => o.task === 'task-288')!.task = 'task-99998';
+     expect(openCardProblems(u, card)).toEqual([expect.stringMatching(/^task-99998 \(no card file\)/)]);
+   });
+   it('a BUILT card before a bracket fails, by name', () => {
+@@ -338,7 +342,8 @@ describe('TG3b task-535: the 22 NO TASK gap rows and no retire row', () => {
+ // join, so 27 -> 33; prior title: 'TG4 task-345: the owed entries by section (27 after task-553 C2)'.
+ // task-554 (MF-142 C2, dated 2026-12-20; plan section 5 pin 4; RR-1018, RR-1225): one VIEW-S owed entry (task-126, the side picture) joins each of the six
+ // renovation sections; the six B17 entries are re-tagged task-288 and stay, so 33 -> 39; prior title: 'TG4 task-345: the owed entries by section (33 after task-138 C2)'.
+-describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', () => {
++// task-564 (MF-152 C1, dated 2026-12-23): the six VIEW-S entries close, 38 -> 32; prior title: 'TG4 task-345: the owed entries by section (39 after task-554 C2)'.
++describe('TG4 task-345: the owed entries by section (32 after task-564 C1)', () => {
+   // task-520 (MF-125 C2, dated 2026-12-11): the o1 and o2 B9.22 owed entries are closed; prior pin: o1 7, o2 7.
+   // task-525 (MF-135 C2, dated 2026-12-11): the GAL owed entries of o1 to o5 and o8 and the BP owed entries of o1 to o4 and o8 are closed (the gallery parts);
+   // prior pin: { o1: 6, o2: 6, o3: 14, o4: 14, o5: 6, o6: 1, o7: 4, o8: 7, footer: 1 }, 59 entries.
+@@ -355,10 +360,12 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', ()
+   // task-556 (MF-144 C2, dated 2026-12-21; PLAN-556-v5 section 5 pin table): R+24 closes, so o7 4 -> 3 and 39 -> 38; prior pin { ..., o7: 4, ... }, 39 entries,
+   // prior title 'the owed list holds 39 entries, pinned by section'.
+   // task-560 (MF-148 C4, dated 2026-12-22; RR-1287, RR-1270 item 4): o3 8 -> 7 (the D2 row closes) and ad_o2 1 (the per-caller serving row); the total holds at 38; prior pin { ..., o3: 8, ... } with no ad_o2.
+-  const PINNED = { o1: 2, o2: 1, o3: 7, ad_o2: 1, o4: 2, o5: 4, o6: 1, o7: 3, o8: 5, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 };
+-  it('the owed list holds 38 entries, pinned by section', () => {
++  // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7): the six VIEW-S entries (task-126) close, one on each of o7 and o9 to o13, so 38 -> 32;
++  // prior pin { ..., o7: 3, o9: 3, o10: 3, o11: 2, o12: 2, o13: 2 }, prior title 'the owed list holds 38 entries, pinned by section'.
++  const PINNED = { o1: 2, o2: 1, o3: 7, ad_o2: 1, o4: 2, o5: 4, o6: 1, o7: 2, o8: 5, o9: 2, o10: 2, o11: 1, o12: 1, o13: 1 };
++  it('the owed list holds 32 entries, pinned by section', () => {
+     expect(owedBySection(table())).toEqual(PINNED);
+-    expect((table().owed as Json[]).length).toBe(38); // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
++    expect((table().owed as Json[]).length).toBe(32); // task-564 C1: prior pin 38; // task-556 C2: prior pin 39; // task-554 C2: prior pin 33; task-138 C2: prior pin 27; // task-553 C2: prior pin 33; task-132 C3: prior pin 34; task-132 C2: prior pin 42; task-132 C1b: prior pin 43; task-525 C7: prior pin 48
+   });
+   it('dropping one owed entry breaks the pin', () => {
+     const t = clone(table());
+@@ -370,7 +377,8 @@ describe('TG4 task-345: the owed entries by section (39 after task-554 C2)', ()
+     (add.owed as Json[]).push({ brief: 'B17', section: 'o11', task: 'task-288', why: 'Planted: an extra entry' });
+     expect(owedBySection(add)).not.toEqual(PINNED);
+     const drop = clone(table());
+-    drop.owed = (drop.owed as Json[]).filter((o) => !(o.section === 'o11' && o.brief === 'VIEW-S'));
++    // task-564 C1 (dated 2026-12-23): the o11 VIEW-S entry is closed, so the drop plant removes the o11 B17 entry; prior plant brief 'VIEW-S'.
++    drop.owed = (drop.owed as Json[]).filter((o) => !(o.section === 'o11' && o.brief === 'B17'));
+     expect(owedBySection(drop)).not.toEqual(PINNED);
+   });
+ });
+@@ -2179,6 +2187,9 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
+   // task-554; the six B17 entries (the From above drawing) are tagged task-288 and the six VIEW-S entries (the side picture) task-126, one per section; each
+   // of the six holds lotview.above, above.label, side.label and view.picture (TA1 below holds the full form). Prior pin: viewProblems kept the entries tagged
+   // task-554 and expected the six B17 entries.
++  // task-564 (MF-152 C1, dated 2026-12-23; PLAN-564-v2 section 7; decision RR-1336): the six VIEW-S entries close (task-126 folded BUILT, the six side keys
++  // landed), so the VIEW-S arm expects none on the six; prior pin: the VIEW-S arm expected IDS.map((o) => o + ' task-126'), prior title 'T6: no owed entry
++  // tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: ...'.
+   const VIEW_ROLES = ['lotview.above', 'above.label', 'side.label', 'view.picture'];
+   const viewProblems = (t: Json): string[] => {
+     const owed = t.owed as Json[];
+@@ -2186,11 +2197,11 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
+     return [
+       ...owed.filter((e) => String(e.task).includes('task-554')).map((e) => `owed ${e.section} ${e.brief} tagged task-554`),
+       ...(JSON.stringify(of('B17')) === JSON.stringify(IDS.map((o) => `${o} task-288`)) ? [] : [`B17 entries: ${of('B17').join(', ')}`]),
+-      ...(JSON.stringify(of('VIEW-S')) === JSON.stringify(IDS.map((o) => `${o} task-126`)) ? [] : [`VIEW-S entries: ${of('VIEW-S').join(', ')}`]),
++      ...(of('VIEW-S').length === 0 ? [] : [`VIEW-S entries: ${of('VIEW-S').join(', ')}`]),
+       ...IDS.flatMap((o) => VIEW_ROLES.filter((r) => !(sec(t, o).parts as Json[]).some((p) => p.role === r)).map((r) => `${o}: no ${r}`)),
+     ];
+   };
+-  it('T6: no owed entry tagged task-554; the six B17 entries tagged task-288, the six VIEW-S entries task-126; the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126', () => {
++  it('T6: no owed entry tagged task-554; the six B17 entries tagged task-288; no VIEW-S entry on the six (task-564 C1); the view parts placed; planted: a B17 entry on o7 tagged task-554, the same entry tagged task-126, a VIEW-S entry re-added on o9', () => {
+     expect(viewProblems(table())).toEqual([]);
+     const t = clone(table());
+     (t.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-554';
+@@ -2198,6 +2209,10 @@ describe('task-138 the six renovation option sections (MF-141)', () => {
+     const w = clone(table());
+     (w.owed as Json[]).find((e) => e.brief === 'B17' && e.section === 'o7')!.task = 'task-126';
+     expect(viewProblems(w)).toEqual([expect.stringMatching(/^B17 entries: o7 task-126/)]);
++    // T6b (task-564 C1): one VIEW-S entry re-added on o9 fails by name.
++    const v = clone(table());
++    (v.owed as Json[]).push({ brief: 'VIEW-S', section: 'o9', task: 'task-126', why: 'Planted: a re-added side picture entry' });
++    expect(viewProblems(v)).toEqual(['VIEW-S entries: o9 task-126']);
+   });
+   // TA1 (task-554, PLAN-554-v4 section 3.1; RR-1224, RR-1225): the six hold the Option 1 view parts in its form, and the side flag of each is declared.
+   const o1Part = (role: string): Json => (sec(table(), 'o1').parts as Json[]).find((p) => p.role === role) as Json;
+@@ -2456,15 +2471,19 @@ describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
+   ];
+   const withCounts = (counts: unknown): Json => ({ ...clone(response()), counts });
+   const COUNTS_DEFECT = 'RR-PAGE response: counts is not the closed counts value';
++  // task-564 (MF-152 C3, dated 2026-12-23; PLAN-564-v2 section 2.8): the v21 response fixture now carries the server counts, so the authored response with
++  // no counts is that fixture with counts deleted (bare); prior pin: expect('counts' in response()).toBe(false) and buildPage(clone(response())) here.
++  const bare = (): Json => { const r = clone(response()); delete r.counts; return r; };
+   it('a valid counts and an authored response with no counts both pass', () => {
+     expect(problemsOf(() => buildPage(withCounts(COUNTS), reportCtx))).toEqual([]);
+-    expect('counts' in response()).toBe(false);
+-    expect(problemsOf(() => buildPage(clone(response()), reportCtx))).toEqual([]);
++    expect(response().counts).toEqual(COUNTS); // task-564 C3
++    expect('counts' in bare()).toBe(false);
++    expect(problemsOf(() => buildPage(bare(), reportCtx))).toEqual([]);
+   });
+   it('a ctx with no categories: no counts passes, and a sent counts raises no counts defect', () => {
+     const ctx = { ...reportCtx, page: { ...(reportCtx.page as Json) } } as typeof reportCtx;
+     delete (ctx.page as Json).categories;
+-    expect(problemsOf(() => buildPage(clone(response()), ctx))).toEqual([]);
++    expect(problemsOf(() => buildPage(bare(), ctx))).toEqual([]); // task-564 C3: prior clone(response())
+     expect(problemsOf(() => buildPage(withCounts([{ anything: 1 }]), ctx))).not.toContain(COUNTS_DEFECT);
+   });
+   it('refuses not an array, wrong order, an unknown category, a count of -1 or 1.5, a non-boolean locked, an empty word, a stray item key and a missing item', () => {
+@@ -2483,3 +2502,28 @@ describe('T31 task-557 the closed counts value in buildPage (MF-145)', () => {
+     for (const [label, counts] of bad) expect(problemsOf(() => buildPage(withCounts(counts), reportCtx)), label).toContain(COUNTS_DEFECT);
+   });
+ });
++
++// task-564 (MF-152 C3; PLAN-564-v2 sections 2.8 and 5 T10): the response fixtures of the v21 and entered states carry the server's counts, each equal to
++// what the server's own categoryCounts makes over that response and the page table (no house_details_entered flag, so Renovate reads 6, locked). The
++// renovation state carries none: it sets no house_details_entered flag, so categoryCounts would read Renovate locked over a page that shows the six
++// renovation cards, a state the server cannot produce. The other states are inline test views on the phone, not fixtures.
++describe('task-564 T10 the page goldens carry the server counts', () => {
++  const TEXTS = (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as Json).page as Record<string, string>;
++  const countsOf = (r: Json): unknown => categoryCounts({ page: table() as unknown as CountsPage, hidden: (r.hidden as string[]) ?? [], not_evaluated: (r.not_evaluated as string[]) ?? [], flags: r.flags as Record<string, unknown>, texts: TEXTS, vacant: false });
++  const goldens = (): Array<[string, Json]> => fs.readdirSync(GOLD).filter((n) => n.endsWith('.json')).sort()
++    .map((n) => [n, (JSON.parse(fs.readFileSync(path.join(GOLD, n), 'utf8')) as Json).response_fixture as Json]);
++  const countsProblems = (gs: Array<[string, Json]>): string[] => gs.flatMap(([n, r]) => {
++    const want = /^(v21|entered)\./.test(n);
++    if (!want) return r.counts === undefined ? [] : [`${n}: carries counts`];
++    return JSON.stringify(r.counts) === JSON.stringify(countsOf(r)) ? [] : [`${n}: counts differ from categoryCounts`];
++  });
++  it('T10 exactly the 8 v21 and entered page goldens carry counts, each equal to categoryCounts over its response and the table; the renovation golden carries none; planted: ren 6 read as 5', () => {
++    const gs = goldens();
++    expect(gs.filter(([, r]) => r.counts !== undefined).map(([n]) => n)).toEqual(['entered.admin.json', 'entered.mobile.json', 'entered.pdf.json', 'entered.web.json', 'v21.admin.json', 'v21.mobile.json', 'v21.pdf.json', 'v21.web.json']);
++    expect(countsProblems(gs)).toEqual([]);
++    expect((gs.find(([n]) => n === 'v21.mobile.json')![1].counts as Json[]).map((c) => [c.category, c.count, c.locked])).toEqual([['nb', 4, false], ['ren', 6, true], ['rent', 2, false]]);
++    const planted = clone(gs);
++    ((planted.find(([n]) => n === 'v21.web.json')![1].counts as Json[])[1] as Json).count = 5;
++    expect(countsProblems(planted)).toEqual(['v21.web.json: counts differ from categoryCounts']);
++  });
++});

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:59:00Z'
+updated_date: '2026-12-23T09:26:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -38,6 +38,7 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcchips564/REPORT.md
 priority: high
 type: build
 ordinal: 235210
@@ -725,4 +726,6 @@ Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrato
 2026-12-23 C4 (lane mcchips564): the three category chips: categoryChipsProps and chipSelected in ReportBinding.tsx (counts on PageView, CATEGORY_CHIP, house.form_h in SCREEN_CONTENT_KEYS), the third Renderer in the host's view branch only, six chip class strings in REPORT_PAGE_LAYOUT, house.form_h in the content file and the slice. T3, T12-T20. Departures: the lock Icon colour follows the chip text (ink, white on the pressed chip) so the mark stays visible when pressed; T20 reads the text rule with the press data removed (category is action data not in bindings.json non_display_keys, which is off the Files line). Also from C3: the T31 closed-counts test in report-page.logic was re-pinned to the fixture with counts deleted. Evidence: c4-red.txt, c4-generators.txt, c4-changed-lines.txt, c4-mobile.txt.
 
 2026-12-23 C5 (lane mcchips564): proof-slices.json load-failure-page becomes a suite row naming src/tests/surfaces/report-failure.logic.test.ts (D4, RR-1336; prior pointer notbuilt task-317, DROPPED), in its own code commit; T22 in proof-slice.logic. Evidence: c5-red.txt; c4-green.txt.
+
+2026-12-23 STATION PASS 7cbfee73b; M2 compare at 26093eb75 ran (o1 open 209, o3 open 203, o7 open 186; none ruled; the chips are not in the drawn compare pages); review inputs: in-out-single.txt (151044 bytes, 47 files), TASK, REPORT.md (seven differences from the plan) in docs/reports/lanes/2026-12-23/mcchips564/; waiting for the output review.
 <!-- SECTION:NOTES:END -->
