@@ -99,8 +99,13 @@ export function pictureFactsOf(lot: { columns: Record<string, unknown> }, valueO
 /** task-556 (MF-144, PLAN-556-v5 section 3.8): the renovation sections whose picture reads the entered house storeys (o7 keeps reno_back_storeys). */
 const ENTERED_STOREYS_OPTIONS: readonly string[] = ['o9', 'o10', 'o11', 'o12', 'o13'];
 /** task-574 (MF-161; fe.71): the renovation sections, whose scene reads the entered house storeys (o7 Addition Back included, RR-1346 answer 4; its saved
- *  picture keeps reno_back_storeys, the named exception). */
-const RENOVATION_OPTIONS: readonly string[] = ['o7', ...ENTERED_STOREYS_OPTIONS];
+ *  picture keeps reno_back_storeys, the named exception). C8 (GROUNDER-STATION-9): read from the page table, the option sections whose scenario is a
+ *  renovation one (o7 and o9 to o13), so no option literal is added (the option-literal scan, MF-148). Prior: the literal list ['o7', ...]. */
+const RENOVATION_OPTIONS: readonly string[] = Object.freeze(
+  (pageTable as unknown as { sections: { kind: string; id: string; scenario?: string }[] }).sections
+    .filter((x) => x.kind === 'option' && typeof x.scenario === 'string' && x.scenario.startsWith('renovation'))
+    .map((x) => x.id),
+);
 /** task-556: Expand Envelope, one storey more than the house (RR-1035). */
 const EXPAND_OPTION = SCENE_FACTS.expand.option;
 /** task-556: the base pictures take the 3-storey version for 3 storeys or more for now (RR-1039, pending the operator; one below the highest declared set,

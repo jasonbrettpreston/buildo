@@ -52,7 +52,9 @@ const repoFiles = (): Record<string, string> => Object.fromEntries(TREES.flatMap
 // task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 7): the ReportBinding.tsx entry leaves (STORY_OPTION_IDS moved into the page table's loader
 // rows); prior pin 'mobile/src/components/surfaces/ReportBinding.tsx': ['o1,o2,o3,o4,o5,o6,o7,o8'].
 const BASELINE: Record<string, string[]> = {
-  'src/lib/report-projection/pictures.ts': ['o10', 'o9,o10,o11,o12,o13'],
+  // task-574 C8 (MF-161, GROUNDER-STATION-9): the baseline shrinks by one entry: pictures.ts reads Expand Envelope from the page table's scene_facts
+  // (C2) and the renovation sections from its option sections (C8); prior ['o10', 'o9,o10,o11,o12,o13'].
+  'src/lib/report-projection/pictures.ts': ['o9,o10,o11,o12,o13'],
   'src/app/api/parcels/tracked/types.ts': ['o1'],
   'mobile/src/lib/trackedLots.ts': ['o1'],
 };
