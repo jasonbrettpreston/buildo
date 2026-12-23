@@ -323,6 +323,67 @@ describe('P7: tags, types, readings, switches, the exact ten ids and the parent 
   });
 });
 
+// MB-122 (task-570; RR-1340, operator, verbatim: "2. definitely b"): reading (b), the pitched peak where the by-law sets an
+// overall height limit and no main wall height limit. B_ROWS holds the plan section 3 texts (3.1 and 3.3), OLD_ROWS today's texts
+// (the parent of the build commit); both are run through in-memory seed copies, so the result table of fitted-pitched.json (b_table,
+// b_edges) is reproduced on either tree. SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-190, M-186, M-478, M-461.
+const B_ROWS: Record<string, string> = {
+  roof_allowance_pitched_m: 'if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(regulated(main_wall_height_m); l2(main_wall_height_m) − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) − lv(s1_floor_assembly_m) − lv(s2_first_floor_above_grade_m) + roof_pitch_a × half_span_a_m; height_max_m − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) − lv(s1_floor_assembly_m) − lv(s2_first_floor_above_grade_m)))',
+  main_wall_height_fit_pitched_m: 'if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(regulated(main_wall_height_m) and l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); if(regulated(main_wall_height_m); l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)); lv(s2_first_floor_above_grade_m) + wall_storeys_fit_pitched × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) + lv(s1_floor_assembly_m))))',
+};
+const OLD_ROWS: Record<string, string> = {
+  roof_allowance_pitched_m: 'if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); l2(main_wall_height_m) − min(wall_storeys; storeys_max) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) − lv(s1_floor_assembly_m) − lv(s2_first_floor_above_grade_m) + roof_pitch_a × half_span_a_m)',
+  main_wall_height_fit_pitched_m: 'if(gfa_pitched_m2 > gfa_pitched_a_m2; refuse(fitted_ridge_runs_other_way); if(regulated(main_wall_height_m) and l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m)) > l2(main_wall_height_m); refuse(fitted_main_wall_above_max); l2(main_wall_height_m) − (min(wall_storeys; storeys_max) − wall_storeys_fit_pitched) × (lv(s1_ceiling_min_m) + lv(s1_floor_assembly_m))))',
+};
+const B3 = ['roof_allowance_pitched_m', 'height_fit_pitched_m', 'main_wall_height_fit_pitched_m'];
+/** The seeds with the given row texts in place of the catalogue's (an in-memory copy; the files are never written). */
+function seedsWith(texts: Record<string, string>): Json {
+  const s = seeds();
+  for (const row of s.catalogue.rows as Json[]) if (texts[row.id]) row.expression = texts[row.id];
+  return s;
+}
+/** One stored figure in the table form: the number at 9 places, or status:reason. */
+const cell9 = (r: Json | undefined): number | string => (r?.status === 'computed' ? Math.round(r.value * 1e9) / 1e9 : `${r?.status}${r?.reason ? `:${r.reason}` : ''}`);
+const same9 = (got: (number | string)[], want: (number | string)[]) => got.length === want.length
+  && got.every((g, i) => (typeof g === 'number' && typeof want[i] === 'number' ? Math.abs(g - (want[i] as number)) <= 1e-9 : g === want[i]));
+/** A b_edges entry run on the given seeds: its Layer 2 cells set (null deletes; pitched_roof_slope_min in l2Options.shared, rows.js:244-252) or its rows injected. */
+function edgeRows(e: Json, s: Json): Json {
+  const input = JSON.parse(JSON.stringify(parcelInput(LOTS.get(e.lot) as Json, bt(s, e.type)))) as Json;
+  for (const [k, c] of Object.entries((e.cells ?? {}) as Record<string, Json | null>)) {
+    if (k === 'pitched_roof_slope_min') { input.l2Options.shared = { ...input.l2Options.shared }; if (c === null) delete input.l2Options.shared[k]; else input.l2Options.shared[k] = c; continue; }
+    const put = (o: Json) => { if (c === null) delete o[k]; else o[k] = c; };
+    put(input.l2);
+    const p = input.l2Options?.runs?.pitched;
+    if (p) put(p);
+  }
+  if (e.rows) return Object.fromEntries([...B3, 'storeys_max', 'height_max_m', 'roof_pitch_a'].map((f) => [f, R.runRow(f, { ...input, seeds: s, rows: e.rows })]));
+  return Object.fromEntries((S.buildParcelRows(input, s, META) as Json[]).map((x) => [x.field_id, x]));
+}
+
+describe('P8: reading (b), RR-1340 (MB-122)', () => {
+  it('T10a the result table: B_ROWS reproduce b of b_table and b_edges and OLD_ROWS reproduce c, on all 75 cases and every edge', () => {
+    const sb = seedsWith(B_ROWS); const so = seedsWith(OLD_ROWS);
+    const table = FIX.b_table as Json[];
+    expect([table.length, table.filter((t) => t.verdict !== 'unchanged').length]).toEqual([75, 6]);
+    for (const t of table) {
+      const [lot, type] = String(t.case).split('|');
+      const b = rowsOf(lot!, type!, undefined, sb); const o = rowsOf(lot!, type!, undefined, so);
+      expect([t.case, 'c', same9(B3.map((f) => cell9(o[f])), t.c)]).toEqual([t.case, 'c', true]);
+      expect([t.case, 'b', same9(B3.map((f) => cell9(b[f])), t.b ?? t.c)]).toEqual([t.case, 'b', true]);
+    }
+    for (const e of FIX.b_edges as Json[]) {
+      expect([e.id, 'c', same9(B3.map((f) => cell9(edgeRows(e, so)[f])), e.c)]).toEqual([e.id, 'c', true]);
+      expect([e.id, 'b', same9(B3.map((f) => cell9(edgeRows(e, sb)[f])), e.b)]).toEqual([e.id, 'b', true]);
+    }
+  });
+  it('T10a planted: one character of a B_ROWS text changed (the 2.512 storey height read twice) moves a b value (red)', () => {
+    const bad = { ...B_ROWS, roof_allowance_pitched_m: B_ROWS.roof_allowance_pitched_m!.replace('height_max_m − min(wall_storeys; storeys_max)', 'height_max_m − 2 × min(wall_storeys; storeys_max)') };
+    const r = rowsOf('A0289', 'detached_houseplex', undefined, seedsWith(bad));
+    const want = (FIX.b_table as Json[]).find((t) => t.case === 'A0289|detached_houseplex')!.b;
+    expect(same9(B3.map((f) => cell9(r[f])), want)).toBe(false);
+  });
+});
+
 // the parent hash, taken on the parent of the build commit (catalogue rows 0 to 139, switchboard rows 0 to 182, the eight audit entries with the Option 5 why text blanked)
 // named re-pin (MB-118, task-508): re-taken at commit D (7cdc9f5e9), where the gfa_max_m2 row gains its second revision and the floor switch row formula:unit_count:increment_3 is inserted inside switchboard rows 0 to 182 (was 094b2d0918a1622f2136aa38f1eecae5d5aace28c9adbd928d8295496609bbbc)
 // named re-pin (task-97, route ruling Sonnet-Rule-R97G): re-taken at commit C, where the planned edit of the catalogue row reno_fsi_room_m2 (row 113 of the rows array, inside catalogue rows 0 to 139) moves the hash; no other row, switch or audit entry moves (was 6fc25d7a4f5bebd1293c8a68113d010caeb18f231b072ad603b479f4f452a00a)
