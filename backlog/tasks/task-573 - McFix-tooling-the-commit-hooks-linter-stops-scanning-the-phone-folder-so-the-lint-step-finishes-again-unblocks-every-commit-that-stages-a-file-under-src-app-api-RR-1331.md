@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcfix573'
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:33:00Z'
+updated_date: '2026-12-23T05:01:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -310,4 +310,6 @@ regression#1 MED folded A later hang from an
 2026-12-23 C1 (lane mcfix573): biome.json files.includes gains the last entry !!mobile/** (git diff: 1 file, 2 insertions, 1 deletion; no other key). AFTER: the probe command finished in 0.23 s, error empty, signal null, status 0, Checked 1 file in 151ms (docs/reports/lanes/2026-12-23/mcfix573/AFTER.md). b2: npx lint-staged --allow-empty in a scratch export of the post-edit tree with the probe file staged: exit 0 in 0.61 s, signal null; with --verbose the biome line prints Checked 1 file in 138ms (B2.md). COVER: Checked 86 files in both the old tree b3058156e and the lane tree, zero diagnostics both, the file lists and both git lists identical (COVER.md). T1 red: T1 failed (expected 1, received 0), T2 passed (T1-RED.out); green is this commit's hook run.
 
 2026-12-23 T1 green: the landed commit 89f81af47; its pre-commit related run passed src/tests/biome-config.logic.test.ts (2 tests) (docs/reports/lanes/2026-12-23/mcfix573/T1-GREEN.out). Acceptance 1 to 5 met: 1 git diff biome.json (COVER.md); 2 T1-RED.out then T1-GREEN.out; 3 AFTER.md; 4 COVER.md; 5 the plan's checklist A to F section.
+
+2026-12-23 STATION PASS on db8b66620 (the merge of board commit d2eab431e, MF-158 moved under convert-on-touch): suite 31346 passed, 4 skipped, 0 failed. Output review inputs: the single-form review diff (check-lane-close.mjs --review-diff task-573 at db8b66620, 3,005 bytes over 2 files, within the 40,000-byte stop, exempt paths not counted, nothing cut) saved once as docs/reports/lanes/2026-12-23/mcfix573/in-out-single.txt beside the TASK file.
 <!-- SECTION:NOTES:END -->
