@@ -1,13 +1,13 @@
 ---
 id: TASK-567
 title: >-
-  McAdopt card: the 3D concepts window at best fit, the title beneath the
-  pictures when swiped up, no counter, the name bubble, the old gallery deleted
-  (ADOPT.CONCEPTS; RR-1264, RR-1268, RR-1272, RR-1286)
+  McAdopt card: the 3D concepts window as the mock draws it, shown only where an
+  option has its own pictures, counter and title swiped up, old gallery deleted
+  (ADOPT.CONCEPTS; RR-1293, RR-1296, RR-1303, RR-1355)
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -25,7 +25,7 @@ ordinal: 238210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Full title: McAdopt card: the 3D concepts window at best fit, the title beneath the pictures when swiped up, no counter, the name bubble, the old gallery deleted (ADOPT.CONCEPTS; RR-1264, RR-1268, RR-1272, RR-1286)
+Full title: McAdopt card: the 3D concepts window as the mock draws it, shown on an option only when it has its own pictures, with the counter and title swiped up, and the old gallery deleted (ADOPT.CONCEPTS; RR-1293, RR-1296, RR-1303, RR-1355)
 
 This card is ADOPT.CONCEPTS, card 9 of the 11 McAdopt cards.
 
@@ -44,7 +44,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: expected about 266,000 bytes of review diff, stop 325,000. R 148k, D 20k, G 10k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 270,000 bytes of review diff, high about 324,000, stop 325,000. R 135k, D 20k, G 10k, F 44k, x1.08. Sized before the plan, RR-1238; RR-1270 item 1.
 
 Order and dependencies: it depends on ADOPT.OPTION (task-566), task-544 and task-126. Card zero (task-558) is built and folded. task-126 carries the older trap hash, so it needs a new plan review round with a 15: line when it is next taken. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.BUILDIT (task-568) waits on this card.
 
@@ -68,12 +68,15 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #7 M7: the window is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 gallery() and selectSlide are deleted and every reader is changed or named not changed.
 - [ ] #9 Concept pictures open at best fit and the style is read from the file name.
-- [ ] #10 Swiped up, the title sits beneath the pictures in the BY-LAW SPECIFICATIONS type.
-- [ ] #11 No counter shows in any state, and no heart shows on the resting concepts.
+- [ ] #10 Swiped up, the title is DESIGN CONCEPTS above the pictures and the centre concept's name beneath (mock ctp=5, V34CT, RR-1303); the test sets ctp=5.
+- [ ] #11 Swiped up, the counter N of M shows on every concept image and never at rest or in the main viewer (RR-1296); the concept heart shows swiped up only (the heart is SAVE's).
 - [ ] #12 An expired cached link and a concept read error each show a visible state and leave the main picture drawn.
-- [ ] #13 The name bubble shows its three lines.
-- [ ] #14 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #15 The concepts window above the stage reads the same source of corner and storeys as the viewer (ADOPT.LOTSET, task-574) and leaves the model's state at rest when closed; a missing concept set shows the nearest set (RR-1346 answer 8).
+- [ ] #13 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #14 The concepts window above the stage reads the same source of corner and storeys as the viewer (ADOPT.LOTSET, task-574) and leaves the model's state at rest when closed; a missing concept set shows the nearest set (RR-1346 answer 8).
+- [ ] #15 The window shows on an option only when that option has its own concept pictures, and then exactly as the mock's window does: form C wide spread, 4:3 photos, drag, arrow keys, dots, a press on a neighbour brings it to the centre (M:8874-9160, 9449-9460); an option with none shows no window (RR-1355, RR-1323); sets of one, two and three concepts are handled.
+- [ ] #16 The concept set is the nearest declared set for the lot's corner or interior, storeys and lot-size band (SET stem M:8890: o1__detached_house-pitched__<corner|interior>__<n>storey__<band>__p<n>-<style>), nearest set when missing (RR-1346 answer 8).
+- [ ] #17 A concept with no plan carries no label at all (labOf M:8946).
+- [ ] #18 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -94,4 +97,6 @@ Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/repo
 Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1323, operator, verbatim: "No it does not - just when it has build prints associated with it"; RR-1321, operator, verbatim: "we only have 3D concepts a full set for option 1 detached - pitched roof - and not every 3D concept needs a build prints."; RR-1315): a 3D concept shows the Build chip only when build prints are associated with it; the reading under RR-1322 is wrong and is not used. The association stored today is the blueprint row of media_assets (kind blueprint, concept_asset_id naming its concept row, migrations/341_media_assets_picture_role_blueprint.sql). The page already carries it with no change: the concepts key sends each concept with blueprints[] (src/lib/report-projection/pictures.ts conceptsOf; src/lib/surfaces/report/core.ts ConceptView) and core.ts draws the blueprint part only when blueprints.length is above 0. Read "build prints associated" as blueprints.length > 0 on that concept and add no field. task-126 and task-544 change no response and no schema. The signed mock v34 agrees (labOf returns no chip for a concept with no plan). Only Option 1 (detached house, pitched roof) has 3D concepts and none has blueprints yet, so no chip shows until a blueprint-only import loads them later. The loaded Option 1 set has gaps: no corner 3-storey, no 4-storey, three interior 3-storey places missing (2000_3000 p3, 3000_4000 p1 and p2), and the interior 2-storey 2000_3000 place 1 holds only the farmhouse picture (the modern is held out); a lot with no concept in its cell shows no concepts window, and the window must handle sets of one or two concepts. This card's AC #11 "No counter shows in any state" reads against RR-1296 (counter back in the swiped-up view): the planner reconciles it. Undo: the operator names another association.
 
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): one acceptance line added before this card's plan: the concepts window reads the same corner and storeys as the viewer, and a missing set shows the nearest set (RR-1346, operator, verbatim: "8. NEarest set"). Nothing else is added: this card is at its size limit. It follows ADOPT.VIEWER-2 (task-576). Undo: remove the line.
+
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): corrected to the signed mock v34: swiped up the title is DESIGN CONCEPTS above with the concept name beneath (RR-1303), the counter N of M shows swiped up on every concept image (RR-1296); the window shows only on an option that has its own concept pictures (RR-1355); the name bubble moves to task-568 and the Tracked Lots row and the hearts to the new card ADOPT.SAVE; any description sentence that says no counter or three lines is superseded by these lines. Undo: restore the earlier lines from the board history before this card is planned.
 <!-- SECTION:NOTES:END -->

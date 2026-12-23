@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -39,7 +40,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: R 99k (about 51k x 1.5 = 77k, wiring 10k, tests 12k), D 6k, G 5k, F 44k. Expected about 198,000; high about 238,000; stop 250,000. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 215,000 bytes of review diff, high about 260,000, stop 260,000. R 111k, x1.08. Sized before the plan, RR-1238; RR-1270 item 1.
 
 Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
 
@@ -71,7 +72,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #15 A mirror test asserts the same N and corner reach the viewer, the renovation loader version and the renovation pictures.
 - [ ] #16 Parity: the six versions at rest on interior and corner, and one move, equal the mock headless (hash pins).
 - [ ] #17 The compare evidence at the M2 settings is green or ruled.
-- [ ] #18 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #18 The question screen has the short picture card, the amber prompt 'Add house details to calculate' (key shell.add_house_details_calculate) with the bobbing arrow, the bubble 'Existing house' without figures or heart, the rail hidden, and the panel resting lower and not draggable (prompt M:6477, panelTo guard M:6912).
+- [ ] #19 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #20 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
@@ -87,3 +90,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the renovation question screen is stated as the mock draws it (short picture card, prompt with the bobbing arrow, Existing house bubble, rail hidden, panel not draggable). Undo: restore the earlier lines from the board history before this card is planned.
+<!-- SECTION:NOTES:END -->

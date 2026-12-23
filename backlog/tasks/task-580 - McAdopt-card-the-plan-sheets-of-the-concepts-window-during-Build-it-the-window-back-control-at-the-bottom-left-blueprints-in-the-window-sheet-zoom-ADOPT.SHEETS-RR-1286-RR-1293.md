@@ -1,0 +1,78 @@
+---
+id: TASK-580
+title: >-
+  McAdopt card: the plan sheets of the concepts window during Build it, the
+  window back control at the bottom left, blueprints in the window, sheet zoom
+  (ADOPT.SHEETS; RR-1286, RR-1293)
+status: LATER
+assignee: []
+created_date: '2026-12-23T15:43:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-568
+priority: high
+type: build
+ordinal: 251210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: the plan sheets of the concepts window during Build it, the window's own back control at the bottom left, blueprints open in the window and the sheet zoom (ADOPT.SHEETS; RR-1286, RR-1293, RR-1290)
+
+This card is ADOPT.SHEETS, added to the McAdopt cards of the phone report adoption by the operator rulings RR-1352, RR-1354 and RR-1357 (card set: orchestrator decision RR-1357, Placement-Grounder-Q9), so that every behaviour of the approved mock sits on exactly one card.
+
+Why: no card owns the window's back (565's AC9 misplaced it); the plan sheets were a sentence on 568.
+
+Ruling: RR-1286: "(5) Back corner is Bottom Let" and "1 plain sheets"; RR-1293: "blueprints Open - 1 In the concepts window".
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock v34, pinned by sha at this card's plan; the mock's own code is the guide for the port, adapted to the phone and never pasted (RR-1354, RR-1278).
+
+Size: R 126k, D 5k, G 5k, F 44k: expected about 235,000, high about 286,000, stop 290,000. Sized at registration, RR-1238; RR-1270 item 1.
+
+Order (Placement-Grounder-Q9, orchestrator decision RR-1357): 574, 565, ADOPT.NAV, 575, 576, ADOPT.VIEWER-2B, 566, ADOPT.OPTPAGE, 567, 568, ADOPT.SHEETS, 577, 537, ADOPT.SAVE, then the switch-on cards. The cards share ReportBinding.tsx, ReportPageHost.tsx and reportPage.ts, so they run one after another, and each is planned only after the one before it folds.
+
+Ids claimed in the ledger: MF-167, round-310. FE ids are claimed at plan time.
+
+Source: the whole-mock inventories and the placement text in ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/ (INVENTORY-S1-shell.txt, INVENTORY-P2-option-page.txt, SCOPE-GROUNDER-V7.txt, PLACEMENT-GROUNDER-Q9.txt); every planner and every integration seat is given them (RR-1357).
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the plan sheets touches.
+- [ ] #4 M4: every field the plan sheets shows traces to the signed field table or a page-text key; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: the plan sheets is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 The window during Build it shows the plan sheets (wbi=1, M:8984, 9010), the drawn sheets in form H2 (bpf=h2; RR-1290 'I like H2'; V27BP M:9837-9932, MKBP M:9949-10127) where a concept has no uploaded sheet; uploaded sheet images come first (RR-1269 item 3).
+- [ ] #9 Blueprints open in the concepts window (bpo=1), not a panel (bpo=2 is earlier).
+- [ ] #10 The window's own back is a white pill with an arrow and the word Concepts (key gal.concepts), 48 high, at the bottom left (bkc=b, the default; M:8931, 9016-9019), shown only when the window holds sheets or key dimensions (backOn); it is not the report's back.
+- [ ] #11 The sheet close-up zooms by pinch or double tap to 2.5, max 3, and pans (zoomAt, unzoom M:9382-9395); a press on a sheet at rest pulls the window up.
+- [ ] #12 Build it from the swiped-up window returns the panel to rest, then builds on the main picture (activate M:9440-9446).
+- [ ] #13 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #14 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->

@@ -1,12 +1,13 @@
 ---
 id: TASK-565
 title: >-
-  McAdopt card: the mock's report frame on the phone, with the back button at
-  the bottom left and the 430 px column removed (ADOPT.SHELL; RR-1263, RR-1286)
+  McAdopt card: the mock report frame on the phone: top bar with heart and
+  settings button, settings sheet with Units, top bubble, 430 px column removed
+  (ADOPT.SHELL; RR-1263, RR-1349, RR-1352)
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T14:54:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -22,7 +23,7 @@ ordinal: 236210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Full title: McAdopt card: the mock's report frame on the phone, with the back button at the bottom left and the 430 px column removed (ADOPT.SHELL; RR-1263, RR-1286)
+Full title: McAdopt card: the mock's report frame on the phone: top bar with heart and settings button, settings sheet with Units, top bubble with cost note, 430 px column removed (ADOPT.SHELL; RR-1263, RR-1349, RR-1352)
 
 This card is ADOPT.SHELL, card 7 of the 11 McAdopt cards.
 
@@ -30,7 +31,7 @@ What it builds:
 1. The frame of the approved phone report mock on the phone report.
 2. A new mobile/src/lib/reportSizing.ts, which sizes the frame to the phone the way the mock does.
 3. The 430 px column goes: it is removed at mobile/src/constants/reportPage.ts:66, with its pin at mobile/__tests__/reportScreens.golden.test.ts:573.
-4. The back button sits at the bottom left. The operator wrote "Back corner is Bottom Let" in RR-1286, ruled as bottom left.
+4. The report's back button is the round 44 pt chevron at the top left of the top bar, as the mock draws it (M:6491). RR-1286's 'Back corner is Bottom Let' names the mock's bkc switch, the 3D concepts window's own back control; that control belongs to the plan sheets card.
 
 Not on this card: the loader (ADOPT.LOADER, task-564); the option component and the ad positions (ADOPT.OPTION, task-566); the concepts window (ADOPT.CONCEPTS, task-567); Build it (ADOPT.BUILDIT, task-568).
 
@@ -38,7 +39,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: expected about 220,000 bytes of review diff, stop 265,000. R 120k, D 15k, G 5k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 247,000 bytes of review diff, high about 298,000, stop 300,000. R 127k, D 15k, G 5k, F 44k, x1.08. Sized at registration, RR-1238.
 
 Order and dependencies: it depends on ADOPT.LOADER (task-564). Card zero (task-558) is built and folded. Cards 6 to 10 share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds. ADOPT.OPTION (task-566) waits on this card.
 
@@ -61,13 +62,19 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
 - [ ] #7 M7: the frame is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 reportSizing.ts exists and the 430 px column is gone; the golden pin is re-pinned with its prior value in a dated comment.
-- [ ] #9 The back button sits at the bottom left on every switch value.
-- [ ] #10 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #11 The picture slot holds the height the viewer needs on every phone height and width, and the swipe-up panel covers it and returns it at rest (the mock's panelTo).
-- [ ] #12 The opening's governed camera lands on the viewer's resting model (ADOPT.VIEWER-1, task-575).
-- [ ] #13 The settings button sits in the top bar as the mock draws it (the 44 pt round button at the right, label key shell.preferences) and opens the settings sheet with the mock's contents and motion; it is hidden where the mock hides it; its page-text keys are bound, none written in code.
-- [ ] #14 The three category chips (New Build, Rental Build, Renovate Existing) behave as the mock's: a press opens the category's first option and the viewer makes its move to it (ADOPT.VIEWER-2, task-576, draws the move), the locked Renovate chip opens the renovation question, the chips are hidden where the mock hides them, and each is proven at the mock's settings.
-- [ ] #15 The option chips under each category are the mock's toggles (mock railModel): New Build shows Flat roof, Secondary suite and the rear suite (garden suite, or laneway suite on a lane lot); Rental Build shows 6 Units and Flat roof; Renovate Existing shows two rows, Add on and Inside, of three chips each. Each combination of toggles selects one option, a locked combination shows the mock's lock and reason, a hidden option's chip is not offered, the pressed state follows the shown option, and the swipe-up page shows the selected option; every combination the report offers is tested against the mock's map.
+- [ ] #9 The report's back button is the round 44 pt chevron at the top left of the top bar, left of the address, on every switch value (as the mock: topBack, M:6491, CSS .v4-rb M:921); it keeps today's behaviour (history back, else Lookup), because the mock's own press is a stub toast (M:7030); the Back corner switch bkc (M:3199) is the 3D concepts window's own back (task-SHEETS), not this button.
+- [ ] #10 The picture card sits at the mock's size for every phone: x 16, top below the bar, width W minus 32, height by category, easing 0.3 s on a category change (measure M:6528-6558, setCard M:6559-6568); proven at heights 667, 740, 844, 932 and widths 360, 390 and tablet 768 by 1024 (phone height switch ph, width switch w), text 100, 130, 160 and 200 (M:6212-6228 scaleText, M:3416-3423).
+- [ ] #11 The opening's governed camera lands on the viewer's resting model (ADOPT.VIEWER-1, task-575).
+- [ ] #12 The settings button is the 44 pt round gear at the right of the top bar, label key shell.preferences (M:6493); it is hidden while a loader plays and Skip takes its place (ldUi M:7991-7994); the sheet is the mock's: grab bar, title from shell.preferences, close X (key summary.close), scrim tap closes, Escape closes (M:7041), slide-up 0.3 s, a Units control `sq ft | m²` with aria-pressed (M:6503-6506, 7043-7045), and the note shell.more_preferences_go_here beneath it (same sheet, M:6506).
+- [ ] #13 Units changes the bubble size figure, the swipe-up key tiles, the lot size and entered-size lines, the From above numbers and the name and loader bubble sizes (fmtArea M:6301, convertTiles M:7046-7052, setUnits M:7045, fmtSz M:8049, M:6418-6428); the closing counts do not change; the choice holds for the visit; test: units=m2 (M:6250) on the mock, __v12.state().bubble.figs against the app.
+- [ ] #14 The bar is the mock's: back circle 44, address pill 48 high with the address bold 16/20 on one line cut with an ellipsis (also with a 50-character address, stt=long), the lot heart inside the pill replacing the Track this lot button (M:6492), pressed toggles tracked with the pop (M:7019), a Tracked toast with Undo shows 4 seconds under the bar and Undo untracks (showSave/hideSave M:7263-7264, M:7014); the gear and the Skip pill never show together.
+- [ ] #15 The top bubble shows for the shown option its title (roof word dropped by rule, titleOf M:6289), the option heart beside it, two figures Max build size and Total build cost with a dash and 'Not yet evaluated' where a figure is missing (figsHTML M:6644-6653), the numbers rolling on an option change and the bubble popping (setBubble M:6655-6677), width min(300, 100% minus 60), 16 px radius; at the question screen it reads 'Existing house' with no figures or heart; its type, padding and place step down with k = clamp(min(w/390, h/844) x text size, 0.74, 1), labels never under 10 px (bubbleK M:6556-6558); compare reads __v12.state().bubble.
+- [ ] #16 The (i) beside Total build cost opens the one-line note (key shell.cost_estimate_from_sample), closes on a tap outside, Escape or Back, aria-expanded (openCostNote M:7267-7268, M:7013, M:7041); cleared on an option change.
+- [ ] #17 The MaxBLD wordmark sits at the picture card's bottom left at 13/16 (M:6481); it is the viewer's slot rule (task-575 handles its fade during the loader).
+- [ ] #18 Each shell literal has a page-text key: the back label (M:6491), Save this option, Categories (M:6495), About the total build cost, Change options (M:6475), Footprint in square feet, and the rear-suite lock sentence (M:6763); Escape closes the cost note, the settings sheet, then the panel (M:7041); the handle answers Enter and Space (task-NAV).
+- [ ] #19 The comparison harness starts the mock at the loader and at the landing (not only report&hint=0&ld=0, report-compare.mjs:36) and reads __v12.state() (M:10213) for the bar, gear, settings sheet, bubble and toast; the ELEMENT_MAP gains the groups topbar, gear, settings, bubble, toast and costnote (report-compare.mjs:83-94); `long` gets an app test page; the tablet and text 160 and 200 are measured (report-compare.mjs SWITCHES widens width to 768 and text already has 160 and 200).
+- [ ] #20 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #21 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -88,4 +95,6 @@ Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on th
 Dated note 2026-12-23 (orchestrator; RR-1349, operator, verbatim: "also ensure the settings button is capture and the chips for Rental Build, New Build and Renovate Existing"; orchestrator's reading, not a ruling): two acceptance lines added before this card's plan, for the top bar's settings button with its sheet and for the three category chips' behaviour. task-564 (built) draws the chips and their counts; the chip press was already this card's; holding a chip to light its part and the first-visit hint are on task-576. This card's scope grounder re-prices the size before the plan (RR-1238). Undo: remove the two lines.
 
 Dated note 2026-12-23 (orchestrator; RR-1350, operator, verbatim: "When you press rental build, two chips appear 6 Units and Flat roof and we you press them the animation changes depending on the option." and "Depending on the option selected the siwpe up page changes as per the mock"; orchestrator's reading, not a ruling): one acceptance line added before this card's plan, stating the option toggle chips in full as the mock's railModel has them. The viewer's move to the selected option is drawn by task-576; the swipe-up contents per option by task-566. Undo: remove the line.
+
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the card is rewritten to the mock: the report back button is the top-left chevron (RR-1286 names the 3D concepts window own back control, which moves to ADOPT.SHEETS); the top bar with the lot heart and Tracked toast, the settings sheet with Units, the top bubble with its cost note, the wordmark, the shell keys and the comparison harness foundation are added; the swipe-up panel, the three category chips and the option rail move to the new card ADOPT.NAV; the report category chips are plain words as the mock draws them (RR-1356); the size is re-priced with the standard x1.08. Undo: restore the earlier lines from the board history before this card is planned.
 <!-- SECTION:NOTES:END -->

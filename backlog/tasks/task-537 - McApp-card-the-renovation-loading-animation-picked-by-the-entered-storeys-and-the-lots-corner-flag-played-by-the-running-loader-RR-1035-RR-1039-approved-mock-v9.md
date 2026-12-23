@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-09T21:05:00Z'
-updated_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - McApp
   - LANE-PHONE
@@ -49,6 +49,8 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 - [ ] #8 The renovation loader takes corner from the shared source of ADOPT.LOTSET (task-574), with an unknown corner playing the interior version (RR-1040), and its engine from that card's keyed getter.
 - [ ] #9 It reads the shared renovation module of ADOPT.VIEWER-3 (task-577) and ports no renovation data of its own; the six versions (1, 2, 3 storeys by interior and corner) each have a frame test; an entered 3.5 plays the 3-storey version and 4 or more plays 3 (RR-1039).
 - [ ] #10 The mirror test of ADOPT.LOTSET includes the renovation loader's version and the renovation picture storeys.
+- [ ] #11 #11 The renovation loader hides chips, rail and panel and slides the panel off in 300 ms, the question screen gives way by one cross-fade, the opening 'Watch your house become options.' then the band The house / Ideas, the 4-row list with the head row pinned, Skip, the closing 'Six ideas. Tap to explore.' with the Unlocked chip and 'View ideas', landing on option-r1; it plays whole on the first Add details of a session and later answers do a short move (startReno M:8236-8343, answer M:6973-6982, sumHTML('reno') M:8398-8402).
+- [ ] #12 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -95,4 +97,6 @@ Dated note 2026-12-22 (Scope-Grounder-N8): the main closing's box, three numbers
 Dated note 2026-12-23 (Scope-Grounder-H5): the closing task-572 builds takes a kind parameter and carries the Unlocked word (build.close.unlocked) and mark; this card passes the unlocked kind and adds no second closing. Undo: delete this note.
 
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): three acceptance lines added before this card's plan. The renovation data port moves to ADOPT.VIEWER-3 (task-577), so this card's size is re-registered before its plan (RR-1238): expected about 192,000 (was 269,000), stop unchanged at 325,000 until the scope grounder of its own plan stage rules it. It runs last, after task-577. Open for the operator, not ruled: a 1 or 0.5 storey house plays the 1-storey loader while the saved pictures start at 2 storeys. Undo: remove the three lines and restore the size.
+
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the renovation loader run is stated as the mock plays it (opening, band, 4-row list, Skip, closing Six ideas, lands on option-r1, whole once per session); size about 223,000 expected, stop 275,000, re-priced before the plan (RR-1238). Undo: restore the earlier lines from the board history before this card is planned.
 <!-- SECTION:NOTES:END -->

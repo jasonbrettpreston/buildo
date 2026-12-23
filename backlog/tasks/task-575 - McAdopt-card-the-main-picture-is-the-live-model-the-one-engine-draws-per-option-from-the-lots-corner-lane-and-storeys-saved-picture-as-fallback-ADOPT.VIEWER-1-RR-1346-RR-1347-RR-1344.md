@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -39,7 +40,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: R 140k (V1 mock bytes about 76.6k x 1.5 = 115k, wiring 15k, compare and fixtures 10k), D 12k, G 5k, F 44k. Expected about 262,000; high about 318,000; stop 330,000. The planner may take the plate rules into card C if the stop line is reached before the plan (not after). Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 268,000 bytes of review diff, high about 326,000, stop 330,000. R 144k, x1.08. Sized before the plan, RR-1238; RR-1270 item 1.
 
 Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
 
@@ -75,7 +76,8 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #19 The page table's A4 frame and the generator declare the derived scene keys; `report-schema.mjs --check` is green.
 - [ ] #20 Dated notes are written on the FE-42 row of Spec 135, Spec 126 section 0b item 8, mcadopt-standard.md section 1 and the FE-48 row (what RR-1346 and RR-1347 supersede and what stays).
 - [ ] #21 The fit maths is ruled under the animation exception or carries a deviations[] row.
-- [ ] #22 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #22 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #23 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
@@ -91,3 +93,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): line M8 added; the size is re-priced. Undo: restore the earlier lines from the board history before this card is planned.
+<!-- SECTION:NOTES:END -->

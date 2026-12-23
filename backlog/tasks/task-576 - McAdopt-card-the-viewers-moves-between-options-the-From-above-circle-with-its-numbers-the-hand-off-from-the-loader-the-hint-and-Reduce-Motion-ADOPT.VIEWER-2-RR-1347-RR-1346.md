@@ -7,6 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -39,7 +40,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: R 137k (about 74k mock x 1.5 = 111k, wiring 12k, compare 14k), D 8k, G 5k, F 44k. Expected about 254,000; high about 309,000; stop 325,000. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 210,000 bytes of review diff, high about 253,000, stop 255,000. R 106k, D 8k, G 5k, F 44k, x1.08. Sized before the plan, RR-1238; RR-1270 item 1.
 
 Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
 
@@ -63,20 +64,22 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 A move between options runs the one planner under the motion rules (turn at most 55 degrees a second, no popping), by the shorter way round, and ends on the target's rest state.
 - [ ] #9 One soft pulse ring marks the changed part after a move.
-- [ ] #10 The From above circle sits at the bottom right of the card, rises in after rest (not at ren-0, not while moving or while the hint shows), draws the option from above, and its press state and label change (page-text keys).
-- [ ] #11 A press runs the overhead move in (tilt 90, about 1.6 s) and back (about 2.6 s); a press during the move turns it round; choosing another option while overhead returns the camera and then plays the move.
-- [ ] #12 The numbers on the model are exactly the From above labels from the server rows, in the chosen unit, upright, and never overlap one another, the bubble, the mark or the circle.
-- [ ] #13 The overhead frame is 43 against 37 deep with a lane, and the corner plate pivot is used on a corner lot.
-- [ ] #14 The hand-off: after the closing, the picture card cross-fades once (250 ms), the bubble, chips, row and panel settle to rest, and 700 ms later the hint or circle appears; the opening turn from the loader's last frame uses the same planner.
-- [ ] #15 The first-visit hint shows about 6 s, once per session, and goes on the first chip tap.
-- [ ] #16 Holding a chip lights the part it adds or changes.
-- [ ] #17 Place markers are not drawn (the mock's switch is off, RR-1174 (5)); recorded.
-- [ ] #18 Swiped up, the circle and numbers are hidden, and they return at rest.
-- [ ] #19 Reduce Motion: a move is a 220 ms cross-fade; the overhead changes at once; no hint or pulse motion.
-- [ ] #20 Parity: frames of three option moves and the overhead move at fixed times equal the mock's headless output (hash pins).
-- [ ] #21 The compare evidence at the M2 settings (including state rm) is green or ruled.
-- [ ] #22 New files are in engine-port-record.json; the FE-48 lock is green.
-- [ ] #23 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #10 The hand-off: after the closing, the picture card cross-fades once (250 ms), the bubble, chips, row and panel settle to rest, and 700 ms later the hint or circle appears; the opening turn from the loader's last frame uses the same planner.
+- [ ] #11 The first-visit hint shows about 6 s, once per session, and goes on the first chip tap.
+- [ ] #12 Holding a chip lights the part it adds or changes.
+- [ ] #13 Place markers are not drawn (the mock's switch is off, RR-1174 (5)); recorded.
+- [ ] #14 Reduce Motion: a move is a 220 ms cross-fade; the overhead changes at once; no hint or pulse motion.
+- [ ] #15 Parity: frames of three option moves and the overhead move at fixed times equal the mock's headless output (hash pins).
+- [ ] #16 The compare evidence at the M2 settings (including state rm) is green or ruled.
+- [ ] #17 New files are in engine-port-record.json; the FE-48 lock is green.
+- [ ] #18 The hint 'Change options' (key, not a literal, M:6475) shows once per session in memory, goes on the first chip tap, the first user scroll of the rail or after 6 s, never at the renovation question or when the rail is off; the circle waits 260 ms after it goes (maybeShowHint M:7067-7073, hideHint M:7074-7078).
+- [ ] #19 A hold on a rail chip fires at 350 ms and the following tap does not choose; the context menu is off (holdOn M:7346-7355, HOLD_MS M:7336).
+- [ ] #20 On an option change the card height, panel, content cross-fade, rail and bubble numbers change together, and the pulse, circle, hold and cost note clear (choose M:6951-6972).
+- [ ] #21 Skip shows from the first frame of the loader and replaces the gear; a press ends the story and cross-fades to the closing (skip M:8344-8356, ldUi M:7991) (DECISION D2).
+- [ ] #22 The closing carries the sponsor line over the button only when per-user data names a sponsor (csp=2, spAdd/spPlace M:8460-8468; RR-1287); a tap elsewhere on the closing nudges the button, not under Reduce Motion (nudgeGo M:8470); nothing taps through.
+- [ ] #23 Under Reduce Motion the report opens on the landing option, a move is a 220 ms cross-fade (moveTo M:6713-6722) (subject to OPERATOR Q3).
+- [ ] #24 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
+- [ ] #25 The checklist stages A to F are in the plan (RR-1242).
 <!-- AC:END -->
 
 ## Definition of Done
@@ -92,3 +95,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the From above circle, its overhead move and the numbers on the model move to the new card ADOPT.VIEWER-2B; the hint and hold details, the option-change choreography, Skip from the first frame, the closing sponsor line and nudge, and the Reduce Motion landing are added. Undo: restore the earlier lines from the board history before this card is planned.
+<!-- SECTION:NOTES:END -->

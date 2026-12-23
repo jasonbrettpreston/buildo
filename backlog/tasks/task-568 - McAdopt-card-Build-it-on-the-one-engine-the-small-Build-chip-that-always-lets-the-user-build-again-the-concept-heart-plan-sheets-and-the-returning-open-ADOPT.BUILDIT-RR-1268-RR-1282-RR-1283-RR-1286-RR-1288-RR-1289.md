@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T14:50:00Z'
+updated_date: '2026-12-23T15:43:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -47,7 +47,7 @@ Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
 Design source: the approved phone report mock, pinned by sha at this card's plan.
 
-Size: expected about 182,000 bytes of review diff, stop 220,000. R 100k, D 5k, G 3k, F 44k. Sized at registration, RR-1238; RR-1270 item 1.
+Size: expected about 212,000 bytes of review diff, high about 256,000, stop 260,000. R 111k, D 5k, G 3k, F 44k, x1.08. Sized before the plan, RR-1238; RR-1270 item 1.
 
 Order and dependencies: it depends on ADOPT.CONCEPTS (task-567), ADOPT.ENGINE-2 (task-563) and ADOPT.STORED (task-569), whose saved-concept write it uses. Card zero (task-558) is built and folded. It is planned only after ADOPT.CONCEPTS folds.
 
@@ -72,14 +72,14 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #8 For an uploaded concept, Build it draws from a short data file of pre-built sections; the plan records how it settled the concept data file form.
 - [ ] #9 The chip is small, bottom left, and reads Build with no arrow.
 - [ ] #10 One press builds again from every state after a build: at rest, swiped up, after viewing the image, after the blueprints, and after changing concept and coming back.
-- [ ] #11 The chip word per state comes from one data value, and both readings pass a test with that value switched.
-- [ ] #12 The concept heart shows in the swiped-up view and in the builder's top bubble, saves the same concept in both, stays in step, never shows on the resting concepts and never meets the chip; it has a busy state and the heart.failed line.
-- [ ] #13 The window during Build it shows plan sheets.
-- [ ] #14 Opened from Tracked Lots, the report opens on the saved option with the saved concept first.
-- [ ] #15 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #16 Build it's stage is the viewer's stage and the lot's corner, lane and real size drive its fit, never the mock's fixed sample lot.
-- [ ] #17 Build it's turn by touch, its glide after release and the rotation control work as in the mock.
-- [ ] #18 The hearts and the top bubble sit as the mock draws them.
+- [ ] #11 The chip word follows After a build 2 (abd=2, RR-1293): it reads Build whenever the concept image shows and Blueprints only while the built model is on the main picture and the panel is not full (labOf M:8946, V33AB.again M:9328-9330); a press builds again from every state after a build.
+- [ ] #12 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #13 Build it's stage is the viewer's stage and the lot's corner, lane and real size drive its fit, never the mock's fixed sample lot.
+- [ ] #14 Build it's turn by touch, its glide after release and the rotation control work as in the mock.
+- [ ] #15 The name bubble after a build shows two lines (nbd=4): the style, then '{fitted} of {max} sq ft max build' with the fitted figure bold as the main bubble's figures (bfg=2) and the heart beside the title (nbh=1); three lines are earlier; fitted = floor(max x 0.97 / 10) x 10 by the sample rule; it reads the shown option's own max build (V30NB/V31NB/V32NB M:8744-8830); it steps the options bubble and wordmark aside and back (V29NB, V23LA.start M:9745).
+- [ ] #16 From above in Build mode shows the concept's own dimensions and numbers, and the numbers leave with the card's fade (RR-1230: 'If this stays available during build mode it must reflect the actual dimesions from the 3D concept.'; ovPose, conceptNums M:9750-9770).
+- [ ] #17 Under Reduce Motion Build it shows the finished still at the concept angle: no descent, no turn (M:9746).
+- [ ] #18 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -110,4 +110,6 @@ Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1323, operator, verbat
 Dated note 2026-12-23 (Scope-Grounder-H5): with task-565 it owns the governed opening camera and the stage height gap; task-572 leaves camAt4's constant 440 as it is. Undo: delete this note.
 
 Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): three acceptance lines added before this card's plan (Build it on the viewer's stage with the lot's real corner, lane and size; turn by touch; hearts and top bubble). The report's 13 options against the engine's 8 rows moves to ADOPT.VIEWER-1 (task-575) and ADOPT.VIEWER-3 (task-577). Size re-registered before the plan (RR-1238): expected about 238,000, stop 255,000 (was 227,000 and 240,000). It follows ADOPT.VIEWER-2 (task-576). Undo: remove the three lines and restore the size.
+
+Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): the chip word follows After a build 2 (RR-1293): the both-readings line is replaced; the name bubble (two lines, RR-1293), the Build-mode From above and the Reduce Motion still are added; the plan sheets and the window own back control move to the new card ADOPT.SHEETS; the hearts and the returning open move to the new card ADOPT.SAVE; any description sentence that calls the chip reading open is superseded. Undo: restore the earlier lines from the board history before this card is planned.
 <!-- SECTION:NOTES:END -->
