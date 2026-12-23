@@ -6,7 +6,7 @@ Plan: PLAN-572-v2 in the card (sections 0-15). Brief sha 4b1aabc7.
 - [x] E1 NEXT.md checklist (this file) + wide related run at first edit
 - [x] E2 off-list path / size over a line / contradiction: report, go on
 - [x] E3 station before the output review; reviewer file committed before any fix
-- [ ] E4 reviewer brief = orchestrator's; re-issued record takes next number
+- [x] E4 reviewer brief = orchestrator's; re-issued record takes next number
 - [ ] E5 close/fold: NOT this lane run (orchestrator)
 - [ ] E6 no board write after push line
 - [x] F1 counts from files, unverified marked
@@ -21,7 +21,9 @@ Plan: PLAN-572-v2 in the card (sections 0-15). Brief sha 4b1aabc7.
 - [x] 6 self-skeptical PASS/FAIL list 5-10 items
 - [x] 7 station suite (PASS 463434b5c after two fixes) -> STATION.pass
 - [x] 8 review inputs (uncommitted, see REPORT) (in-out-single.txt + TASK) -> hand back
-- [ ] 9 reviewer text saved by save-report (after orchestrator sends it)
+- [x] 9 GROUNDER.md saved by save-report (3142d8649); review fix c9fd51871; FIX-CHECK.md (d768d710e); station PASS c9fd51871
+- [ ] 10 the operator phone walk (plan s13): owed, requested with the review result
+- [x] 11 (lane part) m3-close.txt green, M5 numstat, task-545 lines 5-11 answer handed to task-545; fold, board, push = orchestrator
 
 ## Size (registered 285,000 / stop-report 315,000 / stop 345,000; plan 314,500)
 | commit | hash | total |
@@ -78,3 +80,11 @@ Size by commit: C0 9,729; C1 52,896; C2 85,975; C3a 356,872 (evidence bloat) -> 
 ## Station fix (2026-12-23)
 - Station on c5d145c64 FAILED at mobile-tests: engineParity.logic (not on the Files line, not in my wide set) hashes SIZE.of's record; C3a's added `k` member moved the size.740.360 hash. Fix (true intent: no change to the ported size record): SIZE.of returns its prior record; the narrow factor moves to SIZE.kOf inside the port (same literals, same order, F10b green); listHOf/bubble sizing (buildFrame.ts the `half` helper) reads SIZE.kOf. Commit C7 below.
 - Station on b7c745fd7 FAILED at suite: surface-conformance C-2b reads ellipsizeMode="tail" (BuildAnimation.tsx:188 C5 count word, :344 C3a starter address) as display text (ellipsizeMode is not in bindings.json non_display_keys). Fix: a module prop object CUT spread on both Text nodes (the same form as the word row's fit object, which C-2b does not flag); tests unchanged (they read props.ellipsizeMode). Commit C8.
+
+## Review round 1 and close (2026-12-23)
+- Output-Grounder-T7: 12 findings, all fixed at c9fd518710fd33c8204baefb5f0c7759e616fef0 (17 files; fix-r1-red.txt then fix-r1-green.txt). Wide phone run 444/444.
+- First fix commit refused by gate J; retried with a Spec-diff N-A line (the entitlement descriptor cite moved 354 to 362).
+- Station PASS c9fd51871. FIX-CHECK.md and STATION.pass d768d710e; TRIAGE.md dab86d631.
+- check-lane-close --outcomes: checked 12 ids; quote-moved lines only, each quote checked on its line at the Reviewed commit 3b7898a8e.
+- Final size 341,600 (stop 345,000). Card BUILT; #8 open (task-545), #18 not met as written (plan s14 item 3).
+- No commit under a covered path after c9fd51871.

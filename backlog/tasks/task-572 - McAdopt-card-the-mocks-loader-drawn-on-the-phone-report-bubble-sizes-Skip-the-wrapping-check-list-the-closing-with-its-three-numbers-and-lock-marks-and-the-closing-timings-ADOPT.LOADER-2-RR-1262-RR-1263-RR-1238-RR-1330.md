@@ -4,11 +4,11 @@ title: >-
   McAdopt card: the mock's loader drawn on the phone report: bubble sizes, Skip,
   the wrapping check list, the closing with its three numbers and lock marks,
   and the closing timings (ADOPT.LOADER-2; RR-1262, RR-1263, RR-1238, RR-1330)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T14:06:00Z'
+updated_date: '2026-12-23T14:10:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -34,6 +34,10 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcloader572/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcloader572/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcloader572/TRIAGE.md
+  - docs/reports/lanes/2026-12-23/mcloader572/FIX-CHECK.md
 priority: high
 type: build
 ordinal: 243210
@@ -80,38 +84,38 @@ Dated note 2026-12-23 (lane mcloader572, output review round 1, review#4 and #5;
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
-- [ ] #2 M2: not applicable, the compare drives the mock at rest with no loader (report-compare.mjs:37) and pairs option containers, so it cannot see a loader or a closing; the evidence is frame tests at the mock's times.
-- [ ] #3 M3: the schema check is green at the first step and at close; RS-13 strict as the standard states for any option accepted.
-- [ ] #4 M4: every field the loader and the closing show traces to the signed field table or a page-text key.
-- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the removed cover named and the existing components named as reused.
-- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
-- [ ] #7 M7: the loader is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [x] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [x] #2 M2: not applicable, the compare drives the mock at rest with no loader (report-compare.mjs:37) and pairs option containers, so it cannot see a loader or a closing; the evidence is frame tests at the mock's times.
+- [x] #3 M3: the schema check is green at the first step and at close; RS-13 strict as the standard states for any option accepted.
+- [x] #4 M4: every field the loader and the closing show traces to the signed field table or a page-text key.
+- [x] #5 M5: lines added and removed in the three named source trees are reported, with the removed cover named and the existing components named as reused.
+- [x] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [x] #7 M7: the loader is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 Item 3 of task-545 is superseded by this card; its acceptance lines 5 to 11 are answered not applicable at its close, citing this card.
-- [ ] #9 The loader bubble draws in its three size classes from SIZE.of, with the starter state and the working word, proven at each class (phone heights under 770, 770 to 899, 900 and over) and at a width under 375.
-- [ ] #10 The Skip pill sits in the top bar and shows from the loader's first frame by the server's after_ms; it ends the story at once and goes to the closing, and the closing's View report button opens the report; with the page not in, the stage holds its last frame with the holding end area until it arrives; under Reduce Motion no loader plays, so no Skip and no closing (mock :7434).
-- [ ] #11 The check list draws 3, 2 or 0 rows by phone height as the mock does (listRowsOf, noListBelowH 700); a row is one line and a long row is cut; none wraps (mock :7601, RR-1198).
-- [ ] #12 The closing draws the brand line, Your report is ready, the headline, the three numbers from counts with the Locked or Unlocked mark and the View report button, in one closing with a kind parameter; a zero count draws 0 and a missing counts list draws no number row; the closing waits for the page; the Mock 10 cover is gone.
-- [ ] #13 The closing timings are rows of BUILD_TIMING (a close group) and BUILD_STAGE.listWin, equal to the mock's values (:3322, :3343, :3344, :3372, :3441); buildFrame.ts types none of them; no second timing table exists; a test proves the last piece lands settleBeat before the closing.
-- [ ] #14 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #15 The intro and the band of the opening are drawn as the mock draws them (introFrame, bandFrame); no caption is drawn.
-- [ ] #16 The twenty-five mock-only words (the ten of the ruling's Q4, the fourteen Trade words and build.bubble.start.unit) are added under the mock's keys to the F02 content file; the content-key pins are re-pinned with prior-pin comments.
-- [ ] #17 The emit step checks each loader row is an object with a string key and option and the pinned length, with a test that plants a bad row (RR-1018 note of 2026-12-23).
+- [x] #9 The loader bubble draws in its three size classes from SIZE.of, with the starter state and the working word, proven at each class (phone heights under 770, 770 to 899, 900 and over) and at a width under 375.
+- [x] #10 The Skip pill sits in the top bar and shows from the loader's first frame by the server's after_ms; it ends the story at once and goes to the closing, and the closing's View report button opens the report; with the page not in, the stage holds its last frame with the holding end area until it arrives; under Reduce Motion no loader plays, so no Skip and no closing (mock :7434).
+- [x] #11 The check list draws 3, 2 or 0 rows by phone height as the mock does (listRowsOf, noListBelowH 700); a row is one line and a long row is cut; none wraps (mock :7601, RR-1198).
+- [x] #12 The closing draws the brand line, Your report is ready, the headline, the three numbers from counts with the Locked or Unlocked mark and the View report button, in one closing with a kind parameter; a zero count draws 0 and a missing counts list draws no number row; the closing waits for the page; the Mock 10 cover is gone.
+- [x] #13 The closing timings are rows of BUILD_TIMING (a close group) and BUILD_STAGE.listWin, equal to the mock's values (:3322, :3343, :3344, :3372, :3441); buildFrame.ts types none of them; no second timing table exists; a test proves the last piece lands settleBeat before the closing.
+- [x] #14 The checklist stages A to F are in the plan (RR-1242).
+- [x] #15 The intro and the band of the opening are drawn as the mock draws them (introFrame, bandFrame); no caption is drawn.
+- [x] #16 The twenty-five mock-only words (the ten of the ruling's Q4, the fourteen Trade words and build.bubble.start.unit) are added under the mock's keys to the F02 content file; the content-key pins are re-pinned with prior-pin comments.
+- [x] #17 The emit step checks each loader row is an object with a string key and option and the pinned length, with a test that plants a bad row (RR-1018 note of 2026-12-23).
 - [ ] #18 The working word follows the mock's Trade plan (wordsOpen): changes 1.0 to 2.0 seconds apart, never the same word twice running, a 150 ms cross-fade, holds the last word until the closing, drawn at the right of the size row, and at text scale above 1 on its own line, right-aligned, cut at 200 percent.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -709,3 +713,32 @@ Card text readings ruled by the plan grounder:
 
 2026-12-23 output review round 1: FIX-CHECK.md (Output-Grounder-T7, 25 Fixed lines at c9fd51871, all 12 findings) saved by save-report, byte-identical; STATION.pass of the fix c9fd51871 committed with it.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcloader572, MF-159, ADOPT.LOADER-2): the phone report's loader drawn as the mock v34 draws it: the bubble by phone size (SIZE.of classes 1 to 3) with the address starter and the working word on the Trade plan; the opening's intro and the progress band; the check list by phone height (3, 2 or 0 rows, one line each); the tick, Achieved, the Max Build label and the Mock 10 cover deleted; the closing at 35.3 s (CLOSE_AT): the report card grows over the stage with the brand line, the ready line, the headline, the three server counts (a locked count above 0 dimmed with Lock and Locked, 0 dimmed with no chip) and View report with the dates line; the Skip pill in the top bar from the server's after_ms, which ends the story at once and goes to the closing once the page is in; Reduce Motion: the house at rest, the still list and the end-area View report, no Skip and no closing.
+
+Work commits: C0 04912c28e, C1 3bc7c0613, C2 da09fd0b9, C3a 27ba6fc0b (evidence trimmed 2f4e1678a), C3b 33ab8e643, C4 fba736982, C5 c917784bb, C6 c5d145c64; station fixes b7c745fd7 (engine parity: SIZE.of's record restored, SIZE.kOf) and 463434b5c (surface conformance C-2b: ellipsizeMode as a prop object); records d7ffb72dd, review inputs 3b7898a8e (in-out-single.txt, 329,737 bytes over 47 files); grounder file 3142d8649; review fix c9fd51871; round records d768d710e (STATION.pass, FIX-CHECK.md) and dab86d631 (TRIAGE.md).
+Size: 341,600 at c9fd51871 (check-lane-close --review-diff), over the 315,000 report line from C6 on, under the 345,000 stop.
+Station: FAIL c5d145c64 (engineParity), FAIL b7c745fd7 (surface-conformance C-2b), PASS 463434b5c, PASS c9fd51871.
+M5 (#5): mobile/src +672 -308, src/lib 0, src/components 0 (git diff --numstat 76bfe948e..c9fd51871); mobile/app +7 -2, scripts/surfaces +46 -8. Deleted: the cover tree, the cover helpers and keys, most of the BUILD_STAGE cover block, the tick, the Achieved forms and the Max Build label. Reused: COMPONENTS (View, Text, Button, Icon, SvgXml), the end area's classes, the page box class (closeLayer by reference), the Track and report tokens.
+M3 (#3): report-schema.mjs --check exit 0 at the first step (m3-first.txt) and at close (docs/reports/lanes/2026-12-23/mcloader572/m3-close.txt): RS-13 WARN (12), RS-14 PASS; accepted is empty.
+task-545 (#8): its acceptance lines 5 to 11 are answered not applicable, citing task-572, which supersedes its item 3; the tick of #8 waits for task-545's own close (owner task-545).
+Not met at the close: #18 as written: at text scale above 1 the working word stays on the size line, cut with an ellipsis, by the ruled departure of plan section 14 item 3 (the reviewer dropped it as settled); the undo is in section 14. Nothing is claimed as seen on a device: the operator's phone walk (plan section 13) is owed.
+Departures (NEXT.md, each E2, reversible): T14, T10 to T13 and the T40 remount in reportChecked.behaviour; listSizeOf kept; BA7, BA16, BA19, BA21, BA24, BA8 and BA9 re-pins outside plan section 7; the route does not add onOpen to the story object; the card's Files line widened (dated note) for the entitlement call-site cite moved to :362 by review#4.
+Hand-overs: task-537 passes the unlocked kind (CLOSE_KINDS unlocked) and owns the renovation headline and button words; task-545 answers its lines 5 to 11; task-565 is the next card that edits useParcelLookup.ts and the route.
+UNVERIFIED on a device: the intro's fade drawn as three layered fills, the Skip pill, the closing chip, adjustsFontSizeToFit of the working word, the closing grow at three heights, 200 percent text.
+Validation (the reviewer's, GROUNDER.md "## Validation"):
+- plan: rows T1 to T42 read; T13, T16, T20, T41 gaps became findings 1, 7 and 8.
+- findings: ReportPageHost.tsx:250, buildFrame.ts:630, BuildAnimation.tsx:175 and 206, useParcelLookup.ts:180, [parcelId].tsx:84, reportPage.ts:88, 481, 492 and 544, build-animation-content.logic.test.ts:166, buildAnimation.behaviour.test.tsx:707.
+- descriptors: none.
+- milestone: M1 to M7 answered in plan section 11.
+- exploit: Skip with after_ms above 0, list row wrap, planted loader row, narrow factor, counts 0, null or absent, Reduce Motion, late page, backgrounded app, thrown closing frame, clock set back.
+
+Review round 1: 12 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcloader572/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcloader572/TRIAGE.md
+
+review#1 MED fixed c9fd518
+review#6 MED fixed c9fd518
+review#9 MED fixed c9fd518
+<!-- SECTION:FINAL_SUMMARY:END -->
