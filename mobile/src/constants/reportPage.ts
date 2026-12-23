@@ -436,7 +436,15 @@ export const REPORT_PAGE_LAYOUT = {
  *  border-report-line bg-report-card px-[12px] py-[10px]'; cardId '... font-semibold text-report-ink tabular-nums'; cardTitle '... font-normal
  *  text-report-muted'; listWin 'mt-[12px] ...' with no shadow; listRow and stillRow pl-[30px]; listText and listTextOn with no tracking; the cover keys
  *  cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, glanceList, glanceItem and glanceTitle were REPORT_PAGE_LAYOUT's by
- *  reference. */
+ *  reference.
+ *  task-572 (MF-159; PLAN-572-v2 section 2.11; the approved phone report mock v34, a reference never copied): the loader bubble by size class (label1-3,
+ *  mock .v16-lf2.bz1-bz3 :1806-1815: 292, 304 or 316 wide at most, 54, 60 or 66 high at least, radius 16-18, 5/14 padding); its first row the option's
+ *  number badge and name, its second the size digits and unit with the working word at the right (word1-3: 12.5/18, 13/18, 13.5/19; the text sizes
+ *  as styles from buildFrame.bubbleOf, scaled under 375 points); the starter (the pin, the address cut to one line, the by-law count and its unit); the
+ *  intro over the stage's top (mock .v16-op.b :1757-1758, :1752-1754); the band above the stage (mock .v16-band.b :1739-1742). Prior values kept as text:
+ *  labelText 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small'; labelOption
+ *  'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft'; labelTitle 'text-[18px] leading-[24px] font-bold tracking-[-0.27px]
+ *  text-report-ink'; listClip 'relative h-[168px] overflow-hidden' (its height now by style, listClipHOf). */
 export const BUILD_STAGE_LAYOUT = {
   root: 'w-full px-[16px] pt-[4px]',
   stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
@@ -444,10 +452,38 @@ export const BUILD_STAGE_LAYOUT = {
   wordmark: 'absolute bottom-[14px] left-[16px] text-[13px] leading-[16px] font-extrabold tracking-[-0.39px] text-report-ink',
   wordmarkTail: 'font-extrabold text-report-wordmark',
   label: 'absolute top-[14px] left-[14px] right-[14px] items-start',
-  labelText: 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small',
-  labelMove: 'gap-[1px]',
-  labelOption: 'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft',
-  labelTitle: 'text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink',
+  label1: 'w-full max-w-[292px] min-h-[54px] justify-center rounded-[16px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  label2: 'w-full max-w-[304px] min-h-[60px] justify-center rounded-[17px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  label3: 'w-full max-w-[316px] min-h-[66px] justify-center rounded-[18px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  labelMove: 'gap-[0px]',
+  labelRow1: 'flex-row items-center gap-[8px]',
+  labelRow2: 'flex-row items-center justify-between gap-[8px]',
+  labelBadge: 'items-center justify-center rounded-full bg-report-ink',
+  labelBadgeText: 'text-center font-bold text-report-card tabular-nums',
+  labelTitle: 'flex-1 font-bold tracking-[-0.2px] text-report-ink',
+  word1: 'h-[18px] text-right text-[12.5px] leading-[18px] font-medium text-report-soft',
+  word2: 'h-[18px] text-right text-[13px] leading-[18px] font-medium text-report-soft',
+  word3: 'h-[19px] text-right text-[13.5px] leading-[19px] font-medium text-report-soft',
+  wordBox: 'relative flex-1 items-end',
+  wordPrev: 'absolute right-0 top-0',
+  starterPin: 'h-[16px] w-[16px]',
+  starterAddress: 'flex-1 font-semibold text-report-ink',
+  starterCount: 'font-bold text-report-ink tabular-nums',
+  starterUnit: 'font-semibold text-report-muted',
+  introBox: 'absolute left-0 right-0 top-0 overflow-hidden rounded-[22px] bg-report-stage-hi/[0.94] px-[20px] pt-[18px]',
+  introBrand: 'flex-row items-center gap-[4px]',
+  introMark: 'h-[18px] w-[18px]',
+  introWord: 'text-[14.5px] leading-[17px] font-extrabold tracking-[-0.29px] text-report-ink',
+  introSep: 'h-[14px] w-[1px] bg-report-button-border',
+  introName: 'flex-1 text-[13px] leading-[16px] font-bold tracking-[-0.13px] text-report-amber-ink',
+  introLine1: 'mt-[12px] font-extrabold tracking-[-0.6px] text-report-ink',
+  introLine2: 'mt-[6px] font-semibold text-report-muted',
+  introTag: 'mt-[12px] text-[11.5px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-amber-ink',
+  bandRow: 'h-[26px] mb-[2px] px-[2px]',
+  bandSegs: 'mt-[3px] h-[3px] flex-row gap-[3px]',
+  bandSeg: 'h-[3px] overflow-hidden rounded-[2px] bg-report-line',
+  bandFill: 'h-[3px] bg-report-ink',
+  bandLabel: 'mt-[4px] text-[11.5px] leading-[15px] font-semibold tracking-[0.01em] text-report-muted',
   alert: 'items-start',
   alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   alertLine: 'flex-row items-center gap-[6px]',
@@ -490,7 +526,7 @@ export const BUILD_STAGE_LAYOUT = {
   // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
   stillScroll: 'w-full',
   listWin: 'mt-[16px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px] shadow-report-small',
-  listClip: 'relative h-[168px] overflow-hidden',
+  listClip: 'relative overflow-hidden',
   listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[26px]',
   listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
   listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',

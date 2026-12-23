@@ -220,13 +220,13 @@ function planOf(w: ListWords): Plan[] {
  * the window; a row whose section has ended goes). `still` gives the list as it ends, every row ticked, laid out in flow (Reduce Motion, RR-0771 B).
  * It reads only BUILD_LIST, the timing table and the words: no checked view, no lot value (RR-0770; BC9).
  */
-export function listAt(t: number, words: ListWords, still = false): ListRow[] {
+export function listAt(t: number, words: ListWords, still = false, shown: number = ST.listWin.rows): ListRow[] {
   const W = ST.listWin, RH = W.rowH, tt = still ? TM.list.end + 1 : t;
   const plan = planOf(words);
   const pres = (r: Plan): number => (tt < r.a ? 0 : still ? (r.g > tt ? 1 : 0) : eOut(prog(tt, r.a, TM.factScroll)) * (1 - eOut(prog(tt, r.g, TM.factScroll))));
   const place = (r: Plan): number => (tt < r.a ? 0 : still ? (r.g > tt ? 1 : 0) : 1 - eOut(prog(tt, r.g, TM.factScroll)));
   let FL = 0; for (const r of plan) FL += pres(r) * RH;
-  const off = still ? 0 : Math.max(0, FL - W.rows * RH);
+  const off = still ? 0 : Math.max(0, FL - shown * RH); // task-572: the window's rows (listRowsOf); prior W.rows
   let yf = 0;
   const rows: ListRow[] = [];
   for (const r of plan) {
@@ -572,7 +572,7 @@ export const MOTION = makeMotion();
 export function makeSize(Z: Dyn = ENGINE_SIZES) {
   const cls = (h: number) => (h >= 900 ? 'Large' : h < 770 ? 'Shorter' : 'Standard');
   function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = w < 375 ? S.narrow : 1;
-    return { cls: cls(h), bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
+    return { cls: cls(h), k, bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
   return { cls, of };
 }
 export const SIZE = makeSize();
@@ -629,13 +629,16 @@ export function wordsOf(words: ListWords, trade: Trade): WordAt[] {
   });
   return out;
 }
-/** The working word at wall time t: the current word, the one before it (fading out) and q, the current word's share of the word.fade cross-fade. */
-export function wordAt(t: number, plan: readonly WordAt[]): { cur: string | null; prev: string | null; q: number } {
+/** The working word at wall time t: the current word, the one before it (fading out, at opacity out) and q, the current word's share of the word.fade
+ *  cross-fade (the stage draws cur at q and prev at out). */
+export type WordView = { cur: string | null; prev: string | null; q: number; out: number };
+export function wordAt(t: number, plan: readonly WordAt[]): WordView {
   let i = -1;
   plan.forEach((e, k) => { if (t >= e.t) i = k; });
   const e = plan[i];
-  if (!e) return { cur: null, prev: null, q: 1 };
-  return { cur: e.w, prev: plan[i - 1]?.w ?? null, q: r2(prog(t, e.t, WD.fade)) };
+  if (!e) return { cur: null, prev: null, q: 1, out: 0 };
+  const q = r2(prog(t, e.t, WD.fade));
+  return { cur: e.w, prev: plan[i - 1]?.w ?? null, q, out: r2(1 - q) };
 }
 /** The loader bubble's size class (SIZE.of on the phone's height and width) and its layout key (BUILD_STAGE_LAYOUT label1, label2, label3). */
 export const sizeOf = (h: number, w: number): ReturnType<typeof SIZE.of> => SIZE.of(h, w);
@@ -650,13 +653,13 @@ export function listRowsOf(h: number, scale: number): number {
 export const listHOf = (rows: number): number => (rows <= 0 ? 0 : rows * ST.listWin.rowH + ST.listWin.pad);
 /** The bubble's starter before Option 1 (the mock's bubble start and rulesCountHTML): from labelLead before the intro's end, the by-law count rolling to
  *  BUILD_LIST's regulations figure (a fixed, illustrative table figure, RR-0770, never the lot's) by a quartic ease, landing countLead before Option 1's
- *  name; null before. The stage draws it while no option label shows. */
-export function starterOf(t: number): { digits: string } | null {
-  const from = IN.end - IN.labelLead;
-  if (t < from) return null;
+ *  name; null before and from Option 1's name on (the option's bubble takes its place), fading in over intro.in. */
+export function starterOf(t: number): { digits: string; opacity: number } | null {
+  const from = IN.end - IN.labelLead, name1 = turnStart(1) + titleAt(1);
+  if (t < from || t >= name1) return null;
   const N = BUILD_LIST.find((r) => r.key === 'regulations')?.n ?? 0;
-  const a = Math.min(TM.bylaw.in, from), b = turnStart(1) + titleAt(1) - IN.countLead;
-  return { digits: groupDigits(Math.round(N * eOut(prog(t, a, Math.max(1, b - a))))) };
+  const a = Math.min(TM.bylaw.in, from), b = name1 - IN.countLead;
+  return { digits: groupDigits(Math.round(N * eOut(prog(t, a, Math.max(1, b - a))))), opacity: r2(eOut(prog(t, from, IN.in))) };
 }
 /** The opening's intro (the mock's introFrame, opening B): its four lines (brand line, the two lines, the tag) each fade in step ms after the last, sliding
  *  in; the whole fades and slides out from intro.out; nothing from intro.end. */
@@ -696,3 +699,34 @@ export function closeFrameOf(tc: number, h: number, w: number, H0: number, kind:
     band: { opacity: r2(1 - g), segs: [1, 1, 1], done: true }, kind: CLOSE_KINDS[kind], done: t >= Math.max(reT, govT),
   };
 }
+/** task-572 (mock v34 bz1-bz3 :1806-1815, SIZE.of): the loader bubble at a window h by w points: its layout key and its text sizes as styles, each scaled
+ *  by ENGINE_SIZES.narrow under 375 points (to the half point); the intro's two lines (mock introStart :8129: open sizes, lines lh1 and lh2 times). */
+export type BubbleView = {
+  key: 'label1' | 'label2' | 'label3'; word: 'word1' | 'word2' | 'word3';
+  name: { fontSize: number; lineHeight: number }; badge: { width: number; height: number; fontSize: number; lineHeight: number };
+  num: { fontSize: number; lineHeight: number }; unit: { fontSize: number }; wordText: { fontSize: number; lineHeight: number }; wordMin: number;
+  intro: { fontSize: number; lineHeight: number }[];
+};
+export function bubbleOf(h: number, w: number): BubbleView {
+  const z = SIZE.of(h, w), half = (x: number): number => Math.round(x * z.k * 2) / 2; // z.k: SIZE's narrow factor (task-572 returns it; no literal added)
+  const b = ST.bubble[Math.min(ST.bubble.length, Math.max(1, z.bubble)) - 1] ?? ST.bubble[0];
+  const key = bubbleClass(z.bubble);
+  const n = z.bubble <= 1 ? 1 : z.bubble === 2 ? 2 : 3;
+  return {
+    key, word: `word${n}` as BubbleView['word'],
+    name: { fontSize: half(b.name[0]), lineHeight: half(b.name[1]) },
+    badge: { width: half(b.badge[0]), height: half(b.badge[0]), fontSize: half(b.badge[1]), lineHeight: half(b.badge[0]) },
+    num: { fontSize: half(b.num[0]), lineHeight: half(b.num[1]) }, unit: { fontSize: half(b.unit) }, wordText: { fontSize: half(b.word[0]), lineHeight: half(b.word[1]) },
+    wordMin: r2(TM.word.minPx / half(b.word[0])), // the word shrinks to minPx at most (D14; mock setWord :8024)
+    intro: [{ fontSize: z.open[0] ?? 0, lineHeight: Math.round((z.open[0] ?? 0) * ST.intro.lh1) }, { fontSize: z.open[1] ?? 0, lineHeight: Math.round((z.open[1] ?? 0) * ST.intro.lh2) }],
+  };
+}
+/** task-572: the list window's height at the frame's grow share for its rows (listHOf, shrinking as the stage grows), and its clip, the rows' height. */
+export const listWinHOf = (rows: number, share: number): number => r2(listHOf(rows) * (1 - share));
+export const listClipHOf = (rows: number): number => rows * ST.listWin.rowH;
+/** task-572: the intro's box height, share of the stage (mock introStart :8131, LG.ch x share). */
+export const introHOf = (stageH: number): number => Math.round(stageH * ST.intro.share);
+/** task-572: the stage's room less the band's row above it (null stays null: the stage keeps its base box). */
+export const bandRoomOf = (room: number | null): number | null => (room === null ? null : Math.max(0, room - ST.band.h));
+/** task-572: the band's three segments' flex widths (mock bandStart :8152: 1, 1 and band.w). */
+export const BAND_FLEX: readonly number[] = [1, 1, ST.band.w];

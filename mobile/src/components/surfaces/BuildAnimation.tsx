@@ -29,8 +29,15 @@
 // the Lot Intelligence mark inline before its first word (the 54 px mark node leaves the loading cover; the title's size and the mark's from
 // buildFrame, re-measured by coverMeasureOf), the address, the eight options three across, left aligned, each its picture and a text group. The
 // Reduce Motion stage width is the scene's measured width (the root now holds 32 pt of padding).
+// task-572 C3a (MF-159; PLAN-572-v2 section 2.10; the approved phone report mock v34, a reference never copied): the loader bubble by the window's size
+// class (bubbleOf on useWindowDimensions: label1-3, the text sizes as styles): its first row the option's number badge and name on one line, its second
+// the size and the working word at the right (two stacked texts cross-fading; shrunk to fit at text scale 1 or less, cut above it); before Option 1 the
+// starter (the pin, the first address latched for the starter's life and cut to one line, the by-law count rolling with its unit); the intro over the
+// stage's top and the band above the stage (both off under Reduce Motion); the list window takes listRowsOf's rows (3, 2 or none) by style, and none
+// is drawn below its phone height. All numbers come from buildFrame.
 import * as React from 'react';
-import { ActivityIndicator, AppState, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, AppState, ScrollView, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { MapPin } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon, SvgXml } from 'react-native-svg';
 // task-485 (MF-130; RR-0922 (3); orchestrator decision 2026-12-10 "task-485 Files line, BuildAnimation.tsx", basis RR-0570): + expo-image's Image, listed only.
@@ -42,8 +49,10 @@ import { Text } from '@/vendor/rnr/components/ui/text';
 import { BUILD_STAGE } from '@/constants/buildAnimation';
 import { BUILD_STAGE_LAYOUT as L, REPORT_GLANCE as GLANCE } from '@/constants/reportPage';
 import {
-  alertOf, CARD, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, listAt, listSizeOf, markXmlOf, roomOf, STAGE_ASPECT, stillFrameOf, storyOver,
-  thumbXmls, TICK_XML, wordmarkParts, type AlertView, type CoverMeasure, type ListRow, type ListWords, type StageFrame, type StoryRow,
+  alertOf, BAND_FLEX, bandOf, bandRoomOf, bubbleOf, CARD, CLOSE_AT, cityXmlOf, coverCellsOf, coverMeasureOf, elapsedAt, frameOf, introHOf, introOf, listAt,
+  listClipHOf, listRowsOf, listSizeOf, listWinHOf, markXmlOf, pctOf, roomOf, STAGE_ASPECT, starterOf, stillFrameOf, storyOver, thumbXmls, TICK_XML, wordAt,
+  wordmarkParts, wordsOf, type AlertView, type BandView, type BubbleView, type CoverMeasure, type IntroView, type ListRow, type ListWords, type StageFrame,
+  type StoryRow, type Trade, type WordView,
 } from '@/lib/buildFrame';
 import { sceneAt } from '@/lib/buildFrame';
 
@@ -56,13 +65,17 @@ const T = COMPONENTS['Text'];
 const X = COMPONENTS['SvgXml'];
 const Spin = COMPONENTS['ActivityIndicator'];
 const Scroll = COMPONENTS['ScrollView'];
+const Ic = COMPONENTS['Icon'];
 
 export type StoryOption = { label: string; title: string };
 /** The stage's words, all content or the page: the report name and its mark, the address, the Max Build words, the unit, the waiting word.
  *  task-510: coverMax, the cover's "Max build:" (the page's word). */
 export type BuildAnimationTexts = {
   title: string; tm: string; wordmark: string; address: string; max: string; coverMax: string; achieved: string; unit: string; loading: string; notEvaluated: string;
+  /** task-572: the starter's unit, the band's three words and the intro's two lines (content; absent: empty, nothing drawn for them). */
+  startUnit?: string; bandLot?: string; bandLaws?: string; barOptions?: string; intro1?: string; intro2?: string;
 };
+const NO_TRADE: Trade = { pre: [], step: [], last: '' };
 export type BuildAnimationProps = {
   /** The pick mark (ms since the epoch): the story's time zero. */
   startAt: number;
@@ -80,9 +93,14 @@ export type BuildAnimationProps = {
   onFailed?: () => void;
   /** task-510: the host slot's measured height in points (null before its first layout: the stage keeps its base box). */
   slotH?: number | null;
+  /** task-572: the working words (ReportBinding.storyWordsOf trade); absent or with an empty word: no word is drawn. */
+  trade?: Trade;
 };
 
-type Drawn = { frame: StageFrame; alert: AlertView | null; list: ListRow[] };
+type Drawn = {
+  frame: StageFrame; alert: AlertView | null; list: ListRow[];
+  word: WordView; starter: { digits: string; opacity: number } | null; intro: IntroView | null; introH: number; band: BandView;
+};
 const logFrameError = (err: unknown): void => {
   // the message only, never the error object (the ErrorBoundary form: no lot data reaches the log)
   console.error('[BuildAnimation]', err instanceof Error ? err.message : String(err));
@@ -110,6 +128,18 @@ function alertNode(view: AlertView | null, texts: BuildAnimationTexts): React.Re
     </V>
   );
 }
+/** task-572: the working word at the bubble's right: the current word at q over the one before at out; one line, shrunk to fit at text scale 1 or less
+ *  (to word.minPx), cut with no shrink above it (D14). No word: no node. */
+function wordNode(w: WordView | undefined, b: BubbleView, big: boolean): React.ReactNode {
+  if (!w || !w.cur) return null;
+  const fit = big ? { numberOfLines: 1, ellipsizeMode: 'tail' as const } : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: b.wordMin };
+  return (
+    <V testID="build-word" className={L.wordBox}>
+      {w.prev && w.out > 0 ? <T testID="build-word-prev" className={`${L[b.word]} ${L.wordPrev}`} style={{ ...b.wordText, opacity: w.out }} {...fit}>{w.prev}</T> : null}
+      <T testID="build-word-cur" className={L[b.word]} style={{ ...b.wordText, opacity: w.q }} {...fit}>{w.cur}</T>
+    </V>
+  );
+}
 /** One check list row: a spinner while it loads, a tick once it is done; indented for an option's check row. task-550: the text at the size the root
  *  width picks (listSizeOf), never shrunk to fit. */
 function listRowOf(r: ListRow, still: boolean, size: ReturnType<typeof listSizeOf>): React.ReactNode {
@@ -124,8 +154,17 @@ function listRowOf(r: ListRow, still: boolean, size: ReturnType<typeof listSizeO
   );
 }
 
-export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null }: BuildAnimationProps) {
+export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, words, a11yLabel, onFailed, slotH = null, trade = NO_TRADE }: BuildAnimationProps) {
   const [drawn, setDrawn] = React.useState<Drawn | null>(null);
+  // task-572: the window's size class and text scale (the bubble's sizes, the list's rows); the word plan; the starter's address, latched once non-empty
+  const win = useWindowDimensions();
+  const bubble = React.useMemo(() => bubbleOf(win.height, win.width), [win.height, win.width]);
+  const big = win.fontScale > 1;
+  const listN = listRowsOf(win.height, win.fontScale);
+  const plan = React.useMemo(() => wordsOf(words, trade), [words, trade]);
+  const addressRef = React.useRef('');
+  if (addressRef.current === '' && texts.address) addressRef.current = texts.address;
+  const bandWords = React.useMemo(() => ({ lot: texts.bandLot ?? '', laws: texts.bandLaws ?? '', options: texts.barOptions ?? '' }), [texts.bandLot, texts.bandLaws, texts.barOptions]);
   // task-510: this root's measured top and width, and the cover's laid-out height (state: a new measure draws a new frame)
   const [box, setBox] = React.useState<{ y: number; w: number } | null>(null);
   // task-550: the cover's measure and its re-measure count (coverMeasureOf: the fit's passes, then fixed); the scene's measured width (the stage width)
@@ -156,7 +195,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     setBox((b) => (b !== null && b.y === y && b.w === width ? b : { y, w: width }));
   }, []);
   const onCover = React.useCallback((e: LayoutChangeEvent) => { const h = e.nativeEvent.layout.height; setMeasure((m) => coverMeasureOf(m, h)); }, []);
-  const room = roomOf(slotH, box?.y ?? null);
+  const room = reduceMotion ? roomOf(slotH, box?.y ?? null) : bandRoomOf(roomOf(slotH, box?.y ?? null)); // task-572: less the band's row
   const size = listSizeOf(box?.w ?? null);
   const stillFrame = React.useMemo(() => (reduceMotion ? stillFrameOf(sceneW, coverH) : null), [reduceMotion, sceneW, coverH]);
 
@@ -169,7 +208,10 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         const t = elapsedAt(Date.now(), startAt);
         const frame = frameOf(t, undefined, sizeRef.current, room, coverH);
         const alert = frame.label ? alertOf(sceneAt(t), frame.label.turn, rowsRef.current?.[frame.label.index] ?? null, arrivedRef.current) : null;
-        setDrawn({ frame, alert, list: listAt(t, words) });
+        setDrawn({
+          frame, alert, list: listN > 0 ? listAt(t, words, false, listN) : [],
+          word: wordAt(t, plan), starter: frame.label ? null : starterOf(t), intro: introOf(t), introH: introHOf(sizeRef.current?.h ?? 0), band: bandOf(t, CLOSE_AT, bandWords),
+        });
         if (!storyOver(t)) raf = requestAnimationFrame(tick);
       } catch (err) {
         logFrameError(err);
@@ -183,7 +225,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
     if (AppState.currentState !== 'background') start();
     const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
     return () => { stop(); sub.remove(); };
-  }, [reduceMotion, failed, startAt, words, room, coverH]);
+  }, [reduceMotion, failed, startAt, words, room, coverH, listN, plan, bandWords]);
 
   if (failed) return null;
   const f = stillFrame ?? drawn?.frame ?? null;
@@ -224,13 +266,56 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         ) : null}
         {label && shown ? (
           <V testID="build-label" className={L.label} style={{ opacity: label.opacity, transform: [{ translateY: label.y }] }}>
-            <V testID="build-label-box" className={L.labelText}>
+            <V testID="build-label-box" className={L[bubble.key]}>
               <V className={L.labelMove} style={{ opacity: label.textOpacity, transform: [{ translateY: label.textY }] }}>
-                <T className={L.labelOption}>{shown.label}</T>
-                <T testID="build-label-title" className={L.labelTitle} numberOfLines={BUILD_STAGE.label.titleLines}>{shown.title}</T>
-                {alertNode(drawn?.alert ?? null, texts)}
+                <V testID="build-label-row1" className={L.labelRow1}>
+                  <V testID="build-label-badge" className={L.labelBadge} style={{ width: bubble.badge.width, height: bubble.badge.height }}>
+                    <T className={L.labelBadgeText} style={{ fontSize: bubble.badge.fontSize, lineHeight: bubble.badge.lineHeight }}>{label.turn}</T>
+                  </V>
+                  <T testID="build-label-title" className={L.labelTitle} style={bubble.name} numberOfLines={BUILD_STAGE.label.titleLines}>{shown.title}</T>
+                </V>
+                <V testID="build-label-row2" className={L.labelRow2}>
+                  {alertNode(drawn?.alert ?? null, texts)}
+                  {wordNode(drawn?.word, bubble, big)}
+                </V>
               </V>
             </V>
+          </V>
+        ) : null}
+        {!label && drawn?.starter ? (
+          <V testID="build-starter" className={L.label} style={{ opacity: drawn.starter.opacity }}>
+            <V testID="build-starter-box" className={L[bubble.key]}>
+              <V className={L.labelRow1}>
+                <Ic as={MapPin} className={L.starterPin} />
+                <T testID="build-starter-address" className={L.starterAddress} style={bubble.name} numberOfLines={1} ellipsizeMode="tail">{addressRef.current}</T>
+              </V>
+              <V className={L.labelRow2}>
+                <V className={L.alertLine}>
+                  <T testID="build-starter-count" className={L.starterCount} style={bubble.num}>{drawn.starter.digits}</T>
+                  <T className={L.starterUnit} style={bubble.unit}>{texts.startUnit ?? ''}</T>
+                </V>
+                {wordNode(drawn.word, bubble, big)}
+              </V>
+            </V>
+          </V>
+        ) : null}
+        {drawn?.intro ? (
+          <V testID="build-intro" className={L.introBox} style={{ opacity: drawn.intro.opacity, minHeight: drawn.introH }}>
+            {drawn.intro.kids.map((k, i) => {
+              const move = { opacity: k.opacity, transform: [{ translateX: k.x }] };
+              if (i === 0) return (
+                <V key="intro-brand" testID="build-intro-brand" className={L.introBrand} style={move}>
+                  <V className={L.introMark}><X xml={markXmlOf()} width="100%" height="100%" /></V>
+                  <T className={L.introWord}>{mark.lead}<T className={L.wordmarkTail}>{mark.tail}</T></T>
+                  <V className={L.introSep} />
+                  <T className={L.introName} numberOfLines={1}>{texts.title}</T>
+                </V>
+              );
+              const line = [null, texts.intro1, texts.intro2, a11yLabel][i] ?? '';
+              const cls = [L.introLine1, L.introLine1, L.introLine2, L.introTag][i] ?? L.introTag;
+              const size = i === 1 ? bubble.intro[0] : i === 2 ? bubble.intro[1] : undefined;
+              return line ? <T key={`intro-${i}`} testID="build-intro-line" className={cls} style={{ ...size, ...move }}>{line}</T> : null;
+            })}
           </V>
         ) : null}
       </V>
@@ -279,8 +364,19 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
       ) : null}
     </V>
   );
+  const band = reduceMotion ? null : drawn?.band ?? null;
   return (
     <V testID="build-animation" className={L.root} accessible accessibilityRole="image" accessibilityLabel={a11yLabel} onLayout={onRoot}>
+      {band ? (
+        <V testID="build-band" className={L.bandRow} style={{ opacity: band.opacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <V className={L.bandSegs}>
+            {band.segs.map((q, i) => (
+              <V key={`seg-${i}`} testID="build-band-seg" className={L.bandSeg} style={{ flex: BAND_FLEX[i] }}><V testID="build-band-fill" className={L.bandFill} style={{ width: pctOf(q) }} /></V>
+            ))}
+          </V>
+          {band.label ? <T testID="build-band-label" className={L.bandLabel} numberOfLines={1}>{band.label}</T> : null}
+        </V>
+      ) : null}
       {reduceMotion ? (
         <Scroll testID="build-still-scroll" className={L.stillScroll} style={room !== null ? { maxHeight: room } : undefined}>
           {stage}
@@ -289,9 +385,9 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
           </V>
         </Scroll>
       ) : stage}
-      {!reduceMotion && f && f.grow.listH > 0 ? (
-        <V testID="build-list" className={L.listWin} style={{ height: f.grow.listH, opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <V className={L.listClip}>{list.map((r) => listRowOf(r, false, size))}</V>
+      {!reduceMotion && f && listN > 0 && f.grow.listH > 0 ? (
+        <V testID="build-list" className={L.listWin} style={{ height: listWinHOf(listN, f.grow.share), opacity: f.grow.listOpacity }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <V testID="build-list-clip" className={L.listClip} style={{ height: listClipHOf(listN) }}>{list.map((r) => listRowOf(r, false, size))}</V>
         </V>
       ) : null}
     </V>

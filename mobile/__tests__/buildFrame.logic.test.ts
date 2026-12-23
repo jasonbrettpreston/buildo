@@ -316,9 +316,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(frameOf(HOLD_AT + HOLD_MS + BUILD_STAGE.stageGrow.dur, CARD).grow.listH).toBe(0);
   });
 
-  it('F24 the list window: 6 rows of 28 pt in 186 pt, clipped at 168; once the scroll to a new row settles, no shown row sits below the window', () => {
+  // task-572 C3a re-pin (mock v34 listRowsOf :7594): 3 rows by default in 102 pt clipped at 84; prior 6 rows in 186 clipped at 168
+  it('F24 the list window: 3 rows of 28 pt in 102 pt, clipped at 84; once the scroll to a new row settles, no shown row sits below the window', () => {
     const W = BUILD_STAGE.listWin;
-    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([6, 28, 186, 168, 26]);
+    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([3, 28, 102, 84, 26]);
     const keys = (t: number): string => listAt(t, WORDS).map((r) => r.key).join();
     for (const t of range(0, HOLD_AT + HOLD_MS, 50)) {
       if (keys(t - BUILD_TIMING.factScroll - 1) !== keys(t)) continue; // in motion only: a new row is below the window while the list scrolls to it (as the mock)
@@ -589,11 +590,11 @@ describe('task-572 the closing, the working word and the list rows (buildFrame.t
     // planted: an empty Trade word (an absent key) gives no schedule and no word
     expect(F.wordsOf(WORDS, { ...TRADE, last: '' })).toEqual([]);
     expect(F.wordsOf(WORDS, { ...TRADE, pre: TRADE.pre.slice(0, 2) })).toEqual([]);
-    expect(F.wordAt(5000, [])).toEqual({ cur: null, prev: null, q: 1 });
+    expect(F.wordAt(5000, [])).toEqual({ cur: null, prev: null, q: 1, out: 0 });
   });
   it('T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before', () => {
     const plan = F.wordsOf(WORDS, TRADE), e = plan[3]!, before = plan[2]!.w;
-    expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0 });
+    expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0, out: 1 });
     expect(F.wordAt(e.t + BUILD_TIMING.word.fade / 2, plan).q).toBe(0.5);
     expect(F.wordAt(e.t + BUILD_TIMING.word.fade, plan).q).toBe(1);
     expect(BUILD_TIMING.word).toEqual({ fade: 150, each: 1500, min: 1000, max: 2000, minPx: 10 });

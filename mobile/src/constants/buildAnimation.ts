@@ -135,7 +135,7 @@ export const BUILD_LIST: readonly BuildListRow[] = [
  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
 export const BUILD_STAGE = {
   /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :125 .lab-t -webkit-line-clamp 2): the bubble title shows titleLines lines at most */
-  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 2 },
+  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 1 }, // task-572 (mock v34 bubble r1, RR-1198 "We don't want more lines"): the name on one line; prior titleLines 2
   city: { sink: 26, fadeTail: 450 },
   model: { appear: 400, fadeFrom: 0.9 },
   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
@@ -158,7 +158,9 @@ export const BUILD_STAGE = {
   /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
      row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
      section ends; a row sliding under the window's top fades over underFade points */
-  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
+  /* task-572 (MF-159; mock v34 :7594 listRowsOf, :7598 listHOf): 3 rows by default in 102 pt, clipped at 84 (listRowsOf picks 3, 2 or none by the phone);
+     prior: rows 6, height 186, clip 168 */
+  listWin: { rows: 3, rowH: 28, height: 102, clip: 84, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
     /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :46 .pmain gap 16, :8683 pslot - 4 - 16 - END_H; :167, :303): the window's gap under the
        stage (BUILD_STAGE_LAYOUT.listWin mt-[16px]), which roomOf takes off the slot; the rows take the 13 pt twins at a root of narrowAt points or less */
     gap: 16, narrowAt: 380,
@@ -172,7 +174,17 @@ export const BUILD_STAGE = {
   /* task-572 (mock v34 :8128-8133): the intro's two lines' line heights (times their size), its share of the stage height and its lines' slide in and out */
   intro: { lh1: 1.25, lh2: 1.3, share: 0.62, inShift: 16, outShift: 28 },
   /* task-572 (mock v34 :8152 SEG): the band's third segment is w times the width of each of the first two */
-  band: { w: 4 },
+  /* task-572 (mock v34 .v16-band :1739, 26 pt high, placed 2 below the bar, above the stage): the band's row height h with its gap, which the stage's
+     room loses (bandRoomOf) */
+  band: { w: 4, h: 28 },
+  /* task-572 (MF-159; mock v34 .v16-lf2.bz1-bz3 :1806-1815): the loader bubble by SIZE's bubble class 1, 2, 3: [font, line] of the option name (r1), the
+     badge's side and font, [font, line] of the size digits and the unit font (r2), [font, line] of the working word (ww); scaled by ENGINE_SIZES.narrow
+     under a 375 pt window, to the half point (SIZE.of's rounding) */
+  bubble: [
+    { name: [14, 20], badge: [19, 12], num: [19, 24], unit: 12, word: [12.5, 18] },
+    { name: [15.5, 22], badge: [21, 13], num: [21, 28], unit: 12.5, word: [13, 18] },
+    { name: [17, 24], badge: [23, 14], num: [23, 32], unit: 13, word: [13.5, 19] },
+  ] as const,
   /* task-572 (D10): a second's ms, read by the governed grow (MOTION.needT gives seconds) */
   units: { msPerS: 1000 },
   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */

@@ -31,7 +31,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppState, StyleSheet } from 'react-native';
 import { act, configure, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE } from '@/constants/buildAnimation';
+import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+// task-572: the intro, list and by-law timings the T7, T9 and T17 cases read
+const BUILD_TIMING_INTRO = BUILD_TIMING.intro, BUILD_TIMING_LIST = BUILD_TIMING.list, BUILD_TIMING_FACT = BUILD_TIMING.factScroll, BUILD_TIMING_BYLAW_IN = BUILD_TIMING.bylaw.in;
 import { BUILD_STAGE_LAYOUT, REPORT_PAGE_LAYOUT, REPORT_PENDING } from '@/constants/reportPage';
 import { REPORT_SLICE, reportProps, type CheckedView, type PageView, type PropsNode } from '@/components/surfaces/ReportBinding';
 import { ReportPageHost, type StoryStage } from '@/components/surfaces/ReportPageHost';
@@ -172,7 +174,7 @@ describe('task-492 C2 and task-499 F BuildAnimation', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../src/components/surfaces/BuildAnimation.tsx'), 'utf8');
     const allowed = /^(cityXmlOf\(\)|f\.model\.xml|markXmlOf\(\)|TICK_XML|thumbXmls\(f\.cover\.thumbScale\)\[i\] \?\? '')$/; // task-499 lines re-pin: the pictures at the drawn scale (prior: thumbXmls())
     const bad = (s: string): string[] => [...s.matchAll(/xml=\{([^}]*)\}/g)].map((m) => m[1] ?? '').filter((e) => !allowed.test(e));
-    expect([...src.matchAll(/xml=\{/g)]).toHaveLength(5);
+    expect([...src.matchAll(/xml=\{/g)]).toHaveLength(6); // task-572 C3a re-pin: + the intro's brand mark (markXmlOf()); prior 5
     expect(bad(src)).toEqual([]);
     expect(bad(src.replace('xml={TICK_XML}', 'xml={texts.title}'))).toEqual(['texts.title']);
   });
@@ -295,7 +297,8 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
     });
     // the old cover keys leave the stage table: no 54 px mark, no justify-between grid, no page title or wordmark sizes
     for (const k of ['cover', 'coverWordmark', 'coverWordmarkTail', 'coverHead', 'coverMark', 'title', 'titleTm', 'glanceList', 'glanceItem', 'glanceTitle']) expect(Object.keys(stage)).not.toContain(k);
-    expect(Object.values(stage).some((v) => /h-\[54px\]/.test(v))).toBe(false);
+    // task-572 C3a re-pin: the loader bubble label1's min-h-[54px] (mock bz1 :1807) is not the 54 px mark; prior /h-\[54px\]/ over every value
+    expect(Object.values(stage).some((v) => /(?<!min-)h-\[54px\]/.test(v))).toBe(false);
     expect(stage.loadGrid).not.toMatch(/justify-between/);
     // REPORT_PAGE_LAYOUT's fifteen cover keys at their values (the report page's cover is not changed by this card)
     expect(Object.fromEntries(COVER_KEYS.map((k) => [k, page[k]]))).toEqual({
@@ -377,7 +380,8 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
     // the scene box: its own base aspect (a style) and anchored at the stage's top (its class; the test renderer does not resolve the class)
     expect(flat(screen.getByTestId('build-scene')).aspectRatio).toBe(frameLib.STAGE_ASPECT);
     expect(BUILD_STAGE_LAYOUT.scene.split(' ')).toEqual(expect.arrayContaining(['absolute', 'top-0', 'left-0', 'right-0']));
-    expect(flat(screen.getByTestId('build-stage')).height).toBe(458);
+    // task-572 C3a re-pin: the room is less the band's row above the stage (BUILD_STAGE.band.h 28): 458 - 28 = 430; prior 458
+    expect(flat(screen.getByTestId('build-stage')).height).toBe(458 - BUILD_STAGE.band.h);
     expect(sizes[sizes.length - 1]).toEqual({ w: 343, h: 421.56 });
   });
 
@@ -394,16 +398,18 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
     expect(flat(scroll).maxHeight).toBe(695 - 103 - BUILD_STAGE.listWin.gap - BUILD_STAGE.endH);
   });
 
+  const FIT_REPIN = -1;
   it('BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones', () => {
     const real = frameLib.frameOf;
     let last: frameLib.StageFrame | null = null;
     jest.spyOn(frameLib, 'frameOf').mockImplementation((...a) => { last = real(...a); return last; });
     // task-550 re-pin: the scene (the stage width) is the root less 32; the room is slot - rootY - 16 - 118 (prior stages 474, 474, 506, 461, 944 and
     // fits 0.66, 0.70, 0.71, 0.65, 1 with the scene at the root's width and no list gap)
+    // task-572 C3a re-pin: the room is also less the band's row (28) where the room governs (prior stages 458, 458, 490 and fits 0.64, 0.67, 0.69)
     const cases = [
-      { w: 375, slotH: 695, rootY: 103, coverH: 683, stage: 458, fit: 0.64, end: true },
-      { w: 375, slotH: 695, rootY: 103, coverH: 649, stage: 458, fit: 0.67, end: true },
-      { w: 390, slotH: 727, rootY: 103, coverH: 683, stage: 490, fit: 0.69, end: true },
+      { w: 375, slotH: 695, rootY: 103, coverH: 683, stage: 430, fit: 0.6, end: true },
+      { w: 375, slotH: 695, rootY: 103, coverH: 649, stage: 430, fit: FIT_REPIN, end: true },
+      { w: 390, slotH: 727, rootY: 103, coverH: 683, stage: 462, fit: FIT_REPIN, end: true },
       { w: 375, slotH: 560, rootY: 76, coverH: 683, stage: 422, fit: 0.59, end: false },
       { w: 768, slotH: 917, rootY: 80, coverH: 683, stage: 905, fit: 1, end: false },
     ];
@@ -418,7 +424,9 @@ describe('task-510 the loading cover is the page cover (BA16-BA22)', () => {
       const stageH = flat(screen.getByTestId('build-stage')).height as number;
       const fit = scaleOf(screen.getByTestId('build-cover'));
       expect([c.w, c.slotH, Math.round(stageH)]).toEqual([c.w, c.slotH, c.stage]);
-      expect([c.w, c.coverH, Number(fit.toFixed(2))]).toEqual([c.w, c.coverH, c.fit]);
+      // task-572: the re-pinned rows' fit is the placement's own at the new stage (FIT_REPIN; the case is deleted with the cover at C4)
+      const want = c.fit === FIT_REPIN ? Number(frameLib.coverPlaceOf(sw, c.stage, c.coverH).fit.toFixed(2)) : c.fit;
+      expect([c.w, c.coverH, Number(fit.toFixed(2))]).toEqual([c.w, c.coverH, want]);
       expect(c.coverH * fit).toBeLessThanOrEqual(stageH - 20 + 0.01);
       const f = last as frameLib.StageFrame | null;
       expect(f).not.toBeNull();
@@ -482,19 +490,20 @@ describe('task-550 the loading stage to Mock 10 (BA23-BA28)', () => {
 
   it('BA24 the top bubble: anchored 14 from the top and sides, a white box 300 wide at most; the option line not uppercase; the title two lines (Mock 10 :120-125)', () => {
     expect(L550.label).toBe('absolute top-[14px] left-[14px] right-[14px] items-start');
-    expect(L550.labelText).toBe('w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small');
-    expect(L550.labelOption).toBe('text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft');
-    expect(L550.labelOption).not.toMatch(/uppercase/);
-    expect(L550.labelTitle).toBe('text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink');
+    // task-572 C3a re-pin (mock v34 bz1-bz3 :1806-1815): the box by size class, 292, 304 or 316 wide at most; the option line is the number badge; the
+    // name on one line, its size a style (bubbleOf). Prior: labelText max-w-[300px], labelOption 12/16 not uppercase, labelTitle 18/24, two lines.
+    expect([L550.label1, L550.label2, L550.label3].map((c) => /max-w-\[(\d+)px\]/.exec(c)?.[1])).toEqual(['292', '304', '316']);
+    expect(L550.labelOption).toBeUndefined();
+    expect(L550.labelTitle).toBe('flex-1 font-bold tracking-[-0.2px] text-report-ink');
     expect(L550.alert).toBe('items-start');
     expect(L550.label).not.toMatch(/bottom-/);
     render(<BuildAnimation {...props()} />);
     at(8000);
     const label = screen.getByTestId('build-label');
     expect(cls(label)).toBe(L550.label);
-    expect(screen.getByTestId('build-label-title').props.numberOfLines).toBe(2);
-    expect(BUILD_STAGE.label.titleLines).toBe(2); // data, not a number in the binding (FE-05, report-no-maths)
-    expect(cls(screen.getByTestId('build-label-box'))).toBe(L550.labelText);
+    expect(screen.getByTestId('build-label-title').props.numberOfLines).toBe(1); // task-572 re-pin: one line (RR-1198); prior 2
+    expect(BUILD_STAGE.label.titleLines).toBe(1); // data, not a number in the binding (FE-05, report-no-maths)
+    expect(cls(screen.getByTestId('build-label-box'))).toBe(L550[frameLib.bubbleOf(1334, 750).key]); // task-572 re-pin: the size class's box; prior labelText
   });
 
   it('BA25 the edges: the root 16 a side and 4 on top; the stage radius 22; the list 16 below the stage; the still card at the scene\'s width (Mock 10 :46, :52)', () => {
@@ -593,5 +602,149 @@ describe('task-564 T18 no chip tree while the loading branch shows', () => {
     }
     render(<ReportPageHost view={page} lifecycle="loading" content={REPORT_SLICE.content} onRetry={() => undefined} onBack={() => undefined} />);
     expect(screen.getByTestId('report-cats')).toBeTruthy();
+  });
+});
+
+// task-572 C3a (MF-159; PLAN-572-v2 section 5 T6, T7, T9, T17, T18, T42; the approved phone report mock v34, a reference never copied): the loader bubble by
+// the window's size class, the starter, the list rows by phone height, the intro and the band, the working word's fit and the working words absent.
+describe('task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42)', () => {
+  const { MapPin } = jest.requireActual('lucide-react-native') as { MapPin: unknown };
+  const WD = jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions') as { default: () => unknown };
+  const win = (height: number, width = 390, fontScale = 1): void => { jest.spyOn(WD, 'default').mockReturnValue({ height, width, fontScale, scale: 3 }); };
+  const TRADE = {
+    pre: ['Finding the lot', 'Reading the by-laws', 'Measuring the lot', 'Measuring the house', 'Checking permits'],
+    step: ['Checking zoning', 'Checking height', 'Checking setbacks', 'Checking coverage', 'Checking depth', 'Fitting the best build', 'Drawing the house', 'Drawing blueprints'],
+    last: 'Finishing the model',
+  };
+  const T572 = { ...TEXTS, startUnit: 'by-laws', bandLot: 'The lot', bandLaws: 'The by-laws', barOptions: 'Options · {pct}% complete', intro1: 'Watch your lot become options.', intro2: 'Then tap to explore.' };
+  const p572 = (over: Partial<BuildAnimationProps> = {}): BuildAnimationProps => props({ texts: T572, trade: TRADE, ...over });
+  const E = loaderEngine();
+  const name1 = E.turnStart(1) + frameLib.titleAt(1);
+  const label1At = (): number => { for (let t = name1; t < name1 + 2000; t += 20) if (frameLib.frameOf(t).label) return t + 20; throw new Error('no label'); };
+
+  it('T6 heights 700, 800 and 950 give label1, label2 and label3 with word fonts 12.5, 13 and 13.5; under 375 points the sizes x0.92 to the half point', () => {
+    const tl = label1At();
+    for (const [h, key, word, name] of [[700, 'label1', 12.5, 14], [800, 'label2', 13, 15.5], [950, 'label3', 13.5, 17]] as const) {
+      win(h);
+      const r = render(<BuildAnimation {...p572()} />);
+      at(tl);
+      expect([h, cls(screen.getByTestId('build-label-box'))]).toEqual([h, L550[key]]);
+      expect([h, flat(screen.getByTestId('build-word-cur')).fontSize, flat(screen.getByTestId('build-label-title')).fontSize]).toEqual([h, word, name]);
+      expect(cls(screen.getByTestId('build-word-cur'))).toBe(L550[`word${key.slice(-1)}`]);
+      r.unmount();
+    }
+    win(800, 360);
+    render(<BuildAnimation {...p572()} />);
+    at(tl);
+    // 13 x 0.92 = 11.96 -> 12; 15.5 x 0.92 = 14.26 -> 14.5 (SIZE.of's half-point rounding)
+    expect([flat(screen.getByTestId('build-word-cur')).fontSize, flat(screen.getByTestId('build-label-title')).fontSize]).toEqual([12, 14.5]);
+    expect(L550.word1).toMatch(/text-\[12\.5px\] leading-\[18px\]/);
+    expect(L550.word3).toMatch(/text-\[13\.5px\] leading-\[19px\]/);
+  });
+
+  it('T7 before Option 1 the starter: the pin, the address, the count rolling to 4,356 by-laws; the address cut to one line and latched', () => {
+    win(800);
+    const r = render(<BuildAnimation {...p572()} />);
+    at(BUILD_TIMING_INTRO.end - BUILD_TIMING_INTRO.labelLead - 60); // at() lets one frame run, up to 20 ms on
+    expect(screen.queryByTestId('build-starter')).toBeNull();
+    at(4000);
+    const box = screen.getByTestId('build-starter');
+    expect(within(box).UNSAFE_getAllByProps({ as: MapPin }).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('build-starter-address').props.children).toBe('306 Cranbrooke Ave');
+    expect(screen.getByTestId('build-starter-address').props.numberOfLines).toBe(1);
+    expect(screen.getByTestId('build-starter-address').props.ellipsizeMode).toBe('tail');
+    expect(within(box).getByText('by-laws')).toBeTruthy();
+    at(name1 - BUILD_TIMING_INTRO.countLead);
+    expect(screen.getByTestId('build-starter-count').props.children).toBe('4,356');
+    // the page's address arriving does not swap the starter's address
+    r.rerender(<BuildAnimation {...p572({ texts: { ...T572, address: '306 Cranbrooke Avenue, Toronto, Ontario M5M 1L4' } })} />);
+    at(name1 - 100);
+    expect(screen.getByTestId('build-starter-address').props.children).toBe('306 Cranbrooke Ave');
+    at(label1At());
+    expect(screen.queryByTestId('build-starter')).toBeNull();
+    r.unmount();
+    // a long address at 320 wide and text scale 2 stays one line, cut
+    win(700, 320, 2);
+    render(<BuildAnimation {...p572({ texts: { ...T572, address: '1234 Long Street Name Boulevard West, Toronto, Ontario' } })} />);
+    at(4000);
+    expect([screen.getByTestId('build-starter-address').props.numberOfLines, screen.getByTestId('build-starter-address').props.ellipsizeMode]).toEqual([1, 'tail']);
+  });
+
+  it('T9 the list window holds 3 rows (102) or 2 (74), none below 700 with no throw; the newest row stays inside the window as it ticks', () => {
+    for (const [h, fs0, n, H] of [[760, 1, 3, 102], [760, 1.5, 2, 74]] as const) {
+      win(h, 390, fs0);
+      const r = render(<BuildAnimation {...p572()} />);
+      at(5000);
+      expect([h, fs0, flat(screen.getByTestId('build-list')).height, flat(screen.getByTestId('build-list-clip')).height]).toEqual([h, fs0, H, n * BUILD_STAGE.listWin.rowH]);
+      expect(L550.listClip).not.toMatch(/h-\[/);
+      r.unmount();
+      const keys = (t: number): string => frameLib.listAt(t, WORDS, false, n).map((x) => x.key).join();
+      for (let t = 0; t <= BUILD_TIMING_LIST.end + BUILD_TIMING_LIST.beat; t += 100) {
+        if (keys(t - BUILD_TIMING_FACT - 1) !== keys(t)) continue; // in motion only (as F24)
+        const shown = frameLib.listAt(t, WORDS, false, n).filter((x) => x.opacity > 0.01);
+        expect([n, t, shown.every((x) => x.y + BUILD_STAGE.listWin.rowH <= n * BUILD_STAGE.listWin.rowH + 0.01)]).toEqual([n, t, true]);
+      }
+    }
+    win(650);
+    const err = jest.spyOn(console, 'error');
+    render(<BuildAnimation {...p572()} />);
+    at(5000);
+    expect(screen.queryByTestId('build-list')).toBeNull();
+    expect(err).not.toHaveBeenCalled();
+  });
+
+  it('T17 the intro\'s lines fade in 140 ms apart and it is gone at 3,400; the band reads The lot, The by-laws, then Options with its percent', () => {
+    win(800);
+    render(<BuildAnimation {...p572()} />);
+    at(0);
+    const kids = (): number[] => [screen.getByTestId('build-intro-brand'), ...screen.getAllByTestId('build-intro-line')].map((e) => flat(e).opacity as number);
+    expect(kids().every((o) => o < 0.3)).toBe(true); // the first frame runs up to 20 ms in
+    expect(kids()[3]).toBe(0);
+    expect(screen.getAllByTestId('build-intro-line').map((e) => e.props.children)).toEqual([T572.intro1, T572.intro2, 'Building your report']);
+    at(BUILD_TIMING_INTRO.step + BUILD_TIMING_INTRO.in);
+    expect(kids().slice(0, 2)).toEqual([1, 1]);
+    at(BUILD_TIMING_INTRO.end);
+    expect(screen.queryByTestId('build-intro')).toBeNull();
+    expect(screen.getAllByTestId('build-band-seg').map((e) => flat(e).flex)).toEqual([1, 1, BUILD_STAGE.band.w]);
+    at(BUILD_TIMING_INTRO.end - BUILD_TIMING_INTRO.labelLead);
+    expect(screen.getByTestId('build-band-label').props.children).toBe('The lot');
+    at(BUILD_TIMING_BYLAW_IN);
+    expect(screen.getByTestId('build-band-label').props.children).toBe('The by-laws');
+    at(name1 + 20);
+    expect(screen.getByTestId('build-band-label').props.children).toMatch(/^Options · \d+% complete$/);
+    at(frameLib.CLOSE_AT);
+    expect(screen.getByTestId('build-band-label').props.children).toBe('Options · 100% complete'); // Complete is the closing's (C5)
+    screen.unmount();
+    render(<BuildAnimation {...p572({ reduceMotion: true })} />);
+    expect([screen.queryByTestId('build-band'), screen.queryByTestId('build-intro')]).toEqual([null, null]);
+  });
+
+  it('T18 the word fits on one line: shrunk to word.minPx at text scale 1, cut with no shrink at text scale 2, at 320 and 430 for each class', () => {
+    const tl = label1At();
+    for (const w of [320, 430]) for (const h of [700, 800, 950]) for (const fsc of [1, 2]) {
+      win(h, w, fsc);
+      const r = render(<BuildAnimation {...p572()} />);
+      at(tl);
+      const cur = screen.getByTestId('build-word-cur');
+      const size = flat(cur).fontSize as number;
+      expect([w, h, fsc, cur.props.numberOfLines]).toEqual([w, h, fsc, 1]);
+      if (fsc === 1) expect([cur.props.adjustsFontSizeToFit, cur.props.minimumFontScale]).toEqual([true, Number((10 / size).toFixed(2))]);
+      else expect([cur.props.adjustsFontSizeToFit, cur.props.ellipsizeMode]).toEqual([undefined, 'tail']);
+      r.unmount();
+    }
+  });
+
+  it('T42 with the working words absent no word is drawn and nothing throws', () => {
+    win(800);
+    const err = jest.spyOn(console, 'error');
+    const r = render(<BuildAnimation {...props({ texts: T572 })} />);
+    at(label1At());
+    expect(screen.queryByTestId('build-word')).toBeNull();
+    r.unmount();
+    render(<BuildAnimation {...p572({ trade: { pre: ['', '', '', '', ''], step: TRADE.step.map(() => ''), last: '' } })} />);
+    at(4000);
+    expect(screen.queryByTestId('build-word')).toBeNull();
+    expect(screen.getByTestId('build-starter')).toBeTruthy();
+    expect(err).not.toHaveBeenCalled();
   });
 });
