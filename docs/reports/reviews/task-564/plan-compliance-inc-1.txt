@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.849Z file_sha256=cbfa944911af0d5ab454b5f23aeb507be827a9f64b4d62a1691bd5cf8c23f2b1 prompt_sha256=831d3cde05575a8af77f967fd1bbe8d5659593ae2e22ccc668f09e9836604771
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #13 "The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable; with no counts no chip row is drawn; no chip tree is mounted while the loading branch shows." — Implementation Plan 2.4 "No visible lock icon (mock wins; section 14, item 1)." — clause unmet: the chip tree draws only counts.word and an accessibilityHint from house.form_h, so no lock is drawn from counts.locked and the Icon Lock named by AC #7 is absent — render Icon Lock or a lock mark keyed only on counts.locked, or paste the operator correction that waives the lock and amend AC #7 and AC #13
+BUG severity=HIGH — task-561 note "Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies." — Implementation Plan 2.11 "report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements." — clause unmet: the plan Files line omits report-mock-manifest.json and report-mock-manifest.logic.test.ts and section 2.11 says both are not changed, so the note's Files-line and legacy-row re-pin requirement is unmet — add both paths to the Files line and delete or re-key any moved legacy row with a dated prior-pin comment, or obtain a grounder correction that waives the Files-line gain
+DEFER severity=MED — task-563 note "The phone dependency folder the lanes link to lacks the web renderer the comparison needs; a lane runs the comparison through a folder that has it." — Implementation Plan 8 "If it cannot run, it is recorded as NOT RUN TO A RESULT with its cause, never as green." — the plan allows M2 to stop as NOT RUN instead of running the comparison through a dependency folder that has react-native-web as the note requires — name the folder that has react-native-web and make the lane run the compare through it, with NOT RUN only after that attempt
+MET — AC #8 — Implementation Plan 2.4 "Delete STORY_OPTION_KEYS (:1169), STORY_OPTION_IDS (:1172) and their comment lines (:1170-1171)." — deletes both lists and reads them from slice.loader
+MET — AC #9 — Implementation Plan 2.10 "scripts/analysis/proof-slices.json (C5, its own code commit)" — repoints proof-slices.json:14 in its own code commit C5
+MET — AC #11 — Implementation Plan 10 "Checklist A to F (RR-1242)" — stages A to F are present with result lines
+MET — AC #12 — Implementation Plan 7 "TG4 :358-362 38 becomes 32; the twin at :373 moves to o11 B17." — re-pins TG3, TG4, gallery and gap pins with dated prior-pin comments
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 3
+Rules met: none
+
+---
+⏱  167486ms (167.5s)
+📊 Tokens — total: 45535, input: 26619, output: 18916, reasoning: 18208

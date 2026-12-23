@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.850Z file_sha256=792a77cf9f50df7f4a8e6340dc96e4c0e6d30323bf3b69b2e628b209a1729ba5 prompt_sha256=4eedf7cc282d0ccf823e5a0272caa7adf507b45f7d348feeba6bcb9c812b71db
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #13 "The chips draw word and lock from counts only; a zero chip is dimmed and disabled; a locked chip is pressable" and AC #7 "the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock)" — PLAN-564-v1 section 2.4 "No visible lock icon (mock wins; section 14, item 1)" and section 13 "Ruling on the visible lock: the default follows the mock (no lock on the chip). Undo: section 14, item 1." — the lock of a locked chip is carried only in an accessibilityHint and the plan defers a binding card criterion (a drawn lock, built with the existing Icon Lock) to an operator ruling instead of meeting it — fix: draw the lock on a locked chip with the existing Icon 'Lock' component as AC #7 and #13 state, or obtain a dated operator ruling that amends AC #7 and AC #13 before plan-lock.
+DEFER severity=MED — fe.34 "The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract" — PLAN-564-v1 section 2.1 "Add a top-level `loader` list of eight rows {key, option} after `categories`" with report-page.schema.json absent from the Files line and no stated check for it — cannot see whether the one page tree contract admits a new top-level loader key; the plan names no schema edit and no check that fails closed on a disallowed top-level key — fix: add report-page.schema.json to C2 and a validation step that reads the loader list, or name the check that already closes the top level.
+DEFER severity=LOW — fe.72 "owed: the drawing producer task-288, the six side picture keys and the view.label pills task-126" — PLAN-564-v1 T6 "the twin at :251 re-pointed from task-126 to task-288" — the plan changes the owner of an owed entry that is not one of the six VIEW-S entries and is not named by AC #12 or the task-126 dated note; if :251 is the view.label pills row, fe.72 assigns it to task-126, not task-288 — fix: name the :251 row in section 7 and take a grounder ruling on its owner before C1.
+DEFER severity=LOW — no pasted clause or ruling names changing the existing closeDetail clearing — PLAN-564-v1 section 2.5 "REPORT_UI.closeDetail (:71) keeps chip[CATEGORY_CHIP] and clears the per-option chips. Without this, closing See details would drop the category selection." — adds behaviour to an existing host function that the card and the pasted rulings do not name — fix: name the clause or ruling that requires the category chip to survive closing See details, or leave closeDetail and T17's closeDetail assertion out.
+MET — fe.75 — PLAN-564-v1 section 2.4 "zero is `count === 0 && !locked`, so a locked chip is never zero: the lock wins (RR-1327 vacant reading)" and T16 — counts come from the server counts only, the vacant lot reads Renovate 0 locked, a bad item drops the value leniently.
+MET — fe.05 — PLAN-564-v1 section 2.4 "No number other than 0 or 1, and no arithmetic (FE-05)" and M4 "the chip word is counts[].word (a page-text key the server fills)" — no count drawn on a chip, no maths in the UI.
+MET — fe.02 — PLAN-564-v1 section 2.4 "Delete STORY_OPTION_KEYS (:1169), STORY_OPTION_IDS (:1172) and their comment lines (:1170-1171)" — the option lists become page-table data and generated slice data, not code literals.
+MET — fe.48 — PLAN-564-v1 M7 "no mock page file, mock label or sample value in the diff. The chip words come from the server; house.form_h is the app's own page text." — nothing from the scratch mock is copied into the repo.
+MET — fe.33 — PLAN-564-v1 T20 "no literal display text" and section 2.7 "house.form_h": "Add house details to unlock" — every shown string comes from counts or screen content.
+MET — fe.57 — PLAN-564-v1 section 2.6 "catChip: min-h-[44px] flex-row items-center justify-center rounded-full border border-report-tile-border bg-report-card px-[18px]" — the 44 px floor holds on the chip Buttons.
+MET — fe.74 — PLAN-564-v1 section 2.7 "Add "house.form_h": "Add house details to unlock"" — the locked chip carries the house details unlock prompt the ruling names.
+MET — fe.43 — PLAN-564-v1 section 2.1 "Delete the six VIEW-S owed entries at :314-349" and "Line 2 (21,905 bytes) and line 635 are never edited" — no details value and none of the six details readers change.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 2
+Rules met: fe.02, fe.05, fe.33, fe.43, fe.45, fe.48, fe.57, fe.74, fe.75
+
+---
+⏱  197719ms (197.7s)
+📊 Tokens — total: 56828, input: 36023, output: 20805, reasoning: 19605

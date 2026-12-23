@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.846Z file_sha256=b471ca2ef5b4d5d50d3600612f4c889f478e360adda0a85a8eb78eb564cad79b prompt_sha256=ff7b9e4e550e1c54b3fab299d1007f5a96c65639864577e6f86ffda2572cb3c9
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-564 AC #7 "the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock)" — PLAN-564-v1 section 2.4 "No visible lock icon (mock wins; section 14, item 1)." — the chip draws no Icon Lock, and the override the plan leans on lives in the CONFLICTS block of section 14, which is not pasted — draw the locked mark with the existing Icon Lock and chip classes as AC #7 and AC #13 name, or paste the operator ruling that removes it before plan-lock
+BUG severity=HIGH — implementation note (owed by the task-561 plan review) "Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies" — PLAN section 2.11 "report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements." — the pasted Files line carries neither scripts/surfaces/_schema/report-mock-manifest.json nor src/tests/report-mock-manifest.logic.test.ts, so the named gain is not applied — add both paths to the Files line and show the RS-14 legacy-row read, or record the grounder ruling that waives them
+DEFER severity=LOW — task-563 note "the phone dependency folder the lanes link to lacks the web renderer the comparison needs; a lane runs the comparison through a folder that has it" — PLAN section 13 "Installing react-native-web in the board's mobile/node_modules so lanes can run the compare. Owner: the operator (task-563 note)." — the plan turns the ruled lane re-point into an operator install instead of stating the lane runs through a folder that has it — name the read-only re-point step in section 8 M2 and keep the install as an optional operator ask
+DEFER severity=LOW — task-564 AC #13 "The chips draw word and lock from counts only" — PLAN section 2.4 "accessibilityHint { content: 'house.form_h' } when locked" with section 2.7 "Add \"house.form_h\": \"Add house details to unlock\"" — no pasted clause names a chip hint or this content key, and the mock line the plan quotes puts the lock word in the closing row owned by task-572 — drop the hint or cite the ruling that names it
+DEFER severity=LOW — task-564 AC #1 "M1: answered by the plan's trap 15 line and a result line for every part of the standard" — PLAN section 11 "M1: met by trap 15 and sections 0, 10 and 14." — cannot see docs/specs/02-web-admin/mcadopt-standard.md (not pasted), so the per-part result lines cannot be judged — paste the standard or its parts to verify M1
+MET — task-564 AC #8 — PLAN sections 2.2 and 2.4 — loader list emitted into the slice and read by STORY_CONTENT_KEYS, storyWordsOf and storyRowsOf, with STORY_OPTION_KEYS and STORY_OPTION_IDS deleted
+MET — task-564 AC #9 — PLAN section 2.10 and section 6 C5 — proof-slices.json:14 blockedBy ["task-317"] becomes ["task-267"] in its own code commit
+MET — task-564 AC #11 — PLAN section 10 — checklist stages A1 to F1 each carry a result line
+MET — task-564 AC #12 — PLAN sections 2.1 and 7 — the six VIEW-S owed entries are deleted and PINNED_OWNERS, TG4 38 to 32, gallery and E-GAP pins are re-pinned with prior-pin comments
+MET — task-564 AC #3 "M3: met when the schema check is green at the first step and at close" — PLAN section 12 step 2 and section 11 M3 — report-schema.mjs --check green at the first step and at close
+MET — task-564 AC #5 "M5: lines added and removed in the three named source trees are reported" — PLAN section 11 M5 — numstat over mobile/src, src/lib, src/components, with the two option lists named deleted and the reused components named
+MET — task-564 AC #7 "no mock page file, mock-only text or trial data is in the diff" — PLAN section 11 M7 and section 2.8 — chip words from the server counts and the fixtures carry counts only
+MET — task-557 note "it draws the chips and the count and lock words from counts, and adds no category, count or chip word of its own" — PLAN section 2.4 — word from counts[].word, order from the server list, zero and locked from counts, no number drawn
+REJECT — Spec 98 section 4 note "No Maestro flow covers parcel-tool today" — the change is accused of leaving the Maestro suite uncovered — Spec 98 imposes no flow requirement on this change, so it is not a compliance gap
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 3
+Rules met: none
+
+---
+⏱  92025ms (92.0s)
+📊 Tokens — total: 35259, input: 26071, output: 9188, reasoning: 8012

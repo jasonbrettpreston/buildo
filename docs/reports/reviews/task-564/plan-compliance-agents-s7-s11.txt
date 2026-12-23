@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.861Z file_sha256=bc58598c31e48d2065d67365c2d2f0914fc7fdad916443e05cb5d82806b06bb0 prompt_sha256=2ef96bc8437a0a95a51741757dd79b0b30182779ecc9d8ffe652d0cb742629ad
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-564 Description item 2 "the word, the order and the lock only, no number" and AC #7 "the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock)" — Implementation Plan 2.4 "No visible lock icon (mock wins; section 14, item 1)." — the plan drops the lock mark on a locked chip and never builds the chips with Icon Lock, and the override it relies on (section 14 "Items 1 to 12 are listed in the CONFLICTS block of the hand-back") is not pasted, so AC #7 and item 2 are unmet on the pasted text — fix: draw Icon Lock on a locked chip as the card names, or paste the operator ruling that overrides item 2 and AC #7 before plan-lock.
+
+DEFER severity=MED — AC #13 "a zero chip is dimmed and disabled; a locked chip is pressable" and RR-1327 note "a lot marked vacant reads Renovate 0, locked" — Implementation Plan 2.4 "so a locked chip is never zero: the lock wins (RR-1327 vacant reading)" — on a vacant lot the Renovate chip is count 0 and locked and the plan makes it not dimmed and pressable, a reading neither AC #13 nor the pasted RR-1327 note states — rationale: the two AC #13 clauses collide on this case, so get an operator ruling or cite one that puts the lock above the zero-dimming.
+
+DEFER severity=MED — agents spec 11.1 "A plan or fold may not contain a claim that COULD be executed but wasn't" — Implementation Plan 2.8 "They gain counts in response_fixture only; their view (pageViewOf) and props do not move." beside section 15 "No test was run and nothing was rendered." — the exact golden move set and the view/props non-move are stated as fact without the capture having been run — rationale: run npx tsx scripts/surfaces/report-page-capture.ts --check on a scratch copy or mark the move set unverified, since a moved view would also breach the report-mobile.logic and report-page-expiry-floor pins.
+
+DEFER severity=LOW — task-561 plan-review note "Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies." — Implementation Plan 2.11 "report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements." — the pasted Files line carries neither report-mock-manifest.json nor report-mock-manifest.logic.test.ts — rationale: add the two paths to the Files line or record the grounder's ruling that zero owned rows removes them, since the clause names them by path.
+
+DEFER severity=LOW — agents spec 10 (b) "A DeepSeek brief names only checks runnable through bash_allow (§C.4); otherwise provider claude with the reason logged (§B)." — Implementation Plan 0 "Execution provider: claude." — the provider is named with no reason logged for not using DeepSeek — rationale: log the one-line reason the rule requires so the provider choice is on the record.
+
+MET — AC #8 "STORY_OPTION_KEYS and STORY_OPTION_IDS are gone from ReportBinding.tsx and the lists are read from page-table data." — Implementation Plan 2.1 C2 "Add a top-level loader list of eight rows" and 2.4 "Delete STORY_OPTION_KEYS (:1169), STORY_OPTION_IDS (:1172)" — satisfied.
+
+MET — AC #9 "proof-slices.json:14 is repointed in its own code commit." — Implementation Plan 6 "C5 proof-slices repoint (own code commit)" with 2.10 "blockedBy [\"task-317\"] becomes [\"task-267\"]" — satisfied.
+
+MET — AC #11 "The checklist stages A to F are in the plan (RR-1242)." — Implementation Plan 10 "Checklist A to F (RR-1242)" with A1 to F1 result lines — satisfied.
+
+MET — AC #13 "no chip tree is mounted while the loading branch shows." — Implementation Plan 2.5 "The loading branch (:240-259) returns before this, so no chip tree is mounted while it shows." — satisfied.
+
+MET — agents spec 11.4 "are written INTO the plan and reviewed at PLAN altitude" — Implementation Plan 5 "Numbered tests (R = red before the code, G = green after; each lock has its planted change)" with T1 to T22 — satisfied.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 5
+Rules met: none
+
+---
+⏱  197888ms (197.9s)
+📊 Tokens — total: 58045, input: 36314, output: 21731, reasoning: 20634

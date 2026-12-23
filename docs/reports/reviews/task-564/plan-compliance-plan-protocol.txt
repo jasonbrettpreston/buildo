@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.853Z file_sha256=e7b768f47bfbbe6bce0543aa4ec7dd996833bd937ca7a2906db14902b97f2958 prompt_sha256=7535b95bc866a21ddc8acc84ae6a7cdc610bdd1aac5f6c352f347d31ecf17fa4
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #7 "M7: the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock); no mock page file, mock-only text or trial data is in the diff." — PLAN-564-v1 §2.4 "No visible lock icon (mock wins; section 14, item 1)." — clause unmet: the plan drops Icon Lock from the locked chips and relies on a CONFLICTS item not pasted — add the Icon 'Lock' render for locked chips or paste the operator ruling that removes it and update AC #7 and AC #13.
+BUG severity=HIGH — Implementation note 2026-12-22 (task-561 plan review) "Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md, and the McFrontend-Task trailer applies." — PLAN-564-v1 §2.11 "report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements." — clause unmet: the Files line lacks the manifest and its test and the plan refuses the manifest work without quoting the required re-key check — add both paths to the Files line and either re-key or delete any task-564 legacy row with a prior-pin comment or quote the manifest proof that none exists.
+BUG severity=HIGH — AC #13 "a zero chip is dimmed and disabled; a locked chip is pressable" — PLAN-564-v1 §2.4 "so a locked chip is never zero: the lock wins (RR-1327 vacant reading)." — clause unmet: for a vacant lot the Renovate count 0 locked chip is not dimmed or disabled, contrary to the zero rule — dim and disable every count 0 chip or paste an operator ruling that the lock overrides zero for the vacant case.
+MET — Card What it builds item 1 — PLAN-564-v1 §2.1 C2 — loader list of eight rows is added to report-page.json and emitted by emit-mobile-surfaces.mjs, read by storyWordsOf and storyRowsOf.
+MET — AC #8 — PLAN-564-v1 §2.4 — STORY_OPTION_KEYS and STORY_OPTION_IDS are deleted and the lists read from SLICE.loader.
+MET — AC #9 — PLAN-564-v1 §2.10 — proof-slices.json:14 blockedBy task-317 becomes task-267 in its own C5 commit.
+MET — AC #11 — PLAN-564-v1 §10 — checklist stages A to F are in the plan with result lines.
+MET — AC #12 — PLAN-564-v1 §2.1 C1 and §7 — the six VIEW-S owed entries are removed and TG3 PINNED_OWNERS, TG4 count, report-gallery pins and gap pin are re-pinned with dated prior-pin comments.
+REJECT — plan-protocol section 4 "Output per increment: ... seq-patch.json (delta only: new items with source, folds, removal candidates, status/dependsOn changes with reason) + SITTING.md + PASS lines." — this is a single lane-task plan, not an increment seq-patch — the dated note says a single lane task takes the Spec 08 section 7 lens set plus its separate grounder.
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 3
+Rules met: none
+
+---
+⏱  250449ms (250.4s)
+📊 Tokens — total: 54607, input: 24635, output: 29972, reasoning: 29198

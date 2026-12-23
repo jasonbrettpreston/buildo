@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-12-23T07:56:56.850Z file_sha256=bcaf9fef381a344f470bd50ffdedd0125d6b2e1de13e83839e4242f59d362603 prompt_sha256=3922c92715fa7281248e8cccc776a789e4007974974c36a0876124a0a9288eeb
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — PLAN-564-v1 Files "scripts/surfaces/_schema/report-page.json, scripts/surfaces/emit-mobile-surfaces.mjs, ... scripts/analysis/proof-slices.json" and Domain "Admin (mobile/) plus Backend for the scripts/surfaces data and generator edits" — the plan is a frontend WF and edits scripts/ files, clause unmet — split the scripts/surfaces and proof-slices edits into a separate Backend card/commit or obtain an explicit operator exception before lock.
+
+BUG severity=HIGH — 1.3 Mobile Front-End Patterns & UX "Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity)." — PLAN-564-v1 T19 "the row adds no motion; a press changes the selected look at once in both settings" — category chips are interactive buttons and the plan locks in no press-state motion, clause unmet — add Reanimated withSpring press-state scale/opacity (instant only under Reduce Motion) and update T19.
+
+BUG severity=HIGH — 5.1 Typed Factories Only "Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`." — PLAN-564-v1 §2.8 "The unlocked, zero, vacant, missing and bad cases are inline test views, not fixtures." — the plan creates inline test views for chip states and does not name factories.ts or typed factory imports, clause unmet — replace inline views with typed factories from src/tests/factories.ts or add the needed factories there.
+
+BUG severity=MED — 5.2 Test File Pattern "`*.ui.test.tsx` | React component rendering, interactions | Any new/changed component" — PLAN-564-v1 §2.11 "src/tests/surfaces/report-page.ui.test.tsx: not changed" while §2.4 and §2.5 modify ReportBinding.tsx and ReportPageHost.tsx — changed components have no changed *.ui.test.tsx file, clause unmet — add or update a *.ui.test.tsx covering the chip row interactions.
+
+BUG severity=MED — 1.1 Mobile-First UI Mandate "Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone)." — PLAN-564-v1 §2.12 "375 px: one sideways-scrolling row ... Rental Build is partly off the right edge until the user scrolls" and §2.6 "catRow: flex-row items-center" — the chip row stays horizontal on mobile and accepts off-screen content, clause unmet — use a mobile-stacked or wrapped layout (flex-col md:flex-row or flex-wrap) or document an approved exception.
+
+BUG severity=MED — 11 Plan Compliance Checklist "375px viewport test in test plan" — PLAN-564-v1 §2.12 "The chip widths at 375 px are estimates." and §13 "The phone walk of the chips at 375 px ... Owner: the operator at close." — no 375px viewport test appears in the numbered tests, clause unmet — add a 375px viewport test (or an explicit test-plan entry) for the chip row before lock.
+
+BUG severity=MED — 11 Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — PLAN-564-v1 §10 "Checklist A to F (RR-1242)" and §12 "Copy checklist A to F into NEXT.md" but no pre-review self-skeptical checklist step — plan omits the always-applicable pre-review self-checklist, clause unmet — add the 5-10 item self-skeptical checklist with PASS/FAIL output to the lane process before Green Light.
+
+MET — 2.3 Assumption Documentation — PLAN-564-v1 §2.4 "No `!` is added: the non-null count stays 5" — no new non-null assertions; counts is optional and returns null.
+
+MET — 5.3 Red-Green Test Cycle — PLAN-564-v1 §12 "write the test, run it red at the parent, save the red output ... then write the code" — red evidence is planned per commit.
+
+MET — 5.2 Parity battery — PLAN-564-v1 §8 "node scripts/analysis/report-schema.mjs --write" and "--check" plus T1 slice equality — generated doc and slice drift checks are planned.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 10   Unmet: 7
+
+---
+⏱  146102ms (146.1s)
+📊 Tokens — total: 48898, input: 34206, output: 14692, reasoning: 13647

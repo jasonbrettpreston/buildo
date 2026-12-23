@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-23T07:56:56.860Z file_sha256=fb4c80819174d7eb0a458cb0be110b404bfa1ca2451608d45a2ccced5b954b65 prompt_sha256=dc1d381842b62e7cf110fab0be5ad386b0c9cad6cf4934ae3c8ade4aa71defed
+🔍 Lens review of docs/reports/reviews/task-564/context-r2.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-564-v1 §5 T17 "no scroll and no sheet opens" vs design "function chipOpen(cat) { if (cat === 'nb') return 'option-1';" and the plan's own reading "A press opens a category's first option through chipOpen." — the person presses "Rental Build", the chip only changes its highlight, the options below do not move, so the one control this card adds reads as broken — land the press's scroll/open with this card, or keep the chip row undrawn until task-565 lands so no unpressed control is shown
+BUG severity=HIGH — PLAN-564-v1 §2.4 "selected is `ui.chip?.[CATEGORY_CHIP] === category`." vs design "b.setAttribute('aria-pressed', b.dataset.cat === cat);" and plan line "The pressed chip is the category of the option shown (aria-pressed)." — on first view and every repeat visit all three chips are unselected while the page below shows Option 1, so the person cannot tell which category is being shown — set the initial selection to the shown option's category with this card, as the mock's aria-pressed line does
+DEFER severity=MED — PLAN-564-v1 §2.4 "No visible lock icon (mock wins; section 14, item 1)." vs AC #13 "The chips draw word and lock from counts only" — a sighted person sees Renovate Existing (locked, 6) identical to the open chips and gets no sign it is locked until the closing row in task-572; the lock reaches screen readers only through "accessibilityHint { content: 'house.form_h' } when locked" — record the sighted-user gap against task-572 and confirm the operator accepts it, since the mock puts the lock mark in the closing row only
+DEFER severity=MED — AC #13 "a zero chip is dimmed and disabled" and plan "The mock has no zero chip." — on a lot where all three counts are zero the row is three dimmed dead chips with no copy saying why nothing is pressable — add a readiness line or suppress the row when every chip is zero
+DEFER severity=LOW — PLAN-564-v1 §2.12 "so Rental Build is partly off the right edge until the user scrolls" — at 375 px the third of only three category words is clipped, so the person must discover a sideways scroll on a row of three — tighten the chip padding or gap so three words fit at 375 px, as the design's centred row implies
+DEFER severity=LOW — PLAN-564-v1 §2.12 "Tablet 768: the three chips sit in one row from the left padding. The mock centres them (section 14, item 8)." — on a tablet the person sees the chips pushed to the left edge instead of centred under the top bar — apply the mock's centring on wide screens, or name the operator's acceptance of the left-aligned row
+REJECT — PLAN-564-v1 §5 T13 "a press leaves ui unchanged" — a tap on a dimmed zero chip visibly does nothing — it matches AC #13 "a zero chip is dimmed and disabled" and the chip carries accessibilityState disabled, so the no-op is the approved behaviour
+
+VERDICT: FAIL on the person's experience
+States checked: first view with counts, no counts, loading branch, failed or given-up read, refusued lookup, zero chip, locked chip, vacant lot Renovate 0 locked, all three zero, chip press, dimmed chip press, close See details and return, back and repeat visit, Reduce Motion, 200% text, 375 px, tablet 768   Dead ends found: 2
+
+---
+⏱  74906ms (74.9s)
+📊 Tokens — total: 49822, input: 43173, output: 6649, reasoning: 5843

@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-23T07:56:56.849Z file_sha256=d04ab06cc7a69d2a7f466620dcb4346291317586bc148659852e02911e56bd30 prompt_sha256=b78eaa1443d6f9895383f108c522cc586e5291ccec96e3ca75984ab2b3421c4b
+🔍 Lens review of docs/reports/reviews/task-564/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card AC #7 "the chips and the slot reads are built with existing components (Renderer, select_chip, the chip classes, Icon Lock)" and card What it builds 2 "the word, the order and the lock only, no number" — plan 2.4 "No visible lock icon (mock wins; section 14, item 1)" — clause unmet: the card names the lock on the chip and Icon Lock as a reused component, the plan draws no lock and rests the override on "section 14, item 1", a CONFLICTS entry that is not pasted — fix: draw the lock mark from counts[].locked with Icon 'Lock' (already in the closed ICONS table per plan 2.4), or have the operator ruling that removes it written into the card text and AC #7 before plan lock.
+
+BUG severity=HIGH — task-561 dated note "Its Files line gains scripts/surfaces/_schema/report-mock-manifest.json, src/tests/report-mock-manifest.logic.test.ts and docs/reference/maxbld-report-v2-schema.md" and "The bindings outside the 12 elements ... are not under RS-14 and are owed here" — plan 2.11 "report-mock-manifest.json and its test: 0 rows owned by task-564, and the chips are not one of the 12 standard elements", card Files "scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, docs/reference/maxbld-report-v2-schema.md" (neither manifest path) — clause unmet: the note requires the manifest and its test on the Files line and the task-564 legacy rows deleted or re-keyed with a dated prior-pin re-pin, the plan asserts a zero count while section 15 says "No test was run" — fix: read report-mock-manifest.json at the folded head, name every task-564 row, delete or re-key it and re-pin legacy_max with a prior-pin comment, add both paths to the Files line, or get a grounder ruling stating the count is 0.
+
+DEFER severity=MED — card AC #1 "M1: answered by the plan's trap 15 line and a result line for every part of the standard" — plan 11 "M1: met by trap 15 and sections 0, 10 and 14" — cannot see the standard (docs/specs/02-web-admin/mcadopt-standard.md is not pasted), so no result line for any part of it can be verified — paste the standard's parts or the per-part result lines with the plan.
+
+DEFER severity=LOW — project objective "keep it simple; no scope creep" — plan 2.5 "REPORT_UI.closeDetail (:71) keeps chip[CATEGORY_CHIP] and clears the per-option chips" — the plan changes existing closeDetail behaviour that no pasted clause or ruling names — cite the ruling that requires the category selection to survive closeDetail, or leave closeDetail as it is.
+
+MET — card AC #8 — plan 2.4 "Delete STORY_OPTION_KEYS (:1169), STORY_OPTION_IDS (:1172) and their comment lines (:1170-1171)" and 2.2 "adds `loader: page.loader` to the slice": the lists are read from page-table data.
+
+MET — card AC #9 — plan section 6 "C5 proof-slices repoint (own code commit)" with 2.10 ":14 blockedBy ["task-317"] becomes ["task-267"]".
+
+MET — card AC #12 — plan section 7 "each with a dated prior-pin comment" covering PINNED_OWNERS, "TG4 :358-362 38 becomes 32", report-gallery "196 and :212" and report-schema "339, :342 and :343".
+
+MET — card AC #13 — plan 2.4 "It returns null when `view.counts` is undefined or empty" and 2.5 "The loading branch (:240-259) returns before this, so no chip tree is mounted while it shows": zero dimmed and disabled, locked pressable (T13, T14, T15).
+
+MET — card AC #11 — plan section 10 "Checklist A to F (RR-1242)" with result lines A1 through F1.
+
+MET — task-557 note "read the eight slots through an emitted slice of the table (emit-mobile-surfaces.mjs), not through a second list in code" — plan 2.2 and 2.4 read LOADER from the emitted slice.
+
+MET — card known failure point "report-page.json line 2 (21,905 bytes) and line 635 are never edited" — plan 2.1 "Line 2 (21,905 bytes) and line 635 are never edited".
+
+REJECT — increment objective "Increment 1 adds the detached house core numbers only" — accused: drawing the Renovate Existing and Rental Build chips adds non-detached content to increment 1 — not a real issue: card What it builds 2 names the three chips drawn from task-557's server counts, and the increment rule bounds the numbers delivered while the shared slice pieces are built once with this first slice.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 2
+Rules met: none
+
+---
+⏱  149416ms (149.4s)
+📊 Tokens — total: 39151, input: 22869, output: 16282, reasoning: 15110

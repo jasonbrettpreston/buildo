@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-12-23T07:56:56.859Z file_sha256=fb4c80819174d7eb0a458cb0be110b404bfa1ca2451608d45a2ccced5b954b65 prompt_sha256=2ec009339f21e31dd5f4d9c2b4227a048ffa8e5a3b2e4a2a049ba6c72426e148
+🔍 Lens review of docs/reports/reviews/task-564/context-r2.md (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — mobile/src/components/surfaces/ReportBinding.tsx:1169 "a slice without loader rows throws a named error at load (T1 twin)" — a slice missing `loader` throws at module scope, taking down every screen that imports ReportBinding (the whole phone report host) instead of only the option list, while the counts path is allowed to degrade to no chip row — move the check into storyWordsOf and storyRowsOf so a bad slice yields empty lists plus a logged error, and keep T1 to catch it in CI
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx T17 "closeDetail keeps chip.report and clears per-option chips" — because the retained selection is never reconciled with the counts that arrive on a re-read (tracked-lot refresh RR-0145, or a stamp move), a later page whose counts zero or drop that category renders the chip selected and disabled at once, and no code path clears ui.chip.report — in categoryChipsProps treat a zero or absent category as not selectable and have the host reset chip.report when the selected category is gone or zero
+REJECT — ReportBinding.tsx C4 "onPress null when zero, else { action: 'select_chip', option: CATEGORY_CHIP, category };" — a repeat or double tap looks like it could fire the action twice or start work — it is a pure ui.chip assignment keyed by CATEGORY_CHIP (report), idempotent, with no write, no fetch and no counted event, and T13 pins that a zero-chip press leaves ui unchanged
+REJECT — plan section 4 "counts absent (an older server; schemas.ts:452-455 reads undefined) or an empty list draws no chip row" — missing or malformed counts look like they could fall back to hardcoded page-text words — it fails closed with no row (T16 covers absent, empty, and one bad item dropping the whole value), so no default word and no number can appear
+REJECT — plan section 4 "a failed or given-up report read keeps view null; the host returns the loading or error branch (ReportPageHost.tsx:240-259) before the chip mount, so no chip row is drawn" — a retry after failure looks like it could mount chips against stale or partial data — categoryChipsProps is computed only in the view branch after the early return (T18 pins this for checking, ready, holding and error), so chips appear only once a full view exists
+VERDICT: PASS on error-path safety
+Paths walked: missing loader at slice load, counts absent/empty/bad-item parse, failed or given-up report read, retry after failure, chip double-press, zero-chip press, locked-chip press, retained selection after a counts refresh, slice emit with loader missing   Unguarded: 1
+```
+
+---
+⏱  93737ms (93.7s)
+📊 Tokens — total: 51799, input: 43174, output: 8625, reasoning: 8005
