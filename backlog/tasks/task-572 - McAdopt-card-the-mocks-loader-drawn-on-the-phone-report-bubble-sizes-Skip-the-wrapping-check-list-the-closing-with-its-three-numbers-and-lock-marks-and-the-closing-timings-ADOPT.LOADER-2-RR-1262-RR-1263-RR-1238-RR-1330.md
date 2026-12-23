@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T12:04:00Z'
+updated_date: '2026-12-23T12:06:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -684,4 +684,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 C2 (lane mcloader572): the pure frame functions in buildFrame.ts after the motion port: CLOSE_AT (35,300), wordsOf and wordAt (the Trade schedule), sizeOf and bubbleClass, listRowsOf and listHOf, starterOf, introOf, bandOf, closeFrameOf with the kinds. Departure (standard E2, NEXT.md): on this engine's clock Option 4's late first block put one option word 2,102 ms after the last; each option word is held within word.min and word.max of the word before (the mock's own rule, :7708); T4's opening line reads the pool's words (no opening word falls within a fade of Option 1's start on the shipped clock).
 
 2026-12-23 C3a (lane mcloader572): the stage drawing. The bubble by the window's size class (label1-3, sizes as styles from bubbleOf, x0.92 under 375): row 1 the option's number badge and name on one line (titleLines 2 to 1), row 2 the size and the working word (cross-fade; shrink to fit at text scale 1 or less, cut above); the starter before Option 1 (pin, latched address cut to one line, the by-law count to 4,356 with its unit); the intro over the stage top (brand line, two lines, the build.a11y tag as the mock's q3); the band above the stage; the list window by listRowsOf (3, 2 or none) with listClip's fixed height retired. Departures (standard E2, NEXT.md): the band sits in flow above the stage, so the stage's room loses its 28 pt row (bandRoomOf; BA19 and BA21 re-pinned); BA7 (6 xml sites), BA16 (min-h-[54px] is not the mark) and BA24 re-pinned, which the plan's grep list missed; Complete in the band is the closing's (C5); SIZE.of returns its narrow factor k (no literal added; F10b green).
+
+2026-12-23 C3a evidence trim (lane mcloader572): c3a-red-mobile.txt held react fiber dumps (213,857 bytes) and pushed the review diff past the stop line; trimmed to the failing names, first assertion lines and totals (the full run kept in the lane folder). No code moves.
 <!-- SECTION:NOTES:END -->
