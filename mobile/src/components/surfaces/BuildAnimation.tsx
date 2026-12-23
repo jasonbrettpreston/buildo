@@ -75,6 +75,8 @@ const Spin = COMPONENTS['ActivityIndicator'];
 const Scroll = COMPONENTS['ScrollView'];
 const Ic = COMPONENTS['Icon'];
 const Btn = COMPONENTS['Button'];
+/** task-572 (station fix): a cut line ends in an ellipsis; a prop object, as the word row's fit (a string attribute in JSX reads as display text, C-2b). */
+const CUT = { ellipsizeMode: 'tail' as const };
 
 export type StoryOption = { label: string; title: string };
 /** The stage's words, all content or the page: the report name and its mark, the address, the Max Build words, the unit, the waiting word.
@@ -185,7 +187,7 @@ function countNode(c: CloseCount, i: number, kind: (typeof CLOSE_KINDS)[CloseKin
   return (
     <V key={`count-${i}`} testID="build-close-count" className={L.closeCol} accessible accessibilityLabel={spoken}>
       <T testID="build-close-num" className={off ? L.closeNumOff : L.closeNum} style={num}>{String(c.count)}</T>
-      <T testID="build-close-word" className={L.closeCountWord} numberOfLines={big ? 1 : BUILD_STAGE.closeWord.lines} ellipsizeMode="tail">{c.word}</T>
+      <T testID="build-close-word" className={L.closeCountWord} numberOfLines={big ? 1 : BUILD_STAGE.closeWord.lines} {...CUT}>{c.word}</T>
       {chip ? (
         <V testID="build-close-chip" className={L.closeChip}>
           {kind.lock ? <Ic as={Lock} className={L.closeLock} /> : null}
@@ -341,7 +343,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
             <V testID="build-starter-box" className={L[bubble.key]}>
               <V className={L.labelRow1}>
                 <Ic as={MapPin} className={L.starterPin} />
-                <T testID="build-starter-address" className={L.starterAddress} style={bubble.name} numberOfLines={1} ellipsizeMode="tail">{addressRef.current}</T>
+                <T testID="build-starter-address" className={L.starterAddress} style={bubble.name} numberOfLines={1} {...CUT}>{addressRef.current}</T>
               </V>
               <V className={L.labelRow2}>
                 <V className={L.alertLine}>

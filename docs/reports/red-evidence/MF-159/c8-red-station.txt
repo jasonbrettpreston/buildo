@@ -1,0 +1,14 @@
+# task-572 station fix 2 red: the push-station suite on b7c745fd7, step suite (run b7c745fd7-20261223-080300).
+ FAIL  src/tests/surfaces/surface-conformance.logic.test.ts > C-2b no display text in mount files and binding modules (the exempt list: tests, the vendor dir, non_display_keys attributes) > the real tree: the mount files and binding modules bindings.json lists hold no display text (MF-37: 4 mounts, 2 modules)
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "C-2b mobile/src/components/surfaces/BuildAnimation.tsx:188: display attribute ellipsizeMode=\"tail\"",
++   "C-2b mobile/src/components/surfaces/BuildAnimation.tsx:344: display attribute ellipsizeMode=\"tail\"",
++ ]
+ Test Files  1 failed | 1334 passed | 2 skipped (1337)
+      Tests  1 failed | 31464 passed | 4 skipped | 943 todo (32412)

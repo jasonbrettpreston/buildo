@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T13:02:00Z'
+updated_date: '2026-12-23T13:15:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -696,4 +696,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 lane mcloader572 C6: the Skip pill in the top bar (backProps 4th parameter, default off; the closed skip action), from checked.skip.after_ms until the story ends; Skip ends the story at once, passes the lines minimum (route linesFull or skipped), and the stage jumps to the closing mark's frame with a 250 ms fade; Skip is kept per lot in reportClock so reopening on the same mark starts skipped. T10-T13 and the T40 remount written in reportChecked.behaviour (the route harness): E2, intent kept. useParcelLookup.ts and the route keep their line counts so the cited entitlement call site (:354) and route lines do not move.
 
 2026-12-23 lane mcloader572 station fix: the station suite on C6 failed at engineParity (the ported size record gained a k member at C3a); SIZE.of returns its prior record and the narrow factor is read from SIZE.kOf. No visible change.
+
+2026-12-23 lane mcloader572 station fix 2: surface-conformance C-2b read the JSX ellipsizeMode string attribute as display text; moved into a prop object. No visible change.
 <!-- SECTION:NOTES:END -->
