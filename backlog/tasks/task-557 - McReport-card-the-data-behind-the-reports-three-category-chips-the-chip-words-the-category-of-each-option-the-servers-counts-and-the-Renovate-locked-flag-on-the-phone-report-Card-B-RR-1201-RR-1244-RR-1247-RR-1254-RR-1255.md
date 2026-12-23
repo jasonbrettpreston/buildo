@@ -8,7 +8,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T01:30:00Z'
+updated_date: '2026-12-23T01:31:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -456,7 +456,7 @@ src/tests/surfaces/report-bylaw-results-source.logic.test.ts: not changed, bylaw
 src/tests/surfaces/report-checked.logic.test.ts: not changed, checked texts and the old name scan; the new words hold no old name
 src/tests/surfaces/report-compare.logic.test.ts: not changed, the compare tool over page_v21 props; the props member is unchanged
 src/tests/surfaces/report-favourite.logic.test.ts: not changed, favourite options from the table; no favourite logic reads category
-src/tests/surfaces/report-footer-date.logic.test.ts: not changed, footer date binding, untouched
+src/tests/surfaces/report-footer-date.logic.test.ts: not changed, the footer Data as of binding and its rule do not move; no new table key is a footer part
 src/tests/surfaces/report-gallery.logic.test.ts: not changed, gallery parts in core, untouched
 src/tests/surfaces/report-generator-fields.logic.test.ts: not changed, generator field rows of report-schema.mjs, which do not move
 src/tests/surfaces/report-golden-parity.logic.test.ts: not changed, golden fingerprint parity, refreshed by the writers in the same commit
@@ -476,9 +476,9 @@ src/tests/surfaces/report-shell-fields.logic.test.ts: not changed, shell fields 
 src/tests/surfaces/report-view.ui.test.tsx: not changed, old tree view rendering, untouched
 src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, Spec 135 acceptance note form, followed by the new notes
 src/tests/surfaces/search-follow-ups.logic.test.ts: not changed, search schema follow-ups; the report view keys are not asserted
-src/tests/surfaces/search-reports-left.logic.test.ts: not changed, reports-left schema, untouched
+src/tests/surfaces/search-reports-left.logic.test.ts: not changed, it checks the reports-left part of the phone schemas, which gains no key from this card
 src/tests/surfaces/site-footer-route.ui.test.tsx: not changed, footer route rendering, untouched
-src/tests/surfaces/site-footer.ui.test.tsx: not changed, footer rendering, untouched
+src/tests/surfaces/site-footer.ui.test.tsx: not changed, it asserts only the footer section's links, texts and order in the v21 web view; counts and category are never read
 src/tests/surfaces/spec-paths.infra.test.ts: not changed, spec path references; no new spec path is added
 src/tests/surfaces/surface-conformance.logic.test.ts: not changed, pairs surface goldens with lookup types by name; no surface is added
 src/tests/surfaces/surface-validate.infra.test.ts: not changed, SV gate over goldens; the regenerated trees validate against the widened tree schema
