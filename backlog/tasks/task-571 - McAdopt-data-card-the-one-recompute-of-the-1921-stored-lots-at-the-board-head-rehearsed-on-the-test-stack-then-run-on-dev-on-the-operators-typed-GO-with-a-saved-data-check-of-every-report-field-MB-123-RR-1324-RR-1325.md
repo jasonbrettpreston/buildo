@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T02:02:00Z'
+updated_date: '2026-12-23T14:57:00Z'
 labels:
   - LANE-RECORDS
   - McBylaws
@@ -50,12 +50,13 @@ Source: the field check and the trace of 2026-12-22 (~/Buildo-scratch/lanes-2026
 - [ ] #5 A saved data check (in the job folder, with its query text) is run read-only on dev after the checks: for every field the report page binds, per option and building type, the count of lots carrying a value out of the lots in scope; the stored catalogue and switchboard fingerprints against the tree's; and the fields the signed field table hides behind its plus-N counts. The job FAILS if any stored row's fingerprint differs from the tree's, if any bound field holds a value on 0 lots, or if any bound field not on the by-design list (renovation figures made at the pick, cost priced at open, Options 5 and 6 while hidden) has no stored rows; a field whose share of filled lots falls more than 5 points below the previous pass is listed and ruled.
 - [ ] #6 The GO is typed by the operator while present; no station run and no seat save in that window.
 - [ ] #7 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
-- [ ] #8 M2: not applicable, the card runs a database job and draws nothing on the report.
+- [ ] #8 M2: met, carried from task-570 (MB-122): the drawn change lands here. After the dev recompute, the switch subset's evidence of ADOPT.COMPARE is generated, current to the page-table sha and green for the pitched peak and wall on the 1,368 lots (peak is the by-law overall height limit less any dropped storey; wall is the built storeys stacked); each failed pair is fixed or ruled; if ADOPT.COMPARE is not current, the card says so and names the card that owns it.
 - [ ] #9 M3: report-schema.mjs --check stays green; strict (RS-13) not applicable, the card accepts no option.
 - [ ] #10 M4: not applicable, no report binding is added or changed by this card.
 - [ ] #11 M5: the card reports lines added and removed in mobile/src, src/lib and src/components (none expected).
 - [ ] #12 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
 - [ ] #13 M7: no mock page file, mock-only text or trial data is in the diff.
+- [ ] #14 The saved data check also reports, read-only, the count of RM houseplex lots by stored height_m and by label (12.0 m on an unlabelled lot by M-201, 10.0 m or the mapped value otherwise), so a lot that still stores 10 m is shown as a stale row or a Layer 2 gap.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -76,4 +77,6 @@ Source: the field check and the trace of 2026-12-22 (~/Buildo-scratch/lanes-2026
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-22 (orchestrator; RR-1327, operator, verbatim: "1 yes 2 yes 3 yes", item 3 asked as: for the recompute, your typed GO, and whether storage may go over the line as it did last time): the storage-line item of this card is ruled yes for this job; it is reported as over the line and passes. The dev run still starts only on the typed GO at the time.
+
+Dated note 2026-12-23 (Choice-Grounder-R3 under RR-1292 and RR-1311, reversible; RR-1340): acceptance 8 (M2) now carries the mock comparison for the pitched peak and wall, because the drawn change lands with this recompute and not with task-570; one line added for the count of RM houseplex lots by stored height limit (M-201). Undo: restore the old line 8 and remove line 14.
 <!-- SECTION:NOTES:END -->
