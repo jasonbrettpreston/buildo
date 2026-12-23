@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T05:11:00Z'
+updated_date: '2026-12-23T05:14:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -872,4 +872,6 @@ C2: the storey enum [2,3,4] in the media contract (minimum 2 and maximum 4 kept,
 C3: src/lib/media/write.ts takes the upload row, its place checks and its one transaction from the route (RR-1329); W2, W4 and W5 called directly, I2 and W3 re-pointed; the media sentence in three descriptors and their census entries; ledger and registry regenerated.
 
 C3 departures (named to the output review): buildMediaRow(body, decoded) in place of the plan's buildMediaRow(parsed, limits) (card line 232): the row needs the decoded file's mime and bytes and no limit; storeMediaAsset takes { withTx, storage, adminUid, row, reason, tag } without the plan's db (card line 234): no statement inside it runs outside the transaction client. The board merge efab4de23 brought the task-573 linter fix (orchestrator's named commit 2c2cd0e3c).
+
+C4: scripts/surfaces/media-import.ts (dry run, --export, --write, --skip-taken) with media-import-rules.json, I1, I2b and I3 to I18; report-pictures.ts exports sha256. C4 departures (named to the output review): the rename table is not written in media-import-rules.json but derived from report-images.json picture_keys at run time (card lines 270 and 446, I16 'the rename rule data in media-import-rules.json matches picture_keys'): I16 checks the derived table (detached_house plus pitched gives o1; detached_houseplex plus pitched gives o3 and o8); the concept grid calls a cell short when it holds fewer pictures than the fullest cell of the same picture place (card line 330, the 3f example, which gives no number): this reproduces the example's 3 and 2. Quality 85 from the two local originals (927,280 and 920,670 bytes).
 <!-- SECTION:NOTES:END -->

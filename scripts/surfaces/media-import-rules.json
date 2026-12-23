@@ -1,0 +1,25 @@
+{
+  "$comment": "task-126 (GAP.2 Pictures in; Spec 126 11a.7 dated note 2026-12-22; RR-1269 'this will be the nomenclature for the saved iamge file names'; RR-1264 'they just need to be opened with the right best fit size'). The data of scripts/surfaces/media-import.ts: the export settings and the name forms. The legacy rename table is not written here: the tool derives it from report-images.json picture_keys (a house type and form matching exactly one key with no view gains that key's option; 0 or 2 or more matches refuse), locked by src/tests/surfaces/media-import.logic.test.ts I16. quality 85 was picked from the two local originals (4,293,515 and 4,232,536 bytes, 2304x1728): quality 85 gives 927,280 and 920,670 bytes, under the about 1,000,000 aim and the 2,000,000 cap; quality 90 gives 1,156,864.",
+  "export": {
+    "quality": 85,
+    "long_side": 2000,
+    "aim_bytes": 1000000,
+    "extension": ".webp"
+  },
+  "names": {
+    "separator": "__",
+    "house_form_joiner": "-",
+    "kinds": ["concept", "blueprint"],
+    "lots": { "corner": true, "interior": false },
+    "storeys_suffix": "storey",
+    "concept_positions": { "min": 1, "max": 9 },
+    "blueprint_places": { "min": 1, "max": 5 },
+    "extensions": { ".webp": "image/webp", ".png": "image/png", ".jpeg": "image/jpeg", ".jpg": "image/jpeg" },
+    "doubled_extensions": [".jpg.jpeg", ".jpeg.jpg", ".jpg.jpg", ".jpeg.jpeg"],
+    "pasted_prefix": "Pasted ",
+    "copy_prefix": "Copy of ",
+    "ignored": ["manifest.json", "export-report.json"],
+    "run_record_prefix": "media-import-record-"
+  },
+  "main_position": 0
+}

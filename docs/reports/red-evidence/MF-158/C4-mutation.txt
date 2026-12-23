@@ -1,0 +1,15 @@
+
+Mutation proof I6 L (one field changed in buildMediaRow turns W1 and I6 red), at head eff02a2adb568522f39cbd417462aaf45a871284 plus the C4 tree
+  mutation: src/lib/media/write.ts: "    position: body.position ?? null,\n" -> "    position: null,\n"
+  command: the web test runner on src/tests/admin-media.infra.test.ts and src/tests/surfaces/media-import.logic.test.ts (two forks)
+     × task-485 POST: roles, rules and blueprints > the duplicate check reads rule IS NOT DISTINCT FROM and role, for report_image only 3ms
+     × task-485 POST: roles, rules and blueprints > a blueprint on a concept inserts kind and role blueprint, its link and place, no scenario_key and no rule 0ms
+     × task-485 POST: roles, rules and blueprints > NOT_A_CONCEPT: 409 with its sentence, for a main picture, a missing row and a 23514 race 0ms
+     × task-485 POST: roles, rules and blueprints > a taken blueprint place gives 409 POSITION_TAKEN "That place is already taken for this concept" 0ms
+     × task-485 POST: roles, rules and blueprints > a forced non-23xxx INSERT failure gives 500 with a human message and no raw err.message 0ms
+     × task-485 POST: roles, rules and blueprints > the audit row carries role, rule and concept_asset_id 0ms
+     × task-126 write.ts: the upload row, its place checks and its one transaction > W4 checkPlace answers the range, NOT_A_CONCEPT and POSITION_TAKEN with the route bodies; takenBlueprintPlace reads the concept place 0ms
+     × task-126 media-import --write > I6 the real POST handler and the import give the same row, audit row and storage call, field by field (AC #14) 6ms
+   Test Files  2 failed (2)
+        Tests  8 failed | 63 passed (71)
+  restored: true

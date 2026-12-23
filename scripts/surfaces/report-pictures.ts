@@ -212,7 +212,7 @@ export function outsideRepo(out: string, repo: string): boolean {
 
 /* ------------------------------------------------------------------ main (only when executed) ------------------------------------------------------ */
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex');
+export const sha256 = (b: Buffer | string): string => crypto.createHash('sha256').update(b).digest('hex');
 const spec = (name: string): string => name;
 const fail = (msg: string): never => { console.error(`report-pictures: STOP: ${msg}`); process.exit(1); };
 const arg = (argv: string[], name: string): string => { const i = argv.indexOf(name); const v = i >= 0 ? argv[i + 1] : undefined; return v ?? fail(`usage: --tuner <page> --set <saved set file> --out <dir>; ${name} missing`); };
