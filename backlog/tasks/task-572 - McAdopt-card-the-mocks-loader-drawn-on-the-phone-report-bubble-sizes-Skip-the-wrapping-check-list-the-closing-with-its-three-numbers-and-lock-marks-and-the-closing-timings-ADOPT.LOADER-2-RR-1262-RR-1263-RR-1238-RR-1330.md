@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T13:46:00Z'
+updated_date: '2026-12-23T14:06:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -706,4 +706,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 output review round 1: GROUNDER.md from Output-Grounder-T7 saved by save-report (9383 bytes, byte-identical): 12 findings (3 MEDIUM review#1, #6, #9; 9 LOW), 8 dropped after verifying. Committed before any fix.
 
 2026-12-23 lane mcloader572 review round 1 fix: all 12 findings fixed in one commit (tests first). MEDIUM: review#1 a non-zero after_ms case; review#6 numberOfLines 1 on live and still rows at text scale 1 and 2; review#9 the Skip pill as the mock draws it. LOW: #2 #3 table data, #4 #5 re-wrapped (useParcelEntitlement moves to :362; the entitlement contract descriptor, its census twin and the 127 registry re-pinned; Files line widened with a dated note), #7 T20 through buildOutputs, #8 exact narrowed sizes, #10 intro layered fills and margins, #11 band track, #12 chip type.
+
+2026-12-23 output review round 1: FIX-CHECK.md (Output-Grounder-T7, 25 Fixed lines at c9fd51871, all 12 findings) saved by save-report, byte-identical; STATION.pass of the fix c9fd51871 committed with it.
 <!-- SECTION:NOTES:END -->
