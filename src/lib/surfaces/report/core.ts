@@ -424,7 +424,8 @@ export const viewOf = (tree: Json, pick: Json, ctx: ReportCtx): Json => {
 // The contract is report-page.schema.json (it reuses the node contract's slot by $ref). Accumulates every problem, then throws once.
 // MF-83 (FE-41): `ref` parts exist only in a summary section: `option` is the option section id, `ref` the role of that option's BUILT part whose text is shown.
 export interface PagePart { role: string; brief: string; kind: 'value' | 'content' | 'pending' | 'ref' | 'drawing'; field?: string; key?: string; rule?: string; content?: string; pending?: string; option?: string; ref?: string; drawing?: LotDrawing; text: string }
-export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; ad?: ReportSlot; parts: PagePart[] }
+// task-557 (MF-145, FE-75): + category, the option section's chip category (the table key, carried on the built option section; the counts are the server's).
+export interface PageSection { kind: string; id: string; brief?: string; scenario?: string; category?: string; ad?: ReportSlot; parts: PagePart[] }
 export interface PageTree { page: string; sections: PageSection[] }
 // MF-38 follow-up (operator 2026-11-11, "y to all as built"): `images` maps an option to that option's one image (the MF-38 view image, its URL
 // injected, never in the tree). pageViewOf sets none. task-485 (MF-130): the key is the option section id (o1 to o8); the customer lookup injects them
@@ -852,7 +853,7 @@ export const buildPage = (response: Json, ctx: ReportCtx): Json => {
       if (typeof t !== 'string' || t === '') out.push(`RR-CONTENT ${at}: no pending text for ${String(p.pending)}`);
       return { ...base, kind: 'pending', pending: p.pending, text: String(t) };
     });
-    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
+    built.push([s, shown ? { kind: s.kind, id: s.id, ...(s.scenario !== undefined ? { scenario: s.scenario } : {}), ...(s.kind === 'option' && typeof s.category === 'string' ? { category: s.category } : {}), parts: parts.flatMap((x, i) => (partsShown[i] ? (Array.isArray(x) ? x : [x]) : [])) } : null]);
   }
   for (const k of Object.keys(values)) if (!keys.has(k)) out.push(`RR-PAGE ${k}: not a key of the page table`);
   // Which options show is the server's: `hidden` (option section ids the server hides: report-presentation.json states.hidden) and `not_evaluated`

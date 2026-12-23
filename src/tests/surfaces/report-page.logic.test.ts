@@ -2421,3 +2421,27 @@ describe('TC11 task-556 the F02 house details states: each page part equals its 
     expect(drifted[key]).not.toBe(content[`${F02}.state.hit`]);
   });
 });
+
+// task-557 (MF-145 C1; PLAN-557-v2 sections 2.2, 2.5 and 12 rows 14 and 15; FE-34): the built option sections carry the table's category (the chip data),
+// no other section does, and the tree contract refuses an empty category.
+describe('T14 and T15 task-557 the category on the built page tree (MF-145)', () => {
+  const tableCategory = new Map(((table().sections as Json[]).filter((s) => s.kind === 'option')).map((s) => [String(s.id), s.category]));
+  it('T14 buildPage carries category on every built option section, equal to the table, and on no other section; the tree validates', () => {
+    const tree = buildPage(clone(response()), reportCtx);
+    const opts = (tree.sections as Json[]).filter((s) => s.kind === 'option');
+    expect(opts.length).toBeGreaterThan(0);
+    for (const s of opts) {
+      expect(typeof s.category === 'string' && s.category !== '', String(s.id)).toBe(true);
+      expect(s.category, String(s.id)).toBe(tableCategory.get(String(s.id)));
+    }
+    expect((tree.sections as Json[]).filter((s) => s.kind !== 'option' && 'category' in s).map((s) => s.id)).toEqual([]);
+    expect((tree.sections as Json[]).filter((s) => 'roof_forms' in s).map((s) => s.id)).toEqual([]);
+    expect(() => assertPage(tree, reportCtx)).not.toThrow();
+  });
+  it('T15 the tree schema refuses a section with category "" (planted)', () => {
+    const tree = buildPage(clone(response()), reportCtx);
+    const o = (tree.sections as Json[]).find((s) => s.kind === 'option') as Json;
+    o.category = '';
+    expect(problemsOf(() => assertPage(tree, reportCtx)).some((p) => p.startsWith('RR-SCHEMA') && p.includes('/category'))).toBe(true);
+  });
+});

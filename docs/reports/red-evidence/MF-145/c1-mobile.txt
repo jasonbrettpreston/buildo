@@ -1,0 +1,11 @@
+# c1 mobile: the phone tests and the coverage figure of mobile/src/lib/schemas.ts (Spec 90 line 96: 80 %; no coverageThreshold enforces it)
+## green: jest from mobile/ on schemas.test.ts, reportScreens.golden.test.ts (T35 category half: reportProps over every rewritten props view), useParcelLookup.test.ts, reportPage.behaviour.test.tsx
+
+Test Suites: 4 passed, 4 total
+## coverage: jest __tests__/schemas.test.ts --coverage --collectCoverageFrom=src/lib/schemas.ts (coverage folder outside the repo)
+Statements   : 80% ( 56/70 )
+Branches     : 40% ( 8/20 )
+Functions    : 18.18% ( 2/11 )
+Lines        : 88.52% ( 54/61 )
+Tests:       36 passed, 36 total
+## phone typecheck: npx tsc --noEmit -p mobile exit 0

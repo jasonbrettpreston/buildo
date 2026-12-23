@@ -1,0 +1,14 @@
+# c1 green (the task-561 form): the whole C1 set staged at parent aea1b9965 (the merge of board 2c2cd0e3c, the linter fix), committed with a message holding no Task trailer.
+# The pre-commit hook ran to its end in 78 s (lint-staged biome check finished normally; the first attempt of 2026-12-22, biome stopped by hand, is void), then commit-msg refused by design.
+# Index proven byte-identical to the C1 set saved before the merge (git diff --cached --binary compared with cmp).
+GATE OK
+[STARTED] biome check --no-errors-on-unmatched
+[COMPLETED] biome check --no-errors-on-unmatched
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  5 passed (5)
+      Tests  138 passed (138)
+ Test Files  68 passed | 5 skipped (73)
+      Tests  2435 passed | 24 skipped | 1 todo (2460)
+check-backlog-task: this commit changes code (mobile/__tests__/schemas.test.ts, mobile/src/lib/schemas.ts, scripts/analysis/report-schema.mjs, ...) but its mess
+# The two text-reading locks (option-literal-scan, non-null-assertion-comment) are not run by name here: the lane may not call the test runner directly; they run in the station's full suite before the review.

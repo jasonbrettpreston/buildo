@@ -179,7 +179,8 @@ const PageAdSchema = z
   .object({ field: z.string(), slot: z.string(), source: z.string(), label: z.string(), value: z.string(), disclosure: z.string(), scenario: z.string().optional() })
   .strict();
 const PageSectionSchema = z
-  .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
+  // task-557 (MF-145, FE-75): + category, the option section's chip category (strict on the server, lenient on the phone).
+  .object({ kind: z.string(), id: z.string(), brief: z.string().optional(), scenario: z.string().optional(), category: z.string().optional(), ad: PageAdSchema.optional(), parts: z.array(PagePartSchema) })
   .strict();
 // task-485 (MF-130; RR-0923 (a), RR-0986 (3)): one option's main picture, keyed by option id under images: the phone framing, its short-lived link and
 // expires_at, and the desktop framing riding on it. Strict at every level. Departure ruling 6 (2026-12-10): a desktop-only entry carries no phone

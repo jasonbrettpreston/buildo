@@ -441,6 +441,9 @@ const ReportHouseLenientSchema = z.unknown().optional().transform((v): ReportHou
   const p = ReportHouseSchema.safeParse(v);
   return p.success && p.data.storeys[p.data.start] !== undefined ? p.data : undefined;
 });
+// task-557 (MF-145, PLAN-557-v2 section 2.6; scope ruling point 5): the option section's chip category, plain and lenient in the house form above: a value
+// that is not a string reads undefined and the section is kept.
+const ReportCategoryLenientSchema = z.unknown().optional().transform((v): string | undefined => (typeof v === 'string' ? v : undefined));
 /** task-556: the 200 of POST /api/parcels/house-details (route.ts HouseDetailsEntryResponseSchema, the stored entry view), plain. */
 export const HouseDetailsEntryResponseSchema = z.object({
   house_details: z.object({ footprint_m2: z.number(), footprint_display: z.string(), storeys: z.number(), basement: z.enum(['none', 'unfinished', 'finished']), entered_at: z.string(), entered_at_display: z.string(), source: z.literal('user') }),
@@ -453,6 +456,7 @@ export const ReportPageViewSchema = z.object({
       kind: z.string(),
       id: z.string(),
       scenario: z.string().optional(),
+      category: ReportCategoryLenientSchema, // task-557 (MF-145): the option section's chip category; a non-string is dropped, the section kept
       ad: z.object({ field: z.string(), slot: z.string(), value: z.string(), disclosure: z.string() }).optional(),
       parts: z.array(ReportPagePartSchema),
     }),

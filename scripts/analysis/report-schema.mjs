@@ -31,7 +31,9 @@
 // RS-13 the standard element set (MF-148: FAIL for an accepted option with an empty cell, WARN for a ready one) · RS-14 the mock manifest (MF-149:
 // FAIL for a binding of the 12 standard elements with no manifest row of its kind or naming a mock_only row, a pin that differs from the key extract
 // of the signed field table, or a manifest shape breach) · RS-15 the comparison evidence of
-// every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs). Deterministic; no DB, no network, executes no repo code.
+// every accepted option (MF-148: missing, stub, stale, red or conflicting evidence FAILs) · RS-16 the category gate (MF-145: FAIL for an option section
+// without exactly one category of the categories list or a roof_forms of 1 or more that matches its roof form flags, or a categories entry with no id,
+// page text, known unlock flag or option section). Deterministic; no DB, no network, executes no repo code.
 //   node scripts/analysis/report-schema.mjs --dry-report   (MF-148) one line per option: ready and accepted, the RS-13 empty cells, the waiting
 //                                                           values and the RS-15 state; writes nothing
 
@@ -357,6 +359,43 @@ export function manifestProblems(manifest, keyExtract, page) {
   }
   for (const [k, set] of kinds) if (set.has('content') && set.has('field')) { const [el, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; bad.push(`${el}: ${key} is bound as both content and field`); }
   for (const [k, r] of rows) if (r.status === 'legacy' && !used.has(k)) bad.push(`legacy row ${r.element}/${r.key} is bound by no page part`);
+  return bad;
+}
+
+// ------------------------------------------------------------------ the category gate (MF-145, task-557)
+
+/**
+ * The RS-16 failing lines (PLAN-557-v2 section 2.7; RR-1247, RR-1312, RR-1326): empty when the categories list and every option section's category and
+ * roof_forms hold. Pure: reads only the page table and presentation.page. A roof option's roof_forms must equal its roof_<fit>_<id> flags other than
+ * roof_none_<id> when it has any (o3 and o4 read 2); an option with no roof flag keeps its declared count (o8's 2 is pinned by its test, task-284 checks it).
+ */
+const ROOF_FLAG_RE = /^roof_([a-z]+)_(o\d+)$/;
+export function categoryProblems(page, pageTexts) {
+  const bad = [];
+  const texts = pageTexts ?? {};
+  const flags = Array.isArray(page?.flags) ? page.flags : [];
+  const sections = Array.isArray(page?.sections) ? page.sections : [];
+  const cats = page?.categories;
+  const ids = [];
+  if (!Array.isArray(cats)) bad.push('categories must be a list of { id, text, unlock_flag? } entries');
+  else cats.forEach((c, i) => {
+    if (typeof c?.id !== 'string' || c.id === '') { bad.push(`categories entry ${i}: id must be a non-empty string`); return; }
+    if (ids.includes(c.id)) bad.push(`categories holds ${c.id} twice`);
+    ids.push(c.id);
+    if (typeof c.text !== 'string' || typeof texts[c.text] !== 'string' || texts[c.text] === '') bad.push(`categories ${c.id}: text ${String(c.text)} has no page text`);
+    if (c.unlock_flag !== undefined && !flags.includes(c.unlock_flag)) bad.push(`categories ${c.id}: unlock_flag ${String(c.unlock_flag)} is not a flag of the page table`);
+    if (!sections.some((s) => s?.kind === 'option' && s.category === c.id)) bad.push(`categories ${c.id}: no option section has it`);
+  });
+  for (const s of sections) {
+    if (s?.kind !== 'option') {
+      if (s && (Object.hasOwn(s, 'category') || Object.hasOwn(s, 'roof_forms'))) bad.push(`${String(s.id)}: a ${String(s.kind)} section carries category or roof_forms`);
+      continue;
+    }
+    if (typeof s.category !== 'string' || !ids.includes(s.category)) bad.push(`${String(s.id)}: category must be exactly one id of the categories list (got ${JSON.stringify(s.category)})`);
+    if (!Number.isInteger(s.roof_forms) || s.roof_forms < 1) { bad.push(`${String(s.id)}: roof_forms must be a whole number of 1 or more (got ${JSON.stringify(s.roof_forms)})`); continue; }
+    const forms = flags.filter((f) => { const m = ROOF_FLAG_RE.exec(String(f)); return m !== null && m[2] === s.id && m[1] !== 'none'; }).length;
+    if (forms > 0 && forms !== s.roof_forms) bad.push(`${String(s.id)}: roof_forms ${s.roof_forms} differs from its ${forms} roof form flags`);
+  }
   return bad;
 }
 
@@ -726,6 +765,10 @@ export function evaluate(inputs) {
     if (s.state !== 'green') bad15.push(`${id}: evidence ${s.state}${s.file ? ` (${s.file})` : ''}`);
   }
   gate('RS-15', 'every accepted option has green comparison evidence at the current drawn sha (newest subset table, verdict green: open 0)', bad15);
+
+  // RS-16 the category gate (MF-145, task-557 PLAN-557-v2 section 2.7; RR-1247, RR-1312, RR-1326): the categories list and the category and roof_forms of
+  // every option section, from the page table and presentation.page only; failing only, no warnings.
+  gate('RS-16', 'every option section has exactly one category of the categories list and a roof_forms of 1 or more (equal to its roof form flags when it has any); every category has an id, a page text, a known unlock flag and an option section', categoryProblems(page, presentation?.page));
 
   return { gates, templates };
 }

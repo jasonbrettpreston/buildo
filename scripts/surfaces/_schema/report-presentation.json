@@ -652,7 +652,10 @@
     "ad.kind.land_surveyor": "Land surveyor",
     "ad.kind.architect_designer": "Architect or designer",
     "ad.kind.developer_contractor": "Developer or contractor",
-    "ad.kind.real_estate_agent": "Real estate agent"
+    "ad.kind.real_estate_agent": "Real estate agent",
+    "report.new_build": "New Build",
+    "report.renovate_existing": "Renovate Existing",
+    "report.rental_build": "Rental Build"
   },
   "illustrations": {
     "ruling": "Q-10",

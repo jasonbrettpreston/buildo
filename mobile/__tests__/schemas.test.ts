@@ -367,3 +367,26 @@ describe('task-556 the house value and the house details 200', () => {
     expect(HouseDetailsEntryResponseSchema.safeParse({}).success).toBe(false);
   });
 });
+
+// task-557 (MF-145 C1; PLAN-557-v2 sections 2.6 and 12 rows 17 and 42; scope ruling point 5: plain and lenient on the phone, the rule above
+// ReportPageViewSchema): a section's category parses leniently (a non-string is dropped, the section and the view kept), and the phone schema strips a
+// section key it does not know, so an older phone keeps reading a newer server.
+describe('task-557 the section category on the phone view (C1)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { ReportPageViewSchema } = require('@/lib/schemas') as typeof import('@/lib/schemas');
+  const SEC = { kind: 'option', id: 'o1', parts: [] };
+  const VIEW = { target: 'mobile', layout: { details: 'collapsed' } };
+  it('T17 a section with category keeps it; a non-string category is dropped and the section and the view kept', () => {
+    expect(ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: 'nb' }] }).sections[0]?.category).toBe('nb');
+    for (const bad of [1, null, ['nb', 'rent'], { id: 'nb' }]) {
+      const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, category: bad }] });
+      expect(v.sections).toHaveLength(1);
+      expect(v.sections[0]?.id).toBe('o1');
+      expect(v.sections[0]?.category).toBeUndefined();
+    }
+  });
+  it('T42 (C1 half, a survive lock) an unknown section key is stripped and the view kept', () => {
+    const v = ReportPageViewSchema.parse({ ...VIEW, sections: [{ ...SEC, roof_forms: 2 }] });
+    expect(v.sections[0]).toEqual(SEC);
+  });
+});

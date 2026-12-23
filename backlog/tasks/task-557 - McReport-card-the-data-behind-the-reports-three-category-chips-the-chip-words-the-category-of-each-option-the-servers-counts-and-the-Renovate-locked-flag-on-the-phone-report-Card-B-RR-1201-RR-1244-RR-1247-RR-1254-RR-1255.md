@@ -9,7 +9,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T02:26:00Z'
+updated_date: '2026-12-23T02:42:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -997,4 +997,6 @@ Dated note 2026-12-22 (M-246, prior text kept; board record by the orchestrator;
 2026-12-23 taken on the board at lane launch (lane mcchips557, worktree /Users/brettpreston_macmini/Buildo-wt-mcchips557, branch wf2/mcchips557), RR-0240
 
 2026-12-23 commit 0 (lane mcchips557): prereg-MF-145-1.json (round 286; totals copied by script from prereg-MF-157-1.json, round 298, the newest prereg on this tip; rules FE-05, FE-18, FE-31, FE-34, FE-74 each read RULED by cite-parse isRuled at the parent 80075d4d5, B9 result; FE-48 reads OWED and is named in words), docs/reports/panels/MF-145.json and the launch review context context-r2.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at launch, equal to the plan. Operator rulings since the plan, built as stated: RR-1327 (verbatim: "1 yes 2 yes 3 yes"): a not yet evaluated card counts (NOT_EVALUATED_COUNTS true) and a lot marked vacant reads Renovate 0, locked; the plan words pending the operator on these two are out of date in wording only. RR-1329 (verbatim: "yes re-use existing components and never build any component from scratch unless no alternatives exist"): counts.ts is the only new source file.
+
+2026-12-23 C1 (lane mcchips557): the categories list (nb, ren with unlock_flag house_details_entered, rent) and the category and roof_forms of the 13 option sections on report-page.json, the three chip words as page-text keys, the category gate RS-16, category carried on the built option section (core.ts, types.ts strict, the phone lenient). Tests T1-T5, T7-T18, T40-T42 (C1 half) red first (docs/reports/red-evidence/MF-145/c1-red.txt), then green through the hook; generators and checks in c1-generators.txt; phone coverage of schemas.ts 88.52 % lines (c1-mobile.txt). T14 was strengthened before the red run to require a non-empty category on every built option section (the plan's red), since an equality of two absent values passed.
 <!-- SECTION:NOTES:END -->
