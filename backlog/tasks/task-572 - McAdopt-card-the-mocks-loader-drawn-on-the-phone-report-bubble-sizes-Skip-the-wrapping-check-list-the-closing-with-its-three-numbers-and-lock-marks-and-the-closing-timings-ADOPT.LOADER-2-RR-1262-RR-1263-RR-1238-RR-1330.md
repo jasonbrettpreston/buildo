@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcloader572'
 created_date: '2026-12-23T02:28:00Z'
-updated_date: '2026-12-23T13:39:00Z'
+updated_date: '2026-12-23T13:46:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -73,7 +73,9 @@ Known failure points: see section G of the scope ruling and of its re-ruling. M2
 
 The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-159-1.json, docs/reports/panels/MF-159.json, docs/reports/red-evidence/MF-159/, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts, src/tests/property/buildFrame.property.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-159-1.json, docs/reports/panels/MF-159.json, docs/reports/red-evidence/MF-159/, mobile/src/components/surfaces/BuildAnimation.tsx, mobile/src/lib/buildFrame.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/reportPage.ts, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/hooks/useParcelLookup.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, scripts/surfaces/emit-mobile-surfaces.mjs, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, mobile/__tests__/buildAnimation.behaviour.test.tsx, mobile/__tests__/buildFrame.logic.test.ts, mobile/__tests__/buildScene.logic.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/useParcelLookup.test.ts, src/tests/property/buildFrame.property.test.ts, src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md
+
+Dated note 2026-12-23 (lane mcloader572, output review round 1, review#4 and #5; RR-0570 route): the Files line gains the entitlement contract descriptor, its census twin and the generated 127 registry, because re-wrapping the useReportScreen comment in useParcelLookup.ts moves useParcelEntitlement from line 354 to 362, which those files cite (fix-tune.logic.test.ts D15 and search-reports-left.logic.test.ts read the line from the hook); only the cite changes.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -702,4 +704,6 @@ Card text readings ruled by the plan grounder:
 2026-12-23 lane mcloader572 output review round 1 inputs: docs/reports/lanes/2026-12-23/mcloader572/in-out-single.txt (check-lane-close --review-diff task-572 at d7ffb72dd, 329,737 bytes over 47 files, nothing cut), TASK and REPORT.md. STATION PASS on 463434b5c came first; the later commits are records only.
 
 2026-12-23 output review round 1: GROUNDER.md from Output-Grounder-T7 saved by save-report (9383 bytes, byte-identical): 12 findings (3 MEDIUM review#1, #6, #9; 9 LOW), 8 dropped after verifying. Committed before any fix.
+
+2026-12-23 lane mcloader572 review round 1 fix: all 12 findings fixed in one commit (tests first). MEDIUM: review#1 a non-zero after_ms case; review#6 numberOfLines 1 on live and still rows at text scale 1 and 2; review#9 the Skip pill as the mock draws it. LOW: #2 #3 table data, #4 #5 re-wrapped (useParcelEntitlement moves to :362; the entitlement contract descriptor, its census twin and the 127 registry re-pinned; Files line widened with a dated note), #7 T20 through buildOutputs, #8 exact narrowed sizes, #10 intro layered fills and margins, #11 band track, #12 chip type.
 <!-- SECTION:NOTES:END -->

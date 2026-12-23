@@ -203,7 +203,7 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
   // task-572: the window's size class and text scale (the bubble's sizes, the list's rows); the word plan; the starter's address, latched once non-empty
   const win = useWindowDimensions();
   const bubble = React.useMemo(() => bubbleOf(win.height, win.width), [win.height, win.width]);
-  const big = win.fontScale > 1;
+  const big = win.fontScale > BUILD_STAGE.textScale.big; // review#3: the step is table data
   const listN = listRowsOf(win.height, win.fontScale);
   const plan = React.useMemo(() => wordsOf(words, trade), [words, trade]);
   const addressRef = React.useRef('');
@@ -357,6 +357,10 @@ export function BuildAnimation({ startAt, reduceMotion, options, rows, texts, wo
         ) : null}
         {drawn?.intro ? (
           <V testID="build-intro" className={L.introBox} style={{ opacity: drawn.intro.opacity, minHeight: drawn.introH }}>
+            {/* review#10 (mock .v16-op.b :1757): the paper gradient (0.97 to 0.9 at 55 percent, then 0) as three layered fills of existing classes */}
+            <V testID="build-intro-fill" className={L.introFillTop} />
+            <V testID="build-intro-fill" className={L.introFillMid} />
+            <V testID="build-intro-fill" className={L.introFillFoot} />
             {drawn.intro.kids.map((k, i) => {
               const move = { opacity: k.opacity, transform: [{ translateX: k.x }] };
               if (i === 0) return (

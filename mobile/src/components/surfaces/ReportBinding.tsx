@@ -1165,7 +1165,7 @@ export function backProps(title = false, track: TrackState | null = null, option
       ...titleNodes,
       ...(track === null ? [] : trackButton(track)),
       ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
-        node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }]),
+        node('View', { key: 'skip-pill', className: L.skipPill }, [node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }])]),
       ])] : []),
     ]),
     ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),

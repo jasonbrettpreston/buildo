@@ -565,7 +565,7 @@ export type IntroView = { opacity: number; kids: { opacity: number; x: number }[
 export function introOf(t: number): IntroView | null {
   if (t >= IN.end) return null;
   const qo = eInOut(prog(t, IN.out, IN.outDur)), I = ST.intro;
-  return { opacity: r2(1 - qo), kids: [0, 1, 2, 3].map((i) => { const q = eOut(prog(t, i * IN.step, IN.in)); return { opacity: r2(q), x: r2(I.inShift * (1 - q) - I.outShift * qo) }; }) };
+  return { opacity: r2(1 - qo), kids: Array.from({ length: ST.intro.lines }, (_, i) => i).map((i) => { const q = eOut(prog(t, i * IN.step, IN.in)); return { opacity: r2(q), x: r2(I.inShift * (1 - q) - I.outShift * qo) }; }) };
 }
 /** The band over the stage (the mock's bandFrame, opening B): three segments, the lot (to the by-law card), the by-laws (to Option 1's name) and the options
  *  (to the closing at tClose), each filled by its share; its label from labelLead before the intro's end: the running segment's word, the options' with its
@@ -626,8 +626,8 @@ export const listClipHOf = (rows: number): number => rows * ST.listWin.rowH;
 export const introHOf = (stageH: number): number => Math.round(stageH * ST.intro.share);
 /** task-572: the stage's room less the band's row above it (null stays null: the stage keeps its base box). */
 export const bandRoomOf = (room: number | null): number | null => (room === null ? null : Math.max(0, room - ST.band.h));
-/** task-572: the band's three segments' flex widths (mock bandStart :8152: 1, 1 and band.w). */
-export const BAND_FLEX: readonly number[] = [1, 1, ST.band.w];
+/** task-572: the band's three segments' flex widths (mock bandStart :8152), the table's row (review#2; prior [1, 1, ST.band.w]). */
+export const BAND_FLEX: readonly number[] = ST.band.flex;
 /** task-572 C5: the closing layer's full height in a root at rootY in a slot slotH high (the end area is not drawn while the closing shows), never below
  *  the stage's H0; before both are measured the layer keeps H0. The closing's headline and count sizes (SIZE.of head and closeNum, narrow under 375). */
 export const closeHOf = (slotH: number | null, rootY: number | null, H0: number): number => (slotH === null || rootY === null ? H0 : Math.max(H0, slotH - rootY));

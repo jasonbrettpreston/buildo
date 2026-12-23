@@ -172,11 +172,16 @@ export const BUILD_STAGE = {
      lot, measuring the house, checking permits; WSETS.a.pre :7714) */
   word: { pick: [3, 3, 2, 2, 1, 1, 0, 0] as const, pre: { lots: 0, regulations: 1, buildings: 3, builds: 4, mapAreas: 4, ravine: 4, heritage: 4, decisions: 4, lotArea: 2, limits: 1 } as Readonly<Record<string, number>> },
   /* task-572 (mock v34 :8128-8133): the intro's two lines' line heights (times their size), its share of the stage height and its lines' slide in and out */
-  intro: { lh1: 1.25, lh2: 1.3, share: 0.62, inShift: 16, outShift: 28 },
-  /* task-572 (mock v34 :8152 SEG): the band's third segment is w times the width of each of the first two */
+  intro: { lh1: 1.25, lh2: 1.3, share: 0.62, inShift: 16, outShift: 28,
+    /* review#2: the intro's four lines (brand line, the two lines, the tag; mock introHTML :8127), each fading in its step after the last */
+    lines: 4 },
+  /* task-572 (mock v34 :8152 SEG): the band's three segments' flex widths, the third 4 times each of the first two (review#2: the whole row as data;
+     prior: w 4 with the first two typed as 1 in buildFrame.ts) */
   /* task-572 (mock v34 .v16-band :1739, 26 pt high, placed 2 below the bar, above the stage): the band's row height h with its gap, which the stage's
      room loses (bandRoomOf) */
-  band: { w: 4, h: 28 },
+  band: { flex: [1, 1, 4] as const, h: 28 },
+  /* review#3 (mock :2024, :7594): the text scale above which a word is cut, never shrunk, and a count word takes one line */
+  textScale: { big: 1 },
   /* task-572 C5 (D12; mock :2024): a closing count word takes two lines at text scale 1 or less (one, cut, above) */
   closeWord: { lines: 2 },
   /* task-572 (MF-159; mock v34 .v16-lf2.bz1-bz3 :1806-1815): the loader bubble by SIZE's bubble class 1, 2, 3: [font, line] of the option name (r1), the

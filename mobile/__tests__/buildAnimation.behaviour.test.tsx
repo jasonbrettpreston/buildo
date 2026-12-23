@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppState, StyleSheet } from 'react-native';
 import { act, configure, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
+import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING, ENGINE_SIZES } from '@/constants/buildAnimation';
 // task-572: the intro, list and by-law timings the T7, T9 and T17 cases read
 const BUILD_TIMING_INTRO = BUILD_TIMING.intro, BUILD_TIMING_LIST = BUILD_TIMING.list, BUILD_TIMING_FACT = BUILD_TIMING.factScroll, BUILD_TIMING_BYLAW_IN = BUILD_TIMING.bylaw.in;
 import { BUILD_STAGE_LAYOUT, REPORT_PAGE_LAYOUT, REPORT_PENDING } from '@/constants/reportPage';
@@ -494,7 +494,7 @@ describe('task-572 the loader bubble, starter, list rows, intro, band and word (
     expect(kids().slice(0, 2)).toEqual([1, 1]);
     at(BUILD_TIMING_INTRO.end);
     expect(screen.queryByTestId('build-intro')).toBeNull();
-    expect(screen.getAllByTestId('build-band-seg').map((e) => flat(e).flex)).toEqual([1, 1, BUILD_STAGE.band.w]);
+    expect(screen.getAllByTestId('build-band-seg').map((e) => flat(e).flex)).toEqual([...BUILD_STAGE.band.flex]); // review#2 re-pin: the flex row is table data (prior pin [1, 1, BUILD_STAGE.band.w])
     at(BUILD_TIMING_INTRO.end - BUILD_TIMING_INTRO.labelLead);
     expect(screen.getByTestId('build-band-label').props.children).toBe('The lot');
     at(BUILD_TIMING_BYLAW_IN);
@@ -702,9 +702,50 @@ describe('task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41)', () => {
     win(800, 360);
     render(<BuildAnimation {...props({ texts: TX, closing: closing() as never })} />);
     at(C + 20);
-    const want = frameLib.closeSizeOf(800, 360);
-    expect(flat(screen.getByTestId('build-close-headline')).fontSize).toBe(want.head.fontSize);
-    expect(want.head.fontSize).toBeLessThan(frameLib.closeSizeOf(800, 390).head.fontSize);
-    expect(flat(screen.getAllByTestId('build-close-num')[0]!).fontSize).toBe(want.num.fontSize);
+    // review#8: the exact sizes of the Standard row (head 21, closeNum 34) narrowed by ENGINE_SIZES.narrow 0.92 under 375 points: 19.5 (half points) and 31
+    expect(ENGINE_SIZES.narrow).toBe(0.92);
+    expect(flat(screen.getByTestId('build-close-headline')).fontSize).toBe(19.5);
+    expect(flat(screen.getAllByTestId('build-close-num')[0]!).fontSize).toBe(31);
+    expect(frameLib.closeSizeOf(800, 390)).toEqual({ head: { fontSize: 21 }, num: { fontSize: 34 } });
+  });
+  // review#2, #3, #10, #11, #12: the band's flex row, the intro's line count and the text-scale step are table data; the intro fill, its margins, the
+  // band track and the count chip take the mock's values (v34 :1752-1754, :1757-1758 a gradient drawn as three layered fills, :1741, :1910-1911)
+  it('T18b the table rows and the mock values: band flex, intro lines, text scale step; intro fills and margins, band track, chip type', () => {
+    expect(BUILD_STAGE.band.flex).toEqual([1, 1, 4]);
+    expect(frameLib.BAND_FLEX).toBe(BUILD_STAGE.band.flex);
+    expect(frameLib.introOf(0)?.kids).toHaveLength(BUILD_STAGE.intro.lines);
+    expect(BUILD_STAGE.intro.lines).toBe(4);
+    expect(BUILD_STAGE.textScale.big).toBe(1);
+    expect([L550.introBox, L550.introFillTop, L550.introFillMid, L550.introFillFoot]).toEqual([
+      'absolute left-0 right-0 top-0 overflow-hidden rounded-[22px] px-[20px] pt-[22px]',
+      'absolute left-0 right-0 top-0 h-[55%] bg-report-stage-hi/[0.94]',
+      'absolute left-0 right-0 top-[55%] h-[23%] bg-report-stage-hi/[0.6]',
+      'absolute left-0 right-0 top-[78%] bottom-0 bg-report-stage-hi/[0.2]',
+    ]);
+    expect([L550.introLine1, L550.introTag]).toEqual([expect.stringContaining('mt-[18px]'), expect.stringContaining('mt-[16px]')]);
+    expect(L550.bandSeg).toBe('h-[3px] overflow-hidden rounded-[2px] bg-report-ink/[0.12]');
+    expect([L550.closeChip, L550.closeChipText, L550.closeLock]).toEqual([
+      'mt-[3px] flex-row items-center gap-[3px] rounded-full bg-report-sky pl-[6px] pr-[8px] py-[2px]',
+      'text-[10.5px] leading-[14px] font-bold text-report-muted',
+      'h-[11px] w-[11px] text-report-muted',
+    ]);
+    win(800);
+    render(<BuildAnimation {...props()} />);
+    at(300);
+    expect(screen.getAllByTestId('build-intro-fill', { includeHiddenElements: true })).toHaveLength(3);
+  });
+  // review#6 (acceptance 11, RR-1198): a check-list row is one line, a long row is cut, none wraps: live and still rows at text scale 1 and 2
+  it('T6b every live and still check-list row is one line (numberOfLines 1) at text scale 1 and 2', () => {
+    for (const fsc of [1, 2]) {
+      for (const reduceMotion of [false, true]) {
+        win(800, 390, fsc);
+        const r = render(<BuildAnimation {...props({ reduceMotion })} />);
+        at(5000);
+        const texts = screen.getAllByTestId('build-list-text', { includeHiddenElements: true });
+        expect(texts.length).toBeGreaterThan(0);
+        for (const t of texts) expect([fsc, reduceMotion, t.props.numberOfLines]).toEqual([fsc, reduceMotion, 1]);
+        r.unmount();
+      }
+    }
   });
 });

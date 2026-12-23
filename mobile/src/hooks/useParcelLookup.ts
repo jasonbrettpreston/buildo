@@ -136,7 +136,8 @@ const REPORT_GAVE_UP = new Set<string>();
 /** The pick mark per lot (the screen's first mount, milliseconds after the push), kept outside the component so a remount or a second push for the
  *  same lot does not restart the lines; a mark older than the give-up is stale and replaced. Removed once the screen ends (a page shown or an ending). */
 const PICK_MARKS = new Map<string, number>();
-const SKIPPED = new Set<string>(); // task-572 C6 (D8): the lots skipped on this mark, so reopening the lot starts skipped; cleared by end and reset
+/** task-572 C6 (D8): the lots whose story was skipped on this mark, so reopening the lot starts skipped; cleared with the mark (end) and by reset. */
+const SKIPPED = new Set<string>();
 const TICK_MS = 250; // the redraw tick of the line reveal (animation timing, Spec 128 §2.1 exception 4), not a business value
 export const reportClock = {
   mark(id: string, now: number): number {
@@ -147,7 +148,8 @@ export const reportClock = {
   },
   end(id: string): void { PICK_MARKS.delete(id); SKIPPED.delete(id); },
   gaveUp: (id: string): boolean => REPORT_GAVE_UP.has(id),
-  skip(id: string): void { SKIPPED.add(id); }, skipped: (id: string): boolean => SKIPPED.has(id),
+  skip(id: string): void { SKIPPED.add(id); },
+  skipped: (id: string): boolean => SKIPPED.has(id),
   /** Test seam: forget every mark, every give-up and every Skip. */
   reset(): void { PICK_MARKS.clear(); REPORT_GAVE_UP.clear(); SKIPPED.clear(); },
 };
@@ -176,8 +178,14 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean, s
  * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read after the fast read settles
  * (it always follows a stored fast page, which is written stale; dated 2026-12-22, task-126; prior: only after the fast read settles with no page (or fails)). A stored page the report read then answers with page null ends on the miss screen: this visit's answer decides (RR-0494; ruled default Plan-Grounder-Q9, reversible: the queryFn would return the held page). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
- * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at CLOSE_AT from the pick mark (a remount resumes on the same mark), on Try again (linesFull), an ending, a failed stage or Skip.
- * View report needs storyDone as well as the lines (RR-0176; task-572 C6: Skip passes both, RR-1163, RR-1166), and the clock runs until both are done; the ready summary is announced for every story lot (RR-0771 A). stage: the host draws the stage while it plays, not after Try again and not after it failed (markStageFailed, reset by Try again). skip()/skipped: one way for the visit, kept per lot in reportClock (task-572 C6, D8). REPORT_GIVE_UP_MS is unchanged (task-572: CLOSE_AT 35,300; prior 39,790). Long lines: the entitlement call-site line below is cited by its contract.
+ * task-499 W (MF-114; PLAN-499-v4 section 4 W): the loading story. plays: the fast read sent a checked view and the lot form plays (playsStory, with this
+ * phone's remembered semi answer); story: plays and not Reduce Motion, latched at the settled Reduce Motion read with the fast read settled (a later
+ * flip keeps the gate; until then a playing lot holds the gate); storyDone (storyDoneOf): the story ends at CLOSE_AT from the pick mark (a remount
+ * resumes on the same mark), on Try again (linesFull), an ending, a failed stage or Skip. View report needs storyDone as well as the lines (RR-0176;
+ * task-572 C6: Skip passes both, RR-1163, RR-1166), and the clock runs until both are done; the ready summary is announced for every story lot
+ * (RR-0771 A). stage: the host draws the stage while it plays, not after Try again and not after it failed (markStageFailed, reset by Try again).
+ * skip() and skipped: one way for the visit, kept per lot in reportClock (task-572 C6, D8). REPORT_GIVE_UP_MS is unchanged (task-572: CLOSE_AT 35,300
+ * is under 60,000; prior 39,790).
  */
 export function useReportScreen(parcelId: string | undefined, semi?: string, remembered?: SemiAnswer) {
   const queryClient = useQueryClient();

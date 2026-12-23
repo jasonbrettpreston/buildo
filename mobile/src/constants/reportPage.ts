@@ -85,8 +85,12 @@ export const REPORT_PAGE_LAYOUT = {
   track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
   trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // task-572 C6 (PLAN-572-v2 2.11; mock v34 skip pill): the loading story's Skip pill at the bar's end, a 44 px target, the Track button's border and fill
-  skip: 'min-h-[44px] min-w-[64px] ml-auto items-center justify-center rounded-full border border-report-button-border bg-report-button px-[14px] h-auto shadow-none opacity-100 active:bg-report-line',
-  skipText: 'text-[14px] leading-[18px] font-semibold text-report-ink',
+  // review#9 (mock v34 .v13-skip :1573-1574): a 44 pt target (min width 64, 4 pt side padding, no fill) holding the 32 pt visible pill: card fill,
+  // report-line border, the small shadow (the mock --sh-1 shadow), 14 pt sides; its text muted 13/18 semibold. Prior: the whole button drawn as the pill,
+  // border-report-button-border bg-report-button px-[14px], text 14/18 report-ink
+  skip: 'min-h-[44px] min-w-[64px] ml-auto items-center justify-center rounded-full bg-transparent px-[4px] h-auto shadow-none opacity-100',
+  skipPill: 'h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small',
+  skipText: 'text-[13px] leading-[18px] font-semibold text-report-muted',
   tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
   trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
@@ -478,18 +482,24 @@ export const BUILD_STAGE_LAYOUT = {
   starterAddress: 'flex-1 font-semibold text-report-ink',
   starterCount: 'font-bold text-report-ink tabular-nums',
   starterUnit: 'font-semibold text-report-muted',
-  introBox: 'absolute left-0 right-0 top-0 overflow-hidden rounded-[22px] bg-report-stage-hi/[0.94] px-[20px] pt-[18px]',
+  // review#10 (mock .v16-op.b :1757-1758, .q1 :1752, .q3 :1754): the box holds its lines 22 from the top and 20 from the sides over three layered fills
+  // (the mock's gradient: 0.97 to 0.9 at 55 percent, then 0); line 1 is 18 below the brand line, the tag 16 below line 2. Prior: one flat fill
+  // bg-report-stage-hi/[0.94], pt-[18px], introLine1 and introTag mt-[12px]
+  introBox: 'absolute left-0 right-0 top-0 overflow-hidden rounded-[22px] px-[20px] pt-[22px]',
+  introFillTop: 'absolute left-0 right-0 top-0 h-[55%] bg-report-stage-hi/[0.94]',
+  introFillMid: 'absolute left-0 right-0 top-[55%] h-[23%] bg-report-stage-hi/[0.6]',
+  introFillFoot: 'absolute left-0 right-0 top-[78%] bottom-0 bg-report-stage-hi/[0.2]',
   introBrand: 'flex-row items-center gap-[4px]',
   introMark: 'h-[18px] w-[18px]',
   introWord: 'text-[14.5px] leading-[17px] font-extrabold tracking-[-0.29px] text-report-ink',
   introSep: 'h-[14px] w-[1px] bg-report-button-border',
   introName: 'flex-1 text-[13px] leading-[16px] font-bold tracking-[-0.13px] text-report-amber-ink',
-  introLine1: 'mt-[12px] font-extrabold tracking-[-0.6px] text-report-ink',
+  introLine1: 'mt-[18px] font-extrabold tracking-[-0.6px] text-report-ink',
   introLine2: 'mt-[6px] font-semibold text-report-muted',
-  introTag: 'mt-[12px] text-[11.5px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-amber-ink',
+  introTag: 'mt-[16px] text-[11.5px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-amber-ink',
   bandRow: 'h-[26px] mb-[2px] px-[2px]',
   bandSegs: 'mt-[3px] h-[3px] flex-row gap-[3px]',
-  bandSeg: 'h-[3px] overflow-hidden rounded-[2px] bg-report-line',
+  bandSeg: 'h-[3px] overflow-hidden rounded-[2px] bg-report-ink/[0.12]', // review#11 (mock :1741 rgba(29,27,24,.12)); prior bg-report-line
   bandFill: 'h-[3px] bg-report-ink',
   bandLabel: 'mt-[4px] text-[11.5px] leading-[15px] font-semibold tracking-[0.01em] text-report-muted',
   alert: 'items-start',
@@ -540,9 +550,11 @@ export const BUILD_STAGE_LAYOUT = {
   closeNum: 'font-extrabold text-report-ink tabular-nums',
   closeNumOff: 'font-extrabold text-report-ink tabular-nums opacity-45',
   closeCountWord: 'text-[13px] leading-[17px] font-semibold text-report-muted',
-  closeChip: 'mt-[4px] flex-row items-center gap-[4px] rounded-full bg-report-sky px-[8px] py-[2px]',
-  closeChipText: 'text-[11.5px] leading-[15px] font-semibold text-report-muted',
-  closeLock: 'h-[12px] w-[12px] text-report-muted',
+  // review#12 (mock .v20-chip :1910-1911): gap 3, 3 below the word, sides 6 and 8, 2 high; bold 10.5/14; an 11 pt lock. Prior: mt-[4px] gap-[4px]
+  // px-[8px] py-[2px], semibold 11.5/15, a 12 pt lock
+  closeChip: 'mt-[3px] flex-row items-center gap-[3px] rounded-full bg-report-sky pl-[6px] pr-[8px] py-[2px]',
+  closeChipText: 'text-[10.5px] leading-[14px] font-bold text-report-muted',
+  closeLock: 'h-[11px] w-[11px] text-report-muted',
   closeOpen: REPORT_PAGE_LAYOUT.open,
   closeOpenText: REPORT_PAGE_LAYOUT.openText,
   closeDates: REPORT_PAGE_LAYOUT.checkDates,

@@ -169,4 +169,19 @@ describe('task-572 the emit step checks the loader rows (T20)', () => {
     expect(() => emit.checkLoader('s', real.slice(0, 7))).toThrow('has 7 loader rows, not 8');
     expect(() => emit.checkLoader('s', { rows: real })).toThrow('has no loader list');
   });
+  // review#7: the emit step itself refuses a planted row (buildOutputs on a copy of the inputs), so the one wiring line in buildOutputs is proven
+  it('T20 buildOutputs on a copy with a planted loader row {key: 7} throws naming the row; the unplanted copy builds the report slice', async () => {
+    const emit = (await import(`${process.cwd()}/scripts/surfaces/emit-mobile-surfaces.mjs`)) as { buildOutputs: (root: string) => Map<string, string> };
+    const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 't20-'));
+    for (const rel of ['scripts/surfaces', 'scripts/seeds/logic_variables.json', 'src/tests/fixtures/surfaces', 'mobile/src/generated/surfaces', 'mobile/__tests__/fixtures/surfaces']) {
+      fs.cpSync(path.join(process.cwd(), rel), path.join(root, rel), { recursive: true });
+    }
+    expect([...emit.buildOutputs(root).keys()]).toContain('mobile/src/generated/surfaces/mobile_parcel_detail.json');
+    const table = path.join(root, 'scripts/surfaces/_schema/report-page.json');
+    const t = JSON.parse(fs.readFileSync(table, 'utf8')) as { loader: unknown[] };
+    t.loader[2] = { key: 7, option: 'o3' };
+    fs.writeFileSync(table, JSON.stringify(t, null, 2));
+    expect(() => emit.buildOutputs(root)).toThrow('loader row 2 is not an object with a string key and option');
+    fs.rmSync(root, { recursive: true, force: true });
+  });
 });

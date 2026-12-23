@@ -1,0 +1,14 @@
+# task-572 review round 1 fix, red evidence (phone).
+# (a) the fix tests ahead of the code at 3142d8649: buildAnimation.behaviour, reportChecked.behaviour, reportScreens.golden
+  ● MF-48 mobile REPORT props goldens › T4: the REPORT layout rules hold on every golden tree and every UI state
+        expect(received).toBe(expected) // Object.is equality
+        Expected: "h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small"
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T18b the table rows and the mock values: band flex, intro lines, text scale step; intro fills and margins, band track, chip type
+        Expected: [1, 1, 4]
+        Received: undefined
+Tests:       2 failed, 145 passed, 147 total
+# (b) plants (the code at 3142d8649 is right; these tests close coverage gaps): drop the after_ms comparison in ReportPageHost showSkip; drop numberOfLines={1} on build-list-text
+  ● task-572 C5 the closing (T15, T16, T28, T37, T38, T39, T41) › T6b every live and still check-list row is one line (numberOfLines 1) at text scale 1 and 2
+  ● task-499 W the story on the report screen › T13 a non-zero after_ms: no pill before it, the pill from it
+Tests:       2 failed, 89 skipped, 91 total
+# (c) review#7 T20 through buildOutputs and review#8 exact sizes pass at the parent code (gaps in the test, not the code); T20 is a root test (no direct runner call in a lane, rule 18): its red by plant is not run here.

@@ -320,6 +320,11 @@ describe('MF-48 mobile REPORT props goldens', () => {
     expect(pill[0]!.props.accessibilityLabel).toEqual({ content: 'shell.skip_loading_animation' });
     expect(pill[0]!.props.onPress).toEqual({ action: 'skip' });
     expect(JSON.stringify(pill[0])).toContain('{"derived":"checked.skip.text"}');
+    // review#9 (mock v34 :1573-1574): a 44 pt target holding a 32 pt visible pill: card fill, report-line border, the small shadow, muted 13/18 semibold
+    expect(String(pill[0]!.props.className)).toContain('min-h-[44px]');
+    const inner = nodes(pill[0]!).find((n) => n.props.key === 'skip-pill');
+    expect(String(inner?.props.className)).toBe('h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small');
+    expect(String(nodes(pill[0]!).find((n) => n.props.key === 'skip-label')?.props.className)).toBe('text-[13px] leading-[18px] font-semibold text-report-muted');
     for (const n of Object.keys(goldens)) {
       const p = goldens[n]!.props as Json;
       for (const t of 'page' in p ? both(p as { page: PropsNode; sheet: PropsNode | null }) : [p as unknown as PropsNode]) expect([n, reportLayoutProblems(t)]).toEqual([n, []]);

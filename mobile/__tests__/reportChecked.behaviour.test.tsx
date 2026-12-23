@@ -682,6 +682,17 @@ describe('task-499 W the story on the report screen', () => {
     expect(screen.getByTestId('build-closing')).toBeTruthy();
     expect(screen.getAllByTestId('report-open')).toHaveLength(1);
   });
+  // review#1 (acceptance 10, T13): the pill waits for the server's after_ms; 3,000 here: none at 2.5 s, the pill at 3 s
+  it('T13 a non-zero after_ms: no pill before it, the pill from it', async () => {
+    fast = () => Promise.resolve(answer({ whatWeChecked: { ...CHECKED, skip: { ...SKIP, after_ms: 3000 } }, lotForm: DETACHED }));
+    report = () => after(20000, PAGE);
+    mount();
+    await tick(2500);
+    expect(screen.getByTestId('build-animation')).toBeTruthy();
+    expect(screen.queryByTestId('report-skip')).toBeNull();
+    await tick(750);
+    expect(screen.getByTestId('report-skip')).toBeTruthy();
+  });
   it('T13 the pill leaves at the closing mark with no press', async () => {
     report = () => after(5000, PAGE);
     mount();
