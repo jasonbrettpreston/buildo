@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T16:27:00Z'
+updated_date: '2026-12-23T16:31:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -547,4 +547,6 @@ Dated note 2026-12-23 (orchestrator decision under RR-1292 and RR-1311, Plan-Gro
 Dated note 2026-12-23 (orchestrator decisions under RR-1292 and RR-1311, Plan-Grounder-H4 D2, D6, D7; each reversible): (1) reading (b) stays on all three building types. The operator is told the count of non-houseplex rows that move as one item (P1). Undo: one data edit, a type guard or houseplex-only row copies, each needing his word under RR-1329. (2) The Spec 133 cap is 142,000 bytes. Undo: revert the value and its why. (3) The two dated-note rows sit after M-521. Undo: move them under :610 and :648.
 
 2026-12-23 taken on the board at lane launch (lane mcbylaw570, worktree /Users/brettpreston_macmini/Buildo-wt-mcbylaw570, branch wf2/mcbylaw570), RR-0240
+
+Dated note 2026-12-23 (M-246, prior text kept; RR-1340 · task-570 · Backlog; operator, verbatim: "2. definitely b")
 <!-- SECTION:NOTES:END -->
