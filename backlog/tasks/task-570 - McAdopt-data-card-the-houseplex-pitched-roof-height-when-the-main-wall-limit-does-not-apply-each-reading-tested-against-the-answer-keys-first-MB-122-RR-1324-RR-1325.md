@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcbylaw570'
 created_date: '2026-12-23T01:43:00Z'
-updated_date: '2026-12-23T16:33:00Z'
+updated_date: '2026-12-23T16:42:00Z'
 labels:
   - LANE-ENGINE
   - McBylaws
@@ -551,4 +551,6 @@ Dated note 2026-12-23 (orchestrator decisions under RR-1292 and RR-1311, Plan-Gr
 Dated note 2026-12-23 (M-246, prior text kept; RR-1340 · task-570 · Backlog; operator, verbatim: "2. definitely b")
 
 Dated note 2026-12-23 (lane mcbylaw570, session note): C0a landed at 2213b5e5e (prereg-MB-122-1.json round 303, decision-371 RR-1340); C0b lands prereg-MF-160-1.json round 302 and docs/reports/panels/MF-160.json, every CoA total copied by script from prereg-MF-158-2.json (round 301).
+
+Dated note 2026-12-23 (lane mcbylaw570; Sonnet-Grounder-C1-570, read-only, no stop): S1 q6 returned A0166/26EYK and A0399/24EYK (required 9.5 against the stored houseplex 10 and 12): both detached-dwelling applications, A0166's lot outside the (b) set, A0399's detached-house limit 9.5; not a key contradiction. S2 E1d and E1s carry the full RT form (wall cell and pitched_roof_slope_min unregulated) with locks E1d-rm and E1s-rm. S3 run 1 is the stored state of the test stack (its catalogue and switchboard shas equal the tip seeds), run 2 the test-stack recompute at the build tree.
 <!-- SECTION:NOTES:END -->
