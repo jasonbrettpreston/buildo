@@ -1,0 +1,28 @@
+{
+  "task": "MF-158",
+  "item": "task-126: GAP.2 Pictures in: the phone stores a found fast page stale (dataUpdatedAt 0) so the report read always follows and the pictures show on the first open; the storey enum [2,3,4] in media-contract.json, refused by the upload route and the import; src/lib/media/write.ts takes the route's INSERT, audit and storage block and gains the stored-concept read; scripts/surfaces/media-import.ts with its dry run, --write (admin sign-in, full pre-pass) and --export (WebP up to 2000 px, renamed by a rule from report-images.json) and media-import-rules.json; the later blueprint link onto a stored concept; report-pictures.ts --side at the tuner default view; the six renovation From the side keys. No migration, no response or page-schema change; the loads are task-544's.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-23",
+  "head": "C0 prereg-MF-158-1 (round 299); C0b this record, the review context and the card (records only); C1 the phone fix; C2 the storey enum; C3 write.ts and the route move; C4 the import tool; C5 the later blueprint link; C6 the side render; C7 the renovation side keys; C8 the Spec 126 note",
+  "cards": [
+    "Operator, verbatim (RR-1315): \"they have not been exported smaller - we need a process for this\"",
+    "Operator, verbatim (RR-1316): \"The filename also need to be updated.\"",
+    "Operator, verbatim (RR-1321): \"not every 3D concept needs a build prints.\"",
+    "Operator, verbatim (RR-1323): \"No it does not - just when it has build prints associated with it\"",
+    "Operator, verbatim (RR-1329): \"yes re-use existing components and never build any component from scratch unless no alternatives exist\""
+  ],
+  "plan": "The task-126 Implementation Plan (PLAN-126-v3), reviewed by the repo review tool on docs/reports/reviews/task-126/ (the plan lens set and the integration, reality-check and regression seats, rounds 1 and 2); every finding ruled by a separate plan grounder in docs/reports/reviews/task-126/GROUNDER-PLAN.md and TRIAGE-PLAN.md.",
+  "output": "OUTPUT review owed at the lane output stage, single form, in three parts (C0 to C3, C4 and C5, C6 to C8): one separate read-only reviewer on the task diff (check-lane-close.mjs --review-diff) after the station pass; its text saved as GROUNDER.md in docs/reports/lanes/2026-12-23/mcreport126/ before any fix.",
+  "seats": [
+    "DeepSeek plan lens set (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "separate output reviewer, single form (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [],
+  "evidence": "docs/reports/lanes/2026-12-23/mcreport126/",
+  "notes": []
+}
