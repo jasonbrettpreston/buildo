@@ -309,6 +309,22 @@ describe('MF-48 mobile REPORT props goldens', () => {
     // task-521 (MF-126): the address button (44 px, a hint ref, no literal text) and its chevron Icon node (RR-0922 item 2; the heart's form, ReportBinding.tsx).
     expect(['back+options', reportLayoutProblems(backProps(true, null, true)), textProblems(backProps(true, null, true), 'back')]).toEqual(['back+options', [], []]);
     expect(nodes(backProps(true, null, false)).some((n) => n.props.testID === 'report-options-open')).toBe(false);
+    // task-572 C6 (T30; PLAN-572-v2 2.4): the Skip pill is off by default (byte-identical trees); on, one Button with the server's skip text, the page's
+    // spoken label and the closed skip action, within the REPORT layout rules
+    const calls: [boolean, Parameters<typeof backProps>[1], boolean][] = [[false, null, false], [true, null, false], [true, 'track', true], [true, null, true]];
+    for (const [t, k, o] of calls) expect(backProps(t, k, o)).toStrictEqual(backProps(t, k, o, false));
+    expect(nodes(backProps(true)).some((n) => n.props.testID === 'report-skip')).toBe(false);
+    expect(['back+skip', reportLayoutProblems(backProps(true, null, false, true)), textProblems(backProps(true, null, false, true), 'back')]).toEqual(['back+skip', [], []]);
+    const pill = nodes(backProps(true, null, false, true)).filter((n) => n.props.testID === 'report-skip');
+    expect(pill).toHaveLength(1);
+    expect(pill[0]!.props.accessibilityLabel).toEqual({ content: 'shell.skip_loading_animation' });
+    expect(pill[0]!.props.onPress).toEqual({ action: 'skip' });
+    expect(JSON.stringify(pill[0])).toContain('{"derived":"checked.skip.text"}');
+    // review#9 (mock v34 :1573-1574): a 44 pt target holding a 32 pt visible pill: card fill, report-line border, the small shadow, muted 13/18 semibold
+    expect(String(pill[0]!.props.className)).toContain('min-h-[44px]');
+    const inner = nodes(pill[0]!).find((n) => n.props.key === 'skip-pill');
+    expect(String(inner?.props.className)).toBe('h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small');
+    expect(String(nodes(pill[0]!).find((n) => n.props.key === 'skip-label')?.props.className)).toBe('text-[13px] leading-[18px] font-semibold text-report-muted');
     for (const n of Object.keys(goldens)) {
       const p = goldens[n]!.props as Json;
       for (const t of 'page' in p ? both(p as { page: PropsNode; sheet: PropsNode | null }) : [p as unknown as PropsNode]) expect([n, reportLayoutProblems(t)]).toEqual([n, []]);

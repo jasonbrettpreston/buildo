@@ -1,0 +1,3 @@
+# task-572 station fix 2 green: ellipsizeMode moved into a prop object (CUT); the C-2b visitor re-run by hand over BuildAnimation.tsx finds only non-display keys (width, height, size, key, importantForAccessibility, testID). Phone run:
+Test Suites: 2 passed, 2 total
+Tests:       88 passed, 88 total

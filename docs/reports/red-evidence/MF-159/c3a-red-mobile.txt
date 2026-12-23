@@ -1,0 +1,34 @@
+# c3a red (jest, phone): the C3a tests and re-pins run against the parent da09fd0b9 code (BuildAnimation.tsx, buildFrame.ts, buildAnimation.ts, reportPage.ts, ReportPageHost.tsx restored from HEAD on disk, then the C3a code put back). PLAN-572-v2 T6, T7, T9, T17, T18, T42 and the F24, BA7, BA16, BA19, BA21, BA24 re-pins.
+# trimmed to the failing test names, their first assertion line and the totals (the full run held react fiber dumps, 213,857 bytes; kept outside the repo)
+  ● task-492 C1 and task-499 F the stage frame (buildFrame.ts) › F24 the list window: 3 rows of 28 pt in 102 pt, clipped at 84; once the scroll to a new row settles, no shown row sits below the window
+    > 322 |     expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([3, 28, 102, 84, 26]);
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T4 the word plan: gaps 1 to 2 s except the held last, never the previous word, the opening from the pool, the last word held past the last ti
+    > 593 |     expect(F.wordAt(5000, [])).toEqual({ cur: null, prev: null, q: 1, out: 0 });
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before
+    > 597 |     expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0, out: 1 });
+  ● task-492 C2 and task-499 F BuildAnimation › BA7 every xml the stage draws comes from buildFrame, never from a prop (a planted prop goes red)
+    Expected length: 6
+    Received length: 5
+    > 177 |     expect([...src.matchAll(/xml=\{/g)]).toHaveLength(6); // task-572 C3a re-pin: + the intro's brand mark (markXmlOf()); prior 5
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA19 the scene box keeps its base aspect at the top while the stage grows; the bottom-left mark is in it; the base box stays the frame size
+    Expected: NaN
+    Received: 458
+    > 384 |     expect(flat(screen.getByTestId('build-stage')).height).toBe(458 - BUILD_STAGE.band.h);
+  ● task-510 the loading cover is the page cover (BA16-BA22) › BA21 the stage grows to the measured slot room (never below its base) and the cover is fitted whole at four phones
+    > 426 |       expect([c.w, c.slotH, Math.round(stageH)]).toEqual([c.w, c.slotH, c.stage]);
+  ● task-550 the loading stage to Mock 10 (BA23-BA28) › BA24 the top bubble: anchored 14 from the top and sides, a white box 300 wide at most; the option line not uppercase; the title two lines (Mock 10 :120-125)
+    > 493 |     expect([L550.label1, L550.label2, L550.label3].map((c) => /max-w-\[(\d+)px\]/.exec(c)?.[1])).toEqual(['292', '304', '316']);
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T6 heights 700, 800 and 950 give label1, label2 and label3 with word fonts 12.5, 13 and 13.5; under 375 points the si
+    > 629 |       expect([h, cls(screen.getByTestId('build-label-box'))]).toEqual([h, L550[key]]);
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T7 before Option 1 the starter: the pin, the address, the count rolling to 4,356 by-laws; the address cut to one line
+    > 649 |     const box = screen.getByTestId('build-starter');
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T9 the list window holds 3 rows (102) or 2 (74), none below 700 with no throw; the newest row stays inside the window
+    > 676 |       expect([h, fs0, flat(screen.getByTestId('build-list')).height, flat(screen.getByTestId('build-list-clip')).height]).toEqual([h, fs0, H, n * BUILD_STAGE.listWin.rowH]);
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T17 the intro's lines fade in 140 ms apart and it is gone at 3,400; the band reads The lot, The by-laws, then Options
+    > 698 |     const kids = (): number[] => [screen.getByTestId('build-intro-brand'), ...screen.getAllByTestId('build-intro-line')].map((e) => flat(e).opacity as number);
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T18 the word fits on one line: shrunk to word.minPx at text scale 1, cut with no shrink at text scale 2, at 320 and 4
+    > 725 |       const cur = screen.getByTestId('build-word-cur');
+  ● task-572 the loader bubble, starter, list rows, intro, band and word (T6, T7, T9, T17, T18, T42) › T42 with the working words absent no word is drawn and nothing throws
+    > 744 |     expect(screen.getByTestId('build-starter')).toBeTruthy();
+Test Suites: 2 failed, 2 total
+Tests:       13 failed, 70 passed, 83 total

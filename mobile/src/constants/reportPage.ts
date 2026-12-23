@@ -84,6 +84,13 @@ export const REPORT_PAGE_LAYOUT = {
   // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
   track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
   trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  // task-572 C6 (PLAN-572-v2 2.11; mock v34 skip pill): the loading story's Skip pill at the bar's end, a 44 px target, the Track button's border and fill
+  // review#9 (mock v34 .v13-skip :1573-1574): a 44 pt target (min width 64, 4 pt side padding, no fill) holding the 32 pt visible pill: card fill,
+  // report-line border, the small shadow (the mock --sh-1 shadow), 14 pt sides; its text muted 13/18 semibold. Prior: the whole button drawn as the pill,
+  // border-report-button-border bg-report-button px-[14px], text 14/18 report-ink
+  skip: 'min-h-[44px] min-w-[64px] ml-auto items-center justify-center rounded-full bg-transparent px-[4px] h-auto shadow-none opacity-100',
+  skipPill: 'h-[32px] flex-row items-center rounded-full border border-report-line bg-report-card px-[14px] shadow-report-small',
+  skipText: 'text-[13px] leading-[18px] font-semibold text-report-muted',
   tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
   trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
@@ -436,7 +443,20 @@ export const REPORT_PAGE_LAYOUT = {
  *  border-report-line bg-report-card px-[12px] py-[10px]'; cardId '... font-semibold text-report-ink tabular-nums'; cardTitle '... font-normal
  *  text-report-muted'; listWin 'mt-[12px] ...' with no shadow; listRow and stillRow pl-[30px]; listText and listTextOn with no tracking; the cover keys
  *  cover, coverWordmark, coverWordmarkTail, coverHead, coverMark, title, titleTm, glanceList, glanceItem and glanceTitle were REPORT_PAGE_LAYOUT's by
- *  reference. */
+ *  reference.
+ *  task-572 (MF-159; PLAN-572-v2 section 2.11; the approved phone report mock v34, a reference never copied): the loader bubble by size class (label1-3,
+ *  mock .v16-lf2.bz1-bz3 :1806-1815: 292, 304 or 316 wide at most, 54, 60 or 66 high at least, radius 16-18, 5/14 padding); its first row the option's
+ *  number badge and name, its second the size digits and unit with the working word at the right (word1-3: 12.5/18, 13/18, 13.5/19; the text sizes
+ *  as styles from buildFrame.bubbleOf, scaled under 375 points); the starter (the pin, the address cut to one line, the by-law count and its unit); the
+ *  intro over the stage's top (mock .v16-op.b :1757-1758, :1752-1754); the band above the stage (mock .v16-band.b :1739-1742). Prior values kept as text:
+ *  labelText 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small'; labelOption
+ *  'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft'; labelTitle 'text-[18px] leading-[24px] font-bold tracking-[-0.27px]
+ *  text-report-ink'; listClip 'relative h-[168px] overflow-hidden' (its height now by style, listClipHOf). C3b (D3): the Max Build label, the tick and
+ *  the late and no-number forms leave the bubble; prior alertLabel 'text-[15px] leading-[20px] font-semibold text-report-muted', alertLate 'text-[24px]
+ *  leading-[30px] font-normal text-report-ink', alertNone 'text-[22px] leading-[28px] font-normal text-report-ink', alertTick 'h-[18px] w-[18px]',
+ *  alertTickHd 'h-[20px] w-[20px]'. C4: the loading cover's keys are deleted with the cover (the closing replaces it); cellThumb and readyMark stay.
+ *  Prior: coverLayer, loadCover (the page cover's class with pt-[18px]), loadWordmark, loadHead, loadTitle, loadMark, address and loadAddress (the page
+ *  address), loadGrid, loadItem, loadText, loadOptionTitle, glanceLabel, glanceMax, glanceValueRow, glanceValue (the page's) and coverPending. */
 export const BUILD_STAGE_LAYOUT = {
   root: 'w-full px-[16px] pt-[4px]',
   stage: 'relative w-full overflow-hidden rounded-[22px] bg-report-stage',
@@ -444,19 +464,48 @@ export const BUILD_STAGE_LAYOUT = {
   wordmark: 'absolute bottom-[14px] left-[16px] text-[13px] leading-[16px] font-extrabold tracking-[-0.39px] text-report-ink',
   wordmarkTail: 'font-extrabold text-report-wordmark',
   label: 'absolute top-[14px] left-[14px] right-[14px] items-start',
-  labelText: 'w-full max-w-[300px] gap-[1px] rounded-[16px] bg-report-card/[0.92] px-[16px] pt-[12px] pb-[13px] shadow-report-small',
-  labelMove: 'gap-[1px]',
-  labelOption: 'text-[12px] leading-[16px] font-semibold tracking-[0.02em] text-report-soft',
-  labelTitle: 'text-[18px] leading-[24px] font-bold tracking-[-0.27px] text-report-ink',
+  label1: 'w-full max-w-[292px] min-h-[54px] justify-center rounded-[16px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  label2: 'w-full max-w-[304px] min-h-[60px] justify-center rounded-[17px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  label3: 'w-full max-w-[316px] min-h-[66px] justify-center rounded-[18px] bg-report-card/[0.92] px-[14px] py-[5px] shadow-report-small',
+  labelMove: 'gap-[0px]',
+  labelRow1: 'flex-row items-center gap-[8px]',
+  labelRow2: 'flex-row items-center justify-between gap-[8px]',
+  labelBadge: 'items-center justify-center rounded-full bg-report-ink',
+  labelBadgeText: 'text-center font-bold text-report-card tabular-nums',
+  labelTitle: 'flex-1 font-bold tracking-[-0.2px] text-report-ink',
+  word1: 'h-[18px] text-right text-[12.5px] leading-[18px] font-medium text-report-soft',
+  word2: 'h-[18px] text-right text-[13px] leading-[18px] font-medium text-report-soft',
+  word3: 'h-[19px] text-right text-[13.5px] leading-[19px] font-medium text-report-soft',
+  wordBox: 'relative flex-1 items-end',
+  wordPrev: 'absolute right-0 top-0',
+  starterPin: 'h-[16px] w-[16px]',
+  starterAddress: 'flex-1 font-semibold text-report-ink',
+  starterCount: 'font-bold text-report-ink tabular-nums',
+  starterUnit: 'font-semibold text-report-muted',
+  // review#10 (mock .v16-op.b :1757-1758, .q1 :1752, .q3 :1754): the box holds its lines 22 from the top and 20 from the sides over three layered fills
+  // (the mock's gradient: 0.97 to 0.9 at 55 percent, then 0); line 1 is 18 below the brand line, the tag 16 below line 2. Prior: one flat fill
+  // bg-report-stage-hi/[0.94], pt-[18px], introLine1 and introTag mt-[12px]
+  introBox: 'absolute left-0 right-0 top-0 overflow-hidden rounded-[22px] px-[20px] pt-[22px]',
+  introFillTop: 'absolute left-0 right-0 top-0 h-[55%] bg-report-stage-hi/[0.94]',
+  introFillMid: 'absolute left-0 right-0 top-[55%] h-[23%] bg-report-stage-hi/[0.6]',
+  introFillFoot: 'absolute left-0 right-0 top-[78%] bottom-0 bg-report-stage-hi/[0.2]',
+  introBrand: 'flex-row items-center gap-[4px]',
+  introMark: 'h-[18px] w-[18px]',
+  introWord: 'text-[14.5px] leading-[17px] font-extrabold tracking-[-0.29px] text-report-ink',
+  introSep: 'h-[14px] w-[1px] bg-report-button-border',
+  introName: 'flex-1 text-[13px] leading-[16px] font-bold tracking-[-0.13px] text-report-amber-ink',
+  introLine1: 'mt-[18px] font-extrabold tracking-[-0.6px] text-report-ink',
+  introLine2: 'mt-[6px] font-semibold text-report-muted',
+  introTag: 'mt-[16px] text-[11.5px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-amber-ink',
+  bandRow: 'h-[26px] mb-[2px] px-[2px]',
+  bandSegs: 'mt-[3px] h-[3px] flex-row gap-[3px]',
+  bandSeg: 'h-[3px] overflow-hidden rounded-[2px] bg-report-ink/[0.12]', // review#11 (mock :1741 rgba(29,27,24,.12)); prior bg-report-line
+  bandFill: 'h-[3px] bg-report-ink',
+  bandLabel: 'mt-[4px] text-[11.5px] leading-[15px] font-semibold tracking-[0.01em] text-report-muted',
   alert: 'items-start',
-  alertLabel: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   alertLine: 'flex-row items-center gap-[6px]',
   alertNumber: 'text-[24px] leading-[30px] font-bold text-report-ink tabular-nums',
   alertSmall: 'text-[15px] leading-[20px] font-semibold text-report-muted',
-  alertLate: 'text-[24px] leading-[30px] font-normal text-report-ink',
-  alertNone: 'text-[22px] leading-[28px] font-normal text-report-ink',
-  alertTick: 'h-[18px] w-[18px]',
-  alertTickHd: 'h-[20px] w-[20px]',
   cardWrap: 'absolute left-[16px] right-[16px] bottom-[18px] items-center',
   card: 'self-center w-full max-w-[304px] rounded-[16px] bg-report-card px-[14px] pt-[14px] pb-[12px] shadow-report-card',
   cardHead: 'flex-row items-center justify-between',
@@ -469,28 +518,11 @@ export const BUILD_STAGE_LAYOUT = {
   cardId: 'w-[88px] text-[13px] leading-[18px] font-medium text-report-soft tabular-nums',
   cardTitle: 'flex-1 text-[13px] leading-[18px] font-medium text-report-soft',
   cardTick: 'h-[14px] w-[14px]',
-  coverLayer: 'absolute inset-0 items-center',
-  loadCover: REPORT_PAGE_LAYOUT.cover.replace('pt-[24px]', 'pt-[18px]'),
-  loadWordmark: 'px-[4px] text-[16px] leading-[20px] font-extrabold tracking-[-0.48px] text-report-ink',
-  loadHead: 'mt-[4px] px-[4px]',
-  loadTitle: 'font-bold text-report-ink tracking-[-0.27px]',
-  loadMark: '',
-  address: REPORT_PAGE_LAYOUT.address,
-  loadAddress: `${REPORT_PAGE_LAYOUT.address} px-[4px] pb-[8px]`,
-  loadGrid: 'mt-[4px] flex-row flex-wrap justify-start gap-x-[8px] gap-y-[12px]',
-  loadItem: 'w-[31.5%] gap-[4px] pb-[4px]',
-  loadText: 'gap-[1px] px-[2px] pt-[2px]',
-  loadOptionTitle: 'min-h-[32px] text-[12.5px] leading-[16px] font-semibold tracking-[-0.19px] text-report-ink',
-  glanceLabel: REPORT_PAGE_LAYOUT.glanceLabel,
-  glanceMax: REPORT_PAGE_LAYOUT.glanceMax,
-  glanceValueRow: REPORT_PAGE_LAYOUT.glanceValueRow,
-  glanceValue: REPORT_PAGE_LAYOUT.glanceValue,
-  coverPending: `${REPORT_PAGE_LAYOUT.glanceValue} ${REPORT_PENDING}`,
   cellThumb: 'h-[56px] w-full overflow-hidden rounded-[10px] bg-report-sky',
   // the list window under the stage; Reduce Motion's scroll holding the still cover and the still list (its height capped at the measured room)
   stillScroll: 'w-full',
   listWin: 'mt-[16px] overflow-hidden rounded-[16px] border border-report-line bg-report-card px-[6px] py-[8px] shadow-report-small',
-  listClip: 'relative h-[168px] overflow-hidden',
+  listClip: 'relative overflow-hidden',
   listRow: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[26px]',
   listRowSub: 'absolute left-0 right-0 h-[28px] flex-row items-center pl-[56px]',
   listIcon: 'absolute left-0 top-[4px] h-[20px] w-[20px] items-center justify-center',
@@ -503,4 +535,27 @@ export const BUILD_STAGE_LAYOUT = {
   stillRow: 'relative h-[28px] flex-row items-center pl-[26px]',
   stillRowSub: 'relative h-[28px] flex-row items-center pl-[56px]',
   readyMark: 'h-[16px] w-[16px] mr-[4.8px]',
+  // task-572 C5 (PLAN-572-v2 2.11; mock v34 closing :8409-8424, .v16-cl): the closing layer over the stage, the page box's class by reference (so the
+  // written card shadow count stays 7), its brand line, ready line, headline (size by style, closeSizeOf), the count row (the number by style, dimmed
+  // in closeNumOff; the word under it; the chip under the word in report-sky, an existing token), View report and the dates line (the end area's keys)
+  closeLayer: `absolute left-[16px] right-[16px] top-[4px] overflow-hidden ${REPORT_PAGE_LAYOUT.box}`,
+  closeBrand: 'flex-row items-center gap-[6px]',
+  closeMark: 'h-[18px] w-[18px]',
+  closeWord: 'text-[14.5px] leading-[17px] font-extrabold tracking-[-0.29px] text-report-ink',
+  closeName: 'flex-1 text-[13px] leading-[16px] font-bold text-report-amber-ink',
+  closeReady: REPORT_PAGE_LAYOUT.checkReady,
+  closeHead: 'font-extrabold tracking-[-0.5px] text-report-ink',
+  closeCounts: 'flex-row items-start gap-[12px]',
+  closeCol: 'flex-1 items-start gap-[2px]',
+  closeNum: 'font-extrabold text-report-ink tabular-nums',
+  closeNumOff: 'font-extrabold text-report-ink tabular-nums opacity-45',
+  closeCountWord: 'text-[13px] leading-[17px] font-semibold text-report-muted',
+  // review#12 (mock .v20-chip :1910-1911): gap 3, 3 below the word, sides 6 and 8, 2 high; bold 10.5/14; an 11 pt lock. Prior: mt-[4px] gap-[4px]
+  // px-[8px] py-[2px], semibold 11.5/15, a 12 pt lock
+  closeChip: 'mt-[3px] flex-row items-center gap-[3px] rounded-full bg-report-sky pl-[6px] pr-[8px] py-[2px]',
+  closeChipText: 'text-[10.5px] leading-[14px] font-bold text-report-muted',
+  closeLock: 'h-[11px] w-[11px] text-report-muted',
+  closeOpen: REPORT_PAGE_LAYOUT.open,
+  closeOpenText: REPORT_PAGE_LAYOUT.openText,
+  closeDates: REPORT_PAGE_LAYOUT.checkDates,
 } as const;

@@ -127,11 +127,24 @@ export function buildOutputs(root = REPO) {
     // task-564 (MF-152 C2; PLAN-564-v2 section 2.2): the story's option lists are the page table's loader rows ({key, option}, one per loader slot), read
     // once and carried in the slice (so input_sha covers them), the PAGE.TABLE member form above; the binding reads them, no list in code.
     const loader = rj(root, REPORT_TABLE).loader;
-    if (!Array.isArray(loader)) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has no loader list`);
+    checkLoader(id, loader);
     const slice = { surface: id, config: {}, content, loader };
     out.set(`${SLICE_DIR}/${id}.json`, text({ $comment: `${COMMENT} (input_sha ${sha(slice)})`, ...slice }));
   }
   return out;
+}
+
+/** task-572 (MF-159; PLAN-572-v2 section 2.3; RR-1018 note of 2026-12-23): the loader rows' shape, checked before they are written into the slice: a list
+ *  of exactly LOADER_ROWS rows (one per loader slot, BUILD_OPTION_KEYS' length), each an object whose key and option are non-empty strings. A bad table
+ *  throws with the row index, in the existing throw form; nothing is written. */
+export const LOADER_ROWS = 8;
+export function checkLoader(id, loader) {
+  if (!Array.isArray(loader)) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has no loader list`);
+  loader.forEach((r, i) => {
+    const ok = r !== null && typeof r === 'object' && !Array.isArray(r) && typeof r.key === 'string' && r.key !== '' && typeof r.option === 'string' && r.option !== '';
+    if (!ok) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} loader row ${i} is not an object with a string key and option`);
+  });
+  if (loader.length !== LOADER_ROWS) throw new Error(`emit-mobile-surfaces: ${id}: ${REPORT_TABLE} has ${loader.length} loader rows, not ${LOADER_ROWS}`);
 }
 
 /** Problem lines: a stale or hand-edited output, or a stray generated file no converted mobile surface owns. */

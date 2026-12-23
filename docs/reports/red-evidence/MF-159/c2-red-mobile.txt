@@ -1,0 +1,125 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false buildFrame.logic
+
+FAIL __tests__/buildFrame.logic.test.ts
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T1 the closing at 0 ms: the bubble and the list whole, the band complete, the reframe not started
+
+    TypeError: F.closeFrameOf is not a function
+
+      547 |   const govT = (px: number, base: number): number => Math.max(base, 1000 * F.MOTION.needT(px, F.MOTION.lims(W).P));
+      548 |   it('T1 the closing at 0 ms: the bubble and the list whole, the band complete, the reframe not started', () => {
+    > 549 |     const c = F.closeFrameOf(0, H, W, H0);
+          |                 ^
+      550 |     expect([c.bubble, c.list, c.reframe.x, c.grow.h, c.grow.share, c.band.done, c.band.segs, c.done]).toEqual([1, 1, 0, H0, 0, true, [1, 1, 1], false]);
+      551 |   });
+      552 |   it('T2 the closing at 900 ms: the bubble and the list gone, the reframe done (900 ungoverned, longer when the rules need it)', () => {
+
+      at Object.closeFrameOf (__tests__/buildFrame.logic.test.ts:549:17)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T2 the closing at 900 ms: the bubble and the list gone, the reframe done (900 ungoverned, longer when the rules need it)
+
+    TypeError: F.closeFrameOf is not a function
+
+      551 |   });
+      552 |   it('T2 the closing at 900 ms: the bubble and the list gone, the reframe done (900 ungoverned, longer when the rules need it)', () => {
+    > 553 |     const c = F.closeFrameOf(C.closeReframe, H, W, H0);
+          |                 ^
+      554 |     expect([c.bubble, c.list]).toEqual([0, 0]);
+      555 |     expect(c.reframe.T).toBeCloseTo(govT(H0, C.closeReframe), 1);
+      556 |     expect(c.reframe.T).toBeGreaterThanOrEqual(C.closeReframe);
+
+      at Object.closeFrameOf (__tests__/buildFrame.logic.test.ts:553:17)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T3 the closing at 1200 ms: the layer between H0 and the top at the governed share, the band fading, not done while the grow runs on
+
+    TypeError: F.closeFrameOf is not a function
+
+      559 |   });
+      560 |   it('T3 the closing at 1200 ms: the layer between H0 and the top at the governed share, the band fading, not done while the grow runs on', () => {
+    > 561 |     const tall = 1400, c = F.closeFrameOf(1200, tall, W, H0), T = govT(tall - H0, C.grow);
+          |                              ^
+      562 |     expect(c.grow.T).toBeCloseTo(T, 1);
+      563 |     expect(T).toBeGreaterThan(1200);
+      564 |     expect(c.grow.h).toBeGreaterThan(H0);
+
+      at Object.closeFrameOf (__tests__/buildFrame.logic.test.ts:561:30)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T4 the word plan: gaps 1 to 2 s except the held last, never the previous word, Checking zoning first at Option 1, the last word held past the last tick
+
+    TypeError: F.wordsOf is not a function
+
+      570 |   });
+      571 |   it('T4 the word plan: gaps 1 to 2 s except the held last, never the previous word, Checking zoning first at Option 1, the last word held past the last tick', () => {
+    > 572 |     const plan = F.wordsOf(WORDS, TRADE);
+          |                    ^
+      573 |     expect(plan.length).toBeGreaterThan(NOPT * 2);
+      574 |     expect(plan[0]?.w).toBe(TRADE.pre[0]);
+      575 |     const opening = plan.filter((e) => e.t < (plan.find((x) => x.w === TRADE.step[0])?.t ?? 0));
+
+      at Object.wordsOf (__tests__/buildFrame.logic.test.ts:572:20)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before
+
+    TypeError: F.wordsOf is not a function
+
+      589 |   });
+      590 |   it('T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before', () => {
+    > 591 |     const plan = F.wordsOf(WORDS, TRADE), e = plan[3]!, before = plan[2]!.w;
+          |                    ^
+      592 |     expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0 });
+      593 |     expect(F.wordAt(e.t + BUILD_TIMING.word.fade / 2, plan).q).toBe(0.5);
+      594 |     expect(F.wordAt(e.t + BUILD_TIMING.word.fade, plan).q).toBe(1);
+
+      at Object.wordsOf (__tests__/buildFrame.logic.test.ts:591:20)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T8 the list rows by phone height and text scale (mock listRowsOf): 0 below 700, 2 with big text under 770, else 3; the window rows x 28 + 18
+
+    TypeError: F.listRowsOf is not a function
+
+      596 |   });
+      597 |   it('T8 the list rows by phone height and text scale (mock listRowsOf): 0 below 700, 2 with big text under 770, else 3; the window rows x 28 + 18', () => {
+    > 598 |     expect([F.listRowsOf(650, 1), F.listRowsOf(760, 1.5), F.listRowsOf(760, 1), F.listRowsOf(900, 1.5), F.listRowsOf(760, 1.45), F.listRowsOf(700, 1)]).toEqual([0, 2, 3, 3, 2, 3]);
+          |               ^
+      599 |     expect([F.listHOf(3), F.listHOf(2), F.listHOf(0)]).toEqual([102, 74, 0]);
+      600 |     expect([BUILD_STAGE.listWin.noListBelowH, BUILD_STAGE.listWin.shortAt, BUILD_STAGE.listWin.bigText, BUILD_STAGE.listWin.pad]).toEqual([700, 770, 1.45, 18]);
+      601 |   });
+
+      at Object.listRowsOf (__tests__/buildFrame.logic.test.ts:598:15)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › T35 the last option lands settleBeat or more before the closing; CLOSE_AT is the hold end and under the give-up
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 35300
+    Received: undefined
+
+      601 |   });
+      602 |   it('T35 the last option lands settleBeat or more before the closing; CLOSE_AT is the hold end and under the give-up', () => {
+    > 603 |     expect(F.CLOSE_AT).toBe(HOLD_AT + HOLD_MS);
+          |                        ^
+      604 |     expect(F.CLOSE_AT).toBe(35300);
+      605 |     expect(landing(NOPT) + C.settleBeat).toBeLessThanOrEqual(F.CLOSE_AT);
+      606 |     expect(F.CLOSE_AT).toBeLessThan(STORY_MS);
+
+      at Object.toBe (__tests__/buildFrame.logic.test.ts:603:24)
+
+  ● task-572 the closing, the working word and the list rows (buildFrame.ts) › the starter, the intro and the band: the count rolls to 4,356 before Option 1; the intro gone at 3,400; the band label from 3,000 with its percent
+
+    TypeError: F.starterOf is not a function
+
+      610 |   it('the starter, the intro and the band: the count rolls to 4,356 before Option 1; the intro gone at 3,400; the band label from 3,000 with its percent', () => {
+      611 |     const name1 = turnStart(1) + titleAt(1);
+    > 612 |     expect(F.starterOf(BUILD_TIMING.intro.end - BUILD_TIMING.intro.labelLead - 1)).toBeNull();
+          |              ^
+      613 |     expect(F.starterOf(name1 - BUILD_TIMING.intro.countLead)?.digits).toBe('4,356');
+      614 |     expect(F.introOf(BUILD_TIMING.intro.end)).toBeNull();
+      615 |     const i0 = F.introOf(0)!;
+
+      at Object.starterOf (__tests__/buildFrame.logic.test.ts:612:14)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 36 passed, 44 total
+Snapshots:   0 total
+Time:        0.938 s, estimated 1 s
+Ran all test suites matching buildFrame.logic.

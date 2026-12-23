@@ -24,13 +24,10 @@ vi.mock('@/constants/buildAnimation', async () => import(`${process.cwd()}/mobil
 vi.mock('@/lib/buildScene', async () => import(`${process.cwd()}/mobile/src/lib/buildScene.ts`));
 const PHONE = `${process.cwd()}/mobile/src/`;
 
-type Flip = { x: number; y: number; scale: number };
 const frame = (await import(`${PHONE}lib/buildFrame.ts`)) as {
   elapsedAt: (now: number, mark: number) => number; STORY_END_MS: number; STAGE_ASPECT: number;
   roomOf: (slotH: number | null, rootY: number | null) => number | null;
   stageGrowOf: (s: number, base: number, room: number | null) => { share: number; stageH: number };
-  coverPlaceOf: (stageW: number, stageH: number, coverH: number | null) => { fit: number; y: number; target: Flip };
-  stillStageHOf: (coverH: number) => number;
   rollerAt: (t: number, k: number, target: number | null) => number; sampleOf: (k: number) => number; marks: () => { HOLD_AT: number };
   MOTION: Motion; SIZE: { cls: (h: number) => string };
 };
@@ -55,7 +52,8 @@ const { BUILD_TIMING } = rows;
 const { stops: BUILD_STOPS, scales: REST_SCALES } = rows.ENGINE_NUMBERS.BUILD_CAMERA_V4;
 
 describe('task-492 F18 and task-499 F the stage frame, property', () => {
-  it('elapsedAt is never below 0 and never above STORY_MS, for any now and mark', () => {
+  // task-572 C5 re-pin (title words only): the story end is the closing mark, STORY_END_MS = CLOSE_AT 35,300 (prior title: never above STORY_MS)
+  it('elapsedAt is never below 0 and never above STORY_END_MS (the closing mark), for any now and mark', () => {
     fc.assert(fc.property(fc.integer({ min: -1e12, max: 1e12 }), fc.integer({ min: -1e12, max: 1e12 }), (now, mark) => {
       const t = elapsedAt(now, mark);
       return t >= 0 && t <= STORY_END_MS;
@@ -80,17 +78,16 @@ describe('task-492 F18 and task-499 F the stage frame, property', () => {
     }));
     expect(BUILD_STOPS).toHaveLength(8);
   });
-  it('task-510 the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage, the still stage is the cover plus 24', () => {
-    const { roomOf, stageGrowOf, coverPlaceOf, stillStageHOf, STAGE_ASPECT } = frame;
+  // task-572 C4 (PLAN-572-v2 section 7): the cover's fit, the flip target and the still stage leave with the cover (coverPlaceOf, stillStageHOf);
+  // the room and grown-stage parts stay. Prior title: "the cover is fitted whole, the stage is max(base, room), the flip target is inside the stage,
+  // the still stage is the cover plus 24"
+  it('task-510 the stage is max(base, room) and never below its base', () => {
+    const { roomOf, stageGrowOf, STAGE_ASPECT } = frame;
     const done = marks().HOLD_AT + rows.BUILD_STAGE.stageGrow.dur;
     fc.assert(fc.property(fc.integer({ min: 320, max: 1024 }), fc.integer({ min: 450, max: 1300 }), fc.integer({ min: 60, max: 120 }), fc.integer({ min: 560, max: 760 }), (w, slotH, rootY, coverH) => {
       const base = w / STAGE_ASPECT, room = roomOf(slotH, rootY);
       const stageH = stageGrowOf(done, base, room).stageH;
-      const p = coverPlaceOf(w, stageH, coverH);
-      const fitOk = p.fit > 0 && p.fit <= 1 && (p.fit === 1 || coverH * p.fit <= stageH - 20 + 0.01);
-      const stageOk = Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01;
-      const inside = p.target.x > 0 && p.target.x < w && p.target.y > 0 && p.target.y < stageH;
-      return fitOk && stageOk && inside && stillStageHOf(coverH) === coverH + 24;
+      return Math.abs(stageH - Math.max(base, room ?? base)) < 0.01 && stageH >= base - 0.01 && coverH > 0;
     }));
   });
 });
@@ -142,6 +139,48 @@ describe('task-563 the motion rules (MOTION, SIZE), property', () => {
     fc.assert(fc.property(fc.integer({ min: 300, max: 1500 }), fc.integer({ min: 300, max: 1500 }), (a, b) => {
       const [lo, hi] = a <= b ? [a, b] : [b, a];
       return (rank[SIZE.cls(lo)] ?? -1) <= (rank[SIZE.cls(hi)] ?? -1);
+    }));
+  });
+});
+
+// task-572 (MF-159; PLAN-572-v2 section 5 T32): the closing frame's shares stay in [0, 1] and its layer between H0 and the top for any time, height,
+// width and start; the working word's schedule keeps every change 1 to 2 s apart except the held last and never repeats a word; the list rows are 0, 2
+// or 3, 0 only below noListBelowH, never more as the height falls, and the window is the rows times rowH plus pad.
+describe('task-572 the closing, the word plan and the list rows, property (T32)', () => {
+  const f = frame as unknown as {
+    closeFrameOf: (tc: number, h: number, w: number, H0: number) => { bubble: number; list: number; reframe: { x: number }; grow: { h: number; share: number }; band: { opacity: number } };
+    wordsOf: (words: Record<string, unknown>, trade: { pre: string[]; step: string[]; last: string }) => { t: number; w: string; hold?: boolean }[];
+    listRowsOf: (h: number, scale: number) => number; listHOf: (rows: number) => number;
+  };
+  const S = rows as unknown as { BUILD_TIMING: { word: { min: number; max: number } }; BUILD_STAGE: { listWin: { noListBelowH: number; rowH: number; pad: number } } };
+  it('closeFrameOf: every share in [0, 1], the layer between H0 and the top', () => {
+    fc.assert(fc.property(fc.integer({ min: -2000, max: 6000 }), fc.integer({ min: 400, max: 1400 }), fc.integer({ min: 300, max: 1024 }), fc.integer({ min: 120, max: 400 }), (tc, h, w, H0) => {
+      const c = f.closeFrameOf(tc, h, w, H0);
+      for (const x of [c.bubble, c.list, c.reframe.x, c.grow.share, c.band.opacity]) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); }
+      expect(c.grow.h).toBeGreaterThanOrEqual(H0);
+      expect(c.grow.h).toBeLessThanOrEqual(Math.max(h, H0) + 0.01);
+    }));
+  });
+  it('wordsOf: gaps within word.min and word.max except the held last, never the same word twice running, for any fourteen different words', () => {
+    fc.assert(fc.property(fc.uniqueArray(fc.string({ minLength: 1, maxLength: 12 }), { minLength: 14, maxLength: 14 }), (ws) => {
+      const words = { load: {}, done: {}, count: '', optionDone: '', checkOn: '', checkDone: '', checks: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], names: [] };
+      const plan = f.wordsOf(words, { pre: ws.slice(0, 5), step: ws.slice(5, 13), last: ws[13]! });
+      expect(plan.length).toBeGreaterThan(16);
+      plan.slice(1).forEach((e, i) => {
+        const p = plan[i]!;
+        expect(e.w).not.toBe(p.w);
+        if (!e.hold) { expect(e.t - p.t).toBeGreaterThanOrEqual(S.BUILD_TIMING.word.min - 1); expect(e.t - p.t).toBeLessThanOrEqual(S.BUILD_TIMING.word.max + 1); }
+      });
+    }), { numRuns: 60 });
+  });
+  it('listRowsOf: 0, 2 or 3; 0 only below noListBelowH; never more rows as the height falls; listHOf = rows x rowH + pad', () => {
+    const W = S.BUILD_STAGE.listWin;
+    fc.assert(fc.property(fc.integer({ min: 500, max: 1400 }), fc.integer({ min: 0, max: 300 }), fc.double({ min: 0.8, max: 3, noNaN: true }), (h, d, scale) => {
+      const n = f.listRowsOf(h, scale);
+      expect([0, 2, 3]).toContain(n);
+      expect(n === 0).toBe(h < W.noListBelowH);
+      expect(f.listRowsOf(h - d, scale)).toBeLessThanOrEqual(n);
+      expect(f.listHOf(n)).toBe(n === 0 ? 0 : n * W.rowH + W.pad);
     }));
   });
 });

@@ -1423,14 +1423,22 @@ describe('task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists in
   const PRIOR_WORD_KEYS = ['build.count', 'build.option_done', 'build.check_on', 'build.check_done'];
   const PRIOR_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'];
   const PRIOR_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'];
+  // task-572 (MF-159; PLAN-572-v2 T22, prior pin: PRIOR_TEXT_KEYS then 'build.a11y', 57 keys, the option keys at 21 to 36): the ten loader and closing texts
+  // follow the nine texts and the fourteen Trade words are appended, 81 keys; the option keys now start at 31.
+  const TASK572_TEXT_KEYS = ['build.now_s_yours_explore', 'build.close.locked', 'build.close.unlocked', 'build.lot', 'build.laws', 'build.complete',
+    'build.watch_lot_become_options', 'build.then_tap_explore', 'build.bar.options', 'build.bubble.start.unit'];
+  const TASK572_TRADE_KEYS = ['build.finding_lot', 'build.reading_laws_2', 'build.measuring_lot', 'build.measuring_house', 'build.checking_permits',
+    'build.checking_zoning', 'build.checking_height', 'build.checking_setbacks', 'build.checking_coverage', 'build.checking_depth',
+    'build.fitting_best_build', 'build.drawing_house', 'build.drawing_blueprints', 'build.finishing_model'];
   const PRIOR = [
-    ...PRIOR_TEXT_KEYS, 'build.a11y', ...PRIOR_WORD_KEYS, ...PRIOR_CHECK_KEYS.map((c) => `build.check.${c}`),
+    ...PRIOR_TEXT_KEYS, ...TASK572_TEXT_KEYS, 'build.a11y', ...PRIOR_WORD_KEYS, ...PRIOR_CHECK_KEYS.map((c) => `build.check.${c}`),
     ...PRIOR_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
     ...PRIOR_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
+    ...TASK572_TRADE_KEYS,
   ];
-  it('T2 STORY_CONTENT_KEYS equals the prior literal list, 57 keys (9 texts, 1 a11y, 4 words, 7 checks, 16 option, 20 list)', () => {
+  it('T2 STORY_CONTENT_KEYS equals the prior literal list, 81 keys (19 texts, 1 a11y, 4 words, 7 checks, 16 option, 20 list, 14 Trade)', () => {
     const { STORY_CONTENT_KEYS } = jest.requireActual('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] };
-    expect(PRIOR).toHaveLength(57);
+    expect(PRIOR).toHaveLength(81);
     expect(STORY_CONTENT_KEYS).toEqual(PRIOR);
   });
   it('T2 planted: a slice with loader rows 3 and 4 swapped moves the option keys (the keys are read from the slice, not from code)', () => {
@@ -1444,8 +1452,33 @@ describe('task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists in
       keys = (require('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] }).STORY_CONTENT_KEYS;
     });
     expect(keys).not.toEqual(PRIOR);
-    expect(keys.slice(21, 25)).toEqual(['build.option.detached_pitched.label', 'build.option.detached_pitched.title', 'build.option.detached_flat.label', 'build.option.detached_flat.title']);
-    expect(keys.slice(25, 29)).toEqual(['build.option.secondary_suite.label', 'build.option.secondary_suite.title', 'build.option.houseplex_4.label', 'build.option.houseplex_4.title']);
+    expect(keys.slice(31, 35)).toEqual(['build.option.detached_pitched.label', 'build.option.detached_pitched.title', 'build.option.detached_flat.label', 'build.option.detached_flat.title']);
+    expect(keys.slice(35, 39)).toEqual(['build.option.secondary_suite.label', 'build.option.secondary_suite.title', 'build.option.houseplex_4.label', 'build.option.houseplex_4.title']);
+  });
+});
+
+// task-572 (MF-159; PLAN-572-v2 section 2.4 and T21; RR-1018 note of 2026-12-23): loaderOf takes the emit step's shape test: a slice whose loader holds a
+// row that is not an object with a non-empty string key and option gives no rows, so the stage has no option and no list; the real slice keeps its eight.
+describe('task-572 loaderOf refuses a bad loader row (T21)', () => {
+  const storyOf = (loader: unknown): { keys: string[]; options: unknown[]; names: readonly string[]; rows: unknown } => {
+    const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as Record<string, unknown>;
+    let out = { keys: [] as string[], options: [] as unknown[], names: [] as readonly string[], rows: null as unknown };
+    jest.isolateModules(() => {
+      jest.doMock('@/generated/surfaces/mobile_parcel_detail.json', () => ({ ...real, loader }));
+      const rb = require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding');
+      const w = rb.storyWordsOf(CONTENT);
+      out = { keys: rb.STORY_CONTENT_KEYS, options: w.options, names: w.words.names, rows: rb.storyRowsOf(view('page_v21')) };
+    });
+    return out;
+  };
+  it('T21 a planted row {key: 7} or a row with no option gives no option, no list name and no story row; the real rows give eight', () => {
+    const real = (jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader: { key: string; option: string }[] }).loader;
+    expect(storyOf(real).options).toHaveLength(8);
+    for (const bad of [real.map((r, i) => (i === 2 ? { key: 7, option: 'o3' } : r)), real.map((r, i) => (i === 4 ? { key: r.key } : r))]) {
+      const s = storyOf(bad);
+      expect([s.options, s.names, s.rows]).toEqual([[], [], []]);
+      expect(s.keys.some((k) => k.startsWith('build.option.'))).toBe(false);
+    }
   });
 });
 

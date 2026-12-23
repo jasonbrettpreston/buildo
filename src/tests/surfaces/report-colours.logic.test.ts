@@ -113,7 +113,8 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     const m = read('mobile/src/constants/reportPage.ts');
     // task-525 C5 (MF-135, dated 2026-12-11): + the cover (B5 :366), the About this lot box (B5 :213), the gallery arrows and the inset, 2 -> 6; prior pin 2.
     // task-550 (MF-137; Mock 10 small-pages-v9/loading.html :135-136, PLAN-545-v1 W6): + the loading by-law card, 6 -> 7; prior pin 6 (old-red value).
-    // The loading cover takes the page cover's classes by reference (loadCover), so it adds no written copy.
+    // The loading cover took the page cover's classes by reference (loadCover), so it added no written copy; task-572 C4 deletes loadCover with the
+    // cover (the closing replaces it), and the count stays 7.
     expect(m.split('shadow-report-card').length - 1).toBe(7);
     for (const k of ['cover', 'facts', 'galNav', 'galDock', 'card']) expect(new RegExp(`\\n  ${k}: '[^'\\n]*shadow-report-card`).test(m), k).toBe(true);
     expect(/\n  galHint: '[^'\n]*shadow-report-small/.test(m)).toBe(true);

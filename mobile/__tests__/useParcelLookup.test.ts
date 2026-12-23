@@ -38,10 +38,11 @@ import {
   ParcelLookupSchemaError,
   storyDoneOf,
   storyLatchOf,
+  reportClock,
   dropExpiredImages,
   dropExpiredConcepts,
 } from '@/hooks/useParcelLookup';
-import { marks } from '@/lib/buildFrame';
+import { CLOSE_AT, marks } from '@/lib/buildFrame';
 
 const mockFetch = fetchWithAuth as jest.MockedFunction<typeof fetchWithAuth>;
 // Dated 2026-12-04 (task-501 Part A, PLAN-501-v3 section 4; RR-0685 Q2, MD:3533 "Q2 y"; RR-0749, MD:3887): fetchParcelLookup now passes a second argument,
@@ -361,7 +362,8 @@ describe('task-501 SEND1 the phone send time header', () => {
 // settled Reduce Motion read with the fast read settled (an unsettled read decides nothing; a later flip does not change it); storyDoneOf ends the
 // story at STORY_MS from the pick mark (a remount resumes on the same mark), or at once on Try again (linesFull), an ending or a failed stage.
 describe('task-499 W the story gate', () => {
-  const S = marks().STORY_MS;
+  // task-572 C5 re-pin (T24; PLAN-572-v2 2.6): the story ends at the closing mark, CLOSE_AT 35,300 (prior pin: S = marks().STORY_MS, 39,790)
+  const S = CLOSE_AT;
   it('the latch: null until the Reduce Motion read and the fast read have settled; then plays and not Reduce Motion', () => {
     expect(storyLatchOf({ plays: true, motionSettled: false, reduceMotion: false, fastDone: true })).toBeNull();
     expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: false, fastDone: false })).toBeNull();
@@ -369,23 +371,46 @@ describe('task-499 W the story gate', () => {
     expect(storyLatchOf({ plays: true, motionSettled: true, reduceMotion: true, fastDone: true })).toBe(false);
     expect(storyLatchOf({ plays: false, motionSettled: true, reduceMotion: false, fastDone: true })).toBe(false);
   });
-  it('storyDone: not a story is done; a story is done at STORY_MS from the mark, not before; resume reads the same mark', () => {
+  it('storyDone: not a story is done; a story is done at CLOSE_AT from the mark, not before; resume reads the same mark', () => {
     const q = { story: true, linesFull: false, ended: false, stageFailed: false };
     expect(storyDoneOf({ ...q, story: false, elapsedMs: 0 })).toBe(true);
     expect(storyDoneOf({ ...q, elapsedMs: S - 1 })).toBe(false);
     expect(storyDoneOf({ ...q, elapsedMs: S })).toBe(true);
   });
-  it('task-563 (P5): the hook reads the thin marks() with the hold (39,790 ms), not the engine\'s own story end (38,770 ms)', () => {
+  // task-572 C5 re-pin: the hook reads CLOSE_AT (the hold's end, 35,300 ms); marks().STORY_MS keeps 39,790 as a retained export (prior: storyDone
+  // false at 39,789 and true at 39,790)
+  it('task-563 (P5) and task-572: the hook reads the closing mark (35,300 ms, the hold\'s end); marks().STORY_MS stays 39,790', () => {
     const q = { story: true, linesFull: false, ended: false, stageFailed: false };
     expect(marks().STORY_MS).toBe(39790);
-    expect(storyDoneOf({ ...q, elapsedMs: 39789 })).toBe(false);
-    expect(storyDoneOf({ ...q, elapsedMs: 39790 })).toBe(true);
+    expect(CLOSE_AT).toBe(marks().HOLD_AT + marks().HOLD_MS);
+    expect(storyDoneOf({ ...q, elapsedMs: 35299 })).toBe(false);
+    expect(storyDoneOf({ ...q, elapsedMs: 35300 })).toBe(true);
   });
   it('storyDone at once on Try again, an ending or a failed stage (stageFailed resets on Try again: the hook sets it false with linesFull true)', () => {
     const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
     expect(storyDoneOf({ ...q, linesFull: true })).toBe(true);
     expect(storyDoneOf({ ...q, ended: true })).toBe(true);
     expect(storyDoneOf({ ...q, stageFailed: true })).toBe(true);
+  });
+  // task-572 C6 (T24 Skip half; PLAN-572-v2 2.6): Skip ends the story at once
+  it('T24 storyDone at once on Skip (skipped), whatever the time; absent skipped reads as not skipped', () => {
+    const q = { story: true, linesFull: false, ended: false, stageFailed: false, elapsedMs: 1000 };
+    expect(storyDoneOf({ ...q, skipped: true })).toBe(true);
+    expect(storyDoneOf({ ...q, skipped: false })).toBe(false);
+    expect(storyDoneOf(q)).toBe(false);
+  });
+  // task-572 C6 (T40; D8): Skip is kept per lot outside the component, so reopening the lot on the same mark starts skipped; end(id) and reset() clear it
+  it('T40 reportClock.skip(id) is read by skipped(id) for that lot only; end(id) and reset() clear it', () => {
+    reportClock.reset();
+    expect(reportClock.skipped('a')).toBe(false);
+    reportClock.skip('a');
+    expect([reportClock.skipped('a'), reportClock.skipped('b')]).toEqual([true, false]);
+    reportClock.end('a');
+    expect(reportClock.skipped('a')).toBe(false);
+    reportClock.skip('a');
+    reportClock.skip('b');
+    reportClock.reset();
+    expect([reportClock.skipped('a'), reportClock.skipped('b')]).toEqual([false, false]);
   });
 });
 

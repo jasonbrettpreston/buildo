@@ -1,0 +1,12 @@
+# C2 barred-marker grep (PLAN-572-v2 section 2.9): every BARRED_MARKERS entry of src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts:33 searched in buildFrame.ts and buildAnimation.ts; expected no hit
+ADOPT INTO:: 0
+/*V29LANE*/: 0
+V33T: 0
+V29P: 0
+V23LA: 0
+MKLA: 0
+MKBP: 0
+Concept data file: 0
+parts trial: 0
+window.V2: 0
+# result: 0 hits for every marker

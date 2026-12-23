@@ -41,6 +41,15 @@ export const BUILD_TIMING = {
   sheet: 560,
   // task-499 F3: the list's last tick (RR-0750 (2) "List ends at 35s") and the beat after it before the list window starts to leave
   list: { end: 35000, beat: 300 },
+  // task-572 (MF-159; PLAN-572-v2 section 2.1; the approved phone report mock v34, a reference never copied, fe.48): the working word (:7708-7712: it
+  // changes every `each` ms, never under min nor over max, with a fade-ms cross-fade; minPx the smallest type it may shrink to at text scale 1, :8024);
+  // the closing (close: the house reframe :3322, the beat after the last landing :3344, the frame fade of a jump to the end :3343, the bubble leaving and
+  // the layer's grow :3372, the check list leaving as the Box comes in :8421); the opening's intro (step between its lines, in, out and its length,
+  // :8126-8146; labelLead before its end the band label and the starter count show, countLead before Option 1's name the count lands, :8040) and band.
+  word: { fade: 150, each: 1500, min: 1000, max: 2000, minPx: 10 },
+  close: { closeReframe: 900, settleBeat: 300, fade: 250, bubbleOut: 360, grow: 700, listOut: 300 },
+  intro: { step: 140, in: 380, out: 2900, outDur: 480, end: 3400, labelLead: 400, countLead: 200 },
+  band: { fade: 300 },
 } as const;
 
 /** The counter under each option (task-499 R1, the approved Mock 10, RR-0757): it rises from BUILD_STAGE.roll.lead after the option's name to its
@@ -126,7 +135,7 @@ export const BUILD_LIST: readonly BuildListRow[] = [
  *  shares or scales. Held here so mobile/src/lib/buildFrame.ts types no number of its own (tunables are data). */
 export const BUILD_STAGE = {
   /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :125 .lab-t -webkit-line-clamp 2): the bubble title shows titleLines lines at most */
-  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 2 },
+  label: { swapAt: 180, swapOut: 160, swapIn: 300, outShift: 8, inShift: 10, firstShift: 12, foldShift: 8, titleLines: 1 }, // task-572 (mock v34 bubble r1, RR-1198 "We don't want more lines"): the name on one line; prior titleLines 2
   city: { sink: 26, fadeTail: 450 },
   model: { appear: 400, fadeFrom: 0.9 },
   bylaw: { enterShift: 26, exitShift: 14, scaleFrom: 0.97, rowH: 26, rollPow: 3.2, tickFrom: 0.5, tickBack: 1.4 },
@@ -143,45 +152,68 @@ export const BUILD_STAGE = {
   sort: { eps: 0.05 },
   /* task-499 A1/A2 (RR-0726, RR-0750 (1), RR-0756 (3)): the Achieved alert pulses every period ms down to low, roomPulses times when the label stays
      long enough, else one fewer; the Max Build line follows the name by roll.lead ms, rising shift points (the mock's labM motion) */
-  alert: { period: 400, low: 0.35, roomPulses: 3, shift: 6 },
+  alert: { shift: 6 }, // task-572 C4: the landed pulses left with C3b (D3); prior period 400, low 0.35, roomPulses 3
   /* task-499 R1: the roll starts lead ms after the option's name */
   roll: { lead: 120 },
   /* task-499 F2-F4: the list window under the stage (the mock's ROW_H 28, DEMO:791; 6 rows shown; window 186 pt, rows clipped at 168; the indented
      row 26 pt); a row fades in over factIn rising inShift points, its tick pops from iconFrom; a row that goes is gone goneLead ms before its
      section ends; a row sliding under the window's top fades over underFade points */
-  listWin: { rows: 6, rowH: 28, height: 186, clip: 168, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
+  /* task-572 (MF-159; mock v34 :7594 listRowsOf, :7598 listHOf): 3 rows by default in 102 pt, clipped at 84 (listRowsOf picks 3, 2 or none by the phone);
+     prior: rows 6, height 186, clip 168 */
+  listWin: { rows: 3, rowH: 28, height: 102, clip: 84, sub: 26, inShift: 6, iconFrom: 0.4, goneLead: 120, underFade: 8,
     /* task-550 (MF-137; Mock 10 small-pages-v9/loading.html :46 .pmain gap 16, :8683 pslot - 4 - 16 - END_H; :167, :303): the window's gap under the
        stage (BUILD_STAGE_LAYOUT.listWin mt-[16px]), which roomOf takes off the slot; the rows take the 13 pt twins at a root of narrowAt points or less */
-    gap: 16, narrowAt: 380 },
+    gap: 16, narrowAt: 380,
+    /* task-572 (MF-159; mock v34 :3441, :7594 listRowsOf, :7598 listHOf): no window on a phone shorter than noListBelowH; 2 rows when the text scale is
+       bigText or more on a phone shorter than shortAt, else 3; the window is the rows plus pad points */
+    noListBelowH: 700, shortAt: 770, bigText: 1.45, pad: 18 },
+  /* task-572 (MF-159; mock v34 wordsOpen :7724-7745): each option's two words start at its check steps pick[k] and pick[k] + 4; before Option 1 the word
+     names the running list row's step, by BUILD_LIST key, as an index into the five opening words (finding the lot, reading the by-laws, measuring the
+     lot, measuring the house, checking permits; WSETS.a.pre :7714) */
+  word: { pick: [3, 3, 2, 2, 1, 1, 0, 0] as const, pre: { lots: 0, regulations: 1, buildings: 3, builds: 4, mapAreas: 4, ravine: 4, heritage: 4, decisions: 4, lotArea: 2, limits: 1 } as Readonly<Record<string, number>> },
+  /* task-572 (mock v34 :8128-8133): the intro's two lines' line heights (times their size), its share of the stage height and its lines' slide in and out */
+  intro: { lh1: 1.25, lh2: 1.3, share: 0.62, inShift: 16, outShift: 28,
+    /* review#2: the intro's four lines (brand line, the two lines, the tag; mock introHTML :8127), each fading in its step after the last */
+    lines: 4 },
+  /* task-572 (mock v34 :8152 SEG): the band's three segments' flex widths, the third 4 times each of the first two (review#2: the whole row as data;
+     prior: w 4 with the first two typed as 1 in buildFrame.ts) */
+  /* task-572 (mock v34 .v16-band :1739, 26 pt high, placed 2 below the bar, above the stage): the band's row height h with its gap, which the stage's
+     room loses (bandRoomOf) */
+  band: { flex: [1, 1, 4] as const, h: 28 },
+  /* review#3 (mock :2024, :7594): the text scale above which a word is cut, never shrunk, and a count word takes one line */
+  textScale: { big: 1 },
+  /* task-572 C5 (D12; mock :2024): a closing count word takes two lines at text scale 1 or less (one, cut, above) */
+  closeWord: { lines: 2 },
+  /* task-572 (MF-159; mock v34 .v16-lf2.bz1-bz3 :1806-1815): the loader bubble by SIZE's bubble class 1, 2, 3: [font, line] of the option name (r1), the
+     badge's side and font, [font, line] of the size digits and the unit font (r2), [font, line] of the working word (ww); scaled by ENGINE_SIZES.narrow
+     under a 375 pt window, to the half point (SIZE.of's rounding) */
+  bubble: [
+    { name: [14, 20], badge: [19, 12], num: [19, 24], unit: 12, word: [12.5, 18] },
+    { name: [15.5, 22], badge: [21, 13], num: [21, 28], unit: 12.5, word: [13, 18] },
+    { name: [17, 24], badge: [23, 14], num: [23, 32], unit: 13, word: [13.5, 19] },
+  ] as const,
+  /* task-572 (D10): a second's ms, read by the governed grow (MOTION.needT gives seconds) */
+  units: { msPerS: 1000 },
   /* task-499 F (DEMO:807-813): the stage grows over the list window as the fold starts */
   stageGrow: { dur: 600 },
   /* task-510 (MF-133; PLAN-510-v3b section B; Mock 10 loading-animation-mock-v10.html:8672 END_H = 120, typed there from its end area): the end area
      under the stage in points, typed from its classes (reportPage.ts checkEnd pt-[10px] pb-[12px] and the hairline, checkReady 22, gap 6, open 48,
      checkDates 14 and its gap): roomOf takes it off the measured slot. The bar above the stage is measured, never typed. */
   endH: 118,
-  cover: { cardShift: 30, cardScaleFrom: 0.96, headShift: 8, dealShift: 20, dealScaleFrom: 0.85, captionShift: 4, captionFrom: 0.2, wordmark: 0.88, wordmarkOut: 300,
-    /* task-499 F23 (the mock's fold, template.html:880-891): the live model shrinks into option 8's picture; its picture shows from showFrom of the
-       flip; its caption comes in over caption ms after the flip. task-510 (PLAN-510-v3b section C; prior value x 0.75, y 0.8, scale 0.4, shares of
-       the stage): the picture's place is derived from the page cover's classes (coverPlaceOf): option 8 is the right item of the last row, right
-       points from the cover's right edge (cover px-[14px]), its row's top item points above the cover's bottom padding bottom (cover pb-[16px]); item
-       is the glance item's height (picture 56, label 16, title min-h 32, max 17, value 18 and four 2 pt gaps) */
-    /* task-550 (MF-137; Mock 10 :91 three equal columns, gaps 12 and 8, :93 item gap 4 and pb 4, :98 text group gap 1 and pt 2; prior: right 14, item
-       147, option 8 at the right end of a justify-between row): option 8 is the middle item (col, 0-based) of the last row of the left-aligned grid,
-       left points from the cover's left edge (cover px-[14px]) and gapX between columns (loadGrid gap-x-[8px]); item is the loading item's height
-       (picture 56, gap 4, text group pt 2 + label 16 + title min-h 32 + max 17 + value 18 + three 1 pt gaps, pb 4) */
-    live: { showFrom: 0.88, caption: 160, left: 14, col: 1, gapX: 8, bottom: 16, item: 152 },
-    /* task-499 lines: the cover picture's points per unit, for its line widths. task-510 (prior value pad 28, share 0.485, inset 14, the 2-across
-       cell): the page glance item is share of the cover's inner width (cover px-[14px] both sides: pad; REPORT_PAGE_LAYOUT.glanceItem w-[31.5%]) and
-       its picture is h points high (BUILD_STAGE_LAYOUT.cellThumb h-[56px]); the picture is drawn whole in that box */
-    thumb: { pad: 28, share: 0.315, h: 56 },
-    /* task-510: the fit keeps fitPad points of the stage free (Small Pages :874, (H - 20) / cover); Reduce Motion's stage is the cover plus stillPad
-       (Small Pages :813, Mock 10 :8682). task-550 (MF-137; RR-1102; Mock 10 :111 --cw 340, :350-358, :8769-8784; prior: column { max: 430, pad: 32 },
-       the page column): the loading cover is cw points wide (at most the stage); its title is titlePt on screen (laid out at titlePt / fit, line
-       titleLine of its size) by at most fitPasses re-measures; the Lot Intelligence mark sits inline before the title at markEm of the title size, a gap
-       of markGap and a drop of markDrop (em); the card is moved so its title line (titleIn points into the card: pt 18, wordmark 20, gap 8, head mt 4)
-       meets the bubble title's line (titleAt points into the stage: label top 14, bubble pt 12, option line 16, gap 1), its drawn top never above minTop */
-    fitPad: 20, stillPad: 24, cw: 340, titlePt: 18, titleLine: 1.08, markEm: 1, markGap: 0.3, markDrop: 0.16, fitPasses: 4, titleIn: 50, titleAt: 43, minTop: 4 },
+  /* task-572 C4 (PLAN-572-v2 2.9): the cover's members are deleted with the cover; the bottom-left mark's share and its fold fade stay. Prior: cardShift
+     30, cardScaleFrom 0.96, headShift 8, dealShift 20, dealScaleFrom 0.85, captionShift 4, captionFrom 0.2, live, thumb, fitPad 20, stillPad 24, cw 340,
+     titlePt 18, titleLine 1.08, markEm 1, markGap 0.3, markDrop 0.16, fitPasses 4, titleIn 50, titleAt 43, minTop 4 */
+  cover: { wordmark: 0.88, wordmarkOut: 300 },
 } as const;
+
+/** task-572 (MF-159; PLAN-572-v2 D9; mock v34 lockedLi :8392-8393, unlockedLi :8394): the closing's two kinds. chip names the stage text the count chip
+ *  draws (BuildAnimationTexts), lock whether the Lock icon is drawn, dim whether a count above 0 is drawn dimmed. The main report passes locked; task-537's
+ *  renovation closing passes unlocked. */
+export const CLOSE_KINDS = {
+  locked: { chip: 'locked', lock: true, dim: true },
+  unlocked: { chip: 'unlocked', lock: false, dim: false },
+} as const;
+export type CloseKind = keyof typeof CLOSE_KINDS;
 
 // ===== ENGINE NUMBERS (task-562 C1; MF-150; PLAN-562-v4 section 3.2; RR-1278, RR-1281, RR-1289) =====
 // The tables of the approved phone report mock's engine core (v29-engine.js :57-135, :210-399, :838, :927, :945, :1051-1059; the motion grow and PV of

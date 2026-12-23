@@ -1,0 +1,12 @@
+review#1 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/__tests__/reportChecked.behaviour.test.tsx
+review#2 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/lib/buildFrame.ts
+review#3 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/components/surfaces/BuildAnimation.tsx
+review#4 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/hooks/useParcelLookup.ts
+review#5 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/app/(app)/parcel-tool/[parcelId].tsx
+review#6 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/__tests__/buildAnimation.behaviour.test.tsx
+review#7 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 src/tests/surfaces/build-animation-content.logic.test.ts
+review#8 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/__tests__/buildAnimation.behaviour.test.tsx
+review#9 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/constants/reportPage.ts
+review#10 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/constants/reportPage.ts
+review#11 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/constants/reportPage.ts
+review#12 fixed:c9fd518710fd33c8204baefb5f0c7759e616fef0 mobile/src/constants/reportPage.ts

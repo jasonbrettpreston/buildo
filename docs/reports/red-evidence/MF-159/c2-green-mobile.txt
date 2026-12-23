@@ -1,0 +1,10 @@
+# c2 green (jest, phone): buildFrame.logic and buildAnimation.behaviour on the C2 tree (F10 and F10b unchanged and green); phone tsc --noEmit clean.
+Test Suites: 2 passed, 2 total
+Tests:       77 passed, 77 total
+# c1 green (the C1 commit's pre-commit related run tail):
+      Tests  51 passed (51)
+ ✓ src/tests/surfaces/build-animation-content.logic.test.ts (12 tests) 6ms
+ ✓ src/tests/surfaces/surface-conformance.logic.test.ts (69 tests) 2272ms
+   ✓ C-2 the import boundary (one tier: libraries only in binding modules, providers, tests and the vendor dir) > the real tree: no finding; the pinned D-2/D-3 libraries are listed; the walk examined files 1223ms
+ Test Files  2 passed (2)
+      Tests  81 passed (81)

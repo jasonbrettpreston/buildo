@@ -15,7 +15,7 @@
 // routing control the screen owns (onBack); Cancel only closes the sheet.
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 6): with no page shown and a checked view, the host draws the loading screen (checkedProps) for the
 // screen the route picked; the clock, the give-up and the pick mark come in as props from the route's hook (useReportScreen), so the host holds no timer.
-// View report calls onOpen (no auto-open, no Skip). The bar names the lot (address). Back and Back to search share one first-press guard: two taps pop once.
+// View report calls onOpen (no auto-open). task-572 C6: on the story stage the bar carries Skip (showSkip) from checked.skip.after_ms until the story ends. The bar names the lot (address). Back and Back to search share one first-press guard: two taps pop once.
 // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): once the page is drawn, the bar carries Track this lot; the
 // route passes its state and onTrack (the save_lot action); the host draws it on the page only, never on a loading, ending or wall screen.
 // MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart. The route passes the heart state and onHeart (useHeart: the
@@ -26,6 +26,9 @@
 // draws the server lines as far as they got with the error end area, a miss the centred screen (SW-ENDING built arm). A failed stage draws the error
 // state with no lines (lifecycleProps('error'), RR-0769 (12)). The stage's words come from the screen content (storyWordsOf), its rows from the page's
 // summary items (storyRowsOf), the address from the bar; the stage is keyed by the lot and the pick mark.
+// task-572 C5 (MF-159; PLAN-572-v2 2.8, D7, D9): the stage draws the closing once the screen is ready (the page in, the story done), with the checked
+// view's ready line, View report and dates texts, the server's counts (story.page?.counts, so a page with none never throws), the locked kind and the
+// lock reason (house.form_h); while the closing shows the end area is not drawn, so there is exactly one View report. Reduce Motion draws the end area.
 // task-532 (MF-131; RR-0984, RR-0545 Daylight everywhere; PLAN-532-v3 section C): every sheet's backdrop is the report-scrim colour at full opacity (H.scrim,
 // the hand twin of the tailwind key; prior: the library's default black veil, the page's one dark element); See details is a full-height page (one 100 %
 // snap, no handle) whose bar (trees.detailBar) sits above the scrolling body (BottomSheetScrollView, already on this host's list); the page tree reads the
@@ -132,7 +135,11 @@ function storyDataOf(checked: CheckedView | null | undefined, content: Readonly<
 
 /** task-499 W: the story signals the route passes for a lot that plays the loading story (null or absent: none). task-510: + address, the stored match
  *  address (the cover's address until the page is in; null: none). */
-export type StoryStage = { key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; address: string | null; onFailed: () => void };
+export type StoryStage = {
+  key: string; startAt: number; reduceMotion: boolean; stage: boolean; stageFailed: boolean; page: PageView | null; address: string | null; onFailed: () => void;
+  /** task-572 C6: Skip (the hook's skip and skipped), the hook's storyDone and the time from the pick mark, for the pill's showing. */
+  skip?: () => void; skipped?: boolean; storyDone?: boolean; elapsedMs?: number;
+};
 
 export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null, heart = null, story = null, house = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
@@ -183,7 +190,8 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const storyAddress = React.useMemo(() => storyAddressOf(story?.page) ?? story?.address ?? '', [story?.page, story?.address]);
   const [slotH, setSlotH] = React.useState<number | null>(null);
   const onSlot = React.useCallback((e: LayoutChangeEvent) => setSlotH(e.nativeEvent.layout.height), []);
-  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page'> = {
+  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot' | 'heart' | 'open_page' | 'skip'> = {
+    skip: () => story?.skip?.(), // task-572 C6: Skip ends the story at once
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
     select_chip: (option, category) => setUi((u) => REPORT_UI.selectChip(u, option, category)),
@@ -236,23 +244,30 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   // task-550 (RR-1132): the loading tree gets the mark the page tree has (markXmlOf), for the mark before the report name in the animated ready line
   const screenData = { contract: {}, derived: { checked: checked ?? null, address, story: storyDataOf(checked, content), mark: markXmlOf() } };
   const trees = shown === null ? null : reportProps(shown, ui, heart?.state ?? null);
-  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+  const failed = story?.stageFailed === true;
+  const staged = view === null && !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
+  // task-572 C6 (D8): the pill shows from after_ms while the story plays with motion; it leaves at once on Skip and at the closing mark (storyDone)
+  const showSkip = staged && story !== null && !story.reduceMotion && story.storyDone !== true && (story.elapsedMs ?? 0) >= (checked?.skip.after_ms ?? 0);
+  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null, Boolean(trees?.options), showSkip) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null || trees === null) {
-    const failed = story?.stageFailed === true;
-    const staged = !failed && !wall && story !== null && story.stage && checked !== null && checked !== undefined && (screen === 'checking' || screen === 'ready' || screen === 'holding');
     const loading = failed ? lifecycleProps('error') : checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen, staged) : lifecycleProps(lifecycle);
+    const closingShown = staged && story !== null && !story.reduceMotion && screen === 'ready';
+    const closing = staged && checked ? {
+      ready: closingShown, summary: checked.summary, open: checked.open.text, dates: checked.dates?.text ?? null, counts: story?.page?.counts ?? null,
+      kind: 'locked' as const, lockReason: content['house.form_h'] ?? '', onOpen,
+    } : null;
     return (
       <Box className={L.host} testID="report-host" onLayout={onSlot}>
         {top}
         {staged && story ? (
           <Stage
             key={story.key} startAt={story.startAt} reduceMotion={story.reduceMotion} options={storyWords.options} rows={storyRows}
-            texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH}
+            texts={{ ...storyWords.texts, address: storyAddress }} words={storyWords.words} a11yLabel={storyWords.a11y} onFailed={story.onFailed} slotH={slotH} trade={storyWords.trade} closing={closing} skipped={story.skipped === true}
           />
         ) : null}
         {wall ? (
           <Renderer tree={wall.tree} content={wall.content} data={wall.data} actions={wall.actions} />
-        ) : (
+        ) : closingShown ? null : (
           <Renderer tree={loading as SurfaceTree} content={content} data={screenData} actions={actions} />
         )}
       </Box>

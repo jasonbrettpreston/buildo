@@ -1,0 +1,210 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false reportPage.behaviour
+
+FAIL __tests__/reportPage.behaviour.test.tsx
+  ● task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists into the page table › T2 STORY_CONTENT_KEYS equals the prior literal list, 81 keys (19 texts, 1 a11y, 4 words, 7 checks, 16 option, 20 list, 14 Trade)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 24
+    + Received  +  0
+
+    @@ -6,20 +6,10 @@
+        "build.cover_max",
+        "build.achieved",
+        "build.unit",
+        "build.loading",
+        "build.not_evaluated",
+    -   "build.now_s_yours_explore",
+    -   "build.close.locked",
+    -   "build.close.unlocked",
+    -   "build.lot",
+    -   "build.laws",
+    -   "build.complete",
+    -   "build.watch_lot_become_options",
+    -   "build.then_tap_explore",
+    -   "build.bar.options",
+    -   "build.bubble.start.unit",
+        "build.a11y",
+        "build.count",
+        "build.option_done",
+        "build.check_on",
+        "build.check_done",
+    @@ -64,20 +54,6 @@
+        "build.list.decisions.done",
+        "build.list.lotArea.load",
+        "build.list.lotArea.done",
+        "build.list.limits.load",
+        "build.list.limits.done",
+    -   "build.finding_lot",
+    -   "build.reading_laws_2",
+    -   "build.measuring_lot",
+    -   "build.measuring_house",
+    -   "build.checking_permits",
+    -   "build.checking_zoning",
+    -   "build.checking_height",
+    -   "build.checking_setbacks",
+    -   "build.checking_coverage",
+    -   "build.checking_depth",
+    -   "build.fitting_best_build",
+    -   "build.drawing_house",
+    -   "build.drawing_blueprints",
+    -   "build.finishing_model",
+      ]
+
+      1440 |     const { STORY_CONTENT_KEYS } = jest.requireActual('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] };
+      1441 |     expect(PRIOR).toHaveLength(81);
+    > 1442 |     expect(STORY_CONTENT_KEYS).toEqual(PRIOR);
+           |                                ^
+      1443 |   });
+      1444 |   it('T2 planted: a slice with loader rows 3 and 4 swapped moves the option keys (the keys are read from the slice, not from code)', () => {
+      1445 |     const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader?: { key: string; option: string }[] };
+
+      at Object.toEqual (__tests__/reportPage.behaviour.test.tsx:1442:32)
+
+  ● task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists into the page table › T2 planted: a slice with loader rows 3 and 4 swapped moves the option keys (the keys are read from the slice, not from code)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   "build.option.detached_pitched.label",
+    -   "build.option.detached_pitched.title",
+    -   "build.option.detached_flat.label",
+    -   "build.option.detached_flat.title",
+    +   "build.option.laneway_suite.label",
+    +   "build.option.laneway_suite.title",
+    +   "build.option.renovation.label",
+    +   "build.option.renovation.title",
+      ]
+
+      1453 |     });
+      1454 |     expect(keys).not.toEqual(PRIOR);
+    > 1455 |     expect(keys.slice(31, 35)).toEqual(['build.option.detached_pitched.label', 'build.option.detached_pitched.title', 'build.option.detached_flat.label', 'build.option.detached_flat.title']);
+           |                                ^
+      1456 |     expect(keys.slice(35, 39)).toEqual(['build.option.secondary_suite.label', 'build.option.secondary_suite.title', 'build.option.houseplex_4.label', 'build.option.houseplex_4.title']);
+      1457 |   });
+      1458 | });
+
+      at Object.toEqual (__tests__/reportPage.behaviour.test.tsx:1455:32)
+
+  ● task-572 loaderOf refuses a bad loader row (T21) › T21 a planted row {key: 7} or a row with no option gives no option, no list name and no story row; the real rows give eight
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  3
+    + Received  + 86
+
+      Array [
+    -   Array [],
+    -   Array [],
+    -   Array [],
+    +   Array [
+    +     Object {
+    +       "label": "Option 1",
+    +       "title": "Detached House · Pitched Roof",
+    +     },
+    +     Object {
+    +       "label": "Option 2",
+    +       "title": "Detached House · Flat Roof",
+    +     },
+    +     Object {
+    +       "label": "",
+    +       "title": "",
+    +     },
+    +     Object {
+    +       "label": "Option 4",
+    +       "title": "House + Secondary Suite",
+    +     },
+    +     Object {
+    +       "label": "Option 5",
+    +       "title": "Garden Suite + House",
+    +     },
+    +     Object {
+    +       "label": "Option 6",
+    +       "title": "Laneway Suite + House",
+    +     },
+    +     Object {
+    +       "label": "Option 7",
+    +       "title": "Addition Back",
+    +     },
+    +     Object {
+    +       "label": "Option 8",
+    +       "title": "Houseplex · 6 Units",
+    +     },
+    +   ],
+    +   Array [
+    +     "Detached House · Pitched Roof",
+    +     "Detached House · Flat Roof",
+    +     "",
+    +     "House + Secondary Suite",
+    +     "Garden Suite + House",
+    +     "Laneway Suite + House",
+    +     "Addition Back",
+    +     "Houseplex · 6 Units",
+    +   ],
+    +   Array [
+    +     Object {
+    +       "pending": false,
+    +       "unit": "sq ft",
+    +       "value": "2,670",
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": "sq ft",
+    +       "value": "2,885",
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": "sq ft",
+    +       "value": "4,435",
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": "—",
+    +       "value": "—",
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": null,
+    +       "value": "Not yet evaluated",
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": null,
+    +       "value": "Not yet evaluated",
+    +     },
+    +     Object {
+    +       "pending": true,
+    +       "unit": null,
+    +       "value": null,
+    +     },
+    +     Object {
+    +       "pending": false,
+    +       "unit": null,
+    +       "value": "Not yet evaluated",
+    +     },
+    +   ],
+      ]
+
+      1477 |     for (const bad of [real.map((r, i) => (i === 2 ? { key: 7, option: 'o3' } : r)), real.map((r, i) => (i === 4 ? { key: r.key } : r))]) {
+      1478 |       const s = storyOf(bad);
+    > 1479 |       expect([s.options, s.names, s.rows]).toEqual([[], [], []]);
+           |                                            ^
+      1480 |       expect(s.keys.some((k) => k.startsWith('build.option.'))).toBe(false);
+      1481 |     }
+      1482 |   });
+
+      at Object.toEqual (__tests__/reportPage.behaviour.test.tsx:1479:44)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 123 passed, 126 total
+Snapshots:   0 total
+Time:        4.642 s, estimated 7 s
+Ran all test suites matching reportPage.behaviour.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

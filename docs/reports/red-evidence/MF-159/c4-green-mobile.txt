@@ -1,0 +1,3 @@
+# c4 green (jest, phone): the eight Files-line phone suites on the C4 tree; phone tsc --noEmit clean; the no-maths rules clean on BuildAnimation.tsx.
+Test Suites: 8 passed, 8 total
+Tests:       395 passed, 395 total

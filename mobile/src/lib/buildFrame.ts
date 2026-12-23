@@ -31,7 +31,8 @@
 // rolls back, RR-0769 (6); the engine's own roller can), moved from the old engine unchanged in body. atScreenWidth keeps every line at its screen width
 // (RR-0787, RR-0789): the engine draws in model units, the pass divides each path and group width by the points per unit; the block outline is glowOf.
 import {
-  BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
+  BUILD_CARD_HEADER, BUILD_CARD_PAIRS, BUILD_LI_MARK, BUILD_LIST, BUILD_OPTION_KEYS, BUILD_ROLLER, BUILD_STAGE, BUILD_TIMING, CLOSE_KINDS, ENGINE_MOTION, ENGINE_NUMBERS, ENGINE_SIZES,
+  type CloseKind,
 } from '@/constants/buildAnimation';
 import { ease, glowOf, growU, liftH, loaderEngine, restsOn, rowFix } from '@/lib/buildScene';
 
@@ -108,14 +109,15 @@ const eBack = (x: number, s: number): number => { const c = s + 1; return 1 + c 
 const eCount = (x: number): number => 1 - Math.pow(1 - x, 3);
 const r2 = (n: number): number => Math.round(n * 100) / 100 + 0; // + 0 turns -0 into 0
 const r4 = (n: number): number => Math.round(n * 1e4) / 1e4; // task-499 lines: stroke widths and scales, finer than the 2-place positions
-const f4 = (n: number): number => Math.floor(n * 1e4) / 1e4; // task-510: the cover's fit, rounded down so the fitted cover never passes the stage
 
 /** The story's end: the hook's own mark (read from the table, never typed). */
-export const STORY_END_MS = STORY_MS;
-/** Story time from the pick mark, clamped to 0..STORY_MS (F17): a clock set back never gives a negative time, a long background ends on the cover. */
-export const elapsedAt = (now: number, mark: number): number => cl(now - mark, 0, STORY_MS);
-/** True once the story has reached its end: the frame loop asks for no further frame. */
-export const storyOver = (t: number): boolean => t >= STORY_MS;
+// task-572 C5 (PLAN-572-v2 2.9, 2.13): the story ends at the closing mark, the hold's end (CLOSE_AT, 35,300 ms; typed here as HOLD_AT + HOLD_MS, the
+// same sum, because CLOSE_AT is declared after the motion port); marks().STORY_MS keeps 39,790 for the engine's readers. Prior: STORY_MS here.
+export const STORY_END_MS = HOLD_AT + HOLD_MS;
+/** Story time from the pick mark, clamped to 0..STORY_END_MS (F17): a clock set back never gives a negative time, a long background ends on the closing. */
+export const elapsedAt = (now: number, mark: number): number => cl(now - mark, 0, STORY_END_MS);
+/** True once the story has reached its end: the frame loop asks for no further story frame (the closing runs on its own clock). */
+export const storyOver = (t: number): boolean => t >= STORY_END_MS;
 
 /* ---------- the counter and its alert ---------- */
 /** One option's row from the page once it is in: the summary item's value and unit texts, or pending (no number for this option). */
@@ -136,22 +138,15 @@ export const groupDigits = (n: number): string => String(Math.max(0, Math.floor(
  *  `y` its rise; tick and word are the tick's pop and the word's fade (the by-law card's tick motion). */
 export type AlertView =
   | { kind: 'rolling'; digits: string; opacity: number; y: number }
-  | { kind: 'achieved'; form: 'number' | 'late' | 'none'; text: string | null; unit: string | null; opacity: number; y: number; tick: { opacity: number; scale: number }; word: number };
+  // task-572 C3b (PLAN-572-v2 D3; mock v34 :7708-7712 "no spinner, tick or Achieved"): one landed state; text null reads Not yet evaluated. Prior: the
+  // achieved kind with its forms number, late and none fixed at the landing, the tick, the word fade and the pulses (pulseOf, labEnd)
+  | { kind: 'landed'; text: string | null; unit: string | null; opacity: number; y: number };
 
-/** When option k's name leaves, from its turn start: the next option's name swap (label.swapOut before it), or the fold for the last option. */
-const labEnd = (k: number): number => (k < NOPT ? OP.each + titleAt(k + 1) - ST.label.swapOut : T_FOLD - turnStart(k));
-/** The alert's pulse (the mock's unitOp): full while the tick pops, then roomPulses calm pulses (one fewer when the label leaves sooner), then steady. */
-function pulseOf(a: number, k: number): number {
-  const A = ST.alert, pop = TM.bylaw.checkDur;
-  if (a < pop) return 1;
-  const n = labEnd(k) - landAt(k) - pop >= A.roomPulses * A.period ? A.roomPulses : A.roomPulses - 1, b = a - pop;
-  if (b >= n * A.period) return 1;
-  return 1 - (1 - A.low) * Math.pow(Math.sin((Math.PI * b) / A.period), 2);
-}
 /**
  * The alert of option `turn` (1-based) at drawing time t. `row` is the option's page row (null while the page is out); `arrivedAt` is the wall time
  * the page arrived (null while out). It is compared only against the landings, which all fall before the hold (33,750 ms at most), where wall and
- * drawing time are the same. The digits roll to the lot's figure once it is in, else to the sample (R2); the form is fixed at the landing.
+ * drawing time are the same. The digits roll to the lot's figure once it is in, else to the sample (R2). task-572 C3b: after the landing one state,
+ * the lot's digits and unit when its row is in and readable at the drawn time, else none (Not yet evaluated: pending, unreadable or not yet in).
  */
 export function alertOf(t: number, turn: number, row: StoryRow | null, arrivedAt: number | null): AlertView {
   const tl = t - turnStart(turn), L = landAt(turn);
@@ -159,26 +154,7 @@ export function alertOf(t: number, turn: number, row: StoryRow | null, arrivedAt
   const inNow = row !== null && arrivedAt !== null && arrivedAt <= t ? row : null;
   const figure = inNow && !inNow.pending ? figureOf(inNow.value) : null;
   if (tl < L) return { kind: 'rolling', digits: groupDigits(rollerAt(t, turn, figure)), opacity: r2(mq), y: r2(ST.alert.shift * (1 - mq)) };
-  const landedIn = row !== null && arrivedAt !== null && arrivedAt <= turnStart(turn) + L ? row : null;
-  const landedFigure = landedIn && !landedIn.pending ? figureOf(landedIn.value) : null;
-  const form = !landedIn ? 'late' : landedFigure === null ? 'none' : 'number';
-  const a = tl - L, q = prog(a, 0, TM.bylaw.checkDur), B = ST.bylaw;
-  return {
-    kind: 'achieved', form, text: form === 'number' ? landedIn?.value ?? null : null, unit: form === 'number' ? landedIn?.unit ?? null : null,
-    opacity: r2(pulseOf(a, turn)), y: 0,
-    tick: { opacity: r2(cl(q * 2)), scale: r2(B.tickFrom + (1 - B.tickFrom) * eBack(q, B.tickBack)) }, word: r2(eOut(q)),
-  };
-}
-
-/** A cover cell (F14): Loading… while the page is out, the server's value and unit, or Not yet evaluated for a pending option. */
-export type CoverCell = { kind: 'loading' } | { kind: 'value'; text: string; unit: string | null } | { kind: 'notEvaluated' };
-export function coverCellsOf(rows: readonly StoryRow[] | null): CoverCell[] {
-  return BUILD_OPTION_KEYS.map((_, i): CoverCell => {
-    const r = rows?.[i];
-    if (!rows || !r) return { kind: 'loading' };
-    if (r.pending || figureOf(r.value) === null) return { kind: 'notEvaluated' };
-    return { kind: 'value', text: r.value ?? '', unit: r.unit };
-  });
+  return { kind: 'landed', text: figure === null ? null : inNow?.value ?? null, unit: figure === null ? null : inNow?.unit ?? null, opacity: 1, y: 0 };
 }
 
 /* ---------- the check list (task-499 F2-F4, F17-F22; RR-0770: fixed content, the same for every lot) ---------- */
@@ -219,13 +195,13 @@ function planOf(w: ListWords): Plan[] {
  * the window; a row whose section has ended goes). `still` gives the list as it ends, every row ticked, laid out in flow (Reduce Motion, RR-0771 B).
  * It reads only BUILD_LIST, the timing table and the words: no checked view, no lot value (RR-0770; BC9).
  */
-export function listAt(t: number, words: ListWords, still = false): ListRow[] {
+export function listAt(t: number, words: ListWords, still = false, shown: number = ST.listWin.rows): ListRow[] {
   const W = ST.listWin, RH = W.rowH, tt = still ? TM.list.end + 1 : t;
   const plan = planOf(words);
   const pres = (r: Plan): number => (tt < r.a ? 0 : still ? (r.g > tt ? 1 : 0) : eOut(prog(tt, r.a, TM.factScroll)) * (1 - eOut(prog(tt, r.g, TM.factScroll))));
   const place = (r: Plan): number => (tt < r.a ? 0 : still ? (r.g > tt ? 1 : 0) : 1 - eOut(prog(tt, r.g, TM.factScroll)));
   let FL = 0; for (const r of plan) FL += pres(r) * RH;
-  const off = still ? 0 : Math.max(0, FL - W.rows * RH);
+  const off = still ? 0 : Math.max(0, FL - shown * RH); // task-572: the window's rows (listRowsOf); prior W.rows
   let yf = 0;
   const rows: ListRow[] = [];
   for (const r of plan) {
@@ -250,13 +226,6 @@ const wrap = (body: string): string => `<svg viewBox="0 0 ${PHONE_VIEW.W} ${PHON
 let cityXml: string | null = null;
 /** The city in its own svg root, built once (the string never changes, so SvgXml parses it once; the camera moves through the view box prop). */
 export const cityXmlOf = (): string => (cityXml ??= wrap(E.cityLayer().replace(' stroke-width=".5"', ''))); // task-563: the width comes from the root prop (city.stroke), never the group
-let thumbs: { scale: number; xmls: string[] } | null = null;
-/** The eight cover pictures in option order (index 0 is option 1), built once per drawn scale (task-499 lines: `scale` the points per unit of a
- *  cell's picture, frame.cover.thumbScale; the scale changes only when the stage is laid out again). */
-export const thumbXmls = (scale = 1): readonly string[] => {
-  if (thumbs === null || thumbs.scale !== scale) thumbs = { scale, xmls: BUILD_OPTION_KEYS.map((_, i) => atScreenWidth(E.thumbSVG(i + 1), scale)) };
-  return thumbs.xmls;
-};
 let markXml: string | null = null;
 /** The cover's house icon (BUILD_LI_MARK, I1) as one svg string, built once. */
 export function markXmlOf(): string {
@@ -270,8 +239,6 @@ type Move = { opacity: number; y: number; scale: number };
 /** The by-law card's header and lines (data, the same for every lot: BUILD_CARD_HEADER, BUILD_CARD_PAIRS). */
 export const CARD = { name: BUILD_CARD_HEADER.name, place: BUILD_CARD_HEADER.place, roll: BUILD_CARD_PAIRS.roll, settled: BUILD_CARD_PAIRS.settled };
 const CARD_COUNTS = { roll: CARD.roll.length, settled: CARD.settled.length };
-/** The live model's move into option 8's cell at the fold, in points (the mock's flip), and the stage's growth over the list window. */
-export type Flip = { x: number; y: number; scale: number };
 /** task-510: share the growth's eased share; listH and listOpacity the list window; stageH the stage's height in points (base to the grown height). */
 export type Grow = { share: number; listH: number; listOpacity: number; stageH: number };
 /** Everything the stage draws at wall time t, as numbers and strings (BuildAnimation.tsx only places them). */
@@ -280,58 +247,22 @@ export type StageFrame = {
   viewBox: string;
   /** task-499 lines: stroke, the city lines' width in model units this frame (the svg root prop; BUILD_STAGE.lines.city points at any scale). */
   city: { opacity: number; viewBox: string; stroke: number };
-  model: { xml: string; opacity: number; flip: Flip };
+  model: { xml: string; opacity: number }; // task-572 C4: no flip (the cover it flew into is gone); prior + flip: Flip
   wordmark: number;
   bylaw: Move & { rollY: number; barWidth: string; ticks: Move[] };
   /** The option label: which option (0-based index), its layer move and its text move during the swap; null before option 1 and after the fold. */
   label: { index: number; turn: number; opacity: number; y: number; textOpacity: number; textY: number } | null;
-  /** task-499 lines: thumbScale, the points per unit a cover picture is drawn at (thumbXmls). task-510: w the cover's layout width (the page column),
-   *  fit its one scale, target the point and scale option 8's picture is drawn at in the stage; card.y and card.scale carry the placing and the fit. */
-  cover: { opacity: number; card: Move; heads: Move; cells: Array<Move & { caption: number }>; thumbScale: number; w: number; fit: number; target: Flip; title: CoverTitle };
+  // task-572 C4 (PLAN-572-v2 2.9): the cover member is deleted with the cover (the closing replaces it); prior: cover { opacity, card, heads, cells,
+  // thumbScale, w, fit, target, title }
   grow: Grow;
 };
 
 const NONE: Move = { opacity: 0, y: 0, scale: 1 };
 const boxOf = (cx: number, cy: number, fy: number, s: number, dy = 0): string =>
   `${r2(cx - PHONE_VIEW.W / (2 * s))} ${r2(cy - (PHONE_VIEW.H * fy) / s - dy)} ${r2(PHONE_VIEW.W / s)} ${r2(PHONE_VIEW.H / s)}`;
-const LIVE = NOPT - 1;
-
-function coverOf(s: number, calm: boolean, place: CoverPlace): StageFrame['cover'] {
-  const C = ST.cover, at = { thumbScale: place.thumbScale, w: place.w, fit: place.fit, target: place.target, title: place.title };
-  if (!calm && s < T_FOLD) return { opacity: 0, card: NONE, heads: NONE, cells: BUILD_OPTION_KEYS.map(() => ({ ...NONE, caption: 0 })), ...at };
-  const bp = calm ? 1 : eOut(prog(s, T_FOLD + FD.card, FD.cardDur));
-  const hp = calm ? 1 : eOut(prog(s, T_FOLD + FD.head, FD.headDur));
-  const headQ = calm ? 1 : cl((prog(s, T_FOLD + FD.head, FD.headDur) - C.captionFrom) / (1 - C.captionFrom));
-  const q6 = calm ? 1 : eInOut(prog(s, T_FOLD + FD.flip, FD.flipDur));
-  let dealt = 0;
-  const cells = BUILD_OPTION_KEYS.map((_, i) => {
-    if (i === LIVE) {
-      // the live model shrinks into this cell (flipOf); its picture shows at the end of the flip, its caption after it (the mock's fold)
-      const cap = calm ? 1 : headQ * cl((s - (T_FOLD + FD.flip + FD.flipDur)) / C.live.caption);
-      return { opacity: r2(calm ? 1 : cl((q6 - C.live.showFrom) / (1 - C.live.showFrom))), y: 0, scale: 1, caption: r2(cap) };
-    }
-    const q = calm ? 1 : eOut(prog(s, T_FOLD + FD.deal + dealt++ * FD.dealStep, FD.dealDur));
-    return { opacity: cl(q * 3), y: r2(C.dealShift * (1 - q)), scale: r2(lerp(C.dealScaleFrom, 1, q)), caption: r2(headQ * cl((q - 0.7) / 0.3)) };
-  });
-  return {
-    opacity: 1,
-    // task-510: the card's own rise and scale-in, placed (centred in the stage) and fitted (one scale for the whole cover)
-    card: { opacity: r2(calm ? 1 : eInOut(prog(s, T_FOLD + FD.card, FD.cardDur))), y: r2(place.y + (1 - bp) * C.cardShift), scale: r4((C.cardScaleFrom + (1 - C.cardScaleFrom) * bp) * place.fit) },
-    heads: { opacity: r2(hp), y: r2((1 - hp) * C.headShift), scale: 1 },
-    cells,
-    ...at,
-  };
-}
 
 /** The block's amber outline as the camera comes down (task-499 F23; BUILD_TIMING.blockGlow, 0.45 to 2.75 s, DEMO:641). */
 export const blockGlowOf = (s: number): number => r2(prog(s, TM.blockGlow.in, TM.blockGlow.fade) * (1 - prog(s, TM.blockGlow.out, TM.blockGlow.fade)));
-/** The live model's move into option 8's cell at the fold (task-499 F23, the mock's flip): from the stage's camera point (the centre across, fy down
- *  the base box w by h) to the target in points from the stage's top left (task-510: coverPlaceOf's target, option 8's picture), shrinking to the
- *  target's scale. Zero move before the flip. */
-export function flipOf(s: number, w: number, h: number, fy: number, target: Flip): Flip {
-  const q6 = eInOut(prog(s, T_FOLD + FD.flip, FD.flipDur)), qs = 1 - Math.pow(1 - prog(s, T_FOLD + FD.flip, FD.flipDur), 3);
-  return { x: r2(lerp(0, target.x - w / 2, q6)), y: r2(lerp(0, target.y - h * fy, q6)), scale: r4(lerp(1, target.scale, qs)) };
-}
 /** task-510 (change 1; Mock 10 :8683 pslot.clientHeight - END_H): the room the stage may grow to, in points: the host slot's measured height, less
  *  the stage root's measured top (the bar above it) and the end area (BUILD_STAGE.endH). Null until both are measured. */
 export const roomOf = (slotH: number | null, rootY: number | null): number | null => (slotH === null || rootY === null ? null : r2(slotH - rootY - ST.listWin.gap - ST.endH));
@@ -341,42 +272,9 @@ export function stageGrowOf(s: number, base: number, room: number | null): Grow 
   const g = eInOut(prog(s, HOLD_AT, ST.stageGrow.dur)), H = ST.listWin.height, top = Math.max(base, room ?? base);
   return { share: r2(g), listH: r2(H * (1 - g)), listOpacity: r2(1 - g), stageH: r2(lerp(base, top, g)) };
 }
-/** task-510: the cover's layout width. task-550: Mock 10's card width cw (--cw 340), never wider than the stage (prior: the page column's inner width). */
-export const coverWOf = (stageW: number): number => r2(Math.min(stageW, ST.cover.cw));
-/** task-550: the cover's measured height and its re-measure count (n, 0 at the first measure). The fit re-measures the cover at most fitPasses times
- *  after the first (Mock 10 :8772, the four-pass loop), then the height is fixed; the same height is no new measure. */
-export type CoverMeasure = { h: number; n: number };
-export function coverMeasureOf(prev: CoverMeasure | null, h: number): CoverMeasure {
-  if (prev === null) return { h, n: 0 };
-  if (prev.n >= ST.cover.fitPasses || prev.h === h) return prev;
-  return { h, n: prev.n + 1 };
-}
 /** task-550 (Mock 10 :167, :303): the list rows' text keys of BUILD_STAGE_LAYOUT by the measured root width: the 13 pt twins at narrowAt or less. */
 export function listSizeOf(rootW: number | null): { text: 'listText' | 'listTextNarrow'; on: 'listTextOn' | 'listTextOnNarrow' } {
   return rootW !== null && rootW <= ST.listWin.narrowAt ? { text: 'listTextNarrow', on: 'listTextOnNarrow' } : { text: 'listText', on: 'listTextOn' };
-}
-/** task-510 (F2; Small Pages :813, Mock 10 :8682): the Reduce Motion stage height, the laid-out cover plus stillPad. */
-export const stillStageHOf = (coverH: number): number => r2(coverH + ST.cover.stillPad);
-/** task-510: where the cover sits in a stage of stageW by stageH points: its layout width w, its one scale fit (whole, never clipped: min(1, (stageH -
- *  fitPad) / coverH), Small Pages :874), the shift y that centres it (the mocks' translateY(-50%)), the cover pictures' points per unit, and option 8's
- *  picture as the flip's target (its centre in stage points, its drawn width over the stage width). Before the cover is measured: fit 1, no shift. */
-/** task-550: the cover title's laid-out size and line, and its inline mark's size, gap and drop, in points (the card's own units, before the fit). */
-export type CoverTitle = { size: number; line: number; mark: number; gap: number; drop: number };
-export type CoverPlace = { w: number; fit: number; y: number; thumbScale: number; target: Flip; title: CoverTitle };
-export function coverPlaceOf(stageW: number, stageH: number, coverH: number | null): CoverPlace {
-  const C = ST.cover, T = C.thumb, L = C.live, w = coverWOf(stageW), measured = coverH !== null && coverH > 0, h = measured ? coverH : stageH;
-  const fit = f4(measured ? Math.min(1, (stageH - C.fitPad) / h) : 1);
-  const vw = E.ISO_VB[2] ?? 1, vh = E.ISO_VB[3] ?? 1, itemW = (w - T.pad) * T.share, ppu = Math.min(itemW / vw, T.h / vh);
-  const lx = L.left + L.col * (itemW + L.gapX) + itemW / 2, ly = h - L.bottom - L.item + T.h / 2;
-  // task-550 (Mock 10 :8779-8784): the scale is about the card's centre, so its drawn top is y + h (1 - fit) / 2; the drawn top puts the title line on
-  // the bubble title's line, never above minTop. Before the cover is measured: no shift (the stage draws its first frame before the fold).
-  const top = Math.max(C.titleAt - C.titleIn * fit, C.minTop), y = measured ? top - (h * (1 - fit)) / 2 : 0, cy = measured ? y + h / 2 : stageH / 2;
-  const size = C.titlePt / fit;
-  return {
-    w, fit, y: r2(y), thumbScale: r4(ppu * fit),
-    target: { x: r2(stageW / 2 + (lx - w / 2) * fit), y: r2(cy + (ly - h / 2) * fit), scale: r4((ppu * vw * fit) / stageW) },
-    title: { size: r2(size), line: r2(size * C.titleLine), mark: r2(size * C.markEm), gap: r2(size * C.markGap), drop: r2(size * C.markDrop) },
-  };
 }
 /** The ready line in two parts (task-499 F25): the report's name (branded) and the rest of the server's sentence; the whole sentence as the rest when
  *  it does not start with the name. */
@@ -389,27 +287,24 @@ export function wordmarkParts(word: string): { lead: string; tail: string } {
   return m ? { lead: m[1] ?? '', tail: m[2] ?? '' } : { lead: word, tail: '' };
 }
 
-/** The still cover (RR-0668 Q7, the demo's calm(), DEMO:977; RR-0771 B): no city, no model, no label, no card; the cover whole; the list window gone.
- *  task-510 (F2): at stage width w (PHONE_VIEW.W before the stage is measured), the stage is the laid-out cover plus stillPad, the cover at fit 1;
- *  before the cover is measured the stage keeps its base box (grow.share 0: the stage draws its aspect box). */
-export function stillFrameOf(w: number | null, coverH: number | null): StageFrame {
-  const sw = w ?? PHONE_VIEW.W, c = camAt(sceneAt(STORY_MS));
-  const vb = boxOf(c.ts[0], c.ts[1], c.fy, c.s);
-  const stageH = coverH === null ? r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) : stillStageHOf(coverH);
-  return { viewBox: vb, city: { opacity: 0, viewBox: vb, stroke: r4(ST.lines.city / c.s) }, model: { xml: wrap(''), opacity: 0, flip: { x: 0, y: 0, scale: 1 } }, wordmark: 0,
-    bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] }, label: null, cover: coverOf(T_FOLD, true, coverPlaceOf(sw, stageH, coverH)),
-    grow: { share: coverH === null ? 0 : 1, listH: 0, listOpacity: 0, stageH } };
+/** task-572 C4 (PLAN-572-v2 D5; RR-0771 B): the Reduce Motion stage, the house at rest: the frame at HOLD_AT (the model drawn in full; the fold starts
+ *  later, at T_FOLD) at stage width w (PHONE_VIEW.W before the stage is measured), with no label and no by-law card; the stage keeps its base box. Prior:
+ *  the still cover (no city, no model, the cover whole, the stage the cover plus stillPad). */
+export function stillFrameOf(w: number | null): StageFrame {
+  const sw = w ?? PHONE_VIEW.W, f = frameOf(HOLD_AT, CARD_COUNTS, { w: sw, h: r2((sw * PHONE_VIEW.H) / PHONE_VIEW.W) });
+  return { ...f, label: null, bylaw: { ...NONE, rollY: 0, barWidth: '0%', ticks: [] } };
 }
-export const STILL_FRAME: StageFrame = stillFrameOf(null, null);
+/** task-572 C4: the stage's drawn time: the story's time, held at the closing mark (the house stays as it is at CLOSE_AT until the closing takes it). */
+export const heldAt = (t: number): number => Math.min(t, HOLD_AT + HOLD_MS);
 
 /** The frame at wall time t (0..STORY_MS); the drawing is read at sceneAt(t). Pure: the same t gives the same frame. \`card\` holds the by-law card's
  *  roll and settled line counts (BUILD_CARD_PAIRS); \`size\` the stage's laid-out points, for the fold's move (PHONE_VIEW before the first layout).
  *  task-510: \`size\` is the base box (the scene's aspect box, never the grown stage); \`room\` the measured room (roomOf; null: the stage keeps its base);
- *  \`coverH\` the cover's laid-out height (null before its first layout: fit 1). */
+ *  \`coverH\` the cover's laid-out height: deleted with the cover (task-572 C4). */
 export function frameOf(t: number, card: { roll: number; settled: number } = CARD_COUNTS, size: { w: number; h: number } = { w: PHONE_VIEW.W, h: PHONE_VIEW.H },
-  room: number | null = null, coverH: number | null = null): StageFrame {
+  room: number | null = null): StageFrame {
   const s = sceneAt(t), settled = card.settled;
-  const grow = stageGrowOf(s, size.h, room), place = coverPlaceOf(size.w, grow.stageH, coverH);
+  const grow = stageGrowOf(s, size.h, room);
   const th = thetaAt(s), c = camAt(s);
   const L = TM.lift, CO = TM.cityOut, B = TM.bylaw;
   // the city sinks and fades while the model lifts (DEMO:823-826)
@@ -451,12 +346,11 @@ export function frameOf(t: number, card: { roll: number; settled: number } = CAR
   return {
     viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s),
     city: { opacity: cityOp, viewBox: boxOf(c.ts[0], c.ts[1], c.fy, c.s, sink), stroke: r4(ST.lines.city / ppu) },
-    model: { xml, opacity: modelOp, flip: flipOf(s, size.w, size.h, c.fy, place.target) },
+    model: { xml, opacity: modelOp },
     wordmark: r2(ST.cover.wordmark * (1 - prog(s, T_FOLD, ST.cover.wordmarkOut)) * (1 - bylawOp)),
     bylaw: { opacity: bylawOp, y: r2((1 - bin) * ST.bylaw.enterShift + eIn(bout) * ST.bylaw.exitShift), scale: r2(ST.bylaw.scaleFrom + (1 - ST.bylaw.scaleFrom) * bin),
       rollY: r2(-card.roll * ST.bylaw.rowH * re), barWidth: pctOf(re), ticks },
     label,
-    cover: coverOf(s, false, place),
     grow,
   };
 }
@@ -466,6 +360,8 @@ export const STAGE_ASPECT = PHONE_VIEW.W / PHONE_VIEW.H;
 export const TICK_XML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a7340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** A share 0..1 as a width the stage can place ("42%"). */
 export const pctOf = (share: number): string => `${r2(cl(share) * 100)}%`;
+/** task-572 C4: the still frame at the base width, built once the frame and its helpers above are defined (stillFrameOf draws frameOf). */
+export const STILL_FRAME: StageFrame = stillFrameOf(null);
 
 // MOTION PORT BEGIN (task-563)
 // task-563 C1 (MF-151; PLAN-563-v4 sections 1.1 and 4.1; RR-1248, RR-1278, RR-1281): the motion rules (MOTION) and the size table (SIZE) of the approved
@@ -570,9 +466,175 @@ export const MOTION = makeMotion();
 /** The size table's one function (v29-motion.js :142-147): the phone height class and its row of the table, text sizes scaled for a narrow phone. */
 export function makeSize(Z: Dyn = ENGINE_SIZES) {
   const cls = (h: number) => (h >= 900 ? 'Large' : h < 770 ? 'Shorter' : 'Standard');
-  function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = w < 375 ? S.narrow : 1;
+  // task-572 (station fix, dated 2026-12-23): the narrow factor is its own function so the closing reads it without SIZE.of returning it (engine parity
+  // hashes SIZE.of's record; C3a's added k moved the size.740.360 hash). Prior: k = w < 375 ? S.narrow : 1 inside of, and of returned k.
+  const kOf = (w: number) => (w < 375 ? Z.narrow : 1);
+  function of(h: number, w: number) { const S = Z, row = S[cls(h)], k = kOf(w);
     return { cls: cls(h), bubble: row.bubble, open: row.open.map((x: number) => Math.round(x * k * 2) / 2), cap: Math.round(row.cap * k * 2) / 2, head: Math.round(row.head * k * 2) / 2, closeNum: Math.round(row.closeNum * k), concept: row.concept, gap: row.gap }; }
-  return { cls, of };
+  return { cls, of, kOf };
 }
 export const SIZE = makeSize();
 // MOTION PORT END
+
+/* ---------- task-572 (MF-159; PLAN-572-v2 section 2.9): the loader bubble, its working word, the check list by phone height, the starter, the intro, the
+   band and the closing, pure, on the tables (BUILD_TIMING word, close, intro, band; BUILD_STAGE listWin, word, intro, band, units; CLOSE_KINDS). The
+   approved phone report mock v34 is the reference, never copied (fe.48): wordsOpen :7724-7745, listRowsOf :7594, rulesCountHTML :8044, introFrame
+   :8137-8146, bandFrame :8158-8164, closing :8409-8424 and the scene's grow :8445-8459. Named reasons: no closing and no word schedule existed. ---------- */
+/** The story's closing mark: the hold's end (HOLD_AT + HOLD_MS, 35,300 ms): the list's last tick and its beat are past, the last option has landed
+ *  (HOLD_MS adds list.beat, so the last landing plus close.settleBeat is at or before it). marks().STORY_MS keeps its value for the engine's readers. */
+export const CLOSE_AT = HOLD_AT + HOLD_MS;
+const WD = TM.word, CL = TM.close, IN = TM.intro;
+
+/** The Trade working words the stage reads (ReportBinding.storyWordsOf): the five opening words (the pool), the eight check-step words, the held last. */
+export type Trade = { pre: readonly string[]; step: readonly string[]; last: string };
+/** One change of the working word: from wall time t (ms) the word w; hold marks the last word, held until the closing. */
+export type WordAt = { t: number; w: string; hold?: boolean };
+/** The working word's schedule (the mock's wordsOpen on the list's own clock): before Option 1 a word every 1 to 2 s naming the running list row's step,
+ *  never one already used nor the one before it (then the first unused pool word); from Option 1's start the zoning step; then per option two words, each as
+ *  its check step starts (steps pick and pick + 4; the next step's word when it would repeat; held within word.min and word.max of the word before), and
+ *  the last word held from Option 8's last tick. With any
+ *  Trade word empty (an absent key) there is no schedule. */
+export function wordsOf(words: ListWords, trade: Trade): WordAt[] {
+  const steps = words.checks.length + 1; // the option's check row: the zone by-law, then the seven checks (planOf)
+  if (trade.step.length !== steps || [...trade.pre, ...trade.step, trade.last].some((w) => w === '') || Object.values(ST.word.pre).some((i) => !trade.pre[i])) return [];
+  const plan = planOf(words), sec1 = plan.slice(0, BUILD_LIST.length), opts = plan.filter((r) => r.sub), r1 = opts[0];
+  const A0 = r1?.items[ST.word.pick[0]]?.a ?? 0, S1 = r1?.a ?? 0;
+  let n0 = Math.max(1, Math.round(A0 / WD.each));
+  while (A0 / n0 > WD.max) n0++;
+  while (A0 / n0 < WD.min && n0 > 1) n0--;
+  const out: WordAt[] = [], used = new Set<string>();
+  const last = (): string | undefined => out[out.length - 1]?.w;
+  for (let i = 0; i < n0; i++) {
+    const t = (i * A0) / n0;
+    let key = BUILD_LIST[0]?.key ?? '';
+    sec1.forEach((r, j) => { if (r.a <= t + 1) key = BUILD_LIST[j]?.key ?? key; });
+    let w = t >= S1 - WD.fade ? trade.step[0] ?? '' : trade.pre[ST.word.pre[key] ?? 0] ?? '';
+    if (last() === w || used.has(w)) w = trade.pre.find((p) => !used.has(p) && last() !== p) ?? w;
+    used.add(w);
+    out.push({ t, w });
+  }
+  opts.forEach((r, k) => {
+    const p = ST.word.pick[k % ST.word.pick.length] ?? 0;
+    [p, p + 4].forEach((j) => {
+      let w = trade.step[j] ?? '';
+      if (last() === w) { let k2 = (j + 1) % steps; for (let n = 0; n < steps && trade.step[k2] === w; n++) k2 = (k2 + 1) % steps; w = trade.step[k2] ?? w; }
+      // the mock's rule (:7708, "never under 1 s or over 2 s"): on this engine's clock an option whose first block comes late (Option 4) would put its
+      // word 2.1 s after the last, so each option word is held within word.min and word.max of the word before
+      const at = r.items[j]?.a ?? r.a, pt = out[out.length - 1]?.t;
+      out.push({ t: pt === undefined ? at : cl(at, pt + WD.min, pt + WD.max), w });
+    });
+    if (k === opts.length - 1) out.push({ t: r.items[r.items.length - 1]?.tk ?? r.tk, w: trade.last, hold: true });
+  });
+  return out;
+}
+/** The working word at wall time t: the current word, the one before it (fading out, at opacity out) and q, the current word's share of the word.fade
+ *  cross-fade (the stage draws cur at q and prev at out). */
+export type WordView = { cur: string | null; prev: string | null; q: number; out: number };
+export function wordAt(t: number, plan: readonly WordAt[]): WordView {
+  let i = -1;
+  plan.forEach((e, k) => { if (t >= e.t) i = k; });
+  const e = plan[i];
+  if (!e) return { cur: null, prev: null, q: 1, out: 0 };
+  const q = r2(prog(t, e.t, WD.fade));
+  return { cur: e.w, prev: plan[i - 1]?.w ?? null, q, out: r2(1 - q) };
+}
+/** The loader bubble's size class (SIZE.of on the phone's height and width) and its layout key (BUILD_STAGE_LAYOUT label1, label2, label3). */
+export const sizeOf = (h: number, w: number): ReturnType<typeof SIZE.of> => SIZE.of(h, w);
+export const bubbleClass = (bubble: number): 'label1' | 'label2' | 'label3' => (bubble <= 1 ? 'label1' : bubble === 2 ? 'label2' : 'label3');
+/** The check list's rows by phone height h and text scale (the mock's listRowsOf): none below noListBelowH, 2 with big text on a shorter phone, else 3;
+ *  never more rows as the height falls. listHOf: the window's height, the rows plus pad (no rows: no window, 0). */
+export function listRowsOf(h: number, scale: number): number {
+  const W = ST.listWin;
+  if (h < W.noListBelowH) return 0;
+  return scale >= W.bigText && h < W.shortAt ? 2 : 3;
+}
+export const listHOf = (rows: number): number => (rows <= 0 ? 0 : rows * ST.listWin.rowH + ST.listWin.pad);
+/** The bubble's starter before Option 1 (the mock's bubble start and rulesCountHTML): from labelLead before the intro's end, the by-law count rolling to
+ *  BUILD_LIST's regulations figure (a fixed, illustrative table figure, RR-0770, never the lot's) by a quartic ease, landing countLead before Option 1's
+ *  name; null before and from Option 1's name on (the option's bubble takes its place), fading in over intro.in. */
+export function starterOf(t: number): { digits: string; opacity: number } | null {
+  const from = IN.end - IN.labelLead, name1 = turnStart(1) + titleAt(1);
+  if (t < from || t >= name1) return null;
+  const N = BUILD_LIST.find((r) => r.key === 'regulations')?.n ?? 0;
+  const a = Math.min(TM.bylaw.in, from), b = name1 - IN.countLead;
+  return { digits: groupDigits(Math.round(N * eOut(prog(t, a, Math.max(1, b - a))))), opacity: r2(eOut(prog(t, from, IN.in))) };
+}
+/** The opening's intro (the mock's introFrame, opening B): its four lines (brand line, the two lines, the tag) each fade in step ms after the last, sliding
+ *  in; the whole fades and slides out from intro.out; nothing from intro.end. */
+export type IntroView = { opacity: number; kids: { opacity: number; x: number }[] };
+export function introOf(t: number): IntroView | null {
+  if (t >= IN.end) return null;
+  const qo = eInOut(prog(t, IN.out, IN.outDur)), I = ST.intro;
+  return { opacity: r2(1 - qo), kids: Array.from({ length: ST.intro.lines }, (_, i) => i).map((i) => { const q = eOut(prog(t, i * IN.step, IN.in)); return { opacity: r2(q), x: r2(I.inShift * (1 - q) - I.outShift * qo) }; }) };
+}
+/** The band over the stage (the mock's bandFrame, opening B): three segments, the lot (to the by-law card), the by-laws (to Option 1's name) and the options
+ *  (to the closing at tClose), each filled by its share; its label from labelLead before the intro's end: the running segment's word, the options' with its
+ *  whole percent. Words: the band's three texts ({pct} in the third). */
+export type BandView = { opacity: number; segs: number[]; label: string | null };
+export function bandOf(t: number, tClose: number, words: { lot: string; laws: string; options: string }): BandView {
+  const A1 = turnStart(1) + titleAt(1);
+  const segs = [[0, TM.bylaw.in, words.lot], [TM.bylaw.in, A1, words.laws], [A1, tClose, words.options]] as const;
+  let cur = 0;
+  const q = segs.map(([a, b], i) => { if (t >= a) cur = i; return r2(cl((t - a) / Math.max(1, b - a))); });
+  const s = segs[cur], pct = Math.round(cl(q[cur] ?? 0) * 100);
+  return { opacity: r2(eOut(prog(t, 0, TM.band.fade))), segs: q, label: t < IN.end - IN.labelLead || !s ? null : fill(s[2], { pct }) };
+}
+/** The closing at tc ms from its first frame (the mock's closing and its scene 1, the full layer), in a root h points high and w wide, the layer starting
+ *  H0 points high: the bubble leaves over bubbleOut, the check list over listOut, the house reframes over closeReframe made longer where the motion rules
+ *  need (MOTION.needT on the layer's travel), the layer grows from H0 to the top over grow made longer the same way (the mock's govT) as the band fades;
+ *  kind is the CLOSE_KINDS row; done once both moves are over. */
+export type CloseView = {
+  bubble: number; list: number; reframe: { x: number; T: number }; grow: { h: number; y: number; share: number; T: number };
+  band: { opacity: number; segs: number[]; done: true }; kind: (typeof CLOSE_KINDS)[CloseKind]; done: boolean;
+};
+export function closeFrameOf(tc: number, h: number, w: number, H0: number, kind: CloseKind = 'locked'): CloseView {
+  const P = MOTION.lims(w).P, ms = ST.units.msPerS, t = Math.max(0, tc);
+  const reT = Math.max(CL.closeReframe, ms * MOTION.needT(H0, P)), govT = Math.max(CL.grow, ms * MOTION.needT(Math.max(0, h - H0), P));
+  const g = ease(prog(t, 0, govT)), lh = lerp(H0, Math.max(H0, h), g);
+  return {
+    bubble: r2(1 - eOut(prog(t, 0, CL.bubbleOut))), list: r2(1 - prog(t, 0, CL.listOut)),
+    reframe: { x: r2(ease(prog(t, 0, reT))), T: r2(reT) }, grow: { h: r2(lh), y: r2(Math.max(H0, h) - lh), share: r2(g), T: r2(govT) },
+    band: { opacity: r2(1 - g), segs: [1, 1, 1], done: true }, kind: CLOSE_KINDS[kind], done: t >= Math.max(reT, govT),
+  };
+}
+/** task-572 (mock v34 bz1-bz3 :1806-1815, SIZE.of): the loader bubble at a window h by w points: its layout key and its text sizes as styles, each scaled
+ *  by ENGINE_SIZES.narrow under 375 points (to the half point); the intro's two lines (mock introStart :8129: open sizes, lines lh1 and lh2 times). */
+export type BubbleView = {
+  key: 'label1' | 'label2' | 'label3'; word: 'word1' | 'word2' | 'word3';
+  name: { fontSize: number; lineHeight: number }; badge: { width: number; height: number; fontSize: number; lineHeight: number };
+  num: { fontSize: number; lineHeight: number }; unit: { fontSize: number }; wordText: { fontSize: number; lineHeight: number }; wordMin: number;
+  intro: { fontSize: number; lineHeight: number }[];
+};
+export function bubbleOf(h: number, w: number): BubbleView {
+  const z = SIZE.of(h, w), k = SIZE.kOf(w), half = (x: number): number => Math.round(x * k * 2) / 2; // k: SIZE's narrow factor (SIZE.kOf; no literal added)
+  const b = ST.bubble[Math.min(ST.bubble.length, Math.max(1, z.bubble)) - 1] ?? ST.bubble[0];
+  const key = bubbleClass(z.bubble);
+  const n = z.bubble <= 1 ? 1 : z.bubble === 2 ? 2 : 3;
+  return {
+    key, word: `word${n}` as BubbleView['word'],
+    name: { fontSize: half(b.name[0]), lineHeight: half(b.name[1]) },
+    badge: { width: half(b.badge[0]), height: half(b.badge[0]), fontSize: half(b.badge[1]), lineHeight: half(b.badge[0]) },
+    num: { fontSize: half(b.num[0]), lineHeight: half(b.num[1]) }, unit: { fontSize: half(b.unit) }, wordText: { fontSize: half(b.word[0]), lineHeight: half(b.word[1]) },
+    wordMin: r2(TM.word.minPx / half(b.word[0])), // the word shrinks to minPx at most (D14; mock setWord :8024)
+    intro: [{ fontSize: z.open[0] ?? 0, lineHeight: Math.round((z.open[0] ?? 0) * ST.intro.lh1) }, { fontSize: z.open[1] ?? 0, lineHeight: Math.round((z.open[1] ?? 0) * ST.intro.lh2) }],
+  };
+}
+/** task-572: the list window's height at the frame's grow share for its rows (listHOf, shrinking as the stage grows), and its clip, the rows' height. */
+export const listWinHOf = (rows: number, share: number): number => r2(listHOf(rows) * (1 - share));
+export const listClipHOf = (rows: number): number => rows * ST.listWin.rowH;
+/** task-572: the intro's box height, share of the stage (mock introStart :8131, LG.ch x share). */
+export const introHOf = (stageH: number): number => Math.round(stageH * ST.intro.share);
+/** task-572: the stage's room less the band's row above it (null stays null: the stage keeps its base box). */
+export const bandRoomOf = (room: number | null): number | null => (room === null ? null : Math.max(0, room - ST.band.h));
+/** task-572: the band's three segments' flex widths (mock bandStart :8152), the table's row (review#2; prior [1, 1, ST.band.w]). */
+export const BAND_FLEX: readonly number[] = ST.band.flex;
+/** task-572 C5: the closing layer's full height in a root at rootY in a slot slotH high (the end area is not drawn while the closing shows), never below
+ *  the stage's H0; before both are measured the layer keeps H0. The closing's headline and count sizes (SIZE.of head and closeNum, narrow under 375). */
+export const closeHOf = (slotH: number | null, rootY: number | null, H0: number): number => (slotH === null || rootY === null ? H0 : Math.max(H0, slotH - rootY));
+export const closeSizeOf = (h: number, w: number): { head: { fontSize: number }; num: { fontSize: number } } => { const z = SIZE.of(h, w); return { head: { fontSize: z.head }, num: { fontSize: z.closeNum } }; };
+/** task-572 C5 (T39): the closing's clock: ms since its first drawn frame, never negative (a clock set back draws the first frame). */
+export const closeTimeOf = (now: number, start: number): number => Math.max(0, now - start);
+/** task-572 C6 (PLAN-572-v2 2.10; mock :3343): Skip jumps to the end: the stage's drawn time is the closing mark and the scene fades in over close.fade
+ *  from the press (0 at the press, 1 after). */
+export const skippedAt = (t: number, skipped: boolean): number => (skipped ? CLOSE_AT : t);
+export const skipFadeOf = (ms: number): number => cl(ms / TM.close.fade, 0, 1);

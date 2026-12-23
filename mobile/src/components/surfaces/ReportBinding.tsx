@@ -52,7 +52,8 @@ export type PageBlueprint = { asset_id: string; alt: string; src: string; expire
 export type PageConcept = { asset_id: string; alt: string; src: string; expires_at: string; blueprints: PageBlueprint[]; failed?: boolean };
 // task-556 (MF-144): + house, the house details form's value the server sends while the form is open (the stepper list, its start index, the footprint minimum).
 // task-564 (MF-152 C4; PLAN-564-v2 section 2.4): + counts, the server's chip data (task-557: lookup-flow.ts copies it onto the page; schemas.ts reads it
-// leniently, a bad item drops the whole value). The phone draws the word and the lock from it, never the number.
+// leniently, a bad item drops the whole value). The chip row draws the word and the lock from it, never the number; task-572 C5: the loading closing
+// (BuildAnimation) draws each count's integer as its text, with no grouping or sum (FE-05: the server's figure as sent).
 export type PageView = { target: string; layout: { details: string; details_view?: string }; sections: PageSection[]; images?: Record<string, PageImage>; concepts?: Record<string, PageConcept[]>; sides?: Record<string, PageSide>; house?: PageHouse; counts?: PageCount[] };
 /** task-564 (MF-152): one category chip's data as the server sent it (schemas.ts PageCountSchema): the category id, its word, the count and the lock. */
 export type PageCount = { category: string; word: string; count: number; locked: boolean };
@@ -1040,7 +1041,8 @@ const retryButton = (): PropsNode => node('Button', { key: 'retry', testID: 'rep
  * mark (the host passes a number past every delay under Reduce Motion or after Try again: all lines at once). A line shows its verb from delay_ms and its
  * finding from done_ms; the dates line from its delay_ms. The end area is the screen's: none while checking; the ready line and View report (submit) when
  * the lines are done and the report is in; the centred spinner and the loading words while the report is still building; the failure sentence and Try again;
- * the no-report sentence and Back to search. On an ending the host stops the clock, so the lines stay as far as they got (RR-0492 item 2). No Skip (RR-0176).
+ * the no-report sentence and Back to search. On an ending the host stops the clock, so the lines stay as far as they got (RR-0492 item 2). No Skip (RR-0176)
+ * for a lot with no story; on the story stage RR-0176 is superseded by RR-1163 and RR-1166 (task-572 C6: the Skip pill in the bar, backProps).
  */
 /** The approved mock's done-line tick (MOCK-LOADING-ENDINGS-v3 .tick: path M5 12.5 l4.5 4.5 L19 7.5), drawn with the existing Svg kinds of the REPORT table (no Icon,
  *  no new component); the stroke is the report-ok green. strokeLinecap is not passed: it is not a declared non-display key (bindings.json). */
@@ -1143,7 +1145,9 @@ const trackButton = (state: TrackState): PropsNode[] => {
 /** task-521 (MF-126; v3 B-current.html:1079): with options (a drawn page whose summary holds the list heading) the bar's address Text sits, unchanged, in a
  *  Button that opens the options sheet (spoken hint options.hint, the plan's capitalisation of v3's "show all options"), with the down chevron (Question 1
  *  PENDING: the recommended default; a no removes the Icon node). Without it, or with no address, the bar is today's. */
-export function backProps(title = false, track: TrackState | null = null, options = false): PropsNode {
+/** task-572 C6 (MF-159; PLAN-572-v2 2.4; RR-1163, RR-1166): skip true adds the loading story's Skip pill at the bar's end: the server's checked.skip.text,
+ *  spoken as shell.skip_loading_animation, pressing the closed skip action. The default false gives the same tree as before (T30). */
+export function backProps(title = false, track: TrackState | null = null, options = false, skip = false): PropsNode {
   const titleText = node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }]);
   const titleNodes = !title ? [] : options
     ? [node('Button', { key: 'options-open', testID: 'report-options-open', className: L.barOptions, accessibilityRole: 'button', accessibilityHint: { content: 'options.hint' }, onPress: { action: 'open_options' } }, [
@@ -1160,6 +1164,9 @@ export function backProps(title = false, track: TrackState | null = null, option
       // address of the answer); with no address there is no title node at all.
       ...titleNodes,
       ...(track === null ? [] : trackButton(track)),
+      ...(skip ? [node('Button', { key: 'skip', testID: 'report-skip', className: L.skip, accessibilityRole: 'button', accessibilityLabel: { content: 'shell.skip_loading_animation' }, onPress: { action: 'skip' } }, [
+        node('View', { key: 'skip-pill', className: L.skipPill }, [node('Text', { key: 'skip-label', className: L.skipText }, [{ derived: 'checked.skip.text' }])]),
+      ])] : []),
     ]),
     ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
   ]);
@@ -1175,23 +1182,43 @@ export function backProps(title = false, track: TrackState | null = null, option
 // list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data"; the prior option key and option id literal arrays
 // (task-138: "the page's option id of each loader slot ... written here as data") are deleted.
 type LoaderRow = { key: string; option: string };
+// task-572 (MF-159; PLAN-572-v2 section 2.4; RR-1018 note of 2026-12-23): the emit step's shape test here too: a row that is not an object with a non-empty
+// string key and option makes the rows [] (the stage then draws no option and no list), never a half list.
+const isLoaderRow = (r: unknown): r is LoaderRow =>
+  r !== null && typeof r === 'object' && typeof (r as LoaderRow).key === 'string' && (r as LoaderRow).key !== '' && typeof (r as LoaderRow).option === 'string' && (r as LoaderRow).option !== '';
 function loaderOf(s: { loader?: unknown }): readonly LoaderRow[] {
   if (!Array.isArray(s.loader)) throw new Error('ReportBinding: the report slice has no loader rows (run emit-mobile-surfaces.mjs --write)');
-  return s.loader as LoaderRow[];
+  return s.loader.every(isLoaderRow) ? (s.loader as LoaderRow[]) : [];
 }
 const LOADER = loaderOf(slice);
 const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
 // task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
-const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', coverMax: 'build.cover_max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated' } as const;
+// task-572 (MF-159; PLAN-572-v2 section 2.2 and D11; scope ruling Q4, RR-1263 item 7, RR-1292): + the loader's and the closing's ten mock words under the
+// mock's keys: the closing headline, the Locked and Unlocked chips, the band's words, the intro's two lines and the starter count's unit.
+const STORY_TEXT_KEYS = {
+  title: 'build.report_name', tm: 'build.tm', wordmark: 'build.wordmark', max: 'build.max', coverMax: 'build.cover_max', achieved: 'build.achieved', unit: 'build.unit', loading: 'build.loading', notEvaluated: 'build.not_evaluated',
+  headline: 'build.now_s_yours_explore', locked: 'build.close.locked', unlocked: 'build.close.unlocked', bandLot: 'build.lot', bandLaws: 'build.laws', complete: 'build.complete',
+  intro1: 'build.watch_lot_become_options', intro2: 'build.then_tap_explore', barOptions: 'build.bar.options', startUnit: 'build.bubble.start.unit',
+} as const;
+// task-572 (MF-159; re-ruling H2, RR-1175 "Working Words - Trade", RR-1173): the working words, Trade set A (mock WSETS.a :7713-7715): the five opening
+// words (the pool, in its order; BUILD_STAGE.word.pre picks one by the running list row), the eight check-step words and the held last word.
+const STORY_TRADE_KEYS = {
+  pre: ['build.finding_lot', 'build.reading_laws_2', 'build.measuring_lot', 'build.measuring_house', 'build.checking_permits'],
+  step: ['build.checking_zoning', 'build.checking_height', 'build.checking_setbacks', 'build.checking_coverage', 'build.checking_depth', 'build.fitting_best_build', 'build.drawing_house', 'build.drawing_blueprints'],
+  last: 'build.finishing_model',
+} as const;
 const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
 export const STORY_CONTENT_KEYS: string[] = [
   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
   ...LOADER.flatMap(({ key }) => [`build.option.${key}.label`, `build.option.${key}.title`]),
   ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
+  ...STORY_TRADE_KEYS.pre, ...STORY_TRADE_KEYS.step, STORY_TRADE_KEYS.last,
 ];
+/** task-572: the working words read from the content (absent keys read as empty; buildFrame.wordsOf then gives no schedule). */
+export type TradeWords = { pre: string[]; step: string[]; last: string };
 export type StoryWords = {
-  options: { label: string; title: string }[]; texts: { [K in keyof typeof STORY_TEXT_KEYS]: string }; a11y: string; words: ListWords;
+  options: { label: string; title: string }[]; texts: { [K in keyof typeof STORY_TEXT_KEYS]: string }; a11y: string; words: ListWords; trade: TradeWords;
 };
 /** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
 export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
@@ -1204,7 +1231,8 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
     count: c(STORY_WORD_KEYS.count), optionDone: c(STORY_WORD_KEYS.optionDone), checkOn: c(STORY_WORD_KEYS.checkOn), checkDone: c(STORY_WORD_KEYS.checkDone),
     checks: STORY_CHECK_KEYS.map((k) => c(`build.check.${k}`)), names: options.map((o) => o.title),
   };
-  return { options, texts, a11y: c('build.a11y'), words };
+  const trade: TradeWords = { pre: STORY_TRADE_KEYS.pre.map(c), step: STORY_TRADE_KEYS.step.map(c), last: c(STORY_TRADE_KEYS.last) };
+  return { options, texts, a11y: c('build.a11y'), words, trade };
 }
 /** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items. task-138 (MF-141, dated 2026-12-20;
  *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (the loader rows; task-564: prior the option id literal array), never by the item's place in the
@@ -1239,7 +1267,8 @@ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifec
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
 /** task-532 (MF-131): the footer links' words and the See details bar's spoken Back (B5 :1599, :1811; the account surface's three link words). */
-const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back'];
+// task-572 (MF-159; scope ruling Q4): + the Skip pill's spoken label (shell.skip_loading_animation, the mock's key).
+const SHELL_CONTENT_KEYS = ['footer.terms', 'footer.privacy', 'footer.help', 'detail.back', 'shell.skip_loading_animation'];
 export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded', 'options.hint', 'house.form_h', ...NOTE_MARKER_KEYS, ...STORY_CONTENT_KEYS, ...SHELL_CONTENT_KEYS]; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106); task-499 W: + the story's words (STORY_CONTENT_KEYS); task-522 round 1 fix: + the six note markers (NOTE_MARKER_KEYS); task-564 C4: + house.form_h (the locked chip's hint)
 
 /** task-564 (MF-152 C4; PLAN-564-v2 section 2.4; FE-45 device state): the select_chip option key of the category chip row (not an option id). */

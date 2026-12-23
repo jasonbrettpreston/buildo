@@ -27,10 +27,11 @@ import path from 'node:path';
 import { BUILD_LIST, BUILD_OPTION_KEYS, BUILD_STAGE, BUILD_TIMING } from '@/constants/buildAnimation';
 import { loaderEngine } from '@/lib/buildScene';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
+import * as frameLib572 from '@/lib/buildFrame';
 import {
-  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, coverCellsOf, coverMeasureOf, coverPlaceOf, coverWOf, elapsedAt, figureOf, flipOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
-  marks, readyParts, roomOf, sampleOf, sceneAt, stageGrowOf, STILL_FRAME, stillFrameOf, stillStageHOf, storyOver, thumbXmls, titleAt, wordmarkParts, type AlertView,
-  type CoverMeasure, type ListWords, type StoryRow,
+  alertOf, atScreenWidth, blockGlowOf, cityXmlOf, elapsedAt, figureOf, frameOf, groupDigits, listAt, listSizeOf, markXmlOf,
+  marks, readyParts, roomOf, sampleOf, sceneAt, stageGrowOf, STILL_FRAME, stillFrameOf, storyOver, titleAt, wordmarkParts, type AlertView,
+  type ListWords, type StoryRow,
 } from '@/lib/buildFrame';
 
 // task-563 C2 (MF-151; PLAN-563-v4 P3): the frame draws the one shared engine; its option, turn, landing and camera come from loaderEngine() (the camera
@@ -59,7 +60,10 @@ const MOTION_LITERALS: number[] = [10, 3, 360, 540, 360, 180, 390, 390, 100, 100
   1, 0.001, 1000, 1, 0, 0.5, 0, 0.5, 1, 0, 40, 0, 1, 1, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 1, 1, 1, 0.05, 0.05, 0.0005, 0.2, 1, 0, 0.02, 0, 1000, 1000, 60, 1000, 60, 1, 0, 0, 1e-6, 1, 0, 0, 1, 0, 1, 1, 1, 1e-6, 900, 770,
   375, 1, 2, 2, 2, 2, 2, 2];
 const digitsOf = (v: AlertView): number => (v.kind === 'rolling' ? Number(v.digits.replace(/,/g, '')) : NaN);
-const formOf = (v: AlertView): string => (v.kind === 'achieved' ? v.form : v.kind);
+// task-572 C3b re-pin (PLAN-572-v2 D3; mock v34 :7708-7712, no tick, no Achieved): one landed state, the lot's digits when its row is in and readable at
+// the drawn time, else Not yet evaluated; prior forms 'number', 'late' and 'none' fixed at the landing, with the tick, Achieved and the pulses
+const formOf = (v: AlertView): string => (v.kind === 'landed' ? (v.text === null ? 'notEvaluated' : 'number') : v.kind);
+const landedOf = (v: AlertView): [string | null, string | null] | null => (v.kind === 'landed' ? [v.text, v.unit] : null);
 const range = (a: number, b: number, step = 16): number[] => { const out: number[] = []; for (let t = a; t < b; t += step) out.push(t); return out; };
 const nonDecreasing = (xs: number[]): boolean => xs.slice(1).every((x, i) => x >= (xs[i] ?? x));
 // the list's words as the content will give them (illustrative; the content file and its keys land in commit W)
@@ -73,12 +77,15 @@ const WORDS: ListWords = {
 const rowAt = (t: number, key: string) => listAt(t, WORDS).find((r) => r.key === key);
 
 describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
-  it('F1 elapsedAt is now - mark, never below 0 and never past STORY_MS', () => {
+  // task-572 C5 re-pin (PLAN-572-v2 2.13): the story ends at the closing mark CLOSE_AT (prior: STORY_MS, 39,790)
+  it('F1 elapsedAt is now - mark, never below 0 and never past the closing mark', () => {
+    const END = frameLib572.CLOSE_AT;
+    expect(frameLib572.STORY_END_MS).toBe(END);
     expect(elapsedAt(1_000_500, 1_000_000)).toBe(500);
     expect(elapsedAt(999_000, 1_000_000)).toBe(0);
-    expect(elapsedAt(1_000_000 + STORY_MS + 300_000, 1_000_000)).toBe(STORY_MS);
-    expect(storyOver(STORY_MS)).toBe(true);
-    expect(storyOver(STORY_MS - 1)).toBe(false);
+    expect(elapsedAt(1_000_000 + STORY_MS + 300_000, 1_000_000)).toBe(END);
+    expect(storyOver(END)).toBe(true);
+    expect(storyOver(END - 1)).toBe(false);
   });
 
   it('F2 the option up at the middle of each turn is optionAt, for the eight options in order', () => {
@@ -101,28 +108,29 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(frameOf(T_FOLD + HOLD_MS + BUILD_TIMING.fold.labelOut, CARD).label).toBeNull();
   });
 
-  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then Achieved in the late form', () => {
+  it('F4 with no number the counter rolls to the option\'s sample, never down, lands on it, then reads Not yet evaluated (task-572; prior: Achieved, late form)', () => {
     for (let k = 1; k <= NOPT; k++) {
       const v = range(turnStart(k), landing(k)).map((t) => alertOf(t, k, null, null));
       expect(v.every((x) => x.kind === 'rolling')).toBe(true);
       const d = v.map(digitsOf);
       expect({ k, up: nonDecreasing(d), max: Math.max(...d) <= sampleOf(k) }).toEqual({ k, up: true, max: true });
-      expect(formOf(alertOf(landing(k), k, null, null))).toBe('late');
+      expect(formOf(alertOf(landing(k), k, null, null))).toBe('notEvaluated');
     }
   });
 
-  it('F5 a number present all turn rolls up to it and shows the server text verbatim with Achieved at the landing', () => {
+  it('F5 a number present all turn rolls up to it and shows the server text verbatim at the landing (task-572; prior: with Achieved)', () => {
     const k = 3;
     expect(alertOf(landing(k) - 1, k, row('2,670'), 0).kind).toBe('rolling');
     const v = alertOf(landing(k), k, row('2,670'), 0);
-    expect(v.kind === 'achieved' ? [v.form, v.text, v.unit] : null).toEqual(['number', '2,670', 'sq ft']);
+    expect(landedOf(v)).toEqual(['2,670', 'sq ft']);
     expect(formOf(alertOf(landing(k) + 900, k, row('2,670'), 0))).toBe('number');
   });
 
-  it('F6 a number arriving after the landing leaves the alert in the late form (fixed at the landing)', () => {
+  it('F6 a number arriving after the landing: Not yet evaluated until it arrives, then its digits (task-572 D3; prior: the late form, fixed at the landing)', () => {
     const k = 2, end = turnStart(k) + BUILD_TIMING.options.each;
-    expect(formOf(alertOf(end - 1, k, row('2,670'), end - 2))).toBe('late');
-    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('late');
+    expect(formOf(alertOf(end - 3, k, row('2,670'), end - 2))).toBe('notEvaluated');
+    expect(landedOf(alertOf(end - 1, k, row('2,670'), end - 2))).toEqual(['2,670', 'sq ft']);
+    expect(formOf(alertOf(end + 10, k, row('2,670'), landing(k) + 1))).toBe('number');
   });
 
   it('F7 a number below the sample is never passed: the roll rises to it and never rolls back (RR-0769 (6))', () => {
@@ -130,18 +138,16 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(Math.max(...d)).toBeLessThanOrEqual(300);
     expect(nonDecreasing(d)).toBe(true);
     const v = alertOf(landing(k), k, row('300'), 0);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '300']);
+    expect(landedOf(v)?.[0]).toBe('300');
   });
 
-  it('F8 a pending option or a text that is not a figure takes the no-number form; the cover reads Loading…, the value or Not yet evaluated', () => {
+  it('F8 a pending option or a text that is not a figure reads Not yet evaluated (task-572; prior: the no-number form); the cover reads Loading…, the value or Not yet evaluated', () => {
     expect(figureOf('Not yet available')).toBeNull();
-    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('none');
+    expect(formOf(alertOf(landing(1) + 100, 1, row('Not yet available'), 0))).toBe('notEvaluated');
     expect(alertOf(landing(1) - 1, 1, row(null, true), 0).kind).toBe('rolling');
     expect(digitsOf(alertOf(landing(1) - 1, 1, row(null, true), 0))).toBeLessThanOrEqual(sampleOf(1));
-    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('none');
-    expect(coverCellsOf(null).every((c) => c.kind === 'loading')).toBe(true);
-    expect(coverCellsOf(BUILD_OPTION_KEYS.map((_, i) => (i === 0 ? row('1,650') : row(null, true))))[0]).toEqual({ kind: 'value', text: '1,650', unit: 'sq ft' });
-    expect(coverCellsOf(BUILD_OPTION_KEYS.map(() => row(null, true)))[7]).toEqual({ kind: 'notEvaluated' });
+    expect(formOf(alertOf(landing(1), 1, row(null, true), 0))).toBe('notEvaluated');
+    // task-572 C4: the cover cell lines go with the cover (coverCellsOf: Loading…, the value, Not yet evaluated)
   });
 
   it('F9 the by-law card scrolls past the roll rows, then ticks the settled rows', () => {
@@ -168,8 +174,11 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     // equal a table value by chance (prior pin [0.5, 0.5, 0.35]). task-510 re-pin: flipOf's stage-centre 0.5 leaves (the target comes in points; prior
     // pin [0.5, 0.7, 0.5, 0.35, 0.7]).
     // task-550 re-pin: BUILD_STAGE.cover.markGap is 0.3, so the caption's two 0.3 shares now equal a table value by chance (prior pin [0.5, 0.7, 0.35, 0.7])
-    expect(typedIn(src)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3]);
-    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 0.3, 0.35, 0.7, 0.3, 3450, 0.97]);
+    // task-572 C4 re-pin (PLAN-572-v2 D10, T34), read from the final text: the cover deletion removes the caption shares and BUILD_STAGE.cover.markGap
+    // (0.3), and BUILD_STAGE.alert.low (0.35) leaves with the pulses, so the plinth 0.35 and the context fade 0.3 equal no table value; left: the easing
+    // midpoint 0.5 and the context fade 0.7 (BUILD_STAGE.lines.edge by chance). Prior pin [0.5, 0.7, 0.3, 0.35, 0.7, 0.3].
+    expect(typedIn(src)).toEqual([0.5, 0.7]);
+    expect(typedIn(`${src}\nconst e = 3450, f = 0.97;`)).toEqual([0.5, 0.7, 3450, 0.97]);
   });
 
   it('F10b the motion port region: one BEGIN and one END marker, a missing or doubled marker refused by name, its typed numbers the mock text as written', () => {
@@ -194,15 +203,15 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(xml).toContain('<g opacity="1">');    // the plinth group
     expect(cityXmlOf()).toBe(cityXmlOf());
     expect(cityXmlOf().match(/<svg/g)).toHaveLength(1);
-    expect(thumbXmls()[7]?.startsWith('<svg viewBox=')).toBe(true);
+    // task-572 C4: the cover pictures' line (thumbXmls) goes with the cover
     expect(markXmlOf()).toContain('d="M7 20V12l7-5 7 5v8"');
     expect(markXmlOf().match(/<svg/g)).toHaveLength(1);
   });
 
-  it('F12 unreadable figure texts give no target: the roll goes to the sample and the alert takes the no-number form', () => {
+  it('F12 unreadable figure texts give no target: the roll goes to the sample and the size row reads Not yet evaluated (task-572; prior: the no-number form)', () => {
     for (const s of ['', ',', '2 670', '2,670 sq ft', '2.5', '-30', '1,2345']) {
       expect([s, figureOf(s)]).toEqual([s, null]);
-      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'none']);
+      expect([s, formOf(alertOf(landing(2) + 50, 2, row(s), 0))]).toEqual([s, 'notEvaluated']);
     }
     expect(figureOf(null)).toBeNull();
     expect(figureOf('870')).toBe(870);
@@ -214,20 +223,24 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(alertOf(mid - 20, k, row('3,000'), mid).kind).toBe('rolling');
     expect(digitsOf(alertOf(mid + 20, k, row('3,000'), mid))).toBeLessThanOrEqual(3000);
     const v = alertOf(landing(k), k, row('3,000'), mid);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['number', '3,000']);
+    expect(landedOf(v)?.[0]).toBe('3,000');
   });
 
-  it('F14 a number arriving after the landing inside the turn keeps the late form, with no number on the alert', () => {
-    const k = 6, late = landing(k) + 100, v = alertOf(late + 50, k, row('3,000'), late);
-    expect(v.kind === 'achieved' ? [v.form, v.text] : null).toEqual(['late', null]);
+  it('F14 a number arriving after the landing inside the turn: Not yet evaluated, then its digits once in (task-572 D3; prior: the late form, no number)', () => {
+    const k = 6, late = landing(k) + 100;
+    expect(landedOf(alertOf(late - 50, k, row('3,000'), late))).toEqual([null, null]);
+    expect(landedOf(alertOf(late + 50, k, row('3,000'), late))).toEqual(['3,000', 'sq ft']);
   });
 
   it('F15 the story ends before the hook gives up (39,790 ms below 60,000)', () => {
     expect(STORY_MS).toBe(39790);
     expect(STORY_MS).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
-    expect(STILL_FRAME.cover.opacity).toBe(1);
+    // task-572 C4 re-pin (D5): the still frame is the house at rest (model drawn, no label, no card; prior: the cover whole, no model); the closing mark
+    // is under the give-up too
+    expect(frameLib572.CLOSE_AT).toBeLessThan(SEMI_CONTINUE_WAIT_MS);
     expect(STILL_FRAME.label).toBeNull();
-    expect(STILL_FRAME.model.opacity).toBe(0);
+    expect(STILL_FRAME.model.opacity).toBe(1);
+    expect(STILL_FRAME.bylaw.opacity).toBe(0);
   });
 
   it('F16 the build\'s last frame holds from 34,280 to 35,300 ms while the list finishes (RR-0750 (2))', () => {
@@ -277,15 +290,13 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     }
   });
 
-  it('F20 the alert forms: the tick pops, Achieved fades in, then calm pulses down to low, then steady', () => {
-    const k = 1, L = landing(k), A = BUILD_STAGE.alert, pop = BUILD_TIMING.bylaw.checkDur;
+  // task-572 C3b re-pin (mock v34 :7708-7712 "no spinner, tick or Achieved"): one landed state, steady, with no tick and no word fade; prior: the tick
+  // popped, Achieved faded in, then calm pulses down to BUILD_STAGE.alert.low, then steady
+  it('F20 the landed state: steady at full opacity, no tick and no Achieved; the digits, or Not yet evaluated for an absent or pending row', () => {
+    const k = 1, L = landing(k), pop = BUILD_TIMING.bylaw.checkDur;
     const at = (dt: number): AlertView => alertOf(L + dt, k, row('2,670'), 0);
-    const v0 = at(0), v1 = at(pop);
-    expect(v0.kind === 'achieved' ? [v0.tick.opacity, v0.word, v0.opacity] : null).toEqual([0, 0, 1]);
-    expect(v1.kind === 'achieved' ? [v1.tick.opacity, v1.word] : null).toEqual([1, 1]);
-    expect(at(pop + A.period / 2).opacity).toBeCloseTo(A.low, 2);
-    expect(at(pop + A.roomPulses * A.period + 1).opacity).toBe(1);
-    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'late', 'none']);
+    for (const dt of [0, pop, pop + 200, pop + 2000]) expect([dt, at(dt)]).toEqual([dt, { kind: 'landed', text: '2,670', unit: 'sq ft', opacity: 1, y: 0 }]);
+    expect([formOf(alertOf(L, k, row('2,670'), 0)), formOf(alertOf(L, k, null, null)), formOf(alertOf(L, k, row(null, true), 0))]).toEqual(['number', 'notEvaluated', 'notEvaluated']);
   });
 
   it('F21 Reduce Motion: the still list has 19 rows, every one ticked (section one, eight count rows and Option 8\'s check row)', () => {
@@ -303,12 +314,7 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
 
   it('F23 the block outline, the fold\'s flip and the stage growing over the list window', () => {
     expect([blockGlowOf(0), blockGlowOf(1500), blockGlowOf(3000)]).toEqual([0, 1, 0]);
-    // task-510 re-pin: the target in points (option 8's picture) and its scale; the stage grows from its base to the room (prior: shares of the stage,
-    // cover.live.scale, and stageExtra 186)
-    const target = { x: 300, y: 380, scale: 0.25 };
-    expect(flipOf(T_FOLD, 358, 440, 0.5, target)).toEqual({ x: 0, y: 0, scale: 1 });
-    const end = flipOf(T_FOLD + BUILD_TIMING.fold.flip + BUILD_TIMING.fold.flipDur, 358, 440, 0.5, target);
-    expect(end).toEqual({ x: 300 - 179, y: 380 - 220, scale: 0.25 });
+    // task-572 C4: the flip into option 8's picture goes with the cover (flipOf); the stage grows from its base to the room
     expect(stageGrowOf(HOLD_AT - 1, 461, 474).listH).toBe(BUILD_STAGE.listWin.height);
     expect(stageGrowOf(HOLD_AT - 1, 461, 474).stageH).toBe(461);
     expect(stageGrowOf(HOLD_AT + BUILD_STAGE.stageGrow.dur, 461, 474)).toEqual({ share: 1, listH: 0, listOpacity: 0, stageH: 474 });
@@ -316,9 +322,10 @@ describe('task-492 C1 and task-499 F the stage frame (buildFrame.ts)', () => {
     expect(frameOf(HOLD_AT + HOLD_MS + BUILD_STAGE.stageGrow.dur, CARD).grow.listH).toBe(0);
   });
 
-  it('F24 the list window: 6 rows of 28 pt in 186 pt, clipped at 168; once the scroll to a new row settles, no shown row sits below the window', () => {
+  // task-572 C3a re-pin (mock v34 listRowsOf :7594): 3 rows by default in 102 pt clipped at 84; prior 6 rows in 186 clipped at 168
+  it('F24 the list window: 3 rows of 28 pt in 102 pt, clipped at 84; once the scroll to a new row settles, no shown row sits below the window', () => {
     const W = BUILD_STAGE.listWin;
-    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([6, 28, 186, 168, 26]);
+    expect([W.rows, W.rowH, W.height, W.clip, W.sub]).toEqual([3, 28, 102, 84, 26]);
     const keys = (t: number): string => listAt(t, WORDS).map((r) => r.key).join();
     for (const t of range(0, HOLD_AT + HOLD_MS, 50)) {
       if (keys(t - BUILD_TIMING.factScroll - 1) !== keys(t)) continue; // in motion only: a new row is below the window while the list scrolls to it (as the mock)
@@ -386,22 +393,7 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
     expect(noGroupWidth(cityXmlOf())).toBe(true);
     expect(noGroupWidth(`<svg viewBox="0 0 358 440">${E.cityLayer()}</svg>`)).toBe(false);
   });
-  it('F28 the cover pictures: edges, lot outline and trunks at the mock\'s screen width for the cell\'s drawn width', () => {
-    for (const size of sizes) {
-      const f = frameOf(marks().STORY_MS - 100, CARD, size);
-      // task-510 re-pin: the picture sits in the page glance item (31.5 % of the cover's inner width at the page column) in a 56 pt box, drawn whole;
-      // no cover measured, so fit 1 (prior: (size.w - 28) x 0.485 - 14 over ISO_VB's width, the 2-across cell)
-      const C = BUILD_STAGE.cover;
-      // task-550 re-pin: the loading cover's width is min(cw, stage) (Mock 10 --cw 340; prior: the page column min(W, 430) - 32)
-      const itemW = (Math.min(size.w, C.cw) - C.thumb.pad) * C.thumb.share;
-      const ppu = Math.min(itemW / ISO_VB[2], C.thumb.h / ISO_VB[3]);
-      near(f.cover.thumbScale, ppu);
-      const xml = thumbXmls(f.cover.thumbScale)[0] ?? '';
-      near(width(xml, EDGE) * ppu, LN.edge);
-      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * ppu, LN.lotIso);
-      near(width(xml, TRUNK) * ppu, LN.trunk);
-    }
-  });
+  // task-572 C4: F28 (the cover pictures' line widths at the cell's drawn width) deleted with the cover
   it('F27b task-563 review#1: every url(#X) in the model xml names one element with id X in the same svg (the blurred shadows keep their filters)', () => {
     for (const t of [5200, 8000, turnStart(3) + 1500, turnStart(6) + 3000, marks().T_FOLD - 50]) {
       const xml = frameOf(t, CARD).model.xml;
@@ -412,15 +404,8 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
     // the blur is the mock's (v34 defs: soft 0.45, softer 2.2, box -30 % and 160 %)
     expect(frameOf(8000, CARD).model.xml).toContain('<filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>');
   });
-  it('F28 task-563: the cover pictures are the engine\'s picture through the width pass, at two scales; ellipse and circle widths untouched', () => {
-    for (const sc of [0.8, 1.7]) {
-      const xml = thumbXmls(sc)[2] ?? '';
-      expect(xml).toBe(atScreenWidth(E.thumbSVG(3), sc));
-      near(width(xml, EDGE) * sc, LN.edge);
-      near(width(xml, /fill="#f59e0b"[^>]*stroke-width="([\d.]+)"/) * sc, LN.lotIso);
-      near(width(xml, TRUNK) * sc, LN.trunk);
-      expect(width(xml, CROWN)).toBe(0.5);
-    }
+  // task-572 C4: F28 task-563 (the cover pictures through the width pass) deleted with the cover; atScreenWidth's own case kept
+  it('F28 atScreenWidth: path and group widths over the scale; ellipse widths untouched', () => {
     expect(atScreenWidth('<path stroke-width="1.5"/><g stroke-width=".7"><ellipse stroke-width=".6"/>', 2)).toBe('<path stroke-width="0.75"/><g stroke-width="0.35"><ellipse stroke-width=".6"/>');
   });
 });
@@ -428,58 +413,8 @@ describe('task-499 lines: the stage paths keep the mock\'s screen width (F26-F28
 // task-510 C1 (MF-133; PLAN-510-v3b sections C, D and F; RR-1017 "yes they shouldbe the same"; Small Pages v8 what-we-checked-demo.html:809-813,
 // :874-877 and Mock 10 loading-animation-mock-v10.html:8682-8683, :8769-8772, references never copied): the cover is the page's cover tree at the page
 // column width, fitted whole by one scale and centred; the stage grows to the measured room, never below its base box.
-describe('task-510 the loading cover is the page cover (F29, F30)', () => {
-  // the derivation, typed from the classes here (the code reads them from BUILD_STAGE). task-550 re-pin: the card width min(340, W) (Mock 10 :111);
-  // cover px 14, pb 16; the glance item 31.5 % of the inner width with 8 pt column gaps, left aligned, so option 8 is the middle item of the last row;
-  // the item 152 high (picture 56, gap 4, text group 2 + 16 + 1 + 32 + 1 + 17 + 1 + 18, pb 4) with its 56 pt picture on top; fit (H - 20) / cover,
-  // capped at 1; the scale is about the card's centre, so its drawn top is y + ch (1 - fit) / 2; the title line (cover pt 18, wordmark 20, gap 8, head
-  // mt 4: 50 in the card) meets the bubble title's line (label top 14, bubble pt 12, option line 16, gap 1: 43 in the stage), the drawn top never
-  // above 4 (Mock 10 :8779-8784). Prior: the column min(W, 430) - 32, the item 147, option 8 at the right, y (H - ch) / 2.
-  const derive = (W: number, H: number, ch: number) => {
-    const cw = Math.min(W, 340), itemW = (cw - 28) * 0.315, fit = Math.min(1, (H - 20) / ch);
-    const ppu = Math.min(itemW / ISO_VB[2], 56 / ISO_VB[3]);
-    const top = Math.max(43 - 50 * fit, 4), y = top - (ch * (1 - fit)) / 2;
-    return {
-      w: cw, fit, y, thumbScale: ppu * fit, titlePt: 18 / fit,
-      target: { x: W / 2 + (14 + itemW + 8 + itemW / 2 - cw / 2) * fit, y: y + ch / 2 + (ch - 16 - 152 + 28 - ch / 2) * fit, scale: (ppu * ISO_VB[2] * fit) / W },
-    };
-  };
-  it('F29 the flip target and the picture scale equal their derivation at 375, 360 and 768 points wide', () => {
-    for (const [W, H, ch] of [[375, 474, 683], [360, 460, 649], [768, 944, 683]] as const) {
-      const got = coverPlaceOf(W, H, ch), want = derive(W, H, ch);
-      expect([W, got.w]).toEqual([W, want.w]);
-      expect(got.fit).toBeCloseTo(want.fit, 3);
-      expect(got.y).toBeCloseTo(want.y, 1);
-      expect(got.thumbScale).toBeCloseTo(want.thumbScale, 3);
-      expect(got.target.x).toBeCloseTo(want.target.x, 1);
-      expect(got.target.y).toBeCloseTo(want.target.y, 1);
-      expect(got.target.scale).toBeCloseTo(want.target.scale, 3);
-      // task-550: the title is 18 pt on screen (its laid-out size over the fit), and so is the inline mark (1 em); its gap .3 em, its drop .16 em
-      expect(got.title.size).toBeCloseTo(want.titlePt, 1);
-      expect(got.title.size * got.fit).toBeCloseTo(18, 1);
-      expect(got.title.mark).toBe(got.title.size);
-      expect(got.title.gap).toBeCloseTo(got.title.size * 0.3, 1);
-      expect(got.title.drop).toBeCloseTo(got.title.size * 0.16, 1);
-      expect(got.title.line).toBeCloseTo(got.title.size * 1.08, 1);
-      // the drawn card top is never above 4 pt from the stage top
-      expect(got.y + (ch * (1 - got.fit)) / 2).toBeGreaterThanOrEqual(4 - 0.01);
-      // the target is inside the stage and the cover is whole
-      expect(got.target.x > 0 && got.target.x < W && got.target.y > 0 && got.target.y < H).toBe(true);
-      expect(ch * got.fit).toBeLessThanOrEqual(H - 20 + 0.01);
-    }
-    expect(coverPlaceOf(768, 944, 683).fit).toBe(1);
-    // task-550: the card is 340 wide at 390 (stage 358), at 375 (stage 343) and on the tablet; narrower only on a stage under 340
-    expect([coverWOf(358), coverWOf(343), coverWOf(736), coverWOf(320)]).toEqual([340, 340, 340, 320]);
-    // the live model ends on the target: the frame's flip after the fold, at the measured base box, room and cover
-    const size = { w: 375, h: 375 * 440 / 358 };
-    const f = frameOf(STORY_MS, CARD, size, 474, 683);
-    const p = coverPlaceOf(375, 474, 683);
-    expect(f.cover.target).toEqual(p.target);
-    expect(f.cover.thumbScale).toBe(p.thumbScale);
-    expect(f.model.flip.scale).toBe(p.target.scale);
-    expect(f.cover.card.scale).toBe(p.fit);
-    expect(f.cover.card.y).toBe(p.y);
-  });
+describe('task-510 the room and the grown stage (F30; task-572 C4: F29 and F31 deleted with the cover)', () => {
+  // task-572 C4: the cover's derivation (F29) deleted with the cover
   it('F30 the room, the grown stage (never below the base) and the Reduce Motion stage', () => {
     // task-550 re-pin: the room is less the list window's 16 pt gap under the stage (Mock 10 :8683 pslot - 4 - 16 - END_H; prior 695 - 103 - 118, 366)
     expect(roomOf(695, 103)).toBe(695 - 103 - 16 - 118);
@@ -491,39 +426,13 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
     expect(stageGrowOf(done, 461, 474).stageH).toBe(474);
     expect(stageGrowOf(done, 461, 366).stageH).toBe(461);
     expect(stageGrowOf(done, 461, null).stageH).toBe(461);
-    expect(stillStageHOf(683)).toBe(707);
-    const still = stillFrameOf(375, 683);
-    expect([still.grow.stageH, still.cover.fit, still.cover.card.scale]).toEqual([707, 1, 1]);
-    // task-550: the still card's title line would sit above the bubble line's 4 pt floor, so the card sits 4 pt below the stage top (Mock 10 calm())
-    expect(still.cover.card.y).toBe(4);
-    expect(still.cover.w).toBe(340);
-    expect(still.cover.cells).toHaveLength(NOPT);
-    // before the cover is measured the still stage keeps its base box (share 0: the stage draws its aspect box)
-    expect(stillFrameOf(375, null).grow.share).toBe(0);
+    // task-572 C4 re-pin (D5): the Reduce Motion stage is the house at rest in its base box: frameOf(HOLD_AT) with no label and no card (prior: the
+    // cover plus 24, the cover at fit 1, 340 wide, 4 below the stage top)
+    const still = stillFrameOf(375);
+    expect([still.grow.share, still.label, still.bylaw.opacity, still.model.opacity]).toEqual([0, null, 0, 1]);
+    expect(still.model.xml).toBe(frameOf(HOLD_AT, CARD, { w: 375, h: Math.round(((375 * 440) / 358) * 100) / 100 }).model.xml);
   });
-  it('F31 the fit loop: at most four re-measures after the first, then fixed; the title is 18 pt on screen once it settles', () => {
-    // a cover whose height grows with its title size (a two-line title at 1.08 line height over the rest of the card), in a 474 pt stage
-    const H = 474, rest = 610;
-    const heightAt = (titlePt: number): number => Math.round(rest + 2 * titlePt * 1.08);
-    let m: CoverMeasure | null = null, accepted = 0;
-    for (let i = 0; i < 12; i++) {
-      const p = coverPlaceOf(375, H, m?.h ?? null);
-      const next = coverMeasureOf(m, heightAt(p.title.size));
-      if (next !== m) accepted++;
-      m = next;
-    }
-    expect(accepted).toBeLessThanOrEqual(1 + BUILD_STAGE.cover.fitPasses);
-    expect(m?.n).toBeLessThanOrEqual(BUILD_STAGE.cover.fitPasses);
-    const p = coverPlaceOf(375, H, m?.h ?? null);
-    expect(p.title.size * p.fit).toBeCloseTo(18, 0);
-    // fixed after the fourth re-measure: a new height is not taken
-    const done: CoverMeasure = { h: 700, n: BUILD_STAGE.cover.fitPasses };
-    expect(coverMeasureOf(done, 650)).toBe(done);
-    // the same height is no new measure; the first measure starts the count at 0
-    expect(coverMeasureOf({ h: 700, n: 1 }, 700)).toEqual({ h: 700, n: 1 });
-    expect(coverMeasureOf(null, 700)).toEqual({ h: 700, n: 0 });
-    expect(BUILD_STAGE.cover.fitPasses).toBe(4);
-  });
+  // task-572 C4: F31 (the cover's fit loop) deleted with the cover
   it('F32 the list rows take the 14 pt keys above a 380 pt root and the 13 pt twins at 380 or less (Mock 10 :167, :303)', () => {
     expect(listSizeOf(390)).toEqual({ text: 'listText', on: 'listTextOn' });
     expect(listSizeOf(430)).toEqual({ text: 'listText', on: 'listTextOn' });
@@ -531,5 +440,100 @@ describe('task-510 the loading cover is the page cover (F29, F30)', () => {
     expect(listSizeOf(375)).toEqual({ text: 'listTextNarrow', on: 'listTextOnNarrow' });
     expect(listSizeOf(null)).toEqual({ text: 'listText', on: 'listTextOn' });
     expect(BUILD_STAGE.listWin.narrowAt).toBe(380);
+  });
+});
+
+// task-572 (MF-159; PLAN-572-v2 section 5 T1-T5, T8, T35): the closing frame, the working word, the list rows by phone height and the settle beat.
+// The Trade words as the content gives them (scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, the mock's texts).
+describe('task-572 the closing, the working word and the list rows (buildFrame.ts)', () => {
+  const F = jest.requireActual('@/lib/buildFrame') as typeof import('@/lib/buildFrame');
+  const TRADE = {
+    pre: ['Finding the lot', 'Reading the by-laws', 'Measuring the lot', 'Measuring the house', 'Checking permits'],
+    step: ['Checking zoning', 'Checking height', 'Checking setbacks', 'Checking coverage', 'Checking depth', 'Fitting the best build', 'Drawing the house', 'Drawing blueprints'],
+    last: 'Finishing the model',
+  };
+  const C = BUILD_TIMING.close, H = 760, W = 390, H0 = 300;
+  const govT = (px: number, base: number): number => Math.max(base, 1000 * F.MOTION.needT(px, F.MOTION.lims(W).P));
+  it('T1 the closing at 0 ms: the bubble and the list whole, the band complete, the reframe not started', () => {
+    const c = F.closeFrameOf(0, H, W, H0);
+    expect([c.bubble, c.list, c.reframe.x, c.grow.h, c.grow.share, c.band.done, c.band.segs, c.done]).toEqual([1, 1, 0, H0, 0, true, [1, 1, 1], false]);
+  });
+  it('T2 the closing at 900 ms: the bubble and the list gone, the reframe done (900 ungoverned, longer when the rules need it)', () => {
+    const c = F.closeFrameOf(C.closeReframe, H, W, H0);
+    expect([c.bubble, c.list]).toEqual([0, 0]);
+    expect(c.reframe.T).toBeCloseTo(govT(H0, C.closeReframe), 1);
+    expect(c.reframe.T).toBeGreaterThanOrEqual(C.closeReframe);
+    if (c.reframe.T === C.closeReframe) expect(c.reframe.x).toBe(1);
+    expect(F.closeFrameOf(C.closeReframe, H, W, 10).reframe).toEqual({ x: 1, T: C.closeReframe }); // a short travel: exactly closeReframe
+  });
+  it('T3 the closing at 1200 ms: the layer between H0 and the top at the governed share, the band fading, not done while the grow runs on', () => {
+    const tall = 1400, c = F.closeFrameOf(1200, tall, W, H0), T = govT(tall - H0, C.grow);
+    expect(c.grow.T).toBeCloseTo(T, 1);
+    expect(T).toBeGreaterThan(1200);
+    expect(c.grow.h).toBeGreaterThan(H0);
+    expect(c.grow.h).toBeLessThan(tall);
+    expect(c.band.opacity).toBeCloseTo(1 - c.grow.share, 2);
+    expect(c.done).toBe(false);
+    expect(F.closeFrameOf(Math.max(T, c.reframe.T), tall, W, H0).done).toBe(true);
+    expect(F.closeFrameOf(-50, H, W, H0).bubble).toBe(1); // a clock set back draws the first frame
+  });
+  // T4 as the mock's wordsOpen runs: the opening words are the pool's, or Checking zoning when one falls within a fade of Option 1's start (the plan's
+  // "then S.step[0]" holds only when an opening word falls there; on the shipped clock none does, so the option's own steps follow the pool).
+  it('T4 the word plan: gaps 1 to 2 s except the held last, never the previous word, the opening from the pool, the last word held past the last tick', () => {
+    const plan = F.wordsOf(WORDS, TRADE);
+    expect(plan.length).toBeGreaterThan(NOPT * 2);
+    expect(plan[0]?.w).toBe(TRADE.pre[0]);
+    const name1 = turnStart(1) + titleAt(1);
+    const opening = plan.filter((e) => e.t < name1);
+    expect(opening.length).toBeGreaterThan(1);
+    opening.forEach((e) => expect([...TRADE.pre, TRADE.step[0]]).toContain(e.w));
+    plan.slice(1).forEach((e, i) => {
+      expect([i, e.w === plan[i]?.w]).toEqual([i, false]);
+      const gap = e.t - (plan[i]?.t ?? 0);
+      if (!e.hold) { expect(gap).toBeGreaterThanOrEqual(BUILD_TIMING.word.min - 1); expect(gap).toBeLessThanOrEqual(BUILD_TIMING.word.max + 1); }
+    });
+    const last = plan[plan.length - 1];
+    expect([last?.w, last?.hold]).toEqual([TRADE.last, true]);
+    expect(F.wordAt(F.CLOSE_AT, plan).cur).toBe(TRADE.last);
+    // planted: an empty Trade word (an absent key) gives no schedule and no word
+    expect(F.wordsOf(WORDS, { ...TRADE, last: '' })).toEqual([]);
+    expect(F.wordsOf(WORDS, { ...TRADE, pre: TRADE.pre.slice(0, 2) })).toEqual([]);
+    expect(F.wordAt(5000, [])).toEqual({ cur: null, prev: null, q: 1, out: 0 });
+  });
+  it('T5 the word cross-fade: q 0 at the word start, 0.5 at +75 ms, 1 at +150 ms; prev is the word before', () => {
+    const plan = F.wordsOf(WORDS, TRADE), e = plan[3]!, before = plan[2]!.w;
+    expect(F.wordAt(e.t, plan)).toEqual({ cur: e.w, prev: before, q: 0, out: 1 });
+    expect(F.wordAt(e.t + BUILD_TIMING.word.fade / 2, plan).q).toBe(0.5);
+    expect(F.wordAt(e.t + BUILD_TIMING.word.fade, plan).q).toBe(1);
+    expect(BUILD_TIMING.word).toEqual({ fade: 150, each: 1500, min: 1000, max: 2000, minPx: 10 });
+  });
+  it('T8 the list rows by phone height and text scale (mock listRowsOf): 0 below 700, 2 with big text under 770, else 3; the window rows x 28 + 18', () => {
+    expect([F.listRowsOf(650, 1), F.listRowsOf(760, 1.5), F.listRowsOf(760, 1), F.listRowsOf(900, 1.5), F.listRowsOf(760, 1.45), F.listRowsOf(700, 1)]).toEqual([0, 2, 3, 3, 2, 3]);
+    expect([F.listHOf(3), F.listHOf(2), F.listHOf(0)]).toEqual([102, 74, 0]);
+    expect([BUILD_STAGE.listWin.noListBelowH, BUILD_STAGE.listWin.shortAt, BUILD_STAGE.listWin.bigText, BUILD_STAGE.listWin.pad]).toEqual([700, 770, 1.45, 18]);
+  });
+  it('T35 the last option lands settleBeat or more before the closing; CLOSE_AT is the hold end and under the give-up', () => {
+    expect(F.CLOSE_AT).toBe(HOLD_AT + HOLD_MS);
+    expect(F.CLOSE_AT).toBe(35300);
+    expect(landing(NOPT) + C.settleBeat).toBeLessThanOrEqual(F.CLOSE_AT);
+    expect(F.CLOSE_AT).toBeLessThan(STORY_MS);
+    // planted: a beat of 2000 would not fit
+    expect(landing(NOPT) + 2000).toBeGreaterThan(F.CLOSE_AT);
+  });
+  it('the starter, the intro and the band: the count rolls to 4,356 before Option 1; the intro gone at 3,400; the band label from 3,000 with its percent', () => {
+    const name1 = turnStart(1) + titleAt(1);
+    expect(F.starterOf(BUILD_TIMING.intro.end - BUILD_TIMING.intro.labelLead - 1)).toBeNull();
+    expect(F.starterOf(name1 - BUILD_TIMING.intro.countLead)?.digits).toBe('4,356');
+    expect(F.introOf(BUILD_TIMING.intro.end)).toBeNull();
+    const i0 = F.introOf(0)!;
+    expect(i0.kids.map((k) => k.opacity)).toEqual([0, 0, 0, 0]);
+    expect(F.introOf(BUILD_TIMING.intro.step + BUILD_TIMING.intro.in)?.kids[1]?.opacity).toBe(1);
+    const words = { lot: 'The lot', laws: 'The by-laws', options: 'Options · {pct}% complete' };
+    expect(F.bandOf(2999, F.CLOSE_AT, words).label).toBeNull();
+    expect(F.bandOf(3000, F.CLOSE_AT, words).label).toBe('The lot');
+    expect(F.bandOf(BUILD_TIMING.bylaw.in, F.CLOSE_AT, words).label).toBe('The by-laws');
+    expect(F.bandOf(name1, F.CLOSE_AT, words).label).toBe('Options · 0% complete');
+    expect(F.bandOf(F.CLOSE_AT, F.CLOSE_AT, words)).toMatchObject({ label: 'Options · 100% complete', segs: [1, 1, 1] });
+    expect([F.sizeOf(700, 390).bubble, F.sizeOf(800, 390).bubble, F.sizeOf(950, 390).bubble].map(F.bubbleClass)).toEqual(['label1', 'label2', 'label3']);
   });
 });

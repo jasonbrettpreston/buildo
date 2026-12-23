@@ -1,0 +1,3 @@
+# c3a green (jest, phone): the eight Files-line phone suites on the C3a tree; phone tsc --noEmit clean.
+Test Suites: 8 passed, 8 total
+Tests:       406 passed, 406 total

@@ -1,0 +1,16 @@
+station: suite on c5d145c64 (origin/wf1/mb-rulings ef672dd89) -> /Users/brettpreston_macmini/Buildo-scratch/push-station/runs/c5d145c64-20261223-075917
+== mcbylaws-gate
+   rc=0
+== step-validate-staged
+   rc=0
+== step-validate-all
+   rc=0
+== spec-split
+   rc=0
+== typecheck
+   rc=0
+== mobile-typecheck
+   rc=0
+== mobile-tests
+   rc=1
+STATION FAIL c5d145c64 -> /Users/brettpreston_macmini/Buildo-scratch/push-station/fail/c5d145c64bfdf1e8d72205c5a473c38fc2c113f7.fail
