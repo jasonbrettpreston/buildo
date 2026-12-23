@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T16:14:00Z'
+updated_date: '2026-12-23T16:49:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -62,7 +62,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
 - [ ] #7 M7: the frame is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
 - [ ] #8 reportSizing.ts exists and the 430 px column is gone; the golden pin is re-pinned with its prior value in a dated comment.
-- [ ] #9 The report's back button is the round 44 pt chevron at the top left of the top bar, left of the address, on every switch value (as the mock: topBack, M:6491, CSS .v4-rb M:921); it keeps today's behaviour (history back, else Lookup), because the mock's own press is a stub toast (M:7030); the Back corner switch bkc (M:3199) is the 3D concepts window's own back (task-SHEETS), not this button.
+- [ ] #9 The report's back button is the round 44 pt chevron at the top left of the top bar, left of the address, on every switch value (as the mock: topBack, M:6491, CSS .v4-rb M:921); it keeps today's behaviour (history back, else Lookup), because the mock's own press is a stub toast (M:7030); the Back corner switch bkc (M:3199) is the 3D concepts window's own back (task-580), not this button.
 - [ ] #10 The picture card sits at the mock's size for every phone: x 16, top below the bar, width W minus 32, height by category, easing 0.3 s on a category change (measure M:6528-6558, setCard M:6559-6568); proven at heights 667, 740, 844, 932 and widths 360, 390 and tablet 768 by 1024 (phone height switch ph, width switch w), text 100, 130, 160 and 200 (M:6212-6228 scaleText, M:3416-3423).
 - [ ] #11 The opening's governed camera lands on the viewer's resting model (ADOPT.VIEWER-1, task-575).
 - [ ] #12 The settings button is the 44 pt round gear at the right of the top bar, label key shell.preferences (M:6493); it is hidden while a loader plays and Skip takes its place (ldUi M:7991-7994); the sheet is the mock's: grab bar, title from shell.preferences, close X (key summary.close), scrim tap closes, Escape closes (M:7041), slide-up 0.3 s, a Units control `sq ft | m²` with aria-pressed (M:6503-6506, 7043-7045), and the note shell.more_preferences_go_here beneath it (same sheet, M:6506).
@@ -71,7 +71,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #15 The top bubble shows for the shown option its title (roof word dropped by rule, titleOf M:6289), the option heart beside it, two figures Max build size and Total build cost with a dash and 'Not yet evaluated' where a figure is missing (figsHTML M:6644-6653), the numbers rolling on an option change and the bubble popping (setBubble M:6655-6677), width min(300, 100% minus 60), 16 px radius; at the question screen it reads 'Existing house' with no figures or heart; its type, padding and place step down with k = clamp(min(w/390, h/844) x text size, 0.74, 1), labels never under 10 px (bubbleK M:6556-6558); compare reads __v12.state().bubble.
 - [ ] #16 The (i) beside Total build cost opens the one-line note (key shell.cost_estimate_from_sample), closes on a tap outside, Escape or Back, aria-expanded (openCostNote M:7267-7268, M:7013, M:7041); cleared on an option change.
 - [ ] #17 The MaxBLD wordmark sits at the picture card's bottom left at 13/16 (M:6481); it is the viewer's slot rule (task-575 handles its fade during the loader).
-- [ ] #18 Each shell literal has a page-text key: the back label (M:6491), Save this option, Categories (M:6495), About the total build cost, Change options (M:6475), Footprint in square feet, and the rear-suite lock sentence (M:6763); Escape closes the cost note, the settings sheet, then the panel (M:7041); the handle answers Enter and Space (task-NAV).
+- [ ] #18 Each shell literal has a page-text key: the back label (M:6491), Save this option, Categories (M:6495), About the total build cost, Change options (M:6475), Footprint in square feet, and the rear-suite lock sentence (M:6763); Escape closes the cost note, the settings sheet, then the panel (M:7041); the handle answers Enter and Space (task-578).
 - [ ] #19 The comparison harness starts the mock at the loader and at the landing (not only report&hint=0&ld=0, report-compare.mjs:36) and reads __v12.state() (M:10213) for the bar, gear, settings sheet, bubble and toast; the ELEMENT_MAP gains the groups topbar, gear, settings, bubble, toast and costnote (report-compare.mjs:83-94); `long` gets an app test page; the tablet and text 160 and 200 are measured (report-compare.mjs SWITCHES widens width to 768 and text already has 160 and 200).
 - [ ] #20 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 - [ ] #21 The checklist stages A to F are in the plan (RR-1242).
