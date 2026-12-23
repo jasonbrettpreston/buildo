@@ -5,11 +5,11 @@ title: >-
   words, the category of each option, the server's counts and the Renovate
   locked flag, on the phone report (Card B; RR-1201, RR-1244, RR-1247, RR-1254,
   RR-1255)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcchips557'
 created_date: '2026-12-21T18:12:00Z'
-updated_date: '2026-12-23T06:21:00Z'
+updated_date: '2026-12-23T06:23:00Z'
 labels:
   - LANE-REPORT
   - McFrontend
@@ -37,6 +37,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-12-23/mcchips557/REPORT.md
+  - docs/reports/lanes/2026-12-23/mcchips557/GROUNDER.md
+  - docs/reports/lanes/2026-12-23/mcchips557/TRIAGE.md
 priority: high
 type: build
 ordinal: 228210
@@ -65,39 +68,39 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-145-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The chip words are page-text keys, read and never typed in a client (fe.31).
-- [ ] #2 Every option section has exactly one category; a pin fails on none or two, with a planted twin.
-- [ ] #3 The counts are made on the server from what the lot draws; the client counts nothing (fe.05); a hidden option is in no count; a lot with five renovation options gives 5, not 6.
-- [ ] #4 Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254).
-- [ ] #5 The locked function is total and pinned over its input states, including a lot marked empty only.
-- [ ] #6 The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions.
-- [ ] #7 Every new part is placed or listed as not shown on the phone; the phone report draws every state without a throw.
-- [ ] #8 The web report and the landing sample keep passing: the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment.
-- [ ] #9 The decisions register row and the dated spec notes are recorded; every generator check passes.
-- [ ] #10 The checklist stages A to F are in the plan (RR-1242).
-- [ ] #11 The operator sees nothing new on the page; the records say so.
+- [x] #1 The chip words are page-text keys, read and never typed in a client (fe.31).
+- [x] #2 Every option section has exactly one category; a pin fails on none or two, with a planted twin.
+- [x] #3 The counts are made on the server from what the lot draws; the client counts nothing (fe.05); a hidden option is in no count; a lot with five renovation options gives 5, not 6.
+- [x] #4 Before house details are stored the renovation count is the count for the lot and locked is true; after details locked is false and the count is unchanged (RR-1254).
+- [x] #5 The locked function is total and pinned over its input states, including a lot marked empty only.
+- [x] #6 The counts field is in both strict schemas, the server one and the phone one, with a parse test in both directions.
+- [x] #7 Every new part is placed or listed as not shown on the phone; the phone report draws every state without a throw.
+- [x] #8 The web report and the landing sample keep passing: the sample is rebuilt and each pin is re-pinned with its prior value in a dated comment.
+- [x] #9 The decisions register row and the dated spec notes are recorded; every generator check passes.
+- [x] #10 The checklist stages A to F are in the plan (RR-1242).
+- [x] #11 The operator sees nothing new on the page; the records say so.
 - [ ] #12 Owed rows go on existing cards (RR-1018).
-- [ ] #13 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
-- [ ] #14 M2: not applicable: this card adds the chip data and draws nothing; the chips, counts and lock are drawn by later cards (Description, Not on this card).
+- [x] #13 M1: this card's plan carries a 15: line in its Known traps block and every checklist item A1 to F1 with the section that meets it and its result line.
+- [x] #14 M2: not applicable: this card adds the chip data and draws nothing; the chips, counts and lock are drawn by later cards (Description, Not on this card).
 - [ ] #15 M3: report-schema.mjs --check green with one category on every option section and the counts field declared; RS-13 strict for each option it touches once task-560 has landed RS-13.
-- [ ] #16 M4: the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding.
-- [ ] #17 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the existing page table, schemas and landing sample generator).
+- [x] #16 M4: the three chip words are page-text keys and every count is served by the server; no word or number is typed in a binding.
+- [x] #17 M5: lines added and removed in mobile/src, src/lib and src/components are reported, with what was deleted and reused (the existing page table, schemas and landing sample generator).
 - [ ] #18 M6: the integration seat and the reality-check seat answers for this card are on record as finding lines, each ruled by the grounder.
-- [ ] #19 M7: the diff holds no mock page file, mock-only text or trial data; the chip words come from page text, not from the mock file.
+- [x] #19 M7: the diff holds no mock page file, mock-only text or trial data; the chip words come from page text, not from the mock file.
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -1012,3 +1015,11 @@ Dated note 2026-12-23 (lane mcchips557, task-557 C2; orchestrator decision RR-13
 
 2026-12-23 round 1 records: TRIAGE.md (review#1 fixed in 68c256fa0, the newest commit that touches src/tests/report-categories.logic.test.ts); STATION.pass is the push station pass file of 68c256fa0 (STATION PASS); check-lane-close.mjs --outcomes: checked 1 ids (single form). The fix is test only, so the round-1 review stands by the test-only skip (no FIX-CHECK.md needed).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Built (lane mcchips557, MF-145): the page table carries the categories list (New Build; Renovate Existing, unlocked by house_details_entered; Rental Build) and a category and roof-form count on every option section, the three chip words are page texts, the category gate RS-16 guards them; the server makes the three chip counts (counts.ts: ready members by roof form, hidden out, not evaluated in, a locked Renovate counts its ready members, a vacant lot reads Renovate 0 locked) and always sends them on the page response, closed by core and read strictly on the server and leniently on the phone; the FE-75 register row with its lock. The card draws nothing; the operator sees nothing new. Round line: output review round 1 (single form, Output-Grounder-T4): 1 confirmed (review#1 LOW, fixed test only in 68c256fa0), 3 dropped, 0 CONFLICT; STATION PASS on 68c256fa0. Open: AC#12, AC#15 (waits on RS-13), AC#18 (plan records), DoD#6, DoD#7, DoD#9.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-12-23/mcchips557/GROUNDER.md; triage docs/reports/lanes/2026-12-23/mcchips557/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
