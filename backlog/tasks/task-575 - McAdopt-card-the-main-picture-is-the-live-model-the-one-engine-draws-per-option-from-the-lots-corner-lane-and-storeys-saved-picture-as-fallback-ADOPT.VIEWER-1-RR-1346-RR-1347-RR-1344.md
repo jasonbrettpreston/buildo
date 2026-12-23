@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T14:50:00Z'
-updated_date: '2026-12-23T15:43:00Z'
+updated_date: '2026-12-23T16:07:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -78,6 +78,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #21 The fit maths is ruled under the animation exception or carries a deviations[] row.
 - [ ] #22 M8: the plan lists every behaviour of this card's area that the mock performs (cite the mock function and lines, the mock setting or query key that drives it, and the test that fails if the app does not do it); a behaviour in the mock's area that no row and no test names fails the card (RR-1352, RR-1354).
 - [ ] #23 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #24 The loader rows card 574 holds as data (LOADER_ROWS in mobile/src/constants/buildAnimation.ts) equal the scene rows this card builds for options 1, 2 and 4 at 2 storeys; a test fails when they differ.
 <!-- AC:END -->
 
 ## Definition of Done
@@ -98,4 +99,6 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-23 (orchestrator decision RR-1357 under RR-1292 and RR-1311, on Placement-Grounder-Q9, ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/PLACEMENT-GROUNDER-Q9.txt; operator rulings RR-1352, RR-1354, RR-1355, RR-1356): line M8 added; the size is re-priced. Undo: restore the earlier lines from the board history before this card is planned.
+
+Dated note 2026-12-23 (Plan-Grounder-J6 on the task-574 plan review, docs/reports/reviews/task-574/GROUNDER-PLAN.md; orchestrator decision RR-1359 under RR-1311): one acceptance line added for a part task-574 hands to this card. Undo: remove the line before this card is planned.
 <!-- SECTION:NOTES:END -->
