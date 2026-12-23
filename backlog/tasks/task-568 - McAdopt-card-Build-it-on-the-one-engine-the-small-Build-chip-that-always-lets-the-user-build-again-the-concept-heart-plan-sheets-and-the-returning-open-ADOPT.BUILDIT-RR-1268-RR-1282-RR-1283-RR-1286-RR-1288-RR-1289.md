@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T10:08:00Z'
+updated_date: '2026-12-23T14:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -77,6 +77,9 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #13 The window during Build it shows plan sheets.
 - [ ] #14 Opened from Tracked Lots, the report opens on the saved option with the saved concept first.
 - [ ] #15 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #16 Build it's stage is the viewer's stage and the lot's corner, lane and real size drive its fit, never the mock's fixed sample lot.
+- [ ] #17 Build it's turn by touch, its glide after release and the rotation control work as in the mock.
+- [ ] #18 The hearts and the top bubble sit as the mock draws them.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -105,4 +108,6 @@ Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling
 Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1323, operator, verbatim: "No it does not - just when it has build prints associated with it"; RR-1321; RR-1315; RR-1317 to RR-1320): the Build chip is drawn for a 3D concept only when build prints are associated with it; "always lets the user build again" (RR-1282, RR-1286) means the chip stays after a build, not that it shows on every concept. Read the association as blueprints.length > 0 on the concept in the concepts key (pictures.ts conceptsOf; core.ts ConceptView); no page field is added and task-126 changes no response or schema. The signed mock v34 shows the same (labOf: no chip when the concept has no plan; the Blueprints mark only on a built concept). Engine-made build prints from the stored CoA plans (RR-1317, RR-1318, RR-1320) are later: whether a build print the engine makes counts as "associated" is for this card's sized proposal; until then only stored blueprint rows do. Only Option 1 has concepts and none has blueprints yet. Undo: the operator names another association.
 
 Dated note 2026-12-23 (Scope-Grounder-H5): with task-565 it owns the governed opening camera and the stage height gap; task-572 leaves camAt4's constant 440 as it is. Undo: delete this note.
+
+Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): three acceptance lines added before this card's plan (Build it on the viewer's stage with the lot's real corner, lane and size; turn by touch; hearts and top bubble). The report's 13 options against the engine's 8 rows moves to ADOPT.VIEWER-1 (task-575) and ADOPT.VIEWER-3 (task-577). Size re-registered before the plan (RR-1238): expected about 238,000, stop 255,000 (was 227,000 and 240,000). It follows ADOPT.VIEWER-2 (task-576). Undo: remove the three lines and restore the size.
 <!-- SECTION:NOTES:END -->

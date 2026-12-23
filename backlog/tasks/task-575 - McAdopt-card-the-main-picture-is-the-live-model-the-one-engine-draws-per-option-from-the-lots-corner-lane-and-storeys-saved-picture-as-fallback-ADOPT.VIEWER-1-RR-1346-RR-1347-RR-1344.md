@@ -1,0 +1,93 @@
+---
+id: TASK-575
+title: >-
+  McAdopt card: the main picture is the live model the one engine draws per
+  option from the lot's corner, lane and storeys, saved picture as fallback
+  (ADOPT.VIEWER-1; RR-1346, RR-1347, RR-1344)
+status: LATER
+assignee: []
+created_date: '2026-12-23T14:50:00Z'
+labels:
+  - LANE-PHONE
+  - McApp
+  - McAdopt
+milestone: m-3
+dependencies:
+  - TASK-574
+  - TASK-565
+priority: high
+type: build
+ordinal: 246210
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Full title: McAdopt card: the report's main picture is the live model the one engine draws for each option from the lot's corner, lane and storeys, with the saved picture as the fallback (ADOPT.VIEWER-1; RR-1346, RR-1347, RR-1344, RR-1159 item 2)
+
+This card is ADOPT.VIEWER-1, added to the McAdopt cards of the phone report adoption by the operator rulings RR-1344, RR-1346 and RR-1347 (card set: orchestrator decision RR-1348, scope grounder Scope-Grounder-V7).
+
+Why: RR-1346 answer 2 (a) and RR-1347 make the phone's main viewer the mock's live scene. Today it is a stored Image (ReportBinding.tsx:680).
+
+What: the picture slot draws, through SvgXml, the engine's resting frame for the option from the scene facts (the V10S rows, rest pose, plate rules, neighbours, trees, the tuner rows for 2 to 4 storeys). The scene, tuner rows and rule tables are ported typed as repo code (not pasted); the mock's page code is not copied. The stored picture draws when a fact is null, the engine throws or the page asks for it.
+
+Ruling: "This should exactly mirror the mock which is a. I thought this was clear from the mock" and "the app should mirror the mock 100% - hence the settings on the mock to ensure it looks good an works". RR-1347, operator, verbatim: "Everything the 3D main viewer does? ie the overhead view in teh corner - the animation it makes when it completes - the app should mirror the mock 100% - hence the settings on the mock to ensure it looks good an works". RR-1221: nothing is cut. RR-1238: sized at registration. RR-1329: existing components are reused.
+
+Not in scope: the option-to-option motion, the From above circle and the hand-off (card C); the renovation scenes (card D); the concepts window; From the side (stays a saved picture, RR-1005).
+
+Standard: docs/specs/02-web-admin/mcadopt-standard.md
+
+Design source: the approved phone report mock, pinned by sha at this card's plan.
+
+Size: R 140k (V1 mock bytes about 76.6k x 1.5 = 115k, wiring 15k, compare and fixtures 10k), D 12k, G 5k, F 44k. Expected about 262,000; high about 318,000; stop 330,000. The planner may take the plate rules into card C if the stop line is reached before the plan (not after). Sized at registration, RR-1238; RR-1270 item 1.
+
+Order (RR-1348): A (ADOPT.LOTSET), task-565, B (ADOPT.VIEWER-1), task-566, C (ADOPT.VIEWER-2), task-567, task-568, D (ADOPT.VIEWER-3), task-537. Cards 565 to 568 and B and C share ReportBinding.tsx and ReportPageHost.tsx, so they run one after another, and each is planned only after the one before it folds.
+
+Ids claimed in the ledger: MF-162, round-305. FE ids are claimed at plan time.
+
+Draft paths, which the planner confirms (no Files line is written at registration): mobile/src/lib/sceneRows.ts (new: rows, tuner storeys step, rest pose), mobile/src/lib/sceneFit.ts (new: capOf, plate rules), mobile/src/lib/buildScene.ts, mobile/src/constants/buildAnimation.ts, mobile/src/constants/engine-port-record.json, mobile/src/components/surfaces/ReportModel.tsx (new, using SvgXml and BuildAnimation's stage drawing), mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, scripts/surfaces/_schema/report-page.json, the generator, mobile/__tests__/ (parity and behaviour), the six fixtures from card A, the three specs above.
+
+Source: the scope grounder texts ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt (the 38 viewer behaviours W1 to W38 and their card lines), SCOPE-GROUNDER-K4.txt and COMPONENT-CHECK.txt in the same folder.
+
+The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 M1: answered by the plan's trap 15 line and a result line for every part of the standard.
+- [ ] #2 M2: applies; the switch subset's evidence from ADOPT.COMPARE for every option is regenerated at the current page-table sha and green, each failed pair fixed or ruled; the evidence is generated at the six-lot subset and the viewer settings: storeys 1 (paired to 2), 2 and 3 with 4 by server and headless-engine frames, lot i and c, lane 0 and 1, phone height s, m and l, width 390 and 360, text 100 and 130 (200 cut text accepted, standard rule 2), and state 0, rm and the data-poor states (RR-1347).
+- [ ] #3 M3: the schema check is green at the first step and at close, and RS-13 runs strict for every option the component draws.
+- [ ] #4 M4: every field the component shows traces to the signed field table or a page-text key; no literal in a binding.
+- [ ] #5 M5: lines added and removed in the three named source trees are reported, with the per-option drawing code it replaces named as deleted and the existing components named as reused.
+- [ ] #6 M6: both seat answers are recorded as finding lines and ruled by the grounder.
+- [ ] #7 M7: the component is rebuilt with existing components; no mock page file, mock-only text or trial data is in the diff.
+- [ ] #8 The slot draws the live resting model for o1, o2, o3 and o4 (and o5, o6, o8 when they are switched on) from the scene facts; a null fact, a thrown engine or an unreadable response draws the saved picture; a test pins each.
+- [ ] #9 The first option shown is the detached house with a pitched roof (o1) (RR-1346). A data value sets this (the mock's `land` switch); the mock's own default is flat (M:7435).
+- [ ] #10 Corner draws the corner neighbours, side street and plate; interior is the default; lane draws the strip only where the lane fact is true; the rear option is o5 without a lane and o6 with one, as a page-table rule that stays inert while both are hidden.
+- [ ] #11 Each new-build option draws exactly N storeys, N from its own fitted storeys: 2, 3 or 4; the suite stays lower than the house (suite storeys 1 where it would reach above); o8 draws N+1; the storeys wording matches the model.
+- [ ] #12 Roof forms: o3, o4 and o8 draw pitched or flat as the stored roof word says.
+- [ ] #13 Scale and place follow the plate rules: width-limited cap, raised under the bubble, at heights s, m, l, widths 390 and 360 and text 100 and 130 (200 cuts text, accepted).
+- [ ] #14 The neighbours are capped to 0.9 of the lowest ridge; trees are redrawn as in the mock.
+- [ ] #15 Parity: for each of the six sample lots and N 2, 3 and 4 the repo frame equals the mock's V10S output run headless (hash pins, stored under mobile/__tests__/fixtures/engine/).
+- [ ] #16 The model holds its rest angle on options (no spin); the angle per option is the mock's ST table.
+- [ ] #17 The compare evidence at every viewer setting named in the M2 line is green or each failed pair ruled.
+- [ ] #18 Every new file is in engine-port-record.json (portedTo) and the FE-48 lock is green; no BARRED_MARKER text.
+- [ ] #19 The page table's A4 frame and the generator declare the derived scene keys; `report-schema.mjs --check` is green.
+- [ ] #20 Dated notes are written on the FE-42 row of Spec 135, Spec 126 section 0b item 8, mcadopt-standard.md section 1 and the FE-48 row (what RR-1346 and RR-1347 supersede and what stays).
+- [ ] #21 The fit maths is ruled under the animation exception or carries a deviations[] row.
+- [ ] #22 The checklist stages A to F are in the plan (RR-1242).
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+<!-- DOD:END -->

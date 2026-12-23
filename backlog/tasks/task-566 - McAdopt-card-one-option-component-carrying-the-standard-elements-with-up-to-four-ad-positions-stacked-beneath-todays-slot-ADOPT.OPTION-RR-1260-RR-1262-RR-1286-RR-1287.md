@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T03:41:00Z'
+updated_date: '2026-12-23T14:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -65,6 +65,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #9 Ad positions 1 to 4 draw stacked beneath today's slot, each with the Sponsored label; an off or empty position draws nothing, with no empty box.
 - [ ] #10 The 375 px and tablet layouts are stated and tested (trap 12).
 - [ ] #11 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #12 The option component draws the picture slot through the viewer (ADOPT.VIEWER-1, task-575); no second per-option drawing code exists; the top bubble's figures sit where the plate rules leave room.
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -97,4 +98,6 @@ The titles:
 Dated note 2026-12-22 (Scope-Grounder-N8, RR-1326, operator, verbatim: it should read what the lot can deliver): whether each roof form is drawn as its own card as the mock rows option-3/3F, 4/4F and 8/8P do is this card's. task-564 draws one card per option and the chips draw no number, so no mismatch shows until the closing.
 
 Dated note 2026-12-22 (Plan-Grounder-Q9 for task-126, integration#7): after task-126 C1 a stored lot opens on a picture-less page and the pictures land later, with no height reserved; the From the side box (about 175 px at 375 px) moves content down once. This card builds the option component and so reserves the picture height or holds the open for pictures. Tests P4 and P10 (reportChecked, reportPage.behaviour) are the locks to re-pin. The three code lines in useParcelLookup.ts (:164, :194, :298) are the owner of when the report read is sent; re-read them on the folded tree. Undo: none; this records the seam.
+
+Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): one acceptance line added before this card's plan: the option component draws its picture slot through the live viewer. It now follows ADOPT.VIEWER-1 (task-575) and needs the six sample lots of ADOPT.LOTSET (task-574) for its comparison evidence. Undo: remove the line.
 <!-- SECTION:NOTES:END -->

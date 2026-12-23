@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T03:41:00Z'
+updated_date: '2026-12-23T14:50:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -73,6 +73,7 @@ The plan carries the pre-plan checklist stages A to F in its own text (RR-1242).
 - [ ] #12 An expired cached link and a concept read error each show a visible state and leave the main picture drawn.
 - [ ] #13 The name bubble shows its three lines.
 - [ ] #14 The checklist stages A to F are in the plan (RR-1242).
+- [ ] #15 The concepts window above the stage reads the same source of corner and storeys as the viewer (ADOPT.LOTSET, task-574) and leaves the model's state at rest when closed; a missing concept set shows the nearest set (RR-1346 answer 8).
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -91,4 +92,6 @@ Dated note 2026-12-22 (owed by the task-561 plan review, Plan-Grounder-V8 ruling
 Dated note 2026-12-22 (from task-563, folded at 912f1bfa0; lane report docs/reports/lanes/2026-12-22/mcadoptmotion/REPORT.md; evidence docs/reports/red-evidence/MF-151): the open comparison rows in the concepts and bubble groups at the task-563 head belong to this card.
 
 Dated note 2026-12-22 (Scope-Grounder-K3 for task-126; RR-1323, operator, verbatim: "No it does not - just when it has build prints associated with it"; RR-1321, operator, verbatim: "we only have 3D concepts a full set for option 1 detached - pitched roof - and not every 3D concept needs a build prints."; RR-1315): a 3D concept shows the Build chip only when build prints are associated with it; the reading under RR-1322 is wrong and is not used. The association stored today is the blueprint row of media_assets (kind blueprint, concept_asset_id naming its concept row, migrations/341_media_assets_picture_role_blueprint.sql). The page already carries it with no change: the concepts key sends each concept with blueprints[] (src/lib/report-projection/pictures.ts conceptsOf; src/lib/surfaces/report/core.ts ConceptView) and core.ts draws the blueprint part only when blueprints.length is above 0. Read "build prints associated" as blueprints.length > 0 on that concept and add no field. task-126 and task-544 change no response and no schema. The signed mock v34 agrees (labOf returns no chip for a concept with no plan). Only Option 1 (detached house, pitched roof) has 3D concepts and none has blueprints yet, so no chip shows until a blueprint-only import loads them later. The loaded Option 1 set has gaps: no corner 3-storey, no 4-storey, three interior 3-storey places missing (2000_3000 p3, 3000_4000 p1 and p2), and the interior 2-storey 2000_3000 place 1 holds only the farmhouse picture (the modern is held out); a lot with no concept in its cell shows no concepts window, and the window must handle sets of one or two concepts. This card's AC #11 "No counter shows in any state" reads against RR-1296 (counter back in the swiped-up view): the planner reconciles it. Undo: the operator names another association.
+
+Dated note 2026-12-23 (orchestrator; RR-1346, operator, verbatim, the part on this card: "the main loader, the renovation loader and the main viewer all draw this picture/ animation that matches this setup"; RR-1347, operator, verbatim: "the app should mirror the mock 100%"; orchestrator decision RR-1348, scope grounder Scope-Grounder-V7, text at ~/Buildo-scratch/lanes-20261223/storeys-lot-lane/SCOPE-GROUNDER-V7.txt): one acceptance line added before this card's plan: the concepts window reads the same corner and storeys as the viewer, and a missing set shows the nearest set (RR-1346, operator, verbatim: "8. NEarest set"). Nothing else is added: this card is at its size limit. It follows ADOPT.VIEWER-2 (task-576). Undo: remove the line.
 <!-- SECTION:NOTES:END -->
