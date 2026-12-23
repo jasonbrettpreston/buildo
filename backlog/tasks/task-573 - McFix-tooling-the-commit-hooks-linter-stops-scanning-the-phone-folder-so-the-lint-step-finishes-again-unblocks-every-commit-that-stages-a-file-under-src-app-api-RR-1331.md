@@ -7,12 +7,18 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:06:00Z'
+updated_date: '2026-12-23T04:16:00Z'
 labels:
   - LANE-RECORDS
   - tooling
 milestone: m-3
 dependencies: []
+references:
+  - docs/reports/reviews/task-573/seat-integration-1.md
+  - docs/reports/reviews/task-573/seat-regression-1.md
+  - docs/reports/reviews/task-573/seat-reality-check-1.md
+  - docs/reports/reviews/task-573/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-573/TRIAGE-PLAN.md
 priority: high
 type: fix
 ordinal: 244210
@@ -67,18 +73,25 @@ Files: biome.json, src/tests/biome-config.logic.test.ts
 Planner: mcfix573 read-only planner
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 
-Head read: wf2/board 2b890d09ae64dadd6ba75cf9d52296c48dd9e773 (/Users/brettpreston_macmini/Buildo-wt-board). Read-only: no files written, no tests or biome run. The card's Files line is in the Description and is not repeated here (trap 10).
+Head read: wf2/board 96bad965ecf6b0d53d0e67cdfafea47f9cd86d43 (/Users/brettpreston_macmini/Buildo-wt-board).
+- Cites re-read at this head: biome.json :9-13, :32, :36-38 and :52, by me.
+- biome.json has not changed since 2b890d09a. The commits a56b436a4 and 96bad965e touch only docs/reports/reviews/task-573/ and the card.
+- The hook, package.json and spec cites were re-read by me at 2b890d09a and confirmed by the reality seat.
+- Read-only: no files written, no tests or biome run.
+- The card's Files line is in the Description and is not repeated here (trap 10).
 
 ## 1. Rules quoted first
-- docs/specs/00_engineering_standards.md:311 (section 12.1): "Biome MUST pass on all files in `src/features/leads/` before commit." :312 names noFloatingPromises among the rules to "never disable". The fix keeps that rule on. It only keeps the phone folder out of the project scan.
+- docs/specs/00_engineering_standards.md:311 (section 12.1): "Biome MUST pass on all files in `src/features/leads/` before commit." :312 names noFloatingPromises among the rules to "never disable". The fix keeps that rule on.
+- A double-bang entry is a force-ignore: the phone folder is neither indexed nor checked. That costs nothing today. No include glob and no lint-staged glob names a mobile path, and root biome never covered mobile: there is no mobile/biome.json and no biome line in any workflow.
 - Ruling: RR-1331 "Undo: remove the one entry (a follow-up card), or drop the card before it folds."
 - Ruling: RR-1059 "yes I am open to a new tooling card"
 - Route: ~/Buildo-scratch/lanes-20261222/fixbiome/HOOK-REMEDY-RULING.txt (full plan stage, no light path, because biome.json is not on light.allow).
 
 ## 2. What the code does today
-- package.json:62-72 is the lint-staged block. It runs `biome check --no-errors-on-unmatched` on staged files under src/features/leads, src/lib/observability and src/app/api. .husky/pre-commit-checks.sh:43 runs `npx lint-staged --allow-empty`. :48 runs `npm run lint`, which is next lint, not biome.
-- biome.json:9-13 is files.includes, with the three folder globs. noFloatingPromises is "error" at :33 and again in the src/app/api override at :52.
-- Orchestrator measurement (scratch copies of the tracked tree):
+- package.json:62-72 is the lint-staged block. It runs `biome check --no-errors-on-unmatched` on staged files under src/features/leads, src/lib/observability and src/app/api.
+- .husky/pre-commit-checks.sh:43 runs `npx lint-staged --allow-empty`. :48 runs `npm run lint`, which is next lint, not biome.
+- biome.json:9-13 is files.includes, with the three folder globs. The top-level rule noFloatingPromises is at :32. The src/app/api override is at :36-38 and repeats the rule at :52.
+- Orchestrator measurement in scratch copies of the tracked tree:
   - the original config hangs;
   - with `!!mobile/**` the run finishes in 1 s, exit 0, "Checked 1 file in 188ms";
   - `!!mobile/src/lib/buildScene.ts` also finishes;
@@ -103,48 +116,75 @@ After:
       "!!mobile/**"
     ]
 ```
-- The diff is one line changed (a comma added after `"src/app/api/**"`) and one line added. The diff stat is 1 file, 2 insertions, 1 deletion.
+- The diff is a comma added on one line and one line added: 1 file, 2 insertions, 1 deletion.
 - JSON allows no comment, so the reason lives in the test (section 4).
-- No mobile path is in includes today, so no lint cover is lost.
+- The entry force-ignores the phone folder (not indexed, not checked). No include glob or lint-staged glob names a mobile path, so no lint cover that exists today is lost. While the entry stays, no mobile file can be linted by this config.
+- No file under src/features/leads, src/lib/observability or src/app/api imports from mobile/ (grep over relative and alias imports by two seats; dynamic imports not checked). So the force-ignore cannot change the type information noFloatingPromises uses. Mobile was never in the lint scope: no commit included or excluded it.
 
 ## 4. The new test: src/tests/biome-config.logic.test.ts
 - **Pattern re-used (RR-1329):** the config pin in src/tests/hooks-composition.infra.test.ts:453. It reads `JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'))` with `REPO_ROOT = path.resolve(__dirname, '../../')` (:21), and asserts on keys. :624-631 does the same for mobile/package.json.
 - **Header:** `// SPEC LINK: docs/specs/00_engineering_standards.md §12.1 (:311-312)`.
-- **Reason comment, at the top:** the biome type scan (needed by the nursery rule noFloatingPromises) hangs on the phone engine file mobile/src/lib/buildScene.ts. `!!mobile/**` keeps the phone folder out of the project scan. The bare form `!!mobile` does not work. Remove the entry when that file is fixed.
-- **What it reads and asserts:** it reads biome.json with plain JSON.parse; the file has no comments. No DB, no network, no biome run.
+- **Reason comment, at the top:**
+  - The biome type scan, needed by the nursery rule noFloatingPromises, hangs on the phone engine file mobile/src/lib/buildScene.ts.
+  - `!!mobile/**` force-ignores the phone folder (not indexed, not checked). The evidence is the measured runs; the installed schema is silent on the double bang. The bare form `!!mobile` does not work.
+  - Measured with biome 2.4.12 (installed; the config schema line says 2.4.10). T1 pins the config text only, not that biome finishes. On any biome bump, re-run the AFTER probe command.
+  - Remove the entry when that file is fixed.
+- **What it reads:** biome.json with plain JSON.parse; the file has no comments. No DB, no network, no biome run.
 - **Tests:**
-  - **T1:** `files.includes` contains `!!mobile/**` and it is the last entry.
-    - Red before the edit: the entry is absent, so the toContain fails.
-    - Green after the edit.
-  - **T2:** `files.includes` still lists `src/features/leads/**`, `src/lib/observability/**` and `src/app/api/**`.
-    - Green both before and after; this is the survive pin.
-- **No count or pin moves anywhere** (trap 7, census in section 8).
+  - **T1:** `files.includes` holds `!!mobile/**` exactly once (filter count equals 1) and as the last entry.
+    - The failure message carries the removal instruction, a named constant REMOVE_WHEN: remove this entry and T1 together when mobile/src/lib/buildScene.ts no longer hangs the biome type scan.
+    - Red before the edit: the count is 0. Green after the edit.
+  - **T2:** `files.includes` still lists `src/features/leads/**`, `src/lib/observability/**` and `src/app/api/**`. Green both before and after; this is the survive pin.
+- T1 and the entry go together.
+- No count or pin moves anywhere (trap 7, census in section 8).
 
 ## 5. Evidence
 Saved under docs/reports/lanes/<launch date>/mcfix573/. check-task-files.mjs:10 always allows that path for the code commit, so no Files entry is needed.
 
 The probe file is src/app/api/admin/app-health/cache.ts. It is tracked, and neither running lane's Files line names it (trap 4).
 
-Runs use the worktree's node_modules/.bin/biome under a node spawnSync with a timeout. When the time runs out, spawnSync stops only the child it started. macOS has no `timeout` command.
+**How every run is made and judged.**
+- Runs use the worktree's node_modules/.bin/biome under a node spawnSync with a timeout. macOS has no `timeout` command. When the time runs out, spawnSync stops only the child it started.
+- A stopped biome exits 0, so every run is judged on four things:
+  - result.error is empty;
+  - result.signal is null;
+  - status is 0;
+  - the Checked line is present.
+- The AFTER pass needs all four, never the status alone.
+- **Leftover check:** before the AFTER run, the lane lists biome processes read-only (ps).
+  - A leftover process that the lane's own BEFORE or old-tree run started is stopped by its pid.
+  - Any other biome process is not touched. The lane records it and waits or hands back.
+- **Flag check:** --verbose and --max-diagnostics=0 are not confirmed as accepted by biome 2.4.12. The lane runs a --help check first and records the flags it used.
+
+**The runs.**
 - **(a) BEFORE.md** (base tree, before the edit): `biome check --no-errors-on-unmatched src/app/api/admin/app-health/cache.ts` with a 60 s limit.
   - Record: elapsed time, the signal, and the words NOT FINISHED.
-  - It never counts as a pass. A stopped biome exits 0, which is the false pass.
-- **(b) AFTER.md** (after the edit): the same command, 15 s limit. Record the exit status 0, the elapsed time and the "Checked 1 file" line (acceptance 3).
+  - It never counts as a pass.
+- **(b) AFTER.md** (after the edit): the same command, 15 s limit. Record the four-part judgement and the "Checked 1 file" line (acceptance 3).
+- **(b2)** One lint-staged parity run, in a scratch export of the post-edit tree outside the lane tree (its own throwaway git repo).
+  - Stage src/app/api/admin/app-health/cache.ts and run the lane's hook line `npx lint-staged --allow-empty` through the same spawnSync script, 30 s limit.
+  - Record the exit, the elapsed time, the signal, the error and the lint-staged output lines.
+  - A stopped run is NOT FINISHED, never a pass.
 - **(c) COVER.md** (acceptance 4):
-  - After the edit, run `biome check --no-errors-on-unmatched --verbose --max-diagnostics=0 src/app/api` and save the Checked N line and the file list.
-  - Save `git ls-files src/app/api` (86 files at this head) next to it. They must match.
-  - "Before" cannot be run because it hangs; record it as NOT FINISHED. Instead, show the cover by config: `git diff biome.json` shows only the added `!!mobile/**` line. The three include globs and the src/app/api override (biome.json:37) are byte-identical, and no src/app/api path matches mobile/**.
+  - Export the tree of commit b3058156e with git archive into a new empty scratch folder outside the lane tree, for example ~/Buildo-scratch/mcfix573-old/. The lane tree is never touched.
+  - In that export, with the original biome.json, run `biome check --no-errors-on-unmatched --verbose --max-diagnostics=0 src/app/api` with a 15 s limit through the same spawnSync script.
+  - Run the same command in the lane tree after the edit.
+  - Save in COVER.md: the Checked N line of both runs (expected: Checked 86 files and zero diagnostics in both, as the reality seat measured), both file lists, and `git ls-tree -r --name-only b3058156e src/app/api` next to `git ls-files src/app/api` at the lane tip.
+  - Name lists must match; the files whose content differs between the two trees are listed as content differences, not a file-list difference. Among them: parcels/house-details/route.ts, parcels/lookup/types.ts, parcels/tracked/route.ts, parcels/tracked/types.ts, possibly more.
+  - Second line of evidence: `git diff biome.json` shows only the added `!!mobile/**` line. The three include globs and the src/app/api override (biome.json:36-38; its includes line is :38) are byte-identical.
+  - If the old-tree run does not finish in 15 s, the lane records NOT FINISHED and hands back. It is not a pass.
 - **T1-RED.out:** the new test run alone before the biome.json edit, red on T1. Run it by the route lane-guard allows: the command is kept in a file and run through ~/Buildo-scratch/panel-tools/guard.mjs --file, never the full suite (B6).
 - **T1-GREEN.out:** the same run after the edit, green.
 
 **Records this card needs and does not need.**
 - rule-lists resolve on the Files line gives eng-all (rows middleware-config and tests), plan-protocol, inc-1 and ms-1. exempt and unmatched are empty.
-- Neither path matches layer23, frontend or protected in mcbylaws/protected-paths.json. So no McBylaws-Task or McFrontend-Task trailer, no prereg file and no panel record is needed, and no docs/reports/red-evidence/ file either: that folder is for an OWED register id (Spec 128:173).
+- Neither path matches layer23, frontend or protected in mcbylaws/protected-paths.json. So the card needs no McBylaws-Task or McFrontend-Task trailer, no prereg file, no panel record and no docs/reports/red-evidence/ file; that folder is for an OWED register id (Spec 128:173).
 - Neither path matches protected_paths in scripts/analysis/rule-lists.json:32.
 - The only trailer is `Task: task-573`.
 
 ## 6. The lane's own hook run, and hangs
-- The lane's commits stage biome.json, one file under src/tests, the task file (through the backlog CLI) and docs/reports/lanes/... None of them is under the three lint-staged globs. lint-staged finds no match, so biome does not run in the lane's own hook.
+- The lane's commits stage biome.json, one file under src/tests, the task file (through the backlog CLI) and docs/reports/lanes/... None of these is under the three lint-staged globs.
+- So biome does not run in the lane's own hook. That lint-staged invokes biome the same way for a staged src/app/api file is shown once, in (b2).
 - The lane stages no file under src/features/leads, src/lib/observability or src/app/api.
 - If any hook step hangs, the lane:
   - stops and does not commit;
@@ -152,7 +192,7 @@ Runs use the worktree's node_modules/.bin/biome under a node spawnSync with a ti
   - records the step and the time in NOTES.md and hands back to the orchestrator.
 
 ## 7. Commits and size
-- **C0 (records only):** the card's own task file through the backlog CLI (plan, launch note, red note) and NEXT.md with checklist A to F. It needs no prereg or panel path (section 5), so the Files line gets no commit-0 paths, as on task-513.
+- **C0 (records only):** the card's own task file through the backlog CLI (plan, launch note, red note) and NEXT.md with checklist A to F. No prereg or panel path is needed (section 5), so the Files line gets no commit-0 paths, as on task-513.
 - **C1 (code):**
   - Contents: biome.json, src/tests/biome-config.logic.test.ts, the evidence files from section 5 and the task file.
   - Subject: `fix(00_engineering_standards): biome keeps the phone folder out of its project scan so the commit lint step finishes`.
@@ -162,10 +202,10 @@ Runs use the worktree's node_modules/.bin/biome under a node spawnSync with a ti
 | Part | Expected bytes | High |
 |---|---|---|
 | biome.json diff | 200 | 300 |
-| test file | 2,500 | 3,500 |
-| evidence (4 files) | 4,000 | 6,000 |
-| card and plan text | 8,000 | 10,000 |
-| Total review diff | about 15,000 | stop 40,000 |
+| test file | 3,000 | 4,000 |
+| evidence (6 files) | 6,000 | 9,000 |
+| card and plan text | 9,000 | 12,000 |
+| Total review diff | about 18,000 | stop 40,000 |
 
 If the diff passes 40,000 bytes, or any path off this list appears, the lane stops and reports to a grounder (E2).
 
@@ -178,16 +218,22 @@ If the diff passes 40,000 bytes, or any path off this list appears, the lane sto
 
 ## 9. After the fold, and undo
 - After the fold, the orchestrator tells mcchips557 and mcreport126 to merge the named board commit of the fold (Spec 137 section 7.4, git merge --no-ff --no-commit, then commit). This is not a lane step.
-- Undo: a follow-up card removes the one `!!mobile/**` entry and T1, either when mobile/src/lib/buildScene.ts is fixed or at once.
+- Undo: a follow-up card removes the one `!!mobile/**` entry and T1, either when mobile/src/lib/buildScene.ts is fixed or at once. The test carries the instruction (REMOVE_WHEN).
+- The false pass described in section 10 goes on the operator's morning list. It is not a lane step.
 
 ## 10. Out of scope
-mobile/src/lib/buildScene.ts, the hook, lint-staged, every biome rule, light.allow, both running cards.
+- Not changed: mobile/src/lib/buildScene.ts, the hook, lint-staged, every biome rule, light.allow, both running cards.
+- The stopped-biome false pass stays unguarded on purpose: the card forbids changing the hook, lint-staged or any biome rule.
+  - The false pass: a stopped biome exits 0 and lint-staged prints COMPLETED.
+  - T1 and T2 pin only the config, not that biome finishes. A later hang from another file would pass silently again.
+  - The gap is recorded as a line for the operator's morning list. No new card is opened (RR-0693, RR-1018).
+  - The operator decides whether a card gets the hook guard (a timeout, or a check that biome printed a Checked N line). If he says no, nothing in this plan changes.
 
 ## Known traps
 1: not applicable, one new test file and no existing count or pin is moved by either commit
 2: not applicable, no generated output is moved; biome.json is hand-written and the test is new
 3: applies, section 7 C1 (the body names no M, LC, R-XX, INV or BOOT-1 id)
-4: applies, sections 2 and 5 (every cite read at 2b890d09a; the probe file and all cites avoid the running lanes' covered paths)
+4: applies, sections 2 and 5 (every cite read at 96bad965e; the probe file and all cites avoid the running lanes' covered paths)
 5: not applicable, no page-table key is added or removed by a lint config entry and one pin test
 6: not applicable, the new test is under src/tests, matched by no chk3 component glob
 7: applies, section 8 (grep census: no test reads biome.json content; T2 is the survive pin)
@@ -213,10 +259,10 @@ Database: adds no table, the card changes one lint settings file and adds one te
 Ids claimed: none
 
 ## Checklist A to F (RR-1242)
-- A1 size, section 7: met, about 15,000 bytes with a stop at 40,000.
+- A1 size, section 7: met, about 18,000 bytes with a stop at 40,000.
 - A2 readers, section 8: met.
 - A3 ids: met, none claimed.
-- A4 open choices: met, the route was ruled (HOOK-REMEDY-RULING.txt) and the entry is set by the card.
+- A4 open choices: met. The route is ruled (HOOK-REMEDY-RULING.txt) and the card sets the entry. Pending item: the false pass guard, see section 10.
 - A5 trap texts: met, sha a3e9643dc17f.
 - B1 not-changed readers, section 8: met.
 - B2 generators: not applicable, none.
@@ -228,7 +274,7 @@ Ids claimed: none
 - B8: met, no queue-file or card-file cite.
 - B9 prereg: not applicable, none.
 - B10 migration: not applicable, none.
-- C1 to C6: the planner runs plan-readers and then the plan-prep review dry run before the real one; one fold; a plan edit is followed by a post re-run.
+- C1 to C6: plan-readers and the plan-prep review dry run come before the real run; this is the one fold; the post step is re-run after it.
 - D1 to D5: the queue row before the grounder re-issue; notes before the fold check; launch dry run, then launch (backlog-lane.mjs --task task-573 --lane mcfix573).
 - E1: the lane copies this checklist into NEXT.md.
 - E2: section 7 stop line.
