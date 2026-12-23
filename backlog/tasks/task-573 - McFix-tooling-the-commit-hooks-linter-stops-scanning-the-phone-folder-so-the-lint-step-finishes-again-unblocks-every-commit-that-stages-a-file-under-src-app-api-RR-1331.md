@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-23T04:01:00Z'
-updated_date: '2026-12-23T04:16:00Z'
+updated_date: '2026-12-23T04:18:00Z'
 labels:
   - LANE-RECORDS
   - tooling
@@ -19,6 +19,7 @@ references:
   - docs/reports/reviews/task-573/seat-reality-check-1.md
   - docs/reports/reviews/task-573/GROUNDER-PLAN.md
   - docs/reports/reviews/task-573/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-573/FOLD-CHECK.md
 priority: high
 type: fix
 ordinal: 244210
