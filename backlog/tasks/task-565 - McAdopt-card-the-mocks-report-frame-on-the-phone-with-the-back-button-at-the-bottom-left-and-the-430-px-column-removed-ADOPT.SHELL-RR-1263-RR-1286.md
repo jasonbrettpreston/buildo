@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T22:03:00Z'
+updated_date: '2026-12-23T22:04:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -536,7 +536,7 @@ The integration seat is given the standard's whole-mock sentence (mcadopt-standa
 
 ## 11. Failure paths
 null: applies, 2 and 5.5: a pending part draws the dash and NYE; a missing m2 part in metric draws the dash; a null address labels the heart with track.text.
-link expired, including a cached link that lapses later: applies, 5.4: the existing Image onError fallback is used; the card height is reserved, so a lapsed link moves nothing.
+link expired: applies, 5.4, including a cached link that lapses later: the existing Image onError fallback is used; the card height is reserved, so a lapsed link moves nothing.
 request fails: applies, 5.2: a POST failure shows track.failed; a DELETE failure shows untrack.failed and the heart stays on.
 row absent: applies, 5.5 and 4: with no accepted option there are no figures and no heart; a lot that is not in the tracked list draws the heart off.
 user not entitled: applies, 5.2: a 403 on track or untrack follows the request-fails path; the gear and Units need no entitlement.
