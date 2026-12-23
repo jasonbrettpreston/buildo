@@ -335,6 +335,72 @@
       "drawn_by": "task-525",
       "side_row": "5b",
       "words": "Option 5 · House with a garden suite · 1-storey suite · From the side"
+    },
+    {
+      "key": "o7/renovation_addition/back/side",
+      "option": "o7",
+      "house_type": "renovation_addition",
+      "form": "back",
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "7",
+      "words": "Option 7 · Renovation · Back · From the side"
+    },
+    {
+      "key": "o7/renovation_addition/back_and_up/side",
+      "option": "o9",
+      "house_type": "renovation_addition",
+      "form": "back_and_up",
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "r5",
+      "words": "Option 7 · Renovation · Back and up · From the side"
+    },
+    {
+      "key": "o7/renovation_expand/side",
+      "option": "o10",
+      "house_type": "renovation_expand",
+      "form": null,
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "r4",
+      "words": "Option 7 · Renovation · Expand · From the side"
+    },
+    {
+      "key": "o7/renovation_interior/side",
+      "option": "o11",
+      "house_type": "renovation_interior",
+      "form": null,
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "r3",
+      "words": "Option 7 · Renovation · Interior · From the side"
+    },
+    {
+      "key": "o7/renovation_basement_underpinned/side",
+      "option": "o12",
+      "house_type": "renovation_basement_underpinned",
+      "form": null,
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "r2",
+      "words": "Option 7 · Renovation · Basement underpinned · From the side"
+    },
+    {
+      "key": "o7/renovation_basement_finish/side",
+      "option": "o13",
+      "house_type": "renovation_basement_finish",
+      "form": null,
+      "pick": "fixed",
+      "view": "side",
+      "drawn_by": "task-554",
+      "side_row": "r1",
+      "words": "Option 7 · Renovation · Basement finish · From the side"
     }
   ],
   "admin_words": {

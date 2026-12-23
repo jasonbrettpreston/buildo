@@ -49,6 +49,36 @@
       "side": "4",
       "building": "house",
       "roof": "flat"
+    },
+    "o7/renovation_addition/back/side": {
+      "side": "7",
+      "building": "house",
+      "roof": "pitched (existing house in dashed lines; the addition with a flat top, no roof)"
+    },
+    "o7/renovation_addition/back_and_up/side": {
+      "side": "r5",
+      "building": "house",
+      "roof": "pitched (over the added storey)"
+    },
+    "o7/renovation_expand/side": {
+      "side": "r4",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o7/renovation_interior/side": {
+      "side": "r3",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o7/renovation_basement_underpinned/side": {
+      "side": "r2",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
+    },
+    "o7/renovation_basement_finish/side": {
+      "side": "r1",
+      "building": "house",
+      "roof": "pitched (roof over the top storey)"
     }
   },
   "rows": [

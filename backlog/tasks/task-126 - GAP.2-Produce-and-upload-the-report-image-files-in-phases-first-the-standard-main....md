@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport126'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T05:30:00Z'
+updated_date: '2026-12-23T05:31:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -880,4 +880,6 @@ C5: findStoredConcept and its exported SQL in write.ts; a blueprint whose concep
 C6: report-pictures.ts --side (sideMain after main, called before the --set read; parseSideLine, sideDefault, sideValuesOf, sideRowToUploads, sideManifestFiles), R1 to R8 and R10; the import reads a side manifest as one row per upload (a side still serves four places, so manifest rows are not compared by sha256). Smoke run on the tuner (sha256 405fb8d9…): 24 stills, 96 uploads, the import dry run 96 to load, 0 refused. C6 departure (named to the output review): suite side rows are listed not made (plan section 3e says rows map by side_row; the suite rows share the option id with the house rows and their storeys 1 and 2 are outside the sets).
 
 C7: the six renovation side twins in report-images.json (drawn_by task-554, side rows 7, r5, r4, r3, r2, r1), the media contract enum and report-side-labels.json keys; the admin help line rewritten whole from picture_keys (32 keys); the 10 admin goldens re-stamped by buildGoldens; K1 to K6 and R9. KEPT_O7 gains the five twins whose option is not o7 (the twin of o7's addition leads with its own o7, so the startsWith check names five, not six). report-page-capture.ts --check and report-capture.ts --check: no change.
+
+C7 red: the planned refused attempt landed as e2e99447a (tests and card note only) because the data files were not set back first; the red is a direct run against C6 data, recorded in C7-red.txt (8 red). The data lands in the C7 commit after it.
 <!-- SECTION:NOTES:END -->

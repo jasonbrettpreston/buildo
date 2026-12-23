@@ -1,0 +1,25 @@
+C7 red (task-126, the renovation side keys): NOT a refused commit. The planned red attempt (tests and card staged, the data files set back to the head) landed as commit e2e99447a by mistake: the loop that set the data files back did not run (the shell did not split the file list), so the hook ran the new tests against the C7 data in the working tree and passed (146 tests). e2e99447a therefore holds the tests and the card note only; the data lands in the next commit. This red is a direct run of the three test files with the 14 data files (report-images.json, media-contract.json, report-side-labels.json, the admin upload content, the 10 admin goldens) written from e2e99447a (= C6 data), then restored.
+command: the web test runner (two forks) on src/tests/report-pictures.logic.test.ts src/tests/media-contract.logic.test.ts src/tests/surfaces/report-pictures-render.logic.test.ts
+head: e2e99447a34a7a6a2de7578563e0698ce56d3449
+
+ ❯ src/tests/surfaces/report-pictures-render.logic.test.ts (36 tests | 1 failed) 13ms
+   × task-126 --side: the From the side pictures > R9 rows 7 and r1 to r5 map to the six renovation side keys at storeys 2, 3 and 4, with r3 carrying its gut picture 2ms
+ ❯ src/tests/report-pictures.logic.test.ts (74 tests | 4 failed) 29ms
+   × task-525 C7 readOptionPictureSet: the From the side pictures > a side key is never a main key: every option and roof reads its main key without /side 3ms
+   × task-525 C7 the From the side labels > the label file holds 60 rows (57 placed, 1 start, 2 estimated: r3 and r4 at 2 storeys) from the two saved files, and names keys of Options 1 to 4 and 7 1ms
+   × task-126 C7 the renovation From the side keys > K4 sideKeyOf gives <o7 key>/side for each renovation option; a renovation side key with no stored row draws nothing 0ms
+   × task-126 C7 the renovation From the side keys > K6 report-side-labels.json keys include the six twins, each naming a side, building and roof its rows hold 0ms
+ ❯ src/tests/media-contract.logic.test.ts (36 tests | 3 failed) 17ms
+   × media contract — request_schema and delete_schema > the picture place list joins both ways: option ids, house types and forms (RR-0991) 4ms
+   × media contract — request_schema and delete_schema > the From the side keys: one per main key of Options 1 to 5 and of the six renovation places, view side, the main pick, a side_row of the tuner side and no tuner_row 0ms
+   × task-485 the admin help words (departure rulings 1 and 2) > the picture place help lists every picture place key with its words, built from picture_keys in list order 0ms
+ ❯ src/tests/media-contract.logic.test.ts:203:100
+ ❯ src/tests/media-contract.logic.test.ts:221:36
+ ❯ src/tests/media-contract.logic.test.ts:383:33
+ ❯ src/tests/report-pictures.logic.test.ts:518:93
+ ❯ src/tests/report-pictures.logic.test.ts:568:101
+ ❯ src/tests/report-pictures.logic.test.ts:713:78
+ ❯ src/tests/report-pictures.logic.test.ts:723:20
+ ❯ src/tests/surfaces/report-pictures-render.logic.test.ts:346:91
+ Test Files  3 failed (3)
+      Tests  8 failed | 138 passed (146)
