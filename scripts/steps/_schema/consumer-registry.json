@@ -5333,6 +5333,30 @@
     },
     {
       "consumer": "src/lib/parcels/what-we-checked.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
+      "key": "parcels.abuts_laneway",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/what-we-checked.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
+      "key": "parcels.centreline_dataset_version_when_enriched",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/what-we-checked.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
+      "key": "parcels.is_corner_lot",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/what-we-checked.ts",
       "producer": "enrich_heritage",
       "kind": "table",
       "key": "parcels.heritage_dataset_version_when_enriched",
@@ -5384,6 +5408,14 @@
       "producer": "parcels",
       "kind": "table",
       "key": "parcels.address_number",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/what-we-checked.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.centreline_dataset_version_when_enriched",
       "value": "any",
       "source": "src_sql"
     },
@@ -6552,6 +6584,14 @@
       "producer": "compute_centroids",
       "kind": "table",
       "key": "parcels.centroid_lng",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/report-projection/read-stored.ts",
+      "producer": "enrich_centreline",
+      "kind": "table",
+      "key": "parcels.abuts_laneway",
       "value": "any",
       "source": "src_sql"
     },
