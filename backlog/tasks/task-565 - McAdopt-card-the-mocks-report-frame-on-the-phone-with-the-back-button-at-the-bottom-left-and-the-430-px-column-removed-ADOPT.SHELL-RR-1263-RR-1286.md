@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:11:00Z'
+updated_date: '2026-12-23T23:25:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -392,7 +392,7 @@ read error: applies, U6 and 5.2: an MMKV error or an unknown stored value keeps 
 15: applies, 13: the standard is applied whole.
 
 ## 13. Standard, checklist, acceptance, learnings
-M1 met (trap 15). M2 met at close (8; renovation UNVERIFIED on live data). M3 met: G5 with RS-13 strict at C0 and C7. M4 met (5.9). M5 met at close: deleted trackButton, the 430 class, the bar hairline; reused BottomSheet, BottomSheetBackdrop, Button, Icon, Heart, X, Info, ChevronLeft, REPORT_SHEET, H.scrim, REPORT_HEART, shadow-report-small, haptics.ts and the buildFrame roll helpers; one added icon, Settings; no new component file. M6 met at close. M7 met (the capture stays in scratch). M8 met (10).
+M1 met (trap 15). M2 met at close (8; renovation UNVERIFIED on live data). M3 met: G5 with RS-13 strict at C0 and C7. M4 met (5.9; no binding of the 12 standard elements changes, because no page table moves (trap 5), so report-mock-manifest.json and field-table-v34.keys.json stay off the Files line; RS-14 in G5 proves it). M5 met at close: deleted trackButton, the 430 class, the bar hairline; reused BottomSheet, BottomSheetBackdrop, Button, Icon, Heart, X, Info, ChevronLeft, REPORT_SHEET, H.scrim, REPORT_HEART, shadow-report-small, haptics.ts and the buildFrame roll helpers; one added icon, Settings; no new component file. M6 met at close. M7 met (the capture stays in scratch). M8 met (10).
 Checklist: A1 met (14). A2 met (READER CHECK). A3 met (ledger read). A4 met (decisions (1) to (9), RR-1365). A5 met. B1 met (READER CHECK; each test opened). B2 met (6). B3 met (plain Files paths, the lane REPORT.md and TRIAGE.md named). B4 met (C1). B5 met (14). B6 not applicable, no database step. B7 met (11, 12). B8 met. B9 met (FE-44, FE-45, FE-05, FE-63 RULED; FE-76 new). B10 not applicable, no migration. C1 to C6 and D1 to D5: orchestrator steps. E1 met (C0, the first step). E2 met (conflicts built on the grounder Fold text, RR-1365). E3 to E6: lane steps in NEXT.md. F1 met (NOTES).
 Acceptance: #1 to #7 M1 to M7. #8 C2. #9 5.1, T-B6. #10 3, 5.4. #11 5.3, T-U1. #12 2. #13 5.1, 5.2, T-B7. #14 5.5, K2. #15 5.6. #16 5.7, T-F1. #17 5.9. #18 C6, 8. #19 10. #20 13. #21 11, row 34. #22 3, T-F2. #23 5.8. #24 5.1, T-B4. #25 5.3, M5. #26 4, T-K1. Proposed #27 5.10, T-N1.
 Learnings: (1) mock code read for every frame (10, 5.5, 5.10) met. (2) whole-mock lists to the integration seat (10) met. (3) types first (2) met. (4) per-lot state keyed (4) met. (5) generator commands from their code (6) met. (6) red for the right reason, guards named (7) met. (7) a pairing change brings its settings (8) met. (8) size x 1.08, re-priced at the fold (14) met. (9) not applicable, the plan quotes no review file text. (10) newly visible (9) met.
@@ -526,7 +526,7 @@ scripts/surfaces/generate-surface-handbook.mjs: not changed, the G6 writer of th
 scripts/surfaces/house-details-golden-capture.ts: not changed, draws houseSectionProps, untouched; G4 checks it
 scripts/violations/generate-surface-registry.mjs: not changed, the G8 writer of the registry and the descriptors from the census
 
-Plan review round 1: 129 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-565/GROUNDER-PLAN.md; triage docs/reports/reviews/task-565/TRIAGE-PLAN.md
+Plan review round 1: 154 folded, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/reviews/task-565/GROUNDER-PLAN.md; triage docs/reports/reviews/task-565/TRIAGE-PLAN.md
 plan-compliance-agents-s5-1to3#1 MED folded wordmark row: left 1
 plan-compliance-agents-s5-1to3#2 HIGH folded motion data: cardEas
 plan-compliance-agents-s5-1to3#3 HIGH folded address pill 48 high
