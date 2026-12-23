@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T02:03:00Z'
+updated_date: '2026-12-23T02:11:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -94,7 +94,7 @@ who (plan text): operator (lifts the image hold) + image production; upload via 
 element ids delivered: PIC, GAL, VIEW-S
 Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs/reports/panels/MF-158.json, docs/reports/red-evidence/MF-158/, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-side-labels.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json, src/tests/fixtures/surfaces/admin_media_upload/, src/tests/fixtures/surfaces/admin_media_delete/, src/tests/media-contract.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/migration-341-media-assets-picture-role.infra.test.ts, src/tests/db/media-assets.db.test.ts, src/lib/media/write.ts, src/app/api/admin/media/route.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/media-import.ts, scripts/surfaces/media-import-rules.json, src/tests/surfaces/media-import.logic.test.ts, scripts/surfaces/report-pictures.ts, src/tests/surfaces/report-pictures-render.logic.test.ts, package.json, package-lock.json, docs/reports/policy/policy-ledger.json
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs/reports/panels/MF-158.json, docs/reports/red-evidence/MF-158/, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-side-labels.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json, src/tests/fixtures/surfaces/admin_media_upload/, src/tests/fixtures/surfaces/admin_media_delete/, src/tests/media-contract.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/migration-341-media-assets-picture-role.infra.test.ts, src/tests/db/media-assets.db.test.ts, src/lib/media/write.ts, src/app/api/admin/media/route.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/media-import.ts, scripts/surfaces/media-import-rules.json, src/tests/surfaces/media-import.logic.test.ts, scripts/surfaces/report-pictures.ts, src/tests/surfaces/report-pictures-render.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -143,7 +143,7 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-126-v3 (fresh, full; replaces PLAN-126-v2 of 2026-12-11; read-only planner for lane mcpictures126; every cite re-read at board head d7e09ba27bc81aee16794c1705b7deffebfe8c1e. The brief names 075690c06; the one commit after it adds only 26 task-557 review records under docs/reports/reviews/task-557 and moves no cited line).
+PLAN-126-v3 (fresh, full; replaces PLAN-126-v2 of 2026-12-11; read-only planner for lane mcpictures126; every cite re-read at board head d7e09ba27bc81aee16794c1705b7deffebfe8c1e. The brief names 075690c06; the one commit after it adds only 26 task-557 review records under docs/reports/reviews/task-557 and moves no cited line). Corrected before review as PLAN-126-v1b under Remedy-Grounder-L2 (Remedy A: sharp is not declared).
 
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 
@@ -160,14 +160,14 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 - (j) The test-stack and dev loads belong to task-544.
 
 1. CHECKLIST A TO F (mcadopt-standard.md section 4), each with the section that meets it and its result
-- A1 (section 9): RESULT met. The sizing gave 154,100 / 210,000. The scope ruling re-priced it to 238,000 expected, STOP 294,000 and STOP-AND-REPORT 350,000, by the A1 dated-note method. This plan's bottom-up is 206,200 / 272,800 (section 9).
-- A2 (section 6): RESULT met at 075690c06 (A2-READERS-tool-ruled.out, 31 paths). It is owed again for two paths added here (src/tests/db/media-assets.db.test.ts and docs/reports/policy/policy-ledger.json): run `node scripts/analysis/plan-readers.mjs --task task-126` after the Files line is saved. UNVERIFIED until then.
+- A1 (section 9): RESULT met. The sizing gave 154,100 / 210,000. The scope ruling re-priced it to 238,000 expected, STOP 294,000 and STOP-AND-REPORT 350,000, by the A1 dated-note method. This plan's bottom-up is about 202,000 / 265,000 (section 9, re-priced under Remedy A).
+- A2 (section 6): RESULT met at 075690c06 (A2-READERS-tool-ruled.out, 31 paths). It is owed again for the one path added here (src/tests/db/media-assets.db.test.ts) and for the removal of package.json and package-lock.json from the line: run `node scripts/analysis/plan-readers.mjs --task task-126` after the Files line is saved. UNVERIFIED until then.
 - A3 (section 7): RESULT met. MF-158 and round-299 were claimed by mkdir and are free at the head (scope ruling I).
-- A4 (section 0, CONFLICTS): RESULT met. Scope-Grounder-K3 ruled A to J. The operator items in section 13 each have a reversible default.
+- A4 (section 0, CONFLICTS): RESULT met. Scope-Grounder-K3 ruled A to J. The operator items in section 13 each have a reversible default. Remedy-Grounder-L2 ruled the sharp remedy (Remedy A).
 - A5 (trap line above): RESULT UNVERIFIED at d7e09ba. The brief printed sha256:a3e9643dc17f at 075690c06, and the only later commit touches task-557 review records. The plan-prep review re-checks it.
 - B1 (section 6): RESULT met in this plan. Every not-changed reader is traced. A folder line is used only where one reason holds for every file under it.
 - B2 (section 8): RESULT planned. Each generated output has its writer, its run order and its flags. An off-list write is restored and named.
-- B3 (Description Files line): RESULT met. Plain paths only. Generated outputs are on the line (goldens, ledger, lockfile). Not the queue file. No new spec path, so no system-map change.
+- B3 (Description Files line): RESULT met. Plain paths only. Generated outputs are on the line (goldens, ledger). Not the queue file. No new spec path, so no system-map change.
 - B4 (section 4): RESULT planned. Each id row, its test and its red evidence go in one commit. No MF, FE or round token appears in a commit message (trap 3).
 - B5 (section 9): RESULT met. Size is given by group and by commit, with the registered figures and the stop. No split.
 - B6 (section 11): RESULT met by handing off. The test-stack rehearsal and the dev GO are task-544's (RR-0709). This card writes no database.
@@ -188,11 +188,11 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 
 2. KNOWN TRAPS BLOCK
 1: applies, section 4 C2 and C7 (both rewrite the 10 admin goldens through buildGoldens, and the fingerprint moves each time), C3 and C5 (both regenerate src-sql-ledger.json); each commit carries its own re-pin and regeneration
-2: applies, section 8 (goldens, ledger, lockfile, policy-ledger row and census sentence, each with its writer, on the Files line; the outputs that must not move are checked by --check)
+2: applies, section 8 (goldens, ledger and census sentence, each with its writer, on the Files line; the outputs that must not move are checked by --check)
 3: applies, section 4 commit rules (messages name rows in words; MF-158, round 299 and FE tokens appear only in the prereg, the panel and the evidence)
 4: applies, every cite in this plan is read at d7e09ba; L1 re-reads the shifted test cites (reportChecked C12 :371-385, useParcelLookup.test.ts :133-146 :257-260 :300-338, media-contract.logic :183-222 :343-356, report-pictures.logic :517 :554); no cite falls on a task-557 path
 5: not applicable, no page-table key is added or removed; the response, the page schema and report-page.json are untouched by this card
-6: not applicable, write.ts, media-import.ts and media-import-rules.json sit outside the chk3 component globs (src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*); the new devDependency key is chk3 (b) and has its ledger row in C4
+6: not applicable, write.ts, media-import.ts and media-import-rules.json sit outside the chk3 component globs (src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*); no package.json key is added, so chk3 (b) has nothing to flag
 7: applies, section 5 (the numbered list names every red test and every count or exact-list pin: golden count 99 unchanged, help-line keys 26 to 32, side keys 8 to 14, KEPT_O7, label-file wording, routeCols, the migration-341 INSERT regex, the reportChecked C12 call count)
 8: applies, section 3c (fastDone reads checking.isError and checking.data from the fast query; the report entry's dataUpdatedAt is 0 from the fast write until the report read lands)
 9: applies, section 8 (the 10 admin goldens are rewritten whole by buildGoldens, including members carried over unchanged; no hand edit)
@@ -277,6 +277,7 @@ media-import.ts (new, run with `npx tsx scripts/surfaces/media-import.ts`):
 - --export (C4).
 - It takes --from and --out, both outside the repo.
 - Per file, sharp does rotate() (EXIF), resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }) and webp({ quality: Q }). Q is a named constant in media-import-rules.json, picked by the lane from the two local originals (4,293,515 and 4,232,536 bytes) so that outputs aim at about 1,000,000 bytes or less, against the 2,000,000 cap.
+- sharp is undeclared by design (Remedy-Grounder-L2, Remedy A). It is installed as next's optional dependency (0.34.5) and loaded with a computed specifier, as scripts/surfaces/brand-images.ts:141,149 already loads it. This is not a missing dependency.
 - It prints the name, bytes before and after, and the new name. It writes export-report.json in --out, once, last.
 - Source files are never touched.
 - Rename rule (C4; data in media-import-rules.json; derived from report-images.json picture_keys, with no literal table):
@@ -371,10 +372,9 @@ Result: 42 to load, 0 refused. Run with --write to load (test stack first; dev o
 - The descriptor and the census get one sentence each in the descriptor :59 form: "written by this library's routes and by scripts/surfaces/media-import.ts through src/lib/media/write.ts".
 - W1 to W4 and the migration-341 and db-test re-points (I2 and W3).
 - From here commits depend on C2 being applied (the validator carries the enum).
-- C4: the import tool with dry run, write, export and rename, plus media-import-rules.json and sharp.
-- The first step tried is `npm install --save-dev sharp@^0.34.5 --package-lock-only --offline`. Then diff the lockfile. Expected: the root devDependencies line, and the sharp entry losing "optional" (becoming dev and optional). @img/* entries are unchanged or only re-flagged.
-- If the command fails offline, or moves anything else: restore both files and use the fallback. A computed-specifier import (`const name = 'sharp'; await import(name)`) with the stop "sharp is not installed: run npm install sharp and try again" (exit 2). package.json, package-lock.json and policy-ledger.json then come off the Files line by grounder amendment. In the fallback, the export tests are NOT MET under `npm ci --omit=optional`; they fail by name there.
-- With the declared route, add one policy-ledger row `{"rule":"chk3-new-dependency","item":"sharp","ruling":"MD:2026-12-22:7172","quote":"they have not been exported smaller - we need a process for this"}` and an `Operator-Ruling: RR-1315` trailer (chk3 (b)). See CONFLICTS 5.
+- C4: the import tool with dry run, write, export and rename, plus media-import-rules.json. sharp is not declared: it is already installed as next's optional dependency (package-lock.json:21144, 0.34.5) and is loaded as scripts/surfaces/brand-images.ts:141,149 loads it.
+- sharp is loaded with a computed specifier (`const spec = (n: string): string => n; await import(spec('sharp'))`, the form of scripts/surfaces/brand-images.ts:141,149). If it cannot be loaded, the tool stops with the message: sharp is not installed: run npm install sharp and try again (exit 2). package.json, package-lock.json and policy-ledger.json are not changed (Remedy A; plan-prep refused package-lock.json on 2026-12-22). Every export test runs and passes under the repo's install (`npm ci`, optional packages installed, .github/workflows/test.yml:57). Under `npm ci --omit=optional` they fail by name with the exit-2 stop; no workflow or hook does that.
+- The tests load sharp in the same computed-specifier form or with a plain `import('sharp')` (sharp ships lib/index.d.ts). `npm run typecheck` in C4 decides which form; UNVERIFIED until then.
 - I1 to I17 are red, then green. Depends on C3.
 - C5: the later-blueprint link.
 - findStoredConcept in write.ts. The ledger is regenerated again with --write and --check (trap 1).
@@ -418,7 +418,7 @@ write.ts (C3):
 - W3 R (db/media-assets.db.test.ts :196-197). routeCols reads the INSERT column list from write.ts. It is red once the INSERT leaves route.ts, and green after the re-point.
 - W4 R (admin-media.infra). checkPlace answers PLACE_TAKEN, POSITION_TAKEN and NOT_A_CONCEPT with the route's exact bodies.
 - I2 R (migration-341 :17 and :93). ROUTE re-pointed to src/lib/media/write.ts. The INSERT regex matches there.
-Import (C4; media-import.logic.test.ts; tiny images generated in the test with sharp; in-repo sample names; temporary folders from fs.mkdtemp under os.tmpdir, never ~/Buildo-scratch):
+Import (C4; media-import.logic.test.ts; tiny images generated in the test with the installed sharp 0.34.5, loaded as in section 4 C4; in-repo sample names; temporary folders from fs.mkdtemp under os.tmpdir, never ~/Buildo-scratch):
 - I1 R. A current-form concept name parses to (option, house, form, corner, storeys, band, position, style).
 - I2b R. A legacy name gains o1__. A detached_houseplex-pitched stem (o3 and o8) is refused. `.jpg.jpeg` is normalised.
 - I3 R. Manifest main and side rows become report_image main rows with the right rule.
@@ -467,7 +467,7 @@ Renovation keys (C7):
 - R9 R (report-pictures-render). Rows 7 and r1 to r5 map to the six keys at storeys 2, 3 and 4.
 Counts and pins that must NOT move: admin-media.golden count 99 (:44); the non-null pin for useParcelLookup.ts at 1; TG3 and TG4 in report-page.logic (557's; untouched); report-schema gap counts (557's; untouched).
 
-6. READERS (plan-readers on the ruled line plus the two added paths)
+6. READERS (plan-readers on the ruled line plus the one added path, with package.json and package-lock.json removed under Remedy A)
 On the Files line or under a Files-line folder: mobile/src/hooks/useParcelLookup.ts; mobile/__tests__/useParcelLookup.test.ts; mobile/__tests__/reportChecked.behaviour.test.tsx; mobile/__tests__/reportPage.behaviour.test.tsx; src/tests/media-contract.logic.test.ts; src/tests/report-pictures.logic.test.ts; src/tests/admin-media.infra.test.ts; src/tests/migration-341-media-assets-picture-role.infra.test.ts; src/tests/db/media-assets.db.test.ts; src/tests/surfaces/report-pictures-render.logic.test.ts; scripts/surfaces/report-pictures.ts; src/tests/fixtures/surfaces/admin_media_upload/; src/tests/fixtures/surfaces/admin_media_delete/; docs/reports/red-evidence/MF-158/.
 Not changed:
 - mobile/app/(app)/parcel-tool/: not changed, the screens call the hook's exports whose names, arguments and return shapes stay the same
@@ -484,8 +484,8 @@ Not changed:
 - mobile/__tests__/useAnswerParcelLookup.hook.test.tsx: not changed, it pins the answer mutation's calls, not the report entry's dataUpdatedAt
 - mobile/__tests__/spec99.mandates.lint.test.ts: not changed, it lints the Spec 99 mandate lines; the :245 row keeps its four cells and only its third cell gains a note
 - mobile/scripts/check-spec99-matrix.mjs: not changed, it reads only the §3.1 profile-field table, which this card does not touch
-- mobile/__tests__/appIcon.test.ts: not changed, it reads mobile package names from package.json and the lockfile, and adding sharp leaves them the same
-- mobile/__tests__/expoSdkPins.test.ts: not changed, it pins the Expo SDK package versions, which the sharp devDependency does not alter
+- mobile/__tests__/appIcon.test.ts: not changed, it reads mobile package names from package.json and the lockfile, neither of which this card changes
+- mobile/__tests__/expoSdkPins.test.ts: not changed, it pins the Expo SDK package versions, and this card changes no package file
 - mobile/__tests__/nitroJsiHook.test.ts: not changed, it reads the nitro package entries in package.json, which stay byte for byte the same
 - mobile/scripts/safe-start.mjs: not changed, it reads package.json scripts only, and this card adds no script entry
 - scripts/analysis/step-validate.mjs: not changed, it parses package.json scripts and the pre-push file, and neither gains an entry
@@ -500,7 +500,7 @@ Not changed:
 - src/tests/admin-media.security.test.ts: not changed, it tests the route's auth and denial answers, which stay in route.ts unchanged
 - src/tests/admin-report-preview-live.logic.test.ts: not changed, it reads package.json scripts, and this card adds no script entry
 - src/tests/backlog/check-lane-close.logic.test.ts: not changed, it reads the lane-close rules naming these paths as text and checks no content of them
-- src/tests/backlog/rule-lists-table.logic.test.ts: not changed, it reads these paths as rule-list sources; a devDependency line and a moved INSERT break none of its rows
+- src/tests/backlog/rule-lists-table.logic.test.ts: not changed, it reads these paths as rule-list sources; a moved INSERT breaks none of its rows, and no package file changes
 - src/tests/backlog/rule-lists.logic.test.ts: not changed, it reads package.json script names for the rule tools, which are unchanged
 - src/tests/consumer-parcel-lookup.infra.test.ts: not changed, it reads the parcels-lookup census entry, not the media upload entry this card edits
 - src/tests/fix-tune.logic.test.ts: not changed, it locates useParcelEntitlement by text (now :354) and keeps the tunables; the three edited lines sit above it and add no line
@@ -520,11 +520,11 @@ Not changed:
 - src/tests/surfaces/surface-validate.logic.test.ts: not changed, it validates report fixtures against the contract's report shape; the storeys and enum changes touch only the upload request
 - src/tests/test-db-setup-guard.logic.test.ts: not changed, it reads package.json test scripts, and no script entry is added or edited
 - src/tests/verify-vercel-env.logic.test.ts: not changed, it reads package.json scripts and env names, and no env name is added by the import tool
-- src/tests/web-library-css.logic.test.ts: not changed, pinProblems checks the PINNED and NOT_INSTALLED lists, and a caret sharp devDependency is in neither (UNVERIFIED until run in C4)
+- src/tests/web-library-css.logic.test.ts: not changed, pinProblems checks the PINNED and NOT_INSTALLED lists, and nothing is added to package.json
 - src/tests/policy-checks-chk3.logic.test.ts: not changed, it builds its own ledger and package.json in a temporary folder and never reads the real ledger
 - src/tests/policy-checks-chk5.logic.test.ts: not changed, it writes its own ledger rows into a temporary folder for each case
-- scripts/analysis/policy-checks.mjs: not changed, it is the ledger's reader; the new chk3 row has the existing rule, item, ruling and quote form
-- scripts/analysis/policy-checks/lib.mjs: not changed, it loads the ledger rows generically, and the new row needs no new field
+- scripts/analysis/policy-checks.mjs: not changed, it is the ledger's reader, and this card adds no ledger row and no dependency key
+- scripts/analysis/policy-checks/lib.mjs: not changed, it loads the ledger rows generically, and this card adds no ledger row
 - src/tests/bylaw-layer2-vocab.logic.test.ts: not changed, it reads package.json scripts for the by-law tools, which keep every entry
 - src/tests/bylaw-lq1-sideyard-shift-survivor.logic.test.ts: not changed, it reads package.json scripts for the by-law tools, which keep every entry
 - src/tests/bylaw-m435-blank-wall-emit.logic.test.ts: not changed, it reads package.json scripts for the by-law tools, which keep every entry
@@ -546,7 +546,7 @@ Not changed:
 - src/tests/property/: not changed, its two tests read package.json scripts for the compute tools, which keep every entry
 - src/tests/report-compute-owner-input.logic.test.ts: not changed, it reads package.json scripts for the compute tools, which keep every entry
 - src/tests/report-compute-phases.logic.test.ts: not changed, it reads package.json scripts for the compute tools, which keep every entry
-- src/tests/steps/: not changed, every test under it reads package.json scripts or the vitest setup, and adding one devDependency moves no script entry
+- src/tests/steps/: not changed, every test under it reads package.json scripts or the vitest setup, and this card changes no package file
 - Golden and generated folders:
 - docs/reports/golden/: not changed, these step goldens are reached only through package.json scripts in the step violation tests, and no script changes
 - src/tests/fixtures/layer3/: not changed, these by-law fixtures reach this card only through package.json scripts, which are unchanged
@@ -568,8 +568,7 @@ Database: adds no table, the import writes rows into the existing media_assets t
 8. GENERATED OUTPUTS AND WRITERS (each regenerated only by its named writer)
 - The 10 admin goldens: buildGoldens (src/tests/surfaces/surface-goldens.ts:106), with only the 10 on-line paths written, in C2 and C7. admin-media.golden.test.ts (not on the line) then passes at count 99. Any other path the build would change is restored and named.
 - src-sql-ledger.json: `node scripts/analysis/src-sql-ledger.mjs --write`, then `--check`, in C3 and C5.
-- package-lock.json: `npm install --save-dev sharp@^0.34.5 --package-lock-only --offline` in C4. UNVERIFIED offline; fallback in section 4.
-- policy-ledger.json: one row by hand in C4 (no writer exists; the form is the existing rows').
+- No lockfile, package.json or policy-ledger write: sharp 0.34.5 is already in the root lockfile at :21144 as next's optional dependency, and no dependency key is added (Remedy A).
 - census/contracts.json and the upload descriptor: one sentence each, by hand, in C3.
 - Must stay unchanged, checked: web_landing.sample.json and src/tests/fixtures/report-page/ (report-page-capture.ts --check, C2 and C7); src/tests/fixtures/surfaces/report/ (report-capture.ts --check, C7); src/lib/report-projection/pictures.ts; admin-media.golden.test.ts.
 - If any of these changes: restore, name, and stop-and-hand-back (RR-0570 form).
@@ -586,8 +585,6 @@ Database: adds no table, the import writes rows into the existing media_assets t
 - Ledger, descriptor (:59 is 143 bytes; the new sentence about 300) and census: 3,000 / 4,500
 - Renovation keys data (six entries of about 210 bytes in report-images.json, six enum lines of about 50, six label keys of about 60): 2,000 / 3,500
 - help.scenario_key rewritten whole (2,476 deleted + about 3,100 added): 5,600 / 6,200
-- package.json one line: 300 / 500
-- policy-ledger row: 300 / 500
 - Tests P1 to P10 + C12 re-pin: 14,000 / 20,000
 - Tests S1, S2: 5,500 / 8,000
 - Tests W1 to W4, I2, the db re-point: 3,300 / 4,700
@@ -595,18 +592,18 @@ Database: adds no table, the import writes rows into the existing media_assets t
 - Tests D1 to D10: 9,000 / 12,000
 - Tests R1 to R8: 9,500 / 13,500
 - Tests K1 to K6, R9: 6,500 / 9,500
-- Generated: goldens x2 (about 1,200 each pass), ledger x2, lockfile (1,500 to 5,000): 4,500 / 9,000
+- Generated: goldens x2 (about 1,200 each pass) and ledger x2: 3,000 / 4,000
 - Specs: the Spec 99 :245 row (399 deleted + about 1,000 added) and the Spec 126 note (about 1,800 to 3,000): 3,200 / 4,500
 - Prereg and panel: 6,500 / 10,000
 - Evidence: 2 files per code commit x 7 = 14 files: 28,000 / 30,000. The scope ruling priced 18,000 / 25,000. Included here at the measured file count.
-- Bottom-up total: about 206,000 / 273,000. Registered (A1 method, scope ruling A): expected 238,000; STOP 294,000 (the lane halts and a grounder rules); STOP-AND-REPORT 350,000 (the review is divided into parts).
+- Bottom-up total: about 202,000 / 265,000 (the rows sum to 201,900 / 264,800; Remedy A removed package.json 300 / 500, the policy-ledger row 300 / 500 and the lockfile 1,500 / 5,000). Registered (A1 method, scope ruling A): expected 238,000; STOP 294,000 (the lane halts and a grounder rules); STOP-AND-REPORT 350,000 (the review is divided into parts).
 
 Per commit (expected / high / own cap):
 - C0: 6,500 / 10,000 / cap 10,000
 - C1: 19,500 / 26,500 / cap 27,000
 - C2: 11,500 / 16,300 / cap 17,000
 - C3: 24,300 / 29,700 / cap 30,000
-- C4: 74,600 / 98,300 / cap 100,000
+- C4: 72,500 / 92,300 / cap 100,000
 - C5: 23,000 / 29,800 / cap 30,000
 - C6: 23,500 / 31,000 / cap 31,000
 - C7: 18,100 / 23,200 / cap 24,000
@@ -614,7 +611,7 @@ Per commit (expected / high / own cap):
 
 The card is over about 150,000, so it is reviewed in parts:
 - Part 1, C0 to C3: 61,800 / 82,500.
-- Part 2, C4 and C5: 97,600 / 128,100.
+- Part 2, C4 and C5: 95,500 / 122,100.
 - Part 3, C6 to C8: 44,800 / 58,700.
 
 A commit over its cap halts that commit and goes to a grounder. The card over 294,000 halts the lane (STOP).
@@ -663,7 +660,7 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - `git diff --name-only <C0 parent>..HEAD` shows no .png, .jpg, .jpeg, .webp or .html file.
 - A grep of the diff for the mock file name and for v34 page text finds none.
 - The tests make images in memory or in a temporary folder.
-- DoD #1 to #10: as written. DoD #8 ("nothing added the card did not name") is met through the scope ruling for --export, sharp, the later link and the renovation keys.
+- DoD #1 to #10: as written. DoD #8 ("nothing added the card did not name") is met through the scope ruling for --export, the later link and the renovation keys. No dependency is added: sharp is loaded undeclared (Remedy A).
 
 13. OPERATOR ITEMS (each with its reversible default; from the scope ruling section 6)
 - The modern and farmhouse collision: default, export the farmhouse only.
@@ -673,7 +670,7 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - The side view: default, the default view. The tuner export steps apply only if the labels look misaligned at #18.
 - The RR-1081 re-saves: not blocking.
 - The 18 empty places and the modern: default, not made.
-- sharp: default, declared.
+- sharp: undeclared by design (Remedy-Grounder-L2, Remedy A). Declaring it later is operator-only and reversible, through a follow-up card only if he asks (RR-0693).
 - The renovation side keys: default, in.
 
 14. NOT BUILT, AND WHO OWNS IT
