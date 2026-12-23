@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T23:26:00Z'
+updated_date: '2026-12-23T23:29:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -625,12 +625,12 @@ plan-compliance-step-132-p1#2 HIGH folded toastFadeMs 220 and
 plan-compliance-step-132-p1#3 HIGH folded radius 22; the old n
 plan-compliance-step-132-p1#4 MED folded pill 48, Skip, each
 plan-compliance-step-132-p1#5 MED folded colour #1d1b18 with
-plan-compliance-step-132-p1#7 MED folded the mock tests 768 f
+plan-compliance-step-132-p1#7 MED folded the subset plus stat
 plan-compliance-step-132-p2#1 HIGH folded 800 16/20, numberOfL
 plan-compliance-step-132-p2#2 HIGH folded Reduce Motion: appli
 plan-compliance-step-132-p2#3 MED folded 5.7 Wordmark (#16).
 plan-compliance-step-132-p2#5 MED folded with it, node script
-plan-compliance-step-132-p3#1 HIGH folded T-F3, red: no Layout
+plan-compliance-step-132-p3#1 HIGH folded sheetSlideMs 300 (M:
 plan-compliance-step-132-p3#2 HIGH folded Escape is Android Ba
 plan-compliance-step-132-p3#3 MED folded filled and accessibi
 plan-compliance-step-132-p3#4 MED folded the dry-report lines
@@ -638,9 +638,9 @@ plan-compliance-step-132-p3#5 MED folded the wordmark has poi
 plan-compliance-step-132-p4#1 HIGH folded The lot heart inside
 plan-compliance-step-132-p4#2 HIGH folded M:243, 6224, 6560, 6
 plan-compliance-step-132-p4#3 MED folded it holds the grab ba
-plan-compliance-step-132-p4#4 MED folded (g) The wordmark. (h
+plan-compliance-step-132-p4#4 MED folded 800 13/16, letter-sp
 plan-compliance-step-132-p4#5 MED folded the G1 and G3 to G8
-plan-compliance-step-132-p4#6 MED folded at heights 667/740/8
+plan-compliance-step-132-p4#6 MED folded across states 0, lon
 plan-compliance-step-132-p4#7 MED folded C6: the gradient is
 <!-- SECTION:PLAN:END -->
 
