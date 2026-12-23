@@ -1,5 +1,5 @@
 # task-564 (MF-152, ADOPT.LOADER, round 293) lane mcchips564: REPORT
-STATUS: built; STATION PASS 7cbfee73b; review inputs committed; waiting for the output review (not closed)
+STATUS: BUILT; STATION PASS 7cbfee73b; output review round 1: 1 finding (LOW) piled, 4 dropped; closed
 
 ## Commits (wf2/mcchips564, base ca17d434c)
 C0 4c93cc059 records (prereg MF-152-1, panel record) · C1 d24a8bc2c six VIEW-S owed entries removed · C2 1230a2fbd loader rows into the page table ·
