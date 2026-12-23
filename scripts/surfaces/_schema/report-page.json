@@ -697,6 +697,40 @@
       "text": "report.rental_build"
     }
   ],
+  "loader": [
+    {
+      "key": "detached_pitched",
+      "option": "o1"
+    },
+    {
+      "key": "detached_flat",
+      "option": "o2"
+    },
+    {
+      "key": "houseplex_4",
+      "option": "o3"
+    },
+    {
+      "key": "secondary_suite",
+      "option": "o4"
+    },
+    {
+      "key": "garden_suite",
+      "option": "o5"
+    },
+    {
+      "key": "laneway_suite",
+      "option": "o6"
+    },
+    {
+      "key": "renovation",
+      "option": "o7"
+    },
+    {
+      "key": "houseplex_6",
+      "option": "o8"
+    }
+  ],
   "sections": [
     {
       "kind": "title",

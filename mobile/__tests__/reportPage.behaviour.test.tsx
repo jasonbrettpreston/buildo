@@ -1412,3 +1412,38 @@ describe('TC5 task-556 the house details form', () => {
     expect(screen.getByTestId('report-house-line').props.accessibilityLiveRegion).toBe('polite');
   });
 });
+
+// task-564 (MF-152 C2; PLAN-564-v2 section 5 T2): the story's option keys move from code (the prior STORY_OPTION_KEYS and STORY_OPTION_IDS literal arrays
+// at ReportBinding.tsx:1169 and :1172) into the page table's loader rows, emitted into the slice. The prior list is built here from literal arrays copied
+// from ReportBinding.tsx:1169-1181 at the C2 parent, so the move keeps every key in its place; the plant swaps two loader rows in the slice.
+describe('task-564 T2 STORY_CONTENT_KEYS survive the move of the option lists into the page table', () => {
+  const PRIOR_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'];
+  const PRIOR_TEXT_KEYS = ['build.report_name', 'build.tm', 'build.wordmark', 'build.max', 'build.cover_max', 'build.achieved', 'build.unit', 'build.loading', 'build.not_evaluated'];
+  const PRIOR_WORD_KEYS = ['build.count', 'build.option_done', 'build.check_on', 'build.check_done'];
+  const PRIOR_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'];
+  const PRIOR_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'];
+  const PRIOR = [
+    ...PRIOR_TEXT_KEYS, 'build.a11y', ...PRIOR_WORD_KEYS, ...PRIOR_CHECK_KEYS.map((c) => `build.check.${c}`),
+    ...PRIOR_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+    ...PRIOR_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
+  ];
+  it('T2 STORY_CONTENT_KEYS equals the prior literal list, 57 keys (9 texts, 1 a11y, 4 words, 7 checks, 16 option, 20 list)', () => {
+    const { STORY_CONTENT_KEYS } = jest.requireActual('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] };
+    expect(PRIOR).toHaveLength(57);
+    expect(STORY_CONTENT_KEYS).toEqual(PRIOR);
+  });
+  it('T2 planted: a slice with loader rows 3 and 4 swapped moves the option keys (the keys are read from the slice, not from code)', () => {
+    const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader?: { key: string; option: string }[] };
+    const loader = [...(real.loader ?? [])];
+    expect(loader).toHaveLength(8);
+    [loader[2], loader[3]] = [loader[3]!, loader[2]!];
+    let keys: string[] = [];
+    jest.isolateModules(() => {
+      jest.doMock('@/generated/surfaces/mobile_parcel_detail.json', () => ({ ...real, loader }));
+      keys = (require('@/components/surfaces/ReportBinding') as { STORY_CONTENT_KEYS: string[] }).STORY_CONTENT_KEYS;
+    });
+    expect(keys).not.toEqual(PRIOR);
+    expect(keys.slice(21, 25)).toEqual(['build.option.detached_pitched.label', 'build.option.detached_pitched.title', 'build.option.detached_flat.label', 'build.option.detached_flat.title']);
+    expect(keys.slice(25, 29)).toEqual(['build.option.secondary_suite.label', 'build.option.secondary_suite.title', 'build.option.houseplex_4.label', 'build.option.houseplex_4.title']);
+  });
+});

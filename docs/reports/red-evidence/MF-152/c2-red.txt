@@ -1,0 +1,13 @@
+# c2 red: commit attempt at parent d24a8bc2c with only the C2 test files staged (src/tests/surfaces/build-animation-content.logic.test.ts, src/tests/surfaces/option-literal-scan.logic.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportChecked.behaviour.test.tsx) and no code, refused by the pre-commit related run (exit 1). PLAN-564-v2 section 5 T1, T5.
+# T5: the RED planted cases fail too because the shared GREEN baseline no longer matches the tree (ReportBinding.tsx still holds the id list).
+# T2 and T4 (jest) are survive pins: see c2-survive-green.txt (survive halves green, planted halves red before code).
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   × task-564 the page table loader rows (BC10) > BC10 the loader keys equal BUILD_OPTION_KEYS in order, the options are o1 to o8 and each an option section, the slice copies the rows, eight rows for MODEL_ROWS less the existing house 2ms
+   × task-564 the page table loader rows (BC10) > BC10 planted: rows 3 and 4 swapped, a slice with no loader, a ninth row each fail 1ms
+   × the option-literal scan (MF-148, task-560 C5) > GREEN: the source trees hold exactly the baseline literals 33ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): an option literal in a fresh file under src/lib fails 28ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a swapped literal in a listed file, and an ad section id, fail 26ms
+   × the option-literal scan (MF-148, task-560 C5) > RED (planted): a stale baseline entry fails; a comment line is skipped 25ms
+ Test Files  2 failed (2)
+      Tests  6 failed | 9 passed (15)

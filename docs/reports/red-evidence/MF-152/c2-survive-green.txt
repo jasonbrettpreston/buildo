@@ -1,0 +1,9 @@
+# c2 survive run (PLAN-564-v2 section 12 step 4): T2 and T4 on the UNEDITED tree at d24a8bc2c (ReportBinding.tsx still holds STORY_OPTION_KEYS and STORY_OPTION_IDS; the slice has no loader). jest from mobile/ (the hook runs no jest; MF-145 precedent):
+#   npx jest __tests__/reportPage.behaviour.test.tsx __tests__/reportChecked.behaviour.test.tsx -t 'task-564 T2|W4' --verbose
+# Result: the survive halves are GREEN before the edit: T2 survive (57 keys equal the prior literal list), W4, W4b, and the W4c survive assertion (storyRowsOf(VIEW) equals the rows read by literal ids o1-o8; it ran and passed at line 527 before the plant half).
+# The two planted halves are RED before the edit, as expected: the slice has no loader rows (length 0), so there is nothing the code reads to swap.
+    Expected length: 8
+    Received length: 0
+    Expected length: 8
+    Received length: 0
+Tests:       2 failed, 157 skipped, 3 passed, 162 total

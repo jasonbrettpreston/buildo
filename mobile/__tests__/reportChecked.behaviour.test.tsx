@@ -512,6 +512,30 @@ describe('task-499 W the story on the report screen', () => {
     expect(c).toHaveLength(8);
     expect([c?.[6]?.value, c?.[7]?.value]).toEqual([own('o7'), own('o8')]);
   });
+  // task-564 (MF-152 C2; PLAN-564-v2 section 5 T4): the loader slots' option ids move from code (the prior STORY_OPTION_IDS literal, ReportBinding.tsx:1172)
+  // into the page table's loader rows, emitted into the slice. The rows read by the literal ids o1 to o8 here are the prior behaviour; the plant swaps o7 and o8.
+  it('W4c storyRowsOf survives the move: the rows equal the rows read by the literal ids o1 to o8; a slice with o7 and o8 swapped swaps the two slots', () => {
+    const s = (VIEW.sections as Json[]).find((x) => x.kind === 'summary') as Json;
+    const parts = s.parts as Json[];
+    const pend = (p: Json | undefined): boolean => p === undefined || p.kind === 'pending';
+    const byId = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'].map((o) => {
+      const v = parts.find((p) => p.option === o && p.role === 'item.value');
+      const u = parts.find((p) => p.option === o && p.role === 'item.unit');
+      return { value: pend(v) ? null : v!.text, unit: pend(u) ? null : u!.text, pending: pend(v) };
+    });
+    const rows = storyRowsOf(VIEW as never);
+    expect(rows).toEqual(byId);
+    const real = jest.requireActual('@/generated/surfaces/mobile_parcel_detail.json') as { loader?: { key: string; option: string }[] };
+    const loader = [...(real.loader ?? [])];
+    expect(loader).toHaveLength(8);
+    [loader[6], loader[7]] = [loader[7]!, loader[6]!];
+    let swapped: unknown = null;
+    jest.isolateModules(() => {
+      jest.doMock('@/generated/surfaces/mobile_parcel_detail.json', () => ({ ...real, loader }));
+      swapped = (require('@/components/surfaces/ReportBinding') as typeof import('@/components/surfaces/ReportBinding')).storyRowsOf(VIEW as never);
+    });
+    expect(swapped).toEqual([...byId.slice(0, 6), byId[7], byId[6]]);
+  });
   it('W9 a semi lot (and a lot with no lotForm) gets no stage: the server lines play as landed', async () => {
     fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: false } }));
     mount();

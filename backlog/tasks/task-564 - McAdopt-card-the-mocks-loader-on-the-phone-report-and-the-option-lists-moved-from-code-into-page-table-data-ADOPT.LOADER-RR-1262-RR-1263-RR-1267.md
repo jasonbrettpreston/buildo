@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-mcchips564'
 created_date: '2026-12-22T14:58:00Z'
-updated_date: '2026-12-23T08:32:00Z'
+updated_date: '2026-12-23T08:39:00Z'
 labels:
   - LANE-PHONE
   - McApp
@@ -717,4 +717,6 @@ Dated note 2026-12-23 (Plan-Grounder-K6 plan review of task-564, the orchestrato
 2026-12-23 commit 0 (lane mcchips564): prereg-MF-152-1.json (round 293; totals copied by script from prereg-MF-158-2.json, round 301, the newest prereg on this tip; rules FE-02, FE-05, FE-15, FE-18, FE-31, FE-74, FE-75 each read RULED by cite-parse isRuled at the parent ca17d434c, B9 result; FE-45 and FE-48 read OWED and are named in words), docs/reports/panels/MF-152.json and the launch review context context-r3.md. The mock report-phone-v34.html (sha256 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076) and the signed field table FIELD-TABLE-v34.md (sha256 cf2a3c8cb1c3e196459d708123e68cd9451aadb5c3f514acd7925394d9befe3f) were re-hashed at this commit and match the plan. First step: report-schema.mjs --check current, RS-14 PASS, RS-15 PASS (M3); the tree starts red on the five TG3 tests (task-126 folded BUILT), the expected red-before of C1.
 
 2026-12-23 C1 (lane mcchips564): the six VIEW-S owed entries tagged task-126 are deleted from report-page.json (owed 38 -> 32); TG3 (pinned 5), TG4 (32), T6 with T6b, the gallery sideProblems and E-GAP (158 gaps, 136 with a task, 22 NO TASK, 49 not a gap, over 207 rows, copied from the regenerated schema page) re-pinned with dated prior-pin comments. Red: docs/reports/red-evidence/MF-152/c1-red.txt (9 failed); generators and changed-line check: c1-generators.txt, c1-changed-lines.txt (fingerprint lines only).
+
+2026-12-23 C2 (lane mcchips564): the option lists are page-table data: report-page.json gains the loader list of eight rows {key, option} after categories; emit-mobile-surfaces.mjs carries it into the report slice (named throw when absent); ReportBinding.tsx loses the two literal arrays and reads the loader rows in STORY_CONTENT_KEYS, storyWordsOf and storyRowsOf (named throw when absent). T1 BC10, T5 baseline, T2 and T4 survive pins. Evidence: c2-red.txt, c2-survive-green.txt, c2-generators.txt, c2-changed-lines.txt, c2-mobile.txt.
 <!-- SECTION:NOTES:END -->

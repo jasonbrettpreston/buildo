@@ -1,0 +1,47 @@
+# c1 green: the hook tail of the landed commit d24a8bc2c (pre-commit related run and pin tests)
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+pre-commit: a staged file a drifting pin reads, running the pin route: src/tests/report-page-expiry-floor.logic.test.ts src/tests/surfaces/contract-binding.logic.test.ts src/tests/surfaces/render-smoke.logic.test.ts src/tests/surfaces/surface-validate.logic.test.ts
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
+
+ ✓ src/tests/report-page-expiry-floor.logic.test.ts (2 tests) 80ms
+ ✓ src/tests/surfaces/contract-binding.logic.test.ts (13 tests) 367ms
+stdout | src/tests/surfaces/render-smoke.logic.test.ts > FE-33 (e) colour and touch targets > every rendered button and input wrapper carries data-size lg or xl; the golden Modal close button is xl
+FE-33 (e): 12 buttons and input wrappers examined
+
+ ✓ src/tests/surfaces/render-smoke.logic.test.ts (15 tests) 228ms
+ ✓ src/tests/surfaces/surface-validate.logic.test.ts (51 tests) 12237ms
+   ✓ FE-13 surface-validate gate: real tree > GREEN on the real tree with the real generators; budget is a stated waiting 618ms
+   ✓ S-gen: the committed generators' --check > MF-35: a missing mobile theme generator is a finding, and a failing one is relayed 387ms
+   ✓ usage, output and read-only > no flag is the same run as --check 415ms
+   ✓ usage, output and read-only > the real tree twice from two cwd: byte-identical output, and no input file changes 1007ms
+   ✓ usage, output and read-only > a two-defect tree twice (fresh copy each time): identical findings in a fixed order 415ms
+
+ Test Files  4 passed (4)
+      Tests  81 passed (81)
+   Start at  03:33:28
+   Duration  12.44s (transform 158ms, setup 34ms, collect 510ms, tests 12.91s, environment 221ms, prepare 84ms)
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/brettpreston_macmini/Buildo-wt-mcchips564
+
+ ✓ src/tests/surfaces/report-gallery.logic.test.ts (27 tests) 155ms
+ ✓ src/tests/surfaces/report-page.logic.test.ts (205 tests) 1371ms
+ ✓ src/tests/report-schema.logic.test.ts (69 tests) 4047ms
+   ✓ RS-14 the mock manifest (MF-149 C1) > T7 shape: a stale legacy row, legacy over legacy_max, owner rules, an unknown status or kind and an extra row field each FAIL 422ms
+
+ Test Files  3 passed (3)
+      Tests  301 passed (301)
+   Start at  03:33:41
+   Duration  7.14s (transform 7ms, setup 18ms, collect 287ms, tests 5.57s, environment 0ms, prepare 57ms)
+
+GATE OK
+POLICY CHECKS OK (commit-msg): 3 file(s)
+[wf2/mcchips564 d24a8bc2c] feat(126_maxbld_surface_standard): MF-152 C1, the six From the side owed entries closed now that the renovation side keys exist, with their pins (task-564)
+ 50 files changed, 119 insertions(+), 102 deletions(-)
+ create mode 100644 docs/reports/red-evidence/MF-152/c1-changed-lines.txt
+ create mode 100644 docs/reports/red-evidence/MF-152/c1-generators.txt
+ create mode 100644 docs/reports/red-evidence/MF-152/c1-red.txt

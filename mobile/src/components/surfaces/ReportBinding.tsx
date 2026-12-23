@@ -1164,12 +1164,18 @@ export function backProps(title = false, track: TrackState | null = null, option
 /** task-499 W (MF-114; PLAN-499-v4 sections 4 W and 5): the story's words, all content of this screen (mobile_parcel_detail.content.json): the eight
  *  option labels and names (the report's own, RR-0772; pinned by BC5), the cover and alert words, the screen-reader label, and the fixed list's words
  *  (RR-0770). Key lists only: the stage fills its own templates (buildFrame.listAt). */
-// The option and list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data (the binding imports no phone module
-// value); BC2 pins the content keys to those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
-const STORY_OPTION_KEYS = ['detached_pitched', 'detached_flat', 'houseplex_4', 'secondary_suite', 'garden_suite', 'laneway_suite', 'renovation', 'houseplex_6'] as const;
-// task-138 (MF-141, dated 2026-12-20; route ruling Sonnet-Route-138-C3; RR-0609 eight animated models, RR-1228): the page's option id of each loader slot,
-// in STORY_OPTION_KEYS' order, written here as data (no maths in this module). Prior: the stage's rows were the summary's items in the summary's order.
-const STORY_OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'] as const;
+// The list keys are buildAnimation.ts's BUILD_LIST keys, written here as data (the binding imports no phone module value); BC2 pins the content keys to
+// those rows and reportPage.behaviour pins the slice to SCREEN_CONTENT_KEYS, so a drift fails both.
+// task-564 (MF-152 C2, dated 2026-12-23; PLAN-564-v2 section 2.4): the option lists are page-table data: the loader rows of report-page.json ({key, option},
+// one per loader slot, in BUILD_OPTION_KEYS' order; BC10 pins them), emitted into the slice by emit-mobile-surfaces.mjs. Prior text kept: "The option and
+// list keys are buildAnimation.ts's BUILD_OPTION_KEYS and BUILD_LIST keys, written here as data"; the prior option key and option id literal arrays
+// (task-138: "the page's option id of each loader slot ... written here as data") are deleted.
+type LoaderRow = { key: string; option: string };
+function loaderOf(s: { loader?: unknown }): readonly LoaderRow[] {
+  if (!Array.isArray(s.loader)) throw new Error('ReportBinding: the report slice has no loader rows (run emit-mobile-surfaces.mjs --write)');
+  return s.loader as LoaderRow[];
+}
+const LOADER = loaderOf(slice);
 const STORY_LIST_KEYS = ['lots', 'regulations', 'buildings', 'builds', 'mapAreas', 'ravine', 'heritage', 'decisions', 'lotArea', 'limits'] as const;
 const STORY_CHECK_KEYS = ['height', 'setbacks', 'lot_coverage', 'building_depth', 'best_build_fit', 'concepts', 'blueprints'] as const;
 // task-510 (MF-133; PLAN-510-v3b sections B and G): + coverMax, the loading cover's "Max build:" line (build.cover_max, equal to the page's summary.max, BC5).
@@ -1177,7 +1183,7 @@ const STORY_TEXT_KEYS = { title: 'build.report_name', tm: 'build.tm', wordmark: 
 const STORY_WORD_KEYS = { count: 'build.count', optionDone: 'build.option_done', checkOn: 'build.check_on', checkDone: 'build.check_done' } as const;
 export const STORY_CONTENT_KEYS: string[] = [
   ...Object.values(STORY_TEXT_KEYS), 'build.a11y', ...Object.values(STORY_WORD_KEYS), ...STORY_CHECK_KEYS.map((c) => `build.check.${c}`),
-  ...STORY_OPTION_KEYS.flatMap((k) => [`build.option.${k}.label`, `build.option.${k}.title`]),
+  ...LOADER.flatMap(({ key }) => [`build.option.${key}.label`, `build.option.${key}.title`]),
   ...STORY_LIST_KEYS.flatMap((k) => [`build.list.${k}.load`, `build.list.${k}.done`]),
 ];
 export type StoryWords = {
@@ -1186,7 +1192,7 @@ export type StoryWords = {
 /** The stage's words from the screen content (a lookup of the keys above; a missing key reads as empty). */
 export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWords {
   const c = (k: string): string => content[k] ?? '';
-  const options = STORY_OPTION_KEYS.map((k) => ({ label: c(`build.option.${k}.label`), title: c(`build.option.${k}.title`) }));
+  const options = LOADER.map(({ key }) => ({ label: c(`build.option.${key}.label`), title: c(`build.option.${key}.title`) }));
   const texts = Object.fromEntries(Object.entries(STORY_TEXT_KEYS).map(([n, k]) => [n, c(k)])) as StoryWords['texts'];
   const words: ListWords = {
     load: Object.fromEntries(STORY_LIST_KEYS.map((k) => [k, c(`build.list.${k}.load`)])),
@@ -1197,7 +1203,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
   return { options, texts, a11y: c('build.a11y'), words };
 }
 /** task-499 W (RR-0668, RR-0704 item 2; SW-COUNT built arm): the stage's per-option rows from the page's summary items. task-138 (MF-141, dated 2026-12-20;
- *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (STORY_OPTION_IDS), never by the item's place in the
+ *  route ruling Sonnet-Route-138-C3; RR-0609, RR-1228): one row per loader option, by the option's id (the loader rows; task-564: prior the option id literal array), never by the item's place in the
  *  summary: the page draws no item for an option it hides (Option 7 with no stored row, an option the server hides), and that option's slot is a pending row,
  *  so no other option's row takes its place; the page's options with no loader model (o9 to o13) have no slot. Each row: the value part's text (null when it is
  *  pending), the unit part's text and the pending mark. No page or no summary: null (the cover reads Loading…). Prior text kept: "the page's per-option rows in
@@ -1205,7 +1211,7 @@ export function storyWordsOf(content: Readonly<Record<string, string>>): StoryWo
 export function storyRowsOf(page: PageView | null | undefined): StoryRow[] | null {
   const s = page?.sections.find((x) => x.kind === 'summary');
   if (!s) return null;
-  return STORY_OPTION_IDS.map((o): StoryRow => {
+  return LOADER.map(({ option: o }): StoryRow => {
     const v = s.parts.find((p) => p.option === o && p.role === 'item.value');
     const u = s.parts.find((p) => p.option === o && p.role === 'item.unit');
     const pending = v === undefined || isPending(v);
