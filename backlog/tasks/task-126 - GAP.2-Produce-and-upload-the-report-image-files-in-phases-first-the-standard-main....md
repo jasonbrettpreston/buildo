@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T02:25:00Z'
+updated_date: '2026-12-23T02:41:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -94,7 +94,7 @@ who (plan text): operator (lifts the image hold) + image production; upload via 
 element ids delivered: PIC, GAL, VIEW-S
 Standard: docs/specs/02-web-admin/mcadopt-standard.md
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs/reports/panels/MF-158.json, docs/reports/red-evidence/MF-158/, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-side-labels.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json, src/tests/fixtures/surfaces/admin_media_upload/, src/tests/fixtures/surfaces/admin_media_delete/, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/media-contract.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/migration-341-media-assets-picture-role.infra.test.ts, src/tests/db/media-assets.db.test.ts, src/lib/media/write.ts, src/app/api/admin/media/route.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/media-import.ts, scripts/surfaces/media-import-rules.json, src/tests/surfaces/media-import.logic.test.ts, scripts/surfaces/report-pictures.ts, src/tests/surfaces/report-pictures-render.logic.test.ts
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs/reports/panels/MF-158.json, docs/reports/red-evidence/MF-158/, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, mobile/src/hooks/useParcelLookup.ts, mobile/__tests__/useParcelLookup.test.ts, mobile/__tests__/reportChecked.behaviour.test.tsx, mobile/__tests__/reportPage.behaviour.test.tsx, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/_schema/media-contract.json, scripts/surfaces/_schema/report-images.json, scripts/surfaces/_schema/report-side-labels.json, scripts/surfaces/parcel_admin/F08/surfaces/admin_media_upload.content.json, src/tests/fixtures/surfaces/admin_media_upload/, src/tests/fixtures/surfaces/admin_media_delete/, src/tests/fixtures/report-page/, src/tests/fixtures/surfaces/report/, src/tests/media-contract.logic.test.ts, src/tests/report-pictures.logic.test.ts, src/tests/admin-media.infra.test.ts, src/tests/migration-341-media-assets-picture-role.infra.test.ts, src/tests/db/media-assets.db.test.ts, src/lib/media/write.ts, src/app/api/admin/media/route.ts, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_upload.descriptor.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_delete.descriptor.json, scripts/surfaces/parcel_admin/F08/contracts/contract_admin_media_list.descriptor.json, scripts/surfaces/_schema/census/contracts.json, docs/reports/generated/127-surface-registry.md, scripts/surfaces/media-import.ts, scripts/surfaces/media-import-rules.json, src/tests/surfaces/media-import.logic.test.ts, scripts/surfaces/report-pictures.ts, src/tests/surfaces/report-pictures-render.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -143,7 +143,7 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-158-1.json, docs
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-PLAN-126-v3 (fresh, full; replaces PLAN-126-v2 of 2026-12-11; read-only planner for lane mcpictures126; every cite re-read at board head d7e09ba27bc81aee16794c1705b7deffebfe8c1e. The brief names 075690c06; the one commit after it adds only 26 task-557 review records under docs/reports/reviews/task-557 and moves no cited line). Corrected before review as PLAN-126-v1b under Remedy-Grounder-L2 (Remedy A: sharp is not declared).
+PLAN-126-v3 (fresh, full; replaces PLAN-126-v2 of 2026-12-11; read-only planner for lane mcpictures126; every cite re-read at board head d7e09ba27bc81aee16794c1705b7deffebfe8c1e. The brief names 075690c06; the one commit after it adds only 26 task-557 review records under docs/reports/reviews/task-557 and moves no cited line). Corrected before review as PLAN-126-v1b under Remedy-Grounder-L2 (Remedy A: sharp is not declared). Re-checked 2026-12-22 at board head ef533b67a: the 17 commits after d7e09ba change no path on the Files line and no cited code file (only .cursor/MCFRONTEND-QUEUE.md and review and card records), so every cite stands; the ten open findings of the 2026-12-11 round are folded (Round-Close-Grounder-K3).
 
 Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 
@@ -160,14 +160,14 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 - (j) The test-stack and dev loads belong to task-544.
 
 1. CHECKLIST A TO F (mcadopt-standard.md section 4), each with the section that meets it and its result
-- A1 (section 9): RESULT met. The sizing gave 154,100 / 210,000. The scope ruling re-priced it to 238,000 expected, STOP 294,000 and STOP-AND-REPORT 350,000, by the A1 dated-note method. This plan's bottom-up is about 202,000 / 265,000 (section 9, re-priced under Remedy A).
-- A2 (section 6): RESULT met at 075690c06 (A2-READERS-tool-ruled.out, 31 paths). It is owed again for the one path added here (src/tests/db/media-assets.db.test.ts), for the removal of package.json and package-lock.json from the line, and for the two folders added to the line for the generated-output readers (plan-prep refusal of 2026-12-22, Remedy-Grounder-M5): src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/. Run `node scripts/analysis/plan-readers.mjs --task task-126` after the Files line is saved. UNVERIFIED until then.
+- A1 (section 9): RESULT met. The sizing gave 154,100 / 210,000. The scope ruling re-priced it to 238,000 expected, STOP 294,000 and STOP-AND-REPORT 350,000, by the A1 dated-note method. This plan's bottom-up is about 208,000 / 273,000 (section 9, re-priced under Remedy A and for the folded 2026-12-11 findings).
+- A2 (section 6): RESULT met at 075690c06 (A2-READERS-tool-ruled.out, 31 paths). It was owed again for the one path added here (src/tests/db/media-assets.db.test.ts), for the removal of package.json and package-lock.json from the line, for the two folders added to the line for the generated-output readers (plan-prep refusal of 2026-12-22, Remedy-Grounder-M5: src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/), and for the four paths added for the folded 2026-12-11 integration findings (contract_parcels_entitlement.descriptor.json, contract_admin_media_delete.descriptor.json, contract_admin_media_list.descriptor.json, docs/reports/generated/127-surface-registry.md). On 2026-12-22 the tool's own logic (readersOf and unexplainedReaders of scripts/analysis/plan-readers.mjs, at HEAD ef533b67a) returned 0 unexplained readers for the 36-path line and this plan. Run `node scripts/analysis/plan-readers.mjs --task task-126` again after the Files line is saved.
 - A3 (section 7): RESULT met. MF-158 and round-299 were claimed by mkdir and are free at the head (scope ruling I).
 - A4 (section 0, CONFLICTS): RESULT met. Scope-Grounder-K3 ruled A to J. The operator items in section 13 each have a reversible default. Remedy-Grounder-L2 ruled the sharp remedy (Remedy A).
 - A5 (trap line above): RESULT UNVERIFIED at d7e09ba. The brief printed sha256:a3e9643dc17f at 075690c06, and the only later commit touches task-557 review records. The plan-prep review re-checks it.
 - B1 (section 6): RESULT met in this plan. Every not-changed reader is traced. A folder line is used only where one reason holds for every file under it.
 - B2 (section 8): RESULT planned. Each generated output has its writer, its run order and its flags. An off-list write is restored and named.
-- B3 (Description Files line): RESULT met. Plain paths only. Generated outputs are on the line (goldens, ledger). Not the queue file. No new spec path, so no system-map change.
+- B3 (Description Files line): RESULT met. Plain paths only. Generated outputs are on the line (goldens, ledger, surface registry). Not the queue file. No new spec path, so no system-map change.
 - B4 (section 4): RESULT planned. Each id row, its test and its red evidence go in one commit. No MF, FE or round token appears in a commit message (trap 3).
 - B5 (section 9): RESULT met. Size is given by group and by commit, with the registered figures and the stop. No split.
 - B6 (section 11): RESULT met by handing off. The test-stack rehearsal and the dev GO are task-544's (RR-0709). This card writes no database.
@@ -187,18 +187,18 @@ Known traps: Spec 137 §7.6 sha256:a3e9643dc17f
 - F1: RESULT planned. Counts come from files. Each acceptance line has a result line (section 12). Unverified items are marked UNVERIFIED.
 
 2. KNOWN TRAPS BLOCK
-1: applies, section 4 C2 and C7 (both rewrite the 10 admin goldens through buildGoldens, and the fingerprint moves each time), C3 and C5 (both regenerate src-sql-ledger.json); each commit carries its own re-pin and regeneration
-2: applies, section 8 (goldens, ledger and census sentence, each with its writer, on the Files line; the outputs that must not move are checked by --check)
+1: applies, section 4 C2 and C7 (both rewrite the 10 admin goldens through buildGoldens, and the fingerprint moves each time), C3 and C5 (both regenerate src-sql-ledger.json), C1 and C3 (both edit census/contracts.json and regenerate docs/reports/generated/127-surface-registry.md); each commit carries its own re-pin and regeneration
+2: applies, section 8 (goldens, ledger, surface registry and census sentences, each with its writer, on the Files line; the outputs that must not move are checked by --check)
 3: applies, section 4 commit rules (messages name rows in words; MF-158, round 299 and FE tokens appear only in the prereg, the panel and the evidence)
-4: applies, every cite in this plan is read at d7e09ba; L1 re-reads the shifted test cites (reportChecked C12 :371-385, useParcelLookup.test.ts :133-146 :257-260 :300-338, media-contract.logic :183-222 :343-356, report-pictures.logic :517 :554); no cite falls on a task-557 path
+4: applies, every cite in this plan is read at d7e09ba and re-checked at ef533b67a; L1 re-reads the shifted test cites (reportChecked C12 :371-385, useParcelLookup.test.ts :133-146 :257-260 :300-338, media-contract.logic :183-222 :343-356, report-pictures.logic :517 :554); no cite falls on a task-557 path
 5: not applicable, no page-table key is added or removed; the response, the page schema and report-page.json are untouched by this card
 6: not applicable, write.ts, media-import.ts and media-import-rules.json sit outside the chk3 component globs (src/components/report, src/components/search, mobile/src/components, mobile/src/constants/report*); no package.json key is added, so chk3 (b) has nothing to flag
-7: applies, section 5 (the numbered list names every red test and every count or exact-list pin: golden count 99 unchanged, help-line keys 26 to 32, side keys 8 to 14, KEPT_O7, label-file wording, routeCols, the migration-341 INSERT regex, the reportChecked C12 call count)
+7: applies, section 5 and section 4 C1 (the numbered list names every red test and every count or exact-list pin: golden count 99 unchanged, help-line keys 26 to 32, side keys 8 to 14, KEPT_O7, label-file wording, routeCols, the migration-341 INSERT regex, the reportChecked C12 call count, and the six useParcelEntitlement line cites that fix-tune.logic.test.ts:92 and search-reports-left.logic.test.ts:138 compare)
 8: applies, section 3c (fastDone reads checking.isError and checking.data from the fast query; the report entry's dataUpdatedAt is 0 from the fast write until the report read lands)
 9: applies, section 8 (the 10 admin goldens are rewritten whole by buildGoldens, including members carried over unchanged; no hand edit)
 10: applies, the Files line is written once, in the Description; this plan only refers to it
 11: applies, section 3d run record (media-import writes its run report once, last; an export report likewise; a second run writes a new timestamped file)
-12: not applicable, no screen layout changes; the phone fix changes when data arrives, not the layout, and the admin form text is desktop-only
+12: applies, section 3c Layout line (at 375 px and on a tablet the From the side box and the picture caption appear below the main picture frame when the report read lands, with no reserved height; no other layout changes, and the admin form text is desktop-only)
 13: applies, section 3d dry-run sentences (empty cell and short cell sentences cite the scope ruling's Drive section and select.ts:109-110; the no-blueprint line cites RR-1323)
 14: applies, section 14 (not built: the default concept set, the 18 empty places, the held-out modern, the RR-1081 re-saves, task-543 sizes, engine build prints, the owed VIEW-S closure)
 15: applies, sections 1 and 12 (mcadopt-standard.md applied whole: the mock pinned as the standard, both seat questions with their instruments, checklist A to F, M1 to M7)
@@ -234,11 +234,12 @@ read error: applies, I4g (an unreadable input file is refused by name), R2 (an u
 - :153-154 changes to say the found page is stored stale so the report read follows. The prior text is kept: "prior: so no report read is sent for it".
 - The useReportScreen header sentence "the report read only after the fast read settles with no page (or fails)" becomes "the report read after the fast read settles (it always follows a stored fast page, which is written stale)". The prior text is kept in brackets.
 - The storeAnsweredLookup header changes in the same way.
-- All three changes are dated 2026-12-22 and cite task-126.
+- All three changes are dated 2026-12-22 and cite task-126. They add lines above useParcelEntitlement (now :354), so C1 re-pins its six cites (section 4 C1).
 - Data sources (trap 8):
 - fastDone reads the fast query's isError and data.
 - The report entry holds the fast page (dataUpdatedAt 0) from the fast write until the report read lands. The report read then replaces it whole with a fresh dataUpdatedAt.
-- answeredThisVisit (dataUpdatedAt >= tryAt) is false for the stale fast page. That is harmless: reportScreenState draws the page first, and the host draws the wall only while view is null ("a shown report is never replaced").
+- answeredThisVisit (dataUpdatedAt >= tryAt) is false for the stale fast page, so reportScreenState (ReportBinding.tsx:1253-1263) draws that page while the report read is in flight. When the report read lands with a page, that page replaces it. When the report read answers page null, answeredThisVisit becomes true with no page, and the screen ends on the miss screen (useParcelLookup.ts:217, ReportBinding.tsx:1261; test P11). When the report read fails, the drawn page stays, because the query keeps its data (P5). The host draws the wall only while view is null.
+- Layout: the From the side box (about 175 px at 375 px) is inserted below the main picture when the report read lands, so content under the thumb moves down once; accepted, no height is reserved, and the AC 18 phone walk shows it. The main picture frame (ReportBinding.tsx:673) is drawn with or without an image, and the image and its caption line appear in it at the same moment.
 - What stays:
 - The cached lot (cachedPage true from a real earlier open) still skips the fast read. Its staleness is governed by LOOKUP_STALE_MS as today (RR-0485 item 5).
 - The fast read still goes first, and the lines still play (running/linesDone).
@@ -289,6 +290,7 @@ media-import.ts (new, run with `npx tsx scripts/surfaces/media-import.ts`):
 - Concept: `concept__<option>__<house>-<form>__<corner|interior>__<N>storey__<band>__p<position>-<style>.<ext>`.
 - Blueprint: `blueprint__<concept stem without concept__ and extension>__b<1-5>.<ext>`.
 - Main and side rows come from the report-pictures.ts manifest.json (main, plus `side` after C6).
+- Main and side rows from the manifest are imported at position 0, as the admin help says (0 shows first), so a stored main at 0 for the same place refuses as taken; one picture per set.
 - Any style word is accepted (RR-0877) and goes into the alt.
 - Refusals, each by name. Export lists them and goes on, exiting non-zero. Import refuses the whole run before any write.
 - (a) The name does not parse after the rename rule.
@@ -315,6 +317,7 @@ media-import.ts (new, run with `npx tsx scripts/surfaces/media-import.ts`):
 
 3e. report-pictures.ts --side (C6) and the renovation side keys (C7)
 - --side renders each tuner side row at the default view: zoom 1.00, move 0.0, 0.0 (sideDEF, MaxBLD-Picture-Tuner.html:2025-2030). The size is 1600x824 (SIDE_FRAME 400x206; the stillFile side branch :1946-1950), through the same Playwright path, with its computed-specifier import as today.
+- The side mode adds no static import to report-pictures.ts (lock h, report-pictures-render.logic.test.ts:241): its parse and map functions live in the file and the browser is still loaded inside main.
 - --side-values <file> is optional. It is parsed in the sideLine form (:2327) and checked with sideClean rules (:2160). Unclean or unreadable stops (R2).
 - Rows map by side_row and roof text (roofText :2039) to picture_keys entries with view "side": rows 1, 2, 3 (x2 roofs), 4 (x2), 5 and 5b. After C7 they also map rows 7 and r1 to r5, at storeys 2, 3 and 4.
 - Each still yields four uploads (corner true/false x frame phone/desktop) with role main and the /side key.
@@ -352,12 +355,15 @@ Result: 42 to load, 0 refused. Run with --write to load (test stack first; dev o
 - Figures marked x are filled by the real run. The 42 places and the held-out modern follow the scope ruling's Drive section.
 
 4. COMMITS (tests first; red then green; each through the real hooks; every commit names Task: task-126)
-- L1, before the first edit: re-read the trap-4 cites; the wide related run (E1); confirm the TanStack versions (root 5.100.6, mobile ^5.99.2); confirm the admin-helper question; confirm that report-page-capture.ts and report-capture.ts --check are green at the base.
+- L1, before the first edit: re-read the trap-4 cites; the wide related run (E1); confirm the TanStack versions (root 5.100.6, mobile ^5.99.2); confirm the admin-helper question; confirm that report-page-capture.ts and report-capture.ts --check and generate-surface-registry.mjs --check are green at the base.
 - C0: prereg-MF-158-1.json and the panel record MF-158.json, alone, with the card file.
 - rules[] is empty. No by-law move. The CoA totals are copied by script from prereg-MF-157-1.json.
 - Independent.
-- C1: the phone fix. The three hook lines and their comments, P1 to P10, and the C12 re-pin.
-- Red: P1, P2, P3, P7 and P9 fail at the base. Green after the three lines. P4, P5, P6, P8 and P10 are locks, each proven red by a named temporary mutation recorded in the evidence.
+- C1: the phone fix. The three hook lines and their comments, P1 to P11, the C12 re-pin, the six entitlement cite re-pins and the registry regeneration.
+- Red: P1, P2, P3, P7, P9 and P11 fail at the base. Green after the three lines. P4, P5, P6, P8 and P10 are locks, each proven red by a named temporary mutation recorded in the evidence.
+- C1 re-pins the six cites of useParcelEntitlement (contract_parcels_entitlement.descriptor.json :364, :368, :404 and census/contracts.json :23365, :23369, :23405) to its new line, read from the hook, after the last edit above it.
+- fix-tune.logic.test.ts:92-97 and search-reports-left.logic.test.ts:138-141 find that line by its text and compare it with the descriptor. The census mirror test of search-reports-left compares the census entry with the descriptor. All three are green after the re-pin, red without it.
+- Then `node scripts/violations/generate-surface-registry.mjs`, then `--check` (the registry line that carries the :354 cite, now :1298). The pre-commit hook runs the same --check (.husky/pre-commit-checks.sh:31).
 - Evidence: C1-red.txt and C1-green.txt.
 - Stands alone; it depends on nothing in this card.
 - C2: the storey enum.
@@ -369,7 +375,10 @@ Result: 42 to load, 0 refused. Run with --write to load (test stack first; dev o
 - Independent of C1.
 - C3: write.ts and the route move.
 - Ledger: `node scripts/analysis/src-sql-ledger.mjs --write`, then `--check`. The route entry's statements move to write.ts.
-- The descriptor and the census get one sentence each in the descriptor :59 form: "written by this library's routes and by scripts/surfaces/media-import.ts through src/lib/media/write.ts".
+- The upload descriptor and its census entry get the new sentence in the descriptor :59 form: "It reads media_assets (written only through src/lib/media/write.ts, by this library's routes and by scripts/surfaces/media-import.ts, never by a pipeline step) and the Admin Media logic_variables rows."
+- The media sentence also stands in contract_admin_media_delete.descriptor.json and contract_admin_media_list.descriptor.json and in three census entries; C3 rewrites all of them, and both descriptors are on the Files line.
+- The census entries are at census/contracts.json :32085, :32442 and :32794. The descriptors are at :59 of each. generate-surface-registry.mjs --check also proves each descriptor equals its census entry.
+- Then `node scripts/violations/generate-surface-registry.mjs`, then `--check` (the registry rows at :4263, :4333 and :4403 carry the sentence).
 - W1 to W4 and the migration-341 and db-test re-points (I2 and W3).
 - From here commits depend on C2 being applied (the validator carries the enum).
 - C4: the import tool with dry run, write, export and rename, plus media-import-rules.json. sharp is not declared: it is already installed as next's optional dependency (package-lock.json:21144, 0.34.5) and is loaded as scripts/surfaces/brand-images.ts:141,149 loads it.
@@ -408,7 +417,9 @@ Phone (C1):
 - P8 L (reportChecked). A fast read with no page (the checked view) keeps today's order and lines. Mutation: the report read enabled before the fast read settles.
 - P9 R (reportChecked). Link expired: the stored fast page carries image links already lapsed. After the report read lands, the images carry the fresh links. A cached link that lapses later is dropped by liveDataOf (existing behaviour) and refreshed by the same read.
 - P10 L (reportPage.behaviour). The same page re-rendered with IMG added shows the picture parts, keeps the shown section, and does not return to the story. Mutation: remount the page on data change.
+- P11 R (reportChecked). A fast read returns a page and the report read then answers page null: the screen ends on the miss screen with no crash; the latest server answer is shown, accepted by default and reversible.
 - Re-pin: reportChecked C12 "stored" (:371-385). If it pins one call, it is re-pinned to two in C1, with the prior expectation kept in a dated comment. Existing W1 to W18 and C1 to C13 otherwise stay green unchanged.
+- Cite re-pins (C1, no new test): fix-tune.logic.test.ts:92-97, search-reports-left.logic.test.ts:138-141 and its census mirror case stay green after the six cites move to the hook's new line, and are red if the cites are left at :354.
 Storeys (C2):
 - S1 R (media-contract.logic). The contract validator refuses storeys 1, 5 and 9 for a main key, a side key and a concept key, and accepts 2, 3 and 4. The task-485 rule-set case (storeys 3 and 2) still passes.
 - S2 R (admin-media.infra). POST with storeys 5 answers 400 validation, with no INSERT, no audit and no storage call.
@@ -418,10 +429,11 @@ write.ts (C3):
 - W3 R (db/media-assets.db.test.ts :196-197). routeCols reads the INSERT column list from write.ts. It is red once the INSERT leaves route.ts, and green after the re-point.
 - W4 R (admin-media.infra). checkPlace answers PLACE_TAKEN, POSITION_TAKEN and NOT_A_CONCEPT with the route's exact bodies.
 - I2 R (migration-341 :17 and :93). ROUTE re-pointed to src/lib/media/write.ts. The INSERT regex matches there.
+- surface-registry.infra.test.ts:113 (no new test) stays green because C1 and C3 regenerate the registry. It is red if either commit leaves it.
 Import (C4; media-import.logic.test.ts; tiny images generated in the test with the installed sharp 0.34.5, loaded as in section 4 C4; in-repo sample names; temporary folders from fs.mkdtemp under os.tmpdir, never ~/Buildo-scratch):
 - I1 R. A current-form concept name parses to (option, house, form, corner, storeys, band, position, style).
 - I2b R. A legacy name gains o1__. A detached_houseplex-pitched stem (o3 and o8) is refused. `.jpg.jpeg` is normalised.
-- I3 R. Manifest main and side rows become report_image main rows with the right rule.
+- I3 R. Manifest main and side rows become report_image main rows with the right rule at position 0. A stored main at position 0 for the same place refuses that row as taken.
 - I4 R. Each refusal by name with zero writes: (a) unparsable, (b) Pasted png, (c) Copy of, (d) same sha256 naming the plain file, (e) two at one place (both refused), (f) a --from inside the repo, (g) an unreadable file, (h) an existing output or a two-into-one output, (i) over the limit, (j) storeys 5 and a band outside the bands, (l) blueprint position 6.
 - I5 R. The dry-run text: one LOAD line per file, the concept grid with the empty and short sentences, the Blueprints line, exit codes 0 and 1.
 - I6 R. AC #14: for one file, the import's row equals the row the route builds (buildMediaRow through requestValidator and buildRule), field by field: kind, role, scenario_key, rule, position, concept link, alt, mime, bytes.
@@ -456,7 +468,7 @@ Side render (C6; report-pictures-render.logic.test.ts):
 - R6 R. An unknown roof stops.
 - R7 R. Storeys outside 2, 3, 4 stops.
 - R8 R. The manifest gains side rows.
-- Existing rowToUpload pins (:167-188) stay unchanged.
+- Existing rowToUpload pins (:167-188) stay unchanged. Lock (h) at :241 (the four node: static imports) stays green unchanged.
 Renovation keys (C7):
 - K1 R (report-pictures.logic :517). Side keys 8 to 14 (toHaveLength(14)). The :554 label-file pin changes from "names keys of Options 1 to 4 only" to Options 1 to 4 and 7.
 - K2 R (media-contract.logic :213-222). The side keys equal the o1 to o5 mains plus the six o7 mains, each with /side, with their side_row list and words.
@@ -509,7 +521,7 @@ Not changed:
 - src/tests/backlog/rule-lists-table.logic.test.ts: not changed, it reads these paths as rule-list sources; a moved INSERT breaks none of its rows, and no package file changes
 - src/tests/backlog/rule-lists.logic.test.ts: not changed, it reads package.json script names for the rule tools, which are unchanged
 - src/tests/consumer-parcel-lookup.infra.test.ts: not changed, it reads the parcels-lookup census entry, not the media upload entry this card edits
-- src/tests/fix-tune.logic.test.ts: not changed, it locates useParcelEntitlement by text (now :354) and keeps the tunables; the three edited lines sit above it and add no line
+- src/tests/fix-tune.logic.test.ts: not changed, D15 (lines 92-97) finds useParcelEntitlement by its text and compares its line with the descriptor cites, which C1 re-pins to the new line; the tunables it reads are unchanged
 - src/tests/gate-consumer-registry.infra.test.ts: not changed, it checks ledger rows against the consumer registry; the route row becomes a write.ts row with the same table
 - src/tests/hooks-composition.infra.test.ts: not changed, it pins the hook command list in package.json and .husky, and neither changes
 - src/tests/non-null-assertion-comment.logic.test.ts: not changed, the pin for useParcelLookup.ts stays 1, because the fix adds no non-null assertion to the hook
@@ -522,7 +534,7 @@ Not changed:
 - src/tests/surfaces/report-image-select.regression.test.ts: not changed, it reads the selector config of report-images.json, which this card leaves the same
 - src/tests/surfaces/rules-acc-notes.logic.test.ts: not changed, it reads its own task-387 dated note in Spec 126, which is kept unchanged
 - src/tests/surfaces/screen-fixture.ts: not changed, it uses the Spec 126 path as an identity string and never reads the spec body
-- src/tests/surfaces/search-reports-left.logic.test.ts: not changed, it locates useParcelEntitlement by text and reads the entitlement census entry, which are untouched
+- src/tests/surfaces/search-reports-left.logic.test.ts: not changed, it finds useParcelEntitlement by its text (lines 138-141) and compares the entitlement descriptor and its census mirror, whose cites C1 re-pins together to the new line
 - src/tests/surfaces/surface-validate.logic.test.ts: not changed, it validates report fixtures against the contract's report shape; the storeys and enum changes touch only the upload request
 - src/tests/test-db-setup-guard.logic.test.ts: not changed, it reads package.json test scripts, and no script entry is added or edited
 - src/tests/verify-vercel-env.logic.test.ts: not changed, it reads package.json scripts and env names, and no env name is added by the import tool
@@ -553,6 +565,8 @@ Not changed:
 - src/tests/report-compute-owner-input.logic.test.ts: not changed, it reads package.json scripts for the compute tools, which keep every entry
 - src/tests/report-compute-phases.logic.test.ts: not changed, it reads package.json scripts for the compute tools, which keep every entry
 - src/tests/steps/: not changed, every test under it reads package.json scripts or the vitest setup, and this card changes no package file
+- src/tests/parcel-tool-meter.logic.test.ts: not changed, T14b (line 334) reads the identity, guards, metering, outputs and errors classes of the entitlement descriptor; C1 changes only the three sharing cites, which it does not read
+- src/tests/surface-registry.infra.test.ts: not changed, it names the registry path (line 27) and checks it equals a fresh generator run (line 113); C1 and C3 regenerate the registry, so it stays green unchanged
 - Golden and generated folders:
 - docs/reports/golden/: not changed, these step goldens are reached only through package.json scripts in the step violation tests, and no script changes
 - src/tests/fixtures/layer3/: not changed, these by-law fixtures reach this card only through package.json scripts, which are unchanged
@@ -613,8 +627,10 @@ Database: adds no table, the import writes rows into the existing media_assets t
 8. GENERATED OUTPUTS AND WRITERS (each regenerated only by its named writer)
 - The 10 admin goldens: buildGoldens (src/tests/surfaces/surface-goldens.ts:106), with only the 10 on-line paths written, in C2 and C7. admin-media.golden.test.ts (not on the line) then passes at count 99. Any other path the build would change is restored and named.
 - src-sql-ledger.json: `node scripts/analysis/src-sql-ledger.mjs --write`, then `--check`, in C3 and C5.
+- docs/reports/generated/127-surface-registry.md is regenerated with node scripts/violations/generate-surface-registry.mjs and then --check, at the end of C1 (the cite useParcelLookup.ts:354) and of C3 (the media sentence, three times).
+- The same plain run also writes docs/reports/generated/127-surface-review-queue.md. That file holds neither the media sentence nor the :354 cite (grep: 0), so it is expected byte for byte the same. If it moves, the lane restores it, names it and hands back (it is not on the Files line). The generator's --check also proves the descriptors equal their census entries.
 - No lockfile, package.json or policy-ledger write: sharp 0.34.5 is already in the root lockfile at :21144 as next's optional dependency, and no dependency key is added (Remedy A).
-- census/contracts.json and the upload descriptor: one sentence each, by hand, in C3.
+- census/contracts.json and the descriptors: by hand. In C1, the three entitlement cites in each. In C3, one sentence in each of the three media descriptors and their three census entries.
 - Must stay unchanged, checked: both folders are on the Files line only to satisfy the readers list, not as planned changes; web_landing.sample.json and src/tests/fixtures/report-page/ (report-page-capture.ts --check, C2 and C7); src/tests/fixtures/surfaces/report/ (report-capture.ts --check, C7); src/lib/report-projection/pictures.ts; admin-media.golden.test.ts.
 - The lane's rule for src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/: it runs report-page-capture.ts and report-capture.ts with --check only, never in write mode. It commits nothing under either folder. On any diff it restores the files, names the diff and hands back (RR-0570 form).
 - Shared path: task-126 now shares src/tests/fixtures/report-page/ and src/tests/fixtures/surfaces/report/ with task-557 on the Files line. Under the fold rule (Spec 137 §7.4 R5), whichever card closes first folds only when the other is not in output review or grounded. task-126 does not merge the board into its branch before its close (Remedy-Grounder-M5).
@@ -622,6 +638,7 @@ Database: adds no table, the import writes rows into the existing media_assets t
 
 9. SIZE (bytes of review diff; tests x1.4 included; evidence about 2,000 per file; deleted lines counted in full; a long single line rewritten whole counted twice)
 - Phone fix code (3 lines + 3 comment blocks): 1,500 / 2,500
+- Entitlement cite re-pins (three lines in the descriptor and three in the census, each rewritten): 600 / 1,000
 - Storey enum + help.storeys line: 800 / 1,800
 - write.ts + route move (the route block :155-251, about 6,500, counted on both sides as about 13,000): 14,000 / 16,500
 - findStoredConcept and its ledger regeneration (C5): 2,000 / 2,800
@@ -629,10 +646,11 @@ Database: adds no table, the import writes rows into the existing media_assets t
 - media-import.ts, later link (C5): 8,000 / 11,000
 - media-import-rules.json: 1,000 / 1,800
 - report-pictures.ts --side: 10,000 / 13,500
-- Ledger, descriptor (:59 is 143 bytes; the new sentence about 300) and census: 3,000 / 4,500
+- Ledger, upload descriptor (:59 is 143 bytes; the new sentence about 300) and census: 3,000 / 4,500
+- Delete and list descriptor sentences (:59 of each, 144 bytes, rewritten) and their two census entries: 1,400 / 2,000
 - Renovation keys data (six entries of about 210 bytes in report-images.json, six enum lines of about 50, six label keys of about 60): 2,000 / 3,500
 - help.scenario_key rewritten whole (2,476 deleted + about 3,100 added): 5,600 / 6,200
-- Tests P1 to P10 + C12 re-pin: 14,000 / 20,000
+- Tests P1 to P11 + C12 re-pin: 15,500 / 22,100
 - Tests S1, S2: 5,500 / 8,000
 - Tests W1 to W4, I2, the db re-point: 3,300 / 4,700
 - Tests I1 to I17: 33,500 / 43,500
@@ -640,16 +658,17 @@ Database: adds no table, the import writes rows into the existing media_assets t
 - Tests R1 to R8: 9,500 / 13,500
 - Tests K1 to K6, R9: 6,500 / 9,500
 - Generated: goldens x2 (about 1,200 each pass) and ledger x2: 3,000 / 4,000
+- Generated: surface registry, line 1298 (338 bytes) in C1 and lines 4263, 4333 and 4403 (369 bytes each) in C3, each rewritten whole: 2,900 / 3,500
 - Specs: the Spec 99 :245 row (399 deleted + about 1,000 added) and the Spec 126 note (about 1,800 to 3,000): 3,200 / 4,500
 - Prereg and panel: 6,500 / 10,000
 - Evidence: 2 files per code commit x 7 = 14 files: 28,000 / 30,000. The scope ruling priced 18,000 / 25,000. Included here at the measured file count.
-- Bottom-up total: about 202,000 / 265,000 (the rows sum to 201,900 / 264,800; Remedy A removed package.json 300 / 500, the policy-ledger row 300 / 500 and the lockfile 1,500 / 5,000). Registered (A1 method, scope ruling A): expected 238,000; STOP 294,000 (the lane halts and a grounder rules); STOP-AND-REPORT 350,000 (the review is divided into parts).
+- Bottom-up total: about 208,000 / 273,000 (the rows sum to 208,300 / 273,400; Remedy A removed package.json 300 / 500, the policy-ledger row 300 / 500 and the lockfile 1,500 / 5,000; the folded 2026-12-11 findings add 6,400 / 8,600). Registered (A1 method, scope ruling A): expected 238,000; STOP 294,000 (the lane halts and a grounder rules); STOP-AND-REPORT 350,000 (the review is divided into parts). The high stays under STOP by about 20,600.
 
 Per commit (expected / high / own cap):
 - C0: 6,500 / 10,000 / cap 10,000
-- C1: 19,500 / 26,500 / cap 27,000
+- C1: 22,300 / 30,500 / cap 31,000
 - C2: 11,500 / 16,300 / cap 17,000
-- C3: 24,300 / 29,700 / cap 30,000
+- C3: 27,900 / 34,300 / cap 35,000
 - C4: 72,500 / 92,300 / cap 100,000
 - C5: 23,000 / 29,800 / cap 30,000
 - C6: 23,500 / 31,000 / cap 31,000
@@ -657,7 +676,7 @@ Per commit (expected / high / own cap):
 - C8: 3,200 / 4,500 / cap 5,000
 
 The card is over about 150,000, so it is reviewed in parts:
-- Part 1, C0 to C3: 61,800 / 82,500.
+- Part 1, C0 to C3: 68,200 / 91,100.
 - Part 2, C4 and C5: 95,500 / 122,100.
 - Part 3, C6 to C8: 44,800 / 58,700.
 
@@ -692,7 +711,10 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - #15 Refuse, ruled. Instrument: S1 (1, 5, 9 in the validator), S2 (route), I4j (import).
 - #16 Instrument: R1 to R8, the manifest side rows, and R9. The by-hand route stays as the fallback (download the stills from the tuner).
 - #17 The import loads on the test stack first, and dev only on the typed GO. NOT MET on this card by design: the loads are task-544's (RR-0477, RR-0709). The tool writes only on --write with an admin sign-in. The grounder rules whether to re-point the line to task-544 (CONFLICTS 7).
-- #18 (rewritten) Own open item, not closable by tests: the operator opens Option 1 on his phone for an interior lot of 2 storeys in a loaded band, with a stored report, and sees the main picture, the 3D concepts window and the From the side picture with his labels, and no See blueprint, Build chip or Blueprints; he opens Option 2 and sees its main picture and its From the side picture and no concepts window. Instrument: the operator's walk after task-544's dev load. OPEN at fold.
+- #18 (rewritten) Own open item, not closable by tests: the operator opens Option 1 on his phone for an interior lot of 2 storeys in a loaded band, with a stored report, and sees the main picture, the 3D concepts window and the From the side picture with his labels, and no See blueprint, Build chip or Blueprints; he opens Option 2 and sees its main picture and its From the side picture and no concepts window. Instrument: the operator's walk after task-544's dev load. OPEN at fold, so the card folds with status WAITS (TG3 accepts a WAITS owner).
+- A lot whose corner, stored side.storeys or lot_size_sqm is null matches no set (select.ts:104), so it shows no picture that needs it; the import loads no default set, and AC 18 states that a null fact is a known reason for no picture.
+- The proof lot is checked for all three facts, the corner, the stored side.storeys of Option 1 or 2 and lot_size_sqm, read only, after task-544's load; any null is reported to the operator.
+- The corner fact is the one the stored read serves (read-stored.ts:56, a CASE on centreline_dataset_version_when_enriched), null until the centreline step has run, and a null corner shows no picture at all, main pictures included.
 - #19 M1. Instrument: this plan's 15: line and sections 1 and 2. Met in this plan; the review round is owed.
 - #20 (rewritten) M2: applies to the first-open picture fix and the pictures: task-559 has folded, so the evidence for Option 1 (main, From the side) and Option 2 (main, From the side) on their switch subset is generated, current to the page-table sha and green, each failed pair fixed or ruled (RR-1266); the concepts window's own comparison belongs to task-567.
 - Instrument: `node scripts/analysis/report-compare.mjs run --mock ~/Buildo-scratch/mcfrontend/small-pages-v9/report-phone-v34.html --sha 156fcf3517666d6508df220551318c90dbbc7712daa0a19fbe8effa6f875d076 --out docs/reports/red-evidence/MF-158/compare --set subset --options o1,o2 --card task-126`, run after C7.
@@ -719,6 +741,7 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - The 18 empty places and the modern: default, not made.
 - sharp: undeclared by design (Remedy-Grounder-L2, Remedy A). Declaring it later is operator-only and reversible, through a follow-up card only if he asks (RR-0693).
 - The renovation side keys: default, in.
+- The page-then-miss screen (P11): default, the latest server answer is shown. Reversible by keeping a drawn page when the report read answers page null.
 
 14. NOT BUILT, AND WHO OWNS IT
 - A default (rule NULL) concept set: not built, owner none (Not in scope).
@@ -730,6 +753,7 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - Files over 2,000,000 bytes: task-543 (registered, off the path).
 - The loads and the walk: task-544.
 - The six VIEW-S owed entries tagged task-126 in report-page.json, and their pins: closed after this card on task-564 (CONFLICTS 1).
+- task-564 (narrowed, Scope-Grounder-N8, 2026-12-22) removes the six VIEW-S owed entries and re-pins TG3, TG4, the gallery pins and the gap pin. Until then task-126 stays WAITS, which TG3 accepts.
 - The RR-1081 item 4 re-saves: operator, open.
 - Server-side resizing: never.
 - A reference-only store: RR-1067 item 4, not ruled.
