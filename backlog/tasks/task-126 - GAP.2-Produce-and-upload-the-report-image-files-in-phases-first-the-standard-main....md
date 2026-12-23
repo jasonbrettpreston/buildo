@@ -8,7 +8,7 @@ status: LATER
 assignee:
   - '@operator'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-23T03:41:00Z'
+updated_date: '2026-12-23T03:46:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -31,6 +31,9 @@ references:
   - docs/reports/reviews/task-126/seat-integration-1.md
   - docs/reports/reviews/task-126/seat-reality-check-1.md
   - docs/reports/reviews/task-126/seat-regression-1.md
+  - docs/reports/reviews/task-126/seat-integration-2.md
+  - docs/reports/reviews/task-126/seat-regression-2.md
+  - docs/reports/reviews/task-126/seat-reality-check-2.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -755,24 +758,83 @@ A commit over its cap halts that commit and goes to a grounder. The card over 29
 - Server-side resizing: never.
 - A reference-only store: RR-1067 item 4, not ruled.
 
-Plan review round 1: 20 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-126/GROUNDER-PLAN.md; triage docs/reports/reviews/task-126/TRIAGE-PLAN.md
-plan-compliance-inc-1#1 MED folded The card is over abo
-plan-compliance-inc-1#2 MED folded The default run is c
-plan-compliance-mobile-90#1 MED folded Files over 2,000,000
-plan-compliance-mobile-99-p2#7 MED folded The side view: defau
-plan-compliance-surface-136#8 MED folded A lot whose corner,
-plan-error-paths#1 HIGH folded --skip-taken turns a
-plan-error-paths#2 MED folded Otherwise it takes t
-seat-integration#1 HIGH folded C1 re-pins the six c
-seat-integration#2 HIGH folded docs/reports/generat
-seat-integration#3 MED folded The media sentence a
-seat-integration#4 MED folded The side mode adds n
-seat-reality-check#1 MED folded The proof lot is che
-seat-reality-check#2 MED folded The corner fact is t
-seat-regression#2 MED folded P11 R (reportChecked
-seat-regression#5 HIGH folded A blueprint takes th
-seat-regression#6 MED folded storeMediaAsset({ db
-seat-regression#8 MED folded Main and side rows f
+Superseded plan review round 1: 20 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-126/GROUNDER-PLAN.md; triage docs/reports/reviews/task-126/TRIAGE-PLAN.md
+Superseded round 1 plan-compliance-inc-1#1 MED folded The card is over abo
+Superseded round 1 plan-compliance-inc-1#2 MED folded The default run is c
+Superseded round 1 plan-compliance-mobile-90#1 MED folded Files over 2,000,000
+Superseded round 1 plan-compliance-mobile-99-p2#7 MED folded The side view: defau
+Superseded round 1 plan-compliance-surface-136#8 MED folded A lot whose corner,
+Superseded round 1 plan-error-paths#1 HIGH folded --skip-taken turns a
+Superseded round 1 plan-error-paths#2 MED folded Otherwise it takes t
+Superseded round 1 seat-integration#1 HIGH folded C1 re-pins the six c
+Superseded round 1 seat-integration#2 HIGH folded docs/reports/generat
+Superseded round 1 seat-integration#3 MED folded The media sentence a
+Superseded round 1 seat-integration#4 MED folded The side mode adds n
+Superseded round 1 seat-reality-check#1 MED folded The proof lot is che
+Superseded round 1 seat-reality-check#2 MED folded The corner fact is t
+Superseded round 1 seat-regression#2 MED folded P11 R (reportChecked
+Superseded round 1 seat-regression#5 HIGH folded A blueprint takes th
+Superseded round 1 seat-regression#6 MED folded storeMediaAsset({ db
+Superseded round 1 seat-regression#8 MED folded Main and side rows f
+
+Plan review round 1: 88 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-126/GROUNDER-PLAN.md; triage docs/reports/reviews/task-126/TRIAGE-PLAN.md
+plan-compliance-inc-1#1 HIGH folded Re-pointed to task-5
+plan-compliance-inc-1#2 MED folded Met: C12 seeds fresh
+plan-compliance-inc-1#3 MED folded S1 (validator), S2 (
+plan-compliance-inc-1#4 HIGH folded The compare pairs th
+plan-compliance-mobile-90#1 HIGH folded so the picture conte
+plan-compliance-mobile-90#2 MED folded plus reportChecked W
+plan-compliance-mobile-90#3 MED folded This card closes #17
+plan-compliance-mobile-98#1 MED folded C12 stored (:371-385
+plan-compliance-mobile-98#2 HIGH folded The tool writes only
+plan-compliance-mobile-98#3 HIGH folded UNVERIFIED: that the
+plan-compliance-mobile-98#4 MED folded If neither runs, sto
+plan-compliance-mobile-98#7 MED folded task-564 closes the
+plan-compliance-mobile-99-p1#1 HIGH folded is generated as box
+plan-compliance-mobile-99-p1#2 MED folded the same lot seeded
+plan-compliance-mobile-99-p1#3 MED folded AC #17 re-point to t
+plan-compliance-mobile-99-p2#1 MED folded C0 is prereg-MF-158-
+plan-compliance-mobile-99-p2#2 HIGH folded #10 Instrument: P4,
+plan-compliance-mobile-99-p2#3 HIGH folded and the side box (ab
+plan-compliance-mobile-99-p2#4 HIGH folded Spec 99 :245 is the
+plan-compliance-mobile-99-p2#5 MED folded the test-stack rehea
+plan-compliance-ms-1#1 HIGH folded the result is NOT RU
+plan-compliance-ms-1#2 MED folded if L1 shows another
+plan-compliance-ms-1#3 MED folded The test-stack and d
+plan-compliance-ms-1#4 MED folded PLAN-126-v3 is the o
+plan-compliance-plan-protocol#1 HIGH folded its app test pages c
+plan-compliance-plan-protocol#2 MED folded P1 to P12 and P5b, t
+plan-compliance-plan-protocol#3 MED folded The loads and the wa
+plan-compliance-step-132#1 MED folded the reportChecked C1
+plan-compliance-step-132#2 HIGH folded of o1 and o2 as boxe
+plan-compliance-step-132#3 MED folded Spec 132 core.8 does
+plan-compliance-step-132#4 MED folded Not checked in a dry
+plan-compliance-surface-136#1 MED folded Tests P1 to P11 (pri
+plan-compliance-surface-136#2 MED folded A3 adds: admitted by
+plan-error-paths#2 MED folded Cost and meter: a st
+plan-security#1 MED folded Admin check: media-i
+plan-security#2 MED folded A report read of a l
+plan-ux#1 MED folded P11 also holds with
+plan-ux#2 MED folded content under the ma
+plan-ux#3 MED folded a null corner shows
+plan-ux#4 MED folded the main frame is em
+plan-ux#5 MED folded corner, 3-storey, 4-
+plan-ux#6 MED folded the default-view sid
+integration#1 MED folded src/lib/auth/verify-
+integration#2 MED folded the real POST handle
+integration#3 MED folded No --check-store mod
+integration#5 MED folded Shared with task-557
+integration#7 MED folded Seam, dated 2026-12-
+reality-check#1 MED folded It runs SELECT asset
+reality-check#4 MED folded The default for row
+regression#1 MED folded the Sentry breadcrum
+regression#2 MED folded the uploaded flag, t
+regression#3 MED folded takenBlueprintPlace(
+regression#4 MED folded Trust model: --write
+regression#5 MED folded the report read deci
+regression#6 MED folded P5b L (reportChecked
+regression#8 MED folded inserted only throug
+regression#9 MED folded The side branch is a
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
