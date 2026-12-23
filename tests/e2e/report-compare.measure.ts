@@ -17,7 +17,9 @@ const loadTool = async (): Promise<Tool> => (await import(pathToFileURL(path.joi
 
 type Box = { x: number; y: number; w: number; h: number };
 type Layout = Record<string, string>;
-type Job = { option: string; layout: Layout; mockQuery: string; viewport: { width: number; height: number }; appPage: string };
+type Job = { option: string; layout: Layout; mockQuery: string; viewport: { width: number; height: number }; appPage: { page: string; override: Override } };
+/** task-574 (MF-161, plan A15, A18): the lot the harness draws: corner, lane and storeys over the one captured page. */
+type Override = { corner: boolean; lane: boolean; storeys: number };
 type Plan = { mock: string; jobs: Job[] };
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -32,10 +34,11 @@ const content = (): Record<string, string> => {
   return { ...Object.fromEntries(Object.entries(pres.states.lifecycle).map(([k, v]) => [`states.lifecycle.${k}`, v])), ...(rj('scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json') as Record<string, string>) };
 };
 
-/** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. */
-const inputOf = (page: string): Record<string, unknown> => {
+/** The harness input: the test page's fields under the host's own prop names (plan section 5). A page with no lifecycle reads loading. task-574: + the
+ *  override, which the harness takes out before the host's props (report-compare.tsx). */
+const inputOf = (page: string, override: Override): Record<string, unknown> => {
   const tp = rj(`src/tests/fixtures/report-page/props/${page}.mobile.json`);
-  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content() };
+  return { view: tp.view ?? null, lifecycle: tp.lifecycle ?? 'loading', screen: tp.screen, checked: tp.checked, lineElapsedMs: tp.elapsed_ms, content: content(), override };
 };
 
 /** In the mock page: apply the mock's own attributes, then every data-el element with own text that belongs to the option (no data-opt, its own, or lot). */
@@ -148,11 +151,11 @@ for (const job of plan.jobs) {
     const ap = await appCtx.newPage();
     const errors: string[] = [];
     ap.on('pageerror', (e) => errors.push(String(e.message)));
-    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage));
+    await ap.addInitScript((x) => { (globalThis as unknown as { __REPORT_COMPARE__: unknown }).__REPORT_COMPARE__ = x; }, inputOf(job.appPage.page, job.appPage.override));
     if (job.layout.state === 'slow') await ap.clock.install();
     await ap.goto('/report-compare', { waitUntil: 'load' });
     await ap.waitForSelector('[data-testid="report-host"]', { timeout: 120_000 });
-    const isPage = PAGE_STATES.has(job.appPage);
+    const isPage = PAGE_STATES.has(job.appPage.page);
     if (isPage) await ap.waitForSelector('[data-testid="report-page"]', { timeout: 60_000 }).catch(() => undefined);
     if (job.layout.state === 'slow') await ap.clock.pauseAt((await ap.evaluate(() => Date.now())) + 50);
     const set = await ap.evaluate(() => (globalThis as unknown as { __REPORT_COMPARE__?: unknown }).__REPORT_COMPARE__ !== undefined);

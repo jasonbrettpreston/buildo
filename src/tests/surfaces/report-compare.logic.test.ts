@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  DEFAULT_LAYOUT, OPTION_IDS, homeRel, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
+  DEFAULT_LAYOUT, OPTION_IDS, appPageOf, homeRel, lotsSet, STOREYS_MAP, testPagesOf, triplesSet, TOLERANCES, drawnSha, fullSet, judge, layoutProblems, mockQuery, notPairedReason, pair, ruledProblems, run, sha256, shaRefusal, subset,
   tableFor, tableName, viewportOf, writeRun,
 } from '../../../scripts/analysis/report-compare.mjs';
 
@@ -140,9 +140,15 @@ describe('the tool: sha, switch map and layouts (MF-147 C3)', () => {
     expect(fullSet().length).toBeGreaterThanOrEqual(36);
     expect(fullSet().length).toBeLessThanOrEqual(60);
   });
+  // T24 (task-574, MF-161, plan A15) re-pin: lot c now pairs; all twelve triples pair; state long and the stubs stay unpaired (prior: lot c not paired)
   it('layouts with no app test page, and the three stub options, are named not paired', () => {
     expect(notPairedReason({ ...DEFAULT_LAYOUT }, 'o1')).toBeNull();
-    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBe('not paired: no app test page');
+    expect(notPairedReason({ ...DEFAULT_LAYOUT, lot: 'c' }, 'o1')).toBeNull();
+    for (const l of triplesSet()) for (const o of ['o1', 'o7']) expect(notPairedReason(l, o)).toBeNull();
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1', lot: 'c', lane: '1' }, 'o1')).toEqual({ page: 'page_v21', override: { corner: true, lane: true, storeys: 2 } });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o2')).toEqual({ page: 'checking', override: { corner: false, lane: false, storeys: 3 } });
+    expect(appPageOf({ ...DEFAULT_LAYOUT, storeys: '1' }, 'o9')).toEqual({ page: 'page_renovation', override: { corner: false, lane: false, storeys: 1 } });
+    expect(STOREYS_MAP).toEqual({ 1: 2, 2: 2, 3: 3 });
     expect(notPairedReason({ ...DEFAULT_LAYOUT, state: 'long' }, 'o2')).toBe('not paired: no app test page');
     for (const o of ['o5', 'o6', 'o8']) expect(notPairedReason({ ...DEFAULT_LAYOUT }, o)).toMatch(/^not paired: stub/);
     expect(OPTION_IDS.length).toBe(13);
@@ -392,5 +398,31 @@ describe('the tool: --ruled, a failed group ruled to a card with its row count (
       expect(r.code).toBe(1);
       expect(fs.existsSync(out)).toBe(false);
     } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  });
+});
+
+// task-574 (MF-161, plan A15, A18; T26, T37): the harness override and the two lot sets.
+describe('task-574 the lot sets and the harness override', () => {
+  it('T26 report-compare.tsx: override is taken out before the spread and read only inside if (__DEV__)', () => {
+    const src = stripComments(fs.readFileSync(path.join(ROOT, ROUTE), 'utf8'));
+    const dev = src.indexOf('if (__DEV__) {'), redirect = src.indexOf('<Redirect'), take = src.indexOf('const { override, ...f } ='), spread = src.indexOf('{...f}');
+    expect(dev).toBeGreaterThan(-1);
+    expect(take).toBeGreaterThan(dev);
+    expect(spread).toBeGreaterThan(take);
+    const reads = [...src.matchAll(/\boverride\b/g)].map((m) => m.index ?? -1);
+    expect(reads.length).toBeGreaterThan(1);
+    for (const i of reads) expect({ i, inDev: i > dev && i < redirect }).toEqual({ i, inDev: true });
+  });
+  it('T37 set lots holds 132 layouts and set triples 12; all twelve pair; the slow state query has no st', () => {
+    const lots = lotsSet(), triples = triplesSet();
+    expect(lots).toHaveLength(132);
+    expect(triples).toHaveLength(12);
+    for (const l of [...lots, ...triples]) expect(layoutProblems(l)).toEqual([]);
+    expect(new Set(triples.map((l) => `${l.storeys}${l.lot}${l.lane}`)).size).toBe(12);
+    expect(lots.filter((l) => l.height === 'l')).toHaveLength(24);
+    for (const l of triples) expect(notPairedReason(l, 'o1')).toBeNull();
+    expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3', state: 'slow' }, 'o1')).not.toContain('st=');
+    expect(mockQuery({ ...DEFAULT_LAYOUT, storeys: '3' }, 'o1')).toContain('st=3');
+    expect(testPagesOf(ROOT).map((p) => path.relative(ROOT, p))).toContain('src/tests/fixtures/report-lots/six-lots.json');
   });
 });
